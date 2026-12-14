@@ -1,0 +1,367 @@
+# map.rnc — the grammar of a subsystem MAP, of what is OBSERVED at its doors, of a deployment
+# PROFILE and of the engine's control LEVELS; version 0.3 (decided, promise, stability and the
+# XPath join's words added additively in a later round).
+#
+# The words are XSLT 3.0's for the visibility of a package's components, and the map belongs
+# beside the compilation report (decision of 2026-12-12: "yes,  beside the compilation report with XSLT
+# words"). The grammar stays in tools/perception/ until a plan of its own moves it beside
+# src/compilation-report/reference.rnc, because nothing outside src/ may be put there from here.
+# The same concepts in another domain's words are one transform away (map-to-lisp.xsl).
+#
+# THE MAP is FOUND from evidence, never written from a wish: which members of a subsystem
+# other code calls (its doors), and who writes each special it touches (its owner). Its
+# words (XSLT 3.0 §3.5.3.1, the words a package's AUTHOR declares):
+#   public    a member that code outside the subsystem calls
+#   private   a member only the subsystem calls
+#   final     a PROMISE to others that the door will not change under them: made by an act
+#             (PROMISED names the decision), never earned. XSLT's own sense: "it cannot be
+#             overridden by a different component in any using package"
+#   abstract  a special the subsystem declares and code outside it supplies (every writer
+#             but its definition is outside)
+#   hidden    in the vocabulary, never found: no evidence can show it
+# and, on a special, the USING side's word for the mirror of abstract (XSLT's xsl:override):
+#   overrides a special declared OUTSIDE the subsystem's home that the subsystem installs or
+#             sets: it fills a hook in someone else's code
+# and an OWNER per special: the src/ directories of its writers (binders, setters,
+# installers, its definition). OWNED when every writer is in the subsystem's home,
+# HANDED-IN when one is outside.
+#
+# ORIENTATION (decision of 2026-12-12: "it looks like final doesn't belong in this framing - it is more
+# the autic/alloc axis"): reversal theory's autic and alloic, self and other. A relation is
+# AUTIC when both its ends are the subsystem's own, ALLOIC when one is someone else's; an
+# alloic relation GIVES (others rely on what the subsystem does: a public door, an override)
+# or TAKES (the subsystem relies on what others do: a handed-in special, an abstract hook).
+# Private and owned are autic; public, final and overrides give; handed-in and abstract take.
+# A door's REACH is the widest self its callers cross: MEMBERS (outside the subsystem, inside
+# its home directory) or HOME (outside the home too). STABLE counts the landings its outside
+# callers held unchanged (the finder's earned rule): evidence for a promise, not a promise. A
+# door relied on stably from beyond its home is a promise CANDIDATE.
+# Orientation is not on the control ladder: the ladder keeps cadence only.
+#
+# A door's BUDGET is the visibility map's two budgets: TIGHT where a mistake falls on others
+# who rely on it (alloic and stable), GENEROUS otherwise.
+#
+# LEVELS (decision of 2026-12-12): the engine's frames as a hierarchy of control levels by cadence,
+# fastest to slowest (tools/perception/levels.xml, written by a design round). Each level has a
+# CYCLE (how often it compares what it perceives with its reference), sometimes a WINDOW (how
+# much history one comparison reads), and the level that SETS its references. A frame's
+# reference is READ by the level below at every cycle, or FOLDED into it (changing it rebuilds
+# that level). On the map, a special's LEVEL is where its value is set (from its census role;
+# ALSO where the census says the same variable moves with the circumstance). A door's level is
+# OBSERVED: where it is CROSSED (the observation's door/@crossed). Finality is no longer a
+# level (decision of 2026-12-12): the trajectory keeps only the window over which reliance is seen to
+# hold. place-levels.xsl stamps both axes, levels and orientation, onto a map the finder wrote.
+#
+# THE OBSERVATION is what was seen at the doors: the types passing each argument and the
+# result per workload, their join through the class graph, a proposed type under the type
+# rule (three or more workloads, an informative join, NIL as optional), where each door was
+# CROSSED on the ladder, and the work an outermost call did in units of work (decision of 2026-12-13:
+# "yes,  limits of work in calls and ledger bytes": member calls, and the bytes asked of the
+# quota's ledger) beside the host's bytes consed and its time, which are reported, never
+# limits.
+#
+# Read by tools/perception/check-map.xsl and map-to-lisp.xsl. Written by internal record of 2026-12-12's
+# instruments and place-levels.xsl.
+
+default namespace = "urn:cl-xml-vocabularies:subsystem-map"
+
+start = map | observation | profile | levels | views | decided | stability
+
+map =
+  element map {
+    attribute version { "0.3" },
+    attribute status { "found" },
+    attribute engine { text },
+    attribute src-tree { text },
+    levels,
+    element subsystem {
+      attribute name { text },
+      attribute home { text },
+      attribute members { xsd:nonNegativeInteger },
+      attribute public { xsd:nonNegativeInteger },
+      attribute final { xsd:nonNegativeInteger },
+      attribute stable { xsd:nonNegativeInteger },
+      attribute candidates { xsd:nonNegativeInteger },
+      attribute specials { xsd:nonNegativeInteger },
+      attribute owned { xsd:nonNegativeInteger },
+      attribute handed-in { xsd:nonNegativeInteger },
+      attribute unknown { xsd:nonNegativeInteger },
+      attribute abstract { xsd:nonNegativeInteger },
+      attribute overrides { xsd:nonNegativeInteger },
+      attribute stable-rule { text },
+      attribute promise-rule { text },
+      declared?,
+      door*,
+      special*
+    }
+  }
+
+visibility = "public" | "private" | "final" | "abstract" | "hidden"
+
+orientation =
+  (attribute orientation { "autic" })
+  | (attribute orientation { "alloic" }, attribute direction { "gives" | "takes" })
+
+door =
+  element door {
+    attribute name { text },
+    attribute visibility { visibility },
+    orientation,
+    attribute reach { "members" | "home" }?,
+    attribute stable { xsd:positiveInteger }?,
+    attribute promise { "candidate" }?,
+    attribute promised { text }?,
+    attribute budget { "tight" | "generous" },
+    attribute file { text },
+    attribute line { xsd:positiveInteger }?,
+    attribute original { "true" }?,
+    promise?,
+    element caller { attribute name { text }, attribute file { text }, empty }*
+  }
+
+special =
+  element special {
+    attribute name { text },
+    attribute role { text },
+    attribute access { text },
+    attribute defined-in { text },
+    attribute ownership { "owned" | "handed-in" | "unknown" },
+    attribute owner { text },
+    attribute visibility { "abstract" | "overrides" }?,
+    orientation?,
+    attribute level { level-name }?,
+    attribute also { level-name }?,
+    element writer {
+      attribute kind { "binder" | "setter" | "installer" | "definition" },
+      attribute directory { text },
+      attribute count { xsd:positiveInteger },
+      attribute self { "inside" | "outside" }?,
+      empty
+    }+
+  }
+
+# A DECLARED subsystem (added additively in 0.3): the self is named by its SEEDS (doors) and is
+# every unit they dominate in the static mention graph. Doors and specials then read "outside"
+# against that one self: a writer's SELF says whether its function, or its top-level form, belongs
+# to it (inside) or not (outside); its directory is kept as information. Ownership, abstract and
+# overrides are read from SELF; HOME stays the seeds' directory, against which a door's REACH is
+# read. Without a declaration, ownership is read against the home directory, as before.
+# STATUS "candidate" (added additively, decision of 2026-12-13): the seeds and their dominance closure are
+# evidence only, drawn for a focused investigation; the self is read the same way, but no decision
+# has declared the boundary. Without STATUS the element reads as before.
+declared =
+  element declared {
+    attribute status { "candidate" }?,
+    attribute by { text }?,
+    attribute rule { text },
+    element seed { attribute name { text }, attribute file { text }, empty }+
+  }
+
+observation =
+  element observation {
+    attribute version { "0.1" },
+    attribute status { "observed" },
+    attribute engine { text },
+    attribute subsystem { text },
+    attribute type-rule { text },
+    element workload {
+      attribute name { text },
+      attribute cases { xsd:nonNegativeInteger },
+      attribute errors { xsd:nonNegativeInteger },
+      attribute unwatched-ms { xsd:decimal },
+      attribute watched-ms { xsd:decimal },
+      attribute ratio { xsd:decimal },
+      attribute door-calls { xsd:nonNegativeInteger },
+      text
+    }+,
+    element door {
+      attribute name { text },
+      attribute visibility { visibility },
+      attribute outside-callers { xsd:nonNegativeInteger },
+      attribute compile-reach { text },
+      attribute crossed { list { level-name+ } }?,
+      element reads { attribute special { text }, attribute ownership { "handed-in" }, empty }*,
+      element position {
+        attribute index { text },
+        attribute workloads { xsd:nonNegativeInteger },
+        attribute join { text },
+        attribute optional { "true" | "false" },
+        attribute informative { "true" | "false" },
+        attribute proposal { text }?,
+        attribute join-through { "xpath" | "lisp" }?,
+        attribute class-join { text }?,
+        element seen {
+          attribute workload { text },
+          attribute calls { xsd:nonNegativeInteger },
+          attribute classes { text },
+          attribute xpath { text }?,
+          empty
+        }+
+      }*,
+      element work {
+        attribute workload { text },
+        attribute calls { xsd:nonNegativeInteger },
+        attribute steps-max { xsd:nonNegativeInteger },
+        attribute steps-total { xsd:nonNegativeInteger },
+        attribute bytes-max { xsd:nonNegativeInteger },
+        attribute bytes-total { xsd:nonNegativeInteger },
+        attribute ms-max { xsd:decimal },
+        attribute ms-total { xsd:decimal },
+        attribute ledger-calls { xsd:nonNegativeInteger }?,
+        attribute ledger-bytes-max { xsd:nonNegativeInteger }?,
+        attribute ledger-bytes-total { xsd:nonNegativeInteger }?,
+        empty
+      }*
+    }*
+  }
+
+# THE PHONE PROFILE: a child reference of the development profile, a frame stated in units
+# of work only (decision of 2026-12-13): member calls and ledger bytes, never time and never the host's
+# byte counter, which a profile may only name as REPORTED beside. There is no limit aspect for
+# time, so a time limit cannot be written. A MEASUREMENT, not adopted: nothing enforces it.
+profile =
+  element profile {
+    attribute name { text },
+    attribute version { "0.2" },
+    attribute status { "measurement-only" },
+    attribute parent { text },
+    element limit {
+      attribute aspect { "code-generated-at-run-time" | "calls-per-call" | "ledger-bytes-per-call"
+                         | "declared-types-at-tight-doors" | "handed-in-specials-read" },
+      attribute max { xsd:nonNegativeInteger },
+      text
+    }+,
+    element reported {
+      attribute aspect { "ms-per-call" | "host-bytes-per-call" },
+      text
+    }*
+  }
+
+# THE LEVELS: a reference written by a design round (tools/perception/levels.xml), fastest
+# first. EVIDENCE: measured, read (a ledger, the landing reports, the register) or estimated.
+level-name = "step" | "window" | "evaluation" | "compilation" | "collection" | "image"
+             | "build" | "landing" | "trajectory" | "design"
+
+levels =
+  element levels {
+    attribute version { "0.3" },
+    element level {
+      attribute n { xsd:nonNegativeInteger },
+      attribute name { level-name },
+      attribute cycle { text },
+      attribute window { text }?,
+      attribute evidence { "measured" | "read" | "estimated" },
+      attribute set-by { level-name },
+      element frame {
+        attribute name { text },
+        attribute where { text },
+        attribute reference { "read" | "folded" },
+        attribute set-by { level-name },
+        text
+      }*,
+      element role { attribute name { text }, attribute also { level-name }?, empty }*
+    }+,
+    element reorganisation { attribute cycle { text }, text }
+  }
+
+# THE VIEWS manifest: which subsystems a human view shows (tools/perception/view.xsl), each by
+# its map, its observation and its check (check-map.xsl's output), hrefs resolved against the
+# manifest's own URI. LEAD and GLOSS are the page's prose, written by whoever assembles the view.
+views =
+  element views {
+    element lead { text },
+    element subsystem {
+      attribute key { xsd:NCName },
+      attribute title { text },
+      attribute short { text }?,
+      attribute map { text },
+      attribute observation { text },
+      attribute check { text },
+      # a CANDIDATE's focused investigation (added additively): its shared helpers (the finder's
+      # shared.xml) and how its seeds were chosen
+      attribute shared { text }?,
+      # what the self serves through hooks it fills (the finder's served.xml) and its stability per
+      # level (stability.xml), both added additively
+      attribute served { text }?,
+      attribute stability { text }?,
+      element gloss { text },
+      element seeds-chosen { text }?
+    }+,
+    overview?
+  }
+
+# The DASHBOARD's overview (tools/perception/dashboard.xsl, added additively in 0.3): the transit
+# map's sources and lines (transit.rnc), the controls (controls.rnc) and the dry runs of them, and
+# the subsystems known but not yet mapped (an unmapped line: its name, its home, where it was named).
+overview =
+  element overview {
+    attribute transit { text },
+    attribute families { text },
+    attribute controls { text },
+    attribute dry-runs { text }?,
+    # the AI trial of the controls (controls.rnc's TRIALS), added additively
+    attribute trials { text }?,
+    element lead { text },
+    element unmapped {
+      attribute name { text },
+      attribute home { text },
+      text
+    }*
+  }
+
+# A PROMISE on a door (added additively): made by a decision (BY), to whom (TO), what it promises
+# (WHAT), on what evidence (EVIDENCE), and who may withdraw it (WITHDRAWN-BY: only a decision).
+# Written by stamp-decided.xsl from decided.xml; the door's PROMISED names the same decision.
+promise =
+  element promise {
+    attribute by { text },
+    attribute date { xsd:date },
+    attribute to { text },
+    attribute what { text },
+    attribute evidence { text },
+    attribute withdrawn-by { text }
+  }
+
+# What DECISIONS said about the mapped subsystems (tools/perception/decided.xml, added additively):
+# a subsystem's STATUS (declared, or still a candidate) and the decision that set it (BY), and the
+# promises made for it. Kept apart from what the finder finds (decision of 2026-12-13).
+decided =
+  element decided {
+    attribute version { "0.1" },
+    element subsystem {
+      attribute map { xsd:NCName },
+      attribute status { "declared" | "candidate" },
+      attribute by { text },
+      attribute date { xsd:date },
+      # a declared subsystem's name, where the finder's run named it as a candidate, and what it
+      # was before (added additively, decision of 2026-12-13)
+      attribute name { text }?,
+      attribute was { text }?,
+      mixed {
+        element promise {
+          attribute door { text },
+          attribute by { text },
+          attribute date { xsd:date },
+          attribute to { text },
+          attribute what { text },
+          attribute evidence { text },
+          attribute withdrawn-by { text }
+        }*
+      }
+    }+
+  }
+
+# STABILITY PER LEVEL (decisions of 2026-12-13, 2026-12-13, added additively): for one subsystem, each control
+# level it was judged at, the WINDOW that level is judged over, what was compared and the result.
+# Evidence only: stable sets no reference and makes no promise (decision of 2026-12-13).
+stability =
+  element stability {
+    attribute subsystem { text },
+    element level {
+      attribute name { level-name },
+      attribute window { text },
+      attribute compared { text },
+      attribute result { "stable" | "changed" | "not crossed" | "unmeasured" },
+      text
+    }+
+  }

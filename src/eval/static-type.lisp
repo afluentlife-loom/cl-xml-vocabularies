@@ -230,7 +230,7 @@
         ((null b) a)
         ;; none — a branch that never returns (fn:error) — adds no value
         ;; to the union: `if ($c) then 'a' else error()' is one xs:string
-        ;; (internal record plan-0087 S1)
+        ;; (internal record of 2026-11-05 S1)
         ((eq a :none) b)
         ((eq b :none) a)
         (t (seq->st (tk:seq-join *xpath-item-type-system* (st->seq a) (st->seq b))))))
@@ -372,7 +372,7 @@
                         ;; a member typed none (a call of fn:error) delivers
                         ;; no item: it is left out, so ('a', error()) is one
                         ;; xs:string, and a sequence of nothing else is
-                        ;; none (internal record plan-0087 S1)
+                        ;; none (internal record of 2026-11-05 S1)
                         (let* ((types (mapcar #'static-type-of (rest ir)))
                                (members (remove :none types)))
                           (cond
@@ -419,8 +419,8 @@
                         ;; no type, its default type is item()*.' — and a body's
                         ;; inferred type stands for an omitted result type, as
                         ;; before
-                        ;; Until internal record plan-0090 S5 every parameter was item()*
-                        ;; whatever was declared (internal record plan-0087 Q7), and a declared
+                        ;; Until internal record of 2026-11-06 S5 every parameter was item()*
+                        ;; whatever was declared (internal record of 2026-11-05 Q7), and a declared
                         ;; result, which the parser gives as IR, was handed to
                         ;; FN-SEQ-TYPE-IR as if a string and read unknown.
                         (let* ((params (second ir))
@@ -444,9 +444,17 @@
     ;; --- compile stamps are transparent ----------------------------
     (:xpath-1.0-compat          . ,(lambda (ir) (static-type-of (car (last ir)))))
     (:in-scope-namespaces       . ,(lambda (ir) (static-type-of (car (last ir)))))
-    (:default-element-namespace . ,(lambda (ir) (static-type-of (car (last ir)))))
-    (:default-collation         . ,(lambda (ir) (static-type-of (car (last ir)))))
-    (:static-base-uri           . ,(lambda (ir) (static-type-of (car (last ir))))))
+    ;; These two are CONSed, not written `(:default-... . ,(lambda ...))':
+    ;; SBCL 2.5.11-2.6.2 take a dotted list whose head's name begins
+    ;; "DEF" for a definition when naming the lambda's component, and
+    ;; fail to compile the file (lp#2143114, fixed in 2.6.3; internal record of 2026-12-08).
+    ,(cons :default-element-namespace (lambda (ir) (static-type-of (car (last ir)))))
+    ,(cons :default-collation (lambda (ir) (static-type-of (car (last ir)))))
+    (:static-base-uri           . ,(lambda (ir) (static-type-of (car (last ir)))))
+    ;; read in the language it stamps (decision of 2026-12-04)
+    (:xpath-language-version    . ,(lambda (ir)
+                                     (let ((ck:*language-version* (second ir)))
+                                       (static-type-of (car (last ir)))))))
   "Per-head overrides. A head absent here uses its category default.")
 
 (defparameter +static-type-rules+
@@ -663,12 +671,12 @@
    APPLICATION (an argument is the placeholder `?'), not the result at all
    but a function: %STATIC-PARTIAL-APPLICATION-TYPE.
 
-   Until internal record plan-0087 S1 a partial application was typed as its function's
+   Until internal record of 2026-11-05 S1 a partial application was typed as its function's
    result, starts-with(?, 'a') as xs:boolean, so the XSLT as= door's
    XTTE0570 named xs:boolean for a function item; and none was read as an
    atomic type named `none', one item, so ('a', error()) was two
    guaranteed items and error() under as=\"empty-sequence()\" a static
-   XTTE0570 where evaluation raises FOER0000 (internal record plan-0086 findings)."
+   XTTE0570 where evaluation raises FOER0000 (internal record of 2026-11-05 findings)."
   (if (some #'placeholder-ir-p args)
       (%static-partial-application-type prefix local args)
       (let ((rt (fn-declared-return-type prefix local (length args))))
@@ -939,7 +947,7 @@
 (defun describe-sequence-type (s)
   "A readable spelling of S for a diagnostic — never a heap address. A
    static type that is a sequence type's IR is the message door's,
-   FN:MESSAGE-SEQUENCE-TYPE (internal record plan-0079 S2): this function rendered a
+   FN:MESSAGE-SEQUENCE-TYPE (internal record of 2026-11-04 S2): this function rendered a
    message's type too, and in part — `function(...)', `element()' for
    element(a), `(URI http://www.w3.org/2001/XMLSchema):integer*' for the
    engine's own XSD names, the IR itself for a map or array test. What is
@@ -980,7 +988,7 @@
 
 (defparameter +static-compile-stamps+
   '(:xpath-1.0-compat :in-scope-namespaces :default-element-namespace :default-collation
-    :static-base-uri)
+    :static-base-uri :xpath-language-version)
   "The compile stamps a host wraps an expression in. Each is transparent
    to the type — see their rows in +STATIC-TYPE-HEAD-RULES+ — and the
    structural judgments below look through them the same way, so that a
@@ -1012,9 +1020,9 @@
    to (URI . LOCAL) and matched against an entry whose key is a symbol
    named LOCAL whose namespace URI is URI — read from the registration
    (EQNAME:NAME-URI), never from its package's NAME: a bare-word URI's
-   home is `Q{f.uri}', not \"f.uri\" (internal record plan-0095), and the name compared
+   home is `Q{f.uri}', not \"f.uri\" (internal record of 2026-11-06), and the name compared
    missed every such key, so a necessarily-failing as= over $f:p went
-   unrefused at compile time (internal record plan-0097 S1). NIL when unbound or
+   unrefused at compile time (internal record of 2026-11-06 S1). NIL when unbound or
    unresolvable."
   (cond
     ((symbolp ref) (assoc ref *static-variable-types*))
@@ -1043,7 +1051,7 @@
    — so a TYPED function test of another arity, or of arity one whose
    parameter type is not a subtype of xs:integer, holds no array.
    function(*) and an array or map test may hold one, and answer NIL.
-   Added internal record plan-0087 S1, when a partial application became a function
+   Added internal record of 2026-11-05 S1, when a partial application became a function
    (starts-with(?, 'a') is function(xs:string?) as xs:boolean, which no
    array matches)."
   (and (consp item-type) (eq (first item-type) :function-test)
@@ -1057,11 +1065,11 @@
   "No item of item type INFERRED can EVER be converted to ATOMIC item type
    REQUIRED: STATIC-ITEM-RELATION answers :disjoint under the rules of the
    language version in force — XPath 3.1's function conversion rules (XPath 3.1 §3.1.5.2),
-   4.0's coercion rules. ONE JUDGMENT since internal record plan-0087 S4, the argument
+   4.0's coercion rules. ONE JUDGMENT since internal record of 2026-11-05 S4, the argument
    check's: until then this door decided atomic types alone, by 3.1's
    rules whatever the version, so under XSLT 4.0 `as=\"xs:anyURI\"
    select=\"'a'\"' in an untaken branch was a static XTTE0570 for a value
-   4.0's coercion casts (internal record plan-0087 S1's cell). xs:untypedAtomic is still
+   4.0's coercion casts (internal record of 2026-11-05 S1's cell). xs:untypedAtomic is still
    never decided here: its one refusal is XPTY0117, a code no as= door
    raises. Anything the relation does not decide (a node atomized, item(),
    a user-derived type, function(*), a choice) is NOT decided: abstaining is
@@ -1075,7 +1083,7 @@
        ;; judgments were one: widened to node, map and array types it
        ;; refused a placeholder body XTTE0780 ahead of the mandatory
        ;; static error a stylesheet carried (engine-gap gap59's XTSE3070
-       ;; cells, internal record plan-0087 S6)
+       ;; cells, internal record of 2026-11-05 S6)
        (eq (xt:item-type-kind required) :atomic-type)
        (eq (static-item-relation inferred required
                                  (if (eq ck:*language-version* :4.0) :4.0 :3.1))
@@ -1089,7 +1097,7 @@
    optional type (min 0) never fail — the empty value might be the one
    produced."
   (cond
-    ;; none has no value to fail: the expression never returns (internal record plan-0087
+    ;; none has no value to fail: the expression never returns (internal record of 2026-11-05
     ;; S1; it read as one atomic item, so error() under
     ;; as=\"empty-sequence()\" was a static XTTE0570 for an evaluation that
     ;; raises FOER0000)
@@ -1162,13 +1170,13 @@
        inferred))))
 
 ;;; ---------------------------------------------------------------
-;;; The static check of built-in arguments (internal record plan-0087 S4)
+;;; The static check of built-in arguments (internal record of 2026-11-05 S4)
 ;;;
 ;;; David's direction of 2026-10-19 is that errors are caught at parse;
-;;; his decision on internal record plan-0086 Q1 is a CL-only permissive check of the
+;;; his decision on internal record of 2026-11-05 Q1 is a CL-only permissive check of the
 ;;; arguments of built-in calls, raising ONLY what no value of the
 ;;; argument's inferred type survives. The permission, verbatim
-;;; (internal record plan-0086 S1, internal record plan-0086 (spec-quotations.xml)):
+;;; (internal record of 2026-11-05 S1, internal record of 2026-11-05):
 ;;; spec:xquery-31#id-static-typing-feature, "If an implementation does
 ;;; not provide the Static Typing Feature, then it MUST NOT report type
 ;;; errors during the static analysis phase except in cases where the
@@ -1181,14 +1189,14 @@
 ;;; rules"; and for a branch never taken,
 ;;; spec:xpath-40#id-guarded-expressions, "nor does it remove the option
 ;;; to report statically detectable type errors". The judgment was
-;;; measured first as tools/static-arg-probe.lisp (internal record plan-0086): 0 verdicts
+;;; measured first as tools/static-arg-probe.lisp (internal record of 2026-11-05): 0 verdicts
 ;;; moved in four corpora when it raised.
 ;;; ---------------------------------------------------------------
 
 (defvar *static-argument-check-suppressed* nil
   "True while the expressions being analysed are ones the argument check
    must not refuse at analysis, whatever their arguments. Bound by the
-   engine itself at the boundaries internal record plan-0087 S4 read, never by a user: an
+   engine itself at the boundaries internal record of 2026-11-05 S4 read, never by a user: an
    xsl:try's own select and sequence constructor (XSLT::COMPILE-XSL-TRY —
    its catch clauses are checked), and fn:transform, whose stylesheet is
    compiled at run time. The walk itself skips an XQuery try target and an
@@ -1217,7 +1225,7 @@
    xs:float and xs:double to one another (to xs:decimal failing on NaN and
    the infinities), xs:string and xs:anyURI both ways, xs:hexBinary and
    xs:base64Binary both ways. A table rather than a cond so
-   %STATIC-ATOMIC-RELATION-40 stays a lookup (internal record plan-0087 S6, the complexity
+   %STATIC-ATOMIC-RELATION-40 stays a lookup (internal record of 2026-11-05 S6, the complexity
    band).")
 
 (defun %static-atomic-relation-40 (ia ra)
@@ -1267,7 +1275,7 @@
    string to a number) is :overlap, never :subsumed. A type the engine
    cannot identify (a schema's own), and a list type (XPST0051 is the
    engine's own answer), are :overlap: abstaining where it cannot decide.
-   Promoted from tools/static-arg-probe.lisp (internal record plan-0086 S2) in internal record plan-0087
+   Promoted from tools/static-arg-probe.lisp (internal record of 2026-11-05 S2) in internal record of 2026-11-05
    S4; each generation's tail is its own function
    (%STATIC-ATOMIC-RELATION-31, -40) since S6, for the complexity band."
   (let ((ia (%atomic-identity ii))
@@ -1370,7 +1378,7 @@
    function, a partial application), which the inferred type may have
    lost. THE ONE ITEM-LEVEL JUDGMENT of `necessarily fails': the argument
    check reads it (STATIC-ARGUMENT-CLASS) and so does the as= door
-   (%STATIC-ITEMS-NECESSARILY-DISJOINT-P), since internal record plan-0087 S4.
+   (%STATIC-ITEMS-NECESSARILY-DISJOINT-P), since internal record of 2026-11-05 S4.
 
    Decided: item() required takes anything. An atomic, or a node of a kind
    that is never a function, where a function, map or array is required:
@@ -1474,7 +1482,7 @@
                 (cond ((>= imin 1) (values :error code why))
                       ((>= rmin 1) (values :error code (format nil "~a; the empty value fails the cardinality" why)))
                       ;; implausible: counted, never raised, so no code
-                      ;; (David's decision on internal record plan-0086 Q4)
+                      ;; (David's decision on internal record of 2026-11-05 Q4)
                       ((eq version :4.0) (values :implausible nil why))
                       (t (values :unknown nil (format nil "~a; the empty value passes" why)))))
                (:subsumed
@@ -1500,7 +1508,7 @@
    than allowed; a function the text names with an arity the generation's
    coercion refuses; a conditional both of whose branches are :error.
    :fine when every value converts. :implausible (4.0 only, counted and
-   never raised: David's decision on internal record plan-0086 Q4) when only the empty
+   never raised: David's decision on internal record of 2026-11-05 Q4) when only the empty
    sequence can pass (spec:xpath-40#id-implausible-coercions); in 3.1 that
    is :unknown, the empty value passing. The EMPTY SEQUENCE is never
    :error where REQUIRED admits it; XS:UNTYPEDATOMIC never :error against
@@ -1508,8 +1516,8 @@
    where its cast cannot fail; FUNCTION CONVERSION :error only for a
    non-function or an arity the generation refuses; NONE (a call of
    fn:error, which never returns) :unknown. Promoted from
-   tools/static-arg-probe.lisp's CLASSIFY-ARGUMENT (internal record plan-0086 S2) in
-   internal record plan-0087 S4, the probe's two corrections to the inference now
+   tools/static-arg-probe.lisp's CLASSIFY-ARGUMENT (internal record of 2026-11-05 S2) in
+   internal record of 2026-11-05 S4, the probe's two corrections to the inference now
    STATIC-TYPE-OF's own (S1); its parts are their own functions since S6
    (%STATIC-ARGUMENT-STRUCTURAL, %STATIC-ARGUMENT-BY-OCCURRENCE)."
   (let* ((arg (%static-unstamped arg))
@@ -1557,7 +1565,7 @@
    for anything else. A call with a keyword argument answers :keywords
    instead, its positions being its keywords'. ERRORS-ONLY: an event only
    for an argument of class :error — the others are classified and
-   dropped, no plist built and no inferred type printed (internal record plan-0164 S2)."
+   dropped, no plist built and no inferred type printed (internal record of 2026-11-10 S2)."
   (let* ((args (call-args form)) (arity (length args)))
     (if (some #'keyword-argument-ir-p args)
         :keywords
@@ -1582,7 +1590,7 @@
                                       :why why :version version
                                       (when (member class '(:error :implausible))
                                         ;; the function's expanded name, for the
-                                        ;; message's canonical clause (internal record plan-0090 S3)
+                                        ;; message's canonical clause (internal record of 2026-11-06 S3)
                                         (list :uri (ignore-errors (cl-xml-vocabularies/eqname:name-uri sym))
                                               :call (let ((*print-pretty* nil) (*print-length* 12) (*print-level* 6))
                                                       (prin1-to-string form))))))))))))))
@@ -1609,12 +1617,12 @@
    are applied'); the target of an XQuery try, whose dynamic errors and
    type errors the catch clauses may answer while a static one they cannot
    (spec:xquery-31#id-try-catch, `Static errors are not caught by the
-   try/catch expression'; internal record plan-0087 QUESTIONS.md); a call with a keyword
+   try/catch expression'; internal record of 2026-11-05 QUESTIONS.md); a call with a keyword
    argument, whose positions are its keywords'; a placeholder.
 
    ERRORS-ONLY: only the :error events, the others classified and dropped
    (%STATIC-CALL-ARGUMENT-EVENTS) — all STATIC-CHECK-BUILTIN-ARGUMENTS
-   asks. Measured (internal record plan-0164 S2): printing every argument's inferred type
+   asks. Measured (internal record of 2026-11-10 S2): printing every argument's inferred type
    and building its plist was four fifths of what the check consed —
    161,424 of 199,984 B over QT3 fn/compare's 96 cases — for events the
    check then dropped."
@@ -1660,7 +1668,7 @@
   "Raised at static analysis: evaluating the call is guaranteed to fail, wherever it stands."
   "The last sentence of the static check's message
    (STATIC-CHECK-BUILTIN-ARGUMENTS): what tells a reader, and a cell, that
-   the analysis raised it and not the call. Since internal record plan-0090 S3 the message
+   the analysis raised it and not the call. Since internal record of 2026-11-06 S3 the message
    begins as the run-time door's does — `XPTY0004: function fn:abs, argument
    1: cannot convert …' — so this sentence is the one difference a test may
    select on; it read `Static analysis: argument 1 of fn:abs#1 …' until
@@ -1674,11 +1682,11 @@
    namespace-sensitive type is required — whether or not the call is ever
    evaluated; return NIL otherwise. Nothing that might succeed is raised:
    :unknown, :fine and 4.0's :implausible never are (David's decision on
-   internal record plan-0086 Q4 leaves the implausible-expression error alone). Inert while
+   internal record of 2026-11-05 Q4 leaves the implausible-expression error alone). Inert while
    *STATIC-ARGUMENT-CHECK-SUPPRESSED*. Asked by the two static-analysis
-   doors (internal record plan-0087 S4): REQUIRE-RESOLVABLE-NAMES — the XPath main pass, an
+   doors (internal record of 2026-11-05 S4): REQUIRE-RESOLVABLE-NAMES — the XPath main pass, an
    XQuery query body, each declared function body — and the XSLT
-   compiler's expression door, XSLT::COMPILE-XPATH; internal record plan-0080 Q2's
+   compiler's expression door, XSLT::COMPILE-XPATH; internal record of 2026-11-04 Q2's
    `if (true()) then 0 else collection('a', 'b')' is refused here."
   (unless (or *static-argument-check-suppressed*
               ;; XPath 1.0 compatibility mode is in force for the whole
@@ -1692,12 +1700,12 @@
         ;; gives, not XPATH-TYPE-ERROR's string: its callers compare keywords
         ;; (COERCE-ITEM-TO-CHOICE), and the same error must read the same
         ;; from either door (xsd-migration-test's (:error :XPTY0004), i54).
-        ;; The function and the argument in internal record plan-0084's canonical clause,
+        ;; The function and the argument in internal record of 2026-11-05's canonical clause,
         ;; `function fn:abs, argument 1:', spelled by the function the
         ;; run-time door's conversion error names its function with
         ;; (FN:MESSAGE-EQNAME, under MESSAGE-FUNCTION-REFERENCE), so the two
         ;; doors read alike; what follows names a static type where the
-        ;; run-time door names a value (internal record plan-0090 S3, internal record plan-0087 Q5).
+        ;; run-time door names a value (internal record of 2026-11-06 S3, internal record of 2026-11-05 Q5).
         (let ((code (or (getf bad :code) "XPTY0004")))
           (error 'xpath-type-error
                  :code (intern code :keyword)

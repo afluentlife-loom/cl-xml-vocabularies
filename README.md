@@ -2,27 +2,40 @@
 
 XPath, XSLT and XQuery in Common Lisp, with XML Schema, RELAX NG, Schematron, RDF and SPARQL, tested on W3C suites
 
-An XML processing stack for SBCL: an XML reader, XPath 3.1 and the 4.0
+<!-- made: ai-drafted -->
+
+An XML processing stack for SBCL and Clozure CL. It includes an XML reader, XPath 3.1 and the 4.0
 drafts, XSLT 3.0 and the 4.0 draft, XQuery 3.1 and XQueryX, XML Schema 1.1
 types, RELAX NG, ISO Schematron, XLink, XPointer, XInclude, RDF 1.1 and
 SPARQL 1.1. XML namespaces map to Lisp packages and schema types to CLOS
 classes.
 
-Its newest recorded gate run, at commit `575d76a7`, passed 466,668 checks
-with no unexpected failure: 584 known failures are booked by name, each
-with its reason, and none is counted as a pass. Among the suites,
-31,505 of the 31,821 cases of W3C's XPath and XQuery 3.1 test suite pass
-([Conformance, measured](#conformance-measured)).
+MIT licence ([`LICENSE`](LICENSE)). Third-party material in the tree keeps
+its own licence ([`NOTICE`](NOTICE)).
 
-MIT licence ([`LICENSE`](LICENSE)); third-party material in the tree keeps
-its own licence ([`NOTICE`](NOTICE)). After the [install](#install), one
-line loads the engine:
+After the [install](#install), one line loads the engine:
 
 ```lisp
 (ql:quickload :cl-xml-vocabularies/impl)
 ```
 
-[Four short examples](#examples) of the Lisp API come first below.
+Then parse a document and ask XPath of it. The comment is what the form returns:
+
+```lisp
+(cl-xml-vocabularies/eval:evaluate-xpath "string-join(//item, ' and ')"
+ :environment (cl-xml-vocabularies/eval:make-environment
+               :context-item (cl-xml-vocabularies/dom:parse-xml
+                              "<menu><item>tea</item><item>cake</item></menu>")))
+;; => "tea and cake"
+```
+
+[Four more examples](#examples) of the Lisp API follow the table of contents.
+
+Its newest recorded gate run, at commit `575d76a7`, passed 466,668 checks
+with no unexpected failure. Its 584 known failures are booked by name, each
+with its reason. None is counted as a pass. Among the suites,
+31,505 of the 31,821 cases of W3C's XPath and XQuery 3.1 test suite pass
+([Conformance, measured](#conformance-measured)).
 
 ## Table of Contents
 
@@ -145,6 +158,10 @@ details.
 
 ## Background
 
+<!-- FOR DAVID: your own account of why you built this goes here, in your words.
+     This place was left empty on purpose (decision of 2026-12-06's lane); nothing has been
+     written for you. Delete this comment when the paragraph is in. -->
+
 One maintainer builds this engine with AI coding agents
 working in parallel; every change lands through one gate, a script that
 runs the W3C test suites and the project's own checks and must report
@@ -154,8 +171,9 @@ each has failed.
 
 Comments and documents cite the project's process records, where each
 change was planned, measured and falsified. Those records are not
-published: a citation names the record behind a change, not a page you
-can open.
+published: in the published tree such a citation reads "internal record of"
+and the record's date, and a decision the maintainer took reads "decision
+of" and its date. Each tells you when, not a page you can open.
 
 **Saxon.** Saxon-HE is open source under the MPL-2.0, and none of it is copied
 here. It is run as a black box, its outputs and times compared with this
@@ -173,35 +191,107 @@ an AI model met it in training is not something this project can know.
 
 ## Install
 
-You need SBCL 2.6.9, git and curl. Nothing else is assumed: the steps
-below start from an empty home directory.
+You need SBCL (the latest release or one from the 12 months before it;
+[below](#dependencies) says which are measured) or Clozure CL (below), git
+and curl. Nothing else is assumed: the steps below start from an empty home
+directory.
 
 ### Dependencies
 
-- **SBCL only, 2.6.9 exactly.** The code uses SBCL extensions directly
+- **SBCL and Clozure CL are supported.** This is an early release, and
+  Clozure CL support is new in it. SBCL is described first, then Clozure CL.
+- **SBCL: the latest release and every release of the 12 months
+  before it.** The code uses SBCL extensions directly
   (`sb-ext`, `sb-unicode`, `sb-thread`, `sb-concurrency`, `sb-introspect`,
-  `sb-md5`, `sb-mop`) and the systems `:require` SBCL contribs
-  unconditionally; other implementations are not supported. The release
-  is built and gated on SBCL 2.6.9 (arm64 macOS and x86-64 Linux). The
-  reason it is pinned: besides the exported extensions above, `src/`
+  `sb-posix`, `sb-md5`, `sb-mop`) and the systems `:require` SBCL contribs
+  unconditionally when loaded on SBCL (Clozure CL is below). Each release
+  is gated on the oldest and the newest SBCL of that window by the full
+  gate, and on every version between by the census check below
+  ([`docs/dist-readiness.md`](docs/dist-readiness.md#sbcl) says how).
+  Measured for this tree: on arm64 macOS (macOS 27), SBCL 2.6.6 to 2.6.11
+  load the engine and every system of its three `.asd` files and pass the
+  census check; 2.6.6 and 2.6.11 ran the full gate against 2.6.9's.
+  2.6.11 moved no failing case. 2.6.6 moved five checks, none of them a
+  wrong answer: three performance limits (byte scanning is slower without
+  `sb-simd`; the other two were within their limits when run alone), a
+  memory test that counts what the garbage collector can still reach
+  (2.6.6 leaves one more chunk of a streamed average reachable, and the
+  amount stays bounded), and one cold-compile check that passed when run
+  alone. SBCL 2.5.11 to 2.6.5, in the window by date, do not run on
+  macOS 27 at all (SBCL 2.6.6 moved a fixed memory address for it), and before
+  2.6.7 SBCL has no `sb-simd` on arm64, so byte scanning takes its scalar
+  loop. On x86-64 Linux (Ubuntu 24.04), all thirteen, SBCL 2.5.11
+  to 2.6.11, load the engine and every system of its three `.asd` files (the
+  two contrib systems that need lwcells, and three systems whose dependencies
+  were not installed there, aside) and pass the census check; 2.5.11 and
+  2.6.11 ran the full gate against 2.6.9's. 2.6.11 moved no failing case.
+  2.5.11 moved 22 grouping cases, a wrong answer: before 2.6.2 SBCL rounds a
+  ratio to a float wrongly, and the grouping keys used that rounding (repaired:
+  they use the engine's own). Four cases still move there: three float tests
+  whose reference is that same SBCL rounding, and one case that fails on
+  every version but records a different failure.
+  The development pin is SBCL 2.6.9: development, and every performance
+  number this README gives, use it. Why a window and not any SBCL: besides the
+  exported extensions above, `src/`
   reaches into SBCL internals that SBCL does not promise to keep between
   releases (names in `sb-kernel`, `sb-impl`, `sb-vm`, `sb-int` and
   `sb-unix`, for example array storage, raw float bits, float trap modes,
-  the control stack, system calls and function encapsulation), and some
-  behaviour differs by platform (on arm64 the float-mode switch compiles
-  inline; on x86-64 it is a call). No other version is gated, so an upgrade
-  is a change to check. On another SBCL, an internal name that is missing
-  stops the load at the file that reads it, with an error that names it; a
-  load that finishes does not show that the answers are right, so run the
-  gate before relying on it.
+  the control stack, system calls and function encapsulation), all of them
+  in one file, `src/host/facade.lisp`, which the rest of `src/` calls; and
+  some behaviour differs by platform (on arm64 the float-mode switch
+  compiles inline; on x86-64 it is a call). A version outside the window
+  is not gated, so it is a change to check. On another SBCL, an internal name that
+  is missing stops the load at the file that reads it, with an error that names it
+  (for `src/`, the facade); a load that finishes does not show that the
+  answers are right, so run the gate before relying on it.
   [`docs/sbcl-dependence.md`](docs/sbcl-dependence.md) is the census of
   every SBCL name the code uses — what each is for, whether SBCL exports
   it, its sites and its alternative — with the upgrade's steps in order and
   what each failure means; the gate's dependency-pins label holds the
-  census against the running SBCL and reports a version other than 2.6.9.
+  census against the running SBCL and reports a version other than the pin.
   To move to another SBCL, follow those steps, then run the whole gate
   ([`docs/testing.md`](docs/testing.md)) on each platform before relying
   on it.
+- **Clozure CL: the reference is master at commit a150bf4b; the 1.14
+  release is a second run.** For Clozure CL, "supported" means two
+  things, both measured. Every system this
+  repository defines loads, from cold (60 of 60, on master and on 1.14,
+  arm64 macOS). And the W3C test cases the gate runs give the same result
+  on Clozure CL as on SBCL, case by case. The gate checks this in the same
+  run: a cold Clozure CL child runs the cases, the gate's SBCL runs them
+  too, and each case's outcome and error code are compared. Its labels
+  are `ccl-smoke` (DOM and XPath expressions, compared value by value),
+  `ccl-qt3` and `ccl-qt3-full` (every QT3 test set the gate runs),
+  `ccl-xslt30` (the XSLT 3.0 cases the gate passes) and, when asked for,
+  `ccl-xslt30-full` (the rest of the XSLT 3.0 suite: three of its 14,600
+  cases differ, each by running past the per-case time limit). A host
+  with no Clozure CL skips them by name. Clozure CL runs the suites
+  several times slower than SBCL. Its own implementation-specific code is
+  in the same host layer as SBCL's, `src/host/`, one backend each; what
+  differs between the two, and why, is in
+  [`data/host-differences.sexp`](data/host-differences.sexp).
+
+  **A compiler defect this library avoids.** Clozure CL's compiler, on
+  ARM64 and x86-64, compiles one shape of code wrongly: a store into a
+  specialised array whose value is itself the value of another such
+  store, as in `(setf (aref w 0) (setf (aref v 0) x))`. This library's
+  code is written so that it never takes that shape, and loading it
+  changes nothing in Clozure CL's compiler. For users who want the fix in their own
+  image, the optional system `cl-xml-vocabularies/ccl-store-patch` applies
+  the one-line source fix to the running compiler when it is loaded
+  explicitly, before the code that needs it is compiled; nothing loads it
+  otherwise. The fix will be offered to Clozure CL.
+
+  **The ephemeral collector.** Clozure CL kernels without a fix made on
+  master in November 2026, 1.14 among them, can corrupt a key-weak hash
+  table that one thread writes while other threads allocate. Where the
+  running kernel is not known to carry that fix, the engine turns Clozure
+  CL's ephemeral (generational) garbage collector off when it makes its
+  first such table, so every collection is a full one. On master
+  a150bf4b, or a release after 1.14, the collector is left on. One line
+  says which, the first time. `CCL_KERNEL_WEAK_FIX=1` in the environment
+  tells the engine that a kernel it does not recognise carries the fix
+  (one you rebuilt with it, say); `0` tells it the kernel does not.
 - **Quicklisp, at its 2026-01-01 dist**, for the third-party libraries
   (alexandria, cl-ppcre, cxml, fxml, ironclad and others). The release of
   each that the gate runs against is pinned in
@@ -294,9 +384,14 @@ below start from an empty home directory.
    compiled files. On a 24-core x86-64 Linux host the first load took 52
    seconds (2026-12-02).
 
+On Clozure CL, type the same forms at its prompt in place of the `sbcl`
+command lines: `(load "quicklisp.lisp")` and the `install` form of step 1,
+then `(load "~/quicklisp/setup.lisp")` and `(ql:add-to-init-file)`; step 2
+as written; then `(ql:quickload :cl-xml-vocabularies/impl)`.
+
 ## Usage
 
-At an SBCL prompt (`sbcl`), after the install:
+At an SBCL prompt (`sbcl`) or a Clozure CL one, after the install:
 
 ```lisp
 (ql:quickload :cl-xml-vocabularies/impl)
@@ -398,6 +493,17 @@ SCXML 1.0. How to run the gate yourself, and where each corpus comes from:
 
 ## Performance, measured
 
+The headline figure is the **precompiled** run: the stylesheet compiled once
+beforehand, then the source parsed, transformed and serialised. It is set
+beside the Rust port's parse, transform and serialise, with the cold run
+(compile included) and a recompile after a small edit in the same table, in
+[`docs/performance.md`](docs/performance.md), each figure naming the machine it
+was measured on. The precompiled run has so far been measured on an x86-64
+Linux machine only (2026-12-06: per case, 0.756 of the cold time, geometric
+mean over 111 cases); on the Apple silicon Mac below it is not yet measured.
+The same page gives the memory a document and a query take, the heap to size
+for, and the in-memory tree's limits.
+
 <!-- performance -->
 Measured on one machine, an Apple silicon Mac, 18 cores, 48 GiB, macOS 27.0.1, over the
 93 cases of Saxonica's XT-Speedo benchmark (pinned in
@@ -405,22 +511,23 @@ Measured on one machine, an Apple silicon Mac, 18 cores, 48 GiB, macOS 27.0.1, o
 Saxon-HE 13.0 on OpenJDK 27.0.1 and SaxonC-HE 12.9 all ran correctly. At
 commit `19663355f` (2026-12-03) this engine's time end to end — compile, parse,
 transform, serialise — was 1.229 times Saxon-HE 13.0's (this engine
-slower), as the geometric mean of the per-case ratios, best of 5 runs each
-(internal record plan-0729); in the same run SaxonC-HE 12.9 took 1.264 times Saxon-HE 13.0's
+slower), as the geometric mean of the per-case ratios, best of 5 runs each;
+in the same run SaxonC-HE 12.9 took 1.264 times Saxon-HE 13.0's
 time. Of the 130 cases this engine fails 21 and answers 2 wrongly; 15
 use the XSLT 3.0 drafts' map syntax, which it declines
 ([`docs/declined-features.md`](docs/declined-features.md)) and Saxon-HE 13.0
 refuses too. The numbers are written from the run's table,
 [`data/xt-speedo-run.tsv`](data/xt-speedo-run.tsv), by
 [`tools/readme-performance.lisp`](tools/readme-performance.lisp). The
-harness that runs every engine is not in this tree (plan-0705);
+harness that runs every engine is not in this tree;
 [`tools/xt-speedo.lisp`](tools/xt-speedo.lisp) runs this engine's side.
 <!-- /performance -->
 
 ## Not supported
 
-- **Lisp implementations other than SBCL**, and SBCL versions other than
-  2.6.9 without a check (above).
+- **Lisp implementations other than SBCL and Clozure CL**, SBCL versions
+  other than 2.6.9 without a check, and Clozure CL versions other than
+  1.14 and master a150bf4b (above).
 - **Windows.** The gate runs on arm64 macOS and x86-64 Linux only.
 - **XQuery and XPath Full Text, the Static Typing Feature**, and the other
   features the gate declines, each with its reason:
@@ -436,6 +543,12 @@ harness that runs every engine is not in this tree (plan-0705);
   ([`docs/status.md`](docs/status.md) counts them).
 - **Untrusted input.** The engine is not hardened for untrusted
   stylesheets, queries or documents: see [`SECURITY.md`](SECURITY.md).
+- **The implementation layer's old names.** The system
+  `cl-xml-vocabularies/sbcl`, the package nickname
+  `CL-XML-VOCABULARIES/SBCL` and the local nickname `sbcl` in the engine's
+  packages were an alias for one release (0.1.0) and are gone in 0.2.0.
+  Depend on `cl-xml-vocabularies/host` and write `host:NAME` or
+  `cl-xml-vocabularies/host:NAME`.
 
 ## Extensions
 
@@ -452,6 +565,8 @@ rules: [`docs/extensions.md`](docs/extensions.md).
 - [`docs/testing.md`](docs/testing.md) — the gate, the test corpora and
   how to run them.
 - [`docs/status.md`](docs/status.md) — what is not done yet, measured.
+- [`docs/performance.md`](docs/performance.md) — run time, memory per
+  document and per query, sizing a heap, and the in-memory tree's limits.
 - [`docs/release-scorecard.md`](docs/release-scorecard.md),
   [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md) — the
   numbers above, suite by suite, and what is declined.

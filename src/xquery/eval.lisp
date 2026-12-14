@@ -14,7 +14,9 @@
 ;;;;      of fragments.
 ;;;;
 ;;;;   2. Constructor form (heads :element :attribute :text :document
-;;;;      :comment :pi) — handled here. Builds STP nodes directly.
+;;;;      :comment :pi) — handled here. Builds the engine's own tree:
+;;;;      an element held as a PENDING-ELEMENT, emitted once through the
+;;;;      sink protocol into a piece builder (cxml-stp until 2026-10-02).
 ;;;;      Sub-expressions in name/value/content slots are evaluated
 ;;;;      via EVAL-S-XQUERY (recursively), which in turn delegates
 ;;;;      atomic and path expressions to the XPath evaluator.
@@ -186,10 +188,10 @@
 (defun eval-s-xquery (form &key environment)
   "EVAL-S-XQUERY-1 inside every optional extension's wrapper that is on
    (*QUERY-EXTENSIONS*), the first registered outermost. A foreign node in
-   ENVIRONMENT's context item or variables is admitted first (internal record plan-0382:
+   ENVIRONMENT's context item or variables is admitted first (internal record of 2026-11-19:
    EVAL::ADMIT-ENVIRONMENT, the door EVALUATE-XPATH keeps too), and the
    caller receives its own nodes back, each node of an admitted copy as its
-   FOREIGN-ORIGIN (NAV:ORIGIN-VALUE, internal record plan-0390). The prolog's own wrappers
+   FOREIGN-ORIGIN (NAV:ORIGIN-VALUE, internal record of 2026-11-19). The prolog's own wrappers
    (EVAL-IMPORT-SCHEMAS and its siblings) re-enter here and hand their
    module's value straight up; mapping again finds nothing to map."
   (when environment
@@ -225,7 +227,7 @@
    …and with XQuery's own predeclared prefixes behind them
    (ENV-WITH-PREDECLARED-NAMESPACES, 2026-10-08).
 
-   An engine entry point (internal record plan-0384): outside every engine scope it
+   An engine entry point (internal record of 2026-11-19): outside every engine scope it
    re-enters itself inside DOM:WITH-ENGINE-SCOPE, so a query's run state
    is its own."
   (dom:enter-engine-scope eval-s-xquery-1 (eval-s-xquery-1 form environment))
@@ -234,10 +236,10 @@
          ;; its static context (EVAL::*XSLT-FUNCTIONS-VISIBLE*)
          (eval::*xslt-functions-visible* nil)
          ;; …and a `for … return' is a FLWOR (XQuery 3.1 §3.12), asked by
-         ;; that name though XPath's EVAL-FOR evaluates it (decision 860)
+         ;; that name though XPath's EVAL-FOR evaluates it (decision of 2026-11-24)
          (eval::*for-expression-name* "a FLWOR")
          ;; …and its predeclared prefixes are the ones a message writes:
-         ;; a declared function is local:f#1 (internal record plan-0084 S4)
+         ;; a declared function is local:f#1 (internal record of 2026-11-05 S4)
          (dom:*message-namespace-role* :xquery)
          (dom:*static-namespace-bindings*
            (or (eval::environment-namespace-bindings env)
@@ -438,7 +440,7 @@
      :CALL-via-(:QFUNC …) — intercepted before XPath dispatch when
                             the function is in *USER-FUNCTIONS*
 
-   Every form is one step of the evaluation's meter (internal record plan-0459)."
+   Every form is one step of the evaluation's meter (internal record of 2026-11-22)."
   (dom:meter-tick)
   (cond
     ((null form) nil)
@@ -454,7 +456,7 @@
     ((constructor-form-p form)  (eval-constructor form env))
     ((typeswitch-form-p form)   (eval-typeswitch form env))
     ((switch-form-p form)       (eval-switch form env))
-    ;; A :try is no arm here (internal record plan-0331): it falls to the XPath evaluator,
+    ;; A :try is no arm here (internal record of 2026-11-16): it falls to the XPath evaluator,
     ;; whose OTHERWISE arm takes it from EVAL:*IR-EXTENSION-FORMS* — EVAL-TRY,
     ;; registered at this file's foot, or what an optional extension
     ;; registers over it (cl-xml-vocabularies/xquery-update's EVAL-XQUF-TRY,
@@ -534,7 +536,7 @@
              (eval:eval-xpath-ir `(:instance-of (:variable ,g) ,type) env+))
       ;; CODE: XPTY0004, or FOQM0005 for a value fn:load-xquery-module
       ;; supplies (*SUPPLIED-VALUE-TYPE-ERROR*)
-      ;; an XQUERY-ERROR of the code's kind (internal record plan-0640)
+      ;; an XQUERY-ERROR of the code's kind (internal record of 2026-12-01)
       (xquery-coded-error
        code (format nil "~A: the value bound to $~A does not ~
                          match its declared type ~A"
@@ -741,7 +743,7 @@
    list of its orderspecs' values (an atomic value, or NIL for the empty
    sequence), which the sort compares. \"For each tuple in the input
    tuple stream, the orderspecs are evaluated, using the variable bindings
-   in that tuple\" (XQuery 3.1 §3.12.8) — once per tuple. Until internal record plan-0604
+   in that tuple\" (XQuery 3.1 §3.12.8) — once per tuple. Until internal record of 2026-11-28
    (2026-11-28) the values were dropped here and TUPLES-LESS-P evaluated
    both tuples' orderspecs again at every comparison: n + 2C evaluations
    for n tuples, so a key holding a copy modify applied 9 pending update
@@ -773,7 +775,7 @@
   "Sort STREAM by the order-by specs. Each spec is either an
    expression (asc default) or (expr [:asc|:desc]
    [:empty :greatest|:least]). Each tuple is sorted with the keys
-   CHECK-ORDER-KEYS evaluated for it, once (XQuery 3.1 §3.12.8; internal record plan-0604)."
+   CHECK-ORDER-KEYS evaluated for it, once (XQuery 3.1 §3.12.8; internal record of 2026-11-28)."
   (let* ((specs (rest clause))
          (keyed (mapcar #'cons stream (check-order-keys specs stream))))
     (mapcar #'car (stable-sort keyed (lambda (a b) (tuples-less-p (cdr a) (cdr b) specs))))))
@@ -781,7 +783,7 @@
 (defun apply-return-clause (clause stream)
   "Evaluate the :return body once per tuple, concatenate the
    resulting sequence fragments — each asked for, `a FLWOR', before it is
-   held (internal record plan-0506, decision 827)."
+   held (internal record of 2026-11-24, decision of 2026-11-24)."
   (let ((body (second clause)))
     (loop for tuple in stream
           for fragment = (sequence-of (eval-form body tuple))
@@ -822,7 +824,7 @@
    Each spec: an expression (asc), or (expr [:asc|:desc]
    [:empty :greatest|:least]). A and B are the two tuples' KEYS, one value
    per spec, as CHECK-ORDER-KEYS evaluated them: nothing is evaluated here
-   (until internal record plan-0604, 2026-11-28, both tuples' orderspecs were evaluated
+   (until internal record of 2026-11-28, 2026-11-28, both tuples' orderspecs were evaluated
    again at every comparison)."
   (loop for spec in specs
         for va in a
@@ -1042,7 +1044,7 @@
    the fix below is verified by direct probe instead.
 
    Two dateTimes, dates or times order by instant since 2026-10-08
-   (FN::TEMPORAL-INSTANT-LESS-P, internal record plan-0003 S12). STILL WRONG HERE, deliberately
+   (FN::TEMPORAL-INSTANT-LESS-P, internal record of 2026-10-26 S12). STILL WRONG HERE, deliberately
    out of scope: every OTHER non-string non-number type -- durations, QNames,
    the Gregorian types -- falls to the PRINC-TO-STRING arm and is ordered by struct
    printout. (xs:decimal and typed-value-wrapped numbers did too until
@@ -1105,7 +1107,7 @@
       ((and (xt:base64-binary-p ua) (xt:base64-binary-p ub))
        (fn:binary-octets-less-p (xt:binary-octets ua) (xt:binary-octets ub)))
       ;; two dateTimes, dates or times by instant (FN::TEMPORAL-INSTANT-LESS-P,
-      ;; shared with fn:sort; internal record plan-0003 S12, 2026-10-08)
+      ;; shared with fn:sort; internal record of 2026-10-26 S12, 2026-10-08)
       ((nth-value 1 (fn::temporal-instant-less-p ua ub)) (values (fn::temporal-instant-less-p ua ub)))
       (t (string< (princ-to-string a) (princ-to-string b))))))
 
@@ -1114,7 +1116,8 @@
 ;;; ===================================================================
 
 (defun eval-constructor (form env)
-  "Build an STP node from a constructor FORM. Sub-expressions in
+  "Build a node of the engine's own tree (a piece, through the piece
+   builder) from a constructor FORM. Sub-expressions in
    :name / :namespace / :attrs / :value / :content slots are
    evaluated via EVAL-FORM (recursively)."
   (case (first form)
@@ -1192,7 +1195,7 @@
                            ;; standard coercion rules are now applied to the
                            ;; expression that delivers the computed node
                            ;; name … a value of type xs:anyURI is now
-                           ;; accepted' (Issue 2663 PR 2665; internal record plan-0017 S9,
+                           ;; accepted' (Issue 2663 PR 2665; internal record of 2026-10-27 S9,
                            ;; 2026-10-27) — promoted to xs:string
                            (and (eq type :anyURI)
                                 (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)))
@@ -1429,7 +1432,11 @@
    (NAME+NS from COERCE-TO-NAME-STRING): an explicit :namespace; a QName
    value's own; a prefixed lexical name's, resolved in ENV
    (CONSTRUCTOR-NAME-URI); else, for an unprefixed name, the default
-   element namespace in force (§3.9.1 @constructor-name-namespace)."
+   element namespace in force (§3.9.1 @constructor-name-namespace) — but
+   none for ##any: spec:xquery-40#id-expanding-unprefixed-qnames “Expanding
+   Lexical QNames”, the default element namespace rule, `If this is absent,
+   or if it takes the special value ##any, then the no-namespace rule is
+   used' (internal record of 2026-12-04; the content keeps ##any for its name tests)."
   (let ((name (first name+ns))
         (ns-expr (getf args :namespace)))
     (or (and ns-expr
@@ -1439,6 +1446,7 @@
         (and (null (position #\: name))
              dom:*default-element-namespace*
              (plusp (length dom:*default-element-namespace*))
+             (not (equal dom:*default-element-namespace* "##any"))
              dom:*default-element-namespace*))))
 
 (defstruct (pending-element (:conc-name pe-))
@@ -1461,13 +1469,17 @@
    emitted where PE itself binds none of their prefixes — set only where
    no tree ancestor carries them, or carries more.
    SCOPE-ROOT: true for a nested element that must not inherit its tree
-   parent's scope, which holds bindings XQuery 3.1 §3.9.4 does not give it."
+   parent's scope, which holds bindings XQuery 3.1 §3.9.4 does not give it.
+   COPIED: true for an enclosed expression's element built in place as its
+   copy (CONSTRUCTOR-CONTENT-VALUE's fast path): where it lands is where each
+   scope root below it inherits from (PE-EMIT-CHILDREN; internal record of 2026-12-05)."
   (prefix "") (local "") (uri "")
   (namespaces '())
   (attributes '())
   (children '())
   (inherited '())
-  (scope-root nil))
+  (scope-root nil)
+  (copied nil))
 
 (defun pe-bound-uri (pe prefix)
   "The URI PE binds PREFIX to — through its own name, a declared
@@ -1652,10 +1664,10 @@
         (dom:sink-attribute uri local (and (plusp (length prefix)) prefix) value))))
 
 (defun copied-node-bytes (node)
-  "What a copy of NODE holds (internal record plan-0470's byte model): 64 bytes a node —
+  "What a copy of NODE holds (internal record of 2026-11-22's byte model): 64 bytes a node —
    itself, its attributes, its descendants — and 4 a character of its text
    and attribute values. The measure an XSLT result tree's copy asks too
-   (EVAL::LEDGER-NODE-BYTES, internal record plan-0487)."
+   (EVAL::LEDGER-NODE-BYTES, internal record of 2026-11-24)."
   (eval::ledger-node-bytes node))
 
 (defun pe-emit-copy (node)
@@ -1672,11 +1684,15 @@
    on the piece builder, the only sink with a scope to withhold. Until
    2026-10-08 no-inherit was read and not honoured (QT3 copynamespace-17,
    -18, -21, -22, -3, K2-CopyNamespacesProlog-9)."
-  ;; the copy asked for first (internal record plan-0470; the port's `a node constructor'):
+  ;; the copy asked for first (internal record of 2026-11-22; the port's `a node constructor'):
   ;; a node record a node, and its text
   (dom:meter-ask (copied-node-bytes node) "a node constructor")
   (destructuring-bind (preserve inherit) *copy-namespaces-mode*
-    (dom:sink-copy node :copy-namespaces (eq preserve :preserve))
+    ;; every copied node inherits the constructed node's, below the top as at
+    ;; it: an element the copy keeps from its copied parent's prefixes still
+    ;; takes this element's (DOM:*COPY-LANDING*; internal record of 2026-12-05)
+    (let ((dom:*copy-landing* (and (eq inherit :inherit) :inherit)))
+      (dom:sink-copy node :copy-namespaces (eq preserve :preserve)))
     (when (eq inherit :no-inherit)
       (let ((pb (dom:open-piece-builder dom:*sink*)))
         (when pb (dom:pb-mark-copy-not-inheriting pb))))))
@@ -1692,10 +1708,20 @@
       (:text (dom:meter-ask (+ 64 (* 4 (length (cdr child)))) "a node constructor")
        (dom:sink-text (cdr child)))
       (:node (pe-emit-copy (cdr child)))
-      (:pending (pe-emit (cdr child))
-       (when (pe-scope-root (cdr child))
-         (let ((pb (dom:open-piece-builder dom:*sink*)))
-           (when pb (dom:pb-mark-copy-not-inheriting pb))))))))
+      (:pending
+       (let ((pe (cdr child)))
+         (if (pe-copied pe)
+             ;; an element built in place as a copy lands here: a scope root
+             ;; below it takes this element's namespaces past its copied
+             ;; ancestors, as every copied node inherits the constructed
+             ;; node's (XQuery 3.1 §3.9.1.3; internal record of 2026-12-05)
+             (let* ((pb (dom:open-piece-builder dom:*sink*))
+                    (dom:*copy-landing* (if pb (dom:pb-landing pb :inherit) dom:*copy-landing*)))
+               (pe-emit pe))
+             (pe-emit pe))
+         (when (pe-scope-root pe)
+           (let ((pb (dom:open-piece-builder dom:*sink*)))
+             (when pb (dom:pb-mark-copy-boundary pb)))))))))
 
 (defun pe-emit (pe)
   "Emit PE into the bound sink (DOM:*SINK*): its start tag, the namespaces
@@ -1714,7 +1740,7 @@
    SCOPE made a SCOPE-ROOT takes the same mark — it is not a copy, but the
    question is the same one, what it takes from up — and declares what it
    inherits itself (its INHERITED bindings, 2026-10-09)."
-  ;; the element built, and its attributes, asked for first (internal record plan-0470; the
+  ;; the element built, and its attributes, asked for first (internal record of 2026-11-22; the
   ;; port's builder asks for every node a constructor builds)
   (dom:meter-ask (* 64 (1+ (length (pe-attributes pe)))) "a node constructor")
   (flet ((prefix-or-nil (p) (and (plusp (length p)) p)))
@@ -1722,7 +1748,7 @@
     (dolist (binding (pe-namespaces pe))
       (dom:sink-namespace (car binding) (cdr binding)))
     (dolist (binding (pe-inherited pe))
-      (unless (pe-binds-prefix-p pe (car binding))
+      (when (pe-takes-binding-p pe binding)
         (dom:sink-namespace (car binding) (cdr binding))))
     (dolist (a (reverse (pe-attributes pe)))
       (pe-emit-attribute a))
@@ -1757,11 +1783,11 @@
    attribute, not its child. NIL when EMIT produced nothing.
 
    The fresh builder's document is asked for first, by the name `a
-   constructed tree' (internal record plan-0487, decision 786): what it holds beside the
-   node (EVAL::+LEDGER-TREE+), which internal record plan-0470's L6 held 100,000 times
+   constructed tree' (internal record of 2026-11-24, decision of 2026-11-23): what it holds beside the
+   node (EVAL::+LEDGER-TREE+), which internal record of 2026-11-22's L6 held 100,000 times
    before their copy, uncounted. Once built it is made light
-   (DOM:PD-MAKE-LIGHT, decision 836): 2.7 KB beside the node until
-   internal record plan-0511."
+   (DOM:PD-MAKE-LIGHT, decision of 2026-11-24): 2.7 KB beside the node until
+   internal record of 2026-11-25."
   (dom:meter-ask eval::+ledger-tree+ "a constructed tree")
   (let ((builder (construction-builder)))
     (let ((dom:*sink* builder))
@@ -1773,10 +1799,17 @@
 
 (defun constructor-inherited-namespaces (declarations)
   "The bindings an element constructor takes from the direct element
-   constructors enclosing it, whose namespace declaration attributes are
-   DECLARATIONS (*ENCLOSING-NAMESPACE-DECLARATIONS*, innermost first): one
+   constructors enclosing it and its own xmlns=\"\", whose namespace
+   declaration attributes are DECLARATIONS (its own, then
+   *ENCLOSING-NAMESPACE-DECLARATIONS*, innermost first): one
    per prefix, the innermost winning, an undeclaration (a \"\" URI)
-   removing the prefix, xml left to the element's own. XQuery 3.1 §3.9.4
+   removing the prefix, xml left to the element's own. An undeclared DEFAULT
+   is listed, (\"\" . \"\"): `the default namespace or absence of a default
+   namespace is treated like any other namespace binding' where the element
+   is copied (XQuery 3.1 §3.9.1.3), so it is recorded as one (internal record of 2026-12-05). An
+   element under no xmlns= at all lists none, and its copy has the default of
+   where it lands (QT3 K2-InScopePrefixesFunc-30, functx-change-element-ns).
+   XQuery 3.1 §3.9.4
    In-scope Namespaces of a Constructed Element: `A namespace binding is
    created for each namespace that is declared in a namespace declaration
    attribute of an enclosing direct element constructor and not overridden
@@ -1794,7 +1827,8 @@
     (loop for (prefix . uri) in declarations
           unless (member prefix seen :test #'string=)
             do (push prefix seen)
-               (unless (or (zerop (length uri)) (string= prefix "xml"))
+               (unless (or (string= prefix "xml")
+                           (and (zerop (length uri)) (plusp (length prefix))))
                  (push (cons prefix uri) bindings)))
     (nreverse bindings)))
 
@@ -1809,7 +1843,17 @@
       (and (plusp (length prefix))
            (find prefix (pe-attributes pe) :key #'first :test #'string=))))
 
-(defun pe-scope-leaks-p (parent pe scope)
+(defun pe-takes-binding-p (pe binding)
+  "Is BINDING, one of PE's INHERITED, to be recorded on it: PE decides its
+   prefix in no way of its own (PE-BINDS-PREFIX-P), or BINDING is the undeclared
+   default of an element whose name is in no namespace. That name says as much
+   of PE, but a child selected from it and copied has only what is recorded:
+   `<w xmlns=\"\"><x:b/></w>/*' (internal record of 2026-12-05)."
+  (or (not (pe-binds-prefix-p pe (car binding)))
+      (and (string= (car binding) "") (string= (cdr binding) "")
+           (string= (pe-prefix pe) "") (string= (pe-uri pe) ""))))
+
+(defun pe-scope-leaks-p (parent pe scope &optional undeclares)
   "True when the tree PARENT of the nested element PE holds a binding PE
    must not inherit: one its name, an attribute's name or a namespace node
    implies, which neither SCOPE (PE's own declarations, then the enclosing
@@ -1819,12 +1863,15 @@
    constructed element node' — so copy-namespaces inheritance is not what
    gives it its parent's bindings, and XQuery 3.1 §3.9.4 names only
    declaration attributes as the enclosing constructor's contribution. That
-   is decision 898's answer (id-transform-expr-052) and its reason: a NESTED
+   is decision of 2026-11-25's answer (id-transform-expr-052) and its reason: a NESTED
    DIRECT constructor is not copied. An element an enclosed expression's
    constructor builds is (Step 1e), and never reaches here as nested: it
-   is copied under the mode (CONSTRUCTOR-CONTENT-VALUE, internal record plan-0631)."
+   is copied under the mode (CONSTRUCTOR-CONTENT-VALUE, internal record of 2026-11-29).
+   UNDECLARES: PE has an xmlns=\"\", which keeps PARENT's default from it
+   without this (PLACE-IN-CONSTRUCTOR-SCOPE)."
   (flet ((leaks-p (prefix uri)
            (and (plusp (length uri)) (string/= prefix "xml")
+                (not (and undeclares (string= prefix "")))
                 (not (equal uri (cdr (assoc prefix scope :test #'string=))))
                 (not (equal uri (pe-bound-uri pe prefix))))))
     (or (leaks-p (pe-prefix parent) (pe-uri parent))
@@ -1838,7 +1885,7 @@
    (ENCLOSED-CONTENT-ITEM) — or NIL. Its element is a COPY: XQuery 3.1
    §3.9.1.3 Content, `For each node returned by an enclosed expression, a
    new copy is made of the given node and all nodes that have the given
-   node as an ancestor' (internal record plan-0631)."
+   node as an ancestor' (internal record of 2026-11-29)."
   (and (consp child-expr) (eq (first child-expr) :sequence)
        (consp (second child-expr)) (eq (first (second child-expr)) :element)
        (null (cddr child-expr))
@@ -1864,15 +1911,27 @@
    — and is no scope root, since `the copied node inherits all the in-scope
    namespaces of the constructed node, augmented and overridden by the
    in-scope namespaces of the original element that were preserved'. Until
-   internal record plan-0631 an enclosed expression's element constructor read as the
+   internal record of 2026-11-29 an enclosed expression's element constructor read as the
    nested one (`<a q:x=\"1\">{element b {()}}</a>' as `<a
    q:x=\"1\"><b>{()}</b></a>') and was placed here as nested: QT4
-   Constr-inscope-24 did not inherit foo."
-  (when (or copied
-            (null parent)
-            (pe-scope-leaks-p parent pe (append decls *enclosing-namespace-declarations*)))
-    (setf (pe-inherited pe) (constructor-inherited-namespaces *enclosing-namespace-declarations*)
-          (pe-scope-root pe) (and parent (not copied) t))))
+   Constr-inscope-24 did not inherit foo.
+
+   DECLS are asked with the enclosing declarations, innermost: XQuery 3.1
+   §3.9.1.2 has an xmlns=\"\" among them remove `any no-prefix namespace
+   binding … from the in-scope namespaces of the constructed element', the
+   enclosing constructor's included. PE's other declarations it binds itself,
+   and PE-EMIT passes over them. A nested element that undeclares the default
+   needs no scope root for it, however far out the default was declared: the
+   undeclaration is on it. Until internal record of 2026-12-05 DECLS were not asked, and a prefixed
+   element declared the very default its xmlns=\"\" removes."
+  (let ((scope (append decls *enclosing-namespace-declarations*))
+        (undeclares (equal "" (cdr (assoc "" decls :test #'string=)))))
+    (cond ((or copied
+               (null parent)
+               (pe-scope-leaks-p parent pe scope undeclares))
+           (setf (pe-inherited pe) (constructor-inherited-namespaces scope)
+                 (pe-scope-root pe) (and parent (not copied) t)))
+          (undeclares (setf (pe-inherited pe) (list (cons "" "")))))))
 
 (defun constructed-element-namespace (decls)
   "The default namespace an element constructor whose namespace declaration
@@ -1889,9 +1948,8 @@
   (let ((decl (or (assoc "" decls :test #'string=)
                   (and *element-namespace-fixed*
                        (assoc "" *enclosing-namespace-declarations* :test #'string=)))))
-    ;; ##any is no namespace a constructor names an element in (internal record plan-0727)
-    (when (and (null decl) (equal dom:*default-element-namespace* "##any"))
-      (dom:note-conformance :constructed-in-any))
+    ;; ##any stays the content's default; the element's own name is in no
+    ;; namespace under it (ELEMENT-CONSTRUCTOR-NAMESPACE, internal record of 2026-12-04)
     (if decl (cdr decl) dom:*default-element-namespace*)))
 
 (defun build-pending-element (form env &optional parent copied)
@@ -1956,7 +2014,8 @@
                        (position #\: name)))
          (pe (make-pending-element :prefix (if colon (subseq name 0 colon) "")
                                    :local (if colon (subseq name (1+ colon)) name)
-                                   :uri ns)))
+                                   :uri ns
+                                   :copied copied)))
     ;; A prefixed `xmlns:p=""' is declared too — the UNDECLARATION, which
     ;; reaches here only when the engine runs as XML 1.1 (1.0 refused it,
     ;; XQST0085, CHECK-NAMESPACE-DECLARATIONS): declared, the element does
@@ -1986,7 +2045,7 @@
    3.1 §3.9.1.3 Content: `Each nested direct constructor is evaluated …
    The parent property of the resulting node is then set to the newly
    constructed element node' — no copy, so no copy-namespaces mode;
-   decision 898's answer for id-transform-expr-052). Anything else is
+   decision of 2026-11-25's answer for id-transform-expr-052). Anything else is
    evaluated, and a node it returns is COPIED at emission under the mode
    (PE-EMIT-COPY): `For each node returned by an enclosed expression, a new
    copy is made', an element an enclosed expression's own constructor has
@@ -2001,7 +2060,7 @@
    (BUILD-PENDING-ELEMENT's COPIED: those declarations its own, no scope
    root); its descendants alike, each built as the copy built alone builds
    it. So it is built there, with no tree materialised and copied: the
-   copy's whole cost (internal record plan-0631 s2-perf.txt). Under no-preserve or
+   copy's whole cost (internal record of 2026-11-29 s2-perf.txt). Under no-preserve or
    no-inherit a binding can differ, and it is copied (QT4 Constr-inscope-27,
    QT3 K2-CopyNamespacesProlog-1, -5, -7)."
   (let ((enclosed (enclosed-element-form child-expr)))
@@ -2108,7 +2167,7 @@
          ;; the xml prefix from the RESOLVED namespace, so an EQName's
          ;; `Q{…/XML/1998/namespace}space' (its URI in :NAMESPACE) is
          ;; xml:space as a QName value's is (QT4 K2-ComputeConAttr-69;
-         ;; until 2026-10-27, internal record plan-0017 S9, only a QName value's own URI
+         ;; until 2026-10-27, internal record of 2026-10-27 S9, only a QName value's own URI
          ;; was asked)
          (name (xml-namespace-prefixed-name (first name+ns) ns))
          (value (coerce-to-text-string
@@ -2227,7 +2286,7 @@
         (pe-add-content pe value)))
     (let ((dom:*sink* builder))
       (pe-emit-children pe))
-    ;; a parentless node's tree, finished: made light (decision 836)
+    ;; a parentless node's tree, finished: made light (decision of 2026-11-24)
     (dom:pd-make-light (dom:pb-document builder))
     ;; XQuery 3.1 §3.9.3.3 Document Node Constructors: `base-uri is set to
     ;; the Static Base URI' (WITH-STATIC-BASE) and `document-uri is
@@ -2297,8 +2356,10 @@
                                        variable of the input tuple stream" name)))))))
 
 (defun group-key-buckets (keys key-vector)
-  "The buckets of one tuple's grouping keys, as a list of (BUCKET . EXACT-P),
-   one per key: CL-XML-VOCABULARIES/FN::GROUPING-KEY-BUCKET, the owner XSLT's
+  "The buckets of one tuple's grouping keys, as a list of (BUCKETS . EXACT-P),
+   one per key, BUCKETS a list (a number has two: decision of 2026-12-08;
+   GROUP-BUCKET-COMBINATIONS makes the hash keys):
+   CL-XML-VOCABULARIES/FN::GROUPING-KEY-BUCKETS, the owner XSLT's
    for-each-group shares, each under its own spec's collation (XQuery 3.1
    §3.12.7: `the collation specified in the pertinent GroupingSpec if
    present, or the default collation from the static context otherwise'; one
@@ -2315,10 +2376,22 @@
                   (call-with-orderspec-collation
                    (nth-value 3 (grouping-key-parts key))
                    (lambda ()
-                     (multiple-value-bind (bucket exact)
-                         (cl-xml-vocabularies/fn::grouping-key-bucket (xt:unwrap value))
-                       (cons bucket exact)))
+                     (multiple-value-bind (buckets exact)
+                         (cl-xml-vocabularies/fn::grouping-key-buckets (xt:unwrap value))
+                       (cons buckets exact)))
                    :clause "group by"))))
+
+(defun group-bucket-combinations (bk)
+  "The hash keys of a tuple whose GROUP-KEY-BUCKETS are BK: one list of
+   buckets, one bucket per grouping key, for each way of choosing among a
+   key's buckets — so a tuple whose keys are deep-equal to another's shares
+   at least one (decision of 2026-12-08). One, unless a key is a number whose double
+   and float roundings differ."
+  (if (null bk)
+      (list '())
+      (let ((rest (group-bucket-combinations (rest bk))))
+        (loop for b in (car (first bk))
+              nconc (mapcar (lambda (r) (cons b r)) rest)))))
 
 (defun group-keys-match-p (buckets a-vector b-vector)
   "Do two key vectors that share BUCKETS (GROUP-KEY-BUCKETS of one of them)
@@ -2339,9 +2412,10 @@
    XQuery 3.1 §3.12.7: `Two tuples T1 and T2 have equivalent grouping keys
    if and only if, for each grouping variable GV, the atomized value of GV
    in T1 is deep-equal to the atomized value of GV in T2'. Decided in two
-   levels (GROUP-KEY-BUCKETS): a bucket every deep-equal pair shares, and
-   within a bucket that is not exact the first group whose keys are
-   deep-equal to this tuple's (GROUP-KEYS-MATCH-P) — so a non-transitive
+   levels (GROUP-KEY-BUCKETS): buckets of which every deep-equal pair shares
+   one (a number has two, decision of 2026-12-08), and among the groups in them,
+   unless they are exact, the FIRST in order of first appearance whose keys
+   are deep-equal to this tuple's (GROUP-KEYS-MATCH-P) — so a non-transitive
    numeric triple is order-dependent, which §3.12.7 permits (`the number of
    items in the result … is implementation-dependent'). This docstring said
    `value-equality (not deep-equal)' until 2026-10-08."
@@ -2351,6 +2425,7 @@
     (when (null stream)
       (return-from apply-group-by-clause nil))
     (let ((buckets (make-hash-table :test 'equal)) ; bucket list -> groups, each (key-vector . tuples-reversed)
+          (order (make-hash-table :test 'eq)) ; group -> its place in order of first appearance
           (groups nil)
           ;; Track all variable names seen across the stream so we
           ;; can collapse them to sequences in each output tuple.
@@ -2361,16 +2436,22 @@
       (dolist (tuple stream)
         (let* ((key-vector (mapcar (lambda (k) (resolve-group-key k tuple)) keys))
                (bk (group-key-buckets keys key-vector))
-               (h (mapcar #'car bk))
-               (candidates (gethash h buckets))
+               (hs (group-bucket-combinations bk))
                (g (if (every #'cdr bk)
-                      (first candidates)
-                      (find-if (lambda (g) (group-keys-match-p bk (car g) key-vector))
-                               candidates))))
+                      (first (gethash (first hs) buckets))
+                      ;; of the groups the tuple meets, the FIRST in order
+                      ;; of first appearance (decision of 2026-12-08)
+                      (let ((best nil))
+                        (dolist (h hs best)
+                          (dolist (c (gethash h buckets))
+                            (when (and (or (null best) (< (gethash c order) (gethash best order)))
+                                       (group-keys-match-p bk (car c) key-vector))
+                              (setf best c))))))))
           (if g
               (push tuple (cdr g))
               (let ((ng (list key-vector tuple)))
-                (push ng (gethash h buckets))
+                (setf (gethash ng order) (hash-table-count order))
+                (dolist (h hs) (push ng (gethash h buckets)))
                 (push ng groups)))))
       ;; Build output tuples in stream order (first-seen-first).
       (loop for g in (nreverse groups)
@@ -2393,7 +2474,7 @@
                       (eval:env-lookup-variable tuple name)))
            (items (sequence-of value)))
       (when (rest items)
-        ;; an XQUERY-ERROR of the code's kind (internal record plan-0640)
+        ;; an XQUERY-ERROR of the code's kind (internal record of 2026-12-01)
         (xquery-coded-error
          "XPTY0004" (format nil "XPTY0004: the grouping variable $~A is bound to ~
                                  ~D items, not at most one" name (length items))))
@@ -2985,7 +3066,7 @@
   "The current value a parameter default's evaluation displaced — the
    prolog's — while that evaluation runs (PARAMETER-DEFAULT-VALUE), and
    :NONE outside one. OUR READING, NOT THE CURRENT DRAFT'S RULE (David,
-   2026-10-31; internal record plan-0066; EVAL::INITIAL-CURRENT-VALUE has the whole of
+   2026-10-31; internal record of 2026-10-31; EVAL::INITIAL-CURRENT-VALUE has the whole of
    it). XQuery's dynamic context in the tracked draft, the Editor's Draft
    of 28 October 2026 as that of 13 October before it,
    spec:xquery-40#eval_context (cites), has no current value. The
@@ -3173,25 +3254,32 @@
                         (length params)))
     ;; …and only with the stack's reserve left: a recursion without end
     ;; is refused XPDY0130 here, not run into the guard page
-    ;; (EVAL::REFUSE-PAST-RECURSION-STACK; internal record plan-0596, decision 1006)
+    ;; (EVAL::REFUSE-PAST-RECURSION-STACK; internal record of 2026-11-27, decision of 2026-11-27)
     (eval::refuse-past-recursion-stack
      (if (eighth entry) (format nil "the function ~a" (eighth entry)) "a declared function"))
     (let ((call-env (declared-function-environment entry))
-          (*user-functions* (or (car scope) *user-functions*)))
-      (loop for param in params
-            for value in (declared-function-arguments entry arg-values caller-item)
-            for i from 1
-            for param-name = (param-spec-name param)
-            for param-type = (and (consp param) (getf (rest param) :type))
-            ;; named, so a refusal says whose argument (PROLOG-FUNCTION-
-            ;; ENTRY's eighth; NIL, no clause, until internal record plan-0088 S5)
-            for arg-value = (eval::convert-fn-value value param-type i (eighth entry))
-            do (setf call-env
-                     (eval:env-bind-variable call-env param-name
-                                              arg-value)))
-      ;; …and in the DECLARING module's scope (CALL-IN-DECLARED-FUNCTION-SCOPE)
+          (*user-functions* (or (car scope) *user-functions*))
+          ;; the defaults are the caller's to evaluate (CALLER-ITEM)
+          (arguments (declared-function-arguments entry arg-values caller-item)))
+      ;; …and in the DECLARING module's scope (CALL-IN-DECLARED-FUNCTION-SCOPE):
+      ;; the arguments are converted there too, since a parameter's type is
+      ;; named in the declaring module's in-scope schema definitions — a
+      ;; library's own type converted in its importer's until internal record of 2026-12-05
       (call-in-declared-function-scope
-       entry (lambda () (eval::convert-fn-value (eval-form body call-env) return-type nil (eighth entry)))))))
+       entry
+       (lambda ()
+         (loop for param in params
+               for value in arguments
+               for i from 1
+               for param-name = (param-spec-name param)
+               for param-type = (and (consp param) (getf (rest param) :type))
+               ;; named, so a refusal says whose argument (PROLOG-FUNCTION-
+               ;; ENTRY's eighth; NIL, no clause, until internal record of 2026-11-05 S5)
+               for arg-value = (eval::convert-fn-value value param-type i (eighth entry))
+               do (setf call-env
+                        (eval:env-bind-variable call-env param-name
+                                                 arg-value)))
+         (eval::convert-fn-value (eval-form body call-env) return-type nil (eighth entry)))))))
 
 (defun call-in-declared-function-scope (entry thunk)
   "THUNK called in the scope the declared function ENTRY's body runs in:
@@ -3220,7 +3308,15 @@
           (*enclosing-namespace-declarations* '())
           ;; nor whether the caller's module fixed its default: the body's
           ;; own stamps say for its module (2026-10-15)
-          (*element-namespace-fixed* nil))
+          (*element-namespace-fixed* nil)
+          ;; …and its declaring module's in-scope schema definitions, the
+          ;; entry's ninth (PROLOG-FUNCTION-ENTRY), never the caller's: its
+          ;; constructor functions, types and declarations are the ones
+          ;; its module imported (XQuery 3.1 §4.12 Module Import, `Each
+          ;; module has its own static context.'; internal record of 2026-12-05, decision
+          ;; 1346). An entry with no ninth element keeps the caller's.
+          (eval:*in-scope-schema-vocabularies*
+            (if (nthcdr 8 entry) (nth 8 entry) eval:*in-scope-schema-vocabularies*)))
       ;; …and with NO focus: the runtime's context item cleared, as
       ;; EVAL::INVOKE-INLINE-FUNCTION clears it, now that a query installs
       ;; one (EVAL-S-XQUERY). XQuery 3.1's function declarations: `its
@@ -3228,7 +3324,7 @@
       ;; never sees its caller's context item (QT3 fn-lang-1). Its current
       ;; value reverts to the prolog's — the value a default's caller set
       ;; is not its body's (2026-10-15). OUR READING, which the current
-      ;; draft does not carry (*DISPLACED-CURRENT-VALUE*; internal record plan-0066): the
+      ;; draft does not carry (*DISPLACED-CURRENT-VALUE*; internal record of 2026-10-31): the
       ;; XQuery 4.0 Editor's Draft of 15 September 2026, Dynamic Context,
       ;; spec:xquery-40@2026-09-15#eval_context (cites) “While the body of a function declaration or the initializing expression of a variable declaration is evaluated, it reverts to the context value of the query prolog”
       (if (eq *displaced-current-value* :none)
@@ -3389,7 +3485,7 @@
        ;; seventh in its entry (PROLOG-FUNCTION-ENTRY; afl-fa FA1)
        :annotations (eval::function-annotation-values (seventh entry) (third entry))
        ;; a declared %updating function (or the bare keyword) is an
-       ;; updating function, XQUF 3.0 §2.3.1 (internal record plan-0362)
+       ;; updating function, XQUF 3.0 §2.3.1 (internal record of 2026-11-18)
        :updating (eval::updating-annotation-p
                   (eval::function-annotation-values (seventh entry) (third entry)))
        :equivalence (declared-reference-equivalence entry arity caller-item)
@@ -3514,7 +3610,7 @@
    function item a named reference makes (afl-fa FA1, 2026-10-17). The
    eighth is the function's name as a message names it, `Q{uri}local' of
    its key (`p:local' for a prefix bound nowhere): APPLY-DECLARED-FUNCTION's
-   conversion errors carry it, where until internal record plan-0088 S5 they carried NIL
+   conversion errors carry it, where until internal record of 2026-11-05 S5 they carried NIL
    and printed no function clause."
   (destructuring-bind (head qname &rest opts) decl
     (declare (ignore head))
@@ -3529,7 +3625,11 @@
                       (declare (ignore arity))
                       (if (stringp uri)
                           (format nil "Q{~a}~a" uri local)
-                          (format nil "~a:~a" (second uri) local))))))))
+                          (format nil "~a:~a" (second uri) local)))
+                    ;; the ninth: the declaring module's in-scope schema
+                    ;; vocabularies, bound as its prolog is processed
+                    ;; (EVAL-MODULE, EVAL-IMPORT-SCHEMAS; internal record of 2026-12-05)
+                    eval:*in-scope-schema-vocabularies*)))))
 
 (defvar *external-variable-value* nil
   "NIL, or a function of an external variable's NAME answering (values
@@ -3666,7 +3766,7 @@
                  (gethash uri *module-instances*) instance)
            ;; a module's static error is the query's, its own code (no
            ;; FOQM0003: that is fn:load-xquery-module's); its text asked for
-           ;; under the importing name, as that function's are (internal record plan-0487)
+           ;; under the importing name, as that function's are (internal record of 2026-11-24)
            (let ((exports-list (mapcar (lambda (module) (library-exports (cons :import module) running-env))
                                        (find-library-modules uri locations :XQST0059 nil "import module"))))
              (setf (getf instance :exports) exports-list
@@ -3716,7 +3816,7 @@
    TypeDeclaration is such a position. Until 2026-10-24 the type was judged
    in the namespace in force outside the module, so `declare default element
    namespace U; declare variable $v as document-node(element(E)) external'
-   refused a document whose E is in U (QT4 upd/ removeType-valskip-*, WSL
+   refused a document whose E is in U (QT4 upd/ removeType-valskip-*, the x86-64 Linux machine
    day14 item 02). A library module whose only declarations are external
    variables without defaults has no stamp to read, and keeps that reading."
   (or (stamped-default-element-namespace body)
@@ -3734,12 +3834,12 @@
    the variable, after applying the coercion rules' (Issue 2989): 1 for an
    xs:double is 1e0, an untypedAtomic `1' for an xs:integer is 1. A value
    the coercion refuses is that function's error for a value that does not
-   conform, *SUPPLIED-VALUE-TYPE-ERROR* (FOQM0005). Until internal record plan-0316 the
+   conform, *SUPPLIED-VALUE-TYPE-ERROR* (FOQM0005). Until internal record of 2026-11-15 the
    value was MATCHED, as 3.1 reads it (QT4 fn-load-xquery-module-934,
    -935)."
   (handler-case (eval::coerce-to-declared-type value type)
     (error (c)
-      ;; an XQUERY-ERROR of the code's kind (internal record plan-0640)
+      ;; an XQUERY-ERROR of the code's kind (internal record of 2026-12-01)
       (xquery-coded-error
        *supplied-value-type-error*
        (format nil "~A: the value bound to $~A does not ~
@@ -3916,7 +4016,7 @@
     ;; an EMPTY context value (EVAL::+EMPTY-CONTEXT-VALUE+) is given to the
     ;; runtime focus as EVAL::EVAL-PIPELINE gives it, so FOCUS-ITEM-REQUIRED
     ;; answers () — `declare context value := (); has-children()' was
-    ;; XPDY0002 until 2026-10-28 (internal record plan-0024 S2, internal record plan-0017 R2); its current
+    ;; XPDY0002 until 2026-10-28 (internal record of 2026-10-28 S2, internal record of 2026-10-27 R2); its current
     ;; value is INITIAL-CURRENT-VALUE's NIL for a keyword
     (if item
         (cl-xml-vocabularies/fn:with-xpath-context
@@ -3959,7 +4059,7 @@
     ;; the declared NAME's prefix must be bound, referenced or not
     ;; (EVAL::REFUSE-UNBOUND-VARIABLE-PREFIX, its declaration door)
     (eval::refuse-unbound-variable-prefix var env)
-    (flet ((lazy ()
+    (flet ((lazy (&aux (schemas eval:*in-scope-schema-vocabularies*))
              (eval:env-bind-variable
               env var
               (eval::make-lazy-variable
@@ -3976,7 +4076,12 @@
                  ;; initializer runs it is the cycle XQDY0054 (QT4
                  ;; K-InternalVariablesWith-15c, -51); read later, from a
                  ;; function the initializer made, it is the value (-50, -52)
-                 (let ((module-env
+                 ;; …in the in-scope schema definitions of the module that
+                 ;; declares it, captured as its prolog is processed
+                 ;; (SCHEMAS; EVAL-MODULE), not those of the module that
+                 ;; forces it (internal record of 2026-12-05, decision of 2026-12-05)
+                 (let* ((eval:*in-scope-schema-vocabularies* schemas)
+                        (module-env
                          (if (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
                              (or (cdr scope) env)
                              (eval:env-bind-variable
@@ -3984,7 +4089,16 @@
                               (eval::make-deferred-variable-error
                                (handler-case
                                    (eval::eval-error :XPST0008 "$~A is referenced in its own initializer" var)
-                                 (error (c) c)))))))
+                                 ;; a STATIC error, though raised where the
+                                 ;; name is read: marked as declared in no
+                                 ;; try, so no try takes it — not even one in
+                                 ;; the initializer around the reference
+                                 ;; (spec:xquery-31#id-try-catch “Try/Catch
+                                 ;; Expressions”: `Static errors are not caught
+                                 ;; by the try/catch expression'; internal record of 2026-12-06)
+                                 (error (c)
+                                   (cl-xml-vocabularies/xslt::%note-variable-error c '())
+                                   c)))))))
                    (call-in-module-namespaces
                     module-env
                     (lambda ()
@@ -4018,7 +4132,7 @@
    “Integrity Constraints”: `A map M satisfies the integrity constraint for
    a labeled record type if the effective boolean value of the predicate
    defining the constraint is true, when evaluated with M as its singleton
-   focus'; asked by EVAL::LABEL-RECORD; internal record plan-0330). spec:xquery-40#named-records-as-item-types “Labeled Record Types as Item Types” (draft of 13 October 2026): `The
+   focus'; asked by EVAL::LABEL-RECORD; internal record of 2026-11-16). spec:xquery-40#named-records-as-item-types “Labeled Record Types as Item Types” (draft of 13 October 2026): `The
    initializing expression of a field is evaluated in the same way as the
    initializing expression of a global variable. As with global variables,
    there must be no cyclic dependencies [err:XQDY0054].' So each is a LAZY
@@ -4032,7 +4146,7 @@
    instance (EVAL::FILE-INSTALLED-RECORD-TYPE), so an importer's copy of it
    — and a type an importer derives from it (EVAL-RECORD-INHERITED-DEFAULT,
    EVAL-RECORD-INHERITED-CONSTRAINT) — answers with what is installed
-   here (internal record plan-0350, decision 559)."
+   here (internal record of 2026-11-17, decision of 2026-11-16)."
   (destructuring-bind (reference fields &optional constraint) (rest decl)
     (eval::file-installed-record-type (second reference))
     (when constraint
@@ -4044,16 +4158,28 @@
                  (lambda ()
                    (cl-xml-vocabularies/fn:effective-boolean-value
                     (initializer-value constraint (eval::env-with-context-item (cdr scope) map)))))))))
-    (let ((cells (loop for (field expr fixed-p) in fields
-                       collect (list field
-                                     (let ((expr expr))
-                                       (eval::make-lazy-variable
-                                        (lambda ()
-                                          (let ((*user-functions* (car scope)))
-                                            (call-in-module-namespaces
-                                             (cdr scope)
-                                             (lambda () (initializer-value expr (cdr scope))))))))
-                                     fixed-p))))
+    ;; …and in the try/catch context of its declaration, the prolog's (TRY-CONTEXT):
+    ;; forced at its first use, perhaps inside a try, its error is still a
+    ;; global's, which no try in the query may take
+    ;; (XSLT::CALL-IN-DECLARED-TRY-CONTEXT; spec:xquery-31#id-try-catch
+    ;; “Try/Catch Expressions”: `if the evaluation of an expression inside a
+    ;; try/catch is rewritten or deferred in this way, it must take its
+    ;; try/catch context with it'). Until internal record of 2026-12-06 the first try to use it
+    ;; caught it.
+    (let* ((try-context cl-xml-vocabularies/xslt::*try-scope*)
+           (cells (loop for (field expr fixed-p) in fields
+                        collect (list field
+                                      (let ((expr expr))
+                                        (eval::make-lazy-variable
+                                         (lambda ()
+                                           (cl-xml-vocabularies/xslt::call-in-declared-try-context
+                                            try-context
+                                            (lambda ()
+                                              (let ((*user-functions* (car scope)))
+                                                (call-in-module-namespaces
+                                                 (cdr scope)
+                                                 (lambda () (initializer-value expr (cdr scope))))))))))
+                                      fixed-p))))
       (setf (cl-xml-vocabularies/parser:named-record-type-defaults (second reference))
             (lambda (field)
               (let ((cell (assoc field cells :test #'string=)))
@@ -4077,8 +4203,8 @@
    spec:xquery-40#named-records-as-item-types “Labeled Record Types as Item
    Types”: `The initializing expression of a field is evaluated in the same
    way as the initializing expression of a global variable' — in its
-   declaring module, never re-read in the importer. Added by internal record plan-0350
-   (decision 559)."
+   declaring module, never re-read in the importer. Added by internal record of 2026-11-17
+   (decision of 2026-11-16)."
   (declare (ignore env))
   (destructuring-bind (named (literal field)) (rest ir)
     (declare (ignore literal))
@@ -4100,8 +4226,8 @@
    spec:xquery-40#id-record-extension “Extending Labeled Record Types”: `A
    map is only labeled as an instance of the derived record type if it
    satisfies the integrity constraints of the derived record type and of
-   all its base record types, directly or indirectly'. Added by internal record plan-0350
-   (decision 559)."
+   all its base record types, directly or indirectly'. Added by internal record of 2026-11-17
+   (decision of 2026-11-16)."
   (let ((constraint (cl-xml-vocabularies/parser:named-record-type-constraint
                      (eval::installed-record-type (second ir)))))
     (if (or (null constraint) (funcall constraint (eval::environment-context-item env)))
@@ -4109,7 +4235,7 @@
         cl-xml-vocabularies/types:xpath-false)))
 
 ;; the two heads a type derived from a base of another module carries
-;; (internal record plan-0350): registered as the other XQuery heads are, at top level
+;; (internal record of 2026-11-17): registered as the other XQuery heads are, at top level
 (eval:register-ir-extension :record-inherited-default #'eval-record-inherited-default)
 
 (eval:register-ir-extension :record-inherited-constraint #'eval-record-inherited-constraint)
@@ -4131,6 +4257,19 @@
     (eval::circular-variable-error ()
       (eval::eval-error :XQDY0054 "a prolog variable is read while its own initializer is still being evaluated"))))
 
+(defun library-schema-imports (form)
+  "A library module FORM's `import schema' declarations,
+   ((NAMESPACE LOCATION…)…), or NIL: a library has no body to wrap, so both
+   front ends stamp them on each declaration's expressions
+   (XQ:MODULE-DECLARATIONS), one plist for every declaration, and they are
+   read back from the first stamped one (XQ:STAMPED-SETTING)."
+  (loop for decl in (getf (rest form) :prolog)
+        for expr = (case (first decl)
+                     (:function (getf (cddr decl) :body))
+                     (:variable (fourth decl)))
+        for imports = (and (consp expr) (stamped-setting expr :import-schemas))
+        when imports return imports))
+
 (defun eval-module (form env)
   "Evaluate a :module or :main-module form (EVAL-MODULE-1). The first one of
    a query's module processing heads it: it binds the query's import
@@ -4147,18 +4286,36 @@
    namespace.)' — here the empty set. Until 2026-10-09 the self-import
    found the module's own file and merged its variables again: XQST0049
    (QT3 fn-load-xquery-module-029). A library reached by `import module'
-   meets its own instance in preparation instead (IMPORT-NAMESPACE)."
-  (if (eq *module-force-queue* :none)
-      (let ((*module-force-queue* '())
-            (*module-context-decls* '())
-            (*module-instances* (make-hash-table :test 'equal))
-            ;; the labeled record types its modules install (internal record plan-0350)
-            (eval::*installed-record-types* (make-hash-table :test 'equal)))
-        (when (eq (first form) :module)
-          (setf (gethash (getf (rest form) :uri) *module-instances*)
-                (list :state :prepared :exports nil :waiters nil)))
-        (eval-module-1 form env t))
-      (eval-module-1 form env nil)))
+   meets its own instance in preparation instead (IMPORT-NAMESPACE).
+
+   …and every LIBRARY's prolog is processed in its own in-scope schema
+   definitions (MODULE-SCHEMA-VOCABULARIES of LIBRARY-SCHEMA-IMPORTS), under
+   the query's schema registry (CALL-WITH-QUERY-SCHEMA-REGISTRY), so what
+   its declarations capture — a function's entry (PROLOG-FUNCTION-ENTRY), a
+   variable's initializer (BIND-MODULE-VARIABLE) — is its own set, never
+   its importer's (internal record of 2026-12-05, decision of 2026-12-05). A main module's set is bound
+   by its `import schema' stamp around it (EVAL-IMPORT-SCHEMAS)."
+  (call-with-query-schema-registry
+   (lambda ()
+     (flet ((run (top)
+              (if (eq (first form) :module)
+                  (let* ((imports (library-schema-imports form))
+                         (cl-xml-vocabularies/xsd:*vocabulary-scope*
+                           (if imports (query-vocabulary-scope) cl-xml-vocabularies/xsd:*vocabulary-scope*))
+                         (eval:*in-scope-schema-vocabularies* (module-schema-vocabularies imports)))
+                    (eval-module-1 form env top))
+                  (eval-module-1 form env top))))
+       (if (eq *module-force-queue* :none)
+           (let ((*module-force-queue* '())
+                 (*module-context-decls* '())
+                 (*module-instances* (make-hash-table :test 'equal))
+                 ;; the labeled record types its modules install (internal record of 2026-11-17)
+                 (eval::*installed-record-types* (make-hash-table :test 'equal)))
+             (when (eq (first form) :module)
+               (setf (gethash (getf (rest form) :uri) *module-instances*)
+                     (list :state :prepared :exports nil :waiters nil)))
+             (run t))
+           (run nil))))))
 
 (defun force-scope-variables (scope)
   "Force the lazy variables of the module whose SCOPE — (registry .
@@ -4228,7 +4385,7 @@
    (library): the registry built by the prolog is returned as the
    value (callers can then merge with a main module's environment).
 
-   An engine entry point (internal record plan-0384): outside every engine scope it
+   An engine entry point (internal record of 2026-11-19): outside every engine scope it
    re-enters itself inside DOM:WITH-ENGINE-SCOPE."
   (dom:enter-engine-scope eval-module-1 (eval-module-1 form env top))
   (let* ((args (rest form))
@@ -4714,7 +4871,7 @@
    against the static base URI (the runtime's base, a directory pathname
    or a file: URI), or NIL for a location that is not a local file. The
    query's own reference, so the read cell is asked first
-   (FN::REFUSE-UNTRUSTED-FILE, DOM:*TRUST-LOCAL-FILES*: FODC0016; internal record plan-0147)
+   (FN::REFUSE-UNTRUSTED-FILE, DOM:*TRUST-LOCAL-FILES*: FODC0016; internal record of 2026-11-09)
    — for import schema, import module and fn:load-xquery-module's
    location-hints alike, which all resolve their hints here."
   (let* ((base (fn::xpath-runtime-xslt-base-uri fn:*xpath-runtime*))
@@ -4732,10 +4889,10 @@
   "The vocabulary the `import schema' hint LOCATION for the namespace NS
    walks, or NIL when it names no local file or will not load
    (IMPORTED-SCHEMA-VOCABULARIES, out of which it was taken for the
-   complexity ratchet in internal record plan-0515). A schema REFUSED while it is walked
+   complexity ratchet in internal record of 2026-11-24). A schema REFUSED while it is walked
    under *STRICT-READINGS* is XQST0012; one holding an xs:override the
    reader cannot read, which it refuses by name (XSD:OVERRIDE-NOT-READ;
-   decision 844, narrowed by internal record plan-0531's 867), XQST0059 — a schema the
+   decision of 2026-11-24, narrowed by internal record of 2026-11-25's 867), XQST0059 — a schema the
    processor cannot process."
   (let ((path (schema-location-pathname location)))
     (and path (probe-file path)
@@ -4760,16 +4917,16 @@
    XML namespace's). None is XQST0059. A location whose schema is REFUSED
    while it is walked — a DOM:SKIPPED-REC-FEATURE-REFUSED, which only
    *STRICT-READINGS* makes — is XQST0012, the schema not valid rather than
-   not found (internal record plan-0242, decision 412; until then IGNORE-ERRORS dropped it
+   not found (internal record of 2026-11-14, decision of 2026-11-14; until then IGNORE-ERRORS dropped it
    and the import was XQST0059); a location holding an xs:override the
    reader cannot read, which it refuses by name (XSD:OVERRIDE-NOT-READ), is
-   XQST0059, a schema the processor cannot process (internal record plan-0515, decision
-   844; since internal record plan-0531, decision 867, the reader reads xs:override and
+   XQST0059, a schema the processor cannot process (internal record of 2026-11-24, decision
+   844; since internal record of 2026-11-25, decision of 2026-11-25, the reader reads xs:override and
    refuses only what XSD 1.1 Part 1 §4.2.5 asks that it cannot do); any other error
    loading a location still leaves that location out. Every location of
    every import is ONE schema walk (XSD:CALL-WITH-ONE-SCHEMA-WALK), its
    references judged when the last is in, and a reference that then names
-   nothing is XQST0012 — until internal record plan-0515 (decision 845) each location was
+   nothing is XQST0012 — until internal record of 2026-11-24 (decision of 2026-11-24) each location was
    judged alone and one naming what a later hint declares was left out
    (QT3 qischema042).
    spec:xquery-31#id-schema-import (implements) “do not satisfy the conditions for schema validity”
@@ -4803,7 +4960,7 @@
                  (eval::eval-error :XQST0059 "import schema: no schema for namespace ~S~@[ at ~{~A~^, ~}~]"
                                    ns locations))))
       ;; every location of every import ONE walk, judged when the last is
-      ;; in (decision 845): a hint may name what a later one declares
+      ;; in (decision of 2026-11-24): a hint may name what a later one declares
       (handler-case
           (cl-xml-vocabularies/xsd:call-with-one-schema-walk
            (lambda ()
@@ -4814,7 +4971,12 @@
                              (dolist (v specified)
                                (unless (member v (append in-scope loaded)) (push v loaded))))
                             ((not (known-p ns))
-                             (dolist (v (load-schemas ns locations)) (push v loaded)))))))
+                             ;; through the query's registry: one schema,
+                             ;; one set of components in every module
+                             ;; (REGISTERED-SCHEMA-VOCABULARIES, internal record of 2026-12-05)
+                             (dolist (v (registered-schema-vocabularies
+                                         ns locations (lambda () (load-schemas ns locations))))
+                               (push v loaded)))))))
         (cl-xml-vocabularies/xsd:unresolved-schema-references (c)
           (eval::eval-error :XQST0012 "import schema: the imported schemas do not form a valid schema: ~A" c))))
     (nreverse loaded)))
@@ -4828,7 +4990,7 @@
    DOM:*STRICT-READINGS* refused as an imported schema that is not valid:
    XQST0012. The prolog's imports are the query's whole schema set, so a
    query that validates nothing answers the same refusal as one that does
-   (internal record plan-0242, decision 416); until then a pending keyref was judged at
+   (internal record of 2026-11-14, decision of 2026-11-14); until then a pending keyref was judged at
    the query's first validation (the validate expression, fn:doc's or
    fn:parse-xml's xsd-validation) and a query that did not validate
    judged none."
@@ -4864,26 +5026,142 @@
       (maphash (lambda (uri vocabulary) (setf (gethash uri scope) vocabulary)) outer))
     scope))
 
+(defvar *query-schema-registry* :none
+  "The schema registry of the query being processed, or :NONE outside one:
+   (:ENVIRONMENT VOCABULARIES :TABLE TABLE). ENVIRONMENT is the in-scope
+   schema vocabularies the query's CALLER put in scope before any module
+   imported anything (a test driver's environment schemas) — the part of
+   every module's in-scope schema definitions no module imported. TABLE maps
+   a namespace to (DOCUMENTS . VOCABULARIES), what the query's modules have
+   walked for it (REGISTERED-SCHEMA-VOCABULARIES). Bound by
+   CALL-WITH-QUERY-SCHEMA-REGISTRY at the first of a query's module
+   processing; internal record of 2026-12-05 (decisions of 2026-12-05, 2026-12-05).")
+
+(defun call-with-query-schema-registry (thunk)
+  "THUNK called under the query's schema registry, binding a fresh one —
+   its environment the in-scope schema vocabularies bound now — when none
+   is: the outermost of a main module's `import schema' stamp
+   (EVAL-IMPORT-SCHEMAS) and the head of its module processing
+   (EVAL-MODULE), whichever is met first."
+  (if (eq *query-schema-registry* :none)
+      (let ((*query-schema-registry*
+              (list :environment eval:*in-scope-schema-vocabularies*
+                    :table (make-hash-table :test 'equal))))
+        (funcall thunk))
+      (funcall thunk)))
+
+(defun schema-import-documents (locations)
+  "The documents an `import schema' declaration's LOCATIONS name, as the
+   truenames of the local files they resolve to (SCHEMA-LOCATION-PATHNAME):
+   the identity the registry compares two modules' imports by."
+  (loop for location in locations
+        for path = (schema-location-pathname location)
+        for true = (and path (probe-file path))
+        when true collect (namestring true)))
+
+(defun registered-schema-vocabularies (ns locations load)
+  "The vocabularies a module's import of NS at LOCATIONS gives it, through
+   the query's registry (*QUERY-SCHEMA-REGISTRY*); LOAD walks them when the
+   registry cannot answer. An import of the documents another module
+   imported for NS — or of NS with no location the registry can compare,
+   one it already holds — is given that module's vocabularies, so a type is
+   ONE type in every module of the query. An import of other documents is
+   walked, and refused if a vocabulary it makes declares a name in a symbol
+   space that one the registry holds for NS declares too
+   (XSD:INCOMPATIBLE-VOCABULARY-COMPONENTS, the check XSLT's schema roles
+   make): XQuery 3.1 §2.2.5 Consistency Constraints, `If two participating
+   ISSDs contain a definition for the same schema type, element name, or
+   attribute name, the definitions must be equivalent in both ISSDs', and
+   `This specification does not define the result of a query under any
+   condition in which one or more of these constraints is not satisfied.'
+   OUR READING (decision of 2026-12-05): a static error, raised with XQST0035, the
+   code XQuery 3.1 gives two imported schema components that define one
+   name in one symbol space in one scope — here two modules' scopes. With
+   no registry bound (a caller outside a query's processing) it is LOAD's
+   answer, as it was before internal record of 2026-12-05."
+  (let* ((table (and (consp *query-schema-registry*) (getf *query-schema-registry* :table)))
+         (documents (and table (schema-import-documents locations)))
+         (entry (and table (gethash ns table))))
+    (cond ((null table) (funcall load))
+          ((and entry (or (null documents)
+                          (null (set-exclusive-or documents (car entry) :test #'equal))))
+           (cdr entry))
+          (t
+           (let ((vocabularies
+                   (if entry
+                       ;; other documents for a namespace the registry
+                       ;; holds: walked into a vocabulary of their own. A
+                       ;; scope holds one vocabulary per namespace
+                       ;; (XSD:ENSURE-VOCABULARY), so walked in the query's
+                       ;; they would be written INTO the registry's, the
+                       ;; last document winning, and the comparison would
+                       ;; meet one object
+                       (let ((cl-xml-vocabularies/xsd:*vocabulary-scope*
+                               (let ((scope (query-vocabulary-scope)))
+                                 (remhash ns scope)
+                                 scope)))
+                         (funcall load))
+                       (funcall load))))
+             (when entry
+               (let ((conflict (cl-xml-vocabularies/xsd:incompatible-vocabulary-components
+                                (cdr entry) vocabularies (constantly nil))))
+                 (when conflict
+                   (destructuring-bind (space uri local) conflict
+                     (eval::eval-error :XQST0035 "import schema: the ~(~a~) Q{~a}~a is defined by two different schema documents imported by modules of one query (~{~a~^, ~} and ~{~a~^, ~}): their in-scope schema definitions are not equivalent"
+                                       space uri local (car entry) documents)))))
+             (setf (gethash ns table)
+                   (cons (union documents (car entry) :test #'equal)
+                         (append (cdr entry) vocabularies)))
+             vocabularies)))))
+
+(defun module-schema-vocabularies (imports)
+  "THE RULE, one place (internal record of 2026-12-05, decisions of 2026-12-05 and 2026-12-05): a module's
+   in-scope schema vocabularies — the content of
+   EVAL:*IN-SCOPE-SCHEMA-VOCABULARIES* while its code runs — are the
+   query's environment's (*QUERY-SCHEMA-REGISTRY*) and what its OWN `import
+   schema' declarations IMPORTS, ((NAMESPACE LOCATION…)…), through the
+   registry; never another module's. XQuery 3.1 §4.12 Module Import: `Each
+   module has its own static context. A module import imports only
+   functions and variable declarations; it does not import other objects
+   from the imported modules, such as in-scope schema definitions or
+   statically known namespaces.' And XQuery 3.1 §4.11 Schema Import: `For
+   each named user-defined simple type in the schema, schema import also
+   adds a corresponding constructor function.' — to the importing module's
+   context. Until internal record of 2026-12-05 a library's imports were APPENDED to its
+   caller's set and a namespace the caller held was not imported again, so
+   a library saw its importer's types and answered by them (internal record of 2026-12-05's
+   Q2, Q3). The pending keyrefs are judged here, as at a main module's
+   prolog (JUDGE-PROLOG-SCHEMA-KEYREFS)."
+  (let ((environment (if (consp *query-schema-registry*)
+                         (getf *query-schema-registry* :environment)
+                         eval:*in-scope-schema-vocabularies*)))
+    (judge-prolog-schema-keyrefs
+     (append environment (imported-schema-vocabularies imports environment)))))
+
 (defun eval-import-schemas (form env)
-  "(:import-schemas ((NAMESPACE LOCATION…)…) IR) — a main module's `import
-   schema' declarations (XQuery 3.1 §4.11) around the module: IR
-   evaluates with the vocabularies IMPORTED-SCHEMA-VOCABULARIES answers
-   added to EVAL:*IN-SCOPE-SCHEMA-VOCABULARIES*, which `validate' and
-   type names read — and under the query's OWN vocabulary scope
-   (QUERY-VOCABULARY-SCOPE), which the located schemas are walked into
-   and which finds what they xs:import while the query runs. The keyrefs
-   still pending on them are judged there, at the prolog
-   (JUDGE-PROLOG-SCHEMA-KEYREFS; internal record plan-0242, decision 416)."
+  "(:import-schemas ((NAMESPACE LOCATION…)…) IR) — a module's `import
+   schema' declarations (XQuery 3.1 §4.11) around the module, or, for a
+   library, around each of its declarations' expressions
+   (XQ:MODULE-DECLARATIONS): IR evaluates with
+   EVAL:*IN-SCOPE-SCHEMA-VOCABULARIES*, which `validate' and type names
+   read, bound to the module's own set (MODULE-SCHEMA-VOCABULARIES: the
+   query environment's and these imports, through the query's registry,
+   bound here when this is the first of the query's processing) — and
+   under the query's OWN vocabulary scope (QUERY-VOCABULARY-SCOPE), which
+   the located schemas are walked into and which finds what they xs:import
+   while the query runs. The keyrefs still pending on them are judged
+   there, at the prolog (JUDGE-PROLOG-SCHEMA-KEYREFS; internal record of 2026-11-14, decision
+   416). Until internal record of 2026-12-05 the imports were added to the set the CALLER had
+   bound, so a library's declaration saw its importer's types."
   (destructuring-bind (imports ir) (rest form)
-    (let* ((in-scope eval:*in-scope-schema-vocabularies*)
-           (cl-xml-vocabularies/xsd:*vocabulary-scope* (query-vocabulary-scope))
-           ;; Through EVAL-S-XQUERY, not EVAL-FORM: IR is usually a module
-           ;; form, which only the entry point dispatches (EVAL-FORM read
-           ;; `(:main-module …)' as a call to a function MAIN-MODULE).
-           (eval:*in-scope-schema-vocabularies*
-             (judge-prolog-schema-keyrefs
-              (append in-scope (imported-schema-vocabularies imports in-scope)))))
-      (eval-s-xquery ir :environment env))))
+    (call-with-query-schema-registry
+     (lambda ()
+       (let* ((cl-xml-vocabularies/xsd:*vocabulary-scope* (query-vocabulary-scope))
+              (eval:*in-scope-schema-vocabularies* (module-schema-vocabularies imports)))
+         ;; Through EVAL-S-XQUERY, not EVAL-FORM: IR is usually a module
+         ;; form, which only the entry point dispatches (EVAL-FORM read
+         ;; `(:main-module …)' as a call to a function MAIN-MODULE).
+         (eval-s-xquery ir :environment env))))))
 
 (defun eval-prolog-namespaces (form env)
   "(:prolog-namespaces ((PREFIX . URI) …) IR) — a main module's `declare
@@ -4892,7 +5170,7 @@
    statically known namespaces, as EVALUATE-XQUERY installs PARSE-XQUERY's
    second value — a prolog declaration overrides a predeclared prefix
    (XQuery 3.1 §4.13). Through EVAL-S-XQUERY, since IR is usually a module
-   form (see EVAL-IMPORT-SCHEMAS). Added 2026-11-05 (internal record plan-0088 S3)."
+   form (see EVAL-IMPORT-SCHEMAS). Added 2026-11-05 (internal record of 2026-11-05 S3)."
   (destructuring-bind (namespaces ir) (rest form)
     (let* ((base (or env eval:*environment*))
            (scoped (eval::copy-environment base)))
@@ -5028,11 +5306,11 @@
   ;; OUTPUT version (FN::*DEFAULT-OUTPUT-VERSION*, "1.0"), not the version
   ;; the engine runs as (*XML-CHARACTER-VERSION*, "1.1"): a host that wants
   ;; 1.1 results binds it, as the QT3 driver does for a 1.1 case (QT3
-  ;; K2-Serialization-7, -8). Until internal record plan-0223 (decision 345, 2026-11-14) it
+  ;; K2-Serialization-7, -8). Until internal record of 2026-11-14 (decision of 2026-11-09, 2026-11-14) it
   ;; was the engine's version (X11, 2026-10-15), so once that became 1.1
-  ;; (internal record plan-0210) every query result was written as XML 1.1. A query's own
+  ;; (internal record of 2026-11-13) every query result was written as XML 1.1. A query's own
   ;; version declaration wins; never under the html method
-  ;; (FN::DEFAULT-OUTPUT-VERSION-PARAMETER; decision 348).
+  ;; (FN::DEFAULT-OUTPUT-VERSION-PARAMETER; decision of 2026-11-09).
   (let ((version (cl-xml-vocabularies/fn::default-output-version-parameter parameters)))
     (when version
       (setf parameters (append parameters (list version)))))
@@ -5187,6 +5465,18 @@
    with no top-level declaration for the root, XQDY0084. Lax validation
    of an undeclared root is not an error.
 
+   An element lax descent reaches with no declaration — the root under
+   lax, or a child of an element whose type is xs:anyType — is annotated
+   xs:anyType (XSD:*ANNOTATE-NOT-KNOWN-ELEMENTS*, bound here):
+   spec:xquery-31#id-validate “Validate Expressions”, `any element
+   information items whose validity property is notKnown are converted
+   into element nodes with type annotation xs:anyType, and any attribute
+   information items whose validity property is notKnown are converted
+   into attribute nodes with type annotation xs:untypedAtomic'. Such an
+   attribute the validator leaves unannotated, which is that
+   xs:untypedAtomic. Until internal record of 2026-12-07 the switch was XSLT's alone, and the
+   element came back xs:untyped.
+
    The result is a validated deep COPY of the operand on the piece table,
    carrying its PSVI type annotations (schema-element(), element(*, T),
    typed values, defaulted attributes). Until 2026-10-02 (later the same
@@ -5231,10 +5521,14 @@
         ;; element stayed empty and its typed value was ""), by the owner
         ;; every validation that hands its document out shares (L1b)
         (multiple-value-bind (result element-violations root-found-p document-violations)
-            (xslt::validate-document-applying-defaults
-             node (schema-import-closure eval:*in-scope-schema-vocabularies*)
-             :mode mode
-             :type (and type (validate-type-definition type env)))
+            ;; an element lax descent reaches with no declaration, its validity
+            ;; notKnown, is xs:anyType (internal record of 2026-12-07): the switch XSLT's validations
+            ;; bind (internal record of 2026-12-06), bound here for this door's own assessment
+            (let ((cl-xml-vocabularies/xsd:*annotate-not-known-elements* t))
+              (xslt::validate-document-applying-defaults
+               node (schema-import-closure eval:*in-scope-schema-vocabularies*)
+               :mode mode
+               :type (and type (validate-type-definition type env))))
           (let ((violations (validation-root-violations element-violations document-violations)))
             (cond ((and (null type) (eq mode :strict) (not root-found-p))
                    (eval::eval-error :XQDY0084 "validate strict: no top-level declaration for the root element"))
@@ -5278,7 +5572,7 @@
    LIBRARY-RECORD-BASES); read by MODULE-LOCATION-HINT, which resolves the
    library's own relative location hints against it. Here, not beside the
    reader's specials in actions.lisp, because this file is compiled first
-   and binds it. Added by internal record plan-0358 (decision 587).")
+   and binds it. Added by internal record of 2026-11-18 (decision of 2026-11-17).")
 
 (defun eval-with-user-functions (form env)
   "(:with-user-functions REGISTRY BINDINGS IR [UNTRUSTED [FOCUS]]) — IR evaluated with
@@ -5290,12 +5584,12 @@
    registry (QT3 fn-load-xquery-module-031/032 answered XPST0081 for
    `vm' without it). :UNTRUSTED — the module was loaded with `trusted'
    false — runs IR at the strictest trust (DOM:CALL-WITH-NESTED-CODE-TRUST
-   NIL), whoever calls it (internal record plan-0147)."
+   NIL), whoever calls it (internal record of 2026-11-09)."
   (destructuring-bind (registry bindings ir &optional untrusted focus) (rest form)
     (let ((*user-functions* registry)
           (dom:*static-namespace-bindings* (append bindings dom:*static-namespace-bindings*))
           ;; FOCUS, the module's context value MODULE-FUNCTION-ITEM put in
-          ;; the form: invoking the item cleared ENV's (internal record plan-0324)
+          ;; the form: invoking the item cleared ENV's (internal record of 2026-11-15)
           (env (if focus (eval:env-with-context-item env focus) env)))
       ;; under the module's GLOBAL FOCUS — a singleton focus on ENV's
       ;; context value, as a prolog initializer has it (INITIALIZER-VALUE) —
@@ -5304,7 +5598,7 @@
       ;; “fn:load-xquery-module”, `The expression defining the default value
       ;; is evaluated in the same way as a global variable declared within
       ;; the loaded module; its focus is the global context value of the
-      ;; loaded module' (decision 520, internal record plan-0324: QT4
+      ;; loaded module' (decision of 2026-11-15, internal record of 2026-11-15: QT4
       ;; fn-load-xquery-module-921). The body still runs with no caller's
       ;; focus (CALL-IN-DECLARED-FUNCTION-SCOPE).
       (if untrusted
@@ -5320,7 +5614,7 @@
    STAMP, a function of an IR (NIL for none) answering it stamped, OUTSIDE
    the module's own stamps, so a declaration of the module's own still wins.
    The walk MODULE-FORM-WITH-STATIC-BASE and
-   MODULE-FORM-WITH-DEFAULT-COPY-NAMESPACES share (internal record plan-0659)."
+   MODULE-FORM-WITH-DEFAULT-COPY-NAMESPACES share (internal record of 2026-11-30)."
   (destructuring-bind (head &rest plist) form
     (let ((copy (copy-list plist)))
       (setf (getf copy :prolog)
@@ -5340,7 +5634,7 @@
                                c)
                              d))
                         (:record-defaults
-                         ;; …and its `where' predicate (internal record plan-0330)
+                         ;; …and its `where' predicate (internal record of 2026-11-16)
                          (destructuring-bind (h type fields &optional constraint) d
                            (list* h type (loop for (field expr fixed-p) in fields
                                                collect (list field (funcall stamp expr) fixed-p))
@@ -5354,7 +5648,7 @@
    carry wrapped in a (:static-base-uri BASE ir) stamp OUTSIDE the module's
    own (MODULE-FORM-STAMPED), BASE the file: URI of the file the module was
    read from. A module's relative URIs resolve against its own location, not
-   its caller's (decision 520, internal record plan-0324: QT4 fn-load-xquery-module-552,
+   its caller's (decision of 2026-11-15, internal record of 2026-11-15: QT4 fn-load-xquery-module-552,
    -553, whose module's doc('../../docs/bib.xml') was resolved against the
    test's directory). Outside, so a `declare base-uri' of the module's own
    still wins, and a relative one is made absolute against the file
@@ -5376,7 +5670,7 @@
    module, whose default is `preserve, inherit' (*COPY-NAMESPACES-MODE*). A
    library declaring none carried no stamp, and a function it declares, run
    later under its CALLER's specials, built its copies in the caller's mode
-   until internal record plan-0659 (QT3 / QT4 nscons-036: a library's `element outer { …,
+   until internal record of 2026-11-30 (QT3 / QT4 nscons-036: a library's `element outer { …,
    element inner {…} }' called under the main module's no-inherit gave inner
    no out). Stamped here, where the library is read for evaluation, not in
    the parsed IR, which the reader, the printer and the XQueryX emitter keep
@@ -5395,12 +5689,12 @@
    fn:load-xquery-module's `content' option supplies — spec:fn-40#func-load-xquery-module “fn:load-xquery-module”
    fn:load-xquery-module: `The content of the query module as a string.'
    FILE, the truename of the file TEXT was read from, gives the module that
-   file as its static base (MODULE-FORM-WITH-STATIC-BASE; internal record plan-0324), and
+   file as its static base (MODULE-FORM-WITH-STATIC-BASE; internal record of 2026-11-15), and
    its own relative location hints are read beside it
-   (*READING-LIBRARY-FILE*, MODULE-LOCATION-HINT; internal record plan-0358) — NIL, for a
+   (*READING-LIBRARY-FILE*, MODULE-LOCATION-HINT; internal record of 2026-11-18) — NIL, for a
    module given as text, reads them as written. ASKER, the importing name
-   (fn:load-xquery-module's, or `import module''s since internal record plan-0487), asks the
-   evaluation's ledger for TEXT before it is read (internal record plan-0470, internal record plan-0459 R5)."
+   (fn:load-xquery-module's, or `import module''s since internal record of 2026-11-24), asks the
+   evaluation's ledger for TEXT before it is read (internal record of 2026-11-22, internal record of 2026-11-22 R5)."
   (when asker
     (dom:meter-ask (* 4 (length text)) asker))
   (multiple-value-bind (form namespaces)
@@ -5415,7 +5709,7 @@
                 (error c)))))
     (when (and (consp form) (eq (first form) :module) (equal (getf (rest form) :uri) uri))
       ;; the module's own static context: its copy-namespaces mode
-      ;; (internal record plan-0659) and, read from a file, its static base (internal record plan-0324)
+      ;; (internal record of 2026-11-30) and, read from a file, its static base (internal record of 2026-11-15)
       (let ((form (module-form-with-default-copy-namespaces form)))
         (values (if file
                     (module-form-with-static-base form (fn::path-to-file-uri file))
@@ -5480,7 +5774,7 @@
                        ;; “fn:load-xquery-module”, trusted: `This applies both
                        ;; to resources statically referenced in the query
                        ;; module (such as imported schemas and imported library
-                       ;; modules)' (decision 520, internal record plan-0324: QT4
+                       ;; modules)' (decision of 2026-11-15, internal record of 2026-11-15: QT4
                        ;; fn-load-xquery-module-022a)
                        (mapcar (lambda (path)
                                  (fn::refuse-untrusted-file path "import module / module location"))
@@ -5555,7 +5849,7 @@
    strictest trust WHENEVER the caller invokes it — spec:fn-40#func-load-xquery-module
    “fn:load-xquery-module”: `resources accessed dynamically by invoking functions in the
    retrieved module' are the option's too (EVAL-WITH-USER-FUNCTIONS;
-   internal record plan-0147)."
+   internal record of 2026-11-09)."
   (let ((params (loop for i from 1 to arity
                       collect (cl-xml-vocabularies/eqname:name-symbol (format nil "lxm-arg~D" i))))
         (item* '(:seq-type (:kind-test :item) :*)))
@@ -5572,7 +5866,7 @@
               ;; the module's global context value, which invoking the item
               ;; clears from ENV (EVAL::INVOKE-INLINE-FUNCTION) and an
               ;; omitted parameter's default reads (EVAL-WITH-USER-FUNCTIONS;
-              ;; internal record plan-0324)
+              ;; internal record of 2026-11-15)
               ,(eval::environment-context-item env))
      :closure-env env)))
 
@@ -5584,7 +5878,7 @@
    `the minimum level of the XQuery language that the processor must
    support' is FOQM0006 only above it. Until 2026-10-28 it was 3.1, so a
    request for 4.0 was FOQM0006 though the 4.0 reader was there (QT4
-   fn-load-xquery-module-403, function-decl-40-028; internal record plan-0029 S6). Not
+   fn-load-xquery-module-403, function-decl-40-028; internal record of 2026-10-28 S6). Not
    CK:*LANGUAGE-VERSION*: the versions the processor has do not depend on
    the version of the query that asks.")
 
@@ -5595,7 +5889,7 @@
    supplied in the map is converted to this required type using the
    coercion rules' — context-item is item()?, so two items are XPTY0004;
    location-hints is xs:string*, and no number is cast to a string
-   (internal record plan-0316: QT4 fn-load-xquery-module-937, -939). Its own function so
+   (internal record of 2026-11-15: QT4 fn-load-xquery-module-937, -939). Its own function so
    the caller's CC stays out of the band."
   (when (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
     (let ((item (option-value options "context-item")))
@@ -5684,7 +5978,7 @@
    establishes an empty context value' — any sequence, placed in the slot
    as `declare context value' places one (CONTEXT-VALUE-FOCUS) — and
    `[err:FOQM0005] … if values are supplied for both the context-value and
-   the context-item options'. Until internal record plan-0203 (decision 278) the option was
+   the context-item options'. Until internal record of 2026-11-12 (decision of 2026-11-12) the option was
    not read: the module had no focus, XPDY0002."
   (let ((item (let ((c (option-value options "context-item"))) (if (listp c) (first c) c))))
     (multiple-value-bind (value present-p)
@@ -5710,7 +6004,7 @@
    TRUSTED NIL (the `trusted' option false; the caller runs this at the
    strictest trust): every function item handed out is marked untrusted
    (MODULE-FUNCTION-ITEM), so it stays untrusted when called later
-   (internal record plan-0147)."
+   (internal record of 2026-11-09)."
   (destructuring-bind (&key prefix uri prolog) (rest form)
     (let* ((context (load-module-context options))
            (env (library-module-environment
@@ -5836,10 +6130,10 @@
     ;; the module is retrieved under the CALLER's trust; it is evaluated,
     ;; and its functions later run, under the trust the 4.0 `trusted'
     ;; option gives it — absent, false (FN::NESTED-CODE-TRUSTED-P,
-    ;; DOM:CALL-WITH-NESTED-CODE-TRUST; internal record plan-0147)
+    ;; DOM:CALL-WITH-NESTED-CODE-TRUST; internal record of 2026-11-09)
     (let ((trusted (fn::nested-code-trusted-p options "fn:load-xquery-module"))
           ;; each load is its own module instance: the labeled record types
-          ;; it declares are its own (decision 520, internal record plan-0324: QT4
+          ;; it declares are its own (decision of 2026-11-15, internal record of 2026-11-15: QT4
           ;; fn-load-xquery-module-940)
           (cl-xml-vocabularies/parser:*record-type-origin* (list uri)))
       (multiple-value-bind (form namespaces) (library-module-to-load uri options)
@@ -5847,13 +6141,13 @@
                              options
                              ;; the caller's values — a doc#1 for an
                              ;; external variable — keep the caller's
-                             ;; trust inside the module (internal record plan-0316)
+                             ;; trust inside the module (internal record of 2026-11-15)
                              (fn::mark-caller-function-items options (dom:current-code-trust))))
                (loaded (dom:call-with-nested-code-trust
                         trusted (lambda () (load-library-module form supplied namespaces trusted)))))
           ;; untrusted: a function item a module VARIABLE holds is the
           ;; module's code too, and is marked as its functions are
-          ;; (MODULE-FUNCTION-ITEM; decision 77b, internal record plan-0161)
+          ;; (MODULE-FUNCTION-ITEM; decision of 2026-11-09, internal record of 2026-11-09)
           (if trusted loaded (fn::mark-untrusted-function-items loaded)))))))
 
 (defun eval-try (form env)
@@ -5867,20 +6161,31 @@
    For v0.4 we catch any CL error or xpath-evaluation-error during
    expr evaluation, walk the catch clauses for the first whose
    pattern matches, evaluate the handler. If no clause matches,
-   the error is re-raised."
+   the error is re-raised.
+
+   WHICH errors are the try's is internal record of 2026-12-05's one rule, XSLT's xsl:try's too
+   (XSLT::CALL-IN-TRY-SCOPE; this system depends on the XSLT one): an error
+   that escaped a lazily evaluated variable declared outside the try is not
+   its to catch. spec:xquery-31#id-try-catch “Try/Catch Expressions”: `if
+   the evaluation of an expression inside a try/catch is rewritten or
+   deferred in this way, it must take its try/catch context with it' — the
+   cells a prolog's declarations defer (a record field's default,
+   INSTALL-RECORD-DEFAULTS; a self-reference's XPST0008,
+   BIND-MODULE-VARIABLE) mark their errors as a global's (internal record of 2026-12-06)."
   (let* ((expr (second form))
          (finally (find :finally (cddr form) :key #'first))
          (catches (remove finally (cddr form))))
     (flet ((try-and-catch ()
-             (handler-case (eval-form expr env)
-               (error (c)
-                 ;; WHETHER a clause matched is the second value: a handler may
-                 ;; return the empty sequence (NIL) — `catch * { }' — and reading
-                 ;; the first value alone took that for "no clause matched" and
-                 ;; re-raised (2026-10-07; XQuery 3.1 §3.16: a matching catch's
-                 ;; value is the expression's value, empty or not).
-                 (multiple-value-bind (value matched) (try-dispatch-catches c catches env)
-                   (if matched value (error c)))))))
+             (cl-xml-vocabularies/xslt::call-in-try-scope
+              (lambda () (eval-form expr env))
+              (lambda (c)
+                ;; WHETHER a clause matched is the second value: a handler may
+                ;; return the empty sequence (NIL) — `catch * { }' — and reading
+                ;; the first value alone took that for "no clause matched" and
+                ;; re-raised (2026-10-07; XQuery 3.1 §3.16: a matching catch's
+                ;; value is the expression's value, empty or not).
+                (multiple-value-bind (value matched) (try-dispatch-catches c catches env)
+                  (if matched value (error c)))))))
       (if finally
           (eval-finally-clause (second finally) env #'try-and-catch)
           (try-and-catch)))))
@@ -6133,7 +6438,7 @@
 (eval:register-ir-extension :switch #'eval-switch)
 ;; :try only while the head is free, and by name. An extension registers
 ;; over it (xquery-update's EVAL-XQUF-TRY, whose docstring cites XQUF), and a reload of
-;; this file after it must not put EVAL-TRY back (internal record plan-0348, decision 569);
+;; this file after it must not put EVAL-TRY back (internal record of 2026-11-17, decision of 2026-11-17);
 ;; by name, the core's own entry follows a recompiled EVAL-TRY.
 (eval:register-ir-extension :try (lambda (ir env) (eval-try ir env)) :replace nil)
 (eval:register-ir-extension :validate #'eval-validate)

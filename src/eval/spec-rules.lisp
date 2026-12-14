@@ -192,7 +192,7 @@
    2026-10-28 the integer cast read that silence as leaving the
    representative open above 2^63 and took the shortest round-trip name,
    as SaxonC did (02aa07ad); David reversed it on the QT4 corpus's
-   evidence (internal record plan-0023), so both casts now read the same exact rational
+   evidence (internal record of 2026-10-28), so both casts now read the same exact rational
    and xs:integer(D) = xs:integer(xs:decimal(D)). The two sentences
    still differ in kind, one a selection and one not; they no longer
    differ in answer.")
@@ -368,7 +368,7 @@
   :implemented-by numeric-cast-to-integer
   :notes
   "xs:integer is a CL bignum. The entailed value is the double's EXACT
-   expansion (David, 2026-10-28, internal record plan-0023; the shortest round-trip
+   expansion (David, 2026-10-28, internal record of 2026-10-28; the shortest round-trip
    representative 10^30 until then) — which integer is F&O §19.1.2.4's @separate-silence separate
    question, not this choice, and the two are kept apart deliberately:
    this entry says only that no limit is exceeded.")
@@ -2244,10 +2244,10 @@
    XSLT::*XSL-ASSERTIONS-ENABLED*, which EXEC-ASSERT reads. It is T for a
    transformation the engine runs itself, fn:transform binds it from its
    enable-assertions option, and a host binds it as the XSLT 3.0 test
-   driver does for enable_assertions (internal record plan-0154 S2; until then this note
+   driver does for enable_assertions (internal record of 2026-11-09 S2; until then this note
    said `we provide none'). XSLT 3.0 §23.2 also says `By default,
    assertions are disabled': the engine's own default is the other way,
-   a choice internal record plan-0154 left to David (its QUESTIONS).
+   a choice internal record of 2026-11-09 left to David (its QUESTIONS).
 
    MEASURED, NOT ENTAILED: a transform containing xsl:message returns
    its result unchanged, and one containing a passing xsl:assert does
@@ -2404,9 +2404,12 @@
    defining none itself. A call to a function in an unbound namespace
    raises XPST0017, measured; there are therefore no external objects
    to represent in the type system (entry 51), no dynamic context
-   available within extension functions (entry 25), and no extension
-   functions in the static context of an xsl:evaluate target
-   expression (entry 30).
+   available within extension functions (entry 25). The extension
+   functions in the static context of an xsl:evaluate target expression
+   (entry 30) are those of the systems loaded — an API host's declared
+   functions, XQUF's fn:put while its system is loaded — declared as their
+   own choice, :XSLT30-EVALUATE-EXTENSION-FUNCTIONS (decision of 2026-12-07,
+   internal record of 2026-12-07; until then this note said there were none).
 
    THE FALLBACK MECHANISM IS IMPLEMENTED, and finding that it was not
    is what entry 4 bought. Until 2026-08-28 an element in a namespace
@@ -2439,6 +2442,44 @@
    extension mechanism is supplied, so every extension instruction is
    unavailable. What changed is that being unavailable now behaves the
    way the specification says.")
+
+(define-spec-rule :xslt30-evaluate-extension-functions
+  :spec :xslt30
+  :section "10.4.1 Static context for the target expression (appendix F, its xsl:evaluate entry)"
+  ;; the first quote FRAGMENT-SCOPED to XSLT 3.0 §10.4.1's own list of the
+  ;; target's function signatures; the second is appendix F's checklist row
+  :quotes ('("evaluate-static-context" "An implementation-defined set of extension functions.")
+           "The set of extension functions available in the static context for the target expression of xsl:evaluate is implementation-defined")
+  :options (:none :loaded-systems)
+  :ours :loaded-systems
+  ;; what the choice owes in ANY image: a target calling a function no
+  ;; loaded system offers is refused, XTDE3160. Which side fn:put is on
+  ;; depends on the image — the label image's run-all has xquery-update on by
+  ;; the time this suite runs (internal record of 2026-12-07 S2: function-lookup of fn:put#2
+  ;; answered 1 there, 0 in a bare impl image) — so the pins hold it, each
+  ;; in an image of known state: engine-gap-regressions' (off) and
+  ;; qt4-extension-pins' child (on)
+  :entails ((:code-owed "XTDE3160"))
+  :implemented-by static-function-resolvable-p
+  :notes
+  "WHAT IS LOADED IS WHAT IS OFFERED (decision of 2026-12-07, internal record of 2026-12-07). The
+   extension functions in the static context of an xsl:evaluate target are
+   exactly those of the systems loaded in the image: the static walk
+   (%REFUSE-TARGET-CALL, internal record of 2026-12-07) asks STATIC-FUNCTION-RESOLVABLE-P,
+   which asks the declared channel (an API host's
+   REGISTER-DECLARED-FUNCTION-PROVIDER) and the optional extensions'
+   channel (*EXTENSION-FUNCTION-PROVIDERS*). XQUF 3.0's fn:put is offered
+   only while cl-xml-vocabularies/xquery-update is loaded and on
+   (*LOADED-EXTENSIONS*): then a target calling it, evaluated or not,
+   compiles; otherwise the call is XPST0017 in the target and so XTDE3160
+   (internal record of 2026-12-07 cells E25, E26: 2 loaded, XTDE3160 not; internal record of 2026-12-07's E25).
+   No user mechanism adds others beyond those two channels, and a target
+   sees no stylesheet-level extension declaration — this engine has none
+   (:XSLT30-EXTENSION-MECHANISMS). Pinned both ways:
+   TEST-PLAN-0860-EVALUATE-EXTENSION-SET-ABSENT in engine-gap-regressions
+   (the gate's image), TEST-PLAN-0860-EVALUATE-EXTENSION-SET-LOADED in
+   qt4-extension-pins (the child that loads the extensions).")
+
 (define-spec-rule :xslt30-stylesheet-vocabulary
   :spec :xslt30
   :section "3.7 Stylesheet Element / 3.11 Combining Stylesheet Modules — stylesheet vocabulary and module resolution (appendix F entries 6, 20, 21, 22)"
@@ -2573,3 +2614,52 @@
    Naming them together says exactly what is true: these are real
    choices, made by whoever embeds this engine, and outside what a
    spec-rule can check.")
+
+(define-spec-rule :xquery31-3.21-not-known-attribute-untyped-atomic
+  :spec :xquery31
+  :section "3.21 Validate Expressions"
+  :quotes ("any attribute information items whose validity property is notKnown are
+            converted into attribute nodes with type annotation xs:untypedAtomic"
+           '("id-validate" "any element information items whose validity property is notKnown
+            are converted into element nodes with type annotation xs:anyType"))
+  ;; The general rule and its refinement, the two readings of one PSVI fact.
+  :options (:xs-untypedatomic :xs-anysimpletype)
+  :ours :xs-untypedatomic
+  ;; A lax validate with no schema: the element and its attribute are both
+  ;; notKnown. xs:untypedAtomic derives from xs:anySimpleType, so the
+  ;; discriminating test is the narrower annotation, and an engine that
+  ;; read XDM's sentence (xs:anySimpleType) answers false to it.
+  :entails ((:queries "(validate lax { document { <a b='1'/> } })/a/@b instance of attribute(*, xs:untypedAtomic)"
+                      "true")
+            (:queries "(validate lax { document { <a b='1'/> } })/a instance of element(*, xs:anyType)"
+                      "true"))
+  :implemented-by "cl-xml-vocabularies/xquery::eval-validate"
+  :notes
+  "A REFINEMENT BOOKED, NOT A DEPARTURE (internal record of 2026-12-07, decision of 2026-12-07; rule
+   1495(b)). The general rule is XDM 3.1 §3.3.1.1 Element and Attribute
+   Node Types, spec:xdm-31#PSVI2NodeTypes `The [validity] property exists
+   and is \" notKnown \", the schema type of an element is xs:anyType and
+   the type of an attribute is xs:anySimpleType.' (XDM 4.0's
+   spec:xdm-40#PSVI2NodeTypes “Element and Attribute Node Types” says the
+   same). Every host
+   language that validates refines it for the attribute, and says so in its
+   own sentence: XQuery 3.1 §3.21 (quoted above, citing the XDM section `as
+   described in'), F&O 4.0's spec:fn-40#xsd-validation (the same sentence,
+   for fn:xsd-validator and the xsd-validation option of fn:doc and
+   fn:parse-xml) and XSLT 3.0 §25.4.1.1,
+   spec:xslt-30#validating-using-validation-attribute `Any nodes whose
+   validation outcome is a validity property of notKnown are annotated as
+   xs:anyType in the case of an element, and xs:untypedAtomic in the case of
+   an attribute.' This engine reads the host's sentence, which is the more
+   specific and the one each entry point states: a lax notKnown attribute
+   is xs:untypedAtomic at every door — the validator never annotates an
+   attribute no declaration governs (XSD::NOTE-LAX-ATTRIBUTE-CONSTRAINTS
+   assesses only the declared ones), and the switch internal record of 2026-12-06 and internal record of 2026-12-07
+   bind (XSD:*ANNOTATE-NOT-KNOWN-ELEMENTS*) is the element's alone.
+
+   OBSERVED BY NO W3C CASE: internal record of 2026-12-07's census found nine QT3/QT4 cases that
+   reach such an attribute and none that asserts its annotation, so no
+   catalogue booking carries this; the rule and its entailments do, beside
+   TEST-PLAN-0849-NOT-KNOWN-VALIDATE's attribute cells (engine-gap-
+   regressions), which pin it at each door. David's ruling: decision of 2026-12-07
+   (internal record of 2026-12-07's question 1), yes.")

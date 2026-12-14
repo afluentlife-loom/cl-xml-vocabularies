@@ -152,12 +152,12 @@
     ;; operand-following terminal, the same two reduce-reduce conflicts
     ;; (measured below; shift-reduce unchanged).
     "REDUCE-REDUCE OTHERWISE"
-    ;; XPath 4.0's `but with' (internal record plan-0217, decision 328): one more
+    ;; XPath 4.0's `but with' (internal record of 2026-11-13, decision of 2026-11-09): one more
     ;; operand-following terminal, the same two reduce-reduce conflicts
     ;; (measured: 2; the total 103 -> 105, ceiling 175; shift-reduce
     ;; unchanged at 16).
     "REDUCE-REDUCE BUT-WITH"
-    ;; XPath 4.0's `coerce as' (internal record plan-0329, decision 525): the lexer's
+    ;; XPath 4.0's `coerce as' (internal record of 2026-11-16, decision of 2026-11-16): the lexer's
     ;; :coerce, one more operand-following terminal, the same two
     ;; reduce-reduce conflicts (measured: 2; the total 105 -> 107, ceiling
     ;; 175; shift-reduce unchanged at 16).

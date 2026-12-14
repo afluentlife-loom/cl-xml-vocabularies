@@ -1,7 +1,10 @@
-# tools/unicode-pins.tsv — the Unicode Character Database versions this
-# engine generates tables from: ONE ROW PER VERSION. Read by
-# tools/fn40-unicode-tables.sh (fetch, verify, generate) and by the tier-1
-# drift guard (test/unicode-version-tests.lisp).
+# tools/unicode-pins.tsv — the Unicode versions an admin may INSTALL as
+# packs: ONE ROW PER VERSION (internal record of 2026-12-08 slice 2, decision of 2026-12-08). The pins
+# pin PACKS only; the STOCK version (18.0.0) is pinned by its own manifest,
+# src/unicode/ucd/unicode-18.0.0.manifest.tsv, and has no row here. Read by
+# tools/ucd-tables.sh pack (fetch, verify, emit a pack), by the engine when
+# it verifies an installed pack, and by the UV1 guard
+# (test/xqueryx-tests.lisp: the installable versions are these rows).
 #
 # Each row pins five files of https://www.unicode.org/Public/<directory>/
 # by SHA-256: UnicodeData.txt (general categories, canonical combining
@@ -11,12 +14,12 @@
 # XSD 1.1 Part 2 §G.4.2.3), NormalizationTest.txt (read only by the
 # occasional tier; never by a table) and, in the LAST column,
 # CaseFolding.txt (its simple case folding, statuses C and S: the regex i
-# flag's case-variants, F&O 4.0 §6.2 Flags; internal record plan-0468, retrieved
+# flag's case-variants, F&O 4.0 §6.2 Flags; internal record of 2026-11-23, retrieved
 # 2026-11-23; 3.1.0's is CaseFolding-3.txt). A file whose hash is not the pinned
 # one is REFUSED: a moved upstream is a message, not a silently different
 # table. The 15.1.0 and 9.0.0 hashes of the first four files are the Swift
 # port's (tools/unicode-pins.tsv there), so both engines read the same
-# bytes; the CaseFolding hashes are this repository's own (internal record plan-0468).
+# bytes; the CaseFolding hashes are this repository's own (internal record of 2026-11-23).
 #
 # 3.1.0 predates the ucd/ directory: its files sit in 3.1-Update/ under
 # versioned names, given in the upstream-names column (UnicodeData,
@@ -26,10 +29,10 @@
 # Retrieved 2026-10-22. Licence: the Unicode License v3
 # (https://www.unicode.org/license.txt), which permits redistribution of the
 # data and of tables derived from it with the copyright notice; each
-# generated table (src/text/ucd/<version>.sexp) carries it.
+# generated pack (unicode-<version>.tsv) carries it.
 #
 # The default version is NOT named here: +DEFAULT-UNICODE-VERSION+ in
-# src/text/unicode-database.lisp is the one place that names it.
+# src/unicode/unicode-database.lisp is the one place that names it.
 #
 # version	directory	UnicodeData	CompositionExclusions	Blocks	NormalizationTest	upstream-names	CaseFolding
 3.1.0	3.1-Update	8e57884da0da3a66782b8a6332a601fccbcae9ed0060e12501aca02fa56ffecd	49a9f44c794034717f7b1484278a7f953cd141733e2c20baff1219ee7d25e549	00cdecb26876e7576abb724e39fafb78be24c2f34fe59b94deb70e8262f7bba5	977203b24552540926f2bcb78adff61047307643f981540cf02fd759abd127d2	UnicodeData-3.1.0.txt,CompositionExclusions-3.txt,Blocks-4.txt,NormalizationTest-3.1.0.txt,CaseFolding-3.txt	351ee0197cd2a6b1b2a8caa81e14645ff959815dbdf7ad133c61d3c22a8c615e

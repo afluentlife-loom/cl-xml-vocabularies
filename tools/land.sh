@@ -27,7 +27,7 @@
 # from before the column has no qt3 field and is refused. And no escape from
 # the shipped closure outside LAND_DEPS_ALLOW (columns 15 and 20; DEPS
 # ESCAPES below). And the LAND-TIME shard GREEN on X (tools/land-shard.sh;
-# internal record plan-0376, decision 625): the process-artefact suites no blocking gate
+# internal record of 2026-11-18, decision of 2026-11-18): the process-artefact suites no blocking gate
 # runs, run here once, formatting fixed as one commit X' that is what lands
 # (THE LAND-TIME SHARD below). The per-suite diff
 # against main's own gate stays a judgement made before calling this.
@@ -70,26 +70,29 @@ g merge-base --is-ancestor "$EXPECT" "$X" \
   || { echo "REFUSE: play/$BRANCH @ $XS is not built on $ES (not an ancestor)"; exit 2; }
 # ONE row decides: this gate, this commit (an empty sha field never matches),
 # GREEN, and qt3=yes
-row=$(awk -F'\t' -v n="$GATE" -v s="$XS" '$5==n && $6!="" && index(s,$6)==1' "$LEDGER" 2>/dev/null | tail -1)
+# (the row's sha is matched against the FULL commit: the gate writes git's
+# default abbreviation, nine characters since 2026-12, which an eight-character
+# --short=8 never starts with — gate i425e's landing, decision of 2026-12-09)
+row=$(awk -F'\t' -v n="$GATE" -v s="$X" '$5==n && $6!="" && index(s,$6)==1' "$LEDGER" 2>/dev/null | tail -1)
 [ -n "$row" ] || { echo "REFUSE: no ledger row for gate $GATE @ $XS ($LEDGER)"; exit 2; }
 [ "$(printf '%s' "$row" | cut -f14)" = GREEN ] \
   || { echo "REFUSE: gate $GATE @ $XS is $(printf '%s' "$row" | cut -f14), not GREEN"; exit 2; }
 [ "$(printf '%s' "$row" | cut -f16)" = yes ] \
   || { echo "REFUSE: gate $GATE @ $XS has no qt3=yes in its row (qt3='$(printf '%s' "$row" | cut -f16)'; a row from before the column, or a gate without :include-qt3 t)"; exit 2; }
-# DEPS ESCAPES (review R-F7, decision 46, 2026-11-09): a remote gate whose
+# DEPS ESCAPES (review R-F7, decision of 2026-11-09, 2026-11-09): a remote gate whose
 # run resolved a system OUTSIDE the shipped closure (column 15, the count;
 # column 20, the names) gated code this machine did not choose — the remote's
 # own copy of it. REFUSED, not warned: a warning printed during a landing
 # goes unread by the session that lands, and the column was written to be
 # acted on. Unless EVERY escaped system is on the allowlist, LAND_DEPS_ALLOW
-# (space-separated), whose default is EMPTY (decision 81, internal record plan-0162). It held
+# (space-separated), whose default is EMPTY (decision of 2026-11-10, internal record of 2026-11-09). It held
 # the one escape there was, ai-interact-mcp — the MCP server, found by name at
 # run time as code-dom-lossless's oracle — until tools/remote-gate.sh shipped
 # it pinned into the mirror with the closure (RUNTIME_PINNED): a remote gate
 # now resolves it inside the shipped closure, no escape, and the oracle's
-# version is this machine's. Verified (internal record plan-0162 S3-S4): a stub gate on a fake
+# version is this machine's. Verified (internal record of 2026-11-09 S3-S4): a stub gate on a fake
 # remote escaped it once before the change and nothing after; every escaping
-# row in the M4's ledger escaped exactly one system, and the one that names it
+# row in the Apple M4 Max machine's ledger escaped exactly one system, and the one that names it
 # names ai-interact-mcp. A row gated before that deployment still carries the
 # escape and is refused: re-sync, re-gate — or LAND_DEPS_ALLOW=ai-interact-mcp
 # for that one landing, a choice made on the command line, not by default.
@@ -109,7 +112,7 @@ if [ -n "$esc" ] && [ "$esc" != 0 ]; then
   echo "deps: $esc escape(s), all on the allowlist: $names"
 fi
 
-# THE LAND-TIME SHARD (internal record plan-0376, decision 625): the process-artefact suites
+# THE LAND-TIME SHARD (internal record of 2026-11-18, decision of 2026-11-18): the process-artefact suites
 # no blocking gate runs (data/gate-shards.sexp :LAND-TIME) run here, once, on
 # X, before the lease — tools/land-shard.sh, in its own play worktree. RED is
 # REFUSED. Formatting it fixes (layered-view's regen, a tightened CC ledger)
@@ -118,7 +121,7 @@ fi
 # blocking gate judges. Anything else on top of X is REFUSED. LAND_SHARD names
 # another runner (a test's stub); its last line must be `LAND-SHARD GREEN SHA'.
 LAND_SHARD=${LAND_SHARD:-"$(cd "$(dirname "$0")" && pwd -P)/land-shard.sh"}
-shard_out=$("$LAND_SHARD" "$BRANCH" "$X" 2>&1) || true
+shard_out=$(LAND_SHARD_MAIN=$EXPECT "$LAND_SHARD" "$BRANCH" "$X" 2>&1) || true
 shard_last=$(printf '%s\n' "$shard_out" | tail -1)
 case "$shard_last" in
   "LAND-SHARD GREEN "*) X2=$(g rev-parse --verify -q "${shard_last#LAND-SHARD GREEN }^{commit}") \
@@ -139,6 +142,8 @@ if [ "$X2" != "$X" ]; then
   X=$X2; XS=$(g rev-parse --short=8 "$X")
 fi
 echo "land-time shard: GREEN on $XS"
+# the promise check's lines (decision of 2026-12-13): reported, never a refusal
+printf '%s\n' "$shard_out" | grep '^promise-check: ' || true
 
 t0=$(date +%s)
 "$PRIMARY/tools/lease.sh" acquire "land play/$BRANCH @ $XS onto $ES" --session "$SESSION" | grep -q ACQUIRED \
@@ -163,4 +168,19 @@ case $status in
   5) echo "MOVED: ${REF#refs/heads/} is $(g rev-parse --short=8 "$REF"), not $ES — re-merge and re-gate; lease held $((t1 - t0)) s";;
   *) echo "FAILED (status $status); lease held $((t1 - t0)) s";;
 esac
+# THE LANDING'S COMPILATION REPORT (internal record of 2026-12-11 question 1): after the lease is
+# released (a cold image takes minutes; the lease guards seconds) and only when X
+# landed: the primary tree's own stylesheets compiled with the
+# report, written to compilation-reports/$sha.xml beside the gate ledger
+# (tools/compilation-report.lisp). Only when the checked-out tree moved to X —
+# otherwise the primary's files are not X's. It never fails the landing: a
+# failure is logged and the landing goes on.
+if [ $status = 0 ] && [ "$(g rev-parse HEAD)" = "$(g rev-parse "$X")" ] && [ -f "$PRIMARY/tools/compilation-report.lisp" ]; then
+  sha=$(g rev-parse --short=9 "$X")
+  if (cd "$PRIMARY" && PLAY_LEDGER="$LEDGER" CL_SOURCE_REGISTRY="$PRIMARY//:${CL_SOURCE_REGISTRY:-}" sbcl --dynamic-space-size 3072 --non-interactive --load tools/compilation-report.lisp --eval "(compilation-report-tool:main :commit \"$sha\")") >/dev/null 2>&1; then
+    echo "compilation report: $(dirname "$LEDGER")/compilation-reports/$sha.xml"
+  else
+    echo "compilation report: FAILED for $sha (the landing is not affected)"
+  fi
+fi
 exit $status

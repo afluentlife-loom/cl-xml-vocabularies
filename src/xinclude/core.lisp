@@ -1,12 +1,12 @@
 ;;;; core.lisp — the XInclude engine core, over the engine's OWN documents.
 ;;;;
-;;;; Decision 893 (David, 2026-11-25): a spec feature is a thin facade that
+;;;; Decision of 2026-11-25 (David, 2026-11-25): a spec feature is a thin facade that
 ;;;; answers the specification exactly, over a core whose machinery is an
 ;;;; engine API in its own right, so that our own uses are other POLICIES
 ;;;; over the same core rather than forks of the spec path. This file is
 ;;;; that core for XML Inclusions (XInclude) Version 1.0 (Second Edition);
 ;;;; resolver.lisp is the facade (XInclude 1.0's eager resolution),
-;;;; htmx-rewrite.lisp a second policy, and lazy inclusion (internal record plan-0518) the
+;;;; htmx-rewrite.lisp a second policy, and lazy inclusion (internal record of 2026-11-25) the
 ;;;; next.
 ;;;;
 ;;;; ── The steps, each a generic function a caller can drive or replace
@@ -27,7 +27,7 @@
 ;;;;
 ;;;; ── The representation: the engine's own, and a copy rather than a splice
 ;;;;
-;;;; Until internal record plan-0541 this system parsed with fxml, MUTATED the host in place
+;;;; Until internal record of 2026-11-25 this system parsed with fxml, MUTATED the host in place
 ;;;; and serialised with fxml, so nothing it built was a node the evaluator
 ;;;; could see, and none of its steps could be reached without the rest.
 ;;;; Now a resource is read by the engine's scaffold reader
@@ -54,9 +54,9 @@
    CHECK-INCLUSION-LOOP, which stops every loop XInclude 1.0 §4.2.7 names
    at its first repetition: this bounds what a policy that replaces the
    chain check lets through (CHECK-INCLUSION-DEPTH). It never bounds how
-   many includes a document has: until internal record plan-0557 it counted every
+   many includes a document has: until internal record of 2026-11-26 it counted every
    expansion of a run, and so refused any document of more than 128
-   xi:include elements (internal record plan-0518 F4).")
+   xi:include elements (internal record of 2026-11-25 F4).")
 
 (define-condition xinclude-error (error)
   ((message :initarg :message :reader xinclude-error-message))
@@ -72,7 +72,7 @@
   (:documentation
    "XInclude 1.0 §4.2.7: an xi:include whose include location and xpointer
     were already processed in the inclusion chain — a FATAL error, never a
-    resource error, so never a fallback. Until internal record plan-0541 nothing named it:
+    resource error, so never a fallback. Until internal record of 2026-11-25 nothing named it:
     a loop ran to *INCLUDE-LOOP-LIMIT* and said only that the limit was
     exceeded."))
 
@@ -103,7 +103,7 @@
   '(or file-error
        stream-error
        ;; A target that is not well-formed: the engine's own reader's
-       ;; refusal (FXML:XML-PARSE-ERROR until internal record plan-0541). Recoverable here
+       ;; refusal (FXML:XML-PARSE-ERROR until internal record of 2026-11-25). Recoverable here
        ;; as it was before the reader changed — `malformed target falls
        ;; back', tools/xinclude-conformance.lisp.
        cl-xml-vocabularies/dom:scaffold-error
@@ -300,7 +300,7 @@
      (let ((base-dir (and base-pathname
                           (make-pathname :defaults base-pathname
                                          :name nil :type nil))))
-       (merge-pathnames href (or base-dir *default-pathname-defaults*))))))
+       (merge-pathnames href (or base-dir (host:default-directory)))))))
 
 (defun remote-href-p (href)
   "Is HREF retrieved through a URI-scheme handler rather than read as a
@@ -440,7 +440,7 @@
   "ACQUIRE for a file: a resource that does not exist is a RESOURCE error
    (XInclude 1.0 §4.2, XInclude 1.0 §4.3: `the resource doesn't exist'),
    asked before anything reads it — the text path's reader turned a
-   missing file into a fatal err:FOUT1170 until internal record plan-0541. Text through
+   missing file into a fatal err:FOUT1170 until internal record of 2026-11-25. Text through
    the decoder fn:unparsed-text uses (XInclude 1.0 §4.3's encoding
    attribute; F&O 3.1 §14.6.1's inference when absent); XML through the
    engine's scaffold reader, the document carrying its base URI."
@@ -537,7 +537,7 @@
    RFC 3066), or that has one when its include parent is the document,
    takes an xml:lang `equal to the language property of the element. If
    the language property has no value, the normalized value is the empty
-   string.' Not done before internal record plan-0541. Answers the attribute as
+   string.' Not done before internal record of 2026-11-25. Answers the attribute as
    FIXUP-ATTRIBUTES does, or NIL."
   (let ((own (language-of node))
         (parent (dom:parent-node (include-node include))))
@@ -561,7 +561,7 @@
   "Does NODE's subtree hold an element INCLUDE-ELEMENT-P names, outside
    any xi:fallback? One that does not is copied whole, by the blit. An
    xi:fallback met outside an xi:include is copied as it stands, as it
-   was before internal record plan-0541."
+   was before internal record of 2026-11-25."
   (some (lambda (child)
           (and (eq (dom:node-type child) :element)
                (not (xi-element-p child "fallback"))

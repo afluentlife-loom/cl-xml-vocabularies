@@ -236,7 +236,8 @@
       (cl-xml-vocabularies/reader:read-typed s :target :xs-double)
     (cond
       (err xn:+nan+)
-      ((numberp val) (coerce val 'double-float))
+      ;; an integral form's integer, rounded by xnum's own conversion (internal record of 2026-12-08)
+      ((rationalp val) (xn:rational-to-float val 'double-float))
       (t val))))                             ; :+inf / :-inf / :nan passthrough
 
 ;;; ===================================================================

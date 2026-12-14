@@ -1,5 +1,13 @@
 ;;;; owl-rl.lisp — OWL 2 RL entailment / saturation (Phase 2.1).
 ;;;;
+;;;; UNREACHED LIBRARY CODE (internal record of 2026-12-08, decision of 2026-12-08; recorded by internal record of 2026-12-08). Kept, but nothing
+;;;; runs it: its one call is ENTAILMENT-AWARE-DATASET's :owl-rl arm (src/sparql/eval/eval.lisp),
+;;;; and nothing in the tree binds the regime to :owl-rl. The W3C DAWG driver, the only binder of
+;;;; *SPARQL-ENTAILMENT-REGIME*, picks :simple, :rdf or :rdfs, and its RUN-ONE-QUERY-TEST was
+;;;; compiled trusting PICK-SUPPORTED-REGIME's derived type (MEMBER :RDFS :SIMPLE :RDF), so even
+;;;; a redefined picker cannot hand it :owl-rl. No test or tool names this file's functions; the
+;;;; gate never runs it. A change here is untested by anything but its author.
+;;;;
 ;;;; ───────────────────────────────────────────────────────────────────
 ;;;; What this module is
 ;;;; ───────────────────────────────────────────────────────────────────
@@ -7,7 +15,10 @@
 ;;;; OWL 2 RL ("Rule Language") is the profile of OWL 2 designed for
 ;;;; implementation by rule-based engines over RDF triples. The W3C
 ;;;; specification defines OWL 2 RL semantics as a Datalog-shaped
-;;;; rule set (W3C OWL 2 Profiles §4.3, Table 4 — ~80 entailment rules).
+;;;; rule set:
+;;;;   spec:owl2-profiles#Reasoning_in_OWL_2_RL_and_RDF_Graphs_using_Rules “Reasoning in OWL 2 RL and RDF Graphs using Rules” @overview
+;;;; — 78 entailment rules in Tables 4–9, of which *OWL-RL-RULES* holds
+;;;; Tables 5–7's.
 ;;;;
 ;;;; This module mirrors the shape of rdfs.lisp: per-rule application
 ;;;; functions, saturate-to-fixpoint driver, non-mutating closure for
@@ -138,7 +149,10 @@
 ;;; Each entry: (rule-id apply-fn one-line-spec-text).
 ;;; The dispatcher walks the table and sums new triples added.
 ;;; Adding a Phase 2.2/2.3/2.4 rule = add an entry + write its apply-fn.
-;;; This is the OWL 2 RL profile (OWL 2 Profiles §4.3) Table 4 as Lisp data.
+;;; This is the OWL 2 RL profile's rules, Tables 5–7 — the prp-, cls- and
+;;; cax- rules — of
+;;;   spec:owl2-profiles#Reasoning_in_OWL_2_RL_and_RDF_Graphs_using_Rules “Reasoning in OWL 2 RL and RDF Graphs using Rules” @rule-set
+;;; as Lisp data.
 
 (defparameter *owl-rl-rules*
   ;; rule-id          apply-fn                   spec note
@@ -206,7 +220,8 @@
   "Apply all registered OWL 2 RL rules once. Returns the number of
    new triples added. Zero means fixpoint reached.
 
-   Per W3C OWL 2 Profiles §4.3, OWL 2 RL entailment includes RDFS
+   Per spec:owl2-profiles#Reasoning_in_OWL_2_RL_and_RDF_Graphs_using_Rules “Reasoning in OWL 2 RL and RDF Graphs using Rules”,
+   OWL 2 RL entailment includes RDFS
    entailment — so this pass runs the RDFS rules too. The cost is
    amortised by the substrate's idempotent-add semantics."
   (let ((added 0))

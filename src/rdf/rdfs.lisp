@@ -11,7 +11,8 @@
 ;;;; physically present in the graph but are *entailed* by what is.
 ;;;;
 ;;;; This module implements the pragmatic subset of W3C RDFS 1.1
-;;;; entailment rules that affects query results. The full RDFS
+;;;; entailment rules that affects query results
+;;;; (spec:rdf-semantics#patterns-of-rdfs-entailment-informative “Patterns of RDFS entailment”). The full RDFS
 ;;;; spec has 14 rules; many are trivially-true (e.g. rdfs4 saying
 ;;;; everything is rdfs:Resource). The subset implemented here:
 ;;;;
@@ -21,6 +22,10 @@
 ;;;;   rdfs5  — subPropertyOf transitive closure
 ;;;;   rdfs2  — domain entailment
 ;;;;   rdfs3  — range entailment
+;;;;
+;;;; and RDF entailment's rdfD2 (every predicate is an rdf:Property), which
+;;;; is also the :rdf regime's whole closure, RDF-SATURATED-COPY (internal record of 2026-12-08,
+;;;; decision of 2026-12-08).
 ;;;;
 ;;;; These six rules cover ~95% of practical RDFS-aware queries.
 ;;;; The omitted rules can be added later if a workload demands.
@@ -134,7 +139,10 @@
      ;; itself; every property is a subPropertyOf itself. W3C rdfs05
      ;; and similar entailment tests require these.
      (apply-rule-reflexive-subclass graph)
-     (apply-rule-reflexive-subproperty graph)))
+     (apply-rule-reflexive-subproperty graph)
+     ;; RDFS entailment includes RDF entailment: rdfD2 (internal record of 2026-12-08,
+     ;; decision of 2026-12-08)
+     (rdf-saturation-pass graph)))
 
 ;;; ===================================================================
 ;;; Individual entailment rules
@@ -318,13 +326,50 @@
    Pattern: see docs/patterns/strict-mode-toggle.md — this is the
    leaf helper the regime toggle consults; the boundary binding
    lives at the SPARQL query-eval entry point."
-  (let ((copy (make-graph)))
+  (rdfs-saturate (graph-copy graph) :max-iterations max-iterations))
+
+;;; ===================================================================
+;;; RDF entailment — the :rdf regime's own closure (internal record of 2026-12-08, decision of 2026-12-08)
+;;; ===================================================================
+;;;
+;;; RDF entailment's rules are rdfD1 and rdfD2 of
+;;; spec:rdf-semantics#patterns-of-rdf-entailment-informative “Patterns of RDF entailment”,
+;;; the regime spec:sparql-entailment#RDFEntRegime “RDF Entailment Regime”
+;;; (both tracked since internal record of 2026-12-08). rdfD2 is the one the corpus asks for — sparql11/entailment's
+;;; first `RDF inference test' (rdf01.rq: ASK { ex:b rdf:type rdf:Property }
+;;; over `ex:a ex:b ex:c'); rdfD1 gives a literal's datatype to a fresh
+;;; blank node, which no answer may return, and no case needs. RDFS
+;;; entailment includes RDF entailment, so RDFS-SATURATION-PASS runs this
+;;; pass too; the :rdf regime runs it alone.
+
+(defun rdf-saturation-pass (graph)
+  "Apply the RDF entailment rules once (rdfD2). Returns the number of new
+   triples added."
+  (apply-rule-rdfd2 graph))
+
+(defun apply-rule-rdfd2 (graph)
+  "rdfD2: ?X ?P ?Y → ?P rdf:type rdf:Property. Every predicate GRAPH uses
+   is a property."
+  (let ((added 0))
+    (dolist (p (predicates-used-in graph) added)
+      (when (rdfs-add-if-new graph p +rdf-type+ +rdf-property+)
+        (incf added)))))
+
+(defun predicates-used-in (graph)
+  "The distinct predicates of GRAPH's triples."
+  (let ((props (make-hash-table :test 'equal)))
     (do-triples (tr graph)
-      (graph-add-triple copy
-                        (triple-subject tr)
-                        (triple-predicate tr)
-                        (triple-object tr)))
-    (rdfs-saturate copy :max-iterations max-iterations)))
+      (setf (gethash (triple-predicate tr) props) t))
+    (loop for p being the hash-keys of props collect p)))
+
+(defun rdf-saturated-copy (graph)
+  "A fresh graph holding GRAPH's triples and their RDF entailment closure
+   (rdfD2), GRAPH not mutated: what SPARQL's BGP matching sees when
+   *sparql-entailment-regime* is :rdf. A fixpoint in at most two passes:
+   the second can add only `rdf:type rdf:type rdf:Property'."
+  (let ((copy (graph-copy graph)))
+    (loop until (zerop (rdf-saturation-pass copy)))
+    copy))
 
 ;;; ===================================================================
 ;;; Helpers
@@ -336,6 +381,17 @@
   (cond
     ((graph-contains-p graph s p o) nil)
     (t (graph-add-triple graph s p o) t)))
+
+(defun graph-copy (graph)
+  "A fresh graph holding GRAPH's triples: what each saturated copy
+   saturates, so the user's graph is never mutated."
+  (let ((copy (make-graph)))
+    (do-triples (tr graph)
+      (graph-add-triple copy
+                        (triple-subject tr)
+                        (triple-predicate tr)
+                        (triple-object tr)))
+    copy))
 
 (defun collect-triples-with-predicate (graph predicate)
   "Return all triples in GRAPH whose predicate is PREDICATE.

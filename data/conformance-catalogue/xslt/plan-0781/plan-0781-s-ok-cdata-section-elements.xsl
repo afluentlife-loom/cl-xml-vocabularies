@@ -1,0 +1,1 @@
+<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" exclude-result-prefixes="#all"><xsl:output method="text"/><xsl:template name="main"><xsl:variable name="t"><doc><e1>a</e1><e2>b</e2><p>z</p></doc></xsl:variable><xsl:value-of select="serialize($t/*, doc('s-ok-cdata-section-elements-params.xml')/*)"/></xsl:template></xsl:stylesheet>

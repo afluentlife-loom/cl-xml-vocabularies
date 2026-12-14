@@ -1,0 +1,3424 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0804">
+  <description>internal record of 2026-12-06's text-derived cells (228 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0804-g-tpl-dyn-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 2), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-dyn-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-dyn-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 3), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-dyn-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-dyn-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 4), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-dyn-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-dyn-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 5), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-dyn-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-dyn-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 6), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-dyn-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-dyn-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 7), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-dyn-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-dyn-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 8), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-dyn-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-dyn-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 9), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-dyn-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-dyn-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 10), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-dyn-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-dyn-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 11), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-dyn-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-dyn-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 12), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-dyn-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-dyn-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 13), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-dyn-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-dyn-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 14), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-dyn-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-dyn-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 15), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-dyn-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-dyn-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 16), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-dyn-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-dyn-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 17), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-dyn-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-dyn-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 18), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-dyn-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-dyn-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 19), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-dyn-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-dyn-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 20), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-dyn-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-dyn-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 21), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-dyn-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-dyn-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 22), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-dyn-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-dyn-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 23), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-dyn-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-dyn-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 24), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-dyn-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-dyn-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 25), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-dyn-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-dyn-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 26), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-dyn-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-dyn-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 27), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-dyn-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-dyn-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 28), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-dyn-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-dyn-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 29), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-dyn-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-dyn-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 30), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-dyn-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-dyn-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 31), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-dyn-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-dyn-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 32), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-dyn-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-dyn-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 33), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-dyn-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-dyn-in-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 34), reading-dependent, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:FOAR0001&lt;/c&gt;&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-dyn-in-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r><c>err:FOAR0001</c></r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-dyn-in-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 35), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:FOAR0001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-dyn-in-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:FOAR0001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-dyn-in-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 36), reading-dependent, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:FOAR0001&lt;/c&gt;&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-dyn-in-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r><c>err:FOAR0001</c></r>]]></assert-xml><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-dyn-in-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 37), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:FOAR0001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-dyn-in-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:FOAR0001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-dyn-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 38), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-dyn-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-dyn-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 39), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-dyn-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-dyn-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 40), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-dyn-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-dyn-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 41), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-dyn-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-dyn-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 42), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-dyn-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-dyn-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 43), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-dyn-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-dyn-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 44), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-dyn-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-dyn-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 45), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-dyn-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-dyn-in-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 46), reading-dependent, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:FOAR0001&lt;/c&gt;&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-dyn-in-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r><c>err:FOAR0001</c></r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-dyn-in-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 47), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:FOAR0001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-dyn-in-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:FOAR0001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-dyn-in-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 48), reading-dependent, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:FOAR0001&lt;/c&gt;&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-dyn-in-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r><c>err:FOAR0001</c></r>]]></assert-xml><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-dyn-in-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 49), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:FOAR0001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-dyn-in-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:FOAR0001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-dyn-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 50), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-dyn-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-dyn-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 51), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-dyn-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-dyn-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 52), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-dyn-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-dyn-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 53), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-dyn-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-dyn-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 54), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-dyn-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-dyn-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 55), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-dyn-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-dyn-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 56), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-dyn-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-dyn-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 57), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-dyn-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-dyn-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 58), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-dyn-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-dyn-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 59), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-dyn-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-dyn-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 60), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-dyn-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-dyn-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 61), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-dyn-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-dyn-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 62), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-dyn-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-dyn-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 63), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-dyn-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-dyn-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 64), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-dyn-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-dyn-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 65), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-dyn-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-dyn-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 66), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-dyn-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-dyn-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 67), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-dyn-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-dyn-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 68), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-dyn-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-dyn-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 69), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-dyn-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-dyn-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 70), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-dyn-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-dyn-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 71), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-dyn-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-dyn-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 72), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-dyn-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-dyn-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 73), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-dyn-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-xt-dyn-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 74), decided, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-xt-dyn-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-xt-dyn-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 75), decided, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-xt-dyn-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>a</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-xt-dyn-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 76), decided, assertions=enabled; every conforming answer (a project decision): ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-xt-dyn-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{urn:f}MINE"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-xt-dyn-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 77), decided, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-xt-dyn-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>a</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-xt-dyn-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 78), decided, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-xt-dyn-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-xt-dyn-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 79), decided, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-xt-dyn-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>a</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-xt-dyn-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 80), decided, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-xt-dyn-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-xt-dyn-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 81), decided, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-xt-dyn-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>a</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-type-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 82), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-type-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-type-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 83), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-type-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-type-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 84), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-type-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-type-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 85), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-type-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-type-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 86), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-type-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-type-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 87), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-type-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-type-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 88), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-type-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-type-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 89), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-type-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-type-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 90), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-type-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-type-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 91), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-type-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-type-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 92), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-type-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-type-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 93), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-type-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-type-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 94), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-type-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-type-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 95), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-type-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-type-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 96), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-type-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-type-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 97), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-type-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-type-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 98), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-type-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-type-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 99), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-type-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-type-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 100), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-type-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-type-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 101), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-type-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-type-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 102), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-type-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-type-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 103), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-type-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-type-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 104), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-type-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-type-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 105), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-type-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-type-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 106), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-type-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-type-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 107), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-type-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-type-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 108), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-type-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-type-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 109), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-type-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-type-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 110), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-type-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-type-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 111), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-type-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-type-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 112), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-type-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-type-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 113), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-type-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-type-in-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 114), reading-dependent, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:XTTE0570&lt;/c&gt;&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-type-in-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r><c>err:XTTE0570</c></r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-type-in-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 115), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTTE0570&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-type-in-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTTE0570</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-type-in-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 116), reading-dependent, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:XTTE0570&lt;/c&gt;&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-type-in-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r><c>err:XTTE0570</c></r>]]></assert-xml><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-type-in-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 117), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTTE0570&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-type-in-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTTE0570</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-type-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 118), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-type-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-type-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 119), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-type-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-type-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 120), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-type-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-type-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 121), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-type-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-type-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 122), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-type-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-type-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 123), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-type-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-type-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 124), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-type-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-type-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 125), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0570</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-type-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0570"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-type-in-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 126), reading-dependent, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:XTTE0570&lt;/c&gt;&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-type-in-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r><c>err:XTTE0570</c></r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-type-in-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 127), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTTE0570&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-type-in-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTTE0570</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-type-in-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 128), reading-dependent, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:XTTE0570&lt;/c&gt;&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-type-in-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r><c>err:XTTE0570</c></r>]]></assert-xml><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-type-in-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 129), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTTE0570&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-type-in-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTTE0570</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-type-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 130), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0600 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001; replaced by a project decision: error Q{http://www.w3.org/2005/xqt-errors}XTTE0590|Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-type-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-type-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 131), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0600; replaced by a project decision: any-of xml &lt;r&gt;a&lt;/r&gt; OR error Q{http://www.w3.org/2005/xqt-errors}XTTE0590</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-type-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-type-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 132), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0600 OR ERR Q{urn:f}MINE; replaced by a project decision: error Q{http://www.w3.org/2005/xqt-errors}XTTE0590|Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-type-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-type-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 133), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0600; replaced by a project decision: any-of xml &lt;r&gt;a&lt;/r&gt; OR error Q{http://www.w3.org/2005/xqt-errors}XTTE0590</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-type-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-type-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 134), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0600 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;; replaced by a project decision: any-of error Q{http://www.w3.org/2005/xqt-errors}XTTE0590 OR xml &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-type-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-type-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 135), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0600; replaced by a project decision: any-of xml &lt;r&gt;a&lt;/r&gt; OR error Q{http://www.w3.org/2005/xqt-errors}XTTE0590</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-type-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-type-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 136), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0600 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;; replaced by a project decision: any-of error Q{http://www.w3.org/2005/xqt-errors}XTTE0590 OR xml &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-type-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-type-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 137), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0600; replaced by a project decision: any-of xml &lt;r&gt;a&lt;/r&gt; OR error Q{http://www.w3.org/2005/xqt-errors}XTTE0590</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-type-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-type-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 138), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-type-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-type-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 139), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-type-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-type-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 140), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-type-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-type-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 141), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-type-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-type-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 142), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-type-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-type-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 143), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-type-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-type-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 144), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-type-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-type-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 145), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTTE0590</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-type-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTTE0590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-type-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 146), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FORG0001 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-type-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FORG0001"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-type-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 147), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FORG0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-type-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FORG0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-type-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 148), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FORG0001 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-type-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FORG0001"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-type-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 149), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FORG0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-type-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FORG0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-type-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 150), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FORG0001 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-type-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FORG0001"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-type-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 151), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FORG0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-type-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FORG0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-type-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 152), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FORG0001 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-type-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FORG0001"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-type-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 153), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}FORG0001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-type-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}FORG0001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-msg-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 154), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-msg-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-msg-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 155), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-msg-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-msg-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 156), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-msg-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-msg-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 157), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-msg-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-msg-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 158), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-msg-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-msg-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 159), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-msg-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-msg-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 160), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-msg-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-tpl-msg-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 161), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-tpl-msg-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-msg-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 162), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-msg-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-msg-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 163), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-msg-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-msg-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 164), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-msg-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-msg-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 165), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-msg-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-msg-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 166), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-msg-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-msg-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 167), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-msg-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-msg-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 168), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-msg-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-g-fn-msg-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 169), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-g-fn-msg-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-msg-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 170), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-msg-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-msg-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 171), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-msg-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-msg-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 172), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-msg-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-msg-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 173), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-msg-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-msg-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 174), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-msg-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-msg-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 175), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-msg-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-msg-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 176), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-msg-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-gp-msg-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 177), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-gp-msg-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-msg-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 178), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-msg-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-msg-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 179), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-msg-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-msg-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 180), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-msg-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-msg-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 181), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-msg-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-msg-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 182), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-msg-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-msg-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 183), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-msg-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-msg-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 184), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-msg-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-msg-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 185), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-msg-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-msg-in-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 186), reading-dependent, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:XTMM9000&lt;/c&gt;&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-msg-in-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r><c>err:XTMM9000</c></r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-msg-in-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 187), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTMM9000&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-msg-in-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTMM9000</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-msg-in-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 188), reading-dependent, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:XTMM9000&lt;/c&gt;&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-msg-in-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r><c>err:XTMM9000</c></r>]]></assert-xml><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tl-msg-in-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 189), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTMM9000&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tl-msg-in-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTMM9000</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-msg-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 190), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-msg-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-msg-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 191), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-msg-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-msg-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 192), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-msg-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-msg-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 193), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-msg-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-msg-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 194), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-msg-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-msg-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 195), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-msg-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-msg-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 196), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-msg-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-msg-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 197), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-msg-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-msg-in-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 198), reading-dependent, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:XTMM9000&lt;/c&gt;&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-msg-in-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r><c>err:XTMM9000</c></r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-msg-in-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 199), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTMM9000&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-msg-in-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTMM9000</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-msg-in-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 200), reading-dependent, assertions=enabled; every conforming answer (a project decision): &lt;r&gt;&lt;c&gt;err:XTMM9000&lt;/c&gt;&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-msg-in-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r><c>err:XTMM9000</c></r>]]></assert-xml><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fl-msg-in-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 201), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR &lt;r&gt;&lt;c&gt;err:XTMM9000&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fl-msg-in-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><assert-xml><![CDATA[<r><c>err:XTMM9000</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-msg-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 202), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-msg-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-msg-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 203), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-msg-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-msg-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 204), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-msg-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-msg-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 205), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-msg-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-msg-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 206), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-msg-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-msg-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 207), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-msg-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-msg-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 208), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-msg-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tpd-msg-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 209), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tpd-msg-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-msg-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 210), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-msg-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-msg-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 211), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-msg-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-msg-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 212), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-msg-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-msg-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 213), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-msg-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-msg-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 214), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-msg-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-msg-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 215), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-msg-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-msg-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 216), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-msg-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-tps-msg-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 217), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-tps-msg-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-msg-bare-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 218), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-msg-bare-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-msg-bare-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 219), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-msg-bare-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-msg-bare-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 220), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-msg-bare-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-msg-bare-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 221), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-msg-bare-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-msg-out-noec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 222), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-msg-out-noec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-msg-out-noec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 223), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-msg-out-noec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-msg-out-ec-on" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 224), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000 OR &lt;r&gt;&lt;c&gt;f:MINE&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-msg-out-ec-on.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/><assert-xml><![CDATA[<r><c>f:MINE</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-fp-msg-out-ec-off" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 225), implementation-dependent, assertions=disabled; every conforming answer (a project decision): &lt;r&gt;a&lt;/r&gt; OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9000</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-fp-msg-out-ec-off.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<r>a</r>]]></assert-xml><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-p0763-xl-dyn-assert-fn-out" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 235), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-p0763-xl-dyn-assert-fn-out.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-p0763-d1300-assert" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 254), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{http://www.w3.org/2005/xqt-errors}XTMM9001</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-p0763-d1300-assert.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-p0763-d1300-assert-error-code" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 255), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR ERR Q{urn:f}MINE</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-p0763-d1300-assert-error-code.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><error code="Q{urn:f}MINE"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0804-p0763-d1300-assert-caught" ccx:spec-anchor="spec:xslt-30#assertions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 256), reading-dependent, assertions=enabled; every conforming answer (a project decision): ERR Q{http://www.w3.org/2005/xqt-errors}FOAR0001 OR &lt;r&gt;&lt;c&gt;err:XTMM9001&lt;/c&gt;&lt;/r&gt;</description>
+    <created by="plan-0804" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <enable_assertions/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0804-p0763-d1300-assert-caught.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="Q{http://www.w3.org/2005/xqt-errors}FOAR0001"/><assert-xml><![CDATA[<r><c>err:XTMM9001</c></r>]]></assert-xml></any-of>
+    </result>
+  </test-case>
+</test-set>

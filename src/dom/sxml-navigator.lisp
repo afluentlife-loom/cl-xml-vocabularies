@@ -69,9 +69,9 @@
     a symbol the registry gives no namespace: a keyword, or a symbol whose
     home package no namespace is registered for (EQNAME:NAMESPACE-HOME-P).
     Such a NAME would answer NAV:NAME with a symbol homed nowhere a
-    namespace is (internal record plan-0370 H1's one NAME violation), and the registry
+    namespace is (internal record of 2026-11-18 H1's one NAME violation), and the registry
     cannot say which namespace its author meant, so it is refused, not
-    guessed (internal record plan-0382 S1's census: no caller hands one in). An engine
+    guessed (internal record of 2026-11-19 S1's census: no caller hands one in). An engine
     condition, not a W3C error: no code.")
   (:report
    (lambda (c stream)
@@ -114,7 +114,7 @@
    The entry point is the DOOR: a tree naming an element or attribute by a
    keyword, or by a symbol homed in a package no namespace is registered
    for, is refused here (SXML-NAME-REFUSED), so NAV:NAME is never asked of
-   one (internal record plan-0382)."
+   one (internal record of 2026-11-19)."
   (%refuse-unhomed-sxml-names form)
   (make-sxml-node :form form :parent parent))
 
@@ -135,7 +135,7 @@
    Coerced to a (VECTOR CHARACTER): emit-sexp / symbol-name can yield
    BASE-STRINGs, but the cxml-stp result-tree builder type-checks element
    names as (VECTOR CHARACTER) and rejects base-strings."
-  ;; a (URI . LOCAL) cons (an unregistered namespace, internal record plan-0153) → LOCAL
+  ;; a (URI . LOCAL) cons (an unregistered namespace, internal record of 2026-11-10) → LOCAL
   (let ((s (cond ((symbolp name) (symbol-name name))
                  ((sxml-uri-local-name-p name) (cdr name))
                  (t name))))
@@ -146,7 +146,7 @@
 (defun sxml-uri-local-name-p (name)
   "True if NAME is a (URI . LOCAL) cons of two strings: cl-xml-xmlns's
    EMIT-SEXP names an element or attribute in a namespace no vocabulary
-   package is registered for so, keeping its namespace (internal record plan-0153)."
+   package is registered for so, keeping its namespace (internal record of 2026-11-10)."
   (and (consp name) (stringp (car name)) (stringp (cdr name))))
 
 (defun sxml-name-uri (name)
@@ -161,12 +161,12 @@
    extract-xmlns-bindings recognise xmlns declarations BY this URI
    (2026-06-12: its node branch never fired for s-xml-form roots,
    so same-schema prefixed type refs — itemType='demo:Score' —
-   silently failed to resolve). Since internal record plan-0152 ATTRIBUTES leaves
+   silently failed to resolve). Since internal record of 2026-11-09 ATTRIBUTES leaves
    declaration keys out and IN-SCOPE-NAMESPACE-BINDINGS answers them, as
    the FXML and STP backends do, so that walker reads them on that path;
    this URI is what a declaration pair wrapped by hand still reports."
   (cond
-    ;; a (URI . LOCAL) cons: its URI, unregistered (internal record plan-0153)
+    ;; a (URI . LOCAL) cons: its URI, unregistered (internal record of 2026-11-10)
     ((sxml-uri-local-name-p name) (car name))
     ((not (symbolp name)) "")
     ((eq (symbol-package name) (find-package "com.afluentlife.xmlns"))
@@ -180,7 +180,7 @@
    atom. (Result-literal elements in an unregistered namespace carry STRING
    names, so symbol-only recognition made them invisible.) A (URI . LOCAL)
    cons of two strings is a name too: EMIT-SEXP's name in an unregistered
-   namespace (internal record plan-0153; until then such an element was :unknown)."
+   namespace (internal record of 2026-11-10; until then such an element was :unknown)."
   (and (consp form)
        (or (symbolp (car form)) (stringp (car form)) (sxml-uri-local-name-p (car form)))
        (listp (cdr form))))
@@ -210,7 +210,7 @@
         ((null rest) nil)
         ;; NIL in the attribute place is the empty attribute list: EMIT-SEXP
         ;; writes it before a first child named by a (URI . LOCAL) cons,
-        ;; and the symbol-tree builder always writes the place (internal record plan-0153;
+        ;; and the symbol-tree builder always writes the place (internal record of 2026-11-10;
         ;; no child is NIL)
         ((and (consp rest)
               (or (null (car rest))
@@ -258,7 +258,7 @@
     (when (or (sxml-attribute-form-p form) (sxml-element-form-p form))
       (let ((raw (car form)))
         ;; a (URI . LOCAL) cons: the default derivation from LOCAL-NAME and
-        ;; NAMESPACE-URI, as the FXML and STP backends get (internal record plan-0153)
+        ;; NAMESPACE-URI, as the FXML and STP backends get (internal record of 2026-11-10)
         (cond ((symbolp raw) raw)
               ((sxml-uri-local-name-p raw) (call-next-method))
               (t (intern raw *no-namespace-package*)))))))
@@ -293,10 +293,10 @@
   ;; XSLT compiler's attr-value walks (attributes elem) this way; raw
   ;; alist pairs gave "no applicable method for LOCAL-NAME on a cons".
   ;; A namespace declaration is not an attribute: EMIT-SEXP keeps an
-  ;; element's declarations as xmlns-package keys in this list (internal record plan-0139),
+  ;; element's declarations as xmlns-package keys in this list (internal record of 2026-11-09),
   ;; and the FXML and STP backends leave declarations out of ATTRIBUTES and
   ;; answer them as in-scope bindings, as this backend now does below
-  ;; (internal record plan-0152).
+  ;; (internal record of 2026-11-09).
   (loop for pair in (sxml-attrs-of (sxml-node-form n))
         unless (cl-xml-xmlns:declaration-key-p (car pair))
           collect (make-sxml-node :form pair :parent n)))
@@ -312,7 +312,7 @@
    declarations of its own and reaches its element's through its parent.
    The s-xml form has no prefixes, so a binding only a name's prefix would
    imply (the STP and FXML walks note an element's own prefix) has nothing
-   to read here: what the form declares is all there is (internal record plan-0152)."
+   to read here: what the form declares is all there is (internal record of 2026-11-09)."
   (loop for e = n then (sxml-node-parent e)
         while e
         nconc (loop for (key . uri) in (sxml-attrs-of (sxml-node-form e))
@@ -327,7 +327,7 @@
    declaration keys of it and its ancestors (SXML-SCOPE-DECLARATIONS):
    nearest declaration winning, an undeclaration shadowing an outer
    binding without being reported, the xml binding left out — the FXML
-   and STP methods' answer for the same document (internal record plan-0152's cells). NIL
+   and STP methods' answer for the same document (internal record of 2026-11-09's cells). NIL
    for a node that is not an element, as those backends answer."
   (when (sxml-element-form-p (sxml-node-form n))
     (let ((bindings '())
@@ -346,9 +346,9 @@
    \"\" for an undeclared default, \"\" for the default prefix where none
    is declared, the XML namespace for xml and the xmlns namespace for
    xmlns, else NIL — RAW-NAMESPACE-URI-FOR-PREFIX over the declaration
-   keys (internal record plan-0177; until then xmlns answered NIL here, as on FXML).
-   (The FXML method answered NIL for \"\" and xml — internal record plan-0152's cells, its
-   QUESTIONS — and answers as this one since internal record plan-0171.)"
+   keys (internal record of 2026-11-10; until then xmlns answered NIL here, as on FXML).
+   (The FXML method answered NIL for \"\" and xml — internal record of 2026-11-09's cells, its
+   QUESTIONS — and answers as this one since internal record of 2026-11-10.)"
   (when (member (node-type n) '(:element :attribute))
     (raw-namespace-uri-for-prefix prefix (sxml-scope-declarations n))))
 

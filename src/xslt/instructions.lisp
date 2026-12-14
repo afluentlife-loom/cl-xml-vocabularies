@@ -45,7 +45,7 @@
                 (stylesheet principal-stylesheet context-node position size mode vars
                  base-xpath-env current-template result-documents tunnel-vars)))
   ;; Copied by COPY-TRANSFORM-CONTEXT, slot by slot through the positional
-  ;; %COPIED-TRANSFORM-CONTEXT (internal record plan-0685 R7): a slot added here is added
+  ;; %COPIED-TRANSFORM-CONTEXT (internal record of 2026-12-01 R7): a slot added here is added
   ;; to both, and the engine-gap cell that copies every slot reads it.
   stylesheet
   ;; The compiled PRINCIPAL stylesheet — set once at TRANSFORM's entry
@@ -93,7 +93,7 @@
   "A new TRANSFORM-CONTEXT with every slot of CTX's, made slot by slot.
    Copied at every template dispatch (APPLY-TEMPLATE-TO-NODE), focus and
    call, and the generic COPY-STRUCTURE the defstruct's own copier called
-   cost about 270 instructions a copy (internal record plan-0685 R7, with
+   cost about 270 instructions a copy (internal record of 2026-12-01 R7, with
    COPY-XPATH-RUNTIME xsltmark-dbonerow 0.962x A/B)."
   (%copied-transform-context
    (transform-context-stylesheet ctx) (transform-context-principal-stylesheet ctx)
@@ -105,7 +105,7 @@
 (defun refill-transform-context (ctx from)
   "CTX with every slot set to FROM's, slot by slot as COPY-TRANSFORM-CONTEXT
    copies them; CTX is returned. What a template dispatch loop does to the
-   one sub-context it owns at each item (%DISPATCH-CONTEXT, internal record plan-0700 R1):
+   one sub-context it owns at each item (%DISPATCH-CONTEXT, internal record of 2026-12-02 R1):
    the item sees exactly what a fresh copy would have shown it. A slot added
    to the struct is added here too, and the engine-gap cell that copies
    every slot reads it."
@@ -123,19 +123,19 @@
   ctx)
 
 (defun make-dispatch-frame ()
-  "A template dispatch loop's frame (internal record plan-0700 R1): a cons whose car is the
+  "A template dispatch loop's frame (internal record of 2026-12-02 R1): a cons whose car is the
    XPath runtime and whose cdr the transform context the loop's dispatches
    share — NIL until its first dispatch makes them, refilled from the
    caller's at every later one (%DISPATCH-RUNTIME, %DISPATCH-CONTEXT). One
-   frame a dispatch DEPTH in a transform (DISPATCH-FRAME, internal record plan-0701 R1;
+   frame a dispatch DEPTH in a transform (DISPATCH-FRAME, internal record of 2026-12-02 R1;
    until then one a call of a loop): a loop inside a dispatch's body runs
    one level deeper and takes the next frame, so no frame is ever refilled
-   from its own objects or while in use. internal record plan-0695 F3: the two
+   from its own objects or while in use. internal record of 2026-12-01 F3: the two
    copies a dispatch made were 240 of xsltmark-dbonerow's 347 bytes a
    dispatch.
 
    SAFE because nothing keeps a dispatch's runtime or context past its
-   item: internal record plan-0700's census (internal record plan-0700 (s1-census.txt)) —
+   item: internal record of 2026-12-02's census (internal record of 2026-12-02) —
    the keepers copy (EVAL-NAMED-FN-REF, %LAZY-BINDING's context,
    ESTABLISH-FOCUS, EXEC-ITERATE, the result documents, xsl:catch), an
    inline function item closes over an environment of values,
@@ -216,15 +216,17 @@
      xsl:variable                     XTTE0570  \"the supplied value of a
                                                 variable\"
      xsl:param SUPPLIED, xsl:with-param,
-     global xsl:param, xsl:context-item
-                                      XTTE0590  \"the conversion of the
+     global xsl:param, xsl:context-item,
+     xsl:param DEFAULT                XTTE0590  \"the conversion of the
                                                 supplied value of a
                                                 parameter to its required
                                                 type fails\"; the REC says
                                                 of xsl:context-item \"The
                                                 error code is the same as
-                                                for xsl:param\"
-     xsl:param DEFAULT                XTTE0600  see below
+                                                for xsl:param\", and of a
+                                                default \"the default value
+                                                is used as the supplied
+                                                value\" (see below)
      xsl:function result              XTTE0780  \"the result evaluated by
                                                 the sequence constructor
                                                 ... It is a type error if
@@ -233,16 +235,16 @@
                                                 the sequence constructor
                                                 cannot be converted\"
 
-   XTTE0600 IS NOT IN THE XSLT 3.0 REC — a plain substring search over
-   the whole document finds nothing. It is XSLT 2.0's: \"If a default
-   value is given explicitly ... it is a type error if the default value
-   cannot be converted to the required type\". Adopted anyway, on three
-   agreeing warrants and one argument: XSLT30TS pins it
-   (tests/misc/error/error-0600a.xsl, a version=\"2.0\" case); Saxon
-   raises it for a 3.0 stylesheet and is internally consistent doing so;
-   and XTTE0590's own wording is \"the SUPPLIED value of a parameter\",
-   which a default is not — so 3.0 leaves the default door uncoded
-   rather than assigning it 0590.
+   A DEFAULT is XTTE0590 since decision of 2026-12-10 (internal record of 2026-12-10). XTTE0600 IS
+   NOT IN THE XSLT 3.0 REC (spec-queries :error-definition is EMPTY for
+   it in 3.0 and the 4.0 draft); it is XSLT 2.0's: \"If a default value
+   is given explicitly ... it is a type error if the default value cannot
+   be converted to the required type\". It was kept here on the suite's
+   pin (error-0600a, a version=\"2.0\" case) and Saxon's practice, read
+   as \"the SUPPLIED value\" not reaching a default; but 3.0's
+   spec:xslt-30#parameter-type says the default \"is used as the supplied
+   value\", so XTTE0590's condition holds. error-0600a and
+   function-40-903 are booked :spec-correct.
 
    xsl:evaluate/@as and xsl:accumulator/@as are NOT in this family:
    Saxon raises XPTY0004 for both, an XPath-level function-conversion
@@ -251,7 +253,7 @@
 (defvar *focus-observer* nil
   "NIL (the overwhelmingly common case), or a closure
    (sub-context kind template) called by ESTABLISH-FOCUS — and by
-   TEMPLATE-INVOCATION-CONTEXT for the template-entry path — every
+   NOTE-TEMPLATE-ENTRY for the template-entry path — every
    time a new focus is established, AFTER the context is complete.
 
    The injection point for instrumentation that wants to watch
@@ -371,30 +373,30 @@
 
 (defvar *dispatch-frames* nil
   "The template dispatch's frames of one transform, by dispatch depth
-   (internal record plan-0701 R1): a simple-vector whose element K is the
+   (internal record of 2026-12-02 R1): a simple-vector whose element K is the
    MAKE-DISPATCH-FRAME every dispatch loop running at *TEMPLATE-CALL-DEPTH*
    K dispatches in (DISPATCH-FRAME), or NIL until one does. Bound fresh by
    CALL-WITH-TRANSFORM-SCOPE, so a transform's frames are its own and its
    thread's: another thread, a nested transform, sees its own or none.
    NIL outside a transform: each loop then makes its own frame, as
-   internal record plan-0700 R1 had it.")
+   internal record of 2026-12-02 R1 had it.")
 
 (defun dispatch-frame ()
-  "The frame a template dispatch loop dispatches its items in (internal record plan-0701
+  "The frame a template dispatch loop dispatches its items in (internal record of 2026-12-02
    R1): with *DISPATCH-FRAMES* bound, the one of the loop's depth,
    *TEMPLATE-CALL-DEPTH*, made on its first use and grown into; without, a
    fresh MAKE-DISPATCH-FRAME. Every loop at one depth shares the frame, the
-   one-child loops included (internal record plan-0700 F3: a one-child loop's own frame
+   one-child loops included (internal record of 2026-12-02 F3: a one-child loop's own frame
    saved nothing, its one dispatch made the copies).
 
    SAFE because a depth's frame is in use in one loop at a time:
-   internal record plan-0701 (s1-census.txt) and the record's S1 —
+   internal record of 2026-12-02 and the record's S1 —
    *TEMPLATE-CALL-DEPTH* is only ever bound to one more than it was, so
    frame K's objects are in use only inside a dispatch running at depth
    K+1 or deeper, where no loop runs at depth K; whatever runs later (a
    lazily evaluated xsl:function local, a lazy global, an accumulator, a
    closure) runs at the depth current when it runs, and nothing keeps a
-   frame's runtime or context past its item (internal record plan-0700's census, re-read).
+   frame's runtime or context past its item (internal record of 2026-12-02's census, re-read).
    A binding of the depth to a SMALLER value would break this: it binds
    *DISPATCH-FRAMES* fresh too."
   (let ((frames *dispatch-frames*)
@@ -412,7 +414,7 @@
   "Should the next recursion level refuse? When the control stack's
    HEADROOM is below NAV:*RECURSION-STACK-RESERVE*, or DEPTH has reached an
    explicit MAX-DEPTH. The headroom is the engine's one measure
-   (NAV:CONTROL-STACK-EXHAUSTED-P), read here in place until internal record plan-0596
+   (NAV:CONTROL-STACK-EXHAUSTED-P), read here in place until internal record of 2026-11-27
    moved it, with the reserve and +CONTROL-STACK-GROWS-DOWNWARD+, to the
    engine scope, where XQuery's declared functions, XPath's inline function
    items and the XQuery reader's descent read it too."
@@ -434,24 +436,9 @@
              (t (execute-instruction instr ctx))))
       (setf (transform-context-vars ctx) saved-vars))))
 
-(defun capture-focus (ctx)
-  "Record the focus at the breakpoint, the first time it is reached."
-  (when *focus-capture*
-    (incf (getf (cdr *focus-capture*) :hits 0))
-    (unless (getf (cdr *focus-capture*) :captured)
-      (setf (getf (cdr *focus-capture*) :captured) t
-            (getf (cdr *focus-capture*) :node)
-              (let ((n (transform-context-context-node ctx)))
-                (and n (format nil "~a" (brief-node n))))
-            (getf (cdr *focus-capture*) :position) (transform-context-position ctx)
-            (getf (cdr *focus-capture*) :size) (transform-context-size ctx)
-            (getf (cdr *focus-capture*) :mode) (transform-context-mode ctx)
-            (getf (cdr *focus-capture*) :vars)
-              (loop for (name . value) in (transform-context-vars ctx)
-                    collect (format nil "$~a = ~a" name (brief-value value)))))))
-
 (defun brief-node (node)
-  "A short rendering of a source node, for a focus report."
+  "A short rendering of a source node, for a diagnostic line (the invocation
+   trail's context item; the retired focus report's node until internal record of 2026-12-07)."
   (handler-case
       (case (nav:node-type node)
         ;; Newlines collapsed: a source element's string value is
@@ -470,41 +457,7 @@
         (t (format nil "~a" (nav:node-type node))))
     (error () "(unprintable)")))
 
-(defun brief-value (value)
-  "A short rendering of a variable's value.
-
-   Nodes render as nodes. The first draft used ~a on whatever it was
-   given, and a variable holding a result-tree fragment printed as
-   pages of `#.(DOCUMENT CHILDREN …` — pretty-printed, so truncating
-   at 40 characters cut it mid-structure across three lines and made
-   the focus report unreadable at exactly the moment it mattered."
-  (handler-case
-      (let ((*print-pretty* nil) (*print-length* 4) (*print-level* 2))
-        (let ((text
-                (cond
-                  ((null value) "()")
-                  ((and (listp value) (cdr value))
-                   (format nil "(~D items)" (length value)))
-                  ((and (listp value) (null (cdr value)))
-                   (brief-value (car value)))
-                  ((cl-xml-vocabularies/dom:node-p value) (brief-node value))
-                  ((stringp value) (format nil "~s" value))
-                  (t (format nil "~a" value)))))
-          (setf text (substitute #\Space #\Newline text))
-          (if (> (length text) 44)
-              (concatenate 'string (subseq text 0 44) "…")
-              text)))
-    (error () "(unprintable)")))
-
 (defun execute-instruction (instr ctx)
-  ;; Checked on BOTH paths. The first draft tested the breakpoint only
-  ;; on the uninstrumented branch, reasoning that a focus replay does
-  ;; not need provenance — but the driver calls the replay from INSIDE
-  ;; its provenance binding, so the instrumented branch ran and the
-  ;; breakpoint never fired. A condition that depends on which of two
-  ;; equivalent paths you are on is a condition that will be wrong.
-  (when (and *focus-breakpoint* (eq instr *focus-breakpoint*))
-    (capture-focus ctx))
   ;; *CURRENT-INSTRUCTION* is a REGISTER, not a binding
   ;; (source-location-2026-08) — a plain SETF, not a LET, and
   ;; unconditional. Its catch-time consumer ($err:module/line-number/
@@ -512,30 +465,29 @@
   ;; is guaranteed correct — right after an unwind, when it still
   ;; holds the deepest instruction that had started. No restoration
   ;; needed: a stale value between reads is simply overwritten by the
-  ;; NEXT instruction's own SETF — self-healing, not leaking.
-  ;;
-  ;; *CURRENT-TEMPLATE* stays BEHIND the provenance gate, as a
-  ;; binding, exactly as before this arc — measured, not stylistic
-  ;; (fable review of the first cut): making BOTH unconditional cost
-  ;; +3.5% on the instruction-densest synthetic (two special stores +
-  ;; a struct slot read per instruction; 300k-iteration for-each,
-  ;; 25 GC-controlled runs, whole distribution shifted), tripping the
-  ;; scope's >1% STOP condition. Only provenance reads
-  ;; *CURRENT-TEMPLATE* (NOTE-PROVENANCE/NOTE-TEXT-SPAN, STP-sink-
-  ;; only); the catch path never does — so the second store bought
-  ;; nothing the feature needs. One unconditional store measured
-  ;; +1.3% on that same adversarial synthetic — and UNMEASURABLE
+  ;; NEXT instruction's own SETF — self-healing, not leaking. One
+  ;; unconditional store measured +1.3% on an adversarial synthetic
+  ;; (a 300k-iteration for-each doing nothing else) and UNMEASURABLE
   ;; (−0.5%, inside noise) on a realistic 30k-item apply-templates
-  ;; workload: the synthetic maximizes dispatch frequency by doing
-  ;; nothing else, so it is the honest worst case, not the expected
-  ;; cost.
+  ;; workload.
+  ;;
+  ;; Until internal record of 2026-12-07 (decision of 2026-12-07(a)) a second, gated binding stood
+  ;; here: *CURRENT-TEMPLATE*, bound only while a caller's
+  ;; *RESULT-PROVENANCE* table was, for NOTE-PROVENANCE and
+  ;; NOTE-TEXT-SPAN — result-to-instruction provenance, written by the
+  ;; STP sink alone and so by nothing once internal record of 2026-12-06 retired it. Output
+  ;; to source tracing returns as a designed, switchable feature
+  ;; (decision of 2026-12-07), not as this hook. So does the FOCUS hook that stood
+  ;; first here until internal record of 2026-12-07 (decision of 2026-12-07): an EQ test of every
+  ;; instruction against *FOCUS-BREAKPOINT*, whose hit CAPTURE-FOCUS
+  ;; recorded in *FOCUS-CAPTURE* (the first focus — node, position, size,
+  ;; mode, variables — and a hit count), for the W3C driver's REPORT-FOCUS
+  ;; to replay a failing case to the producing instruction; with that
+  ;; driver code retired by internal record of 2026-12-07, nothing bound it.
   (setf *current-instruction* instr)
-  ;; every instruction one step of the evaluation's meter (internal record plan-0459)
+  ;; every instruction one step of the evaluation's meter (internal record of 2026-11-22)
   (nav:meter-tick)
-  (if *result-provenance*
-      (let ((*current-template* (transform-context-current-template ctx)))
-        (%execute-instruction instr ctx))
-      (%execute-instruction instr ctx)))
+  (%execute-instruction instr ctx))
 
 (defvar *clear-group-at-entry* nil
   "True while an invocation construct the running stylesheet marks
@@ -551,10 +503,117 @@
    to its value. A template entered from there (EXECUTE-TEMPLATE-BODY)
    turns it off again — its locals are eager, as everywhere else.")
 
+(defvar *try-scope* '()
+  "The try/catch context running here (XSLT 3.0 §8.3 Try/Catch): a list whose
+   tails are the tokens of the xsl:try instructions, and xsl:assert tests, whose
+   content is being evaluated, innermost first — each token the fresh cons
+   CALL-IN-TRY-SCOPE pushes. A lazily evaluated variable captures it where it is
+   DECLARED (%LAZY-BINDING; a global's cell binds it to ()), so an error escaping
+   the variable's evaluation is the declaration's, not the first reference's
+   (internal record of 2026-12-05).")
+
+(defvar *variable-evaluation-errors* (host:make-hash-table* :test 'eq :weakness :key)
+  "Each condition that ESCAPED a lazily evaluated variable's evaluation, to the
+   try/catch contexts (*TRY-SCOPE*) of the variables it escaped
+   (%NOTE-VARIABLE-ERROR); a global's context is (). The condition object is
+   the identity: a CL error re-signalled is the same object, so exactly the error
+   that escaped is marked, and another with the same code and message is not
+   (decision of 2026-12-05). Weak on the key; WITH-ENGINE-SCOPE binds it fresh.")
+
+(defun %note-variable-error (condition scope)
+  "Record that CONDITION escaped the evaluation of a variable declared in the
+   try/catch context SCOPE, and decline: the condition goes on outward."
+  (pushnew scope (gethash condition *variable-evaluation-errors*) :test #'eq)
+  nil)
+
+(defun %try-may-catch-p (condition token)
+  "May the xsl:try (or assertion test) whose token is TOKEN take CONDITION?
+   XSLT 3.0 §8.3 Try/Catch: an expression evaluated away from where it was
+   written `must carry its try/catch context with it', and `when a type error
+   occurs while initializing a global variable ... this error cannot be
+   caught'. An error that escaped a variable's evaluation is the try's only when
+   every variable it escaped was declared inside the try — TOKEN a tail of each
+   one's context, which a global's () never has. Any other error is the try's."
+  (every (lambda (scope) (tailp token scope))
+         (gethash condition *variable-evaluation-errors*)))
+
+(defun call-as-nested-transformation (thunk)
+  "THUNK's values: a nested transformation (fn:transform) run where the
+   caller's try/catch context is *TRY-SCOPE*. Its globals are declared in no
+   try/catch context of ITS run, () (EVALUATE-GLOBALS); seen from the caller,
+   that is the context of the call, which the run takes place inside. So an
+   error escaping the call marked () is re-marked with the call's context,
+   and a try around the call takes it, as a function call's own error
+   (spec:xquery-31#id-try-catch “Try/Catch Expressions”: `If a function call
+   occurs within a try clause, errors raised by evaluating the corresponding
+   function are caught by the try/catch expression'). A try inside the run
+   decides first, on the mark as it was. Until internal record of 2026-12-06 the () escaped the
+   call, and no try around it, xsl:try or XQuery's, could catch it."
+  (let ((scope *try-scope*))
+    (if (null scope)
+        (funcall thunk)
+        (handler-bind ((error (lambda (c)
+                                (let ((marks (gethash c *variable-evaluation-errors*)))
+                                  (when (member nil marks)
+                                    (setf (gethash c *variable-evaluation-errors*)
+                                          (remove-duplicates (substitute scope nil marks) :test #'eq)))))))
+          (funcall thunk)))))
+
+(defun call-in-declared-try-context (scope thunk)
+  "THUNK's values: a deferred evaluation of a declaration made in the
+   try/catch context SCOPE (*TRY-SCOPE* where it was declared), run in it, an
+   error escaping it marked as the declaration's (%NOTE-VARIABLE-ERROR), so a
+   try it was not declared in lets it out (CALL-IN-TRY-SCOPE). Where no try has
+   been entered since the declaration (*TRY-SCOPE* still SCOPE), every try
+   outside is the declaration's own: nothing to mark or rebind. What
+   %LAZY-BINDING does for a function's local, for the deferred cells of an
+   XQuery prolog (internal record of 2026-12-06: a labeled record type's field default)."
+  (declare (function thunk))
+  (if (eq *try-scope* scope)
+      (funcall thunk)
+      (let ((*try-scope* scope))
+        (handler-bind ((error (lambda (c) (%note-variable-error c scope))))
+          (funcall thunk)))))
+
+;; inline: each caller's BODY and ON-ERROR are lambdas it writes in place, which
+;; open-code there rather than being made as closures at every try entered
+;; (measured, internal record of 2026-12-05 S3: ~80-140 bytes and 2-4% a try out of line)
+(declaim (inline call-in-try-scope))
+
+(defun call-in-try-scope (body on-error)
+  "THE ONE RULE OF WHAT A TRY MAY CATCH (internal record of 2026-12-05). Run BODY, a function of no
+   arguments, as the content of an xsl:try or an assertion's test, a fresh token
+   on *TRY-SCOPE*, and return its values. An ERROR it signals goes to ON-ERROR, a
+   function of the condition, once the stack has unwound to here — unless it
+   escaped a variable declared outside (%TRY-MAY-CATCH-P), which is re-signalled
+   as itself. EXEC-TRY, %COLLECT-TRY-ITEMS and %ASSERTION-TEST-HOLDS-P ask it.
+
+   A CLOSURE THAT ESCAPES ITS TRY (internal record of 2026-12-05 F6, kept by decision of 2026-12-06,
+   internal record of 2026-12-06). A function item made inside an xsl:try and returned out of
+   it, carrying a local declared in that try, evaluates the local only
+   when it is called. Called inside its caller's xsl:try, the local's
+   error is caught by the CALLER's try: the local was declared in that
+   try's dynamic extent, so its token is in the context the local
+   captured; the try it was declared in has ended and catches nothing.
+   With no try around the call the error escapes. An eager evaluation
+   would instead have had the inner try's catch answer. XSLT 3.0 §8.3
+   Try/Catch: `any expression that is so rearranged must carry its
+   try/catch context with it' — the context carried is the declaration's,
+   of which only the tries still running can act. The cell is internal record of 2026-12-05's
+   obs-closure-escapes-its-try (`caught FOAR0001')."
+  (declare (function body on-error))
+  (let ((token (cons :try *try-scope*)))
+    (handler-case (let ((*try-scope* token))
+                    (funcall body))
+      (error (c)
+        (unless (%try-may-catch-p c token)
+          (error c))
+        (funcall on-error c)))))
+
 ;; inline, and before EXEC-INVOCATION so the inline takes: asked at every
 ;; invocation construct. Split out of EXEC-INVOCATION behind a full call
 ;; (2026-10-26, cefd5a97) it cost every xsl:call-template ~25 instructions
-;; (internal record plan-0166 S2)
+;; (internal record of 2026-11-10 S2)
 (declaim (inline invocation-clears-group-p))
 
 (defun invocation-clears-group-p (instr ctx)
@@ -602,7 +661,7 @@
        (:value-of-body     (exec-value-of-body instr ctx))
       ;; the one-instruction wrappers — how the text an xsl:text /
       ;; xsl:value-of makes is serialized, and an [xsl:]schema-role region
-      ;; (internal record plan-0048): one clause (the cc ratchet, 2026-10-22)
+      ;; (internal record of 2026-10-29): one clause (the cc ratchet, 2026-10-22)
       ((:disable-escaping :cdata :schema-role) (exec-wrapper instr ctx))
        ;; the invocation constructs (XSLT 3.0 §14.2.1 / §14.2.2 scope)
        ((:apply-templates :call-template :apply-imports :next-match)
@@ -651,7 +710,7 @@
        (:result-document   (exec-result-document instr ctx))
        ;; XSLT 3.0 §18.1 streaming (non-streaming conforming impl)
        (:source-document   (exec-source-document instr ctx))
-       ;; XSLT 3.0 §6.4 structured error handling
+       ;; XSLT 3.0 §8.3 Try/Catch
        (:try               (exec-try instr ctx))
        ;; XSLT 3.0 §14.1 iteration with break / next-iteration
        (:iterate           (exec-iterate instr ctx))
@@ -687,18 +746,19 @@
 
 (defun xpath-env-from-context (ctx)
   "Build a fresh xeval environment from CTX's variable bindings,
-   with the context-item pinned to CTX's context node. Pattern
-   matching uses this to give predicates inside `match=` patterns
-   the surrounding scope (per spec §5.5.3) — without it,
-   `match='x[$selected]'` can't see `$selected` from the calling
-   template.
+   with the context-item pinned to CTX's context node. An
+   INSTRUCTION's pattern (xsl:number's count, xsl:for-each-group's
+   group-starting-with) is matched in it, so its predicates see the
+   instruction's locals (XSLT 3.0 §5.5.3 The Meaning of a Pattern); a
+   template rule's match is not — it sees the globals alone
+   (DECLARATION-ENVIRONMENT, internal record of 2026-12-05).
 
    The caller-side counterpart of eval-xpath-in-context: we don't
    need the with-xpath-context dynamic bindings here because
    pattern matching installs its own focus per-candidate node.
 
-   Made at EVERY template dispatch (APPLY-TEMPLATE-TO-NODE), so by the
-   positional constructor (internal record plan-0685 R6): what MAKE-ENVIRONMENT makes with
+   Made at every template dispatch (APPLY-TEMPLATE-TO-NODE) until
+   internal record of 2026-12-05, so by the positional constructor (internal record of 2026-12-01 R6): what MAKE-ENVIRONMENT makes with
    these two keywords — the variables through %INTERNED-VARIABLES, the
    shared empty static context — without its keyword door, about 357
    instructions a dispatch and a tenth of XT-Speedo xsltmark-dbonerow's
@@ -754,7 +814,7 @@
     (flet ((evaluate ()
              ;; a streamed node still unread: the streamed doors
              (case (and *stream-execution* (consp ir) (nav:stream-node-open-p node)
-                        ;; fn:last() over a known size is no read (internal record plan-0721 H9)
+                        ;; fn:last() over a known size is no read (internal record of 2026-12-02 H9)
                         (stream-focus-sweep ir ctx))
                (:consuming (streamed-eval-xpath ir ctx))
                (:free-ranging
@@ -763,11 +823,11 @@
                 ;; the dispatch's environment: CTX's variables, its node
                 ;; the focus — by the positional constructor, not
                 ;; MAKE-ENVIRONMENT's keyword door, about 376 instructions
-                ;; an evaluation (internal record plan-0685 R9)
+                ;; an evaluation (internal record of 2026-12-01 R9)
                 (let ((env (xpath-env-from-context ctx))
                       (rt cl-xml-vocabularies/fn:*xpath-runtime*))
                   ;; by its compiled closures from its second evaluation
-                  ;; (XEVAL:EVALUATE-IR, internal record plan-0703)
+                  ;; (XEVAL:EVALUATE-IR, internal record of 2026-12-02)
                   (if (%runtime-holds-focus-p rt ctx)
                       (xeval:evaluate-ir ir env)
                       (cl-xml-vocabularies/fn:with-xpath-context
@@ -786,7 +846,7 @@
       ;; and only under 4.0, the one version that can call it (below 4.0 a
       ;; call is XPST0017, +XSLT-40-ONLY-FUNCTIONS+). Bound for every
       ;; version, the binding cost xslt-vars and xslt-params ~75
-      ;; instructions an item, +0.6% (c09ed494, internal record plan-0166 S1). EVALUATE
+      ;; instructions an item, +0.6% (c09ed494, internal record of 2026-11-10 S1). EVALUATE
       ;; returns its value rather than RETURN-FROM this function: an exit
       ;; across the local function's boundary cost more than the binding.
       (if (eq ck:*language-version* :4.0)
@@ -1019,7 +1079,7 @@
 (defun exec-apply-templates (instr ctx)
   "(:apply-templates select-ir mode sorts with-params) — evaluate
    SELECT (default child::node(); for a map or array context item
-   jtree(.)/child::*, internal record plan-0103), apply the optional sort chain,
+   jtree(.)/child::*, internal record of 2026-11-06), apply the optional sort chain,
    then for each node dispatch to the best-matching template in MODE.
    WITH-PARAMS supplies parameter values to the selected template.
 
@@ -1048,19 +1108,19 @@
     ;; spec:xslt-40@2026-10-28#applying-templates “Applying Template Rules”, `If the context item is a JNode,
     ;; the default is child::*', which child::node() selects alike (node()
     ;; matches any GNode) — the rule text-only-copy's JNode row is
-    ;; `equivalent to' (ON-NO-MATCH-JNODE; internal record plan-0102). A MAP OR ARRAY
+    ;; `equivalent to' (ON-NO-MATCH-JNODE; internal record of 2026-11-06). A MAP OR ARRAY
     ;; context item is not refused either: `If the context item is a map or
     ;; array, the default is jtree(.)/child::*. This has the effect that the
     ;; map or array is wrapped in a root JNode, and the children of this
     ;; JNode (encapsulating the map entries or array members) are then
     ;; processed' — WRAP holds the new root's j-children, as fn:jtree and
-    ;; the child axis give them (internal record plan-0103 S3; #applying-templates' change
+    ;; the child axis give them (internal record of 2026-11-06 S3; #applying-templates' change
     ;; note cites Issue 2695 PR 2696, docs/xslt-40-draft-errata.md item 16).
     ;; `In other cases, omitting the select attribute is an error', XTTE0510:
     ;; `the context item is not a GNode, a map, or an array'. Only in a 4.0
     ;; run: XSLT 3.0's rule is XTTE0510 for any context item that is not a
     ;; node, and a 3.x run never holds a JNode (xqueryx-tests' J1c/J3a/J6
-    ;; census of the root constructor's callers; internal record plan-0103 S5).
+    ;; census of the root constructor's callers; internal record of 2026-11-06 S5).
     (let* ((context-item (transform-context-context-node ctx))
            (wrap (and (null select)
                       (eq ck:*language-version* :4.0)
@@ -1078,8 +1138,8 @@
       (let* ((select (or select '(:path (:child :node))))
              (mode (apply-templates-dispatch-mode mode ctx))
              ;; one runtime and one sub-context for the selection's
-             ;; dispatches, refilled per item (internal record plan-0700 R1): the frame of
-             ;; this loop's depth (DISPATCH-FRAME, internal record plan-0701 R1)
+             ;; dispatches, refilled per item (internal record of 2026-12-02 R1): the frame of
+             ;; this loop's depth (DISPATCH-FRAME, internal record of 2026-12-02 R1)
              (frame (dispatch-frame)))
         ;; Evaluate with-params once in the CALLER's context so all
         ;; iterations receive the same bindings. Split by tunnel-p as
@@ -1223,7 +1283,7 @@
    operand usage is the type-determined usage based on the type declared
    in the xsl:with-param/@as attribute, or the xsl:param/@as attribute of
    the corresponding parameter on the target named template, whichever is
-   more restrictive' (internal record plan-0721 H12: until then no usage, a snapshot per
+   more restrictive' (internal record of 2026-12-02 H12: until then no usage, a snapshot per
    item, si-call-template-002)."
   (let* ((key (xeval:name-symbol p-name))
          (param (and target
@@ -1248,7 +1308,7 @@
    element\" stage, and the callee's own xsl:param as= then applies
    downstream as the \"further processed\" stage. TARGET, the named
    template when xsl:call-template is the caller, decides a streamed
-   select's usage by its params (%WITH-PARAM-STREAM-USAGE, internal record plan-0721 H12)."
+   select's usage by its params (%WITH-PARAM-STREAM-USAGE, internal record of 2026-12-02 H12)."
   (let ((reg nil) (tun nil))
     (dolist (wp with-params)
       (destructuring-bind (p-name source tunnel-p &optional as-type) wp
@@ -1258,7 +1318,7 @@
         (let ((v (cons (xeval:name-symbol p-name)
                        (coerce-with-param-value
                          ;; streamed, an atomic parameter's select absorbs
-                         ;; (XSLT 3.0 §19.8.4.9; internal record plan-0721 H12)
+                         ;; (XSLT 3.0 §19.8.4.9; internal record of 2026-12-02 H12)
                          ;; the usage is read only over an unread streamed
                          ;; context node (EVAL-XPATH-IN-CONTEXT); elsewhere
                          ;; no lookup and no binding per call (perf-ratchet
@@ -1284,6 +1344,29 @@
    13.0 passes them; found arbitrating the Rust apply-templates door).
    Tunnel parameters travel in the context already.")
 
+(defun %inert-rule-p (tmpl mode-as)
+  "Is running TMPL, the rule a dispatch selected, unobservable — so the
+   dispatch need not run it (internal record of 2026-12-05 R1)? An EMPTY body (it constructs
+   the empty sequence and writes nothing), no xsl:param (a required one
+   absent is XTDE0700, a default may raise), no as= on the rule and none
+   on the mode (MODE-AS: coercing the empty result can fail, XTTE0505), and
+   no focus observer armed (*FOCUS-OBSERVER*, which TEMPLATE-INVOCATION-
+   CONTEXT notifies at :TEMPLATE-ENTRY), and no xsl:context-item declared
+   (the default, use required with no type): a declared type is checked at
+   the rule's entry, an empty body or not — `<xsl:context-item
+   as=\"xs:integer\"/>' in an empty rule applied to an element raises
+   XTTE0590 (the plan's cell, read at the base). XT-Speedo xsltmark-dbonerow's `<xsl:template match=\"text()\"/>' is
+   selected 159,987 times a transform; running it — the dispatch frame's
+   context and runtime refilled, the bindings, the body's entry — was
+   about 17% of the transform (internal record of 2026-12-05 S2)."
+  (and (null (xslt-template-body tmpl))
+       (null (xslt-template-params tmpl))
+       (null (xslt-template-as-type tmpl))
+       (null (xslt-template-context-item-type tmpl))
+       (eq (xslt-template-context-item-use tmpl) :required)
+       (null mode-as)
+       (null *focus-observer*)))
+
 (defun apply-template-to-node (node ctx &key mode position size
                                               with-params tunnel-params frame)
   "Select + run a template for NODE, or fall back to built-in behavior.
@@ -1294,7 +1377,7 @@
    overlay on the caller's existing tunnel-vars channel.
    FRAME, a dispatch loop's MAKE-DISPATCH-FRAME: the sub-context and the
    runtime the dispatch runs under are the frame's, refilled from CTX and
-   the current runtime, not fresh copies of them (internal record plan-0700 R1).
+   the current runtime, not fresh copies of them (internal record of 2026-12-02 R1).
 
    Gated by `*template-call-depth*` — a stylesheet whose templates
    dispatch in a cycle (mutual recursion, or apply-templates onto a
@@ -1348,18 +1431,17 @@
                                 (transform-context-stylesheet ctx))))
          ;; spec:xslt-40#mode-result-type “Declaring the Result Type of a Mode”: the mode's declared result type, or NIL
          (mode-as (and policy (xslt-mode-policy-as-type policy))))
-    (let ((tmpl (flet ((pattern-env () (xpath-env-from-context ctx)))
-                  ;; the pattern environment, made only if a candidate's
-                  ;; pattern reads it (TEMPLATE-MATCHES, internal record plan-0702 R1): a
-                  ;; name path's matcher, the common rule, never does. The
-                  ;; function is only called inside SELECT-TEMPLATE.
-                  (declare (dynamic-extent #'pattern-env))
-                  (select-template table node :mode mode
-                                   :env #'pattern-env
-                                   :on-multiple-match
-                                   (and policy (xslt-mode-policy-on-multiple-match policy))
-                                   :warn-on-multiple-match
-                                   (and policy (xslt-mode-policy-warning-on-multiple-match policy))))))
+    ;; the candidates' patterns see the global variables, never CTX's
+    ;; locals (TEMPLATE-MATCHES, internal record of 2026-12-05)
+    (let ((tmpl (select-template table node :mode mode
+                                 :on-multiple-match
+                                 (and policy (xslt-mode-policy-on-multiple-match policy))
+                                 :warn-on-multiple-match
+                                 (and policy (xslt-mode-policy-warning-on-multiple-match policy)))))
+      ;; an INERT rule (%INERT-RULE-P: empty body, no params, no as=, no
+      ;; observer) is not run: running it is unobservable (internal record of 2026-12-05 R1)
+      (when (and tmpl (%inert-rule-p tmpl mode-as))
+        (return-from apply-template-to-node nil))
       (let ((sub-ctx (%dispatch-context frame ctx)))
         (setf (transform-context-context-node sub-ctx) node
               (transform-context-position sub-ctx) position
@@ -1384,7 +1466,7 @@
             ;; (XTSE4040, CHECK-MODE-RESULT-TYPES).
             ;; Each body's thunk a DYNAMIC-EXTENT local function: CALL-WITH-
             ;; MODE-RESULT-TYPE only calls it, and a heap closure an item was
-            ;; internal record plan-0700 R3's (32 bytes a dispatch).
+            ;; internal record of 2026-12-02 R3's (32 bytes a dispatch).
             (tmpl (let ((*builtin-with-params* nil))
                     (flet ((run () (run-template-with-params tmpl sub-ctx with-params)))
                       (declare (dynamic-extent #'run))
@@ -1545,15 +1627,66 @@
         ((eq (nav:node-type node) :comment) (append-comment builder (nav:string-value node)))
         (t (append-text builder (nav:string-value node)))))
 
+(defun %built-in-copy-attribute (builder node)
+  "The built-in shallow-copy rule's copy of the attribute NODE into BUILDER: xsl:copy
+   validation=\"preserve\" of it, by APPEND-COPIED-ATTRIBUTE with preserve-p T.
+   spec:xslt-30#built-in-templates-shallow-copy “6.7.3” gives the rule as `<xsl:copy
+   validation=\"preserve\">' around `<xsl:apply-templates select=\"@*\"/>'; and
+   spec:xslt-30#validating-using-validation-attribute “25.4.1.1”, preserve: `Where the node being
+   copied is an attribute, the copied attribute will retain its type annotation and the values of
+   its is-id and is-idrefs properties.' An enclosing strip still replaces the annotation
+   (%COPIED-ATTRIBUTE-CARRY reads NAV:*CONSTRUCTION-STRIPS-ANNOTATIONS*). Until internal record of 2026-12-09
+   (decision of 2026-12-09 b) the rule passed preserve-p NIL (`the built-in rule validates nothing'), so a
+   validated source's xs:ID attribute lost its annotation and kept only is-id (internal record of 2026-12-09 Q4)."
+  (append-copied-attribute builder node t))
+
+(defun %built-in-open-element-copy (builder uri local prefix bindings copy-namespaces)
+  "The built-in shallow-copy rule's copy of an element: open the element {URI}LOCAL (PREFIX) in
+   BUILDER, carry its namespace nodes BINDINGS when COPY-NAMESPACES, and annotate it as xsl:copy
+   validation=\"preserve\" does — xs:anyType, by %COPY-PRESERVE-ANNOTATION (which yields to an
+   enclosing strip). Both arms of the rule open an element here: ON-NO-MATCH-SHALLOW-COPY (tree)
+   and STREAMED-ON-NO-MATCH (streamed).
+   spec:xslt-30#built-in-templates-shallow-copy “6.7.3” gives the rule as `<xsl:copy
+   validation=\"preserve\">'; spec:xslt-30#validating-using-validation-attribute: `The value
+   preserve indicates that nodes that are copied will retain their type annotations, but nodes
+   whose content is newly constructed will be annotated as xs:anyType in the case of elements'.
+   spec:xslt-30#schema-aware-conformance makes only a non-schema-aware PROCESSOR treat preserve as
+   strip (`must treat any [xsl:]validation attribute with a value of preserve or lax … as if the
+   value were strip'); this engine is a schema-aware processor, so the copy is xs:anyType with or
+   without an xsl:import-schema. Until internal record plan-1001 (decision of 2026-12-09, David: `Follow the text, book
+   013') the copy was left xs:untyped in 18 cells (internal record of 2026-12-09); W3C si-apply-templates-013, which
+   expects xs:untyped and declares no schema_aware dependency, is booked as a spec-correct
+   departure. internal record of 2026-12-09 (decision of 2026-12-09) re-applied it on i426, after internal record of 2026-12-09's two
+   position/size sequences, which the callers keep."
+  (append-element builder uri local prefix)
+  (when copy-namespaces
+    (copy-namespace-nodes builder bindings prefix))
+  (%copy-preserve-annotation builder t))
+
 (defun on-no-match-shallow-copy (node ctx &optional (copy-namespaces t))
   "Emit a shallow copy of NODE, then apply-templates to its ATTRIBUTES
-   and children in the same mode.
+   and then to its children in the same mode.
 
-   XSLT 3.0 §6.6.2 defines this built-in rule as
+   spec:xslt-30#built-in-templates-shallow-copy “6.7.3 Built-in Templates:
+   Shallow Copy” gives this built-in rule as
 
-       <xsl:copy><xsl:apply-templates select=\"@*, node()\"/></xsl:copy>
+       <xsl:copy validation=\"preserve\">
+         <xsl:apply-templates select=\"@*\" mode=\"M\"/>
+         <xsl:apply-templates select=\"node()\" mode=\"M\"/>
+       </xsl:copy>
 
-   i.e. it IS xsl:copy's semantics, not a walk of its own. The
+   and of its two apply-templates: `The only observable difference from
+   the traditional select=\"node() | @*\" is that with two separate
+   instructions, the value of position() in the called templates forms
+   one sequence starting at 1 for the attributes, and a new sequence
+   starting at 1 for the children.' So the attributes are applied as one
+   sequence, position 1 to their count and size their count, and then the
+   children as another, as ON-NO-MATCH-SHALLOW-SKIP's two loops (internal record of 2026-12-09,
+   decision of 2026-12-09: until then one loop ran over the concatenation, and the
+   children were numbered on from the attributes, internal record of 2026-12-09's D1).
+   A document node has no attributes: its arm applies the children alone.
+
+   It IS xsl:copy's semantics, not a walk of its own. The
    hand-rolled walk this replaces diverged three ways, all of them
    found on 2026-08-16 by running the plain identity transform over a
    document with one attribute on it:
@@ -1571,10 +1704,6 @@
    for the same §11.9.1 reason exec-copy does — the built-in is
    xsl:copy, whose copy-namespaces defaults to yes.
 
-   Attributes and children are ONE sequence (`@*, node()`), so
-   position/size run across the concatenation, not over the children
-   alone.
-
    COPY-NAMESPACES NIL is the mode's XSLT 4.0 copy-namespaces=\"no\"
    (MODE-POLICY-COPIES-NAMESPACES-P): the element's namespace nodes are
    not copied, as xsl:copy copy-namespaces=\"no\" — the namespace its own
@@ -1582,8 +1711,8 @@
   (let ((builder (transform-context-builder ctx))
         (mode    (transform-context-mode ctx))
         ;; one runtime and one sub-context for every dispatch below
-        ;; (internal record plan-0700 R1): the frame of this loop's depth (DISPATCH-FRAME,
-        ;; internal record plan-0701 R1)
+        ;; (internal record of 2026-12-02 R1): the frame of this loop's depth (DISPATCH-FRAME,
+        ;; internal record of 2026-12-02 R1)
         (frame   (dispatch-frame)))
     (flet ((apply-to (nodes)
              (let ((size (length nodes)))
@@ -1606,25 +1735,23 @@
         (:element
          (let ((prefix (extract-prefix (nav:qualified-name node)))
                (collecting (nav:sink-collecting-items-p builder)))
-           (append-element builder
-                           (nav:namespace-uri node)
-                           (nav:local-name node)
-                           prefix)
-           (when copy-namespaces
-             (copy-namespace-nodes builder (nav:in-scope-namespace-bindings node)
-                                   prefix))
+           ;; xsl:copy validation="preserve" of an element (6.7.3): xs:anyType
+           ;; (25.4.1.1; internal record of 2026-12-09, internal record plan-1001, decision of 2026-12-09; internal record of 2026-12-09)
+           (%built-in-open-element-copy builder (nav:namespace-uri node) (nav:local-name node)
+                                        prefix (nav:in-scope-namespace-bindings node)
+                                        copy-namespaces)
+           ;; two apply-templates, each its own position/size sequence from 1
+           ;; (6.7.3; internal record of 2026-12-09), as ON-NO-MATCH-SHALLOW-SKIP's two loops
            (unwind-protect
-                (apply-to (append (nav:attributes node)
-                                  (nav:child-nodes node)))
+                (progn (apply-to (nav:attributes node))
+                       (apply-to (nav:child-nodes node)))
              (pop-element builder))
            ;; parentless: the original's base URI (§11.9.1; base-uri-053)
            (when collecting (stamp-copied-item-base-uri builder node))))
         (:attribute
-         (append-attribute builder
-                           (nav:namespace-uri node)
-                           (nav:local-name node)
-                           (extract-prefix (nav:qualified-name node))
-                           (nav:string-value node)))
+         ;; xsl:copy validation="preserve" of an attribute (6.7.3): its annotation,
+         ;; is-id and is-idrefs kept (25.4.1.1; internal record of 2026-12-08, internal record of 2026-12-09)
+         (%built-in-copy-attribute builder node))
         ((:text :comment)
          (%copy-text-or-comment builder node))
         (:processing-instruction
@@ -1660,10 +1787,10 @@
    produce nothing; a function item (FN::FUNCTION-ITEM-P — maps and
    arrays included) is nothing under the default and text-only-copy and
    itself under the copy policies (X43c); an atomic item is itself under
-   the copy policies too (internal record plan-0098), and under the default and
+   the copy policies too (internal record of 2026-11-06), and under the default and
    text-only-copy falls to the 2.0 built-in, which copies it as text;
    `fail' refuses. A JNODE has a row of its own under every policy but the
-   skips and `fail' (ON-NO-MATCH-JNODE, internal record plan-0102).
+   skips and `fail' (ON-NO-MATCH-JNODE, internal record of 2026-11-06).
 
    Split out of APPLY-ON-NO-MATCH on 2026-09-16, when the array row
    took that dispatcher across the CC ratchet's band (25, then 23 with
@@ -1672,7 +1799,7 @@
   (cond
     ;; A JNODE (not NAV:NODE-P, so it is this table's) under the four
     ;; policies that do more than skip or fail: its own row
-    ;; (ON-NO-MATCH-JNODE, internal record plan-0102). The skips and fail take it below.
+    ;; (ON-NO-MATCH-JNODE, internal record of 2026-11-06). The skips and fail take it below.
     ((and (%jnode-item-p item)
           (member action '(:default :text-only-copy :deep-copy :shallow-copy :shallow-copy-all)))
      (on-no-match-jnode item ctx mode action))
@@ -1713,9 +1840,9 @@
     ;; it as itself; node content takes it through XSLT 3.0 §5.7.1
     ;; (EMIT-RESULT-SEQUENCE — adjacent atomics joined by a space, an array
     ;; flattened, a map XTDE0450). Atomized until X43c; an atomic item was
-    ;; text-only-copy's text under every copy policy until internal record plan-0098, so
+    ;; text-only-copy's text under every copy policy until internal record of 2026-11-06, so
     ;; shallow-copy-all's map entry {'green': 13} came back "13" (mode-4002).
-    ;; A JNode never reaches this arm: its row is the first (internal record plan-0102).
+    ;; A JNode never reaches this arm: its row is the first (internal record of 2026-11-06).
     ((member action '(:deep-copy :shallow-copy :shallow-copy-all))
      (%emit-built-in-item item ctx))
     ((eq action :fail)
@@ -1753,14 +1880,14 @@
   "The built-in rule for an unmatched JNODE under ACTION, one of the four
    policies that do more than skip or fail (ON-NO-MATCH-NON-NODE's own arms
    answer those: `all items other than document nodes … do nothing',
-   XTDE0555). Read from xslt-40@2026-10-28 (internal record plan-0102, its s0-table.tsv):
+   XTDE0555). Read from xslt-40@2026-10-28 (internal record of 2026-11-06, its s0-table.tsv):
      - text-only-copy and the absent attribute:
        spec:xslt-40@2026-10-28#built-in-templates-text-only-copy “Built-in Templates: Text-only Copy”, `The
        built-in rule for document nodes, element nodes, and JNodes is
        equivalent to calling xsl:apply-templates with no select attribute',
        whose default for a JNode is `child::*' (#applying-templates): the
        j-children in the current mode, parameters passed on. A Leaf JNode
-       has none, so its value is never text (internal record plan-0102 Q2, the literal
+       has none, so its value is never text (internal record of 2026-11-06 Q2, the literal
        reading, kept by David 2026-11-06; it departs from no sentence, so
        no thread is followed: docs/xslt-40-draft-errata.md item 16);
      - deep-copy: xsl:copy-of select=\".\", and `If the item is … a JNode,
@@ -1772,7 +1899,7 @@
        template's xsl:copy, 11.9.1.2 (%COPY-JNODE), its body the
        apply-templates to `child::node()' — `self::element()/@*' selects
        nothing from a JNode (#built-in-templates-shallow-copy).
-   Until internal record plan-0102 a JNode fell to APPLY-BUILTIN-TEMPLATE's text under all
+   Until internal record of 2026-11-06 a JNode fell to APPLY-BUILTIN-TEMPLATE's text under all
    four: a Leaf as a text node, a Map or Array JNode FOTY0014."
   (flet ((children-results (focus position size)
            (declare (ignore position size))
@@ -1794,7 +1921,7 @@
    node content takes it through XSLT 3.0 §5.7.1 (EMIT-RESULT-SEQUENCE — an
    array flattened, a map XTDE0450). X43c's copy channel, shared with the
    shallow-copy-all map rule (X44c) and with xsl:copy of a JNode, explicit
-   or built-in (%COPY-NON-NODE-ITEM, ON-NO-MATCH-JNODE; internal record plan-0102)."
+   or built-in (%COPY-NON-NODE-ITEM, ON-NO-MATCH-JNODE; internal record of 2026-11-06)."
   (let ((builder (transform-context-builder ctx)))
     (if (nav:sink-collecting-items-p builder)
         (append-item builder item)
@@ -1867,8 +1994,8 @@
                               (nav:axis-attribute node)))
              (children (nav:child-nodes node))
              ;; one runtime and one sub-context for both loops' dispatches
-             ;; (internal record plan-0700 R1): the frame of this loop's depth, however many
-             ;; there are (DISPATCH-FRAME, internal record plan-0701 R1)
+             ;; (internal record of 2026-12-02 R1): the frame of this loop's depth, however many
+             ;; there are (DISPATCH-FRAME, internal record of 2026-12-02 R1)
              (frame (dispatch-frame)))
         (loop for att in attributes
               for pos from 1
@@ -1890,8 +2017,8 @@
     (case (nav:node-type node)
       ((:document :element)
        ;; one runtime and one sub-context for the children's dispatches
-       ;; (internal record plan-0700 R1): the frame of this loop's depth, a one-child loop
-       ;; too (DISPATCH-FRAME, internal record plan-0701 R1)
+       ;; (internal record of 2026-12-02 R1): the frame of this loop's depth, a one-child loop
+       ;; too (DISPATCH-FRAME, internal record of 2026-12-02 R1)
        (let* ((children (nav:child-nodes node))
               (frame (dispatch-frame)))
          (loop for child in children
@@ -2025,27 +2152,33 @@
       "template dispatch depth limit (~D) exceeded — xsl:~A chain"
       *template-call-depth*
       (if (eq mode :imports) "apply-imports" "next-match")))
-  (let* (;; RESOLVE-CONTEXT-ITEM-CHECKS: re-matching the context item
-         ;; against the template table IS a genuine read of it, so a
-         ;; pending xsl:context-item check discharges here exactly as
-         ;; on `.` (see EXEC-COPY's no-select branch for the sibling
-         ;; fix and the sentinel-flow failure mode it closed).
-         (node    (cl-xml-vocabularies/eval::resolve-context-item-checks
-                   (transform-context-context-node ctx)))
-         (current (transform-context-current-template ctx))
+  (let* ((current (transform-context-current-template ctx))
          (cur-mode (transform-context-mode ctx))
          (table   (xslt-stylesheet-template-table
                     (transform-context-stylesheet ctx))))
+    ;; XTDE0560 before the context item is read: in a named template
+    ;; declaring use="absent" both are absent (XSLT 3.0 §6.8 Overriding
+    ;; Template Rules: the current template rule `is not affected by
+    ;; invoking ... named templates ... unless <xsl:context-item
+    ;; use="absent"/> is specified'), and the suite's next-match-029 asks
+    ;; for XTDE0560, not the read's XPDY0002 (internal record of 2026-12-05 C2: until then such
+    ;; a template kept its caller's item, so the read succeeded first).
     (unless current
       (xslt-error
         "XTDE0560 — xsl:~A evaluated when the current template rule is absent"
         (if (eq mode :imports) "apply-imports" "next-match")))
-    (let* ((env  (xpath-env-from-context ctx))
+    (let* (;; RESOLVE-CONTEXT-ITEM-CHECKS: re-matching the context item
+           ;; against the template table IS a genuine read of it, so a
+           ;; pending xsl:context-item check discharges here exactly as
+           ;; on `.` (see EXEC-COPY's no-select branch for the sibling
+           ;; fix and the sentinel-flow failure mode it closed).
+           (node (cl-xml-vocabularies/eval::resolve-context-item-checks
+                  (transform-context-context-node ctx)))
            (next (case mode
                    (:imports
-                    (select-apply-imports table node cur-mode current env))
+                    (select-apply-imports table node cur-mode current))
                    (:next-match
-                    (select-next-match table node cur-mode current env)))))
+                    (select-next-match table node cur-mode current)))))
       (multiple-value-bind (regular-vals tunnel-vals)
           (resolve-with-params with-params ctx)
         (when pass-params
@@ -2165,33 +2298,66 @@
               copy))))))
 
 (defparameter +result-document-attribute-value-types+
-  '(("html-version" . :decimal)
-    ("byte-order-mark" . :yes-or-no)
-    ("indent" . :yes-or-no)
-    ("omit-xml-declaration" . :yes-or-no)
-    ("include-content-type" . :yes-or-no)
-    ("allow-duplicate-names" . :yes-or-no)
-    ("build-tree" . :yes-or-no)
-    ("escape-uri-attributes" . :yes-or-no)
-    ("undeclare-prefixes" . :yes-or-no))
-  "The lexical spaces of xsl:result-document's serialization attributes
-   whose type the schema states through an AVT (`{ decimal }',
-   `{ boolean }'), decided on the EVALUATED value. The generated
-   +XSLT-ATTRIBUTE-VALUE-TYPES+ carries no row for them — the schema
-   types the attribute as an AVT, and the static XTSE0020 walk skips
-   AVTs by design — so the run-time door checks what the static one
-   cannot (XSLT30TS result-document-0243 `html-version=\"five\"',
-   0262 `byte-order-mark=\"00\"').")
+  '(("build-tree" . :yes-or-no)
+    ("version" . :nmtoken))
+  "The lexical spaces of xsl:result-document's attributes that XSLT's own
+   syntax narrows below the serialization parameter's domain, decided on the
+   EVALUATED value by ATTRIBUTE-VALUE-VALID-P: `build-tree? = { boolean }'
+   (no serialization parameter) and `output-version? = { nmtoken }' (the
+   version parameter, keyed here by the parameter's name as the values
+   arrive: %RESULT-DOCUMENT-ATTRIBUTE-NAME), XSLT 3.0 §25.1 Creating
+   Secondary Results. Every other serialization attribute is judged by
+   internal record of 2026-12-05's one domain predicate (SERIALIZATION-ATTRIBUTE-DOMAIN-CODE,
+   builder.lisp), whose domain for version is any string: until internal record of 2026-12-06
+   (2026-12-06, decision of 2026-12-06) `a b' and an empty output-version reached
+   the serializer as SESU0013 where XTSE0020 / XTDE0030 is owed. This table
+   held html-version's decimal and eight booleans of its own until internal record of 2026-12-06
+   (2026-12-06), and judged nothing else (XSLT30TS result-document-0243
+   `html-version=\"five\"', 0262 `byte-order-mark=\"00\"').")
 
-(defun %check-result-document-attribute-values (values)
-  "XTSE0020 for an evaluated serialization attribute outside its
-   lexical space (+RESULT-DOCUMENT-ATTRIBUTE-VALUE-TYPES+, judged by
-   ATTRIBUTE-VALUE-VALID-P, the static validator's own predicate)."
+(defun %check-result-document-qname-prefixes (name value bindings dynamic)
+  "Each prefixed lexical QName in VALUE, xsl:result-document's QName-valued
+   serialization attribute NAME, its prefix bound in BINDINGS (the
+   instruction's in-scope namespaces, (prefix uri) lists) or `xml' — or
+   XSLT 3.0 §5.1.1 Qualified Names' XTSE0280 for a static value, XTDE0290
+   for an attribute value template's effective value (DYNAMIC). An EQName
+   (Q{uri}local) has no prefix to bind. internal record of 2026-12-06."
+  (dolist (token (split-whitespace value))
+    (let ((colon (position #\: token)))
+      (when (and colon
+                 (not (eql 0 (search "Q{" token)))
+                 (not (string= (subseq token 0 colon) "xml"))
+                 (not (assoc (subseq token 0 colon) bindings :test #'equal)))
+        (xslt-error "~a — xsl:result-document: ~a=~s: the prefix ~s is not bound"
+                    (if dynamic "XTDE0290" "XTSE0280") name value (subseq token 0 colon))))))
+
+(defun %check-result-document-attribute-values (values &optional dynamic bindings)
+  "Each (parameter . value) of VALUES, xsl:result-document's serialization
+   attributes, against its domain: internal record of 2026-12-05's one predicate through
+   SERIALIZATION-ATTRIBUTE-DOMAIN-CODE (builder.lisp) — XSLT 3.0 §2.2
+   Notation's XTSE0020 for a static value (DYNAMIC false: called at compile
+   time on the values written without curly brackets), its XTDE0030 for an
+   attribute value template's effective value (DYNAMIC true: at run time,
+   when every static value has already passed), SEPM0016 for doctype-system
+   and encoding at both — and build-tree by +RESULT-DOCUMENT-ATTRIBUTE-
+   VALUE-TYPES+. With BINDINGS, the instruction's in-scope namespaces as
+   (prefix uri) lists, a prefixed name in a QName-valued attribute whose
+   prefix is unbound is XTSE0280 (static) or XTDE0290 (effective value),
+   XSLT 3.0 §5.1.1 Qualified Names: the name was resolved to NIL and
+   dropped (method read as xml) until internal record of 2026-12-06 (2026-12-06), as was an
+   effective value outside its type reported XTSE0020."
   (loop for (name . value) in values
         for type = (cdr (assoc name +result-document-attribute-value-types+ :test #'equal))
-        when (and type (not (attribute-value-valid-p type value)))
-          do (xslt-error "XTSE0020 — xsl:result-document: ~a=~s is outside its lexical space"
-                         name value)))
+        for code = (if (and type (not (attribute-value-valid-p type value)))
+                       (if dynamic "XTDE0030" "XTSE0020")
+                       (serialization-attribute-domain-code name value dynamic))
+        when code
+          do (xslt-error "~a — xsl:result-document: ~a=~s is outside its domain" code name value)
+        when (and bindings
+                  (member name '("cdata-section-elements" "suppress-indentation" "method"
+                                 "json-node-output-method")
+                          :test #'string=))
+          do (%check-result-document-qname-prefixes name value bindings dynamic)))
 
 (defun %result-document-spec (format-avt bindings ser-avts character-maps ctx
                               &optional base-uri)
@@ -2216,7 +2382,8 @@
                              collect (cons name (evaluate-avt avt ctx))))
                (resolver (lambda (n) (%eqname-symbol-with-bindings n bindings)))
                (overrides (progn
-                            (%check-result-document-attribute-values values)
+                            ;; effective values: XTDE0030 / XTDE0290 (internal record of 2026-12-06)
+                            (%check-result-document-attribute-values values t bindings)
                             (output-spec-from-reader
                              (lambda (name) (cdr (assoc name values :test #'equal)))
                              resolver
@@ -2276,27 +2443,6 @@
           (or (xslt-stylesheet-output-spec (transform-context-stylesheet ctx))
               (make-xslt-output-spec)))))
 
-(defun %stp-tree-of (document)
-  "The validated piece DOCUMENT as the cxml-stp document a transform on the tree
-   sink hands out (the optional xslt-stp system): its children copied, each
-   attribute the schema gave by default among the copy's own. internal record plan-0753."
-  (let ((builder (make-stp-builder-or-refuse)))
-    (let ((nav:*sink* builder))
-      (dolist (child (nav:child-nodes document))
-        (append-copy-of builder child)))
-    (finish-result builder)))
-(defun %result-document-apart-builder (outer)
-  "The builder an href-less xsl:result-document's document is built apart
-   on, to be validated (XSLT 3.0 §25.4.2 Validating Document Nodes) before
-   it is copied into OUTER, the principal's sink: an STP tree for an STP
-   principal (STP-RESULT-BUILDER-P, whose method the optional xslt-stp
-   system adds), else
-   pieces — a piece principal's own kind, and for a caller's sink (an octet
-   sink, a tee: the streaming case) the engine's own tree. Until internal record plan-0738
-   a caller's sink asked for STP, so without that optional system the
-   instruction was refused whatever its document held."
-  (if (stp-result-builder-p outer) (make-stp-builder-or-refuse) (nav:make-piece-builder)))
-
 (defun %exec-principal-result-document (body validation effective-type ctx)
   "The href-less xsl:result-document: BODY's output goes to the CURRENT
    sink, the principal result's. Until 2026-09-06 its body streamed
@@ -2311,8 +2457,9 @@
     ((or effective-type (member validation '(:strict :lax)))
      (let* ((outer (transform-context-builder ctx))
             ;; the engine's own tree whatever OUTER is — pieces, a caller's
-            ;; sink (internal record plan-0738) or an STP tree, which could hold none of
-            ;; what validation gives the nodes (internal record plan-0753)
+            ;; sink (internal record of 2026-12-03) or, until internal record of 2026-12-06 retired it, an STP tree,
+            ;; which could hold none of what validation gives the nodes
+            ;; (internal record of 2026-12-04)
             (sub-builder (nav:make-piece-builder)))
        (let ((nav:*sink* sub-builder)
              (*document-content* (cons sub-builder nil))
@@ -2347,27 +2494,17 @@
                                         ctx registry)
   "A SECONDARY result document: BODY run into its own builder, the
    finished tree validated (§25.4.2 @validated-before-registry) and returned for the registry.
-   The secondary tree is built on the SAME sink kind as the principal:
-   a transform on pieces stays on pieces (the registry then holds the
-   piece DOCUMENT node, which SERIALIZE-RESULT accepts), a transform on
-   the tree sink gets an STP document as before, and a transform on a
-   caller's sink (an octet sink, a tee) on pieces (internal record plan-0730). Before 2026-08-18
+   The secondary tree is built on pieces, whatever the principal's sink:
+   the registry then holds the piece DOCUMENT node, which SERIALIZE-RESULT
+   accepts; a transform on a caller's sink (an octet sink, a tee) too
+   (internal record of 2026-12-03). Until internal record of 2026-12-06 (decision of 2026-12-06) a transform on the tree
+   sink (xslt-stp's, retired) got an STP document. Before 2026-08-18
    every secondary was STP whatever the principal — the second of the
    three places STP still sat inside a piece transform (see
    rtf-onto-pieces-2026-08). SPEC is the document's effective output
    definition (%RESULT-DOCUMENT-SPEC): its item-separator governs this
    document's sequence normalization (§26.1 @secondary-normalization), not the principal's."
-  (let* ((stp-p (stp-result-builder-p (transform-context-builder ctx)))
-         ;; STP only for an STP principal: a caller's sink (an octet sink,
-         ;; a tee — the streaming case) is no tree to match, and until
-         ;; internal record plan-0730 S1 it asked for STP, refusing every href'd result
-         (validated-p (or effective-type (member validation '(:strict :lax))))
-         ;; a document to be validated is built on pieces, which hold what
-         ;; validation gives its nodes, and an STP one made of it after
-         ;; (internal record plan-0753)
-         (sub-builder (if (and stp-p (not validated-p))
-                          (make-stp-builder-or-refuse)
-                          (nav:make-piece-builder)))
+  (let* ((sub-builder (nav:make-piece-builder))
          (sub-ctx (copy-transform-context ctx)))
     ;; Share the registry across the sub-execution so a nested
     ;; xsl:result-document accumulates into the same map.
@@ -2376,7 +2513,8 @@
     ;; for the dynamic extent of its body. The principal's sink is
     ;; suspended, not shared, and is back the moment this returns.
     ;; A secondary result document IS a final result tree, so
-    ;; §13.2's final-output-state moves here with the sink (see
+    ;; final output state (XSLT 3.0 §25.2 Restrictions on the use of
+    ;; xsl:result-document defines it) moves here with the sink (see
     ;; *FINAL-OUTPUT-SINK*) — an xsl:try rollback-output="no"
     ;; inside this body is governed by THIS document's state, not
     ;; the principal's.
@@ -2413,8 +2551,6 @@
             (validate-document-node-or-fail (finish-result sub-builder) validation effective-type
                                             (transform-context-stylesheet ctx)
                                             "xsl:result-document")))
-      (when (and stp-p validated-p)
-        (setf finished (%stp-tree-of finished)))
       ;; The document's base URI is its output URI — XSLT 3.0 §25.1: the
       ;; absolutized href `is used as the base URI of the document node
       ;; at the root of the final result tree' (XSLT30TS
@@ -2431,7 +2567,7 @@
     (if (or (cl-xml-vocabularies/fn::parse-uri-scheme u)
             (and (plusp (length u)) (char= (char u 0) #\/)))
         u
-        (namestring (merge-pathnames u *default-pathname-defaults*)))))
+        (namestring (merge-pathnames u (host:default-directory))))))
 
 (defvar *temporary-output-state* nil
   "True while instructions evaluate in TEMPORARY output state — XSLT 3.0
@@ -2464,9 +2600,18 @@
 
 (defvar *schema-role-scope* nil
   "The SCHEMA-ROLE-SCOPE whose schemas the running instruction validates
-   against (spec:xslt-40#multiple-schemas “Multiple Schemas”; internal record plan-0048), or NIL outside
+   against (spec:xslt-40#multiple-schemas “Multiple Schemas”; internal record of 2026-10-29), or NIL outside
    every region of a role: the stylesheet's imported schemas, as before
    roles. Bound by CALL-WITH-SCHEMA-ROLE-SCOPE only.")
+
+(defvar *transformation-schemas* nil
+  "The schema components of the whole transformation — the principal
+   package's imported schemas, then every vocabulary of its registry
+   (XSLT-STYLESHEET-SCHEMA-REGISTRY: the packages it uses, transitively) —
+   which a validation outside every schema role uses whichever package's
+   component is running (VALIDATION-SCHEMAS; internal record of 2026-12-05 C4). Bound once per
+   transform by CALL-WITH-TRANSFORM-SCOPE (TRANSFORMATION-SCHEMA-UNION);
+   NIL outside a transform: the running stylesheet's own.")
 
 (defun call-with-schema-role-scope (scope thunk)
   "Call THUNK with SCOPE's schema role in force: its schemas the ones
@@ -2498,16 +2643,33 @@
 
 (defun validation-schemas (compiled)
   "The schemas a validation running now uses: the role in force
-   (*SCHEMA-ROLE-SCOPE*), else COMPILED's imported schemas — the unnamed
+   (*SCHEMA-ROLE-SCOPE*), else the transformation's (*TRANSFORMATION-SCHEMAS*,
+   the union over its packages) —
+   spec:xslt-30#package-local-declarations (implements) “At execution time, the schema available for validating instance documents contains (at least) the union of the schema components imported into all constituent packages of the stylesheet.”
+   — else, outside a transform, COMPILED's imported schemas: the unnamed
    role's, every stylesheet's single set before roles. Every validating
-   door asks here (internal record plan-0048 S4)."
-  (if *schema-role-scope*
-      (schema-role-scope-vocabularies *schema-role-scope*)
-      (xslt-stylesheet-imported-schemas compiled)))
+   door asks here (internal record of 2026-10-29 S4). Until internal record of 2026-12-05 (C4) the running
+   package's set alone, so a used package's element could not be validated
+   in its user, nor the user's in a used package's component."
+  (cond (*schema-role-scope* (schema-role-scope-vocabularies *schema-role-scope*))
+        (*transformation-schemas*)
+        (t (xslt-stylesheet-imported-schemas compiled))))
+
+(defun transformation-schema-union (compiled)
+  "What *TRANSFORMATION-SCHEMAS* is bound to for a transform whose principal
+   is COMPILED: its imported schemas, then each vocabulary of its registry
+   not among them. The imported list ITSELF when the registry adds nothing
+   — every stylesheet that uses no package — so a validation's caches,
+   keyed by the list's identity, keep their hits."
+  (let* ((own (xslt-stylesheet-imported-schemas compiled))
+         (more (loop for (vocabulary) in (xslt-stylesheet-schema-registry compiled)
+                     unless (member vocabulary own :test #'eq)
+                       collect vocabulary)))
+    (if more (append own more) own)))
 
 (defun exec-wrapper (instr ctx)
   "The one-instruction wrappers: (:schema-role SCOPE INSTR), INSTR run with
-   SCOPE's role in force (spec:xslt-40#multiple-schemas “Multiple Schemas”; internal record plan-0048), and
+   SCOPE's role in force (spec:xslt-40#multiple-schemas “Multiple Schemas”; internal record of 2026-10-29), and
    EXEC-TEXT-SERIALIZATION's two."
   (if (eq (car instr) :schema-role)
       (call-with-schema-role-scope (second instr)
@@ -2570,7 +2732,7 @@
    single transformation, if the same absolute URI is used to access the
    resource in both cases.\" The resources read are the transformation's
    retrieved documents: fn:doc's *DOCUMENTS-BY-URI* (keyed by ((TRUST . SCOPE)
-   . URI) — DOCUMENTS-BY-URI-KEY; the URI alone until internal record plan-0324) and
+   . URI) — DOCUMENTS-BY-URI-KEY; the URI alone until internal record of 2026-11-15) and
    fn:document's *RETRIEVED-DOCUMENTS*, each URI an absolute path or as
    written. Each, and HREF absolutized against the base output URI, are
    compared as XDM URIs. Never raised until 2026-10-06 (XSLT30TS
@@ -2602,7 +2764,7 @@
    URI.\" XSLT 2.0 §19.1's recoverable error for URIs that identify one
    physical resource is no XSLT 3.0 code; XSLT 3.0 §25.2's Note lets
    XTDE1490 stand for it (`may report'), which this does for one URI,
-   never asking the file system. Until internal record plan-0665 the registry's key, the href as written,
+   never asking the file system. Until internal record of 2026-11-30 the registry's key, the href as written,
    was the only duplicate test, and one file was delivered."
   (let ((written cl-xml-vocabularies/fn::*written-result-uris*))
     (when (and written (plusp (length href)))
@@ -2669,7 +2831,7 @@
           (setf (gethash href registry)
                 (make-raw-serialized-result
                  :text (%serialize-result-document-json body spec ctx registry)))
-          ;; a secondary's completion (internal record plan-0730); the principal's is TRANSFORM's
+          ;; a secondary's completion (internal record of 2026-12-03); the principal's is TRANSFORM's
           (when (plusp (length href))
             (signal-result-completed href (gethash href registry) (transform-context-stylesheet ctx)
                                      :output (and format-avt (evaluate-avt format-avt ctx))))
@@ -2709,7 +2871,7 @@
                           cl-xml-vocabularies/fn::*base-output-uri*))
           (%claim-principal-uri))
         (%refuse-write-of-read-resource href)
-        ;; XSLT 3.0 §25.2 by the resource, not the spelling: internal record plan-0665
+        ;; XSLT 3.0 §25.2 by the resource, not the spelling: internal record of 2026-11-30
         (%claim-result-uri href)
         (when (nth-value 1 (gethash href registry))
           ;; XSLT 2.0 §17 @xtde1490-duplicate-uri declares it a dynamic error (XTDE1490) to
@@ -2721,7 +2883,7 @@
           (when overriding-p
             (note-result-output-spec finished spec))
           (setf (gethash href registry) finished)
-          ;; closed: its completion, the moment it is (internal record plan-0730)
+          ;; closed: its completion, the moment it is (internal record of 2026-12-03)
           (signal-result-completed href finished (transform-context-stylesheet ctx)
                                    :output (and format-avt (evaluate-avt format-avt ctx))))))))
 
@@ -2769,6 +2931,48 @@
             (setf (nav:base-uri copy) base))
           (nav:carry-unparsed-entities doc copy)
           copy))))
+
+(defvar *instruction-read-documents* nil
+  "NIL, or (bound per transformation, beside fn:doc's pool) an EQUAL hash table:
+   the parses %INSTRUCTION-READ-DOCUMENT makes, by fn:doc's cache key. A pool of
+   their own because fn:doc's validation under an imported schema annotates the
+   parse it is handed where it stands: shared, a doc() of the URI would type the
+   tree an xsl:source-document read untyped, or hand it one already typed.
+   internal record of 2026-12-06.")
+
+(defun %instruction-read-document (href)
+  "The document xsl:source-document's tree route and xsl:merge-source read at HREF,
+   before their own validation or type applies (%VALIDATED-SOURCE-DOCUMENT). XSLT
+   3.0 §25.4 Validation: `The [xsl:]default-validation attribute has no effect on the
+   xsl:source-document and xsl:merge-source elements, which perform no validation
+   unless explicitly requested.' It is obtained as fn:doc obtains it — XSLT 3.0
+   §15.3 Selecting the Sequences to be Merged, `The process of obtaining a document
+   node given a URI is the same as for the docFO30 function' (the resolver, the
+   fragment, the §4.4 preprocessing, the XTDE1500 record) — but without the
+   validation fn:doc applies under the stylesheet's imported schemas, CL's choice
+   where F&O 3.1 §14.6.1 fn:doc says `It is ·implementation-defined· whether DTD
+   validation and/or schema validation is applied to the source document'
+   (*SOURCED-DOCUMENT-VALIDATOR*). Filed in fn:doc's per-transformation cache under
+   a scope of its own and parsed into *INSTRUCTION-READ-DOCUMENTS*, so two such
+   reads of one URI are one node and never a doc()'s validated one. With no
+   validator bound (no imported schema) it is fn:doc's read itself.
+
+   EVERY such read, a validating one too (internal record of 2026-12-06): the instruction's strict, lax
+   or type= validation is the only one its document meets, as on the streamed
+   route. internal record of 2026-12-06 kept fn:doc's lax pass ahead of a validating read because over
+   an unvalidated tree the validation's annotations were lost inside a literal
+   result element (its F4) — the copy that writes validation's values took the
+   element's strip (TREE-WITH-VALIDATED-VALUES, repaired with this); and before
+   internal record of 2026-12-06 every read was fn:doc's, typed under an imported schema with no
+   validation attribute (internal record of 2026-12-05 F4 (a))."
+  (let ((outer cl-xml-vocabularies/fn::*source-document-scope*))
+    (if (null cl-xml-vocabularies/fn:*sourced-document-validator*)
+        (fn-ns:|doc| href)
+        (let ((cl-xml-vocabularies/fn:*sourced-document-validator* nil)
+              (cl-xml-vocabularies/fn::*retrieved-documents* *instruction-read-documents*)
+              (cl-xml-vocabularies/fn::*source-document-scope*
+                (lambda () (list :unvalidated (and outer (funcall outer))))))
+          (fn-ns:|doc| href)))))
 
 (defun %validated-source-document (doc validation type ctx where)
   "DOC as the instruction reading it sees it: itself, unless VALIDATION is
@@ -2850,7 +3054,7 @@
 
 (defstruct (output-unit-holds (:conc-name ouh-))
   "The consumer's unit on a validated stream the TRANSFORMER reads
-   (internal record plan-0044 Q-A, internal record plan-0048 S6): SINK the output the transformation writes,
+   (internal record of 2026-10-29 Q-A, internal record of 2026-10-29 S6): SINK the output the transformation writes,
    UNIT a NAV:STREAM-UNIT over the INPUT, TAP the validating tap whose
    obligations decide pristine, HOLDS (NODE . TOKEN) newest first. Each
    input unit's start opens a hold on SINK, released at the unit's end AND
@@ -2947,8 +3151,8 @@
    caller's to refuse — NIL, the tree route — since the transformation
    cannot hold it; a reversible one is met by discarding the result whole,
    which the raise does.
-   UNIT, beside the failure mode, is the consumer's unit (internal record plan-0044 Q-A,
-   the caller's; internal record plan-0048 S6): an element name or predicate over the
+   UNIT, beside the failure mode, is the consumer's unit (internal record of 2026-10-29 Q-A,
+   the caller's; internal record of 2026-10-29 S6): an element name or predicate over the
    INPUT (NAV:STREAM-UNIT-MATCHER). Under a mode that stops, each input
    unit's start checkpoints the output, released at the unit's end AND
    when pristine, and a violation rolls the output back to the oldest open
@@ -2978,7 +3182,7 @@
             ;; the tree route discards the emptied whitespace, then strips
             ;; (%VALIDATED-SOURCE-DOCUMENT)
             (xsd::xsd-tap-attach tap doc :empty t)
-            ;; the consumer's unit, after the validator (internal record plan-0048 S6)
+            ;; the consumer's unit, after the validator (internal record of 2026-10-29 S6)
             (output-unit-holds-attach ouh tap doc)
             ;; what the body did not read is still judged: the document
             ;; is valid or the instruction fails, as on the tree route
@@ -3006,7 +3210,10 @@
    file-system fallback), exactly as an ordinary `fn:doc($href)` call
    site would, which is what lets the XSLT30 driver's <environment>
    source files and any host's document-resolver hook keep working
-   unchanged. The body then runs with the document node as context
+   unchanged — all but fn:doc's validation under an imported schema,
+   which an instruction that `perform[s] no validation unless
+   explicitly requested' (XSLT 3.0 §25.4 Validation) does not take
+   (%INSTRUCTION-READ-DOCUMENT, internal record of 2026-12-06). The body then runs with the document node as context
    item, position/size 1 — the same focus-change EXEC-FOR-EACH already
    establishes per iterated item.
 
@@ -3052,12 +3259,11 @@
                           (transform-context-stylesheet ctx)
                           accumulators all-accumulators-p)
            :validator validator)
-          (let* (;; |doc| is homed in the com.afluentlife.fn NAMESPACE
-                 ;; package (the XDM fn: namespace-as-package), not the
-                 ;; CL-XML-VOCABULARIES/FN implementation package that
-                 ;; DEFUNs it — see CLAUDE.md's package-naming convention.
+          (let* (;; fn:doc's chain without its validation under an imported
+                 ;; schema (%INSTRUCTION-READ-DOCUMENT, internal record of 2026-12-06), then
+                 ;; the instruction's own validation, if it asks for one
                  (doc (%validated-source-document
-                       (fn-ns:|doc| href) validation type ctx
+                       (%instruction-read-document href) validation type ctx
                        "xsl:source-document"))
                  ;; §5.3.4: a body-bearing instruction that installs a new
                  ;; focus makes the current template rule ABSENT — same rule
@@ -3107,7 +3313,9 @@
    *CONFIGURED-SCHEMAS*, which the input-reading instructions pass.
 
    Returns the tree the instruction goes on with: RESULT with the values
-   validation gives its nodes (TREE-WITH-VALIDATED-VALUES; internal record plan-0753)."
+   validation gives its nodes (TREE-WITH-VALIDATED-VALUES; internal record of 2026-12-04); and,
+   second, whether validation gave any (a caller that has already sent RESULT on
+   sends that tree in its place: FINISH-PRINCIPAL-VALIDATION-HOLD, internal record of 2026-12-05)."
   (multiple-value-bind (normalized defaults violations root-found-p xsi-unresolved-p document-violations)
       (validate-collecting-values result (append (validation-schemas compiled) extra-schemas) :mode mode)
     (when (or violations document-violations)
@@ -3126,7 +3334,8 @@
                          document-level-code)
                         (t (schema-validity-error-code mode nil root-found-p)))
                   (append violations document-violations)))
-    (tree-with-validated-values result normalized defaults)))
+    (values (tree-with-validated-values result normalized defaults)
+            (and (or normalized defaults) t))))
 
 (defun construction-strips-p (effective-type effective-validation preserve-p)
   "Is a constructing instruction's own validation STRIP — XSLT 3.0
@@ -3180,7 +3389,7 @@
    xsl:copy-of).
 
    Returns the document the instruction goes on with: DOC with the values
-   validation gives its nodes (TREE-WITH-VALIDATED-VALUES; internal record plan-0753), DOC
+   validation gives its nodes (TREE-WITH-VALIDATED-VALUES; internal record of 2026-12-04), DOC
    itself when no validation is requested."
   (if (not (or effective-type (member effective-validation '(:strict :lax))))
     doc
@@ -3250,11 +3459,15 @@
    DEFAULTS) and then VALIDATE-INSTANCE's four. NORMALIZED is an alist of the
    valid attributes whose [schema normalized value] is not the text written, and
    that value (XDM 3.1 §6.3.4 Construction from a PSVI); DEFAULTS one of the
-   elements that take their declaration's default or fixed value, and it (XSD 1.1
-   Part 1 §3.3.4.3 Element Locally Valid (Element) clause 5.1). Each in document
-   order of the assessment. What every door validates by; what it does with the
-   values is TREE-WITH-VALIDATED-VALUES for a tree it hands out, and for a tree
-   others hold its own edits (XQ::REVALIDATE). internal record plan-0753."
+   elements whose text validation gives, and that text: an element that takes its
+   declaration's default or fixed value (XSD 1.1 Part 1 §3.3.4.3 Element Locally
+   Valid (Element) clause 5.1), and a valid element of simple content whose
+   [schema normalized value] is not its text (XDM 3.1 §6.2.4 Construction from a
+   PSVI: `its string-value is the [schema normalized value] of the node';
+   internal record of 2026-12-05) — either way the element's text children are that one text. Each in
+   document order of the assessment. What every door validates by; what it does
+   with the values is TREE-WITH-VALIDATED-VALUES for a tree it hands out, and for
+   a tree others hold its own edits (XQ::REVALIDATE). internal record of 2026-12-04."
   (let ((normalized '()) (defaults '()))
     (multiple-value-bind (violations root-found-p xsi-type-unresolved-p document-violations)
         (let ((xsd:*element-value-constraint-hook*
@@ -3264,9 +3477,11 @@
                  :mark-insignificant-whitespace (schema-validation-insignificant-whitespace-hook)
                  ;; an attribute the schema gave is no record to write: it
                  ;; is made with its normalized value at each reading
-                 :normalize (lambda (attribute value)
-                              (when (or (nav:piece-node-p attribute) (nav:slice-node-p attribute))
-                                (push (cons attribute value) normalized)))
+                 :normalize (lambda (node value)
+                              (cond ((eq (nav:node-type node) :element)
+                                     (push (cons node value) defaults))
+                                    ((or (nav:piece-node-p node) (nav:slice-node-p node))
+                                     (push (cons node value) normalized))))
                  validate-args))
       (values (nreverse normalized) (nreverse defaults)
               violations root-found-p xsi-type-unresolved-p document-violations))))
@@ -3275,7 +3490,8 @@
   "TREE, a node just validated (VALIDATE-COLLECTING-VALUES) or the document of
    one, with the values validation gives its nodes: each attribute of NORMALIZED
    its schema normalized value, each element of DEFAULTS its default or fixed
-   value as a text node. XDM 3.1 §6.3.4 Construction from a PSVI, of an
+   value, or its own schema normalized value (internal record of 2026-12-05), as its one text node,
+   in place of the text children it had. XDM 3.1 §6.3.4 Construction from a PSVI, of an
    attribute's string-value: `The [schema normalized value] PSVI property if that
    exists.' XDM 3.1 §6.2.4 Construction from a PSVI: `where a fixed or default
    value for an element is defined in the schema, and the element takes this
@@ -3287,7 +3503,7 @@
    and answers over a copy of its columns (NAV:SCAFFOLD-WITH-ATTRIBUTE-VALUES).
    The defaults are put in by a deep copy that walks
    (NAV:*COPY-ELEMENT-DEFAULT-TEXT*), its annotations riding it. An element is
-   known by its record, which the column copy keeps. internal record plan-0753; the defaults' copy
+   known by its record, which the column copy keeps. internal record of 2026-12-04; the defaults' copy
    was VALIDATE-DOCUMENT-APPLYING-DEFAULTS' own until then."
   (cond ((null normalized))
         ((nav:slice-node-p (car (first normalized)))
@@ -3303,7 +3519,15 @@
                        (t n))))
           (loop for (element . value) in defaults
                 do (setf (gethash (key element) values) value))
-          (let ((copy (let ((nav:*copy-element-default-text* (lambda (element) (gethash (key element) values))))
+          ;; the copy is part of the PSVI's construction, not an instruction's:
+          ;; an enclosing literal result element's strip does not apply to it,
+          ;; as it does not to %DISCARD-EMPTIED-WHITESPACE's blit. Bound to that
+          ;; strip, the copy carried no annotation at all — every node validation
+          ;; had just typed came back xs:untyped whenever a value was written
+          ;; (` 042 ' as 042), which fn:doc's lax pass ahead of an instruction's
+          ;; validation hid by writing the values first (internal record of 2026-12-06 F4)
+          (let ((copy (let ((nav:*copy-element-default-text* (lambda (element) (gethash (key element) values)))
+                            (nav:*construction-strips-annotations* nil))
                         (deep-copy-item tree (nav:base-uri tree)))))
             ;; still the temporary tree it was, with its document's entities
             (when (nav:constructed-document-p tree)
@@ -3343,12 +3567,19 @@
    A piece document is someone else's tree — a resolver's, a live document's — and
    is annotated where it stands, as it always was, but its text is not written: one
    whose attributes validation would normalize is copied, and the copy validated.
-   internal record plan-0753."
-  (multiple-value-bind (normalized defaults)
-      (validate-collecting-values doc schemas :mode :lax)
-    (if (and normalized (nav:piece-node-p doc))
-        (values (validate-document-applying-defaults (deep-copy-item doc (nav:base-uri doc)) schemas :mode :lax))
-        (tree-with-validated-values doc normalized defaults))))
+   internal record of 2026-12-04.
+
+   CL's own pass, which no instruction asked for (F&O 3.1 §14.6.1 fn:doc: `It is
+   ·implementation-defined· whether DTD validation and/or schema validation is
+   applied to the source document'): it types what a declaration names and leaves
+   the rest as read, xs:untyped — XSD:*ANNOTATE-NOT-KNOWN-ELEMENTS* NIL, where an
+   XSLT validation's lax annotates such an element xs:anyType (internal record of 2026-12-06)."
+  (let ((xsd:*annotate-not-known-elements* nil))
+    (multiple-value-bind (normalized defaults)
+        (validate-collecting-values doc schemas :mode :lax)
+      (if (and normalized (nav:piece-node-p doc))
+          (values (validate-document-applying-defaults (deep-copy-item doc (nav:base-uri doc)) schemas :mode :lax))
+          (tree-with-validated-values doc normalized defaults)))))
 
 ;; fn:json-to-xml's `validate' option (fn::*JSON-TO-XML-VALIDATOR*):
 ;; the result validated, strictly, against F&O 3.1 C.2's schema for the
@@ -3445,7 +3676,7 @@
    Signals the correctly-coded XTTE error (SCHEMA-VALIDITY-ERROR-CODE)
    on failure; else returns what the instruction goes on with: TREE, NODE or
    the document it is the one element child of, with the values validation
-   gives its nodes (TREE-WITH-VALIDATED-VALUES; internal record plan-0753).
+   gives its nodes (TREE-WITH-VALIDATED-VALUES; internal record of 2026-12-04).
 
    PARTIAL: NODE is the content built BEFORE a nested validation
    failure interrupted its construction (WITH-VALIDATED-CONSTRUCTION,
@@ -3493,7 +3724,7 @@
    attribute's own name — built in arc 3; arc 2 shipped this path as
    an honest refusal). Returns the type TEXT was validated against, NIL for
    none, and the string the attribute has: its [schema normalized value] under
-   that type (XDM 3.1 §6.3.4 Construction from a PSVI; internal record plan-0753), else TEXT.
+   that type (XDM 3.1 §6.3.4 Construction from a PSVI; internal record of 2026-12-04), else TEXT.
 
    XTTE1545 is checked FIRST and unconditionally, ahead of any facet
    check: an attribute can never be validated against a type derived
@@ -3627,7 +3858,7 @@
          ;; On PIECES whatever the outer builder is: an STP tree has no
          ;; annotation port, so what validation gives its nodes — a type, a
          ;; default attribute, a normalized value — it could not hold
-         ;; (internal record plan-0753; a collecting sink's since 2026-09-03, when a validated
+         ;; (internal record of 2026-12-04; a collecting sink's since 2026-09-03, when a validated
          ;; node arrived xs:untyped in an `as="node()"' variable, XSLT30TS
          ;; si-lre-111/112/115)
          (sub-builder (nav:make-piece-builder))
@@ -3796,7 +4027,7 @@
    (XDM-MAP:MAP-WITHOUT): a map type tests every entry, the param's static
    context is its own, and a map made of some of a passing map's entries
    passes. So the next iteration's map:remove($m, .) is not tested entry
-   by entry again (internal record plan-0656 R6: XT-Speedo map-wordmap5-0's
+   by entry again (internal record of 2026-11-30 R6: XT-Speedo map-wordmap5-0's
    map(xs:string, element()*) parameter, 91.5% of its transform). A map
    the test converted (not returned as it was) is not certified, nor any
    value of another type."
@@ -3870,11 +4101,11 @@
       (xslt-error "xsl:next-iteration outside xsl:iterate"))))
 
 ;;; ===================================================================
-;;; xsl:try / xsl:catch — XSLT 3.0 §6.4 structured error handling
+;;; xsl:try / xsl:catch — XSLT 3.0 §8.3 Try/Catch
 ;;; ===================================================================
 
 (defun exec-try (instr ctx)
-  "(:try body catches rollback-output-p) — XSLT 3.0 §6.4 @xsl-try-ir.
+  "(:try body catches rollback-output-p) — XSLT 3.0 §8.3 Try/Catch @xsl-try-ir.
 
    Run BODY; on raise, walk CATCHES for the first whose error-
    patterns match the raised error code. Run its body in place.
@@ -3888,7 +4119,7 @@
    NAV:*SINK* supports it (SINK-CHECKPOINT returns non-NIL —
    try-catch-rollback-2026-08), any partial result construction BODY
    made before the error is discarded before the matching catch runs
-   — §13.2's @rollback rollback. Also restores *PENDING-ATOMIC*'s state for
+   — XSLT 3.0 §8.3.1 Recovery of Result Trees' @rollback rollback. Also restores *PENDING-ATOMIC*'s state for
    this sink (a rolled-back atomic contribution must not leave the
    NEXT real contribution thinking a run is pending — same membrane
    discipline atomic-space-joining-2026-08 established). When
@@ -3901,7 +4132,7 @@
    is a property of the sink, not a stylesheet mistake.
 
    ROLLBACK-OUTPUT=\"no\" AND FINAL OUTPUT STATE ⇒ XTDE3530 IF OUTPUT
-   ADVANCED. §13.2 @scopes-the-effect scopes the attribute's effect precisely: it
+   ADVANCED. XSLT 3.0 §8.3.1 Recovery of Result Trees @scopes-the-effect scopes the attribute's effect precisely: it
    relaxes recovery only \"if the failing construct is evaluated in
    final output state while writing to some result document\", and
    then \"it is implementation-dependent whether an attempt to catch
@@ -3934,7 +4165,7 @@
    stream — so every token is closed exactly once: SINK-ROLLBACK when
    the body raises an error this try handles, SINK-RELEASE otherwise,
    which is the body completing, any non-local exit through it that is
-   not an error, AND a global variable's error, which §8.3 says this try
+   not an error, AND a global variable's error, which XSLT 3.0 §8.3 Try/Catch says this try
    does not catch: it is re-signalled with the output kept, as before the
    hold existed, and an enclosing try still rolls back over it. Releasing
    keeps the output, as the tree sinks always have."
@@ -3971,29 +4202,28 @@
       ;; — the correct answer for re-emitting a document that was
       ;; already finished (source-location-2026-08 review).
       (unwind-protect
-        (handler-case
-            (execute-body body ctx)
-          ;; Widened 2026-08-06 (phase 2a of the error-first arc): the
-          ;; conversion-rule family (eval::xpath-fn-error), the resource
-          ;; guard (XPDY0130), circular keys (XTDE0640) and other typed
-          ;; dynamic errors are plain ERROR subclasses — from the
-          ;; stylesheet's view they are all dynamic errors, catchable per
-          ;; §6.4 @engine-bugs-are-caught-too. Tradeoff recorded: a genuine engine BUG in the body is
-          ;; now also catchable; error-code-qname gives those the
-          ;; unscrapeable-fallback code so a strict catch list won't
-          ;; swallow them silently.
-          (error (c)
-            ;; §8.3: a global variable's evaluation error is not caught
-            ;; here, though the variable was forced inside the try body
-            ;; (GLOBAL-EVALUATION-ERROR-P; try-028)
-            (when (global-evaluation-error-p c) (error c))
+        ;; Widened 2026-08-06 (phase 2a of the error-first arc): the
+        ;; conversion-rule family (eval::xpath-fn-error), the resource
+        ;; guard (XPDY0130), circular keys (XTDE0640) and other typed
+        ;; dynamic errors are plain ERROR subclasses — from the
+        ;; stylesheet's view they are all dynamic errors, catchable per
+        ;; XSLT 3.0 §8.3 Try/Catch @engine-bugs-are-caught-too. Tradeoff recorded: a genuine engine BUG in the body is
+        ;; now also catchable; error-code-qname gives those the
+        ;; unscrapeable-fallback code so a strict catch list won't
+        ;; swallow them silently. XSLT 3.0 §8.3 Try/Catch: the error of a
+        ;; variable declared outside this try — a global's (try-028) or a
+        ;; function's lazy local's — is not caught here, though the variable
+        ;; was forced inside the try body (CALL-IN-TRY-SCOPE).
+        (call-in-try-scope
+          (lambda () (execute-body body ctx))
+          (lambda (c)
             (when checkpoint
               (nav:sink-rollback sink checkpoint)
               (setf rolled-back t)
               (if had-pending-atomic
                   (setf (gethash sink *pending-atomic*) t)
                   (remhash sink *pending-atomic*)))
-            ;; §13.2 @recovery-disabled: recovery was disabled AND this final result tree
+            ;; XSLT 3.0 §8.3.1 Recovery of Result Trees @recovery-disabled: recovery was disabled AND this final result tree
             ;; has moved on since the try began, so its state cannot be
             ;; recovered — the try as a whole fails rather than running
             ;; the catch over output that is now inconsistent. Checked
@@ -4013,8 +4243,8 @@
           (nav:sink-release sink checkpoint))))))
 
 (defun error-code-xpath-qname (condition code-qname-string)
-  "The $err:code VALUE — an FN:XPATH-QNAME, not a string (XSLT 3.0
-   §6.4 ¶7 requires xs:QName: err-catch-variables-2026-08 found
+  "The $err:code VALUE — an FN:XPATH-QNAME, not a string
+   (XSLT 3.0 §8.3 Try/Catch requires xs:QName: err-catch-variables-2026-08 found
    $err:code bound as a plain string, which fails `$err:code eq
    $other-qname` (try-032) and makes error($err:code, …) — a re-raise
    — hit fn:error's own 2026-08-19 refusal of a string $code
@@ -4068,6 +4298,53 @@
                               (subseq full (+ pos (length local))))
             full))))
 
+(defun catch-variable-values-40 (bound)
+  "XSLT 4.0's three xsl:catch variables, as (LOCAL . VALUE), after BOUND, the
+   six of XSLT 3.0 as CATCH-VARIABLE-VALUES computed them. spec:xslt-40#try-catch
+   “Try/Catch”, the table `Variables Available within xsl:catch':
+
+   - err:stack-trace, xs:string?: `An implementation-dependent string containing
+     diagnostic information about the state of execution at the point where the
+     error occurred, or the empty sequence if no stack trace is available.' This
+     engine keeps no stack trace: the empty sequence (implementation-dependent,
+     decision of 2026-12-06(b); internal record of 2026-12-07).
+   - err:additional, item()*: `Additional implementation-defined information
+     about the error.' This engine supplies none: the empty sequence
+     (implementation-defined, decision of 2026-12-06(b); internal record of 2026-12-07).
+   - err:map, map(xs:string, item()*): `A map with entries that are bound to the
+     variables above. The local names of the variables are assigned as keys. No
+     map entries are created for those values that are empty sequences.' Built
+     from the same values: BOUND and the two above, the empty ones left out."
+  (let ((two (list (cons "stack-trace" nil) (cons "additional" nil))))
+    (append two
+            (list (cons "map"
+                        (xm:map-from-pairs
+                         (remove-if (lambda (b) (null (cdr b))) (append bound two))))))))
+
+(defun catch-variable-values (condition code-xq code-qname location xslt-40-p)
+  "The variables an xsl:catch clause binds for CONDITION, as (LOCAL . VALUE), one
+   for each of CATCH-VARIABLE-LOCALS with XSLT-40-P, the clause's own :xslt-40
+   (COMPILE-XSL-TRY) — what the compiler's static check was given, so what is
+   declared is what is bound (internal record of 2026-12-07, decision of 2026-12-07).
+   CODE-XQ is the typed error code, CODE-QNAME its string, LOCATION the raising
+   instruction's (MODULE LINE . COLUMN) or NIL. XSLT 3.0 §8.3
+   @catch-body-variables (Try/Catch): $err:code, $err:description, $err:value,
+   $err:module, $err:line-number and $err:column-number; a location this engine
+   does not have is the empty sequence, the spec-legal `not available' answer.
+   With XSLT-40-P, CATCH-VARIABLE-VALUES-40's three after them."
+  (let* ((six (list (cons "code" code-xq)
+                    (cons "description" (error-condition-description condition code-qname))
+                    (cons "value" (and (typep condition 'cl-xml-vocabularies/fn:xpath-user-error)
+                                       (cl-xml-vocabularies/fn:xpath-user-error-value condition)))
+                    (cons "module" (first location))
+                    (cons "line-number" (second location))
+                    (cons "column-number" (cddr location))))
+         (locals (catch-variable-locals xslt-40-p)))
+    (remove-if-not (lambda (b) (member (car b) locals :test #'string=))
+                   (if xslt-40-p
+                       (append six (catch-variable-values-40 six))
+                       six))))
+
 (defun run-matching-catch (condition catches ctx &optional (runner #'execute-body))
   "Find the first xsl:catch in CATCHES whose error-patterns match
    the raised condition; run its body. If no catch matches,
@@ -4096,7 +4373,7 @@
        (error condition))                ; no match — re-raise
       (t
        (let ((sub-ctx (copy-transform-context ctx)))
-         ;; XSLT 3.0 §6.4 @catch-body-variables ¶7: the catch body sees $err:code,
+         ;; XSLT 3.0 §8.3 @catch-body-variables (Try/Catch): the catch body sees $err:code,
          ;; $err:description, $err:value, $err:module, $err:line-
          ;; number, $err:column-number in scope.
          ;;
@@ -4113,7 +4390,7 @@
                ;; clause) before lookup, same as every other binder in
                ;; this arc. Hardcoded here rather than resolved via a
                ;; prefix lookup: `err:code`/`err:description` name a
-               ;; FIXED namespace by spec (§6.4 @err-namespace-is-fixed ¶7), not a caller's
+               ;; FIXED namespace by spec (XSLT 3.0 §8.3 @err-namespace-is-fixed, Try/Catch), not a caller's
                ;; own declaration — there is no "err" prefix to
                ;; resolve on the BINDING side, only a target URI that
                ;; is always this one.
@@ -4140,17 +4417,13 @@
                               (gethash *current-instruction*
                                        (xslt-stylesheet-instruction-locations
                                          principal)))))
-           (push (cons (xeval:name-symbol (format nil "Q{~a}code" err-ns)) code-xq) vars)
-           (push (cons (xeval:name-symbol (format nil "Q{~a}description" err-ns))
-                       (error-condition-description condition code-qname))
-                 vars)
-           (push (cons (xeval:name-symbol (format nil "Q{~a}value" err-ns))
-                       (and (typep condition 'cl-xml-vocabularies/fn:xpath-user-error)
-                            (cl-xml-vocabularies/fn:xpath-user-error-value condition)))
-                 vars)
-           (push (cons (xeval:name-symbol (format nil "Q{~a}module" err-ns)) (first location)) vars)
-           (push (cons (xeval:name-symbol (format nil "Q{~a}line-number" err-ns)) (second location)) vars)
-           (push (cons (xeval:name-symbol (format nil "Q{~a}column-number" err-ns)) (cddr location)) vars)
+           ;; the variables CATCH-VARIABLE-LOCALS declares, each bound
+           ;; (CATCH-VARIABLE-VALUES; under XSLT 4.0 err:stack-trace,
+           ;; err:additional and err:map too — internal record of 2026-12-07, decision of 2026-12-07)
+           (dolist (b (catch-variable-values condition code-xq code-qname location
+                                             (eq (fourth catch-clause) :xslt-40)))
+             (push (cons (xeval:name-symbol (format nil "Q{~a}~a" err-ns (car b))) (cdr b))
+                   vars))
            (setf (transform-context-vars sub-ctx) vars))
          (funcall runner (third catch-clause) sub-ctx))))))
 
@@ -4173,9 +4446,13 @@
    condition does not carry (err:XTDE0000, and err:XPDY0000 for an
    xpath-evaluation-error with no code), so a caller can tell a condition
    that carries no code at all: tools/pul-wire.lisp's ERROR-CODE, which
-   scrapes only such a condition and marks the answer (internal record plan-0563, decision
+   scrapes only such a condition and marks the answer (internal record of 2026-11-26, decision
    930). Every other caller takes the default."
   (cond
+    ;; an error the API door said again naming the reading that chose it
+    ;; (internal record of 2026-12-09, decision of 2026-12-09): the code is the raised error's
+    ((typep condition 'nav:reading-named-error)
+     (error-code-qname (nav:reading-named-error-original condition) fallback))
     ;; 0. fn:error — the one error whose identity the QUERY chose.
     ;;    Ahead of the typed channels because it is the only one that
     ;;    can name an error outside the xqt-errors namespace, and the
@@ -4219,9 +4496,9 @@
    EQName (QT3 try-catch-fn-error-1).
 
    MOVED HERE from test/qt3-driver.lisp's QT3-RAISED-CODE, token for token
-   (internal record plan-0549, decision 908): tools/pul-wire.lisp's ERROR-CODE read it
+   (internal record of 2026-11-25, decision of 2026-11-25): tools/pul-wire.lisp's ERROR-CODE read it
    through a find-symbol into the test package, which an image of the
-   shipped systems does not hold (internal record plan-0532 F4). QT3-RAISED-CODE now
+   shipped systems does not hold (internal record of 2026-11-25 F4). QT3-RAISED-CODE now
    calls this."
   (let* ((q (error-code-qname condition))
          (qn (ignore-errors (error-code-xpath-qname condition q))))
@@ -4329,32 +4606,34 @@
    via call-template/next-match/apply-imports, exactly the dynamic
    question this function answers.
 
-   :REQUIRED (the default — cost only what's declared): XTTE3090 if
-   no context item is present. LAZY, exactly like :ABSENT/type below
-   (context-item-enforcement-2026-08 stage 1, corrected from an
-   earlier EAGER version whose own docstring argued \"no later read
-   to defer to\" — Saxon-confirmed wrong: `t`'s declaration in
-   context-item-009's OWN test, `<xsl:context-item as=\"xs:integer\"/>`
-   with no @use, defaults to required, and the p=6 call never reads
-   `.` — an eager check here raised XTTE3090 for a context item the
-   body never looks at, on the exact case the catalog asserts must
-   succeed with \"1 2 3 4 5 6\"). The context's item becomes the
-   :REQUIRED-CONTEXT-ITEM-ABSENT sentinel; RESOLVE-CONTEXT-ITEM-CHECKS
-   (src/eval/eval.lisp) raises XTTE3090 on it, but only on the first
-   genuine read.
+   :REQUIRED (a pattern-only template's default): XTTE3090 if no
+   context item is present, HERE, whether or not the body reads `.`.
+   XSLT 3.0 §10.1.1 Declaring the Context Item for a Template: XTTE3090
+   `if the context item is absent at the point where xsl:call-template
+   is evaluated'. From context-item-enforcement-2026-08 until internal record of 2026-12-05
+   (C5) the check was LAZY (a sentinel keyword in the context slot,
+   raised by RESOLVE-CONTEXT-ITEM-CHECKS at the first read of `.`;
+   its readers removed by internal record of 2026-12-06, decision of 2026-12-05),
+   written for context-item-009, whose `<xsl:context-item
+   as=\"xs:integer\"/>' omits use= and is called with no item and `.'
+   unread: but an omitted use= is optional (`use = optional defaulted',
+   its own description; internal record of 2026-12-05 C1), so 009 never reaches here.
    :OPTIONAL: no presence check.
-   :ABSENT: the returned context's item is the :ABSENT sentinel —
-   but ONLY when TMPL has a match PATTERN. A name-only template
-   (no pattern) declaring use=\"absent\" is spec-documented as
-   effectively inert (\"which really means 'ignored'\" —
-   context-item-011: called with a real context item, use=\"absent\",
-   and a body that never reads `.`; NOT an error). A pattern-bearing
-   template's `.` binding is always potentially context-supplied
-   (apply-templates/next-match/apply-imports all can reach it), so
-   ITS absent declaration is enforced regardless of invocation path
-   (context-item-017 — the \"unused\" template has both match= and
-   name=). RESOLVE-CONTEXT-ITEM-CHECKS (src/eval/eval.lisp) raises
-   XPDY0002 on the sentinel, but only when `.` is actually read.
+   :ABSENT: the returned context's item is the :ABSENT sentinel, for
+   every template however it is entered. XSLT 3.0 §10.1.1 Declaring
+   the Context Item for a Template: `If the value absent is specified,
+   then the contained sequence constructor, and any xsl:param
+   elements, are evaluated with an absent focus', and `It is not an
+   error to call such a template with a non-absent focus; the context
+   item is simply treated as absent' (context-item-011: called with an
+   item, . never read, no error). Until internal record of 2026-12-05 (C2) only a template
+   with a match pattern was given the absent focus, so one entered by
+   xsl:call-template or as the initial template read its caller's item.
+   RESOLVE-CONTEXT-ITEM-CHECKS (src/eval/eval.lisp) raises XPDY0002 on
+   the sentinel, but only when `.` is actually read. A caller's own
+   :ABSENT focus is no item to the template it calls. The callers make
+   this context BEFORE binding the parameters, so a parameter's default
+   sees the same focus as the body.
    A present item with a declared `as=` type is wrapped in a
    DEFERRED-TYPED-CONTEXT-ITEM rather than checked here: the check
    (XTTE0590) is LAZY, performed at the first genuine read of `.` —
@@ -4363,30 +4642,25 @@
    here raised XTTE0590 for a value the template body never looks at,
    on a case the W3C catalog asserts must succeed.
 
-   OBSERVATION (xpath-breakpoint-2026-08): once the context item is
-   FINAL, *FOCUS-OBSERVER* is notified with :TEMPLATE-ENTRY — this IS
-   the chokepoint every dynamic invocation path (apply-templates,
-   call-template, next-match, apply-imports) already passes through,
-   so an observer sees all four here rather than at each call site.
-   Observed HERE rather than where APPLY-TEMPLATE-TO-NODE first copies
-   the focus, because only here has the :ABSENT/deferred-typed
-   decision been made — an observer notified earlier would report an
-   item the body never actually sees. TMPL is passed explicitly rather
-   than read from the context: xsl:call-template deliberately leaves
-   CURRENT-TEMPLATE as the CALLER's (§6.8), so the context cannot say
-   which template is being entered."
+   OBSERVATION: NOTE-TEMPLATE-ENTRY, which each caller calls once the
+   parameters are bound (moved out of here by internal record of 2026-12-05, when this
+   context came to be made before them)."
   (let ((use (xslt-template-context-item-use tmpl))
         (type (xslt-template-context-item-type tmpl)))
     (case use
       (:absent
-       (when (xslt-template-pattern tmpl)
-         (setf (transform-context-context-node ctx) :absent)))
+       ;; every template, however entered (internal record of 2026-12-05 C2)
+       (setf (transform-context-context-node ctx) :absent))
       (t
-       (let ((item (transform-context-context-node ctx)))
+       ;; a caller's own absent focus (it declared use="absent") is no
+       ;; item here either (internal record of 2026-12-05 C2)
+       (let ((item (let ((caller (transform-context-context-node ctx)))
+                     (if (eq caller :absent) nil caller))))
          (cond
            ((and (null item) (eq use :required))
-            (setf (transform-context-context-node ctx)
-                  :required-context-item-absent))
+            ;; at the call, read or not (internal record of 2026-12-05 C5)
+            (cl-xml-vocabularies/eval::eval-error
+              :XTTE3090 "a required context item was not supplied"))
            ((and item type)
             ;; EAGER TYPE CHECK (2026-08-30). §10.1.1: "A type error is
             ;; signaled if the supplied context item does not match its
@@ -4417,6 +4691,23 @@
             (setf (transform-context-context-node ctx)
                   (cl-xml-vocabularies/eval::make-deferred-typed-context-item
                     item type))))))))
+  ctx)
+
+(defun note-template-entry (ctx tmpl)
+  "Tell *FOCUS-OBSERVER* that TMPL's body is entered under CTX (as
+   TEMPLATE-INVOCATION-CONTEXT made it, and its parameters bound), with
+   :TEMPLATE-ENTRY, and return CTX (xpath-breakpoint-2026-08). Every invocation path
+   calls it (RUN-TEMPLATE-WITH-PARAMS for xsl:apply-templates,
+   xsl:next-match and xsl:apply-imports; EXEC-CALL-TEMPLATE), so an
+   observer sees all four, and sees the item the body sees: the
+   :ABSENT/deferred-typed decision is made by then. TMPL is passed
+   explicitly rather than read from the context: xsl:call-template
+   deliberately leaves CURRENT-TEMPLATE as the CALLER's (XSLT 3.0 §6.8
+   Overriding Template Rules), so the context cannot say which template
+   is being entered. Until internal record of 2026-12-05 this was the end of
+   TEMPLATE-INVOCATION-CONTEXT, which ran after the parameters were
+   bound; it runs before them now, and the observer is told after, as it
+   was."
   (when *focus-observer*
     (funcall *focus-observer* ctx :template-entry tmpl))
   ctx)
@@ -4543,9 +4834,13 @@
    supplied: *TEMPLATE-RULE-SUPPLIED-PARAMS* for the body's extent, where
    an XSLT 4.0 xsl:next-match / xsl:apply-imports passes it on (X2b,
    2026-10-14)."
-  (let ((*template-rule-supplied-params* with-params))
-    (bind-template-params! tmpl ctx with-params)
-    (execute-template-body tmpl (template-invocation-context tmpl ctx))))
+  ;; the invocation context first, so the parameters' defaults are
+  ;; evaluated under the template's declared focus (XSLT 3.0 §10.1.1;
+  ;; internal record of 2026-12-05 C2)
+  (let ((*template-rule-supplied-params* with-params)
+        (ictx (template-invocation-context tmpl ctx)))
+    (bind-template-params! tmpl ictx with-params)
+    (execute-template-body tmpl (note-template-entry ictx tmpl))))
 
 (defvar *current-component* nil
   "The component whose body is running — an xslt-template, an
@@ -4655,7 +4950,7 @@
                                                 (cl-xml-vocabularies/fn::xpath-runtime-current-grouping-key
                                                  cl-xml-vocabularies/fn:*xpath-runtime*)))
                      (body ctx)))))
-      ;; spec:xslt-40#multiple-schemas “Multiple Schemas”: the body in its own schema role (internal record plan-0048);
+      ;; spec:xslt-40#multiple-schemas “Multiple Schemas”: the body in its own schema role (internal record of 2026-10-29);
       ;; ENTER a local function, so a call allocates nothing it did not before
       (flet ((enter ()
                (if (null home)
@@ -4681,7 +4976,7 @@
         ;; and a closure made only when a role is due, as
         ;; %APPLY-USER-XSL-FUNCTION-IN-ROLE does for a function: made on
         ;; every call, even on the stack, it cost every template call ~65
-        ;; instructions, xslt-params +0.4% (d25ab6ec, internal record plan-0166 S1)
+        ;; instructions, xslt-params +0.4% (d25ab6ec, internal record of 2026-11-10 S1)
         (let ((scope (xslt-template-schema-role-scope tmpl)))
           (if (or scope *schema-role-scope*)
               (flet ((role-enter () (enter)))
@@ -4729,17 +5024,19 @@
    struct, else the running ones. Bound at every door a component enters
    its package's scope through — a function's body, a library's globals,
    a homed template — beside that package's globals (override-v-005,
-   override-f-031: the library's `u1' is not a type of the principal)."
-  ;; HOME's first, then the running ones: an xsl:override's variable is
-  ;; carried in the library clone's global list with no home stamp (the
-  ;; override arc's recursion guard), so it is evaluated in the CLONE's
-  ;; scope while its as= names the USING package's type (override-v-005's
-  ;; `u2'). A name resolves to the declaring package's type first.
-  (let ((running cl-xml-vocabularies/eval:*in-scope-schema-vocabularies*))
-    (if (and home (xslt-stylesheet-p home))
-        (let ((own (xslt-stylesheet-imported-schemas home)))
-          (append own (remove-if (lambda (v) (member v own :test #'eq)) running)))
-        running)))
+   override-f-031: the library's `u1' is not a type of the principal).
+   HOME's set REPLACES the running one, never appends to it —
+   spec:xslt-30#package-local-declarations (implements) “An xsl:import-schema declaration within a package adds the names of the imported schema components to the static context for that package only”
+   — so a used package's fn:type-available, a constructor's
+   function-lookup and a schema-aware xsl:evaluate answer by its own
+   imports, not its caller's (internal record of 2026-12-05 C3; internal record of 2026-12-05's X6). Until then
+   the caller's set followed HOME's, for an xsl:override's variable
+   evaluated in the library clone while its as= names the using package's
+   type (override-v-005's `u2'): the clone is now given that package's
+   set itself (SCOPE-OVERRIDE-CLONES)."
+  (if (and home (xslt-stylesheet-p home))
+      (xslt-stylesheet-imported-schemas home)
+      cl-xml-vocabularies/eval:*in-scope-schema-vocabularies*))
 
 (defun package-globals (package ctx)
   "PACKAGE's own global variables, evaluated once per transformation.
@@ -4861,7 +5158,7 @@
    context's ATTRIBUTES as well as its children — `@*|node()', not
    `node()' (nor the default select, child::node())? The copy an identity
    body makes has the element's attributes only then, so only then can the
-   verbatim blit (which copies them) stand for it (internal record plan-0651 R6: until then
+   verbatim blit (which copies them) stand for it (internal record of 2026-11-30 R6: until then
    `match=\"@*|node()\"' with a bare xsl:apply-templates was blitted, its
    attributes kept)."
   (let ((ir (strip-compile-stamps select)))
@@ -4874,7 +5171,7 @@
    each copy a text node; shallow-skip, deep-skip and fail do not. Not when
    the mode asks for a warning on no match, which the walk would owe for
    each node (XSLT 3.0 §6.6.1). SUBTREE-COPIES-VERBATIM-P's reading of a
-   text node no user template matches (internal record plan-0651 R6)."
+   text node no user template matches (internal record of 2026-11-30 R6)."
   (let* ((ss (transform-context-stylesheet ctx))
          (modes (and ss (xslt-stylesheet-modes ss)))
          (policy (and modes (gethash mode modes)))
@@ -4888,7 +5185,7 @@
    namespaces copied and inherited, no @select, no type= or validation= —
    whose own body is the identity body (IDENTITY-COPY-BODY-P)? What makes
    \"this template ran here\" mean \"this node came out verbatim\"
-   (SUBTREE-COPIES-VERBATIM-P's COPY-FORM-PLAIN-P until internal record plan-0651, moved out
+   (SUBTREE-COPIES-VERBATIM-P's COPY-FORM-PLAIN-P until internal record of 2026-11-30, moved out
    whole for the complexity ratchet)."
   (let ((body (xslt-template-body tm)))
     (and (consp body) (null (cdr body))
@@ -4944,7 +5241,7 @@
    (IDENTITY-COPY-TEMPLATE-P); and an element with attributes only when
    TM's apply-templates selects them too (`@*|node()',
    IDENTITY-SELECT-ATTRIBUTES-P) and each is verbatim by OK — a select of
-   node() alone makes a copy with NONE of them (internal record plan-0651 R6: such an
+   node() alone makes a copy with NONE of them (internal record of 2026-11-30 R6: such an
    element was blitted with its attributes)."
   (and tm (identity-copy-template-p tm)
        (or (null attributes)
@@ -4958,7 +5255,7 @@
    are PARENT-SCOPE? Yes, unless the parent has a name ELEMENT lacks: a deep
    copy keeps the lack, and xsl:copy hands the binding down (XSLT 3.0 §5.7.1
    Constructing Complex Content; XSLT30TS namespace-3002, blitted until
-   internal record plan-0750) — but not a default to an element in no namespace. A scaffold
+   internal record of 2026-12-04) — but not a default to an element in no namespace. A scaffold
    gives every element of one scope one list, and the caller asks EQ first."
   (flet ((bound-p (name bindings)
            (plusp (length (cdr (assoc name bindings :test #'string=))))))
@@ -5003,7 +5300,6 @@
         (when found (return-from subtree-copies-verbatim-p (eq v :yes))))
       (let* ((table (xslt-stylesheet-template-table
                      (transform-context-stylesheet ctx)))
-             (env (xpath-env-from-context ctx))
              (verdict
                ;; The selected template's whole body must be ONE plain
                ;; xsl:copy whose own body is the identity body
@@ -5013,10 +5309,10 @@
                           ;; a node no user template matches is verbatim
                           ;; when the built-in rule copies it unchanged: a
                           ;; TEXT node under a text-copying on-no-match
-                          ;; (BUILT-IN-RULE-COPIES-TEXT-P; internal record plan-0651 R6 —
+                          ;; (BUILT-IN-RULE-COPIES-TEXT-P; internal record of 2026-11-30 R6 —
                           ;; identity.xsl's match="*" left every text node
                           ;; to that rule, so this answered NO everywhere)
-                          (let ((tm (select-template table n :mode mode :env env)))
+                          (let ((tm (select-template table n :mode mode)))
                             (if tm
                                 (identity-copy-template-p tm)
                                 (and (eq (nav:node-type n) :text)
@@ -5072,7 +5368,7 @@
                           ;; found, and the second ancestor to ask finds
                           ;; it in O(1).
                           (let ((v (and (%verbatim-element-p
-                                         (select-template table n :mode mode :env env)
+                                         (select-template table n :mode mode)
                                          (nav:axis-attribute n) #'ok)
                                         (every (lambda (c)
                                                  (case (nav:node-type c)
@@ -5132,8 +5428,7 @@
         ;; RESOLVE-CONTEXT-ITEM-CHECKS first: using the context item
         ;; as the thing to copy IS a genuine read, so an xsl:context-
         ;; item declaration's pending check discharges here exactly as
-        ;; it would on `.` — :REQUIRED-CONTEXT-ITEM-ABSENT raises
-        ;; XTTE3090, a deferred type raises
+        ;; it would on `.` — a deferred type raises
         ;; XTTE0590 on mismatch. The raw read this replaced let the
         ;; sentinel keywords flow into %COPY-SELECTED-ITEM as if they
         ;; were nodes (NO-APPLICABLE-METHOD on NODE-TYPE — post-commit
@@ -5172,7 +5467,7 @@
    the singleton focus on it (EXEC-COPY) — a JNode too, whose body is
    evaluated `with the selected item as the singleton focus'
    (spec:xslt-40@2026-10-28#id-shallow-copy-jnode “Shallow Copy: JNodes”;
-   internal record plan-0102)."
+   internal record of 2026-11-06)."
   (if (not (or (nav:node-p item) (%jnode-item-p item)))
       (%copy-selected-item item instr ctx)
       (let ((sub (establish-focus ctx item :position 1 :size 1
@@ -5192,7 +5487,7 @@
    §11.9.1, and spec:xslt-40@2026-10-28#shallow-copy “Shallow Copy”: `In all
    other cases (that is, where the selected item is an atomic item, or a
    function item, including a map, record, or array), xsl:copy returns the
-   selected item unchanged.' Until internal record plan-0102 a JNode took that second arm,
+   selected item unchanged.' Until internal record of 2026-11-06 a JNode took that second arm,
    whose EMIT-RESULT-SEQUENCE atomized it even into a collecting sink."
   (if (%jnode-item-p item)
       (%emit-built-in-item
@@ -5214,7 +5509,7 @@
    select with usage inspection and the sequence constructor, with the
    selected item as its context, with usage absorption — the body reads
    the selected node's subtree once, as it arrives. Until 2026-10-26
-   (internal record plan-0002 S1) the select took the expression door with no declared
+   (internal record of 2026-10-26 S1) the select took the expression door with no declared
    usage, the counted snapshot of the whole context: `usage no declared
    usage of a kernel under child / path in copy', 24 whole-document
    cases (si-copy-028, -040, -121 …). A second item is XTTE3180, raised
@@ -5259,7 +5554,7 @@
    (until 2026-10-12 the name alone was asked, and
    `Q omicron' typed as a list of a union with
    xs:IDREF kept no mark). Out of EXEC-XSL-ATTRIBUTE, for xsl:copy's validated
-   attribute too (internal record plan-0753)."
+   attribute too (internal record of 2026-12-04)."
   (append-attribute builder (or uri "") local prefix value)
   (let ((pb (and type (nav:open-piece-builder builder)))
         (q (and type (xsd:xsd-type-qname type))))
@@ -5274,11 +5569,64 @@
            pb (or uri "") local
            (xsd:qname-namespace q) (xsd:qname-local q))))))
 
-(defun %copy-attribute-item (node builder ctx validated-p effective-validation effective-type)
+(defun %copied-attribute-carry (node preserve-p)
+  "What an unvalidated shallow copy of the attribute NODE carries beyond its name and string
+   value, as (values ANNOTATION ID-KIND), at most one of them non-NIL.
+   spec:xslt-30#shallow-copy “11.9.1 Shallow Copy”: `In the case of an attribute node, it will
+   also have the same values for the is-id and is-idrefs properties.'
+   spec:xslt-30#validating-using-validation-attribute “25.4.1.1”, strip: `The values of the
+   is-id and is-idrefs properties are unchanged.'; preserve: `the copied attribute will retain
+   its type annotation and the values of its is-id and is-idrefs properties.'
+   ANNOTATION: NODE's own, under PRESERVE-P when it is not the unvalidated default and no
+   enclosing construction strips (NAV:*CONSTRUCTION-STRIPS-ANNOTATIONS*, as
+   %COPY-PRESERVE-ANNOTATION reads it); the annotation answers is-id itself. Otherwise ID-KIND:
+   :ID or :IDREF, NODE's mark (a DTD ID, or one a strip kept) or what its annotation implies —
+   the property %PB-CARRY-ANNOTATION keeps on the deep copy, and, as there, none under XQuery's
+   strip (:XQUERY, XQuery 3.1 §3.9.1.3, internal record of 2026-11-21). Until internal record of 2026-12-08 (decisions of 2026-12-08, 2026-12-08) the
+   copy carried neither, so a DTD ID copied by xsl:copy was no ID (internal record of 2026-12-08 §3)."
+  (let* ((ann (nav:type-annotation node))
+         (typed (and ann (not (equal ann (nav:default-type-annotation node))))))
+    (if (and preserve-p typed (not nav:*construction-strips-annotations*))
+        (values ann nil)
+        (values nil
+                (and (not (eq nav:*construction-strips-annotations* :xquery))
+                     (let ((kind (or (nav:node-id-kind node)
+                                     (and typed (nav:annotation-id-kind ann node)))))
+                       (and (member kind '(:id :idref)) kind)))))))
+
+(defun append-copied-attribute (builder node preserve-p)
+  "The unvalidated shallow copy of the attribute NODE into BUILDER: its name and string value,
+   and what %COPIED-ATTRIBUTE-CARRY says it keeps — the annotation
+   (NAV:ANNOTATE-CURRENT-ATTRIBUTE) or the is-id / is-idrefs mark
+   (NAV:MARK-CURRENT-ATTRIBUTE-ID-KIND, as APPEND-VALIDATED-ATTRIBUTE marks a validated one).
+   Collected as an item of its own, a copy that keeps something is built parentless by
+   %DETACHED-ATTRIBUTE, as a validated copy is. The one door for xsl:copy of an attribute
+   (%COPY-ATTRIBUTE-ITEM) and the built-in shallow-copy rule (ON-NO-MATCH-SHALLOW-COPY, which
+   11.9.1's xsl:copy is); internal record of 2026-12-08."
+  (let ((uri (nav:namespace-uri node)) (local (nav:local-name node))
+        (prefix (extract-prefix (nav:qualified-name node)))
+        (value (nav:string-value node)))
+    (multiple-value-bind (ann kind) (%copied-attribute-carry node preserve-p)
+      (flet ((emit (sink)
+               (append-attribute sink uri local prefix value)
+               (let ((pb (and (or ann kind) (nav:open-piece-builder sink))))
+                 (cond ((null pb))
+                       (ann (nav:annotate-current-attribute pb (or uri "") local
+                                                            (car ann) (cdr ann)))
+                       (t (nav:mark-current-attribute-id-kind pb (or uri "") local kind))))))
+        (if (and (or ann kind)
+                 (typep builder 'nav:sequence-sink) (nav:sink-collecting-items-p builder))
+            (append-item builder (%detached-attribute (lambda () (emit nav:*sink*))))
+            (emit builder))))))
+
+(defun %copy-attribute-item (node builder ctx validated-p effective-validation effective-type
+                             preserve-p)
   "xsl:copy of an attribute NODE: its whole copy, validated first when the
    instruction asks for it, and then with the string and the type validation
-   gives it (APPEND-VALIDATED-ATTRIBUTE; internal record plan-0753: until then the text written,
-   untyped). A function of its own so %COPY-SELECTED-ITEM
+   gives it (APPEND-VALIDATED-ATTRIBUTE; internal record of 2026-12-04: until then the text written,
+   untyped). Unvalidated (absent, strip, preserve — PRESERVE-P), with the source's
+   is-id / is-idrefs, and under preserve its annotation (APPEND-COPIED-ATTRIBUTE;
+   internal record of 2026-12-08: until then the name and value only). A function of its own so %COPY-SELECTED-ITEM
    stays out of the complexity band (2026-10-06, when the namespace-node
    arm joined it)."
   (let ((uri (nav:namespace-uri node)) (local (nav:local-name node))
@@ -5302,7 +5650,22 @@
                             (lambda ()
                               (append-validated-attribute nav:*sink* uri local prefix normal type))))
               (append-validated-attribute builder uri local prefix normal type)))
-        (append-attribute builder uri local prefix value))))
+        (append-copied-attribute builder node preserve-p))))
+
+(defun %copy-element-strips (effective-type effective-validation preserve-p)
+  "What NAV:*CONSTRUCTION-STRIPS-ANNOTATIONS* is bound to for the extent of xsl:copy of an
+   ELEMENT: the enclosing value, or T when the copy's own validation is strip (written, or the
+   absent attribute's default) — CONSTRUCTION-STRIPS-P, as xsl:element and a literal result
+   element bind it. spec:xslt-30#validating-using-validation-attribute “25.4.1.1”: the attribute
+   `determines not only the type annotation of the node that is constructed by the relevant
+   instruction itself, but also the type annotations of all element and attribute nodes that
+   have the constructed node as an ancestor'; strip: `the new node and each of the contained nodes
+   will have the type annotation xs:untyped if it is an element, or xs:untypedAtomic if it is an
+   attribute. ... The values of the is-id and is-idrefs properties are unchanged.' Until
+   internal record of 2026-12-09 (decision of 2026-12-09 a) xsl:copy bound nothing, so an inner copy-of
+   validation=\"preserve\" kept an xs:ID annotation the copy's strip replaces (internal record of 2026-12-09 Q3)."
+  (or nav:*construction-strips-annotations*
+      (construction-strips-p effective-type effective-validation preserve-p)))
 
 (defun %copy-selected-item (node instr ctx)
   "Shallow-copy NODE, once EXEC-COPY has resolved which item xsl:copy
@@ -5332,7 +5695,7 @@
     ;; as it is and the sequence constructor is not evaluated — whichever
     ;; way it was reached, @select or the context item (si-copy-002/007/
     ;; 010 copy `data(...), 101, 102' item by item in a streamed for-each).
-    ;; A JNode is 11.9.1.2's (%COPY-NON-NODE-ITEM, internal record plan-0102).
+    ;; A JNode is 11.9.1.2's (%COPY-NON-NODE-ITEM, internal record of 2026-11-06).
     (unless (nav:node-p node)
       (return-from %copy-selected-item (%copy-non-node-item node body ctx)))
     (case (nav:node-type node)
@@ -5383,7 +5746,10 @@
                   (%copy-preserve-annotation builder preserve-p)
                   (unwind-protect (execute-body body ctx)
                     (pop-element builder)))))
-         (let ((collecting (nav:sink-collecting-items-p builder)))
+         (let ((collecting (nav:sink-collecting-items-p builder))
+               ;; its contained nodes stripped under its own strip (25.4.1.1; internal record of 2026-12-09)
+               (nav:*construction-strips-annotations*
+                 (%copy-element-strips effective-type effective-validation preserve-p)))
            (if validated-p
                (with-validated-construction ctx effective-validation effective-type
                                             "xsl:copy" #'build-copy)
@@ -5394,7 +5760,7 @@
        (%copy-text-or-comment builder node))
       (:attribute
        (%copy-attribute-item node builder ctx validated-p
-                             effective-validation effective-type))
+                             effective-validation effective-type preserve-p))
 
       (:processing-instruction
        (append-processing-instruction builder
@@ -5507,7 +5873,7 @@
    path does it (COPY-OF-VALIDATED-COPY) — one subtree held at a time.
    XSLT 3.0 §11.9.2 Deep Copy validates the copy of each selected node;
    XSLT 3.0 §19.8.4.13 Streamability of xsl:copy-of gives the select usage
-   absorption whatever the validation (internal record plan-0712 H9: until then the counted
+   absorption whatever the validation (internal record of 2026-12-02 H9: until then the counted
    whole-document snapshot)."
   (let ((type (fourth instr)) (validation (fifth instr)))
     (stream-select-items (second instr) ctx
@@ -5541,7 +5907,7 @@
            (values t ctx))
           ;; typed or validated, no copy-accumulators: each node's copy
           ;; validated as it arrives, into a tree or collected
-          ;; (COPY-OF-RESULT-ITEMS) (internal record plan-0712 H9)
+          ;; (COPY-OF-RESULT-ITEMS) (internal record of 2026-12-02 H9)
           ((not (sixth instr))
            (if (nav:sink-collecting-items-p builder)
                (dolist (item (copy-of-result-items instr ctx))
@@ -5671,7 +6037,7 @@
    the new node and each of the contained nodes will have the type
    annotation xs:untyped', and `if the instruction that constructs its
    parent element specifies validation=\"strip\", then the final effect will
-   be that the child node is annotated as xs:untyped'. Stamped regardless until internal record plan-0154 S2
+   be that the child node is annotated as xs:untyped'. Stamped regardless until internal record of 2026-11-09 S2
    (2026-11-09), so `<out><xsl:copy validation=\"preserve\">' — the
    principal result's default strip — answered xs:anyType for the copy,
    streamed or not (XSLT30TS si-copy-023, si-element-023)."
@@ -5753,7 +6119,7 @@
 (defun copy-of-validate-item (item effective-type effective-validation ctx)
   "§25.4.1 type=/validation= applied to ITEM, the copy of ONE item xsl:copy-of
    is about to contribute; returns what it contributes, ITEM with the values
-   validation gives its nodes (TREE-WITH-VALIDATED-VALUES; internal record plan-0753).
+   validation gives its nodes (TREE-WITH-VALIDATED-VALUES; internal record of 2026-12-04).
    Extracted 2026-09-01 so the emit route and the sequence-
    constructor route validate IDENTICALLY rather than similarly — the
    file's standing rule that a shared helper makes two routes agree by
@@ -5838,7 +6204,15 @@
    the child taken below was NIL and `(or copy item)' handed back the
    ORIGINAL, still on its element: `<xsl:copy-of select=\"@x\"/>' into an
    as=\"attribute()\" variable was `$v is @x', and copy-of validation
-   annotated the source attribute (WSL's S queue report)."
+   annotated the source attribute (the x86-64 Linux machine's S queue report).
+
+   A NAMESPACE NODE likewise: by the same §11.9.2 sentence its copy is a
+   NEW parentless namespace node (FN::%NAMESPACE-NODE-COPY, fn:copy-of's
+   too). Until internal record of 2026-12-08 (decision of 2026-12-07) the original came back, its
+   parent still its element."
+  (when (and item (nav:node-p item) (eq (nav:node-type item) :namespace))
+    (return-from deep-copy-item
+      (cl-xml-vocabularies/fn::%namespace-node-copy item)))
   (when (and item (nav:node-p item) (eq (nav:node-type item) :attribute))
     (return-from deep-copy-item
       (or (%detached-attribute (lambda () (append-copy-of nav:*sink* item)))
@@ -5848,6 +6222,15 @@
       (let ((rtf (make-rtf-builder)))
         (let ((nav:*sink* rtf))
           (append-copy-of rtf item))
+        ;; A ZERO-LENGTH text node gets its record by the sequence's rule
+        ;; (NAV:PB-APPEND-TEXT-NODE): the content copy above drops it, and
+        ;; `(or copy item)' below answered the ORIGINAL where XSLT 3.0
+        ;; §11.9.2 Deep Copy gives a sequence `with each new node containing
+        ;; copies' — `$c is $t' was true (internal record of 2026-12-06 Z5, beside fn:copy-of's
+        ;; %COPY-OF-NODE).
+        (when (and (eq (nav:node-type item) :text)
+                   (zerop (length (nav:string-value item))))
+          (nav:pb-append-text-node rtf ""))
         ;; §11.9.2: "If the item is a document node, the instruction
         ;; adds a new document node to the result sequence; the
         ;; children of this document node will be one-to-one copies
@@ -5930,7 +6313,7 @@
          ;; for-each's walk (streamable-030: `.//*' then copy-of @* inside
          ;; a variable saw 6 nodes of 72, 2026-09-09). Validated or typed,
          ;; each piece copy is validated below, as the tree path's nodes
-         ;; are (internal record plan-0712 H9); accumulator-carrying copies must answer
+         ;; are (internal record of 2026-12-02 H9); accumulator-carrying copies must answer
          ;; with their origins' values (XSLT 3.0 §18.2.5), which a piece
          ;; copy has not: those still take the counted snapshot.
          (streamed (and (streamed-nodes-select-p select ctx) (not (sixth instr))))
@@ -5995,7 +6378,7 @@
              ;; the selection is grounded: the expression door's value (G3),
              ;; or one the typing kernel classes grounded, which delivers no
              ;; streamed node (XSLT 3.0 §19.7), its kept items declared
-             ;; :COPY as %COLLECTED-SEQUENCE-VALUE declares them (internal record plan-0717 H5)
+             ;; :COPY as %COLLECTED-SEQUENCE-VALUE declares them (internal record of 2026-12-02 H5)
              (cond ((stream-grounded-select-p ir ctx))
                    ((eq (stream-posture ir ctx) :grounded)
                     (let ((val (let ((*stream-usage* :copy)) (eval-xpath-in-context ir ctx))))
@@ -6058,8 +6441,8 @@
    %MERGE-MAP-CONTENT's XTTE3375. So a root JNode or a keyed JNode whose
    jvalue is a map contributes the map's entries, and a keyed JNode whose
    jvalue is not a map is XTTE3375 — xsl:copy's own reading of a keyed JNode
-   (%JNODE-MAP-CONTENT, internal record plan-0102 Q3) runs before this and leaves no JNode.
-   internal record plan-0103 S4 (internal record plan-0102 R3); until then any JNode was XTTE3375."
+   (%JNODE-MAP-CONTENT, internal record of 2026-11-06 Q3) runs before this and leaves no JNode.
+   internal record of 2026-11-06 S4 (internal record of 2026-11-06 R3); until then any JNode was XTTE3375."
   (loop for item in items
         append (if (%jnode-item-p item)
                    (%coerce-map-content
@@ -6078,8 +6461,8 @@
    is `equivalent to' an xsl:map (ON-NO-MATCH-MAP-SHALLOW-COPY-ALL, X44c).
    DUPLICATES-IR may be the option's value itself, a string: xsl:copy of a
    Map JNode is `<xsl:map select=\"S\" duplicates=\"'use-last'\"/>'
-   (%COPY-JNODE, internal record plan-0102). ITEMS are first coerced to map(*)*
-   (%COERCE-MAP-CONTENT: a JNode is its jvalue's items, internal record plan-0103)."
+   (%COPY-JNODE, internal record of 2026-11-06). ITEMS are first coerced to map(*)*
+   (%COERCE-MAP-CONTENT: a JNode is its jvalue's items, internal record of 2026-11-06)."
   (setf items (%coerce-map-content items))
   (dolist (item items)
     (unless (xm:xdm-map-p item)
@@ -6143,7 +6526,7 @@
     ;; the key's usage is absorption (XSLT 3.0 §19.8.4.24 Streamability
     ;; of xsl:map-entry): over a streamed node the door delivers its
     ;; atomized values, which the conversion below takes as they are
-    ;; (internal record plan-0722 H7; until then `usage no declared usage of a kernel
+    ;; (internal record of 2026-12-03 H7; until then `usage no declared usage of a kernel
     ;; under child in map-entry', and in a function the open node's string
     ;; value asked after its subtree was read)
     (let* ((key-val (let ((*stream-usage* :absorption)) (eval-xpath-in-context key-ir ctx)))
@@ -6192,7 +6575,7 @@
    then the array member is the ·jvalue· property of the JNode (which may be
    any sequence). Otherwise, the array member is the singleton item S_i.'
    Shared with xsl:copy of an Array JNode, `as if by evaluating the
-   instruction <xsl:array select=\"S\"/>' (%COPY-JNODE, internal record plan-0102)."
+   instruction <xsl:array select=\"S\"/>' (%COPY-JNODE, internal record of 2026-11-06)."
   (map 'vector (lambda (s)
                  (if (%jnode-item-p s)
                      (cl-xml-vocabularies/dom:jnode-value s)
@@ -6209,7 +6592,7 @@
    ·jvalue· \"Computer Architecture\" `results in the new map acquiring an
    entry with the same key and value as the original' — and under the
    sentence a keyed child whose jvalue is a map would be merged into its
-   parent, flattening the identity template. So (internal record plan-0102 Q3, kept by
+   parent, flattening the identity template. So (internal record of 2026-11-06 Q3, kept by
    David 2026-11-06; docs/xslt-40-draft-errata.md item 12, followed upstream
    in https://github.com/qt4cg/qtspecs/issues/2926, ruv's proposal there):
    a map is its entries; a JNode with a ·jkey· (a child, or xsl:copy's
@@ -6241,7 +6624,7 @@
        is not a JNode `returned … unchanged', its body `ignored' (#shallow-copy),
        a JNode copied by this rule with that item, its position and the size
        as the focus. Its example's (31, 41), the body applied to each item, is
-       not what the equivalence gives (internal record plan-0102 Q4, kept by David
+       not what the equivalence gives (internal record of 2026-11-06 Q4, kept by David
        2026-11-06; docs/xslt-40-draft-errata.md item 13, followed upstream in
        https://github.com/qt4cg/qtspecs/issues/2926, where the editor proposes
        the body once with J0 as focus); an XNode among the items is a limit of
@@ -6252,7 +6635,7 @@
    with that focus: J0's own is the instruction's (`the selected item as the
    singleton focus', or `the context of the xsl:copy instruction
    unchanged'). One rule for the instruction (%COPY-NON-NODE-ITEM) and the
-   shallow-copy built-in (ON-NO-MATCH-JNODE). internal record plan-0102 S2."
+   shallow-copy built-in (ON-NO-MATCH-JNODE). internal record of 2026-11-06 S2."
   (let* ((items (select-items-list (cl-xml-vocabularies/dom:jnode-value j0)))
          (v0 (first items)))
     (cl-xml-vocabularies/dom:make-jtree
@@ -6279,7 +6662,7 @@
    is obtained by replacing any JNode in V0 with its ·jvalue· property,
    recursively.' and `The instruction returns a JNode J whose properties
    are as follows: ·jvalue· = V1 ·jkey· = absent ·jparent· = absent' (the
-   15 September draft listed ·jposition· = absent too; internal record plan-0180) — the shape fn:jtree's root has, so fn:jtree builds
+   15 September draft listed ·jposition· = absent too; internal record of 2026-11-11) — the shape fn:jtree's root has, so fn:jtree builds
    it, the one door to the root constructor (as array:members goes). A
    JNode is recognised by %JNODE-ITEM-P (X40b, 2026-10-17)."
   (destructuring-bind (tag select-ir body) instr
@@ -6448,18 +6831,30 @@
    single map(xs:QName, item()*): a key that is not a QName is
    XTTE3165 (evaluate-043), and so is anything but one map. A
    with-param's own as= failing is XTTE0590 (evaluate-018d), the
-   parameter code, not the variable code the shared coercer raises."
+   parameter code, not the variable code the shared coercer raises. Only its
+   OWN: a with-param with no as= has none, and the error of a variable its
+   select reads is that variable's, re-signalled as itself so that the try it
+   belongs to is the one that may take it (XSLT 3.0 §8.3 Try/Catch;
+   *VARIABLE-EVALUATION-ERRORS*). Until internal record of 2026-12-05 a global's or a function
+   local's XTTE0570 became a new XTTE0590 here, and any try caught it."
   (let ((vars '()))
     (dolist (p with-params)
       (destructuring-bind (name source tunnel-p &optional as-type) p
         (declare (ignore tunnel-p))
         (push (cons (xeval:name-symbol name)
                     (handler-case
+                        ;; RESOLVE-PARAM-SOURCE, the door of every other
+                        ;; xsl:with-param, which knows its content's shape
+                        ;; (:body); EVALUATE-BINDING-SOURCE knows a
+                        ;; variable's alone, and a with-param with content
+                        ;; fell through its ECASE until internal record of 2026-12-06 (d)
                         (coerce-with-param-value
-                         (evaluate-binding-source source ctx as-type) as-type)
+                         (resolve-param-source source ctx as-type) as-type)
                       (xslt-error (c)
                         (let ((text (princ-to-string c)))
-                          (if (search "XTTE0570" text)
+                          (if (and as-type
+                                   (search "XTTE0570" text)
+                                   (not (gethash c *variable-evaluation-errors*)))
                               (xslt-error "XTTE0590 — xsl:evaluate with-param ~A: ~A"
                                           (cl-xml-vocabularies/eqname:name-string name) text)
                               (error c))))))
@@ -6502,9 +6897,22 @@
    fn:doc see it — evaluate-010/030/039); the in-scope schema
    definitions ONLY when schema-aware is yes, else the built-in types,
    so a schema type named without it is a static error (-012/-013).
-   Any STATIC error in the target — an XPST code from parsing,
-   binding, an unknown function or type — is XTDE3160; a dynamic
-   error keeps its own code (§10.4.3)."
+   Every STATIC error in the target is XTDE3160 — XSLT 3.0 §10.4
+   Dynamic XPath Evaluation: `if a static error occurs when analyzing
+   the string according to the rules of the XPath specification' — an
+   XPST code (parsing, binding, an unknown function or type) or an XQST
+   one (XPath 3.1's XQST0052: a cast or castable to a type not in the
+   in-scope schema types). A TYPE error is not a static error even when
+   detected during static analysis (XPath 3.1 §2.3.1 Kinds of Errors:
+   `An error that can be detected during the static analysis phase, and
+   is not a type error, is a static error'), so XPTY0004 keeps its code,
+   as a dynamic error does. XPST0008, an undeclared variable, is such a
+   static error and is XTDE3160 too (decision of 2026-12-10, which ends decision
+   1329's hold: W3C evaluate-042 expects XPST0008 and is booked
+   :spec-correct, the suite's own evaluate-012/-013 having moved their
+   target static errors to XTDE3160 in 2017). The condition's CODE is
+   read (ERROR-CODE-QNAME), not its text: until internal record of 2026-12-06 any report
+   containing `XPST' was taken, and XQST0052 escaped (internal record of 2026-12-05's S3n)."
   (flet ((run ()
            (if context-item
                (eval-xpath-in-context stamped sub)
@@ -6519,13 +6927,15 @@
                 (run))
               (run)))
       (error (c)
-        (let ((text (princ-to-string c)))
-          ;; XPST0008 — an unbound variable — keeps its own code: the
-          ;; suite reads it as the XPath error unchanged (evaluate-042),
-          ;; while an unknown function or type in the target is the
-          ;; instruction's XTDE3160 (-902, -012, -013).
-          (if (and (search "XPST" text) (not (search "XPST0008" text)))
-              (xslt-error "XTDE3160 — ~a" text)
+        (let* ((qname (error-code-qname c nil))
+               (code (and qname (subseq qname (1+ (or (position #\: qname) -1))))))
+          ;; every static error of the target, XPST0008 (an unbound
+          ;; variable) among them, is the instruction's XTDE3160 (-902,
+          ;; -012, -013; decision of 2026-12-10: evaluate-042, which expects
+          ;; XPST0008, is booked :spec-correct)
+          (if (and code
+                   (or (eql 0 (search "XPST" code)) (eql 0 (search "XQST" code))))
+              (xslt-error "XTDE3160 — ~a" (princ-to-string c))
               (error c)))))))
 
 (defun %evaluate-trusted-p (avt ctx)
@@ -6534,8 +6944,8 @@
    (spec:xslt-40#dynamic-xpath “Dynamic XPath Evaluation”, `trusted? = { boolean }〔'no'〕'): absent or no is NIL, yes is T, any other
    value in braces XTDE0030 (%AVT-YES-NO). Under 3.0, which has no such
    attribute, T: the target keeps the stylesheet's trust, as fn:transform's
-   option is not read under 3.1 (FN::NESTED-CODE-TRUSTED-P; decision 78,
-   internal record plan-0161)."
+   option is not read under 3.1 (FN::NESTED-CODE-TRUSTED-P; decision of 2026-11-10,
+   internal record of 2026-11-09)."
   (cond ((not (eq ck:*language-version* :4.0)) t)
         ((null avt) nil)
         (t (%avt-yes-no avt ctx "xsl:evaluate trusted"))))
@@ -6551,7 +6961,7 @@
    target expression has no access to external resources, other than any
    resources made explicitly available via some secure implementation-defined
    mechanism' — the caller's resolver, mirror and available documents,
-   which every cell is asked after (decision 78, internal record plan-0161)."
+   which every cell is asked after (decision of 2026-11-10, internal record of 2026-11-09)."
   (if trusted
       (funcall thunk)
       (let ((*dynamic-evaluation-enabled* nil))
@@ -6567,7 +6977,7 @@
    namespaces fallback [default-collation base-uri-avt schema-aware-avt
    namespace-context-ir xpath-default-namespace trusted-avt]). The target
    runs at the trust XSLT 4.0's trusted attribute gives it
-   (%EVALUATE-TRUSTED-P, %EVALUATE-AT-TRUST; internal record plan-0161). Parse the dynamic string, stamp it with the
+   (%EVALUATE-TRUSTED-P, %EVALUATE-AT-TRUST; internal record of 2026-11-09). Parse the dynamic string, stamp it with the
    target's static context (§10.4.1 @instruction-namespaces: the instruction's namespaces or
    the namespace-context node's, the default collation, the base-uri
    attribute, schema definitions only with schema-aware=yes, the
@@ -6592,7 +7002,13 @@
                        as-type namespaces fallback
                        &optional default-collation base-uri-avt schema-aware-avt
                                  namespace-context-ir xpath-default-namespace
-                                 trusted-avt) instr
+                                 trusted-avt
+                                 ;; BOUND here, a special: the instruction's
+                                 ;; XPath language (COMPILE-XSL-INSTRUCTION;
+                                 ;; decision of 2026-12-04, internal record of 2026-12-04), for the target's
+                                 ;; parse, its evaluation and the trusted
+                                 ;; attribute's reading alike
+                                 (ck:*language-version* ck:*language-version*)) instr
     (declare (ignore tag fallback))
     (let* ((expr-value (eval-xpath-in-context xpath-ir ctx))
            (expr (xpath-item-to-string
@@ -6601,9 +7017,9 @@
            (base-uri (and base-uri-avt (evaluate-avt base-uri-avt ctx)))
            (parsed (handler-case
                        ;; a raw non-Char in the target is XPST0003, so
-                       ;; XTDE3160 here (internal record plan-0246). The text asked for
+                       ;; XTDE3160 here (internal record of 2026-11-15). The text asked for
                        ;; before it is compiled, against the outer
-                       ;; evaluation's ledger (internal record plan-0470, internal record plan-0459 R5): a
+                       ;; evaluation's ledger (internal record of 2026-11-22, internal record of 2026-11-22 R5): a
                        ;; quota's refusal is no ERROR, so it passes this catch
                        (progn
                          (nav:meter-ask (* 4 (length expr)) "xsl:evaluate")
@@ -6699,17 +7115,22 @@
         (exec-evaluate-disabled fallback ctx))))
 
 (defun %target-call-name (x)
-  "(values prefix local T) when the parsed form X is a FUNCTION CALL:
+  "(values prefix local T [uri]) when the parsed form X is a FUNCTION CALL:
    the XSLT parser's string head (`(\"current-output-uri\")',
    `(\"fn:key\" …)'), the other parser's keyword head — read as a call
    only when the name is one of +XSLT-ONLY-FUNCTIONS+, since `:filter'
-   and its kin are operators — or `(:qfunc prefix local)'. NIL
+   and its kin are operators — `(:qfunc prefix local)', or an EQName's
+   `(:qfunc (:uri URI) local)', prefix NIL and URI the fourth value. NIL
    otherwise."
   (let ((head (car x)))
     (cond
       ;; The (:call NAME . ARGS) head (2026-09-17): read the legacy
       ;; (NAME . ARGS) spelling the clauses below know.
       ((eq head :call) (%target-call-name (cdr x)))
+      ;; a NAMED FUNCTION REFERENCE, (:named-fn-ref NAME ARITY), names a
+      ;; function as a call does: `current#0' is refused as `current()' is
+      ;; (XSLT 3.0 §10.4.1; internal record of 2026-12-06 (e))
+      ((eq head :named-fn-ref) (%target-call-name (cdr x)))
       ((stringp head)
        (let ((colon (position #\: head)))
          (values (and colon (subseq head 0 colon))
@@ -6721,41 +7142,141 @@
        (values nil (string-downcase (symbol-name head)) t))
       ((and (eq head :qfunc) (stringp (second x)) (stringp (third x)))
        (values (second x) (third x) t))
+      ;; an EQName, `(:qfunc (:uri URI) LOCAL)': its URI the fourth value
+      ;; (internal record of 2026-12-06 item 5; until then the call was never judged)
+      ((and (eq head :qfunc) (consp (second x)) (eq (car (second x)) :uri)
+            (stringp (second (second x))) (stringp (third x)))
+       (values nil (third x) t (second (second x))))
       (t nil))))
 
-(defun %refuse-target-call (prefix local namespaces stylesheet)
+(defun %target-function-visibility (fn stylesheet)
+  "The visibility of the user function FN in the containing package
+   STYLESHEET, as xsl:evaluate's static context reads it (XSLT 3.0 §10.4.1
+   Static context for the target expression: functions `provided their
+   visibility is not hidden or private'): a keyword.
+
+   The package's resolved table (XSLT-STYLESHEET-VISIBILITY, under
+   COMPONENT-KEY's (\"function\" NAME ARITY)), explicit or implicit package
+   alike: an xsl:expose has been applied to it (XSLT 3.0 §3.5.3.1
+   Visibility of Components: an explicit xsl:expose, the declared
+   visibility, a wildcard xsl:expose, `Otherwise, private'), an implicit
+   package's undeclared function is filed private there (RECORD-VISIBILITY:
+   XSLT 3.0 §3.5 Packages makes public only `the named templates and
+   modes'; evaluate-045 expects XTDE3160), and a function accepted from a
+   used package is filed there with its visibility in the using package
+   (XSLT 3.0 §3.5.3.2 Accepting Components: `Components that are public or
+   final in the used package Q become private in the using package P',
+   unless an xsl:accept says otherwise). A function the table does not hold
+   is judged by its declared attribute, else PRIVATE (internal record of 2026-12-06 item 5).
+   Until internal record of 2026-12-07 an implicit package was read by the declared attribute
+   alone, which answered public for a public function the package accepted
+   with no xsl:accept (internal record of 2026-12-07 s1-cells.txt A-evaluate-accepted-public,
+   A-initial-function-accepted-public and their final twins). The initial function's XTDE0041 asks it too
+   (TRANSFORM; XSLT 3.0 §2.3.5 Function Call Invocation: `whose visibility
+   is public or final'; internal record of 2026-12-06, decision of 2026-12-06)."
+  (let* (;; the attribute's value, read when it was compiled (XTSE0020 then
+         ;; for one not a visibility), as its keyword
+         (declared (parse-visibility-value (xslt-function-visibility fn) :declaration))
+         (table (xslt-stylesheet-visibility stylesheet))
+         (resolved (and table
+                        (gethash (cl-xml-vocabularies/eqname:component-key
+                                  "function" (xslt-function-name fn) (length (xslt-function-params fn)))
+                                 table))))
+    (or resolved declared :private)))
+
+(defun %target-call-unanswered-p (local uri arity stylesheet)
+  "Does NO function answer the expanded name Q{URI}LOCAL at ARITY in an
+   xsl:evaluate target's static context — no user function of the containing
+   package STYLESHEET of that expanded name and arity, and none
+   STATIC-FUNCTION-RESOLVABLE-P finds (a built-in, a constructor, a host's
+   declared function, an optional extension's)? XPath 3.1 §3.1.5 Static
+   Function Calls: XPST0017 when the call does `not match the name and arity
+   of a function signature in the static context'. %REFUSE-TARGET-CALL's
+   general arm (internal record of 2026-12-07, decision of 2026-12-07); split out of it by the complexity
+   ratchet."
+  (and arity uri
+       (not (and stylesheet
+                 (lookup-function-by-expanded-name (format nil "Q{~a}~a" uri local) stylesheet arity)))
+       (not (xeval::static-function-resolvable-p (list :qfunc (list :uri uri) local)
+                                                 arity (xeval:make-environment)))))
+
+(defun %refuse-target-call (prefix local namespaces stylesheet &optional arity uri)
   "One call of an xsl:evaluate target, named by PREFIX (NIL when
-   unprefixed) and LOCAL: XTDE3160 when it is one of
-   +XSLT-ONLY-FUNCTIONS+ in the standard function namespace — an
-   unprefixed name, `fn', or a prefix NAMESPACES binds to the F&O
-   namespace — or a user function of STYLESHEET whose visibility is
-   PRIVATE (the default for xsl:function, §3.5.1): `All user-defined
-   functions present in the containing package provided their
-   visibility is not hidden or private' (evaluate-045). The standard
-   prefixes other than fn name no user function and are left alone."
-  (let ((fn-prefix-p (if prefix
-                         (let ((bound (cdr (assoc prefix namespaces :test #'equal))))
-                           (if bound
-                               (equal bound "http://www.w3.org/2005/xpath-functions")
-                               (equal prefix "fn")))
-                         t)))
+   unprefixed) and LOCAL, or by an EQName's URI and LOCAL: XTDE3160 when it
+   is one of +XSLT-ONLY-FUNCTIONS+ in the standard function namespace — an
+   unprefixed name, `fn', a prefix NAMESPACES binds to the F&O namespace, or
+   that namespace's URI — or a user function of STYLESHEET whose visibility
+   in the containing package is PRIVATE or HIDDEN (%TARGET-FUNCTION-
+   VISIBILITY): `All user-defined functions present in the containing
+   package provided their visibility is not hidden or private' (XSLT 3.0
+   §10.4.1 Static context for the target expression; evaluate-045), or —
+   ARITY known — a call whose expanded name and arity NO function answers:
+   no user function of STYLESHEET and none STATIC-FUNCTION-RESOLVABLE-P
+   finds (a built-in, a constructor, a host's declared function, an
+   optional extension's). That is XPath 3.1's XPST0017 (XPath 3.1 §3.1.5
+   Static Function Calls: `do not match the name and arity of a function
+   signature in the static context'), a STATIC error of the target, so
+   XTDE3160 (XSLT 3.0 §10.4 Dynamic XPath Evaluation) whether or not the
+   call is evaluated; and for an extension function XSLT 3.0 §24.1.2
+   Calling Extension Functions: `When XSLT 1.0 behavior is not enabled, this
+   is a static error', which a target never has (XSLT 3.0 §10.4.1: `XPath
+   1.0 compatibility mode is false'). The name is expanded by the target's
+   own NAMESPACES (%REFUSE-UNBOUND-TARGET-PREFIXES has required its prefix
+   bound), an unprefixed one into the standard function namespace (XSLT 3.0
+   §10.4.1: `Default function namespace: the standard function namespace').
+   Until internal record of 2026-12-07 (decision of 2026-12-07) only `fn' bound to another namespace was
+   judged so (f404f9c10, internal record of 2026-12-06 item 6; internal record of 2026-12-06 F10e, F11e), and
+   `if (true()) then 2 else fn:nosuch(-1)' ran (internal record of 2026-12-06 F12e; internal record of 2026-12-07
+   s1-cells.txt E1-E9, E13, E15, E18, E24, X2, X3).
+   ARITY, when the walk knows it (a call's argument count, a named function
+   reference's), names the one function judged: a function's identity is
+   its name AND arity (XSLT 3.0 §3.5.3 Named Components in Packages). Until
+   internal record of 2026-12-06 the name alone was asked, the first-declared arity answered,
+   and a private f#2 beside a public f#1 was judged by f#1's visibility
+   (internal record of 2026-12-06 s1-cells.txt E-*). Until internal record of 2026-12-06 the DECLARED visibility
+   attribute was read, so a function xsl:expose made public was refused and
+   one accepted from a used package (private in the using package) was
+   called, and an EQName call was never judged (internal record of 2026-12-06's F3 iii and iv)."
+  (let* ((fns "http://www.w3.org/2005/xpath-functions")
+         (fn-namespace-p (cond (uri (equal uri fns))
+                               (prefix
+                                (let ((bound (cdr (assoc prefix namespaces :test #'equal))))
+                                  (if bound
+                                      (equal bound fns)
+                                      (equal prefix "fn"))))
+                               (t t)))
+         ;; the expanded name's URI, by the target's own bindings
+         (expanded-uri (cond (uri uri)
+                             (prefix (cdr (assoc prefix namespaces :test #'equal)))
+                             (t fns)))
+         ;; a user function of the package, if the name resolves to one — a
+         ;; standard prefix (xs, math, map, array) names none and the lookup
+         ;; simply answers NIL
+         (fn (and stylesheet (or prefix uri) (not fn-namespace-p)
+                  (lookup-function-by-expanded-name
+                   (if uri (format nil "Q{~a}~a" uri local) (format nil "~a:~a" prefix local))
+                   stylesheet arity))))
     (cond
-      ((and fn-prefix-p (member local xeval::+xslt-only-functions+ :test #'string=))
+      ((and fn-namespace-p (member local xeval::+xslt-only-functions+ :test #'string=))
        (xslt-error "XTDE3160 — xsl:evaluate: ~a is an XSLT-defined ~
                     function, not in the target expression's static ~
                     context (XSLT 3.0 §10.4)" local))
-      ;; any other prefix: a user function of the package, if the name
-      ;; resolves to one — a standard prefix (xs, math, map, array)
-      ;; names none and the lookup simply answers NIL
-      ((and stylesheet prefix (not fn-prefix-p))
-       (let ((fn (lookup-function-by-expanded-name
-                  (format nil "~a:~a" prefix local) stylesheet)))
-         (when (and fn (not (member (xslt-function-visibility fn)
-                                    '("public" "final" "abstract")
-                                    :test #'equal)))
-           (xslt-error "XTDE3160 — xsl:evaluate: ~a:~a is a private stylesheet ~
-                        function, not in the target expression's static ~
-                        context (XSLT 3.0 §10.4.1)" prefix local)))))))
+      ((and fn (not (member (%target-function-visibility fn stylesheet)
+                            '(:public :final :abstract))))
+       (xslt-error "XTDE3160 — xsl:evaluate: ~a is a private stylesheet ~
+                    function, not in the target expression's static ~
+                    context (XSLT 3.0 §10.4.1)"
+                   (if uri (format nil "Q{~a}~a" uri local) (format nil "~a:~a" prefix local))))
+      ;; no function answers the expanded name and arity: a user function
+      ;; of the package (FN, or one of that arity by the expanded name), else
+      ;; STATIC-FUNCTION-RESOLVABLE-P — so fn: bound to the array namespace
+      ;; names array:head (internal record of 2026-12-06 F10e) and a host's declared extension
+      ;; function is in the target's static context
+      ((and (null fn) (%target-call-unanswered-p local expanded-uri arity stylesheet))
+       (xslt-error "XTDE3160 — xsl:evaluate: XPST0017, ~@[~a:~]~a#~d names Q{~a}~a, ~
+                    and no function of that name and arity is in the target ~
+                    expression's static context (XSLT 3.0 §10.4.1)"
+                   prefix local arity expanded-uri local)))))
 
 (defun %refuse-xslt-only-functions (ir namespaces &optional stylesheet)
   "Walk a parsed xsl:evaluate target for a call the target's static
@@ -6764,17 +7285,87 @@
    +XSLT-ONLY-FUNCTIONS+ in the standard function namespace, or a
    PRIVATE user function of STYLESHEET. %TARGET-CALL-NAME reads a call
    form's name, %REFUSE-TARGET-CALL judges it; this walks."
-  (labels ((walk (x)
+  ;; ARITY: the walk's hint to a call's or a named function reference's
+  ;; NAME node, `(:qfunc prefix local)', the first element after the head
+  ;; of `(:call NAME . ARGS)' (the argument count) and of `(:named-fn-ref
+  ;; NAME ARITY)' — so %REFUSE-TARGET-CALL judges the function of that
+  ;; arity (internal record of 2026-12-06). A call or reference whose NAME is a lexical string,
+  ;; `(:call "abs" . ARGS)' and `(:named-fn-ref "abs" 2)', is judged at
+  ;; its own head, so its arity is read there (internal record of 2026-12-07: until then every
+  ;; unprefixed call reached %REFUSE-TARGET-CALL with none, s1-census.txt)
+  (labels ((walk (x &optional arity)
              (when (consp x)
-               (multiple-value-bind (prefix local callp) (%target-call-name x)
+               (multiple-value-bind (prefix local callp uri) (%target-call-name x)
                  (when callp
-                   (%refuse-target-call prefix local namespaces stylesheet)))
+                   (%refuse-target-call
+                    prefix local namespaces stylesheet
+                    (or arity
+                        (and (consp (cdr x)) (stringp (second x))
+                             (case (car x)
+                               (:call (length (cddr x)))
+                               (:named-fn-ref (and (integerp (third x)) (third x))))))
+                    uri)))
                (when (consp (car x)) (walk (car x)))
-               (loop for tail on (cdr x)
-                     while (consp tail)
-                     do (walk (car tail))))))
+               (let ((name-arity (case (car x)
+                                   (:call (length (cddr x)))
+                                   (:named-fn-ref (and (integerp (third x)) (third x))))))
+                 (loop for tail on (cdr x)
+                       for first = t then nil
+                       while (consp tail)
+                       do (walk (car tail) (and first name-arity)))))))
     (walk ir)
     ir))
+
+(defun %target-name-prefixes (ir)
+  "Every namespace PREFIX a parsed xsl:evaluate target uses in a name, once
+   each: a name or kind test's name (:QNAME P _), an axis's `p:*' node test
+   (AXIS (:NAMESPACE P)), an atomic type (:ATOMIC-TYPE P _), a function
+   call's or a named function reference's name ((:QFUNC P _), or a lexical
+   `p:local' string head), and a variable reference's lexical name
+   (:VARIABLE \"p:local\"). An EQName (:QNAME-URI …, Q{uri}local) has none."
+  (let ((found '()))
+    (labels ((note (p)
+               (when (and (stringp p) (plusp (length p)))
+                 (pushnew p found :test #'string=)))
+             (lexical (s)
+               (let ((colon (and (stringp s) (not (eql (search "Q{" s) 0)) (position #\: s))))
+                 (when colon (note (subseq s 0 colon)))))
+             (walk (x)
+               (when (consp x)
+                 (case (car x)
+                   ((:qname :qfunc :atomic-type) (note (second x)))
+                   (:variable (lexical (second x)))
+                   ((:call :named-fn-ref) (lexical (second x))))
+                 (when (and (member (car x) '(:child :descendant :descendant-or-self :self :parent
+                                              :ancestor :ancestor-or-self :following
+                                              :following-sibling :preceding :preceding-sibling
+                                              :attribute :item))
+                            (consp (second x))
+                            (eq (car (second x)) :namespace))
+                   (note (second (second x))))
+                 (loop for cell on x
+                       while (consp cell)
+                       do (walk (car cell))))))
+      (walk ir))
+    (nreverse found)))
+
+(defun %refuse-unbound-target-prefixes (ir namespaces)
+  "XTDE3160 for the first prefix the parsed xsl:evaluate target IR uses in a
+   name (%TARGET-NAME-PREFIXES) that its statically known NAMESPACES do not
+   bind — XPath 3.1's XPST0081, a static error in the target, so XSLT 3.0
+   §10.4 Dynamic XPath Evaluation's XTDE3160. `xml' is bound everywhere
+   (Namespaces in XML). XSLT 3.0 §10.4.1 Static context for the target
+   expression gives the target the namespace-context node's in-scope
+   namespaces, or else the instruction's, and nothing else: until internal record of 2026-12-06
+   nothing judged them before the target ran, and a prefix fell through to
+   the bindings in force where the instruction ran, XPath's seven
+   predeclared ones and the context node's own (RESOLVE-NAME-TEST-PREFIX).
+   spec:xslt-30#evaluate-static-context (implements) “the in-scope namespaces of the resulting node are used as the statically known namespaces for the target expression”"
+  (dolist (prefix (%target-name-prefixes ir) ir)
+    (unless (or (assoc prefix namespaces :test #'equal)
+                (%predeclared-prefix-uri prefix))
+      (xslt-error "XTDE3160 — xsl:evaluate: XPST0081, the prefix ~a is not bound in the ~
+                   target expression's static context (XSLT 3.0 §10.4.1)" prefix))))
 
 (defun stamp-dynamic-target (parsed namespaces default-collation
                              &optional stylesheet default-namespace)
@@ -6788,7 +7379,9 @@
    when there is nothing to bind. STYLESHEET, when given, lets the
    function walk refuse a PRIVATE user function (§10.4.1 @private-functions-refused: `provided
    their visibility is not hidden or private') beside the XSLT-defined
-   ones."
+   ones. Every prefix the target uses is judged first against NAMESPACES
+   alone (%REFUSE-UNBOUND-TARGET-PREFIXES, internal record of 2026-12-06)."
+  (%refuse-unbound-target-prefixes parsed namespaces)
   (%refuse-xslt-only-functions parsed namespaces stylesheet)
   (let* ((s (if namespaces (list :in-scope-namespaces namespaces parsed) parsed))
          (s (if default-namespace (list :default-element-namespace default-namespace s) s)))
@@ -7054,18 +7647,20 @@
 
 (defun signal-attribute-set-cycle (n visited)
   "The attribute set N re-entered while still on the expansion stack
-   VISITED (name → the package its declarations came from). Within ONE
-   package a cycle is the static XTSE0720; one that runs through sets of
-   DIFFERENT packages — an override's set using the library's, which lead
-   back to it — is visible to no single package's analysis, and is the
-   dynamic circularity XTDE0640 (override-as-003)."
-  (if (cdr (remove-duplicates (loop for h being the hash-values of visited collect h)))
-      (xslt-error
-        "XTDE0640 — xsl:attribute-set `~A' is circular through sets of more than one package"
-        (cl-xml-vocabularies/eqname:name-string n))
-      (xslt-error
-        "circular reference in xsl:attribute-set `~A' (err:XTSE0720)"
-        (cl-xml-vocabularies/eqname:name-string n))))
+   VISITED (name → the package its declarations came from): the dynamic
+   circularity XTDE0640, within one package as across packages, whatever
+   the stylesheet's declared version (decision of 2026-12-11, internal record of 2026-12-11).
+   spec:xslt-30#circularity (implements) “any requirement to evaluate an attribute set in the course of its own evaluation is considered an error”
+   — and its Note: “In previous versions of this specification,
+   self-reference among attribute sets was defined as a static error”:
+   XSLT 2.0's XTSE0720, which neither 3.0 nor the 4.0 draft defines.
+   A cycle through sets of DIFFERENT packages (an override's set using
+   the library's, which lead back to it: override-as-003) says so."
+  (xslt-error
+    "XTDE0640 — xsl:attribute-set `~A' is evaluated in the course of its own ~
+     evaluation (circular through use-attribute-sets~:[~; and sets of more than one package~])"
+    (cl-xml-vocabularies/eqname:name-string n)
+    (cdr (remove-duplicates (loop for h being the hash-values of visited collect h)))))
 
 (defun apply-attribute-sets (names ctx &optional visited)
   "Emit the attributes of each referenced attribute-set onto the
@@ -7078,7 +7673,9 @@
    override an earlier one's.
 
    VISITED tracks the expansion stack for cycle detection; a set
-   that re-enters while still on the stack signals err:XTSE0720.
+   that re-enters while still on the stack is evaluated in the course of
+   its own evaluation: XTDE0640 (SIGNAL-ATTRIBUTE-SET-CYCLE; the only
+   place a cycle is an error since decision of 2026-12-11, internal record of 2026-12-11).
    We remhash on the way out so unrelated siblings at the same depth
    don't falsely trip the cycle check."
   (let* ((ss (transform-context-stylesheet ctx))
@@ -7343,9 +7940,14 @@
    EVAL-SIMPLE-CONTENT, which is what makes SEPARATOR-AVT apply.
 
    Prefix handling: if NAME-AVT resolves to a bare NCName but NS-AVT
-   provides a namespace URI, we synthesise a prefix (per XSLT 2.0
-   §10.1.1 — processor invents one) because STP rejects attributes
-   with a URI but no prefix.
+   provides a namespace URI, we synthesise a prefix where the attribute
+   is made. XSLT 3.0 §11.3 Creating Attribute Nodes Using xsl:attribute
+   (spec:xslt-30#creating-attributes): `If the attribute is in a
+   non-null namespace and no prefix is specified, then the namespace
+   fixup process will invent a prefix' (XSLT 3.0 §5.7.3 Namespace
+   Fixup). An unprefixed attribute name is in no namespace (the default
+   namespace declaration never applies to attributes), so the attribute
+   needs a prefix of its own.
 
    type / validation (§25.4.1, arc 2 2026-08-20): checked against the
    VALUE — nothing to materialize, unlike the element-constructing
@@ -7738,7 +8340,7 @@
    the content). Until 2026-12-04 the report went into the RESULT, where the
    xsl:message stands, and the message was empty: APPEND-TEXT writes to
    NAV:*SINK*, not to the builder it is handed, and none was bound here (those
-   cases assert /out, true of both; internal record plan-0740)."
+   cases assert /out, true of both; internal record of 2026-12-04)."
   (handler-case (build-message-content select-ir body ctx)
     (error (c)
       (let* ((rtf (make-rtf-builder))
@@ -7793,7 +8395,27 @@
    processor's configuration; fn:transform binds it from its own option,
    spec:fn-40#func-transform “fn:transform”'s `enable-assertions (default is false)', which until
    2026-10-08 it never read, so a stylesheet's failing xsl:assert raised
-   XTMM9001 inside fn:transform (internal record plan-0003 S6, QT4 fn-transform-91).")
+   XTMM9001 inside fn:transform (internal record of 2026-10-26 S6, QT4 fn-transform-91).")
+
+(defun %assertion-test-holds-p (test-ir ctx)
+  "Is an xsl:assert's TEST-IR true? An error in it is the answer no. XSLT 3.0
+   §23.2 Assertions: `If the effective boolean value is false, or if a dynamic
+   error occurs during evaluation of the expression, then the assertion fails',
+   `exactly the same as if the evaluation returns false'. The test's error is
+   then no part of what the assertion raises; a discharge log has it.
+
+   Not its answer: the error of a variable declared outside the test — a
+   global's, or a function's lazy local's — which is the variable's and cannot be
+   caught where it is referred to (XSLT 3.0 §8.3 Try/Catch; CALL-IN-TRY-SCOPE,
+   which EXEC-TRY asks too), and a quota's refusal, which is no ERROR. Until
+   2026-12-05 every error in the test escaped as itself (internal record of 2026-12-05)."
+  (call-in-try-scope
+    (lambda ()
+      (xpath-truthy-p (let ((*stream-usage* :inspection))
+                        (eval-xpath-in-context test-ir ctx))))
+    (lambda (c)
+      (xeval:record-discharge "xsl:assert test" c)
+      nil)))
 
 (defun exec-assert (instr ctx)
   "(:xsl-assert test-ir select-ir error-code body)
@@ -7801,7 +8423,7 @@
    XSLT 3.0 §23.2 Assertions. TEST-IR holds (as an effective boolean value) ⇒
    the instruction contributes NOTHING — an empty sequence, exactly
    like a passed xsl:if whose branch was the empty case. TEST-IR
-   fails ⇒ raise XPATH-USER-ERROR (the SAME condition fn:error
+   is false, or errs (%ASSERTION-TEST-HOLDS-P) ⇒ raise XPATH-USER-ERROR (the SAME condition fn:error
    raises, so xsl:try/catch's existing errors= matching needs no
    changes to select for it). `the effect of the instruction is governed
    by the rules for evaluation of an xsl:message instruction with the same
@@ -7812,15 +8434,14 @@
    %MESSAGE-ERROR-CODE reads ERROR-CODE, an attribute value template. The
    default is err:XTMM9001, what is raised here and not what the compiler
    had to decide. Until 2026-12-05 an error in the content escaped as
-   itself and error-code was taken for a literal name (internal record plan-0755).
+   itself and error-code was taken for a literal name (internal record of 2026-12-05).
 
    With assertions disabled (*XSL-ASSERTIONS-ENABLED* NIL) the
    instruction contributes nothing and TEST-IR is not evaluated."
   (destructuring-bind (tag test-ir select-ir error-code body) instr
     (declare (ignore tag))
     (unless (or (not *xsl-assertions-enabled*)
-                (xpath-truthy-p (let ((*stream-usage* :inspection))
-                                  (eval-xpath-in-context test-ir ctx))))
+                (%assertion-test-holds-p test-ir ctx))
       (let* ((doc (%recovered-message-content select-ir body ctx "xsl:assert"))
              (text (nav:string-value doc))
              (code (or (%message-error-code error-code ctx)
@@ -7939,7 +8560,7 @@
 
 ;; inline: once per item of every xsl:for-each. Split out of EXEC-FOR-EACH
 ;; behind a full call (2026-10-26, cefd5a97) it cost xslt-vars and
-;; xslt-params ~15-20 instructions an item (internal record plan-0166 S2)
+;; xslt-params ~15-20 instructions an item (internal record of 2026-11-10 S2)
 (declaim (inline for-each-run-item))
 
 (defun for-each-run-item (body item pos size ctx)
@@ -7987,7 +8608,7 @@
             (loop for item in items
                   for pos from 1
                   do (run-item item pos size)))
-          ;; its body, to judge a climbing select (internal record plan-0731 H11)
+          ;; its body, to judge a climbing select (internal record of 2026-12-03 H11)
           (map-selected-items select-ir ctx #'run-item body)))))
 
 ;;; ===================================================================
@@ -8015,7 +8636,7 @@
     (declare (ignore tag))
     (flet ((tree (c) (%for-each-group-tree select-ir mode spec sorts body collation c composite)))
       ;; XSLT 4.0's split-when takes the tree path: the streamed door does
-      ;; not know it. Composite keys stream (internal record plan-0712): XSLT 3.0
+      ;; not know it. Composite keys stream (internal record of 2026-12-02): XSLT 3.0
       ;; §19.8.4.19 gives the key one operand role, composite or not
       (if (and (null sorts) (not (eq mode :split-when))
                (consuming-select-p select-ir ctx))
@@ -8115,9 +8736,9 @@
             (t v)))))
 
 (defun key-to-hash-key (k)
-  "The BUCKET of a grouping key K, and whether that bucket is EXACT —
-   (values BUCKET EXACT-P): a node atomized, then
-   CL-XML-VOCABULARIES/FN::GROUPING-KEY-BUCKET, the one owner XSLT 3.0
+  "The BUCKETS of a grouping key K (a list: a number has two, decision
+   2153), and whether they are EXACT — (values BUCKETS EXACT-P): a node
+   atomized, then CL-XML-VOCABULARIES/FN::GROUPING-KEY-BUCKETS, the one owner XSLT 3.0
    §14.1 @grouping-keys-compared (\"Grouping keys are compared using the rules for the
    deep-equal function\") shares with XQuery's group by since 2026-10-08,
    when XQuery's own keying was found splitting deep-equal keys. Within a
@@ -8126,15 +8747,15 @@
    Until 2026-09-10 this WAS the identity, and it was wrong at every
    arm but strings and QNames (memory/narrative/group-by-canonical-key-2026-09.md).
    spec:xdm-31#qnames-and-notations (implements) “two qualified names are equal if their local names and namespace URIs match, regardless whether they have the same prefix”"
-  (cl-xml-vocabularies/fn::grouping-key-bucket
+  (cl-xml-vocabularies/fn::grouping-key-buckets
    (if (and k (nav:node-p k)) (cl-xml-vocabularies/eval::atomize k) k)))
 
 (defun grouping-keys-same-p (a b)
-  "Do two grouping keys fall in one group? Same bucket, and — unless
-   the bucket is exact — deep-equal (GROUPING-KEYS-DEEP-EQUAL-P). The
-   one predicate group-adjacent and the streamed arrival ask."
+  "Do two grouping keys fall in one group? A bucket in common, and —
+   unless the buckets are exact — deep-equal (GROUPING-KEYS-DEEP-EQUAL-P).
+   The one predicate group-adjacent and the streamed arrival ask."
   (multiple-value-bind (ha exact) (key-to-hash-key a)
-    (and (equal ha (key-to-hash-key b))
+    (and (intersection ha (key-to-hash-key b) :test #'equal)
          (or exact (grouping-keys-deep-equal-p a b)))))
 
 (defun grouping-keys-deep-equal-p (a b)
@@ -8151,13 +8772,15 @@
   "group-by: bucket items by the key value; groups output in the
    order of the key's first appearance.
 
-   TWO LEVELS (2026-09-10): KEY-TO-HASH-KEY gives a bucket every
-   deep-equal pair shares, and within a non-exact bucket the group is
-   the first whose key is GROUPING-KEYS-DEEP-EQUAL-P to this one —
-   §14.1's rule, applied to candidates rather than to every group. A
-   non-transitive triple (xs:float(0.1), 0.1, xs:double(0.1)) is
-   therefore order-dependent, which is the only faithful reading of a
-   rule that is itself not an equivalence.
+   TWO LEVELS (2026-09-10): KEY-TO-HASH-KEY gives buckets of which every
+   deep-equal pair shares one (a number has two: its double and its float
+   rounding, decision of 2026-12-08), and among the groups in a key's non-exact
+   buckets the group is the FIRST, in order of first appearance, whose key
+   is GROUPING-KEYS-DEEP-EQUAL-P to this one — §14.5's algorithm, its
+   `selected in an implementation-dependent way' ruled first-match
+   (internal record of 2026-12-09). A non-transitive triple (xs:float(0.1), 0.1,
+   xs:double(0.1)) is therefore order-dependent, which is the only
+   faithful reading of a rule that is itself not an equivalence.
 
    §14.3: a grouping key that is a SEQUENCE of several values puts the
    item in a group for EACH of them (before 2026-08-18 the whole list
@@ -8172,6 +8795,7 @@
    and one. A seen-list was the first cut and is O(distinct keys²) per
    item on XT-Speedo wordmap1 (2026-08-18); the position is O(1)."
   (let ((buckets (make-hash-table :test 'equal)) ; bucket -> groups, each (key last-pos . items-reversed)
+        (order (make-hash-table :test 'eq))      ; group -> its place in order of first appearance
         (groups '())
         (size (length items)))
     (loop for item in items
@@ -8181,15 +8805,22 @@
                (dolist (key (cond ((null raw-key) '())
                                   ((and (consp raw-key) (cdr raw-key)) raw-key)
                                   (t (list raw-key))))
-                 (multiple-value-bind (h exact) (key-to-hash-key key)
-                   (let* ((candidates (gethash h buckets))
-                          (g (if exact
-                                 (first candidates)
-                                 (find-if (lambda (g) (grouping-keys-deep-equal-p (car g) key))
-                                          candidates))))
+                 (multiple-value-bind (hs exact) (key-to-hash-key key)
+                   (let ((g (if exact
+                                (first (gethash (first hs) buckets))
+                                ;; §14.5: of the groups the key meets, the
+                                ;; FIRST in order of first appearance (2153)
+                                (let ((best nil))
+                                  (dolist (h hs best)
+                                    (dolist (c (gethash h buckets))
+                                      (when (and (or (null best)
+                                                     (< (gethash c order) (gethash best order)))
+                                                 (grouping-keys-deep-equal-p (car c) key))
+                                        (setf best c))))))))
                      (cond ((null g)
                             (let ((ng (list* key pos (list item))))
-                              (push ng (gethash h buckets))
+                              (setf (gethash ng order) (hash-table-count order))
+                              (dolist (h hs) (push ng (gethash h buckets)))
                               (push ng groups)))
                            ((eql (cadr g) pos))        ; this item, by another equal key
                            (t (setf (cadr g) pos)
@@ -8201,8 +8832,16 @@
   "group-adjacent: consecutive items with the SAME key form a group;
    any key change starts a new group. Same key = GROUPING-KEYS-SAME-P,
    §14.1's @deep-equal deep-equal through the bucket (2026-09-10; it used to be
-   EQUAL on a double-or-identity hash)."
-  (let ((result nil) (current-group nil) (current-key nil)
+   EQUAL on a double-or-identity hash). An item is compared with its
+   PRECEDING item's key (PREV-KEY), not the group's first: XSLT 3.0
+   §14.1 @xsl-for-each-group `If an item has the same value for the
+   grouping key as its preceding item within the population (in
+   population order), then it is appended to the same group as its
+   preceding item' — the two differ only where eq is not transitive
+   (internal record of 2026-12-09, decision of 2026-12-09). The group still reports its INITIAL
+   item's key (CURRENT-KEY): §14.2.2 `The current-grouping-key function
+   returns the grouping key of the initial item in the group'."
+  (let ((result nil) (current-group nil) (current-key nil) (prev-key nil)
         (first-p t)
         (size (length items)))
     (loop for item in items
@@ -8221,12 +8860,13 @@
                   (setf current-group (list item)
                         current-key raw-key
                         first-p nil))
-                 ((grouping-keys-same-p raw-key current-key)
+                 ((grouping-keys-same-p raw-key prev-key)
                   (push item current-group))
                  (t
                   (push (cons current-key (nreverse current-group)) result)
                   (setf current-group (list item)
-                        current-key raw-key)))))
+                        current-key raw-key)))
+               (setf prev-key raw-key)))
     (unless first-p
       (push (cons current-key (nreverse current-group)) result))
     (nreverse result)))
@@ -8257,14 +8897,24 @@
    SaxonJ-HE 13.0: `group-by=\"(@k, 'z')\" composite=\"yes\"' groups by
    the pair (2026-09-19); until then composite was not read. The key and
    its comparison are COMPOSITE-GROUPING-KEY's and COMPOSITE-KEYS-SAME-P's,
-   which the streamed group door asks too (internal record plan-0712)."
-  (let ((groups '()) (size (length items)))
+   which the streamed group door asks too (internal record of 2026-12-02). group-adjacent
+   compares with the PRECEDING item's key (PREV), as GROUP-ADJACENT does
+   (XSLT 3.0 §14.1, internal record of 2026-12-09); the group keeps its initial item's.
+   group-by joins the FIRST group a key meets, in order of first
+   appearance: §14.5's `one of these groups is selected in an
+   implementation-dependent way' ruled first match for every door
+   (decision of 2026-12-08; composite too, decision of 2026-12-09, internal record of 2026-12-09)."
+  (let ((groups '()) (prev nil) (size (length items)))
     (loop for item in items
           for pos from 1
           do (let* ((key (composite-grouping-key key-ir item ctx :position pos :size size))
                     (g (if adjacent-p
-                           (and groups (composite-keys-same-p (car (first groups)) key) (first groups))
-                           (find-if (lambda (g) (composite-keys-same-p (car g) key)) groups))))
+                           (and groups (composite-keys-same-p prev key) (first groups))
+                           ;; GROUPS is pushed, newest first: from the end
+                           ;; is order of first appearance (§14.5, 2153)
+                           (find-if (lambda (g) (composite-keys-same-p (car g) key))
+                                    groups :from-end t))))
+               (setf prev key)
                (if g
                    (push item (cdr g))
                    (push (list key item) groups))))
@@ -8478,9 +9128,13 @@
    - grouping-separator + grouping-size: applied only when BOTH are
      present (§12.4 @one-of-the-pair-specified: \"if only one ... is specified, then it is
      ignored\") and the size is positive — GROUPING is (SEP . SIZE).
-   - ordinal: cardinal when absent, zero-length, no, 0 or false;
-     ordinal for any other value — Saxon's English numberer reads every
-     other value (\"-e\", \"%spellout-ordinal\") as ordinal.
+   - ordinal: cardinal when absent, zero-length, no, 0 or false, once
+     XML white space (#x20 #x9 #xA #xD) and nothing else is trimmed from
+     either end — §12.4 names no trim (`Other values are implementation-defined'), so a tab or line end beside `no'
+     is the author's layout, where a no-break space is not white space
+     at all (internal record of 2026-12-12; until then U+0020 alone was trimmed); ordinal for
+     any other value — Saxon's English numberer reads every other value
+     (\"-e\", \"%spellout-ordinal\") as ordinal.
    - lang: an xs:language or zero-length. German words, and Italian
      ordinals to ten, are this engine's (INT-WORDS-IN-LANGUAGE); every
      other language formats as English, the spec's fallback when a
@@ -8505,7 +9159,7 @@
               ;; the VALUE, not a flag: a German ordinal is inflected by
               ;; it (`-er'), an Italian one's gender named in it
               ;; (INT-WORDS-IN-LANGUAGE)
-              (and ordinal (not (member (string-trim " " ordinal) '("" "no" "0" "false") :test #'string=))
+              (and ordinal (not (member (string-trim '(#\Space #\Tab #\Newline #\Return) ordinal) '("" "no" "0" "false") :test #'string=))
                    ordinal)
               (and start (mapcar #'parse-integer (cl-ppcre:split "\\s+" start)))
               (and lang (plusp (length lang)) lang)))))
@@ -8578,12 +9232,12 @@
   "`xs:integer(round(D))' for a number D, or NIL when D is no real. A
    double at or beyond 2^53 is already integral, and xs:integer gives
    its EXACT value (NUMERIC-CAST-TO-INTEGER: 1e100 is
-   10000000000000000159…, XSLT 4.0 number-0807; until internal record plan-0023,
+   10000000000000000159…, XSLT 4.0 number-0807; until internal record of 2026-10-28,
    2026-10-28, the shortest name 1 and a hundred zeros, which XSLT 3.0's
    number-0807 still expects and is booked against); below that, round
    half up over the exact value."
   (cond ((not (realp d)) nil)
-        ((and (floatp d) (or (sb-ext:float-infinity-p d) (sb-ext:float-nan-p d))) nil)
+        ((and (floatp d) (or (host:float-infinity-p d) (host:float-nan-p d))) nil)
         ((and (floatp d)
               (>= (abs d) 9007199254740992d0))
          (xeval::numeric-cast-to-integer d))
@@ -8623,6 +9277,106 @@
                                       non-negative integer" (if (realp d) d item))))))))
 
 ;;; --- Counting ---------------------------------------------------------
+(defvar *xsl-number-count-memo* nil
+  "NIL, or (bound per transformation by TRANSFORM, from its TRANSFORM-SCOPE) the
+   EQUAL hash table of xsl:number's counting memo (internal record of 2026-12-08, decisions of 2026-12-08 and
+   1866): (PATTERN . PARENT) → (NODE . COUNT), the last node of PARENT's children
+   NUMBER-SIBLING-COUNT counted by PATTERN; (:ANY PATTERN FROM) → (NODE . COUNT),
+   the last COUNT-ANY count, COUNT the raw count, 0 included; (:DEFAULT KIND URI
+   LOCAL) → the default count pattern compiled for that kind and expanded name.
+   Keys and nodes are compared by EQ — node identity, as `is' compares it — and
+   the table holds them, so a scaffold's wrapper is not collected and remade
+   while it is remembered. NIL outside a transformation disables the memo; it
+   never outlives the transformation that bound it, whose trees a transformation
+   reads and never rearranges.")
+
+(defun %count-pattern-memoisable-p (pat)
+  "Does PAT match a node by the tree alone, so that whether a node matches it
+   cannot change between two xsl:numbers of one transformation? The prover
+   accepts a pattern every branch of which is a plain PATTERN — not a variable,
+   anchored (`$v/a', `doc(…)//a', `root()'), context-item (`.[p]'), except /
+   intersect or 4.0 structured pattern — with no forward IR and no step that
+   has a predicate or is a key() / id() lookup. Such a pattern is matched by its
+   steps' node tests and the node's ancestors only (MATCH-PATTERN-ON-NODE
+   evaluates no XPath for it): no variable, no position() or last(), no
+   current() or other function, nothing of the focus or the dynamic context.
+   Anything else is refused, and counted by today's walk (internal record of 2026-12-08)."
+  (every (lambda (b)
+           (and (eq (type-of b) 'pattern)
+                (null (pattern-forward-ir b))
+                (every (lambda (step)
+                         (and (null (getf step :predicates))
+                              (not (eq (getf step :axis) :lookup-membership))))
+                       (pattern-steps b))))
+         (union-branches pat)))
+
+(defun %memo-sibling-count (node pat env)
+  "1 + NODE's preceding siblings that match PAT, NAV:MAP-PRECEDING-SIBLINGS's
+   walk, stopped at the last sibling this transformation counted by PAT
+   (*XSL-NUMBER-COUNT-MEMO*, when PAT is %COUNT-PATTERN-MEMOISABLE-P): M's
+   preceding siblings are NODE's beyond M, so NODE's count is M's count, plus 1
+   when M matches, plus the matches between — the previous sibling's count plus
+   0 or 1 when the children are numbered in order (internal record of 2026-12-08, decision of 2026-12-08)."
+  (let* ((memo *xsl-number-count-memo*)
+         (key (and memo (%count-pattern-memoisable-p pat) (cons pat (nav:parent-node node))))
+         (last (and key (gethash key memo)))
+         (count 1))
+    (if (and last (eq (car last) node))
+        (setf count (cdr last))
+        (block walk
+          (nav:map-preceding-siblings
+           (lambda (s)
+             (when (and last (eq s (car last)))
+               (setf count (+ count -1 (cdr last) (if (matches-p pat s env) 1 0)))
+               (return-from walk))
+             (when (matches-p pat s env) (incf count)))
+           node)))
+    (when key (setf (gethash key memo) (cons node count)))
+    count))
+
+(defun %memo-count-any (node pat from-pat env)
+  "COUNT-ANY's walk: NODE, then NAV:MAP-PRECEDING's with the ancestors,
+   counting PAT's matches and stopping, counted too, at the first FROM-PAT match
+   or the root — or at the last node this transformation counted by PAT and
+   FROM-PAT (*XSL-NUMBER-COUNT-MEMO*, when both are %COUNT-PATTERN-MEMOISABLE-P).
+   That node M lies before NODE, so M's (preceding | ancestor-or-self) nodes are
+   NODE's before M, walked in the same order: NODE's count is M's raw count
+   plus the matches before M is met, no FROM match having stopped the walk
+   (internal record of 2026-12-08, decision of 2026-12-08). The number, or NIL when the count is 0."
+  (let* ((memo *xsl-number-count-memo*)
+         (key (and memo (%count-pattern-memoisable-p pat)
+                   (or (null from-pat) (%count-pattern-memoisable-p from-pat))
+                   (list :any pat from-pat)))
+         (last (and key (gethash key memo)))
+         (count 0))
+    (labels ((finish ()
+               (when key (setf (gethash key memo) (cons node count)))
+               (return-from %memo-count-any (and (plusp count) count)))
+             (visit (n)
+               (when (and last (eq n (car last)))
+                 (incf count (cdr last))
+                 (finish))
+               (when (matches-p pat n env) (incf count))
+               (when (or (null (nav:parent-node n))
+                         (and from-pat (matches-p from-pat n env)))
+                 (finish))))
+      (visit node)
+      (nav:map-preceding #'visit node t)
+      (finish))))
+
+(defun %default-count-pattern-text (kind uri local)
+  "The text of DEFAULT-COUNT-PATTERN-FOR's pattern for a node of KIND with the
+   expanded name {URI}LOCAL (LOCAL a processing instruction's target). Out of
+   DEFAULT-COUNT-PATTERN-FOR so that its cache leaves its CC where it was
+   (internal record of 2026-12-08)."
+  (case kind
+    (:element (format nil "Q{~a}~a" uri local))
+    (:attribute (format nil "@Q{~a}~a" uri local))
+    (:text "text()")
+    (:comment "comment()")
+    (:processing-instruction (format nil "processing-instruction('~a')" local))
+    (:namespace "namespace-node()")
+    (t "document-node()")))
 
 (defun default-count-pattern-for (node)
   "The default count pattern (XSLT 3.0 §12.3): one matching any node of
@@ -8633,18 +9387,21 @@
    node: `p:t` counted as a sibling of `t` (level=single numbered it 2,
    SaxonJ-HE 13.0 1), and an ATTRIBUTE's pattern `id` matched elements
    named id. Document nodes get `document-node()`, which has no siblings
-   to count against."
-  (let ((local (nav:local-name node))
-        (uri (or (nav:namespace-uri node) "")))
-    (compile-pattern
-     (case (nav:node-type node)
-       (:element (format nil "Q{~a}~a" uri local))
-       (:attribute (format nil "@Q{~a}~a" uri local))
-       (:text "text()")
-       (:comment "comment()")
-       (:processing-instruction (format nil "processing-instruction('~a')" local))
-       (:namespace "namespace-node()")
-       (t "document-node()")))))
+   to count against.
+
+   Compiled once per transformation for each (kind, expanded name), in
+   *XSL-NUMBER-COUNT-MEMO* (internal record of 2026-12-08, decision of 2026-12-08): until then once per
+   xsl:number, about 3.4 µs (internal record of 2026-12-08 REPORT §5 question 3). The text the
+   key names is all the compile reads — an EQName, no prefix to resolve."
+  (let* ((local (nav:local-name node))
+         (uri (or (nav:namespace-uri node) ""))
+         (kind (nav:node-type node))
+         (memo *xsl-number-count-memo*)
+         (key (list :default kind uri local)))
+    (or (and memo (gethash key memo))
+        (let ((pat (compile-pattern (%default-count-pattern-text kind uri local))))
+          (when memo (setf (gethash key memo) pat))
+          pat))))
 
 (defun matches-p (pat node &optional env)
   "T iff PAT matches NODE under XSLT pattern semantics. ENV (when
@@ -8663,14 +9420,17 @@
    ENV (when non-NIL) is the live XPath scope passed through to
    pattern-matching predicates — `<xsl:number count='item[$marked]'/>`
    needs `$marked` from the surrounding template per §5.5.3."
-  (let ((pat (or count-pat (default-count-pattern-for node))))
+  (let ((pat (or count-pat (default-count-pattern-for node)))
+        ;; the default pattern: the counters may count it on a scaffold's
+        ;; columns, by name, with no match (internal record of 2026-12-08)
+        (default-p (null count-pat)))
     (ecase level
       ;; REMOVE NIL: a level that establishes no number contributes no
       ;; number, and an empty list is what makes xsl:number emit
       ;; nothing at all.
-      (:single   (remove nil (list (count-single node pat from-pat env))))
-      (:any      (remove nil (list (count-any node pat from-pat env))))
-      (:multiple (count-multi node pat from-pat env)))))
+      (:single   (remove nil (list (count-single node pat from-pat env default-p))))
+      (:any      (remove nil (list (count-any node pat from-pat env default-p))))
+      (:multiple (count-multi node pat from-pat env default-p)))))
 
 (defun number-from-node (node from-pat &optional env)
   "§12.3's $F: the innermost ancestor-or-self of NODE that
@@ -8682,25 +9442,32 @@
                  (and from-pat (matches-p from-pat n env)))
           return n))
 
-(defun number-sibling-count (node pat &optional env)
+(defun number-sibling-count (node pat &optional env default-p)
   "1 + NODE's preceding siblings that match PAT — XSLT 3.0 §12.3's
    `1 + count($AF/preceding-sibling::node()[matches-count(.)])': PAT's
-   matches among the children before the TAIL NAV:PARENT-IF-CHILD answers
-   (internal record plan-0319, decision 512). A node that is no child of its parent has no
-   preceding siblings and is numbered 1: an attribute or a namespace node
-   (XPath 3.1 §3.3.2.1: their sibling axes are empty) and the item axis's J (XPath 4.0 spec:xpath-40#axes
+   matches among NODE's preceding siblings, NAV:MAP-PRECEDING-SIBLINGS's
+   walk (internal record of 2026-12-08, decision of 2026-12-08; until then the children before the TAIL
+   NAV:PARENT-IF-CHILD answers, the parent's whole child list built for
+   every number: internal record of 2026-11-15, decision of 2026-11-15). A node that is no child of its
+   parent has no preceding siblings and is numbered 1: an attribute or a
+   namespace node (XPath 3.1 §3.3.2.1: their sibling axes are empty) and the
+   item axis's J (XPath 4.0 spec:xpath-40#axes
    “Axes”: `G is the parent of J, but J is not a child of G'). Until
-   internal record plan-0319 only an attribute was refused, so a namespace node counted
+   internal record of 2026-11-15 only an attribute was refused, so a namespace node counted
    every matching child of its element — count=\"namespace-node()|*\"
    numbered it 4 under three elements, the text 1 — and J every matching
-   child of G."
-  (multiple-value-bind (parent children tail) (nav:parent-if-child node)
-    (declare (ignore parent))
-    (1+ (loop for c on children
-              until (eq c tail)
-              count (matches-p pat (car c) env)))))
+   child of G.
 
-(defun count-single (node pat from-pat &optional env)
+   DEFAULT-P: PAT is the default count pattern, which matches an element
+   exactly when it has the context node's expanded name; on a scaffold
+   element that is counted on the columns with no wrapper and no match
+   (DOM:SLICE-SAME-NAME-COUNT-BEFORE), the same count. Otherwise the walk
+   stops at the sibling last counted by PAT (%MEMO-SIBLING-COUNT, internal record of 2026-12-08)."
+  (if (and default-p (nav:slice-node-p node) (eq (nav:node-type node) :element))
+      (1+ (nav:slice-same-name-count-before node :siblings t))
+      (%memo-sibling-count node pat env)))
+
+(defun count-single (node pat from-pat &optional env default-p)
   "§12.3 level=single, its own expressions: $A the innermost
    ancestor-or-self matching PAT, $F the innermost matching FROM-PAT (or
    the root), and $AF = $A when it lies in $F's subtree — numbered by its
@@ -8716,59 +9483,46 @@
                  when (matches-p pat n env) return n))
         (f (number-from-node node from-pat env)))
     (when (and a (loop for n = a then (nav:parent-node n) while n thereis (eq n f)))
-      (number-sibling-count a pat env))))
+      (number-sibling-count a pat env default-p))))
 
-(defun count-any (node pat from-pat &optional env)
+(defun count-any (node pat from-pat &optional env default-p)
   "§12.3 level=any: $A = (preceding | ancestor-or-self)[matches PAT],
    $F = the last of those that matches FROM-PAT (or the root), and the
    count of $A from $F on — $F included — or NIL (no number) when that
    is none.
 
-   THE FROM NODE IS NOT AN ANCESTOR (key-035): one document-order walk
-   that resets at every FROM match and counts every PAT match, stopping
-   at NODE. PRECEDING excludes attributes and namespace nodes, so the walk
-   meets NODE among the children only when it is a child; one that is no
-   child of its parent — NAV:PARENT-IF-CHILD answers NIL: an attribute, a
-   namespace node, the item axis's J — is visited right after its parent,
-   where it falls in document order before the parent's children
-   (internal record plan-0319, decision 512). Until then only an attribute was, so a
-   namespace node was never reached and numbered nothing
-   (count=\"namespace-node()\" gave \"\", the text 1).
+   THE FROM NODE IS NOT AN ANCESTOR (key-035). One walk BACKWARDS from
+   NODE (internal record of 2026-12-08, decision of 2026-12-08): NODE, then NAV:MAP-PRECEDING's walk with
+   the ancestors — `(preceding | ancestor-or-self)' in reverse document
+   order — counting every PAT match and stopping at the first node that
+   matches FROM-PAT or is the root, counted too: $F is the last such node
+   in document order, so the nearest one walking back. PRECEDING excludes
+   attributes and namespace nodes; one that is NODE itself — an attribute, a
+   namespace node, the item axis's J — is visited first, then its element,
+   where it falls in document order (internal record of 2026-11-15, decision of 2026-11-15).
+
+   Until internal record of 2026-12-08 the walk ran FORWARD from the root to NODE, resetting at
+   every FROM match: CHILD-NODES of every node on the way, the parent's
+   whole child list among them, and every node of the document before NODE
+   matched against both patterns — 39 µs from the FIRST of 10,000 children
+   (internal record of 2026-12-08/s1-cells.txt). DEFAULT-P (PAT the default count pattern) with
+   no FROM-PAT, on a scaffold element: the count is every element record
+   before NODE with its expanded name, plus NODE
+   (DOM:SLICE-SAME-NAME-COUNT-BEFORE), the root resetting nothing it would
+   have counted. Otherwise the walk, %MEMO-COUNT-ANY's, stops at the node last
+   counted by PAT and FROM-PAT (internal record of 2026-12-08).
 
    Until 2026-09-18 three things differed from the spec and from
    SaxonJ-HE 13.0: the walk visited every ATTRIBUTE (`count=\"@a|p\"`
    counted a preceding @a), a node matching both FROM and PAT reset the
    count without being counted (so `count=\"sec\" from=\"sec\"` gave 0,
    Saxon 1), and nothing counted printed 0 instead of nothing."
-  (let ((count 0)
-        (hit-p nil)
-        (parent (nav:parent-node node)))
-    (labels ((visit (n)
-               (when (or (null (nav:parent-node n))
-                         (and from-pat (matches-p from-pat n env)))
-                 (setf count 0))
-               (when (matches-p pat n env) (incf count))
-               (when (eq n node) (setf hit-p t)))
-             (children-of (n)
-               ;; At NODE's parent the walk takes the children
-               ;; NAV:PARENT-IF-CHILD answers — no second CHILD-NODES
-               ;; list — or, when NODE is no child of it, visits NODE.
-               (if (and parent (eq n parent))
-                   (multiple-value-bind (child-of children) (nav:parent-if-child node)
-                     (cond (child-of children)
-                           (t (visit node) '())))
-                   (nav:child-nodes n)))
-             (walk (n)
-               (unless hit-p
-                 (visit n)
-                 (unless hit-p
-                   (dolist (c (children-of n))
-                     (when hit-p (return))
-                     (walk c))))))
-      (walk (nav:root node)))
-    (and hit-p (plusp count) count)))
+  (if (and default-p (null from-pat) (nav:slice-node-p node)
+           (eq (nav:node-type node) :element))
+      (1+ (nav:slice-same-name-count-before node))
+      (%memo-count-any node pat from-pat env)))
 
-(defun count-multi (node pat from-pat &optional env)
+(defun count-multi (node pat from-pat &optional env default-p)
   "§12.3 level=multiple: every ancestor-or-self matching PAT that lies
    in the subtree of $F (the innermost ancestor-or-self matching FROM-PAT,
    or the root) — $F itself included — outermost first, each numbered by
@@ -8780,7 +9534,7 @@
           while n
           do (when (matches-p pat n env) (push n chain))
           until (eq n f))
-    (mapcar (lambda (n) (number-sibling-count n pat env)) chain)))
+    (mapcar (lambda (n) (number-sibling-count n pat env default-p)) chain)))
 
 ;;; find-doc-root removed 2026-06-12 — its careful single-call walk
 ;;; (whose docstring warned that the double-call variant broke 42
@@ -8889,7 +9643,8 @@
    2026-09-18 only digits, a A i I w W and numeric characters started a
    token, so `b` and `x` in a picture were read as punctuation: format
    \"x\" over 3 printed x3x, where the spec (and SaxonJ-HE 13.0) print 3."
-  (member (sb-unicode:general-category c) '(:nd :nl :no :lu :ll :lt :lm :lo)))
+  (member (cl-xml-vocabularies/text:general-category (char-code c))
+          '("Nd" "Nl" "No" "Lu" "Ll" "Lt" "Lm" "Lo") :test #'string=))
 
 (defun xsl-number-token-char-p (c)
   "A character that continues a format token: the same class as one
@@ -8904,7 +9659,7 @@
    of one family's digits keeps this engine's reading of it as a
    minimum width (`5` and `11` pad to 1 and 2), as before."
   (let ((zeros (map 'list (lambda (c)
-                            (let ((d (sb-unicode:decimal-value c)))
+                            (let ((d (cl-xml-vocabularies/text:decimal-digit-value (char-code c))))
                               (and d (code-char (- (char-code c) d)))))
                     token)))
     (and zeros (every #'identity zeros)
@@ -8928,7 +9683,7 @@
      a, A     — alphabetic lowercase / uppercase
      i, I     — roman lowercase / uppercase
      w, W, Ww — English words, lower / upper / title case (§12.4 @word-tokens)
-     ①, ⓪, ⑴, ⒈, ❶, ㈠, …  — any Unicode numbering sequence
+     ①, ⑴, ⒈, ❶, ㈠, …  — any Unicode numbering sequence
        (§12.4 @sequence-from-token-char): we detect the sequence from the token character's
        numeric-value and surrounding codepoints, emit the matching
        character for N, and fall back to decimal if N is outside the
@@ -9003,9 +9758,12 @@
    different series (XSLT30TS number-5095: 10 after 𝍨 is `10', not 𝍩).")
 
 (defun numeric-value* (char)
-  "Safe wrapper around SB-UNICODE:NUMERIC-VALUE — signals nothing,
-   returns NIL when CHAR has no numeric classification."
-  (ignore-errors (sb-unicode:numeric-value char)))
+  "CHAR's Unicode Numeric_Value (UnicodeData field 8: an integer or a
+   ratio), or NIL when it has none — asked of the engine's tables at the
+   run's Unicode version (decision of 2026-12-11), the ucd-pack's numeric-value table
+   (internal record of 2026-12-11, decision of 2026-12-11). Until then SBCL's SB-UNICODE:NUMERIC-VALUE,
+   the evaluator's last Unicode question put to SBCL (internal record of 2026-12-10's STOP)."
+  (cl-xml-vocabularies/text:numeric-value (char-code char)))
 
 (defun find-sequence-bounds (char)
   "Given CHAR with Unicode numeric-value V (integer), scan codepoints
@@ -9041,37 +9799,29 @@
    printed as 21 — XSLT30TS number-5013, SaxonJ-HE 13.0 ㉑). The NEGATIVE
    circled numbers likewise: ❶–❿ at U+2776, then ⓫–⓴ at U+24EB
    (number-5035/5046)."
-  (cond ((and (member (char-code char) '(#x2460 #x24EA)) (<= 21 n 50))
+  (cond ((and (= (char-code char) #x2460) (<= 21 n 50))
          (string (code-char (if (<= n 35) (+ #x3251 (- n 21)) (+ #x32B1 (- n 36))))))
-        ((and (member (char-code char) '(#x2776 #x24FF)) (<= 11 n 20))
+        ((and (= (char-code char) #x2776) (<= 11 n 20))
          (string (code-char (+ #x24EB (- n 11)))))))
 
 (defun unicode-number-token (char n)
   "Render integer N in the Unicode numbering sequence anchored on CHAR.
 
-   CHAR is a format-token character (e.g. ①, ⓪, ㈠). We find the
+   CHAR is a format-token character (e.g. ①, ⑴, ㈠). We find the
    contiguous sequence it belongs to via UCD, then emit the codepoint
    for value N. N=0 uses the paired zero-codepoint when the sequence
-   has one; N outside the sequence falls back to decimal."
+   has one; N outside the sequence falls back to decimal, and so does
+   every N under a CHAR whose value is 0 (⓪, ⓿, 🄀), which represents
+   no sequence."
   (let ((v (numeric-value* char)))
     (cond
       ((%number-token-continuation char n))
-      ;; CHAR is a designated zero — look up its positive pairing.
-      ((and v (= v 0))
-       (cond
-         ((zerop n) (string char))
-         (t (let ((pos-start (cdr (assoc (char-code char)
-                                          *number-format-zero-pairings*))))
-              (cond
-                (pos-start
-                 (multiple-value-bind (start-code start-val end-val)
-                     (find-sequence-bounds (code-char pos-start))
-                   (declare (ignore start-val))
-                   (cond
-                     ((and start-code (<= n end-val))
-                      (string (code-char (+ start-code (- n 1)))))
-                     (t (princ-to-string n)))))
-                (t (princ-to-string n)))))))
+      ;; CHAR's value is 0: §12.4's token `represents the number 1' in its
+      ;; sequence, and a zero cannot, so no supported sequence is represented
+      ;; by it — `it must use a format token of 1' (fn:format-integer's answer
+      ;; too). Until internal record of 2026-12-12 ⓪ read as the zero of the circled digits (⓪
+      ;; over 3 was ③).
+      ((and v (= v 0)) (princ-to-string n))
       ;; CHAR is a positive value — compute from the sequence bounds.
       ((and v (integerp v) (>= v 1))
        (multiple-value-bind (start-code start-val end-val)
@@ -9161,18 +9911,34 @@
    reference, against what was in scope HERE — a copy of CTX (its vars
    as they stand) and the xpath runtime of the function body, so a
    value forced later, from a closure the function returned, sees the
-   function's absent focus and not its caller's."
+   function's absent focus and not its caller's.
+
+   And its try/catch context (*TRY-SCOPE*): XSLT 3.0 §8.3 Try/Catch, an
+   expression evaluated away from where it was written `must carry its
+   try/catch context with it'. An error escaping the evaluation is marked as
+   the declaration's (%NOTE-VARIABLE-ERROR), so a try the variable was not
+   declared in lets it out (CALL-IN-TRY-SCOPE). Until internal record of 2026-12-05 it was caught
+   by whichever try first referenced it (internal record of 2026-12-04 F6). Read where no try has
+   been entered since the declaration (*TRY-SCOPE* still SCOPE), every try
+   outside is the declaration's own and may take the error: nothing to mark
+   and nothing to rebind, the common case (internal record of 2026-12-05 S3: 5% a call with one
+   local, without this)."
   (let ((sub (copy-transform-context ctx))
         (rt cl-xml-vocabularies/fn:*xpath-runtime*)
         (component *current-component*)
-        (globals *xslt-global-vars*))
+        (globals *xslt-global-vars*)
+        (scope *try-scope*))
     (xeval::make-lazy-variable
      (lambda ()
        (let ((cl-xml-vocabularies/fn:*xpath-runtime* rt)
              (*current-component* component)
              (*xslt-global-vars* globals)
              (*lazy-function-locals* t))
-         (evaluate-binding-source source sub as-type))))))
+         (if (eq *try-scope* scope)
+             (evaluate-binding-source source sub as-type)
+             (let ((*try-scope* scope))
+               (handler-bind ((error (lambda (c) (%note-variable-error c scope))))
+                 (evaluate-binding-source source sub as-type)))))))))
 
 (defun exec-variable (instr ctx)
   "(:variable name source [as-type]) — compute the value and push it
@@ -9366,7 +10132,7 @@
    conversion SORT-KEY-ATOMIZE applies to the node), no @case-order or
    @lang (whose arm reads the node for its case) — so SORT-KEY-COMPARE-BY-
    TYPE reads the string instead of the node's string value at each of its
-   comparisons (internal record plan-0651 R5: xsltmark-stringsort's 1,000 rows, about
+   comparisons (internal record of 2026-11-30 R5: xsltmark-stringsort's 1,000 rows, about
    10,000 comparisons, two string values each). Any other key unchanged."
   (destructuring-bind (tag key-ir order data-type deferred
                        &optional collation case-order lang composite) sort-spec
@@ -9416,7 +10182,7 @@
    every key tied (XSLT30TS bug-2501; found by the Rust tier's step 46)."
   (destructuring-bind (tag key-ir order data-type deferred &rest collation-attrs) sort-spec
     (declare (ignore tag order data-type deferred collation-attrs))
-    ;; The WHOLE focus is bound with the pin (internal record plan-0676 R6), so the copy
+    ;; The WHOLE focus is bound with the pin (internal record of 2026-11-30 R6), so the copy
     ;; made here holds what EVAL-XPATH-IN-CONTEXT would bind
     ;; (%RUNTIME-HOLDS-FOCUS-P) and the key's evaluation copies the runtime
     ;; once, not twice — the second copy changed only the position.
@@ -9691,7 +10457,7 @@
       ;; STRING< on code points (XEVAL::XPATH-LESS-P's string method,
       ;; reached when no non-codepoint default is in force), asked here
       ;; directly rather than through the operator's dispatch, twice, under
-      ;; a handler that two strings never need (internal record plan-0651 R5).
+      ;; a handler that two strings never need (internal record of 2026-11-30 R5).
       ((and (stringp ax) (stringp bx)
             (null (cl-xml-vocabularies/collation:default-collation-strength)))
        (cond ((string< ax bx) -1) ((string< bx ax) 1) (t 0)))
@@ -9819,18 +10585,25 @@
     (:conditional-content (conditional-content-items (cdr instr) ctx))))
 
 (defun %collect-try-items (instr ctx)
-  "The items an xsl:try contributes to a sequence-valued body (XSLT 3.0
-   §6.4): its body's items, or — when the body raises an error one of
-   its xsl:catch clauses matches — the matching catch body's items, the
-   body's partial contribution discarded (§13.2's rollback, at item
-   granularity; an unmatched error propagates from RUN-MATCHING-CATCH).
+  "The items an xsl:try contributes to a sequence-valued body
+   (XSLT 3.0 §8.3 Try/Catch): its body's items, or — when the body raises
+   an error one of its xsl:catch clauses matches — the matching catch
+   body's items, the body's partial contribution discarded (the rollback
+   of XSLT 3.0 §8.3.1 Recovery of Result Trees, at item granularity; an unmatched error propagates from RUN-MATCHING-CATCH).
    Each side is collected by COLLECT-CONSTRUCTOR-ITEMS in its own call,
    which also scopes any xsl:variable declared inside. Its own function
-   because COLLECT-CONSTRUCTOR-ITEMS sits at the CC ratchet's ceiling."
+   because COLLECT-CONSTRUCTOR-ITEMS sits at the CC ratchet's ceiling.
+
+   What it may catch is EXEC-TRY's rule (CALL-IN-TRY-SCOPE): not the error of
+   a variable declared outside it, a global's above all (XSLT 3.0 §8.3
+   Try/Catch). Until internal record of 2026-12-05 this door caught a global's error that a try in
+   a tree let out (internal record of 2026-12-05 F5): a function's body and a variable with as=
+   are sequence-valued."
   (destructuring-bind (tag body catches rollback-p) instr
     (declare (ignore tag rollback-p))
-    (handler-case (collect-constructor-items body ctx)
-      (error (c)
+    (call-in-try-scope
+      (lambda () (collect-constructor-items body ctx))
+      (lambda (c)
         (let ((items '()))
           (run-matching-catch c catches ctx
                               (lambda (catch-body sub-ctx)
@@ -9851,7 +10624,7 @@
         ;; a COMMA with one such operand and the rest grounded and
         ;; motionless — `23, '', /JUNK' (si-on-empty-003): STREAM-SELECT-ITEMS
         ;; delivers the operands in order, the path's items from the walk
-        ;; (internal record plan-0002 S2, H8)
+        ;; (internal record of 2026-10-26 S2, H8)
         (let ((consuming (remove-if-not (lambda (op) (eq (stream-sweep op ctx) :consuming))
                                         (cdr inner))))
           (and (= 1 (length consuming))
@@ -9883,7 +10656,7 @@
    census case that context was the document (si-on-empty-021: an
    xsl:element's xsl:on-empty over `./BOOKLIST/BOOKS/ITEM/PRICEDATA')."
   ;; A grounded selection keeps no streamed node: the expression door's
-  ;; value, read on the stream (STREAMED-NODES-KEPT-P, G3 on WSL); the
+  ;; value, read on the stream (STREAMED-NODES-KEPT-P, G3 on the x86-64 Linux machine); the
   ;; integration of G3 with GR1 (2026-10-22) put it first.
   (cond ((not (streamed-nodes-kept-p select-ir ctx))
          (eval-xpath-in-context select-ir ctx))
@@ -9891,14 +10664,14 @@
         ;; items are atomized as it walks (XSLT 3.0 §19.7) — delivers no
         ;; streamed node, whatever STREAMED-NODES-KEPT-P read of its
         ;; shape: the expression door's value, its kept items declared
-        ;; (si-element-250, si-on-empty-028/029; internal record plan-0002 S2, H8)
+        ;; (si-element-250, si-on-empty-028/029; internal record of 2026-10-26 S2, H8)
         ((eq (stream-posture select-ir ctx) :grounded)
          (let ((*stream-usage* :copy))
            (eval-xpath-in-context select-ir ctx)))
         ;; each item's snapshot is the walk's own: snapshot(select) through
         ;; the expression door, each copy grafted under its ancestors'
         ;; copies as it is delivered (S1) — XSLT 3.0 §18.4 fn:snapshot, the
-        ;; value kept; until internal record plan-0717 H5 a counted snapshot per item
+        ;; value kept; until internal record of 2026-12-02 H5 a counted snapshot per item
         ((and (%per-item-snapshot-select-p select-ir ctx)
               (not (eq (car (%stream-unwrap select-ir)) :sequence)))
          (let ((*stream-usage* :copy))
@@ -9920,7 +10693,7 @@
                   (push item items))))
            (nreverse items)))
         ;; any other selection the walk takes under fn:snapshot: the
-        ;; same value, the walk's own (internal record plan-0721 H13)
+        ;; same value, the walk's own (internal record of 2026-12-02 H13)
         ((and (not (eq (car (%stream-unwrap select-ir)) :sequence))
               (stream-snapshot-walkable-p select-ir ctx))
          (let ((*stream-usage* :copy))
@@ -10006,11 +10779,12 @@
                                 (push item acc))))
                            (:xsl-attribute (push (make-detached-attribute instr ctx) acc))
                            (:xsl-namespace (push (make-detached-namespace instr ctx) acc))
-                           ;; xsl:try in a sequence-valued body (XSLT 3.0
-                           ;; §6.4): the items of BODY, or — on a caught
-                           ;; error — the items of the matching catch,
-                           ;; BODY's partial contribution discarded (§13.2's
-                           ;; rollback, at item granularity). Until
+                           ;; xsl:try in a sequence-valued body
+                           ;; (XSLT 3.0 §8.3 Try/Catch): the items of BODY,
+                           ;; or — on a caught error — the items of the
+                           ;; matching catch, BODY's partial contribution
+                           ;; discarded (the rollback of XSLT 3.0 §8.3.1
+                           ;; Recovery of Result Trees, at item granularity). Until
                            ;; 2026-09-16 :try was not a clause here and fell
                            ;; to the RTF arm, where a map the body built was
                            ;; XTDE0450 in node content (XSLT30TS maps-908: a
@@ -10167,9 +10941,9 @@
       (collect-constructor-items body ctx))))
 
 ;;; The xsl:key protocol the function library declares (src/fn/context.lisp,
-;;; internal record plan-0747, decision 1276): fn:key, fn:map-for-key and their index ask
+;;; internal record of 2026-12-04, decision of 2026-12-04): fn:key, fn:map-for-key and their index ask
 ;;; these of an XSLT-KEY and the XSLT-STYLESHEET that holds it, where until
-;;; internal record plan-0747 they looked each name up at call time.
+;;; internal record of 2026-12-04 they looked each name up at call time.
 (defmethod cl-xml-vocabularies/fn::key-declaration-name ((decl xslt-key))
   (xslt-key-name decl))
 
@@ -10301,7 +11075,7 @@
    default (spec:xslt-40#notation “Notation”: `Expanding defaults'). So under 4.0 an
    absent order and order=\"ascending\" agree; until 2026-10-29 presence
    was compared under both (XSLT 4.0 merge-021's shape in a 4.0
-   stylesheet; internal record plan-0047 S8)."
+   stylesheet; internal record of 2026-10-29 S8)."
   (let ((presence-p (not (eq ck:*language-version* :4.0))))
     (loop for s in spec
           for present in (getf source :presence)
@@ -10334,8 +11108,10 @@
          (abs (if (and base (not (position #\: uri)))
                   (fn-ns:|resolve-uri| uri (cl-xml-vocabularies/fn:xdm-uri base))
                   uri)))
-    ;; resolve-uri answers a typed xs:anyURI; fn:doc wants the string
-    (fn-ns:|doc| (princ-to-string (xt:unwrap abs)))))
+    ;; resolve-uri answers a typed xs:anyURI; fn:doc wants the string.
+    ;; Read as xsl:source-document's tree route reads, never validated by
+    ;; fn:doc under an imported schema (XSLT 3.0 §25.4; internal record of 2026-12-06)
+    (%instruction-read-document (princ-to-string (xt:unwrap abs)))))
 
 (defun %merge-source-uri-string (u)
   "One item of a for-each-source result as the URI string §15.3 wants:
@@ -10552,7 +11328,7 @@
    evaluated: its select expression's value, or its sequence
    constructor's items — xsl:sequence's rules, per §8.4.2/§8.4.3, its
    select's value the one an xsl:sequence keeps (%COLLECTED-SEQUENCE-
-   VALUE: on a stream, streamed nodes kept as snapshots; internal record plan-0721 H13)."
+   VALUE: on a stream, streamed nodes kept as snapshots; internal record of 2026-12-02 H13)."
   (destructuring-bind (tag select-ir body) op
     (declare (ignore tag))
     (if select-ir
@@ -10817,7 +11593,17 @@
         ;;    caller-supplied value if present, else evaluate its
         ;;    default (with earlier params visible — forward reference
         ;;    not permitted).
+        ;; The callee's focus as its xsl:context-item declares it, made
+        ;; before the parameters are bound: under use="absent" `any
+        ;; xsl:param elements, are evaluated with an absent focus' (XSLT
+        ;; 3.0 §10.1.1; internal record of 2026-12-05 C2).
+        ;; CALLEE-CTX bound to the copy itself and the invocation context
+        ;; made on it for effect (it returns the same object): bound to
+        ;; TEMPLATE-INVOCATION-CONTEXT's value instead, the xslt-params
+        ;; shape consed 1047 bytes an iteration for 818 (xqueryx-tests' B1
+        ;; pin, internal record of 2026-12-05 S3).
         (let* ((callee-ctx (copy-transform-context ctx)))
+          (template-invocation-context tmpl callee-ctx)
           ;; Start fresh vars — named templates don't inherit caller
           ;; locals per §9.2.
           (setf (transform-context-vars callee-ctx)
@@ -10885,7 +11671,14 @@
                         "XTDE0700 — xsl:call-template ~S: required tunnel ~
                          param ~S not supplied"
                         name p-name))
-                     (t (push (cons p-name nil)
+                     ;; No value, no default: the empty sequence, unless the
+                     ;; as= forbids it — then the param is implicitly
+                     ;; mandatory and XTDE0700 is due (spec:xslt-30#tunnel-params
+                     ;; “if the parameter is explicitly or implicitly mandatory,
+                     ;; then a dynamic error occurs”), as BIND-TEMPLATE-PARAMS!
+                     ;; refuses it for apply-templates (internal record of 2026-12-07; internal record of 2026-12-07 F7).
+                     (t (%refuse-implicitly-mandatory p-name as-type)
+                        (push (cons p-name nil)
                               (transform-context-vars callee-ctx))))))
                 (t
                  (let ((override (assoc p-name caller-vals :test #'eq)))
@@ -10909,10 +11702,18 @@
                             "XTSE0690 — xsl:call-template ~S: required ~
                              param ~S not supplied")
                         name p-name))
-                     (t (push (cons p-name nil)
+                     ;; spec:xslt-30#err-XTDE0700 (cites): “a template that has an
+                     ;; explicitly mandatory or implicitly mandatory parameter
+                     ;; is invoked without supplying a value for that
+                     ;; parameter”. XTSE0690 is required="yes"'s alone; an
+                     ;; implicitly mandatory param (an as= that admits no
+                     ;; empty sequence, no select, no content) left unsupplied
+                     ;; is this dynamic error. Until internal record of 2026-12-07 it was bound to
+                     ;; () against its type (internal record of 2026-12-07 F7).
+                     (t (%refuse-implicitly-mandatory p-name as-type)
+                        (push (cons p-name nil)
                               (transform-context-vars callee-ctx)))))))))
-          (execute-template-body
-            tmpl (template-invocation-context tmpl callee-ctx)))))))
+          (execute-template-body tmpl (note-template-entry callee-ctx tmpl)))))))
 
 ;;; ===================================================================
 ;;; xsl:function — user-defined XPath functions
@@ -10953,7 +11754,53 @@
         (package-globals home (make-transform-context :stylesheet home))
         *xslt-global-vars*)))
 
-(defvar *function-memoizable* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defun rule-pattern-matches-p (tmpl node env)
+  "Whether template rule TMPL's match pattern matches NODE, in the scope the
+   rule's references are bound in: its HOME package's, the one
+   EXECUTE-TEMPLATE-BODY runs the rule's body in.
+
+   XSLT 3.0 §3.5.3 Named Components in Packages: references within a template
+   rule are treated as occurring within the component that represents the
+   containing mode, `This includes component references within the match
+   patterns of template rules'; XSLT 3.0 §3.5.3.5 Binding References to
+   Components binds a reference in a component acquired from a used package to
+   the using package's override of its target, else to the copy of the used
+   package's own. So a used package's rule, matched while the using package
+   dispatches in its mode (xsl:apply-templates, xsl:next-match from an
+   overriding rule), reads ITS package's globals — an override's value where
+   the using package overrides one, the home then being OVERRIDE-GLOBAL's clone
+   — and resolves its functions, key() and accumulator-before there (XSLT 3.0
+   §3.5.5 Declarations Local to a Package), never the dispatching package's
+   unrelated declarations of the same name; and a using package's overriding
+   rule, matched while the used package dispatches, reads the using package's.
+   Until internal record of 2026-12-06 every candidate was matched in ENV, the dispatching
+   package's scope (internal record of 2026-12-05's F5 named it).
+
+   ENV, the dispatching package's environment, serves a rule homed where the
+   dispatch runs (no home, or the running package): the common case, and every
+   rule of a stylesheet that uses no package."
+  (let ((home (xslt-template-home tmpl))
+        (running (cl-xml-vocabularies/fn:xpath-runtime-xslt-stylesheet
+                  cl-xml-vocabularies/fn:*xpath-runtime*)))
+    (if (or (not (xslt-stylesheet-p home))
+            (null running)
+            (eq home running)
+            (member home *packages-evaluating-globals* :test #'eq))
+        (pattern-matches-p (xslt-template-pattern tmpl) node env)
+        ;; the scope EXECUTE-TEMPLATE-BODY gives the body: the home's globals
+        ;; (also what a key's match reads, KEY-MATCH-ENVIRONMENT), its schemas,
+        ;; the runtime's stylesheet the home (functions, keys, accumulators)
+        (let* ((globals (package-globals home (make-transform-context :stylesheet home)))
+               (*xslt-global-vars* globals)
+               (cl-xml-vocabularies/eval:*in-scope-schema-vocabularies*
+                 (component-scope-schemas home)))
+          (cl-xml-vocabularies/fn:with-xpath-context (:xslt-stylesheet home)
+            (pattern-matches-p (xslt-template-pattern tmpl) node
+                               (xeval::%bind-environment (xeval::%interned-variables globals)
+                                                         node
+                                                         xeval::+empty-static-context+)))))))
+
+(defvar *function-memoizable* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "XSLT-FUNCTION → T when its calls may be answered from a memo: the
    effective new-each-time is no, or cache=\"yes\" and new-each-time is
    not yes (XSLT 3.0 §10.3.2). Filled by the compiler
@@ -10968,7 +11815,7 @@
    perf-ratchet's xslt-params paid for an unused table on every run.
    NIL outside a transform, where nothing is memoized.")
 
-(defvar *function-optional-defaults* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *function-optional-defaults* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "XSLT-FUNCTION → the DEFAULTS of its optional parameters, one per
    optional parameter in declaration order (they are the trailing ones):
    a param source RESOLVE-PARAM-SOURCE evaluates — (:xpath IR) or
@@ -11015,7 +11862,9 @@
    this engine, so a content default that reads `.' is XPDY0002 where the
    draft would read that item (a gap, written down 2026-10-13). An
    explicit default is converted as a parameter's default is
-   (COERCE-DEFAULT-PARAM-FOR-AS, XTTE0600); the implicit empty sequence
+   (COERCE-DEFAULT-PARAM-FOR-AS, XTTE0590 since decision of 2026-12-10: \"the
+   default value is used as the supplied value\",
+   spec:xslt-40#parameter-type); the implicit empty sequence
    is not converted here, so a type that does not admit it fails as the
    argument it stands for (XPTY0004, %APPLY-USER-XSL-FUNCTION-BODY)."
   (if (eq source :empty)
@@ -11095,7 +11944,7 @@
 
 (defun %apply-user-xsl-function-in-role (fn args)
   "%APPLY-USER-XSL-FUNCTION-CHAIN in FN's schema role
-   (CALL-IN-COMPONENT-SCHEMA-ROLE; spec:xslt-40#multiple-schemas “Multiple Schemas”, internal record plan-0048). No closure
+   (CALL-IN-COMPONENT-SCHEMA-ROLE; spec:xslt-40#multiple-schemas “Multiple Schemas”, internal record of 2026-10-29). No closure
    is made unless FN has a role or a role is in force: the call every
    stylesheet without roles makes is the one it made before."
   (if (or (xslt-function-schema-role-scope fn) *schema-role-scope*)
@@ -11147,7 +11996,7 @@
    FN's calls in tail position (XSLT-FUNCTION-TAIL-SITES) run in FN's place:
    such a call reached in BODY throws its request
    (TAIL-CALL-USER-XSL-FUNCTION), which is then BODY's value. A function
-   with no such call pays one slot read (internal record plan-0729 H1)."
+   with no such call pays one slot read (internal record of 2026-12-03 H1)."
   (let ((sites (gensym "SITES")) (thunk (gensym "BODY")))
     `(let ((,sites (xslt-function-tail-sites ,fn)))
        (flet ((,thunk () ,@body))
@@ -11158,7 +12007,7 @@
 
 (defun xsl-tail-call-request-p (value)
   "Is VALUE a tail call's request, (%XSL-TAIL-CALL FN . ARGS) — which no
-   XDM value is (internal record plan-0729 H1)?"
+   XDM value is (internal record of 2026-12-03 H1)?"
   (and (consp value) (eq (car value) '%xsl-tail-call)))
 
 (defun tail-call-user-xsl-function (fn args env)
@@ -11170,7 +12019,7 @@
    is a plain one. A call that supplies fewer arguments than FN has
    parameters (an XSLT 4.0 default to fill), on a function whose calls are
    memoized (§10.3.2) or in a schema role, is applied as any call is
-   (CALL-USER-XSL-FUNCTION), keeping its frame (internal record plan-0729 H1)."
+   (CALL-USER-XSL-FUNCTION), keeping its frame (internal record of 2026-12-03 H1)."
   (if (and (= (length args) (length (xslt-function-params fn)))
            (not (member 'omitted-optional-argument args :test #'eq))
            (not (and (plusp (hash-table-count *function-memoizable*))
@@ -11180,9 +12029,9 @@
       (call-user-xsl-function fn args env)))
 
 ;;; The stylesheet-function protocol the evaluator declares (src/eval/
-;;; eval.lisp, internal record plan-0747, decision 1276): a call, a tail call, a named
+;;; eval.lisp, internal record of 2026-12-04, decision of 2026-12-04): a call, a tail call, a named
 ;;; reference and a partial application of a stylesheet function ask these
-;;; of an XSLT-FUNCTION and its XSLT-STYLESHEET, where until internal record plan-0747 they
+;;; of an XSLT-FUNCTION and its XSLT-STYLESHEET, where until internal record of 2026-12-04 they
 ;;; looked each XSLT name up at call time.
 (defmethod xeval::stylesheet-function-call ((fn xslt-function) args env)
   (call-user-xsl-function fn args env))
@@ -11217,8 +12066,8 @@
    function conversion rules, a failure `a type error [err:XTTE0780]'.
    The one owner of that conversion, for %APPLY-USER-XSL-FUNCTION-BODY's
    own value, for a caller whose value was a tail call's (%XSL-TAIL-CALLS,
-   internal record plan-0729 H1) and for the streamed walk's conversion of an inlined body
-   (:XSLT-CONVERT, internal record plan-0731 H5). Never given a tail call's request."
+   internal record of 2026-12-03 H1) and for the streamed walk's conversion of an inlined body
+   (:XSLT-CONVERT, internal record of 2026-12-03 H5). Never given a tail call's request."
   (if return-type
       (handler-case (let ((*as-conversion-code* "XTTE0780"))
                       (coerce-param-value-for-as result return-type))
@@ -11236,7 +12085,7 @@
    it unchanged — so a chain of a million calls between two functions of
    one type keeps one caller, not a million. Each callee takes one level of
    the depth guard, as the caller did, and returns it before the next
-   (internal record plan-0729 H1)."
+   (internal record of 2026-12-03 H1)."
   (let ((callers (list fn)))
     (loop
       (let* ((callee (second request))
@@ -11260,7 +12109,7 @@
    tail position (XSLT-FUNCTION-TAIL-SITES), that call's value, run in
    FN's place (%XSL-TAIL-CALLS) — so a function that recurses in tail
    position runs at one depth, as XT-Speedo's xquery-lexer-test needs and
-   Saxon-HE 13.0 does (internal record plan-0729 H1, L6)."
+   Saxon-HE 13.0 does (internal record of 2026-12-03 H1, L6)."
   (let ((value (%apply-user-xsl-function-body fn args)))
     (if (xsl-tail-call-request-p value)
         (%xsl-tail-calls fn value)
@@ -11321,7 +12170,7 @@
          ;; (*LAZY-FUNCTION-LOCALS*; XSLT 3.0 §9.9, param-0301)
          (*lazy-function-locals* t)
          ;; no call is in tail position but where a branch below says so:
-         ;; a caller's sites end where this body begins (internal record plan-0729 H1)
+         ;; a caller's sites end where this body begins (internal record of 2026-12-03 H1)
          (cl-xml-vocabularies/eval::*xsl-tail-call-sites* nil)
          ;; §3.5.2: a function from another package runs with ITS
          ;; package's globals, as a template does (EXECUTE-TEMPLATE-BODY)
@@ -11387,7 +12236,7 @@
                    (eq (caar body) :xsl-sequence))
               ;; a parameter bound to an open streamed node: the body
               ;; with `.' for it, the node its focus (STREAM-FUNCTION-
-              ;; FOCUS, internal record plan-0721 H5); else focus-less, as §10.3 has it
+              ;; FOCUS, internal record of 2026-12-02 H5); else focus-less, as §10.3 has it
               (multiple-value-bind (node select) (stream-function-focus fn vars (second (car body)))
                 (let ((ctx (make-transform-context :vars vars
                                                    :stylesheet stylesheet
@@ -11552,14 +12401,18 @@
          (answer-home (let ((h (xslt-function-home answer)))
                         (if (xslt-stylesheet-p h) h ss)))
          (visibility (and answer-home (xslt-stylesheet-visibility answer-home))))
+    ;; Asked with ANSWER's arity, the key RECORD-VISIBILITY files a
+    ;; function under: by name alone (until internal record of 2026-12-05) an abstract f#2
+    ;; hid a public f#1 (s1-cells.txt F13, F13b).
     (unless (and visibility
                  (eq :abstract
                      (gethash (cl-xml-vocabularies/eqname:component-key
-                               "function" (xslt-function-name answer))
+                               "function" (xslt-function-name answer)
+                               (length (xslt-function-params answer)))
                               visibility)))
       answer)))
 
-(setf cl-xml-vocabularies/eval::*xsl-dynamic-function-filter* #'dynamic-function-answer)
+(setf cl-xml-vocabularies/eval::*xsl-dynamic-function-filter* 'dynamic-function-answer)
 
 (defun xml-whitespace-string-p (s)
   "T iff S contains only XML whitespace characters."
@@ -11602,7 +12455,7 @@
   (setf (gethash key table) entry))
 
 (defvar *string-return-type-memo*
-  (make-hash-table :test 'equal :synchronized t)
+  (host:make-hash-table* :test 'equal :synchronized t)
   "as= string -> (bindings default . boolean). STRING-RETURN-TYPE-P's
    memo; see there.")
 
@@ -11890,7 +12743,7 @@
                 (values kind (unless (or (equal n "") (equal n "*")) n))))))))))
 
 (defvar *as-item-type-identity-memo*
-  (make-hash-table :test 'equal :synchronized t)
+  (host:make-hash-table* :test 'equal :synchronized t)
   "as= item-type NAME string -> (bindings default . keyword).
    %AS-ITEM-TYPE-IDENTITY's memo; see there.")
 
@@ -12061,7 +12914,7 @@
            resolved)))))
 
 (defvar *as-item-type-plan-memo*
-  (make-hash-table :test 'equal :synchronized t)
+  (host:make-hash-table* :test 'equal :synchronized t)
   "as= item-type string -> (bindings default identity . name-shaped).
    AS-ITEM-TYPE-PLAN's memo; see there.")
 
@@ -12220,7 +13073,7 @@
    :schema-type-p (lambda (x) (xeval::schema-type-p x))
    :schema-type-instance-of-p (lambda (v st) (xeval::schema-type-instance-of-p v st))
    :function-item-p (lambda (v) (cl-xml-vocabularies/fn:xpath-function-item-p v))
-   ;; spec:xpath-40#id-item-coercion-rules “Item Coercion Rules” relabeling, the evaluator's judgment (internal record plan-0003 S6)
+   ;; spec:xpath-40#id-item-coercion-rules “Item Coercion Rules” relabeling, the evaluator's judgment (internal record of 2026-10-26 S6)
    :relabel (lambda (atom identity local-name type)
               (declare (ignore type))
               (xeval::relabel-atomic atom identity local-name))
@@ -12291,7 +13144,7 @@
     ;; it is a statement about this host's value representation, not
     ;; about the function conversion rules.
     ;;
-    ;; Asked FIRST (internal record plan-0656 R2): it reads the plan's IDENTITY, which is
+    ;; Asked FIRST (internal record of 2026-11-30 R2): it reads the plan's IDENTITY, which is
     ;; :INTEGER only for xs:integer, never for the surface keywords the
     ;; four EQUAL tests below compare TYPE with — and those four string
     ;; comparisons were 790 instructions an item of XT-Speedo
@@ -12326,15 +13179,21 @@
 
 (defun coerce-default-param-for-as (value as-type)
   "A parameter's DEFAULT value — the select attribute or sequence
-   constructor on xsl:param itself. XTTE0600, which is XSLT 2.0's and is
-   deliberately used in 3.0 too; see *AS-CONVERSION-CODE* for the three
-   warrants and the argument that XTTE0590's \"supplied value\" does not
-   reach a default."
-  (let ((*as-conversion-code* "XTTE0600"))
+   constructor on xsl:param itself (a template's, or since XSLT 4.0 an
+   optional xsl:function parameter's). XTTE0590, as for a supplied value:
+   spec:xslt-30#parameter-type “The Required Type of a Parameter” — \"If no
+   value was supplied by the caller, and if the parameter is not
+   mandatory, then the default value is used as the supplied value\", and
+   [ERR XTTE0590] \"It is a type error if the conversion of the supplied
+   value of a parameter to its required type fails\" (4.0 the same). XSLT
+   2.0's XTTE0600, which 3.0 dropped, was raised here until decision of 2026-12-10
+   (internal record of 2026-12-10); W3C error-0600a and function-40-903, which expect it, are
+   booked :spec-correct."
+  (let ((*as-conversion-code* "XTTE0590"))
     (coerce-param-value-for-as value as-type)))
 
 (defvar *as-kind-test-ir-memo*
-  (make-hash-table :test 'equal :synchronized t)
+  (host:make-hash-table* :test 'equal :synchronized t)
   "as= item-type string -> the XPath KindTest IR CHECK-ITEM-TYPE
    reads, or NIL for an item type that is not a node kind test.
    AS-KIND-TEST-IR's memo; see there.")

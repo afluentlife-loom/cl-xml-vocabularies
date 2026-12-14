@@ -1,5 +1,5 @@
 ;; data/quicklisp-pin.sexp — the Quicklisp dist and release of every third-party
-;; project the gate needs (internal record plan-0661, decision 1125). Made by
+;; project the gate needs (internal record of 2026-11-30, decision of 2026-11-29). Made by
 ;; tools/quicklisp-pin.pl make from a closure walk and the dist; read by its
 ;; remap (tools/remote-gate.sh's mirror) and by the dependency-pins label.
 ;; :sources are the projects that do not come from Quicklisp (README names

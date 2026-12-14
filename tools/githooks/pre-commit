@@ -25,6 +25,11 @@
 # that never closes starts. A bare SBCL of its own (under a second), so it
 # judges when the other jobs cannot load.
 #
+# Then THE RECORD CHECK (tools/record-check.lisp; plan-0888, decision 1563),
+# when a docs/investigations/plan-*.xml is staged: each, read from the index,
+# must validate against investigation.rnc, or the commit is REFUSED with the
+# validator's first failure. One image for every staged record.
+#
 # Enabled per clone with
 #   git config core.hooksPath tools/githooks
 # Skipped in shell, before any Lisp starts, when nothing either job reads
@@ -45,6 +50,33 @@ if [ -f "$root/tools/home-url-scan.sh" ]; then
     echo "pre-commit: WARNING — home-url scan could not run on this host (above); the gate checks it" >&2
   elif [ "$rc" -ne 0 ]; then
     echo "pre-commit: refused — a host URL outside the declared place (above); see tools/home-url-scan.sh" >&2; exit 1
+  fi
+fi
+# THE RECORD CHECK (tools/record-check.lisp; plan-0888, decision 1563), when a
+# docs/investigations/plan-*.xml is staged: each, read from the index, must
+# validate against the staged investigation.rnc (RNG:VALIDATE, as the
+# investigation-records suite validates it), or the commit is REFUSED, printing
+# the validator's first failure. One image for all the staged records; none
+# when no record is staged. FAILS OPEN, as the jobs below: a check that cannot
+# load warns and allows.
+records=$(git diff --cached --name-only --diff-filter=ACMR -- ':(glob)docs/investigations/plan-*.xml' | head -n 1)
+if [ -n "$records" ]; then
+  RSBCL="${SBCL:-/opt/homebrew/bin/sbcl}"
+  [ -x "$RSBCL" ] || RSBCL=$(command -v sbcl) || RSBCL=
+  if [ -z "$RSBCL" ]; then
+    echo "pre-commit: WARNING — sbcl not found; the record check skipped (the gate's investigation-records judges)" >&2
+  else
+    "$RSBCL" --dynamic-space-size 3072 --noinform --no-sysinit --no-userinit --non-interactive \
+      --load "$HOME/quicklisp/setup.lisp" \
+      --eval "(asdf:initialize-source-registry '(:source-registry (:directory \"$root/\") :inherit-configuration))" \
+      --eval '(handler-case (let ((*standard-output* (make-broadcast-stream)) (*error-output* (make-broadcast-stream))) (asdf:load-system "cl-xml-vocabularies/relaxng")) (error (e) (format t "~&record-check: the validator did not load (~A)~%" e) (uiop:quit 3)))' \
+      --load "$root/tools/record-check.lisp" \
+      --eval "(record-check:main :root \"$root\")" 1>&2; rc=$?
+    case "$rc" in
+      0) ;;
+      10) echo "pre-commit: refused — a staged investigation record does not validate (above); see tools/record-check.lisp" >&2; exit 1 ;;
+      *) echo "pre-commit: WARNING — the record check did not run (exit $rc; tools/record-check.lisp); the gate's investigation-records judges" >&2 ;;
+    esac
   fi
 fi
 lisp=$(git diff --cached --name-only --diff-filter=ACMRD -- '*.lisp' | head -n 1)
@@ -87,6 +119,13 @@ exec "$SBCL" --dynamic-space-size 3072 --noinform --no-sysinit --no-userinit --n
   --eval "(asdf:initialize-source-registry '(:source-registry (:directory \"$root/\") :inherit-configuration))" \
   --eval "(defparameter cl-user::*root* \"$root/\")" \
   --eval "(defparameter cl-user::*citations* $citations)" \
+  --eval '(defun cl-user::heddle-asd ()
+            "The heddle.asd this image resolved (the source registry above inherits
+             the Quicklisp configuration, so a sibling project may be an older checkout
+             than the deps mirror of the gate): each fail-open line names it (plan-0864,
+             decision 1659)."
+            (let ((s (ignore-errors (asdf:find-system "heddle" nil))))
+              (if s (namestring (asdf:system-source-file s)) "none resolved")))' \
   --eval '(handler-case
               (progn
                 (let ((*standard-output* (make-broadcast-stream)) (*error-output* (make-broadcast-stream)))
@@ -96,7 +135,7 @@ exec "$SBCL" --dynamic-space-size 3072 --noinform --no-sysinit --no-userinit --n
                   (when changed
                     (uiop:run-program (list "git" "-C" cl-user::*root* "add" "--" (namestring path)))
                     (format t "~&reltable: data/reltable.xml rebuilt from the staged content, and staged~%"))))
-            (error (e) (format t "~&reltable: not built (~A) — skipped; the gate will judge~%" e)))' \
+            (error (e) (format t "~&reltable: not built (~A; heddle from ~A) — skipped; the gate will judge~%" e (cl-user::heddle-asd))))' \
   --eval '(unless cl-user::*citations* (uiop:quit 0))' \
-  --eval '(handler-case (let ((*standard-output* (make-broadcast-stream)) (*error-output* (make-broadcast-stream))) (ql:quickload "cl-xml-vocabularies/citation-hook" :silent t)) (error (e) (format t "~&citations: the check did not load (~A) — skipped; the gate will judge~%" e) (uiop:quit 0)))' \
+  --eval '(handler-case (let ((*standard-output* (make-broadcast-stream)) (*error-output* (make-broadcast-stream))) (ql:quickload "cl-xml-vocabularies/citation-hook" :silent t)) (error (e) (format t "~&citations: the check did not load (~A; heddle from ~A) — skipped; the gate will judge~%" e (cl-user::heddle-asd)) (uiop:quit 0)))' \
   --eval '(uiop:quit (if (uiop:symbol-call :citation-commit-check :check :root cl-user::*root*) 0 1))'

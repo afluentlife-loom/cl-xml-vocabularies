@@ -181,7 +181,8 @@
            (xeval::*stream-accumulator-after-context*
              (cond (*sa-outside* nil) (*sa-phase* *sa-phase*) (t :body)))
            (xeval::*stream-preceding-consuming* xeval::*stream-preceding-consuming*)
-           (xeval::*stream-variable-types* xeval::*stream-variable-types*))
+           (xeval::*stream-variable-types* xeval::*stream-variable-types*)
+           (xeval::*stream-declared-variable-types* xeval::*stream-declared-variable-types*))
       (sa-gr (loop for op in ops
                    collect (let ((operands (sa-body-operands op)))
                              (when (some (lambda (o)
@@ -194,6 +195,12 @@
                                (let ((ty (sa-seq-type (fourth op))))
                                  (when ty
                                    (push (cons (second op) ty) xeval::*stream-variable-types*))))
+                             ;; and its declared type, item()* with no `as',
+                             ;; for the static type (XSLT 3.0 §19.1)
+                             (when (and (consp op) (eq (car op) :variable))
+                               (setf xeval::*stream-declared-variable-types*
+                                     (append (sa-declared-types (list (cons (second op) (fourth op))))
+                                             xeval::*stream-declared-variable-types*)))
                              operands))))))
 
 (defun sa-body-operands (op)
@@ -281,6 +288,25 @@
         for ty = (sa-seq-type as)
         when ty collect (cons name ty)))
 
+(defun sa-declared-types (bindings)
+  "XSLT 3.0 §19.1 Determining the Static Type of a Construct: a VarRef to an
+   xsl:variable or xsl:param has `the declared type of the variable,
+   defaulting to U{*}'. BINDINGS — (:template-param NAME SOURCE REQUIRED AS
+   TUNNEL) markers or (NAME . AS) conses — as
+   *STREAM-DECLARED-VARIABLE-TYPES* entries, every one kept, item()* for
+   no (or no parsable) `as' (internal record of 2026-12-06)."
+  (loop for p in bindings
+        for name = (if (and (consp p) (eq (car p) :template-param)) (second p) (car p))
+        for as = (if (and (consp p) (eq (car p) :template-param)) (fifth p) (cdr p))
+        collect (cons name (or (sa-seq-type as) (xeval::st-any)))))
+
+(defun sa-global-declared-types (state)
+  "Every global xsl:variable's and xsl:param's declared type in STATE,
+   (:global KIND NAME SOURCE AS-TYPE), as SA-DECLARED-TYPES gives it: what
+   CHECK-STREAMABILITY binds *STREAM-DECLARED-VARIABLE-TYPES* to (internal record of 2026-12-06)."
+  (sa-declared-types (loop for g in (compile-state-globals state)
+                           collect (cons (third g) (fifth g)))))
+
 ;;; ---------------------------------------------------------------
 ;;; Parameters, sorts, attribute sets, modes
 ;;; ---------------------------------------------------------------
@@ -358,7 +384,10 @@
    current() climbing."
   (let ((xeval::*stream-in-pattern* t))
     (and (xeval::%predicate-motionless-p pred :striding type)
-         (not (sa-predicate-positional-p pred)))))
+         (not (sa-predicate-positional-p pred))
+         ;; the matcher is told: it cannot see the declared types the
+         ;; verdict may rest on (internal record of 2026-12-06)
+         (pattern-predicate-non-positional-p pred t))))
 
 (defun sa-forward-ir-motionless-p (ir)
   "XSLT 3.0 §19.8.10 for a pattern the compiler keeps as its equivalent
@@ -741,7 +770,7 @@
     (sa-gr (sa-op xpath :absorption) (sa-op context-item :navigation)
            (sa-op with-params-expr :navigation) (sa-avt-operands base-uri)
            (sa-op namespace-context :inspection) (sa-avt-operands schema-aware)
-           ;; XSLT 4.0's trusted, an AVT like schema-aware (internal record plan-0161)
+           ;; XSLT 4.0's trusted, an AVT like schema-aware (internal record of 2026-11-09)
            (sa-avt-operands trusted)
            (sa-with-param-operands with-params))))
 
@@ -756,7 +785,7 @@
    written'; otherwise the instruction has its sequence constructor's
    posture and sweep. Until 2026-10-08 the attribute was not asked, so a
    streamed xsl:map with duplicates=\"combine\" and two consuming entries
-   was admitted (internal record plan-0003 S11, XSLT 4.0 si-map-010..012)."
+   was admitted (internal record of 2026-10-26 S11, XSLT 4.0 si-map-010..012)."
   (and ops
        (null (third op))
        (every (lambda (o) (and (consp o) (eq (car o) :map-entry))) ops)))
@@ -965,7 +994,10 @@
             (oc-op (sa-body-operand on-completion :transmission :posture :roaming :type nil))
             (*sa-iterate-params* (loop for p in params collect (cons (second p) (fifth p))))
             (xeval::*stream-variable-types*
-              (append (sa-param-types params) xeval::*stream-variable-types*)))
+              (append (sa-param-types params) xeval::*stream-variable-types*))
+            (xeval::*stream-declared-variable-types*
+              (append (sa-declared-types (loop for p in params collect (cons (second p) (fifth p))))
+                      xeval::*stream-declared-variable-types*)))
         (cond ((eq sp :grounded)
                (sa-gr (sa-operand sp ss su :inspection)
                       param-ops
@@ -1173,7 +1205,7 @@
   (let ((fn (sa-resolve-function head arity)))
     (and fn (mapcar (lambda (p) (sa-seq-type (cdr p))) (xslt-function-params fn)))))
 
-(setf xeval::*stream-user-function-param-types* #'sa-user-function-param-types)
+(setf xeval::*stream-user-function-param-types* 'sa-user-function-param-types)
 
 (setf *stream-user-function-rule-hook* #'sa-user-function-call)
 
@@ -1196,7 +1228,10 @@
     (with-sa-context (:striding (sa-pattern-match-type pattern))
       (let ((xeval::*stream-variable-types*
               (append (sa-param-types (xslt-template-params tmpl))
-                      xeval::*stream-variable-types*)))
+                      xeval::*stream-variable-types*))
+            (xeval::*stream-declared-variable-types*
+              (append (sa-declared-types (xslt-template-params tmpl))
+                      xeval::*stream-declared-variable-types*)))
         (dolist (p (xslt-template-params tmpl))
           (let ((o (with-sa-outside (sa-source-operand (third p) :navigation))))
             (when (and o (not (eq (xeval::operand-sweep o) :motionless)))
@@ -1274,7 +1309,9 @@
           (multiple-value-bind (bp bs bu)
               (let ((xeval::*stream-variable-postures*
                       (sa-streaming-parameter-binding fn category))
-                    (xeval::*stream-variable-types* (sa-param-types params)))
+                    (xeval::*stream-variable-types* (sa-param-types params))
+                    (xeval::*stream-declared-variable-types*
+                      (append (sa-declared-types params) xeval::*stream-declared-variable-types*)))
                 (sa-body (xslt-function-body fn) :posture :roaming :type xeval::+node-kinds+))
             (multiple-value-bind (p s) (sa-type-adjusted bp bs bu (xslt-function-return-type fn))
               (unless (ecase category
@@ -1393,21 +1430,27 @@
    so every body that holds one is assessed under its own declaration's
    context (XSLT 3.0 §19.5: roaming). Template rules of streamable modes
    were assessed by SA-CHECK-MODES already."
-  (flet ((visit (ops)
+  ;; PARAMS, the declaration's parameters, are in scope with their declared
+  ;; types for the static type (XSLT 3.0 §19.1; internal record of 2026-12-06)
+  (flet ((visit (ops &optional params)
            (when (%sa-streamable-source-document-p ops)
-             (sa-body ops :posture :roaming :type xeval::+node-kinds+))))
+             (let ((xeval::*stream-declared-variable-types*
+                     (append (sa-declared-types params) xeval::*stream-declared-variable-types*)))
+               (sa-body ops :posture :roaming :type xeval::+node-kinds+)))))
     (dolist (tmpl (compile-state-templates state))
       (unless (and (xslt-template-pattern tmpl)
                    (or (eq (xslt-template-mode tmpl) :all)
                        (sa-mode-streamable-p (xslt-template-mode tmpl))))
-        (visit (xslt-template-body tmpl))))
+        (visit (xslt-template-body tmpl) (xslt-template-params tmpl))))
     (maphash (lambda (name tmpl)
                (when *sa-trace* (format *sa-trace* "~&NAMED TEMPLATE ~a~%" name))
-               (visit (xslt-template-body tmpl)))
+               (visit (xslt-template-body tmpl) (xslt-template-params tmpl)))
              (compile-state-named state))
     (let ((seen '()))
       (maphash (lambda (key fn) (declare (ignore key))
-                 (unless (member fn seen) (push fn seen) (visit (xslt-function-body fn))))
+                 (unless (member fn seen)
+                   (push fn seen)
+                   (visit (xslt-function-body fn) (xslt-function-params fn))))
                (compile-state-user-functions state)))
     (dolist (g (compile-state-globals state))
       (let ((source (fourth g)))
@@ -1483,6 +1526,8 @@
         (xeval::*stream-type-declines* nil)
         (xeval::*stream-variable-postures* nil)
         (xeval::*stream-variable-types* nil)
+        ;; every global's declared type (XSLT 3.0 §19.1)
+        (xeval::*stream-declared-variable-types* (sa-global-declared-types state))
         ;; XSLT 3.0 §19.10's @processor-extensions processor extensions, on for the XSLT level
         (xeval::*stream-extensions* t)
         (*sa-in-fork* nil)

@@ -46,7 +46,7 @@
    (name-symbol :initform nil
                 :documentation "NAV:NAME of this node — its local name in no namespace —
    interned when the node is built (and again when its tag is set), so NAME
-   is a slot read rather than an INTERN per call (decision 637, internal record plan-0381).
+   is a slot read rather than an INTERN per call (decision of 2026-11-19, internal record of 2026-11-19).
    NIL until then: NAME falls back to the default derivation.")
    (xdm-children :initform :unmade :accessor node-xdm-children
                  :documentation "NAV:CHILD-NODES of a projected node — its elements and the
@@ -176,7 +176,7 @@
    attribute's ATTRS entry name, an element's tag, a document's \"\" —
    interned in no namespace, as the default NAME method derives it
    (NAV:NAMESPACE-URI is \"\" for every code node). A node whose name is
-   not yet set (no tag, no entry) keeps NIL. Decision 637, internal record plan-0381."
+   not yet set (no tag, no entry) keeps NIL. Decision of 2026-11-19, internal record of 2026-11-19."
   (let ((local (if (typep node 'code-attribute)
                    (car (attr-entry node))
                    (and (slot-boundp node 'tag) (nav:local-name node)))))

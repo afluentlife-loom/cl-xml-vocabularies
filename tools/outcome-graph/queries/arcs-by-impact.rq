@@ -1,0 +1,10 @@
+# arcs-by-impact.rq — the session arcs ordered by conformance impact: docs/ontology/queries.rq's
+# Q7, retired by plan-0906 (decision 1794). Needs no inference. Over patterns.ttl
+# (outcome-graph:store :patterns t).
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+SELECT ?arc ?delta
+WHERE {
+  ?arc a :SessionArc ;
+       :deltaTests ?delta .
+}
+ORDER BY DESC(?delta) ?arc

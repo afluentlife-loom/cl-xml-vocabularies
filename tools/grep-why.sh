@@ -1,9 +1,9 @@
 #!/bin/sh
-# tools/grep-why.sh — a DELIBERATE search (internal record plan-0256): the fast path for when
+# tools/grep-why.sh — a DELIBERATE search (internal record of 2026-11-15): the fast path for when
 # plain search is the right tool, taken on purpose and on the record.
 #
 #   tools/grep-why.sh KIND "WHY" -- grep|egrep|fgrep|rg|ack|find ARGS...
-#   tools/grep-why.sh --gap KIND "WHY" [-- CONTEXT...]   # a gap that is not a search (internal record plan-0257)
+#   tools/grep-why.sh --gap KIND "WHY" [-- CONTEXT...]   # a gap that is not a search (internal record of 2026-11-15)
 #   tools/grep-why.sh --report [--all]     # the uses, for judging the instruments
 #   tools/grep-why.sh --kinds
 #
@@ -35,7 +35,7 @@
 #   lapse              a plain search or text edit where an instrument would
 #                      have answered: logged, so a habit shows as a count
 #
-# THE GAP LOG (internal record plan-0257). The rules say "log the gap" once a search for an
+# THE GAP LOG (internal record of 2026-11-15). The rules say "log the gap" once a search for an
 # instrument has failed; this log is where. A gap that is not a search (an
 # editor's refusal, an instrument that would not load) is logged with --gap,
 # which runs nothing: its command column reads "gap:" and the CONTEXT given.

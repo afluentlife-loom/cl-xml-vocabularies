@@ -1,15 +1,20 @@
 ;;;; stp-navigator.lisp — Navigator protocol methods for cxml-stp nodes.
 ;;;;
-;;;; STP is the substrate for XSLT result trees, so we need XPath to
-;;;; traverse it too (e.g. queries inside `xsl:variable` over result
-;;;; fragments). STP has its own class hierarchy (stp:node etc.); these
-;;;; methods mirror the FXML/CXML navigator implementations.
+;;;; STP is a BOUNDARY format: a caller's tree handed in (a sibling
+;;;; project's doc() answer, a test oracle), or a result tree a caller
+;;;; asked for with `:result-sink :tree' (the optional xslt-stp system).
+;;;; The engine's own result trees are piece documents and its
+;;;; stylesheets scaffold documents; this optional system (dom-stp) lets
+;;;; XPath traverse an STP tree when one arrives. STP has its own class
+;;;; hierarchy (stp:node etc.); these methods mirror the FXML/CXML
+;;;; navigator implementations.
 
 (defpackage #:cl-xml-vocabularies/dom/stp
   (:use #:cl)
   (:local-nicknames
     (#:nav #:cl-xml-vocabularies/dom)
-    (#:stp #:cxml-stp)))
+    (#:stp #:cxml-stp)
+    (#:host #:cl-xml-vocabularies/host)))
 
 (in-package #:cl-xml-vocabularies/dom/stp)
 
@@ -20,7 +25,7 @@
 ;;; navigator protocol in navigator.lisp; the STP method is here.
 
 (defvar nav:*non-inheriting-elements*
-  (make-hash-table :test 'eq :weakness :key)
+  (host:make-hash-table* :test 'eq :weakness :key)
   "Result-tree elements built with `inherit-namespaces=\"no\"`.
 
    XSLT 3.0 §11.7 lets a constructed element withhold its namespace
@@ -169,7 +174,7 @@
    trust a DOM:PARSE-XML caller grants, DOM:*TRUST-EXTERNAL* (NIL by
    default; NAV:TRUSTED-ENTITY-RESOLVER), and a refusal reaches the caller
    as err:FODC0016, an ERROR (NAV:CALL-WITH-REFUSAL-AS-ERROR). Until
-   internal record plan-0453 (decision 726) cxml fetched whatever the trust said."
+   internal record of 2026-11-22 (decision of 2026-11-21) cxml fetched whatever the trust said."
   (nav:call-with-refusal-as-error
    "nav:parse-file-to-stp"
    (lambda ()
@@ -228,7 +233,7 @@
 ;; A processing instruction's name is its target (XDM 3.1 §6.6.3: its
 ;; node-name is an xs:QName whose local part is the target, in no
 ;; namespace), as LOCAL-NAME answers above; the STP:NODE method's "" made
-;; name() of a cxml-stp PI "" (internal record plan-0381 S1, internal record plan-0389 R-PI).
+;; name() of a cxml-stp PI "" (internal record of 2026-11-19 S1, internal record of 2026-11-19 R-PI).
 (defmethod nav:qualified-name ((n stp:processing-instruction))
   (or (stp:target n) ""))
 
@@ -399,5 +404,4 @@
     (c14n-result h)))
 
 (defun stp-to-c14n-string (node &key with-comments)
-  (sb-ext:octets-to-string (stp-to-c14n-octets node :with-comments with-comments)
-                           :external-format :utf-8))
+  (cl-xml-vocabularies/text:decode-octets (stp-to-c14n-octets node :with-comments with-comments)))

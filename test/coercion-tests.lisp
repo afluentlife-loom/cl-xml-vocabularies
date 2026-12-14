@@ -105,7 +105,7 @@
   "The error code (a string, \"XPTY0004\") the coercer raises for VALUE
    under CONVENTION, or :NO-ERROR when it returns. Only the engine's
    XPath errors are caught: anything else is the runner's error, a red
-   suite (internal record plan-0144)."
+   suite (internal record of 2026-11-09)."
   (handler-case (progn (call-coerce value convention) :no-error)
     (cl-xml-vocabularies/eval::xpath-evaluation-error (c)
       (princ-to-string (cl-xml-vocabularies/eval::xpath-error-code c)))))
@@ -128,7 +128,7 @@
    name, \"integer\"), derived types included: its XDM type, as the engine
    reports it (XPATH-TYPE-OF: a bare integer is xs:integer, a typed value
    its tag), is TYPE-NAME or derived from it. For the numeric types only,
-   whose keywords are their lower-cased local names. internal record plan-0144: F&O 3.1
+   whose keywords are their lower-cased local names. internal record of 2026-11-09: F&O 3.1
    §4.4.1 guarantees fn:abs (and §4.4's siblings) an instance of the
    argument's primitive numeric type and only MAY return the derived one,
    so the result's type is judged by instance-of, not by representation."
@@ -218,7 +218,7 @@
          5 (call-coerce 5 :numeric))
   (check ":numeric/double-passes-through"
          3.14d0 (call-coerce 3.14d0 :numeric))
-  ;; internal record plan-0144 (review G1): this cell expected the string back, and the
+  ;; internal record of 2026-11-09 (review G1): this cell expected the string back, and the
   ;; coercer's XPTY0004 killed the runner here, 33 cells unrun, while the
   ;; gate booked a constant pass 55. The spec's answer is the error: XPath
   ;; 3.1 §3.1.5.2 (id-function-conversion-rules) casts only untypedAtomic
@@ -228,7 +228,7 @@
   ;; string-to-numeric.
   (check ":numeric/bare-string-does-not-promote"
          "XPTY0004" (call-coerce-error-code "3.1" :numeric))
-  ;; internal record plan-0144: an xs:integer is an instance of xs:numeric, "used
+  ;; internal record of 2026-11-09: an xs:integer is an instance of xs:numeric, "used
   ;; unchanged" (spec:xpath-40#id-item-coercion-rules “Item Coercion
   ;; Rules”); this engine's xs:integer IS the bare
   ;; integer, so the wrapper coming back unwrapped is the same XDM value.
@@ -245,7 +245,7 @@
   (check ":numeric/empty-list-passes-through"
          nil (call-coerce nil :numeric))
   ;; Node promotion: node with numeric content → xs:double; node with
-  ;; non-numeric content → FORG0001. internal record plan-0144: the untypedAtomic "is cast
+  ;; non-numeric content → FORG0001. internal record of 2026-11-09: the untypedAtomic "is cast
   ;; to the expected generalized atomic type" (XPath 3.1 §3.1.5.2), and
   ;; "foo" is in no member's lexical space; NaN is fn:number's answer,
   ;; which only XPath 1.0 compatibility mode applies (to xs:double). The
@@ -295,7 +295,7 @@
   ;; Typed-value preservation — abs of xs:integer should yield xs:integer.
   ;; This is what the morning :numeric regression broke. Pinned so
   ;; any future dispatcher rewrite must keep the type identity.
-  ;; internal record plan-0144: judged by value and instance-of (NUMERIC-INSTANCE-OF-P),
+  ;; internal record of 2026-11-09: judged by value and instance-of (NUMERIC-INSTANCE-OF-P),
   ;; not by wrapper: the engine's xs:integer is a bare integer, and F&O 3.1
   ;; §4.4.1 guarantees abs(xs:short) an xs:integer, the xs:short only
   ;; "may". Both cells compared representations and failed on that alone,
@@ -395,7 +395,7 @@
    (count → xs:integer, string → xs:string) and don't preserve
    input typing."
 
-  ;; internal record plan-0144: the two typed cells judged by instance-of
+  ;; internal record of 2026-11-09: the two typed cells judged by instance-of
   ;; (NUMERIC-INSTANCE-OF-P). F&O 3.1 §4.4.1: "if the type of $arg is an
   ;; instance of type T then the result will also be an instance of T" for
   ;; T among float, double, decimal, integer; a type derived from them

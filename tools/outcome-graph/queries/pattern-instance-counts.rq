@@ -1,0 +1,12 @@
+# pattern-instance-counts.rq — instances per pattern, the ">= 3 -> promote" rule's count:
+# docs/ontology/queries.rq's Q5, retired by plan-0906 (decision 1794). Written for :simple with a
+# property path, as pattern-instances.rq. Over patterns.ttl (outcome-graph:store :patterns t).
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?pattern (COUNT(?inst) AS ?count)
+WHERE {
+  ?inst a ?pattern .
+  ?pattern rdfs:subClassOf+ :Pattern .
+}
+GROUP BY ?pattern
+ORDER BY DESC(?count) ?pattern

@@ -33,6 +33,19 @@ gate ran (a QT4 case a QT3 band ran is not run in QT4 and not declined).
 | qt3 | 3 | 2 | 0 | 1 | 1 |
 | qt4 | 2 | 1 | 1 | 0 | 0 |
 
+## The project's conformance catalogue
+
+Beside the W3C corpora: the cases the census plans derived from the
+specification text that the W3C suites do not test, in their formats
+(data/conformance-catalogue/; docs/conformance-beyond-the-w3c-suites.md has
+them by section), run by the suite conformance-catalogue. Its pass counts its
+cases and three checks of its own (the catalogue is its regeneration, every
+booked case has its reason, the documentation page is its render).
+
+| suite | pass | fail | skip | booked |
+|---|---:|---:|---:|---:|
+| conformance-catalogue | not in this stream | | | |
+
 ## The corpora's suites
 
 The gate labels that run each upstream suite, with their own counts.

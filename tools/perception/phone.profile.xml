@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A tight deployment profile (a phone, an embedded host) as a CHILD REFERENCE of the
+     development profile: every limit narrows one the development image leaves open, and every
+     limit is in units of work (decision of 2026-12-13: "yes,  limits of work in calls and ledger bytes"):
+     member calls, and the bytes the engine asks its quota's ledger for. Time and the host's byte
+     counter are REPORTED beside, never limits, so a slower device never has to widen the frame.
+     A MEASUREMENT, NOT ADOPTED: tools/perception/check-map.xsl reports which doors of a map are
+     within, above, or unmeasured; nothing enforces it. The numbers are a first guess, set before
+     anything was measured (the byte limit carried over from the host-bytes limit it replaces).
+     Grammar: tools/perception/map.rnc (profile). -->
+<profile xmlns="urn:cl-xml-vocabularies:subsystem-map" name="phone" version="0.2"
+         status="measurement-only" parent="development">
+  <limit aspect="code-generated-at-run-time" max="0">No call path from the door reaches CL:COMPILE or CL:EVAL: a phone build generates no code at run time.</limit>
+  <limit aspect="calls-per-call" max="10000">The most subsystem member calls one outermost call of the door may make.</limit>
+  <limit aspect="ledger-bytes-per-call" max="1048576">The most bytes one outermost call of the door may ask the quota's ledger for. Unmeasured where no call ran under a ledger.</limit>
+  <limit aspect="declared-types-at-tight-doors" max="0">A door others rely on (a tight budget) has a proposed type at every position (the count is of positions without one).</limit>
+  <limit aspect="handed-in-specials-read" max="0">The door's closure reads no special that code outside the subsystem writes: its context comes in explicitly.</limit>
+  <reported aspect="ms-per-call">Wall-clock time of the slowest outermost call: reported beside, never a limit.</reported>
+  <reported aspect="host-bytes-per-call">The bytes the host reports consed by the largest outermost call, in 64 KiB regions: reported beside, never a limit.</reported>
+</profile>

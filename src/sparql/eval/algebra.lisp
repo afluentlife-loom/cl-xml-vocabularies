@@ -94,7 +94,7 @@
      ;; §18.2.2.6 sees Join(Z, Filter(F, P)), not of the form Filter, so
      ;; F stays scoped to the nested group. SPARQL 1.1 Query §18.2.2's
      ;; note: `Applying the simpification step after all the translation
-     ;; of graph patterns is the preferred reading.' (internal record plan-0475, W3C
+     ;; of graph patterns is the preferred reading.' (internal record of 2026-11-23, W3C
      ;; dawg-optional-filter-005-not-simplified.)
      (multiple-value-bind (inner-stripped expr)
          (peel-filters (translate-group-graph-pattern (second clause))
@@ -137,7 +137,7 @@
    combined expr is the conjunction. Used by the OPTIONAL translator
    to fold the body's own filters into the LeftJoin's condition per
    SPARQL 1.1 Query §18.2.2.6; LIMIT is their count, so that a filter
-   of a nested group is left inside (internal record plan-0475)."
+   of a nested group is left inside (internal record of 2026-11-23)."
   (let ((conditions nil)
         (current op))
     (loop while (and (consp current)

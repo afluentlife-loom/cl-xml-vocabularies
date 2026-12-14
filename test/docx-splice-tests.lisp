@@ -13,7 +13,7 @@
 ;;;; text and by the runs left: each run as (TEXT FORMATTING...), where
 ;;;; FORMATTING is the local names under <w:rPr> and :TAB for a <w:tab>.
 ;;;;
-;;;; And three line-end cells (internal record plan-0237, decision 393): ARCHIVE:PART over a
+;;;; And three line-end cells (internal record of 2026-11-14, decision of 2026-11-13): ARCHIVE:PART over a
 ;;;; synthetic .docx whose part holds CR LF, CR and CR NEL reads them as
 ;;;; XML 1.0 §2.11 does, the part parsed from its octets
 ;;;; (%DOCX-PART-LINE-END-CELLS).
@@ -26,7 +26,7 @@
 (defun %docx-splice-paragraph (runs-xml)
   "Parse a <w:p> holding RUNS-XML; return the paragraph element. Its UTF-8
    octets are parsed, as ARCHIVE::LOAD-PART-DOCUMENT parses a part's
-   (internal record plan-0237)."
+   (internal record of 2026-11-14)."
   (let ((doc (fxml:parse
               (sb-ext:string-to-octets
                (format nil "<w:p xmlns:w=\"~a\">~a</w:p>" +docx-splice-wml-ns+ runs-xml)
@@ -96,18 +96,18 @@
      (("1") (" and 2" "b")))))
 
 (defun %docx-part-line-end-cells ()
-  "internal record plan-0237 (decision 393): a part's line ends read as XML 1.0 §2.11 reads
+  "internal record of 2026-11-14 (decision of 2026-11-13): a part's line ends read as XML 1.0 §2.11 reads
    them, through ARCHIVE:PART on a SYNTHETIC .docx written here (never
    client material) whose /word/document.xml holds `x EOL y' in an
    attribute and in text. A list of (LABEL OK GOT WANT), GOT and WANT each
    (TEXT-CODES ATTRIBUTE-CODES) of the code points between `x' and ` y': a
    CR LF and a lone CR become a LF (one space in the attribute, §3.3.3),
-   CR NEL a LF then the NEL a 1.0 document keeps. Until internal record plan-0237 the part
+   CR NEL a LF then the NEL a 1.0 document keeps. Until internal record of 2026-11-14 the part
    was decoded to a Lisp string and FXML's string parse kept the CR.
 
    THE FILES ARE WRITTEN IN A SUBDIRECTORY THE CELL MAKES of the temporary
    directory — under the gate, CALL-WITH-PROCESS-TEMPORARY-DIRECTORY's own —
-   and its first cell is that it was made (internal record plan-0300, decision 449). internal record plan-0237
+   and its first cell is that it was made (internal record of 2026-11-15, decision of 2026-11-14). internal record of 2026-11-14
    first named that directory by UIOP:TMPIZE-PATHNAME, which reserves its
    name by creating a FILE of it, so the directory could not be made
    anywhere; RUN-SUITE-FN's report, cut to 80 characters, ended inside

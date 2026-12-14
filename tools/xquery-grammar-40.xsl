@@ -20,7 +20,7 @@
 
   WHAT IT EMITS: the productions, A.4's reserved function names, the
   keyword list of A.1.2's unreserved-name constraint, and A.3.2's two
-  terminal classes (internal record plan-0361: the reader delimits a 4.0 keyword by the
+  terminal classes (internal record of 2026-11-18: the reader delimits a 4.0 keyword by the
   4.0 list, NON-DELIMITING-LITERAL-P).
   The note prose and the anchor graph are the 3.1 artefact's
   (src/xquery/grammar-31.xml); the 4.0 grammar is read as a DELTA over
@@ -35,11 +35,11 @@
   USAGE — tools/xquery-grammar.sh xquery-40 (two stages from the
   TRACKED specs/xquery-40.xml; see that script).
 
-  THE XPATH 4.0 DRAFT (internal record plan-0035 S5, 2026-10-28). Its appendix A.1 has the
+  THE XPATH 4.0 DRAFT (internal record of 2026-10-28 S5, 2026-10-28). Its appendix A.1 has the
   same shape, with its own ids (prod-xpath40-, doc-xpath40-); so the
   production-id prefix, the spec label and the source are parameters,
   defaults the XQuery draft's, as tools/xquery-grammar.xsl's are for the
-  3.1 RECs (internal record plan-0031 S2). The documenting-scrap prefix is the canonical
+  3.1 RECs (internal record of 2026-10-28 S2). The documenting-scrap prefix is the canonical
   one with doc- for prod-. tools/xquery-grammar.sh xpath-40 passes them.
   The prefix tests are in template bodies, not match patterns: a pattern
   naming a parameter is not portable.
@@ -63,7 +63,7 @@
 
   <!-- The draft's date, as the draft states it: the heading its
        `w3c-doctype' anchor marks, `W3C Editor's Draft 13 October 2026'
-       (internal record plan-0037 S0, 2026-10-29), its no-break spaces read as spaces.
+       (internal record of 2026-10-29 S0, 2026-10-29), its no-break spaces read as spaces.
        GENERATE-40 writes it into the generated file's header, which
        named a typed date until then, and refuses an artefact without
        it. -->
@@ -106,7 +106,7 @@
         </xsl:for-each>
       </unreserved-name-keywords>
       <!-- A.3.2 Terminal Delimitation's two terminal classes, COPIED
-           (internal record plan-0361, decision 590). The draft states the separation rule
+           (internal record of 2026-11-18, decision of 2026-11-17). The draft states the separation rule
            over them — "one or more symbol separators are required between
            two consecutive terminal symbols T and U … when … T and U are
            both non-delimiting terminal symbols" — and its lists are not

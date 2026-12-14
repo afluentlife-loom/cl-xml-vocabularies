@@ -1,8 +1,8 @@
 ;;;; closures.lisp — the XPath IR compiled ONCE per expression into a tree
-;;;; of closures, beside the interpreter (internal record plan-0703, decision 1204: the
-;;;; slice; the design is internal record plan-0703 (design.md)).
+;;;; of closures, beside the interpreter (internal record of 2026-12-02, decision of 2026-12-02: the
+;;;; slice; the design is internal record of 2026-12-02).
 ;;;;
-;;;; WHAT IS COMPILED. The node kinds internal record plan-0703's census put above 80% of
+;;;; WHAT IS COMPILED. The node kinds internal record of 2026-12-02's census put above 80% of
 ;;;; the nodes the transform cases evaluate, each a closure of the
 ;;;; environment: the three stamps every XSLT expression carries
 ;;;; (:XPATH-1.0-COMPAT, :IN-SCOPE-NAMESPACES, :DEFAULT-ELEMENT-NAMESPACE),
@@ -19,7 +19,7 @@
 ;;;; by their closures instead of by EVAL-XPATH-IR. A compiled comparison evaluates its operands by their
 ;;;; closures, left then right, and calls the arm's own tail
 ;;;; (%GENERAL-COMPARISON-OF): handed an evaluator, the arm cost more than
-;;;; the dispatch it saved (internal record plan-0703 S2, map-wordmap1-1). A leaf or a
+;;;; the dispatch it saved (internal record of 2026-12-02 S2, map-wordmap1-1). A leaf or a
 ;;;; stamp is the interpreter's arm written out, calling the same doors (the
 ;;;; context item's checks, the variable's lookup and refusals). Every
 ;;;; closure ticks the meter where EVAL-XPATH-IR ticks, before its work, so
@@ -48,10 +48,10 @@
    closures: :HOT, from its second evaluation (an expression evaluated once —
    xsl:evaluate's, a streamed door's — is never compiled); :ALWAYS, from
    its first (the differential's mode: every door evaluation compiled);
-   NIL, never (the interpreter, EVAL-XPATH-IR). internal record plan-0703.")
+   NIL, never (the interpreter, EVAL-XPATH-IR). internal record of 2026-12-02.")
 
 (defvar *compiled-ir-memo*
-  (make-hash-table :test 'eq :synchronized t :weakness :key)
+  (host:make-hash-table* :test 'eq :synchronized t :weakness :key)
   "An expression's IR, by identity -> its compiled closure (COMPILE-IR), or
    :SEEN after its first evaluation under :HOT.
    Weak on the key, like *CALL-SITE-MEMO*, so an expression's closures go
@@ -62,7 +62,7 @@
   "*COMPILED-IR-MEMO*'s front: 256 entries (IR . CLOSURE), the
    slot an IR's address picks (%COMPILED-IR-SLOT). A weak table is locked,
    and a door is entered once an evaluation — 2,106,556 times over
-   internal record plan-0644's cases with a source (internal record plan-0703 S1) — so the hot expressions
+   internal record of 2026-11-29's cases with a source (internal record of 2026-12-02 S1) — so the hot expressions
    are answered here: one indexed read and an EQ test. An entry is replaced
    whole, so a thread reads it or its successor. The address is a hint
    only: a collection that moves an IR sends it to another slot, where it
@@ -180,6 +180,13 @@
           (%compiled-node (env)
             (let ((nav:*default-element-namespace* namespace))
               (funcall (the function body) env)))))
+       ;; the language stamp (EVAL-XPATH-IR's arm; decision of 2026-12-04)
+       (:xpath-language-version
+        (let ((version (second ir))
+              (body (compile-ir (third ir))))
+          (%compiled-node (env)
+            (let ((ck:*language-version* version))
+              (funcall (the function body) env)))))
        (:context-item
         (%compiled-node (env)
           (resolve-context-item-checks (environment-context-item env))))
@@ -224,7 +231,7 @@
    slot, and an expression evaluated once a transform would be sighted
    afresh at every transform."
   (let* ((front *compiled-ir-front*)
-         (slot (logand (ash (sb-kernel:get-lisp-obj-address ir) -4) 255))
+         (slot (logand (ash (host:get-lisp-obj-address ir) -4) 255))
          (entry (svref front slot)))
     (declare (type simple-vector front))
     (if (and entry (eq (car entry) ir) (functionp (cdr entry)))
@@ -247,7 +254,7 @@
    closures (COMPILE-IR) once *COMPILE-XPATH-IR* says so and EVAL-XPATH-IR
    is still the definition this file was loaded over (*INTERPRETER*), else
    by EVAL-XPATH-IR. The door of XSLT::EVAL-XPATH-IN-CONTEXT and of
-   EVAL-IR-WITH-ENVIRONMENT (internal record plan-0703)."
+   EVAL-IR-WITH-ENVIRONMENT (internal record of 2026-12-02)."
   (let ((mode *compile-xpath-ir*))
     (if (and mode (consp ir) (eq #'eval-xpath-ir *interpreter*))
         (let ((closure (%compiled-closure ir mode)))

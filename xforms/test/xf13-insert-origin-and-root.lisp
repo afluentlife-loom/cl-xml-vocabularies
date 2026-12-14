@@ -1,9 +1,9 @@
-;;;; xforms/test/xf13-insert-origin-and-root.lisp — XF13 (internal record plan-0745, decisions 1272
+;;;; xforms/test/xf13-insert-origin-and-root.lisp — XF13 (internal record of 2026-12-04, decisions of 2026-12-04
 ;;;; and 1273): an insert's clones are copies of its origins as they stood before
 ;;;; the action, and of several elements at an instance's root element the last
 ;;;; stays. Each expected value is the specification's, its sentence in the
 ;;;; label; the census the cells were drawn from is
-;;;; internal record plan-0745 (instruments/census.lisp).
+;;;; internal record of 2026-12-04.
 
 (in-package #:cl-xml-vocabularies-xforms/test)
 
@@ -60,7 +60,7 @@
          :test #'equal))
 
 (defun test-xf13-holds-log ()
-  "The change log's records of such an insert (internal record plan-0741), and a client that applies
+  "The change log's records of such an insert (internal record of 2026-12-04), and a client that applies
    them."
   (let ((replayed (xf11-replay "<d:r xmlns:d='urn:d'><d:a><d:i>1</d:i></d:a></d:r>" '(nil)
                                (xf11-form "<d:s><!--c--></d:s>" "" ""
@@ -107,7 +107,7 @@
          :test #'equal))
 
 (defun test-xf13-root-log ()
-  "A client of the change log (internal record plan-0741) after such an insert."
+  "A client of the change log (internal record of 2026-12-04) after such an insert."
   (check "xf13 the change log, two elements at the root element: no record addresses a document's own child, the client fetches and holds the document"
          (list :fetch "<d:b xmlns:d=\"urn:d\">2</d:b>" '())
          (handler-case
@@ -118,7 +118,7 @@
          :test #'equal))
 
 (defun test-xquery-reader-xf13-insert-origin-and-root ()
-  "XF13 (internal record plan-0745, decisions 1272 and 1273)."
+  "XF13 (internal record of 2026-12-04, decisions of 2026-12-04 and 2026-12-04)."
   (format t "~%--- XF13: an insert's origins as they stood, and several at the root element ---~%")
   (test-xf13-holds)
   (test-xf13-holds-log)

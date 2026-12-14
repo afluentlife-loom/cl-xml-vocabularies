@@ -1,9 +1,9 @@
-;;;; xforms/test/xf14-root-comment-insert.lisp — XF14 (internal record plan-0749, decision 1278): an
+;;;; xforms/test/xf14-root-comment-insert.lisp — XF14 (internal record of 2026-12-04, decision of 2026-12-04): an
 ;;;; insert beside an instance's root element. An element inserted at a comment or a
 ;;;; processing instruction beside it deletes the root element and goes in beside
 ;;;; that node, which stays. Each expected value is XForms 1.1 §10.3's, its sentence in
 ;;;; the label; the census the cells were drawn from is
-;;;; internal record plan-0749 (instruments/census.lisp).
+;;;; internal record of 2026-12-04.
 
 (in-package #:cl-xml-vocabularies-xforms/test)
 
@@ -85,7 +85,7 @@
 
 (defun test-xf14-root ()
   (loop for (label document binding origin children inserted) in +xf14-root+
-        do (check (format nil "xf14 decision 1278: a comment or processing instruction at the root element goes after it (XForms 1.1 §10.3 ignores position there and names no side); elsewhere \"immediately before or after the insert location node\", \"in the order they were cloned\": ~a" label)
+        do (check (format nil "xf14 decision of 2026-12-04: a comment or processing instruction at the root element goes after it (XForms 1.1 §10.3 ignores position there and names no side); elsewhere \"immediately before or after the insert location node\", \"in the order they were cloned\": ~a" label)
                   (list children (format nil "~{~a~^|~}" inserted) inserted '())
                   (xf14-run (if (eq document :hosted) +xf14-hosted+ "<d:r xmlns:d='urn:d' k='r0'>r<d:a>1</d:a></d:r>")
                             (format nil "~a origin=\"let $s := instance('aux') return (~a)\"" binding origin)
@@ -93,7 +93,7 @@
                   :test #'equal)))
 
 (defun test-xf14-log ()
-  "A client of the change log (internal record plan-0741) after such an insert: the deletion and
+  "A client of the change log (internal record of 2026-12-04) after such an insert: the deletion and
    the insertion address no child of a document node, so it fetches."
   (loop for (label action text)
           in '(("an element after the comment after the root element"
@@ -112,7 +112,7 @@
                   :test #'equal)))
 
 (defun test-xquery-reader-xf14-root-comment-insert ()
-  "XF14 (internal record plan-0749, decision 1278)."
+  "XF14 (internal record of 2026-12-04, decision of 2026-12-04)."
   (format t "~%--- XF14: an insert beside an instance's root element ---~%")
   (test-xf14-beside)
   (test-xf14-root)

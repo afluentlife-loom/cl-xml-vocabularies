@@ -1,9 +1,9 @@
 ;;;; change-log.lisp — documents edited in sets, and what each set touched
-;;;; (internal record plan-0734, decision 1259).
+;;;; (internal record of 2026-12-04, decision of 2026-12-03).
 ;;;;
 ;;;; A CHANGE-LOG owns the documents under one root that are edited through it.
 ;;;; COMMIT-CHANGES makes one set of edits of one document, each through
-;;;; DOM:APPLY-CHANGE (internal record plan-0733): all of them or none, the file written before
+;;;; DOM:APPLY-CHANGE (internal record of 2026-12-03): all of them or none, the file written before
 ;;;; anyone is told, then one CHANGE-SET with the next revision. It is
 ;;;; xforms/src/form-feed.lisp's feed for files — consecutive revisions, every
 ;;;; reader in one order, the sets after R for who asks SINCE R — with three
@@ -20,7 +20,7 @@
 ;;;; WHO EDITS. Every editor of the engine's documents edits through
 ;;;; DOM:APPLY-CHANGE, so a set is what is edited while its function runs,
 ;;;; whoever asked: the function's own EDIT, an XQuery Update list, a form over
-;;;; the document (internal record plan-0741). A DOM:CHANGE-RECORDER is asked before each edit,
+;;;; the document (internal record of 2026-12-04). A DOM:CHANGE-RECORDER is asked before each edit,
 ;;;; while the target has its address (EDIT-RECORDER).
 ;;;;
 ;;;; WHAT A SET TOUCHED is asked for each ASSEMBLY opened: a document whose
@@ -72,7 +72,9 @@
   ((revision :initarg :revision :reader set-revision)
    (name :initarg :name :reader set-name :documentation "The document it changed, LIVE-NAME.")
    (touched :initarg :touched :reader set-touched
-            :documentation "(LIVE-ASSEMBLY . WHAT) for each assembly it touched: WHAT a list of TOUCHED-FRAGMENTs, or :ASSEMBLY when it changed the assembly's own document."))
+            :documentation "(LIVE-ASSEMBLY . WHAT) for each assembly it touched: WHAT a list of TOUCHED-FRAGMENTs, or :ASSEMBLY when it changed the assembly's own document.")
+   (history :initarg :history :initform nil :reader set-history
+            :documentation "The revision of the document's edit history (DOM::DOCUMENT-EDIT-HISTORY) whose set this is: its change records there, in the order made (internal record of 2026-12-06). NIL for a file changed by another hand, which no edit made."))
   (:documentation "One set of edits, applied and written."))
 
 (defclass change-log ()
@@ -84,8 +86,8 @@
    (documents :initform (make-hash-table :test 'equal) :reader log-documents)
    (assemblies :initform (make-hash-table :test 'equal) :reader log-assemblies)
    (closed :initform nil :accessor log-closed-p)
-   (lock :initform (sb-thread:make-mutex :name "change-log") :reader log-lock)
-   (changed :initform (sb-thread:make-waitqueue :name "change-log") :reader log-changed
+   (lock :initform (host:make-mutex :name "change-log") :reader log-lock)
+   (changed :initform (host:make-waitqueue :name "change-log") :reader log-changed
             :documentation "Broadcast at each set and when the log is closed."))
   (:documentation "The documents edited under one root and the sets of edits
    made of them (the file's head)."))
@@ -99,9 +101,9 @@
 
 (defun close-change-log (log)
   "End LOG: every stream waiting on it ends."
-  (sb-thread:with-mutex ((log-lock log))
+  (host:with-mutex ((log-lock log))
     (setf (log-closed-p log) t)
-    (sb-thread:condition-broadcast (log-changed log)))
+    (host:condition-broadcast (log-changed log)))
   nil)
 
 (defun resolve-under-root (log name)
@@ -204,7 +206,7 @@
    already there updated. `merge': false is an edit that leaves the text under
    its parent as it falls, an empty text node kept too, since the paths after it
    count those nodes; `merge-text' then merges what is under its path, once
-   (internal record plan-0741)."
+   (internal record of 2026-12-04)."
   (let* ((on-attribute (eq (dom:node-type target) :attribute))
          (attribute (and on-attribute (name-json (dom::node-name-parts target))))
          (attributes (and content (eq (dom:node-type (first content)) :attribute)
@@ -231,21 +233,22 @@
                    "content" inserts "value" written
                    "merge" (and unmerged "false")))))
 
-(defun publish-set (log live touched)
+(defun publish-set (log live touched &optional history)
   "The next revision, a CHANGE-SET of LIVE's document that touched TOUCHED
-   (SET-TOUCHED's form), retained, the oldest past the window dropped, and
-   every stream woken. An assembly whose own document it is reads its includes
+   (SET-TOUCHED's form) and is HISTORY's set of the document's edit history
+   (NIL: no edit's), retained, the oldest past the window dropped, and every
+   stream woken. An assembly whose own document it is reads its includes
    again. LOG's lock is held by the caller. Answers the revision."
   (loop for assembly being the hash-values of (log-assemblies log)
         when (equal (assembly-path assembly) (live-path live))
           do (setf touched (acons assembly :assembly (remove assembly touched :key #'car))
                    (assembly-watches assembly) (assembly-includes log (assembly-path assembly))))
   (push (make-instance 'change-set :revision (incf (log-revision log))
-                                   :name (live-name live) :touched touched)
+                                   :name (live-name live) :touched touched :history history)
         (log-sets log))
   (let ((past (nthcdr (1- (log-window log)) (log-sets log))))
     (when past (setf (cdr past) nil)))
-  (sb-thread:condition-broadcast (log-changed log))
+  (host:condition-broadcast (log-changed log))
   (log-revision log))
 
 (defun touched-by (log live judge)
@@ -269,24 +272,48 @@
         ((every #'dom:node-p nodes) (serialize-result nodes))
         (t nodes)))
 
+(defun beside-root (document)
+  "Each of DOCUMENT's children beside its root element — a comment or processing
+   instruction — as its kind, name and string, in order: what a reading compares
+   to tell a change there (REREAD-DOCUMENT), whatever the fragments' texts say."
+  (loop for node in (dom:child-nodes document)
+        unless (eq (dom:node-type node) :element)
+          collect (list (dom:node-type node) (dom:local-name node) (dom:string-value node))))
+
+(defun of-root-element-p (nodes document)
+  "Is one of NODES DOCUMENT's root element, or in it?"
+  (let ((element (dom:document-element document)))
+    (and element
+         (some (lambda (n)
+                 (and (dom:node-p n)
+                      (loop for m = n then (dom:parent-node m) while m thereis (eq m element))))
+               nodes))))
+
 (defun reread-document (log live)
   "LIVE's file read again when it is not what LOG last read or wrote; the
    revision of the set that tells it, or NIL when it is. With no change records,
-   a fragment is touched when its text differs, and is to be fetched again.
-   LOG's lock is held by the caller; a file that does not parse changes
-   nothing and is the caller's error."
+   a fragment is touched when its text differs, and is to be fetched again; and
+   when the document's children beside its root element differ — a comment or
+   processing instruction put, taken or changed there — so is every fragment of
+   the root element or in it, as an edit there is told (XINCLUDE:INCLUDE-TOUCHED-P's
+   :DOCUMENT; decision of 2026-12-05, internal record of 2026-12-06: until then such a reading told only the
+   fragments whose text moved). LOG's lock is held by the caller; a file that
+   does not parse changes nothing and is the caller's error."
   (let ((octets (alexandria:read-file-into-byte-vector (live-path live))))
     (unless (same-octets-p octets (live-octets live))
-      (let ((before (parse-live (live-octets live) (live-path live)))
-            (after (parse-live octets (live-path live))))
+      (let* ((before (parse-live (live-octets live) (live-path live)))
+             (after (parse-live octets (live-path live)))
+             (beside (not (equal (beside-root before) (beside-root after)))))
         (setf (live-root live) after
               (live-octets live) octets
               (live-doctype-p live) (holds-doctype-p octets))
         (publish-set log live
                      (touched-by log live
                                  (lambda (watched)
-                                   (let ((was (nodes-text (xinclude:rewatch watched before))))
-                                     (not (equal was (nodes-text (xinclude:rewatch watched after))))))))))))
+                                   (let* ((was (nodes-text (xinclude:rewatch watched before)))
+                                          (now (xinclude:rewatch watched after)))
+                                     (or (not (equal was (nodes-text now)))
+                                         (and beside (of-root-element-p now after)))))))))))
 
 (defun refresh-document (log name &optional write)
   "Tell LOG that the file NAME may have been changed by another hand: the
@@ -294,10 +321,10 @@
    LOG holds reads it. With WRITE, a function that changes the file, it is
    called under LOG's lock between two such readings, so no set is made beside
    it: what a third hand had put there is told before WRITE takes it away, then
-   what WRITE left (internal record plan-0741). A text that is not well-formed is then told by
+   what WRITE left (internal record of 2026-12-04). A text that is not well-formed is then told by
    no set; the fragment endpoint answers 400 for it, and the next reading of one
    that is tells what differs from the last that was."
-  (sb-thread:with-mutex ((log-lock log))
+  (host:with-mutex ((log-lock log))
     (flet ((reread ()
              (let* ((path (resolve-under-root log name))
                     (live (and path (gethash (namestring path) (log-documents log)))))
@@ -401,34 +428,41 @@
    of the document while FUNCTION runs is one of the set as well, since all are
    made by DOM:APPLY-CHANGE: an XQuery Update list whose targets are the
    document's nodes, and the actions of a form whose instance data it is
-   (internal record plan-0741). The file is written, then the set published. Any way out of
+   (internal record of 2026-12-04). The file is written, then the set published. Any way out of
    FUNCTION but its return, and a document that would not be written
    (SOURCE-REFUSED), leaves the document and the file as they were and publishes
    nothing; so does a set of no edits, which answers NIL. FUNCTION runs under
    LOG's lock, so it calls nothing else of LOG's. The document is another object
    once another hand has changed the file (REREAD-DOCUMENT): what keeps its
    nodes from one set to the next, as a form does, asks that it is the same."
-  (sb-thread:with-mutex ((log-lock log))
+  (host:with-mutex ((log-lock log))
     (let* ((live (editable-document log name))
            (document (live-root live))
            (watches (loop for assembly being the hash-values of (log-assemblies log)
                           append (loop for (of . watched) in (assembly-watches assembly)
                                        when (eq of live) collect watched)))
            (recorder (edit-recorder document watches))
-           (checkpoint (dom::pd-checkpoint (dom::pn-document document)))
-           (written nil))
-      (unwind-protect
-           (progn
-             (let ((dom:*change-recorder* recorder))
-               (funcall function document #'dom:apply-change))
-             (when (dom:recorder-told recorder) (write-live live))
-             (setf written t))
-        (unless written (dom::pd-restore checkpoint)))
+           (pd (dom::pn-document document))
+           (before (getf (first (dom::document-edit-history pd)) :revision)))
+      ;; one edit set (internal record of 2026-12-06, decision of 2026-12-05): any way out of it but its
+      ;; return rolls the edits back by the journal, a refused write included;
+      ;; an XQuery Update list inside it is a savepoint of it. Until internal record of 2026-12-06
+      ;; a whole-document copy (DOM::PD-CHECKPOINT) restored by DOM::PD-RESTORE.
+      (dom::with-edit-set (:documents (list pd) :label (list :change-log (live-name live)))
+        (let ((dom:*change-recorder* recorder))
+          (funcall function document #'dom:apply-change))
+        (when (dom:recorder-told recorder) (write-live live)))
+      ;; a VIEW of the edit history (internal record of 2026-12-06, decision of 2026-12-05): what the
+      ;; recorder was told is what the set kept, a savepoint rolled back inside
+      ;; it told of none (CALL-WITH-EDIT-SET); the change set names the
+      ;; history's set, the newest, which is all a reader since R needs of it
       (when (dom:recorder-told recorder)
-        (publish-set log live
-                     (touched-by log live
-                                 (lambda (watched)
-                                   (told-fragment watched document (dom:recorder-told recorder)))))))))
+        (let ((kept (getf (first (dom::document-edit-history pd)) :revision)))
+          (publish-set log live
+                       (touched-by log live
+                                   (lambda (watched)
+                                     (told-fragment watched document (dom:recorder-told recorder))))
+                       (and kept (not (eql kept before)) kept)))))))
 
 (defun revision-id (log &optional (revision (log-revision log)))
   "REVISION as LOG names it to a client, R-TOKEN."

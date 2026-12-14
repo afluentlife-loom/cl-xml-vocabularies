@@ -120,9 +120,9 @@
   (equal (canonical-key a) (canonical-key b)))
 
 (defun same-key-hash (k)
-  (sxhash (canonical-key k)))
+  (host:equal-hash (canonical-key k)))
 
-(sb-ext:define-hash-table-test same-key-p same-key-hash)
+(host:define-hash-table-test same-key-p same-key-hash)
 
 ;; The protocol owns the representation; the key semantics are this
 ;; package's, installed here because they need the fn: value types.

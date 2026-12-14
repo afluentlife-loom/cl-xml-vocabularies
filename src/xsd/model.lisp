@@ -95,7 +95,7 @@
                                {assertions} the spec gives the type begin with
                                its base's: XSD-EFFECTIVE-ASSERTIONS composes
                                them, as the validator composes a content model
-                               (added internal record plan-0481).")))
+                               (added internal record of 2026-11-24).")))
 
 (defmethod print-object ((type xsd-type) stream)
   (print-unreadable-object (type stream :type t :identity nil)
@@ -361,13 +361,13 @@
    "An Assertion component — XSD 1.1 Part 1 §3.13.1: {test}, an XPath
     Expression property record ({namespace bindings}, {default namespace},
     {expression}). One per xs:assert (a complex type's) or xs:assertion (a
-    simple type's assertions facet). Added internal record plan-0481."))
+    simple type's assertions facet). Added internal record of 2026-11-24."))
 
 (defvar *assertion-types-built* 0
   "How many Assertion components (XSD-ASSERTION) this image has read into a
    type: zero until a schema with an xs:assert or xs:assertion is
    canonicalised, so a validation in an image without one keeps no
-   *ASSERTION-NODE-TYPES* table (internal record plan-0481).")
+   *ASSERTION-NODE-TYPES* table (internal record of 2026-11-24).")
 
 (defun xsd-effective-assertions (type)
   "TYPE's {assertions}, base first: XSD 1.1 Part 1 §3.4.2's mapping for a
@@ -457,7 +457,7 @@
                       wildcard (an intersection or union,
                       XSD 1.1 Part 1 §3.6.2.2, XSD 1.1 Part 1 §3.4.2.5) holds its constraint resolved
                       instead: (:ENUMERATION . URIS) or (:NOT . URIS),
-                      absent spelled \"\" (internal record plan-0531,
+                      absent spelled \"\" (internal record of 2026-11-25,
                       NAMESPACE-CONSTRAINT-ADMITS-P).")
    (process-contents :initarg :process-contents
                      :reader wildcard-process-contents
@@ -556,10 +556,10 @@
            — one a wildcard admitted, or one met in lax descent — whose
            governing declaration is the global one (2026-10-11), and for a use
            by reference that gives none (ATTRIBUTE-USE-EFFECTIVE-CONSTRAINT;
-           internal record plan-0753).")
+           internal record of 2026-12-04).")
    (default :initarg :default :reader attribute-decl-default :initform nil
             :documentation
-            "As FIXED, of variety default (internal record plan-0753).")))
+            "As FIXED, of variety default (internal record of 2026-12-04).")))
 
 (defmethod print-object ((a xsd-attribute-decl) stream)
   (print-unreadable-object (a stream :type t :identity nil)
@@ -576,7 +576,7 @@
                      "ATTRIBUTE-USE-VALUE-CONSTRAINT's answer, the {lexical form} an
                       absent attribute has or NIL, once asked: the use's schema is
                       built and changes no more, and every reading of a typed
-                      element's attributes asks it of each use (internal record plan-0753).")
+                      element's attributes asks it of each use (internal record of 2026-12-04).")
    (ref-prefix :initarg :ref-prefix :reader attribute-use-ref-prefix :initform nil
                :documentation
                "The prefix the schema DOCUMENT wrote in this use's ref=

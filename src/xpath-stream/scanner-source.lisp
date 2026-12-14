@@ -32,14 +32,14 @@
 ;;;; named function.
 ;;;;
 ;;;; NAMES. The fold matches a name by EQ on its expanded name's symbol
-;;;; (RUN-STREAM-QUERY's STEP-MATCHES-P, internal record plan-0385), so the scan runs
+;;;; (RUN-STREAM-QUERY's STEP-MATCHES-P, internal record of 2026-11-19), so the scan runs
 ;;;; with :SYMBOLS on and XML-START-ELEMENT below hands the scanner's own
 ;;;; symbol on (XEVENT-SYM), with its already-resolved URI. The scan
 ;;;; interns once per DISTINCT name (%EVENT-SYMBOL's cache): 3.4% on a
-;;;; 4.8 MB drain (internal record plan-0385 S1). backlog_scan_performance CLOSED-2
+;;;; 4.8 MB drain (internal record of 2026-11-19 S1). backlog_scan_performance CLOSED-2
 ;;;; (2026-08-22) had measured an INTERN per element as a net loss
 ;;;; against STRING=, and the fold kept a string arm for this source
-;;;; until internal record plan-0385.
+;;;; until internal record of 2026-11-19.
 
 (in-package :cl-xml-vocabularies/xpath-stream)
 
@@ -68,7 +68,7 @@
 (defmethod dom:xml-start-element ((h scanner-bridge) prefix local uri namespaces
                                   attributes &optional symbol)
   ;; SYMBOL is the element's expanded name as the scan interned it
-  ;; (:SYMBOLS is on in MAP-EVENTS below, internal record plan-0385): the one thing the
+  ;; (:SYMBOLS is on in MAP-EVENTS below, internal record of 2026-11-19): the one thing the
   ;; fold's name test compares. URI is NO LONGER discarded either: the
   ;; scanner has already resolved it (%EVENT-URI's own cost, paid
   ;; regardless).

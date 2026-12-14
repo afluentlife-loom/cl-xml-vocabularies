@@ -30,7 +30,7 @@
 ;;;;        --eval '(asdf:load-system "cl-xml-vocabularies/xquery")' \
 ;;;;        --eval '(ql:quickload "cl-xml-vocabularies/test")' \
 ;;;;        --eval '(asdf:load-system "cl-xml-vocabularies/xsd-test")' \
-;;;;        --eval '(asdf:load-system :cl-xml-vocabularies/xslt-stp)' \
+;;;;        --eval '(asdf:load-system :cl-xml-vocabularies/dom-stp)' \
 ;;;;        --load tools/corpus-cache.lisp \
 ;;;;        --load tools/xsd-frames-differential.lisp \
 ;;;;        --load tools/dtd-stream-differential.lisp \
@@ -43,8 +43,8 @@
 ;; The tools/ files this one reads (xfd:, xmlconf::), LOADed here when
 ;; their package is absent, in VALIDATION-DIFFERENTIALS:PARTIAL's order: the
 ;; file must LOAD cold by itself, as cold-compile-guard's third check LOADs
-;; every tools/ file the gate LOADs (internal record plan-0131), alone in a fork holding only
-;; the systems — since internal record plan-0146 S4 that set holds this file (integration i75).
+;; every tools/ file the gate LOADs (internal record of 2026-11-09), alone in a fork holding only
+;; the systems — since internal record of 2026-11-09 S4 that set holds this file (integration i75).
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (dolist (row '(("CORPUS-CACHE" . "tools/corpus-cache.lisp")
                  ("XMLCONF" . "tools/xmlconf.lisp")

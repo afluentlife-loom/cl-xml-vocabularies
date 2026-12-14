@@ -1,5 +1,7 @@
 # Auto-routing + thread safety — scope
 
+<!-- audience: contributor -->
+
 **Scoped 2026-08-20 on branch `lazy-dfa`** (the arc it follows from);
 build happens on its own branch after the current stack merges.
 Narrative: `memory/narrative/lazy-dfa-2026-08.md`. Two workstreams,

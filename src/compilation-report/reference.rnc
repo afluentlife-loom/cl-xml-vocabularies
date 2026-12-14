@@ -1,0 +1,44 @@
+# reference.rnc — the grammar of an architect's REFERENCE, version 0.1 (internal record of 2026-12-11,
+# decision of 2026-12-11; internal record of 2026-12-11's design.md §3).
+#
+# A reference says what is ALLOWED, per subsystem: limits on what a compilation
+# report observes. It is written by a person; the compiler never writes one.
+#
+#   public-components  the most components a package may make public, final or
+#                      abstract (a count)
+#   globals-read       the most global variables and parameters any one component
+#                      may read (a count)
+#   sweep              the furthest a template rule may reach into its input:
+#                      motionless < consuming < free-ranging
+#
+# A limit holds for its element and everything below it. A subsystem may TIGHTEN an
+# ancestor's limit and never loosen it: the effective limit is the tightest on the
+# path from the root. A reference whose child limit is looser than an ancestor's does
+# not LOAD (LOAD-REFERENCE signals REFERENCE-LOOSENS, naming the limit) — the rule
+# XSLT 3.0 applies to visibility (§3.5.3.2 XTSE3040, §3.5.3.3 XTSE3060). That rule is
+# a STARTING POINT (decision of 2026-12-11), to be revisited with use.
+
+default namespace = "urn:cl-xml-vocabularies:compilation-reference"
+
+start =
+  element reference {
+    attribute version { "0.1" },
+    limit*,
+    subsystem*
+  }
+
+limit =
+  element limit {
+    attribute aspect { "public-components" | "globals-read" | "sweep" },
+    attribute max { text },
+    empty
+  }
+
+# a subsystem selects packages by package name, or by module path prefix
+subsystem =
+  element subsystem {
+    attribute name { text },
+    (attribute package { text } | attribute module { text }),
+    limit*,
+    subsystem*
+  }

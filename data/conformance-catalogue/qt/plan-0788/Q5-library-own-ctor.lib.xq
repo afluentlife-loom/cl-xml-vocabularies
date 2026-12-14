@@ -1,0 +1,1 @@
+module namespace geo="urn:geo-f"; import schema namespace g="urn:s" at "s_int.xsd"; declare function geo:ok($x as xs:string) as xs:boolean { $x castable as Q{urn:s}T }; declare function geo:make() { Q{urn:s}T("5") };

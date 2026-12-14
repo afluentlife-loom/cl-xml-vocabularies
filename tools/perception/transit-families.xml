@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The transit map's LINES as data: the spec families, a citation's spec key mapped to its family
+     by the first prefix that matches (case-insensitive, in document order), the families in their
+     QT order (XML, XSD and XDM at the bottom of the stack, the side branches after), each with its
+     line colour. Carried over unchanged from the geometry review's instruments/families.py (FAMILY,
+     ORDER) and instruments/transit.py (COL, MIN); read by tools/perception/dashboard.xsl.
+     Grammar: tools/perception/transit.rnc. -->
+<families xmlns="urn:cl-xml-vocabularies:subsystem-map" min="5">
+  <prefix key="XDM" family="XDM"/>
+  <prefix key="FN-" family="F&amp;O"/>
+  <prefix key="XPATH" family="XPath"/>
+  <prefix key="SER" family="Serialization"/>
+  <prefix key="XSLT" family="XSLT"/>
+  <prefix key="XQUF" family="XQuery Update"/>
+  <prefix key="XQUERYX" family="XQuery"/>
+  <prefix key="XQUERY" family="XQuery"/>
+  <prefix key="XSD" family="XSD"/>
+  <prefix key="XML-NAMES" family="XML"/>
+  <prefix key="XML-1" family="XML"/>
+  <prefix key="SPARQL" family="RDF/SPARQL"/>
+  <prefix key="RDF" family="RDF/SPARQL"/>
+  <prefix key="TURTLE" family="RDF/SPARQL"/>
+  <prefix key="RELAXNG" family="RELAX NG"/>
+  <prefix key="XLINK" family="XLink/XPointer/XInclude"/>
+  <prefix key="XPOINTER" family="XLink/XPointer/XInclude"/>
+  <prefix key="XINCLUDE" family="XLink/XPointer/XInclude"/>
+  <prefix key="RFC" family="RFCs"/>
+  <prefix key="SCHEMATRON" family="Schematron"/>
+  <family name="XML" colour="#8c564b"/>
+  <family name="XSD" colour="#bcbd22"/>
+  <family name="XDM" colour="#7f7f7f"/>
+  <family name="F&amp;O" colour="#2ca02c"/>
+  <family name="XPath" colour="#1f77b4"/>
+  <family name="Serialization" colour="#17becf"/>
+  <family name="XSLT" colour="#d62728"/>
+  <family name="XQuery" colour="#9467bd"/>
+  <family name="XQuery Update" colour="#e377c2"/>
+  <family name="RDF/SPARQL" colour="#ff7f0e"/>
+  <family name="RELAX NG" colour="#393b79"/>
+  <family name="XLink/XPointer/XInclude" colour="#637939"/>
+  <family name="RFCs" colour="#aaaaaa"/>
+  <family name="Schematron" colour="#843c39"/>
+</families>

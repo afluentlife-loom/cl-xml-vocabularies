@@ -31,14 +31,14 @@
   (xf::write-value fm (first (xf:form-model-items fm key)) value))
 
 (defun xf3c-models-of (names)
-  "XF3's rebinding model (decision 458): a d:node per NAME, each @name
+  "XF3's rebinding model (decision of 2026-11-14): a d:node per NAME, each @name
    bound under kn."
   (format nil "<xf:model id='m'><xf:instance><d:r>~{<d:node name='~a'/>~}</d:r></xf:instance><xf:bind id='kn' nodeset='d:node/@name'/></xf:model>"
           names))
 
 (defparameter +xf3c-rebind-body+
   "<xf:input id='title' ref='d:node[1]/@name'><xf:label>First</xf:label></xf:input><xf:trigger><xf:label>drop first</xf:label><xf:delete ev:event='DOMActivate' nodeset='d:node' at='1'/></xf:trigger><xf:trigger><xf:label>drop last</xf:label><xf:delete ev:event='DOMActivate' nodeset='d:node' at='last()'/></xf:trigger>"
-  "XF3: internal record plan-0240's node-graph title — a control bound to the first node's
+  "XF3: internal record of 2026-11-15's node-graph title — a control bound to the first node's
    @name — and two deletes, one that rebinds it and one that does not.")
 
 (defun xf3c-rebind (fm label)
@@ -52,7 +52,7 @@
           (remove-if-not (lambda (l) (search " value " l)) (xf:feed-batch-lines fm b)))))
 
 (defun xf3c-flagged-models (flags)
-  "XF3's rebinding model with states (decision 494): a d:node per FLAGS
+  "XF3's rebinding model with states (decision of 2026-11-15): a d:node per FLAGS
    entry, named a, b, …, carrying that entry's attributes; the kn bind makes
    a @name required where q='1', readonly where ro='1', not relevant where
    ir='1', and invalid where bad='1'."
@@ -75,7 +75,7 @@
 
 (defun xf3c-halting (fm label)
   "Activate the trigger LABEL, whose action fails fatally, with a pushed
-   subscriber (decision 527): (EVENT SEEN) — the event the host's handler
+   subscriber (decision of 2026-11-15): (EVENT SEEN) — the event the host's handler
    caught and how many batches the subscriber had by then — the batches it
    received as (REVISION VALUES VALUE-LINES), and, after a write the halted
    model refuses, (REFUSAL SEEN)."
@@ -95,7 +95,7 @@
 (defun xf3c-halting-bound (fm label)
   "Activate the trigger LABEL, whose action fails fatally, with a pushed
    subscriber, under a host's HANDLER-BIND on XFORMS-FATAL, established
-   outside the operation (decision 546): (EVENT SEEN REVISION) — what the
+   outside the operation (decision of 2026-11-16): (EVENT SEEN REVISION) — what the
    handler found when it ran, at the signal, before any unwind — then the
    batches the subscriber received as (REVISION VALUES VALUE-LINES)."
   (let* ((seen '()) (found nil))
@@ -112,7 +112,7 @@
                   (reverse seen)))))
 
 (defun xf3c-halting-inner (fm label swallow)
-  "The other side of decision 546's order: a handler established INSIDE
+  "The other side of decision of 2026-11-16's order: a handler established INSIDE
    the operation — a HANDLER-BIND in a WITH-PERFORM body around the
    unexported dispatch of the trigger LABEL's DOMActivate — runs before
    RUN-OPERATION's, so it finds (SEEN HALTED) nothing published and no
@@ -231,60 +231,60 @@
                      (xf:form-model-set-value fm "2" "kb")
                      (reverse seen)))
      (1))
-    ;; decision 458 (internal record plan-0303): the feed is complete for a target that
+    ;; decision of 2026-11-14 (internal record of 2026-11-15): the feed is complete for a target that
     ;; reads no frames — a rebinding's value change is in it
-    ("decision 458: a delete that rebinds a control to another node with another value puts that node in the same batch as a value change, and the feed's lines carry the control's new value"
+    ("decision of 2026-11-14: a delete that rebinds a control to another node with another value puts that node in the same batch as a value change, and the feed's lines carry the control's new value"
      ,(xf3c-models-of '("a" "b")) ,+xf3c-rebind-body+
      ,(lambda (fm) (xf3c-rebind fm "drop first"))
      ((("kn" "b")) 1 ("title value b")))
-    ("decision 458: a delete that leaves every control on its node reports no value"
+    ("decision of 2026-11-14: a delete that leaves every control on its node reports no value"
      ,(xf3c-models-of '("a" "b")) ,+xf3c-rebind-body+
      ,(lambda (fm) (xf3c-rebind fm "drop last"))
      (nil 1 nil))
-    ("decision 458: a rebinding to another node with the same value is no value change"
+    ("decision of 2026-11-14: a rebinding to another node with the same value is no value change"
      ,(xf3c-models-of '("a" "a" "b")) ,+xf3c-rebind-body+
      ,(lambda (fm) (xf3c-rebind fm "drop first"))
      (nil 1 nil))
-    ;; decision 494 (internal record plan-0304): the feed's states are complete for a
+    ;; decision of 2026-11-15 (internal record of 2026-11-15): the feed's states are complete for a
     ;; rebinding too — the new node's state did not move, the control's did
-    ("decision 494: a delete that rebinds a control to a node whose required differs puts that state in the same batch, and the feed's lines carry the control's required"
+    ("decision of 2026-11-15: a delete that rebinds a control to a node whose required differs puts that state in the same batch, and the feed's lines carry the control's required"
      ,(xf3c-flagged-models '("" "q='1'")) ,+xf3c-rebind-body+
      ,(lambda (fm) (xf3c-rebind-states fm "drop first"))
      ((("kn" "b" :required t)) ("title required true")))
-    ("decision 494: relevant, readonly and valid likewise, in the order relevant, readonly, required, valid"
+    ("decision of 2026-11-15: relevant, readonly and valid likewise, in the order relevant, readonly, required, valid"
      ,(xf3c-flagged-models '("" "ro='1' ir='1' bad='1'")) ,+xf3c-rebind-body+
      ,(lambda (fm) (xf3c-rebind-states fm "drop first"))
      ((("kn" "b" :relevant nil) ("kn" "b" :readonly t) ("kn" "b" :valid nil))
       ("title relevant false" "title readonly true" "title valid false")))
-    ("decision 494: a rebinding to a node with the same states reports no state"
+    ("decision of 2026-11-15: a rebinding to a node with the same states reports no state"
      ,(xf3c-flagged-models '("q='1'" "q='1'")) ,+xf3c-rebind-body+
      ,(lambda (fm) (xf3c-rebind-states fm "drop first"))
      (nil nil))
-    ("decision 494: a delete that leaves every control on its node reports no state, whatever the deleted node's"
+    ("decision of 2026-11-15: a delete that leaves every control on its node reports no state, whatever the deleted node's"
      ,(xf3c-flagged-models '("" "q='1'")) ,+xf3c-rebind-body+
      ,(lambda (fm) (xf3c-rebind-states fm "drop last"))
      (nil nil))
-    ("decision 527: the halting operation closes its batch — an action that writes and then fails fatally publishes the write as the next revision, delivered before the host's handler sees the condition; the halted model then publishes nothing"
+    ("decision of 2026-11-15: the halting operation closes its batch — an action that writes and then fails fatally publishes the write as the next revision, delivered before the host's handler sees the condition; the halted model then publishes nothing"
      ,+xf3c-model+
      "<xf:input id='in' ref='d:a'><xf:label>A</xf:label></xf:input><xf:trigger><xf:label>Bad</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a' value=\"'w'\"/><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (xf3c-halting fm "Bad"))
      (("xforms-binding-exception" 1) ((1 (("ka" "w")) ("in value w"))) ((:halted "xforms-binding-exception") 1)))
-    ("decision 527: a halting operation that wrote nothing publishes nothing (an empty batch is no batch)"
+    ("decision of 2026-11-15: a halting operation that wrote nothing publishes nothing (an empty batch is no batch)"
      ,+xf3c-model+
      "<xf:input id='in' ref='d:a'><xf:label>A</xf:label></xf:input><xf:trigger><xf:label>NoWrite</xf:label><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (xf3c-halting fm "NoWrite"))
      (("xforms-binding-exception" 0) nil ((:halted "xforms-binding-exception") 0)))
-    ("decision 546: the halting batch is closed inside the XFORMS-FATAL handler, before the unwind — a host's HANDLER-BIND, outside the operation, finds it delivered, revision 1, as a HANDLER-CASE host does"
+    ("decision of 2026-11-16: the halting batch is closed inside the XFORMS-FATAL handler, before the unwind — a host's HANDLER-BIND, outside the operation, finds it delivered, revision 1, as a HANDLER-CASE host does"
      ,+xf3c-model+
      "<xf:input id='in' ref='d:a'><xf:label>A</xf:label></xf:input><xf:trigger><xf:label>Bad</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a' value=\"'w'\"/><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (xf3c-halting-bound fm "Bad"))
      (("xforms-binding-exception" 1 1) ((1 (("ka" "w")) ("in value w")))))
-    ("decision 546: a host's HANDLER-BIND on a halting operation that wrote nothing finds nothing published"
+    ("decision of 2026-11-16: a host's HANDLER-BIND on a halting operation that wrote nothing finds nothing published"
      ,+xf3c-model+
      "<xf:input id='in' ref='d:a'><xf:label>A</xf:label></xf:input><xf:trigger><xf:label>NoWrite</xf:label><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (xf3c-halting-bound fm "NoWrite"))
      (("xforms-binding-exception" 0 0) nil))
-    ("decision 546: the subscriber is delivered the halting batch before the unwind — the halt marked, the failing action handler's context still in force (OUTERMOST)"
+    ("decision of 2026-11-16: the subscriber is delivered the halting batch before the unwind — the halt marked, the failing action handler's context still in force (OUTERMOST)"
      ,+xf3c-model+
      "<xf:input id='in' ref='d:a'><xf:label>A</xf:label></xf:input><xf:trigger><xf:label>Bad</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a' value=\"'w'\"/><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (let ((at '()))
@@ -293,12 +293,12 @@
                      (handler-case (xf:form-model-activate fm :label "Bad") (xf:xforms-fatal () nil))
                      (reverse at)))
      (("xforms-binding-exception" t)))
-    ("decision 546, the order's inner side: a handler inside the operation (a WITH-PERFORM body's) runs before RUN-OPERATION's — nothing published, no halt; the host outside then finds both"
+    ("decision of 2026-11-16, the order's inner side: a handler inside the operation (a WITH-PERFORM body's) runs before RUN-OPERATION's — nothing published, no halt; the host outside then finds both"
      ,+xf3c-model+
      "<xf:input id='in' ref='d:a'><xf:label>A</xf:label></xf:input><xf:trigger><xf:label>Bad</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a' value=\"'w'\"/><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (xf3c-halting-inner fm "Bad" nil))
      ((0 nil) ("xforms-binding-exception" 1 "xforms-binding-exception")))
-    ("decision 546, the order's inner side: a fatal swallowed inside the operation never reaches RUN-OPERATION's handler — no halt, the write published as an ordinary batch"
+    ("decision of 2026-11-16, the order's inner side: a fatal swallowed inside the operation never reaches RUN-OPERATION's handler — no halt, the write published as an ordinary batch"
      ,+xf3c-model+
      "<xf:input id='in' ref='d:a'><xf:label>A</xf:label></xf:input><xf:trigger><xf:label>Bad</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a' value=\"'w'\"/><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (xf3c-halting-inner fm "Bad" t))

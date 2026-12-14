@@ -49,7 +49,7 @@
 (in-package #:cl-xml-vocabularies/xsd)
 
 (defvar *subst-group-index-cache*
-  (make-hash-table :test 'eq :weakness :key)
+  (host:make-hash-table* :test 'eq :weakness :key)
   "VOCABULARIES list (by EQ identity) -> its built transitive
    member-key -> (head-key ...) hash table. See file header for why
    EQ+weak is the right cache shape here.")
@@ -57,11 +57,11 @@
 (defun %sg-qkey (uri local)
   "The index's \"uri|local\" key. CONCATENATE, not FORMAT: the key is made for
    every probe of a non-empty index, and FORMAT's string stream was 41.5% of
-   iTunes's validation (internal record plan-0672 S1)."
+   iTunes's validation (internal record of 2026-11-30 S1)."
   (concatenate 'string (or uri "") "|" local))
 
 (defvar *vocabulary-closure-cache*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Vocabulary list -> its VOCABULARY-IMPORT-CLOSURE, by the list's EQ
    identity, weak on it like *SUBST-GROUP-INDEX-CACHE*.")
 
@@ -139,7 +139,7 @@
            (dolist (token (and ref (split-whitespace ref)))
              (multiple-value-bind (prefix head-local) (split-qname token)
                ;; with the bindings of the declaration's own element (its
-               ;; record's, REFERENCE-BINDINGS; internal record plan-0515, decision 843):
+               ;; record's, REFERENCE-BINDINGS; internal record of 2026-11-24, decision of 2026-11-24):
                ;; resolved here, at validation, with no document in hand,
                ;; the head read the vocabulary's merged table
                (let ((head-vocab (with-document-bindings (velt)
@@ -188,7 +188,7 @@
    caller needs its own \"or is it literally the head\" check.
    INDEX, when given, is VOCABULARIES' SUBST-GROUP-INDEX, already asked
    (the validator asks it once per content-model match); an EMPTY index
-   answers no without a key made (internal record plan-0682: the probe on every missed
+   answers no without a key made (internal record of 2026-12-01: the probe on every missed
    alternative of a choice, keys through FORMAT and the weak table's lock
    each time, was two-thirds of iTunes's validation, for a schema with no
    substitution group at all)."

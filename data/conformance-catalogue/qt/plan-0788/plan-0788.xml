@@ -1,0 +1,854 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2010/09/qt-fots-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0788">
+  <description>internal record of 2026-12-05's text-derived cells (67 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0788-A-L-ctor" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-constructor-functions">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-L-ctor (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.5 Constructor Functions; TEXT 5; cl=meets at the head (S2, c421b9735: HEAD VALUE 5 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-ctor.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <assert-string-value>5</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-M-ctor" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-constructor-functions spec:xquery-31#ERRXPST0017">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-M-ctor (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.5 Constructor Functions; TEXT XPST0017; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0017 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;;  string(Q{urn:s}T(&quot;5&quot;))</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-L-inst" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-instance-of">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-L-inst (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.1 Instance Of; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-inst.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-inst.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-M-inst" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-instance-of spec:xquery-31#ERRXPST0051">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-M-inst (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.1 Instance Of; TEXT XPST0051; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0051 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;;  string(5 instance of Q{urn:s}T)</test>
+    <result>
+      <error code="XPST0051"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-L-cast" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-cast">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-L-cast (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.3 Cast; TEXT 5; cl=meets at the head (S2, c421b9735: HEAD VALUE 5 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-cast.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-cast.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <assert-string-value>5</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-M-cast" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-cast spec:xquery-31#ERRXQST0052">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-M-cast (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.3 Cast; TEXT XQST0052; cl=meets at the head (S2, c421b9735: HEAD ERROR XQST0052 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;;  string(&quot;5&quot; cast as Q{urn:s}T)</test>
+    <result>
+      <error code="XQST0052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-L-castable" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-castable">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-L-castable (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.4 Castable; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-castable.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-castable.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-M-castable" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-castable spec:xquery-31#ERRXQST0052">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-M-castable (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.4 Castable; TEXT XQST0052; cl=meets at the head (S2, c421b9735: HEAD ERROR XQST0052 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;;  string(&quot;abc&quot; castable as Q{urn:s}T)</test>
+    <result>
+      <error code="XQST0052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-L-eltest" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-element-test">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-L-eltest (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.3 Element Test; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-eltest.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-eltest.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-M-eltest" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-element-test spec:xquery-31#ERRXPST0008">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-M-eltest (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.3 Element Test; TEXT XPST0008; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0008 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;;  string(&lt;x/&gt; instance of element(*, Q{urn:s}T))</test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-L-sel" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-schema-element-test">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-L-sel (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.4 Schema Element Test; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-sel.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-sel.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-M-sel" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-schema-element-test spec:xquery-31#ERRXPST0008">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-M-sel (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.4 Schema Element Test; TEXT XPST0008; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0008 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;;  string(&lt;x/&gt; instance of schema-element(Q{urn:s}e))</test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-L-validate" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-validate">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-L-validate (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.21 Validate Expressions; TEXT true; cl=meets at the head (S2, c421b9735: HEAD VALUE true MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-validate.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-validate.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-M-validate" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-validate spec:xquery-31#ERRXQDY0084">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-M-validate (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.21 Validate Expressions; TEXT XQDY0084; cl=meets at the head (S2, c421b9735: HEAD ERROR XQDY0084 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;;  string(data(validate strict { &lt;e xmlns=&quot;urn:s&quot;&gt;5&lt;/e&gt; }) instance of xs:integer)</test>
+    <result>
+      <error code="XQDY0084"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-L-ctor" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-constructor-functions spec:xquery-31#ERRXPST0017">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-L-ctor (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.5 Constructor Functions; TEXT XPST0017; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0017 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-M-ctor" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-constructor-functions">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-M-ctor (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.5 Constructor Functions; TEXT 5; cl=meets at the head (S2, c421b9735: HEAD VALUE 5 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(Q{urn:s}T(&quot;5&quot;))</test>
+    <result>
+      <assert-string-value>5</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-L-inst" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-instance-of spec:xquery-31#ERRXPST0051">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-L-inst (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.1 Instance Of; TEXT XPST0051; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0051 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-inst.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-inst.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <error code="XPST0051"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-M-inst" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-instance-of">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-M-inst (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.1 Instance Of; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(5 instance of Q{urn:s}T)</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-L-cast" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-cast spec:xquery-31#ERRXQST0052">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-L-cast (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.3 Cast; TEXT XQST0052; cl=meets at the head (S2, c421b9735: HEAD ERROR XQST0052 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-cast.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-cast.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <error code="XQST0052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-M-cast" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-cast">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-M-cast (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.3 Cast; TEXT 5; cl=meets at the head (S2, c421b9735: HEAD VALUE 5 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(&quot;5&quot; cast as Q{urn:s}T)</test>
+    <result>
+      <assert-string-value>5</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-L-castable" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-castable spec:xquery-31#ERRXQST0052">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-L-castable (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.4 Castable; TEXT XQST0052; cl=meets at the head (S2, c421b9735: HEAD ERROR XQST0052 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-castable.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-castable.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <error code="XQST0052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-M-castable" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-castable">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-M-castable (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.4 Castable; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(&quot;abc&quot; castable as Q{urn:s}T)</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-L-eltest" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-element-test spec:xquery-31#ERRXPST0008">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-L-eltest (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.3 Element Test; TEXT XPST0008; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0008 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-eltest.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-eltest.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-M-eltest" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-element-test">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-M-eltest (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.3 Element Test; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(&lt;x/&gt; instance of element(*, Q{urn:s}T))</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-L-sel" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-schema-element-test spec:xquery-31#ERRXPST0008">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-L-sel (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.4 Schema Element Test; TEXT XPST0008; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0008 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-sel.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-sel.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-M-sel" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-schema-element-test">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-M-sel (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.4 Schema Element Test; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(&lt;x/&gt; instance of schema-element(Q{urn:s}e))</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-L-validate" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-validate spec:xquery-31#ERRXQDY0084">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-L-validate (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.21 Validate Expressions; TEXT XQDY0084; cl=meets at the head (S2, c421b9735: HEAD ERROR XQDY0084 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-validate.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-validate.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <error code="XQDY0084"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-M-validate" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-validate">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-M-validate (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.21 Validate Expressions; TEXT true; cl=meets at the head (S2, c421b9735: HEAD VALUE true MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(data(validate strict { &lt;e xmlns=&quot;urn:s&quot;&gt;5&lt;/e&gt; }) instance of xs:integer)</test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-L-ctor" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-constructor-functions">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-L-ctor (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.5 Constructor Functions; TEXT 5; cl=meets at the head (S2, c421b9735: HEAD VALUE 5 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <assert-string-value>5</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-M-ctor" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-constructor-functions">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-M-ctor (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.5 Constructor Functions; TEXT 5; cl=meets at the head (S2, c421b9735: HEAD VALUE 5 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(Q{urn:s}T(&quot;5&quot;))</test>
+    <result>
+      <assert-string-value>5</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-L-inst" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-instance-of">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-L-inst (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.1 Instance Of; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-inst.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-inst.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-M-inst" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-instance-of">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-M-inst (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.1 Instance Of; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(5 instance of Q{urn:s}T)</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-L-cast" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-cast">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-L-cast (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.3 Cast; TEXT 5; cl=meets at the head (S2, c421b9735: HEAD VALUE 5 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-cast.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-cast.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <assert-string-value>5</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-M-cast" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-cast">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-M-cast (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.3 Cast; TEXT 5; cl=meets at the head (S2, c421b9735: HEAD VALUE 5 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(&quot;5&quot; cast as Q{urn:s}T)</test>
+    <result>
+      <assert-string-value>5</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-L-castable" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-castable">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-L-castable (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.4 Castable; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-castable.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-castable.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-M-castable" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-castable">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-M-castable (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.4 Castable; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(&quot;abc&quot; castable as Q{urn:s}T)</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-L-eltest" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-element-test">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-L-eltest (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.3 Element Test; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-eltest.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-eltest.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-M-eltest" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-element-test">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-M-eltest (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.3 Element Test; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(&lt;x/&gt; instance of element(*, Q{urn:s}T))</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-L-sel" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-schema-element-test">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-L-sel (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.4 Schema Element Test; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-sel.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-sel.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-M-sel" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-schema-element-test">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-M-sel (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.4 Schema Element Test; TEXT false; cl=meets at the head (S2, c421b9735: HEAD VALUE false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(&lt;x/&gt; instance of schema-element(Q{urn:s}e))</test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-L-validate" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-validate">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-L-validate (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.21 Validate Expressions; TEXT true; cl=meets at the head (S2, c421b9735: HEAD VALUE true MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-L-validate.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-L-validate.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:u())</test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-M-validate" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-validate">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-M-validate (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.21 Validate Expressions; TEXT true; cl=meets at the head (S2, c421b9735: HEAD VALUE true MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-M-ctor.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(data(validate strict { &lt;e xmlns=&quot;urn:s&quot;&gt;5&lt;/e&gt; }) instance of xs:integer)</test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-L-ctor" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-constructor-functions spec:xquery-31#ERRXPST0017">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-L-ctor (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.5 Constructor Functions; TEXT XPST0017; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0017 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-ctor.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-M-ctor" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-constructor-functions spec:xquery-31#ERRXPST0017">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-M-ctor (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.5 Constructor Functions; TEXT XPST0017; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0017 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;;  string(Q{urn:s}T(&quot;5&quot;))</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-L-inst" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-instance-of spec:xquery-31#ERRXPST0051">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-L-inst (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.1 Instance Of; TEXT XPST0051; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0051 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-inst.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-inst.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <error code="XPST0051"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-M-inst" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-instance-of spec:xquery-31#ERRXPST0051">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-M-inst (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.1 Instance Of; TEXT XPST0051; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0051 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;;  string(5 instance of Q{urn:s}T)</test>
+    <result>
+      <error code="XPST0051"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-L-cast" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-cast spec:xquery-31#ERRXQST0052">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-L-cast (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.3 Cast; TEXT XQST0052; cl=meets at the head (S2, c421b9735: HEAD ERROR XQST0052 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-cast.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-cast.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <error code="XQST0052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-M-cast" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-cast spec:xquery-31#ERRXQST0052">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-M-cast (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.3 Cast; TEXT XQST0052; cl=meets at the head (S2, c421b9735: HEAD ERROR XQST0052 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;;  string(&quot;5&quot; cast as Q{urn:s}T)</test>
+    <result>
+      <error code="XQST0052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-L-castable" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-castable spec:xquery-31#ERRXQST0052">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-L-castable (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.4 Castable; TEXT XQST0052; cl=meets at the head (S2, c421b9735: HEAD ERROR XQST0052 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-castable.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-castable.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <error code="XQST0052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-M-castable" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-castable spec:xquery-31#ERRXQST0052">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-M-castable (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.4 Castable; TEXT XQST0052; cl=meets at the head (S2, c421b9735: HEAD ERROR XQST0052 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;;  string(&quot;abc&quot; castable as Q{urn:s}T)</test>
+    <result>
+      <error code="XQST0052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-L-eltest" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-element-test spec:xquery-31#ERRXPST0008">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-L-eltest (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.3 Element Test; TEXT XPST0008; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0008 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-eltest.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-eltest.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-M-eltest" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-element-test spec:xquery-31#ERRXPST0008">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-M-eltest (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.3 Element Test; TEXT XPST0008; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0008 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;;  string(&lt;x/&gt; instance of element(*, Q{urn:s}T))</test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-L-sel" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-schema-element-test spec:xquery-31#ERRXPST0008">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-L-sel (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.4 Schema Element Test; TEXT XPST0008; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0008 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-sel.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-sel.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-M-sel" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-schema-element-test spec:xquery-31#ERRXPST0008">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-M-sel (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §2.5.5.4 Schema Element Test; TEXT XPST0008; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0008 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;;  string(&lt;x/&gt; instance of schema-element(Q{urn:s}e))</test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-L-validate" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-validate spec:xquery-31#ERRXQDY0084">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-L-validate (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.21 Validate Expressions; TEXT XQDY0084; cl=meets at the head (S2, c421b9735: HEAD ERROR XQDY0084 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-L-validate.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-L-validate.lib.xq&quot;;  string(geo:u())</test>
+    <result>
+      <error code="XQDY0084"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-G-M-validate" ccx:spec-anchor="spec:xquery-31#id-module-import spec:xquery-31#id-validate spec:xquery-31#ERRXQDY0084">
+    <description>internal record of 2026-12-05/s1-census.txt cell G-M-validate (neither imports a schema); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.21 Validate Expressions; TEXT XQDY0084; cl=meets at the head (S2, c421b9735: HEAD ERROR XQDY0084 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-M-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-M-ctor.lib.xq&quot;;  string(data(validate strict { &lt;e xmlns=&quot;urn:s&quot;&gt;5&lt;/e&gt; }) instance of xs:integer)</test>
+    <result>
+      <error code="XQDY0084"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-X-ident-lib-to-main" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-consistency-constraints spec:xquery-31#id-instance-of">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-X-ident-lib-to-main (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), §2.2.5 Consistency Constraints (one schema, one definition across participating ISSDs); TEXT true; cl=meets at the head (S2, c421b9735: HEAD VALUE true MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="C-X-ident-lib-to-main.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;C-X-ident-lib-to-main.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:mk() instance of Q{urn:s}T)</test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-X-ident-main-to-lib" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-consistency-constraints spec:xquery-31#id-instance-of">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-X-ident-main-to-lib (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), §2.2.5 Consistency Constraints (one schema, one definition across participating ISSDs); TEXT true; cl=meets at the head (S2, c421b9735: HEAD VALUE true MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="C-X-ident-lib-to-main.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;C-X-ident-lib-to-main.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; string(geo:is(&quot;7&quot; cast as Q{urn:s}T))</test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-C-X-take-main-value" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-function-conversion-rules spec:xquery-31#id-consistency-constraints">
+    <description>internal record of 2026-12-05/s1-census.txt cell C-X-take-main-value (both import s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), §2.2.5 Consistency Constraints (one schema, one definition across participating ISSDs); TEXT 7; cl=meets at the head (S2, c421b9735: HEAD VALUE 7 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="C-X-ident-lib-to-main.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;C-X-ident-lib-to-main.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; geo:take(&quot;7&quot; cast as Q{urn:s}T)</test>
+    <result>
+      <assert-string-value>7</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-E-X-ident" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-consistency-constraints spec:xquery-31#id-instance-of">
+    <description>internal record of 2026-12-05/s1-census.txt cell E-X-ident (two libraries both import s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), §2.2.5 Consistency Constraints (one schema, one definition across participating ISSDs); TEXT true; cl=meets at the head (S2, c421b9735: HEAD VALUE true MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="C-X-ident-lib-to-main.lib.xq"/>
+    <module uri="urn:geo-h" file="E-X-ident.lib2.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;C-X-ident-lib-to-main.lib.xq&quot;; import module namespace geh=&quot;urn:geo-h&quot; at &quot;E-X-ident.lib2.xq&quot;;  string(geh:is(geo:mk()))</test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-E-X-take" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-function-conversion-rules spec:xquery-31#id-consistency-constraints">
+    <description>internal record of 2026-12-05/s1-census.txt cell E-X-take (two libraries both import s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), §2.2.5 Consistency Constraints (one schema, one definition across participating ISSDs); TEXT 7; cl=meets at the head (S2, c421b9735: HEAD VALUE 7 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="C-X-ident-lib-to-main.lib.xq"/>
+    <module uri="urn:geo-h" file="E-X-ident.lib2.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;C-X-ident-lib-to-main.lib.xq&quot;; import module namespace geh=&quot;urn:geo-h&quot; at &quot;E-X-ident.lib2.xq&quot;;  geh:take(geo:mk())</test>
+    <result>
+      <assert-string-value>7</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-E-X-own" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-consistency-constraints spec:xquery-31#id-instance-of">
+    <description>internal record of 2026-12-05/s1-census.txt cell E-X-own (two libraries both import s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), §2.2.5 Consistency Constraints (one schema, one definition across participating ISSDs); TEXT false false; cl=meets at the head (S2, c421b9735: HEAD VALUE false false MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="C-X-ident-lib-to-main.lib.xq"/>
+    <module uri="urn:geo-h" file="E-X-ident.lib2.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;C-X-ident-lib-to-main.lib.xq&quot;; import module namespace geh=&quot;urn:geo-h&quot; at &quot;E-X-ident.lib2.xq&quot;;  string-join((geo:mk(), geh:mk()) ! string(. instance of xs:string), &quot; &quot;)</test>
+    <result>
+      <assert-string-value>false false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-A-V-cast" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-cast">
+    <description>internal record of 2026-12-05/s1-census.txt cell A-V-cast (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.3 Cast; TEXT 5; cl=meets at the head (S2, c421b9735: HEAD VALUE 5 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="A-V-cast.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;A-V-cast.lib.xq&quot;;  $geo:v</test>
+    <result>
+      <assert-string-value>5</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-B-V-cast" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-cast spec:xquery-31#ERRXQST0052">
+    <description>internal record of 2026-12-05/s1-census.txt cell B-V-cast (library nothing, main imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module), XQuery 3.1 §3.18.3 Cast; TEXT XQST0052; cl=meets at the head (S2, c421b9735: HEAD ERROR XQST0052 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="B-V-cast.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;B-V-cast.lib.xq&quot;; import schema namespace g=&quot;urn:s&quot; at &quot;s_int.xsd&quot;; $geo:v</test>
+    <result>
+      <error code="XQST0052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-H-L-uncalled-ctor" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-constructor-functions">
+    <description>internal record of 2026-12-05/s1-census.txt cell H-L-uncalled-ctor (library imports s_int.xsd); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module); TEXT 1; cl=meets at the head (S2, c421b9735: HEAD VALUE 1 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="H-L-uncalled-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;H-L-uncalled-ctor.lib.xq&quot;;  string(geo:nop())</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-Q1-module-import-gives-no-types" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#ERRXPST0051">
+    <description>internal record of 2026-12-05/s1-census.txt cell Q1-module-import-gives-no-types (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module); TEXT XPST0051; cl=meets at the head (S2, c421b9735: HEAD ERROR XPST0051 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="C-X-ident-lib-to-main.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;C-X-ident-lib-to-main.lib.xq&quot;;  declare variable $t as Q{urn:s}T := geo:mk(); string($t)</test>
+    <result>
+      <error code="XPST0051"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0788-Q5-library-own-ctor" ccx:spec-anchor="spec:xquery-31#id-schema-import spec:xquery-31#id-module-import spec:xquery-31#id-constructor-functions spec:xquery-31#id-castable">
+    <description>internal record of 2026-12-05/s1-census.txt cell Q5-library-own-ctor (library imports s_int.xsd, main nothing); text: XQuery 3.1 §4.12 Module Import (each module its own static context; a module import imports no in-scope schema definitions) and §4.11 Schema Import (a named simple type and its constructor function added to the importing module); TEXT true false 5; cl=meets at the head (S2, c421b9735: HEAD VALUE true false 5 MEETS)</description>
+    <created by="plan-0788" on="2026-12-05"/>
+    <module uri="urn:geo-f" file="Q5-library-own-ctor.lib.xq"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="moduleImport"/>
+    <dependency type="feature" value="schemaImport"/>
+    <dependency type="feature" value="schemaValidation"/>
+    <test>import module namespace geo=&quot;urn:geo-f&quot; at &quot;Q5-library-own-ctor.lib.xq&quot;;  string-join((geo:ok(&quot;5&quot;), geo:ok(&quot;x&quot;), string(geo:make())) ! string(.), &quot; &quot;)</test>
+    <result>
+      <assert-string-value>true false 5</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

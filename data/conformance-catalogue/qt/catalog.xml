@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The conformance catalogue's XPath and XQuery cases: the census plans' cells
+     whose expected value their records derive from the specification text, in qt4tests's
+     catalogue schema. Each test-case's ccx:spec-anchor names the sections that decide it.
+     Written from the candidates files by tools/conformance-catalogue.lisp (GENERATE):
+     change a candidates file, not this one, and re-run it. -->
+<catalog xmlns="http://www.w3.org/2010/09/qt-fots-catalog" test-suite="FOTS" version="4.0">
+  <environment name="empty"/>
+  <test-set name="plan-0761" file="plan-0761/plan-0761.xml"/>
+  <test-set name="plan-0779" file="plan-0779/plan-0779.xml"/>
+  <test-set name="plan-0781" file="plan-0781/plan-0781.xml"/>
+  <test-set name="plan-0785" file="plan-0785/plan-0785.xml"/>
+  <test-set name="plan-0788" file="plan-0788/plan-0788.xml"/>
+  <test-set name="plan-0767" file="plan-0767/plan-0767.xml"/>
+  <test-set name="plan-0797" file="plan-0797/plan-0797.xml"/>
+  <test-set name="plan-0817" file="plan-0817/plan-0817.xml"/>
+  <test-set name="plan-0825" file="plan-0825/plan-0825.xml"/>
+  <test-set name="plan-0883" file="plan-0883/plan-0883.xml"/>
+  <test-set name="plan-0937" file="plan-0937/plan-0937.xml"/>
+  <test-set name="plan-0979" file="plan-0979/plan-0979.xml"/>
+  <test-set name="plan-0993" file="plan-0993/plan-0993.xml"/>
+</catalog>

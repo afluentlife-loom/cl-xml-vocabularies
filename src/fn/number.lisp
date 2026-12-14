@@ -15,7 +15,7 @@
    the cast's). Both found by the Rust tier's arbitration, 2026-09-23;
    the shared reader, which has 22 callers, is left to its own arc. The
    lexer is called directly: /reader loads BEFORE this file, which /fn
-   reaches through /types (it requires /reader). Until internal record plan-0747 (decision
+   reaches through /types (it requires /reader). Until internal record of 2026-12-04 (decision
    1276) it was looked up at call time on the belief that /reader loaded
    after, with XN:PARSE-XNUM standing in when it was absent — a fallback no
    image of /fn could take."
@@ -25,7 +25,8 @@
                 (eql (find-if-not (lambda (c) (member c '(#\Space #\Tab #\Newline #\Return))) s)
                      #\-))
            -0.0d0)
-          ((numberp n) (coerce n 'double-float))
+          ;; an integral lexical form, rounded by xnum's own conversion (internal record of 2026-12-08)
+          ((rationalp n) (xn:rational-to-float n 'double-float))
           (t n))))
 
 (defun fn:|number| (&optional (x (focus-atomizable-default "number" t)))
@@ -36,10 +37,10 @@
    focus is absent). Under 4.0 that default is FOCUS-ATOMIZABLE-DEFAULT's:
    spec:fn-40#func-number “fn:number” raises FOTY0014 for a map or a
    function item as the context value and atomizes an array (the tracked
-   Error Conditions, internal record plan-0429; XPTY0004 under the draft before,
-   internal record plan-0192). Under
+   Error Conditions, internal record of 2026-11-23; XPTY0004 under the draft before,
+   internal record of 2026-11-11). Under
    3.1 an array is atomized too (spec:fn-31#func-number “fn:number”:
-   `fn:number() is equivalent to fn:number(.)'; internal record plan-0202)."
+   `fn:number() is equivalent to fn:number(.)'; internal record of 2026-11-12)."
   (let ((original x)
         (x (xt:unwrap x)))
     ;; A node (the 0-arg focus path bypasses the :numeric argument
@@ -72,7 +73,7 @@
       ((eq x :false) 0.0d0)
       ((xn:nan-p x) xn:+nan+)
       ((xn:infinite-p x) x)
-      ((numberp x) (coerce x 'double-float))
+      ((numberp x) (xn:promote-to-float x 'double-float)) ; the engine rounds (internal record of 2026-12-08)
       ((stringp x) (%number-of-string x))
       (t xn:+nan+))))
 
@@ -100,14 +101,14 @@ printer is set (spec:fn-40#func-random-number-generator
 calling the function twice with the same arguments, within a single execution
 scope, produces the same results'). By the value SEED unwraps to:
   - a duration: its type and canonical lexical form, #<xs:DAYTIMEDURATION
-    \"P1DT2H\"> (YEARMONTHDURATION, DURATION). Until internal record plan-0141 it was the
+    \"P1DT2H\"> (YEARMONTHDURATION, DURATION). Until internal record of 2026-11-09 it was the
     object's identity, #<…XPATH-DURATION {…}>, so one value made a new
     generator at each evaluation;
   - a non-whole decimal: the ratio in lowest terms, 3/2. A literal arrives
     as that ratio, a cast or arithmetic as a box that printed #<xs:DECIMAL
-    1.5>: two generators for one value until internal record plan-0141;
+    1.5>: two generators for one value until internal record of 2026-11-09;
   - anything else: PRIN1 of SEED as it arrives, the string hashed before
-    internal record plan-0141, kept bit for bit.
+    internal record of 2026-11-09, kept bit for bit.
 The printer variables are bound to a fresh image's values (*PRINT-PRETTY* T,
 no right margin, CL-USER, single-float reads, the initial pprint table): a
 caller's own bindings moved a double's d0, a date's line breaks and package
@@ -150,7 +151,7 @@ that equal values map to one state is not."
 (defun %rng-permute (state items)
   "ITEMS in an order drawn from STATE: Fisher-Yates, one SplitMix64 step
 per swap. The same state permutes the same sequence the same way. Its
-result asked for first (internal record plan-0470; the port's permute, a function item and
+result asked for first (internal record of 2026-11-22; the port's permute, a function item and
 no named builtin, so it asks here and not at the call door)."
   (cl-xml-vocabularies/dom:meter-ask (* 16 (length items)) "permute")
   (let ((v (coerce items 'vector)))
@@ -215,7 +216,7 @@ more (appendix E entry 25), so 3.1 gets three."
                              ;; this generator's state: its own number first.
                              ;; $count converted to xs:nonNegativeInteger here:
                              ;; the item declares the field's type, so function
-                             ;; coercion leaves it unwrapped (internal record plan-0112)
+                             ;; coercion leaves it unwrapped (internal record of 2026-11-08)
                              :body (lambda (count)
                                      (%rng-take state
                                                 (xt:unwrap (first (record-field-arguments
@@ -238,7 +239,7 @@ more (appendix E entry 25), so 3.1 gets three."
   (declare (ignore seed-p))
   ;; An xs:untypedAtomic seed is the generator of its string: the two are
   ;; equal values (eq compares them as strings), and equal values map to one
-  ;; state. The call door hands the untypedAtomic itself since internal record plan-0158 S2
+  ;; state. The call door hands the untypedAtomic itself since internal record of 2026-11-09 S2
   ;; ($seed is xs:anyAtomicType?, which keeps it); the :ATOMIC convention cast
   ;; it to the string before, and the states the ports reproduce are those.
   (%rng-map (%rng-seed-state (cond ((null seed) (funcall 'fn:|current-dateTime|))

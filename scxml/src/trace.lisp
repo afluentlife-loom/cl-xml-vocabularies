@@ -10,7 +10,7 @@
 ;;;; pure function of the run: attributes in a fixed order, no time, no
 ;;;; address, no message an error printed, so two runs of one chart on one
 ;;;; host write the same bytes, and the golden corpus the ports are held to
-;;;; can be pinned by its SHA-256 (internal record plan-0545's build plan, stage 2).
+;;;; can be pinned by its SHA-256 (internal record of 2026-11-25's build plan, stage 2).
 
 (in-package #:cl-xml-vocabularies-scxml)
 

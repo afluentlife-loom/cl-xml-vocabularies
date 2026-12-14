@@ -17,6 +17,8 @@
 (defpackage #:cl-xml-vocabularies/docrecord
   (:use #:cl)
   (:nicknames #:docrecord)
+  ;; the SBCL facade: the one place src/ names SBCL's internals (internal record of 2026-12-06)
+  (:local-nicknames (#:host #:cl-xml-vocabularies/host))
   (:export
    ;; the index
    #:index #:refresh #:records-for-file #:record-for #:report

@@ -118,6 +118,7 @@
   (with-open-file (s path)
     (cond
       ((or (eq parser #'rdf:read-turtle)
+           (eq parser #'rdf:read-trig)
            (eq parser #'rdf:read-rdfxml))
        (funcall parser s :base-iri base-iri))
       (t (funcall parser s)))))
@@ -170,6 +171,50 @@
                               (string-trim '(#\Space #\Newline)
                                            (princ-to-string c))))))))
 
+(defparameter +in-graph-predicate+ "urn:cl-xml-vocabularies:rdf-suite:in-graph"
+  "The predicate DATASET-AS-GRAPH puts between a graph name and the triple
+   term of each of its triples; no corpus file uses it (internal record of 2026-12-08).")
+
+(defun dataset-as-graph (dataset)
+  "DATASET as one graph, so the Turtle eval's isomorphism
+   (DAWG:GRAPHS-EQUAL-P) compares two datasets: the default graph's
+   triples as they are, and each named graph's triple (s p o) as
+   (NAME, +IN-GRAPH-PREDICATE+, <<( s p o )>>), NAME the graph's IRI or,
+   for a key `_:label', the blank node — so one blank-node bijection spans
+   every graph and the blank-node graph names. An empty named graph adds
+   nothing, as N-Quads cannot write one (internal record of 2026-12-08)."
+  (let ((g (rdf:make-graph nil)))
+    (rdf:do-triples (tr (rdf:dataset-default-graph dataset))
+      (rdf:graph-add g tr))
+    (loop for (key . named) in (rdf:dataset-named-graphs dataset)
+          for name = (if (eql 0 (search "_:" key))
+                         (rdf:make-blank-node :label (subseq key 2))
+                         key)
+          do (rdf:do-triples (tr named)
+               (rdf:graph-add g (rdf:make-triple :subject name
+                                                 :predicate +in-graph-predicate+
+                                                 :object tr))))
+    g))
+
+(defun run-trig-eval (entry manifest-dir)
+  "Read the TriG action and its expected N-Quads; pass when the two
+   datasets are isomorphic (DATASET-AS-GRAPH). The action IRI is the base,
+   as RUN-EVAL's (internal record of 2026-12-08)."
+  (let ((action-path (iri-to-path (getf entry :action) manifest-dir))
+        (expected-path (iri-to-path (getf entry :result) manifest-dir)))
+    (handler-case
+        (let ((actual (dataset-as-graph (parse-with #'rdf:read-trig action-path (getf entry :action))))
+              (expected (dataset-as-graph (parse-with #'rdf:read-nquads expected-path))))
+          (if (dawg:graphs-equal-p actual expected)
+              (list :status :pass :name (getf entry :name))
+              (list :status :fail :name (getf entry :name)
+                    :detail (format nil "datasets differ: actual=~D expected=~D quads"
+                                    (rdf:graph-size actual) (rdf:graph-size expected)))))
+      (error (c)
+        (list :status :error :name (getf entry :name)
+              :detail (format nil "raised: ~A"
+                              (string-trim '(#\Space #\Newline) (princ-to-string c))))))))
+
 ;;; ===================================================================
 ;;; Test-type → handler dispatch
 ;;; ===================================================================
@@ -178,21 +223,14 @@
   "Classify ENTRY by rdftest type; run the appropriate handler."
   (let ((type (getf entry :type)))
     (cond
-      ((or (string= type (rdftest "TestTurtleEval"))
-           (string= type (rdftest "TestTurtleNegativeEval")))
-       (let* ((negative-p (search "Negative" type))
-              (result (run-eval entry manifest-dir #'rdf:read-turtle)))
-         (cond
-           ;; NegativeEval: parse must fail or produce non-isomorphic
-           ;; graph. Invert :error / :fail → :pass; an actual :pass on
-           ;; a NegativeEval is the failure case.
-           (negative-p
-            (case (getf result :status)
-              ((:error :fail) (list :status :pass :name (getf result :name)))
-              (:pass (list :status :fail :name (getf result :name)
-                           :detail "expected eval to fail but it produced isomorphic graph"))
-              (otherwise result)))
-           (t result))))
+      ((string= type (rdftest "TestTurtleEval"))
+       (run-eval entry manifest-dir #'rdf:read-turtle))
+      ;; A NegativeEval names no mf:result: its action must be refused.
+      ;; Until internal record of 2026-12-08 RUN-EVAL's error opening the absent result was
+      ;; inverted to PASS, and turtle-eval-bad-01..03, which READ-TURTLE
+      ;; accepted, passed for that reason
+      ((string= type (rdftest "TestTurtleNegativeEval"))
+       (run-negative-syntax entry manifest-dir #'rdf:read-turtle))
       ((or (string= type (rdftest "TestTurtlePositiveSyntax"))
            (string= type (rdftest "TestNTriplesPositiveSyntax")))
        (run-positive-syntax entry manifest-dir
@@ -205,14 +243,22 @@
                             (if (search "NTriples" type)
                                 #'rdf:read-ntriples
                                 #'rdf:read-turtle)))
-      ((or (string= type (rdftest "TestNQuadsPositiveSyntax"))
-           (string= type (rdftest "TestNQuadsNegativeSyntax"))
-           (string= type (rdftest "TestTrigPositiveSyntax"))
-           (string= type (rdftest "TestTrigNegativeSyntax"))
-           (string= type (rdftest "TestTrigEval"))
-           (string= type (rdftest "TestTrigNegativeEval")))
-       (list :status :skip :name (getf entry :name)
-             :detail "N-Quads / TriG parser not implemented"))
+      ;; TriG syntax through READ-TRIG (internal record of 2026-12-07's reader; internal record of 2026-12-08)
+      ((string= type (rdftest "TestTrigPositiveSyntax"))
+       (run-positive-syntax entry manifest-dir #'rdf:read-trig))
+      ((string= type (rdftest "TestTrigNegativeSyntax"))
+       (run-negative-syntax entry manifest-dir #'rdf:read-trig))
+      ;; a TriG eval's expected result is N-Quads (.nq), read by READ-NQUADS
+      ;; and compared as a dataset (RUN-TRIG-EVAL); its NegativeEval as
+      ;; Turtle's (internal record of 2026-12-08)
+      ((string= type (rdftest "TestTrigEval"))
+       (run-trig-eval entry manifest-dir))
+      ((string= type (rdftest "TestTrigNegativeEval"))
+       (run-negative-syntax entry manifest-dir #'rdf:read-trig))
+      ((string= type (rdftest "TestNQuadsPositiveSyntax"))
+       (run-positive-syntax entry manifest-dir #'rdf:read-nquads))
+      ((string= type (rdftest "TestNQuadsNegativeSyntax"))
+       (run-negative-syntax entry manifest-dir #'rdf:read-nquads))
       ((or (string= type (rdftest "TestXMLEval"))
            (string= type (rdftest "TestXMLNegativeSyntax")))
        (let ((expected-error-p (search "Negative" type)))
@@ -282,3 +328,72 @@
                     (round (* 100.0 (/ pass (length all)))))
                 fail err skip)))
     all))
+
+;;; ===================================================================
+;;; The RDF 1.2 parser suites, per-leaf ceilings (internal record of 2026-12-08)
+;;; ===================================================================
+;;;
+;;; The rdf12 manifests (rdf/rdf12/rdf-turtle/manifest.ttl and its
+;;; siblings) are mf:include wrappers, which RUN-SUITE does not follow, so
+;;; the leaves are named. A CEILING IS MAX NON-PASSES (a fail, an error or
+;;; a skip), the convention of SPARQL-DAWG's *MANIFEST-CEILINGS*: a leaf
+;;; passes at or under its value, and under it advises TIGHTEN. The rdf11
+;;; TriG manifest rides here because TriG syntax was dispatched by the
+;;; same plan; internal record of 2026-12-08 added rdf12 TriG eval and the rdf12 / rdf11
+;;; N-Quads syntax leaves. Not here: N-Triples and N-Quads c14n (a
+;;; writer's tests), rdf-semantics, RDF/XML 1.2.
+
+(defparameter *rdf12-suite-ceilings*
+  '(;; 67 of 67 (57 before internal record of 2026-12-08's base direction refused its 2
+    ;; negatives, 59 before internal record of 2026-12-08's VERSION)
+    ("rdf/rdf12/rdf-turtle/syntax/manifest.ttl" . 0)
+    ("rdf/rdf12/rdf-turtle/eval/manifest.ttl" . 0)   ; 29 of 29
+    ;; 29 of 29 (24 before internal record of 2026-12-08's base direction and language-tag rule)
+    ("rdf/rdf12/rdf-n-triples/syntax/manifest.ttl" . 0)
+    ;; 35 of 35 (33 before internal record of 2026-12-08's base direction)
+    ("rdf/rdf12/rdf-trig/syntax/manifest.ttl" . 0)
+    ;; 25 of 25 since internal record of 2026-12-08's N-Quads reader (skipped before)
+    ("rdf/rdf12/rdf-trig/eval/manifest.ttl" . 0)
+    ;; 27 of 27 since internal record of 2026-12-08's N-Quads reader (skipped before)
+    ("rdf/rdf12/rdf-n-quads/syntax/manifest.ttl" . 0)
+    ;; 356 of 356 since internal record of 2026-12-08 (207 at internal record of 2026-12-08: 147 eval tests
+    ;; skipped, trig-kw-graph-07 `GRAPH [] { }' and trig-syntax-minimal-
+    ;; whitespace-01 `@prefix:' refused)
+    ("rdf/rdf11/rdf-trig/manifest.ttl" . 0)
+    ;; 87 of 87 since internal record of 2026-12-08's N-Quads reader (skipped before)
+    ("rdf/rdf11/rdf-n-quads/manifest.ttl" . 0))
+  "LEAF-MANIFEST -> MAX NON-PASSES, measured 2026-12-08 at internal record of 2026-12-08 S1
+   (4ff295327 and TriG dispatch), tightened at its S5 (base direction) and
+   at internal record of 2026-12-08 (VERSION, N-Quads, TriG eval), which added the TriG eval
+   and N-Quads leaves. Tighten when a repair lands; never loosen without
+   saying in the commit which cases were given up and why.")
+
+(defun run-rdf12-ceilings (&key (verbose t))
+  "Run every leaf of *RDF12-SUITE-CEILINGS* and hold its non-passes (fail,
+   error or skip) to its ceiling. Returns (values PASS FAIL), one check a
+   leaf: over its ceiling is a FAILURE naming the leaf and its non-passing
+   cases; under it, advice to TIGHTEN."
+  (let ((pass 0) (fail 0))
+    (dolist (entry *rdf12-suite-ceilings*)
+      (destructuring-bind (path . ceiling) entry
+        (let* ((results (handler-case (run-suite path :verbose nil)
+                          (error (c)
+                            (format t "~&  FAIL rdf12-parser ~a: MANIFEST ERROR ~a~%" path c)
+                            :error)))
+               (misses (and (listp results)
+                            (remove :pass results :key (lambda (r) (getf r :status)))))
+               (n (if (listp results) (length misses) most-positive-fixnum)))
+          (when (and verbose (listp results))
+            (format t "~&  rdf12-parser ~a: ~d run, ~d not passing, ceiling ~d~%"
+                    path (length results) n ceiling))
+          (cond ((or (null results) (> n ceiling))
+                 (incf fail)
+                 (format t "~&  FAIL rdf12-parser ~a: ~d not passing, ceiling ~d~%"
+                         path (if (null results) "no results:" n) ceiling)
+                 (dolist (r misses)
+                   (format t "~&    ~a ~a~%" (getf r :status) (getf r :name))))
+                (t (incf pass)
+                   (when (< n ceiling)
+                     (format t "~&  rdf12-parser improved: ~a is ~d, ceiling ~d — TIGHTEN~%"
+                             path n ceiling)))))))
+    (values pass fail)))

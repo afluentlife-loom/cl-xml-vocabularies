@@ -1,0 +1,1 @@
+<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:f="urn:f" exclude-result-prefixes="xs f"><xsl:variable name="tree"><e>5</e></xsl:variable><xsl:template name="t"><xsl:context-item use="absent"/><r/></xsl:template></xsl:stylesheet>

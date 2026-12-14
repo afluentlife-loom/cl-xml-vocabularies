@@ -56,7 +56,7 @@
    unqualified attribute (targetNamespace, name), so
    EXTRACT-TARGET-NAMESPACE reads an EMIT-SEXP schema; it never matches
    a namespace declaration's key (an xmlns-package symbol, named by its
-   prefix: a prefix is not an attribute) (internal record plan-0139)."
+   prefix: a prefix is not an attribute) (internal record of 2026-11-09)."
   (cond
     ((symbolp symbol-or-local-name)
      (cdr (assoc symbol-or-local-name attrs :test #'eq)))
@@ -321,7 +321,7 @@
          ;; The vocabulary's own package is made TARGET's home first,
          ;; as Stage A below makes it (the same pair again there, a
          ;; no-op), so the walk's ENSURE-VOCABULARY finds it. Until
-         ;; internal record plan-0104 S3 the walk ran before any package had TARGET,
+         ;; internal record of 2026-11-06 S3 the walk ran before any package had TARGET,
          ;; registered a fresh XSD-NS-n for it, and Stage A then
          ;; re-pointed TARGET to its own package, leaving XSD-NS-n's
          ;; reverse entry claiming a URI that no longer found it — every

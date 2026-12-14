@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0937">
+  <description>internal record of 2026-12-08's text-derived cells (7 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0937-docmap-30-empty" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-DOCUMENT-OPTIONS-BY-REGION); an empty options map as the second argument, a version 3.0 stylesheet: XSLT 3.0 func-document: The XPath rules for function calling ensure that it is a type error if the supplied value of the second argument is anything other than a single node; XPath 3.1 id-function-conversion-rules: If, after the above conversions, the resulting value does not match the expected type according to the rules for SequenceType Matching, a type error is raised [err:XPTY0004]; cl=meets</description>
+    <created by="plan-0937" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0937-docmap-30-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0937-docmap-30-base-uri" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-DOCUMENT-OPTIONS-BY-REGION); an options map holding base-uri, a version 3.0 stylesheet: XSLT 3.0 func-document: The XPath rules for function calling ensure that it is a type error if the supplied value of the second argument is anything other than a single node; XPath 3.1 id-function-conversion-rules: If, after the above conversions, the resulting value does not match the expected type according to the rules for SequenceType Matching, a type error is raised [err:XPTY0004]; cl=meets</description>
+    <created by="plan-0937" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0937-docmap-30-base-uri.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0937-docmap-30-control-node" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-DOCUMENT-OPTIONS-BY-REGION); the control: one node as the second argument, a version 3.0 stylesheet: XSLT 3.0 func-document: The XPath rules for function calling ensure that it is a type error if the supplied value of the second argument is anything other than a single node; XPath 3.1 id-function-conversion-rules: If, after the above conversions, the resulting value does not match the expected type according to the rules for SequenceType Matching, a type error is raised [err:XPTY0004]; cl=meets</description>
+    <created by="plan-0937" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0937-docmap-30-control-node.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0937-xmldecl-standalone-maybe-stylesheet" ccx:spec-anchor="spec:xslt-30#locating-modules spec:xml-10#sec-rmd">
+    <description>internal record of 2026-12-08's cell XMLDECL stylesheet (instruments/cells.lisp; s0-cells.txt, s1-cells.txt); the principal module's declaration &lt;?xml version='1.0' standalone='maybe'?&gt;: XSLT 3.0 locating-modules: [ERR XTSE0165] It is a static error if the processor is not able to retrieve the resource identified by the URI reference, or if the resource that is retrieved does not contain a stylesheet module; for the principal module by analogy (decisions of 2026-12-07, 2026-12-08); XML 1.0: SDDecl [32] admits only yes or no: S 'standalone' Eq ((&quot;'&quot; ('yes' | 'no') &quot;'&quot;) | ('&quot;' ('yes' | 'no') '&quot;')); cl=meets</description>
+    <created by="plan-0937" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0937-xmldecl-standalone-maybe-stylesheet.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0165"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0937-xmldecl-sddecl-before-encoding-stylesheet" ccx:spec-anchor="spec:xslt-30#locating-modules spec:xml-10#sec-prolog-dtd">
+    <description>internal record of 2026-12-08's cell XMLDECL stylesheet (instruments/cells.lisp; s0-cells.txt, s1-cells.txt); the principal module's declaration &lt;?xml version='1.0' standalone='no' encoding='UTF-8'?&gt;: XSLT 3.0 locating-modules: [ERR XTSE0165] It is a static error if the processor is not able to retrieve the resource identified by the URI reference, or if the resource that is retrieved does not contain a stylesheet module; for the principal module by analogy (decisions of 2026-12-07, 2026-12-08); XML 1.0: XMLDecl [23] is '&lt;?xml' VersionInfo EncodingDecl? SDDecl? S? '?&gt;': EncodingDecl before SDDecl; cl=meets</description>
+    <created by="plan-0937" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0937-xmldecl-sddecl-before-encoding-stylesheet.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0165"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0937-xmldecl-version-not-first-stylesheet" ccx:spec-anchor="spec:xslt-30#locating-modules spec:xml-10#sec-prolog-dtd">
+    <description>internal record of 2026-12-08's cell XMLDECL stylesheet (instruments/cells.lisp; s0-cells.txt, s1-cells.txt); the principal module's declaration &lt;?xml standalone='yes' version='1.0'?&gt;: XSLT 3.0 locating-modules: [ERR XTSE0165] It is a static error if the processor is not able to retrieve the resource identified by the URI reference, or if the resource that is retrieved does not contain a stylesheet module; for the principal module by analogy (decisions of 2026-12-07, 2026-12-08); XML 1.0: XMLDecl [23] is '&lt;?xml' VersionInfo EncodingDecl? SDDecl? S? '?&gt;': VersionInfo first; cl=meets</description>
+    <created by="plan-0937" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0937-xmldecl-version-not-first-stylesheet.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0165"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0937-xmldecl-control-stylesheet" ccx:spec-anchor="spec:xslt-30#locating-modules spec:xml-10#sec-prolog-dtd">
+    <description>internal record of 2026-12-08's cell XMLDECL stylesheet control-ok (instruments/cells.lisp); the control: the principal module's declaration with all three parts in order, &lt;?xml version='1.0' encoding='UTF-8' standalone='yes'?&gt;; cl=meets</description>
+    <created by="plan-0937" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0937-xmldecl-control-stylesheet.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out/>]]></assert-xml>
+    </result>
+  </test-case>
+</test-set>

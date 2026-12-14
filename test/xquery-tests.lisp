@@ -65,7 +65,7 @@
                  (let ((b (nav:make-piece-builder)))
                    (let ((nav:*sink* b)) (nav:sink-copy node))
                    (nav:piece-builder-root b)))))
-    (sb-ext:octets-to-string
+    (host:octets-to-string
      (nav:piece-to-xml-octets doc :omit-xml-declaration t)
      :external-format :utf-8)))
 

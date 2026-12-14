@@ -1,12 +1,12 @@
 ;;;; tools/dependents-smoke.lisp — the gate's label dependents-smoke: every
 ;;;; project in ~/quicklisp/local-projects that depends on the engine, one
-;;;; cold smoke task each (internal record plan-0372, decision 618).
+;;;; cold smoke task each (internal record of 2026-11-19, decision of 2026-11-18).
 ;;;;
 ;;;; WHY. A review found projects that depend on the engine and none of them
 ;;;; in the gate: an engine change that breaks a dependent was seen by
 ;;;; nobody until someone loaded it. Here each dependent of the table
 ;;;; (*TABLE-FILE*: data/local/dependents-smoke.sexp, a local untracked file
-;;;; since decision 722 — it names the client's repositories, so it does not
+;;;; since decision of 2026-11-21 — it names the client's repositories, so it does not
 ;;;; ship) is loaded in a CHILD SBCL of its own (a cold
 ;;;; image, this checkout pinned at the head of its source registry, its
 ;;;; FASLs in the scratch CALL-WITH-CHILD-FASL-SCRATCH owns), then its smoke
@@ -37,14 +37,14 @@
 
 (defparameter *table-file* "data/local/dependents-smoke.sexp"
   "The dependents' table, relative to the project root: a LOCAL, UNTRACKED
-   file (.gitignore: data/local/) since decision 722 (internal record plan-0449), because it
+   file (.gitignore: data/local/) since decision of 2026-11-21 (internal record of 2026-11-22), because it
    names the client's repositories and the snapshot ships the tracked tree.
    Until then it was the tracked data/dependents-smoke.sexp, whose last
    tracked text 82a83f1c holds. RUN says so when it is absent.")
 
 (defparameter *timeout* 900
   "Seconds a dependent's child may run before it is killed and the cell is
-   red. Measured 2026-11-19 (internal record plan-0372 S1): every dependent well under a
+   red. Measured 2026-11-19 (internal record of 2026-11-19 S1): every dependent well under a
    minute with the engine's FASLs seeded; a dependent compiled cold adds its
    own compile.")
 
@@ -79,7 +79,7 @@
 (defun run-dependent (entry root &key (timeout *timeout*))
   "(values STATUS TEXT) of ENTRY's smoke in a child SBCL of its own
    (CHILD-FORM), started inside the gate's one owner of a child's FASL
-   translation, CALL-WITH-CHILD-FASL-SCRATCH (decision 355, internal record plan-0225):
+   translation, CALL-WITH-CHILD-FASL-SCRATCH (decision of 2026-11-09, internal record of 2026-11-14):
    tools/verify-everything.lisp must be loaded. A child killed at TIMEOUT
    seconds is (:TIMEOUT …); one that exits without its result line is
    (:DIED <its last lines>)."
@@ -255,7 +255,7 @@
       (multiple-value-bind (found skip-why)
           (if table
               (census table)
-              (values nil (format nil "~a is absent: the table is a local, untracked file (decision 722, internal record plan-0449) — no census taken, no dependent smoked"
+              (values nil (format nil "~a is absent: the table is a local, untracked file (decision of 2026-11-21, internal record of 2026-11-22) — no census taken, no dependent smoked"
                                   file)))
         (if skip-why
             (cell :skip "the census: ~a" skip-why)

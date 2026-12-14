@@ -14,12 +14,12 @@
     ("accepts-typed-data" . :schema-aware)
     ("supports-xinclude" . :xinclude)
     ("supports-dtd-validation" . :dtd-validation)
-    ("supports-dtd-attribute-typing" . nil)
+    ("supports-dtd-attribute-typing" . :dtd-validation)
     ("supports-invisible-xml" . nil)
     ("supports-dynamic-xquery" . :load-xquery-module)
     ("supports-dynamic-xslt" . :transform)
-    ("supports-binary-library" . nil)
-    ("supports-file-library" . nil))
+    ("supports-binary-library" . "http://expath.org/ns/binary")
+    ("supports-file-library" . "http://expath.org/ns/file"))
   "The boolean properties spec:fn-40#func-system-properties “fn:system-properties” requires, each with the owner of
    its answer: :SCHEMA-AWARE the XSLT table's `is-schema-aware' (a
    processor that imports schemas validates, and so handles typed nodes);
@@ -27,13 +27,19 @@
    in this image (fn:transform is the XSLT system's, fn:load-xquery-module
    the XQuery system's); :DTD-VALIDATION whether the validating reader
    DOM:DTD-INVALIDITY is defined, which fn:doc and fn:parse-xml ask for the
-   dtd-validation option (DTD validation V4, 2026-10-18); :XINCLUDE whether
-   an XInclude processor is installed (FN::*XINCLUDE-HOOK*, the XInclude
-   system's), which fn:doc and fn:parse-xml ask for the xinclude option —
-   true however the trust a call has restricts what it may include, as
-   the draft's note asks (internal record plan-0542; NIL, false, until then); NIL false —
-   this engine has no fn:invisible-xml and no EXPath binary or file
-   module.")
+   dtd-validation option (DTD validation V4, 2026-10-18) — and which gives
+   the attributes a DTD declares ID or IDREF their is-id and is-idref, the
+   dtd-attribute-typing property's `recognizes ID and IDREF attributes when
+   processing a source document with DTD-based validation enabled'; :XINCLUDE
+   whether an XInclude processor is installed (FN::*XINCLUDE-HOOK*, the
+   XInclude system's), which fn:doc and fn:parse-xml ask for the xinclude
+   option — true however the trust a call has restricts what it may include,
+   as the draft's note asks (internal record of 2026-11-26; NIL, false, until then); a namespace
+   URI whether that function library is registered (FUNCTION-LIBRARY), `true
+   if the static context includes implementations of the functions defined
+   in [EXPath Binary Module 4.0]' and File the same — the optional extension
+   systems register theirs when loaded (internal record of 2026-12-04: all three were NIL,
+   false, until then); NIL false — this engine has no fn:invisible-xml.")
 
 (defun %system-property-boolean (owner)
   (xt:xpath-bool
@@ -43,7 +49,7 @@
      (:transform (fboundp 'fn-ns:|transform|))
      (:dtd-validation (fboundp 'cl-xml-vocabularies/dom:dtd-invalidity))
      (:xinclude (and cl-xml-vocabularies/fn::*xinclude-hook* t))
-     (t nil))))
+     (t (and (stringp owner) (function-library owner) t)))))
 
 (defun %xsl-system-property (name)
   "The XSLT table's answer for NAME, a string."
@@ -62,7 +68,7 @@
                     (let ((answer (if (string= name "supports-dynamic-evaluation")
                                       (fn-ns:|system-property| "xsl:supports-dynamic-evaluation")
                                       ;; the version properties follow the
-                                      ;; processor's level (internal record plan-0003 S10)
+                                      ;; processor's level (internal record of 2026-10-26 S10)
                                       (or (cl-xml-vocabularies/fn::xsl-system-property-value name) value))))
                       (cond ((string= answer "yes") (xt:xpath-bool t))
                             ((string= answer "no") (xt:xpath-bool nil))

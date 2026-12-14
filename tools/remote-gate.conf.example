@@ -12,6 +12,10 @@ GATE_PORT=22                       # ssh port
 GATE_ROOT=play/remote-gate         # deps mirror, private config, worktrees
 # GATE_REMOTE_PRIMARY=play/remote-gate/primary   # the checkout `run' pushes to
 # GATE_PG_BIN=/Applications/Postgres.app/Contents/Versions/18/bin
+# The remote's Clozure CL, passed to the gate as $CCL: the host is then a CCL
+# gate host, and the ccl-smoke, ccl-qt3 and ccl-qt3-full labels FAIL if it goes missing
+# (unset, they skip by name on a host with no CCL in ~/play/ccl/1.14/ccl/).
+# GATE_CCL=play/ccl/1.14/ccl/dx86cl64
 
 # tools/shard-gate.sh: where each shard of a plan runs, PLAN.SHARD=HOST
 # ("local" = a play worktree on this machine; HOST:PORT for a non-22 port).

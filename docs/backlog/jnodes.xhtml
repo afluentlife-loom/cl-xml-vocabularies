@@ -54,8 +54,8 @@
       JNode also has a <em>jparent</em> (a JNode) and a <em>jkey</em> (an
       atomic item: the 1-based array index or sequence position, or the map
       key). The 15 September draft's <em>jposition</em> is gone from the
-      tracked XDM (13 October 2026), and from the engine since internal record plan-0186
-      (decision 227).</li>
+      tracked XDM (13 October 2026), and from the engine since internal record of 2026-11-11
+      (decision of 2026-11-11).</li>
       <li>The children are given by one expression, the <em>j-children</em>
       accessor, by the JNode's kind (spec:xdm-40#id-JNodes “JNodes”: "JNodes
       can be classified as one of four kinds, based on the ·jvalue·
@@ -78,7 +78,7 @@
           <li>"two non-root JNodes are identical by definition if and only if
           their ·jparent·s are identical and their ·jkey· properties are
           equal as determined by the fn:atomic-equal function" (the 15
-          September draft added "jposition and"; internal record plan-0186).</li>
+          September draft added "jposition and"; internal record of 2026-11-11).</li>
           <li>Its implementation note: "An efficient implementation is likely
           to construct JNodes lazily … This implementation strategy mirrors
           the concept of a Zipper data structure".</li>
@@ -88,7 +88,7 @@
       the same JNode, or distinct (but deep-equal) JNodes".</li>
       <li>spec:fn-40#func-jkey “fn:jkey” and spec:fn-40#func-jvalue “fn:jvalue”
       define <code>fn:jkey</code> and <code>fn:jvalue</code>; <code>fn:jposition</code>, defined
-      beside them when this was written, is not in the tracked draft (2026-11-10, internal record plan-0176).</li>
+      beside them when this was written, is not in the tracked draft (2026-11-10, internal record of 2026-11-10).</li>
       <li>spec:xpath-40#id-atomization “Atomization”: "If the item is a JNode, its jvalue
       property is atomized".
       spec:fn-40#func-string “fn:string”: "If $value is a JNode,
@@ -191,7 +191,7 @@
 
     <h2>3. Identity and document order</h2>
     <p>A JNode is a struct carrying <code>value</code>, <code>parent</code>,
-    <code>key</code> (and, until internal record plan-0186, <code>position</code>), the tree's ordinal, and a lazily
+    <code>key</code> (and, until internal record of 2026-11-11, <code>position</code>), the tree's ordinal, and a lazily
     filled children vector. This is the zipper the XDM note describes.</p>
     <ul>
       <li><strong>Root.</strong> <code>fn:jtree</code> and the implicit
@@ -202,7 +202,7 @@
       them. Every later route to the same (jparent, jkey) returns
       the same object, because spec:xdm-40#id-JNodes “JNodes”'s identity is fixed by the
       parent's identity plus key — no two children of one parent share a
-      key once a multi-item jvalue is a Sequence JNode (internal record plan-0186). So <code>is</code>,
+      key once a multi-item jvalue is a Sequence JNode (internal record of 2026-11-11). So <code>is</code>,
       <code>union</code>, <code>intersect</code>, <code>except</code> and
       <code>fn:distinct-ordered-nodes</code> work by <code>eq</code>, as
       they do for XNodes. F&amp;O 4.0's distinct-ordered-nodes example
@@ -397,7 +397,7 @@
     <ul>
       <li><code>src/dom/jnode.lisp</code> (a NEW defstruct; no existing
       struct changed): <code>jnode</code> with value, parent, key (a
-      position slot too, removed by internal record plan-0186),
+      position slot too, removed by internal record of 2026-11-11),
       root, tree, order, width and the kept children; <code>make-jtree</code>,
       the one root constructor, a fresh root and tree ordinal on every call;
       the j-children of spec:xdm-40#id-JNodes “JNodes”, built on the first
@@ -421,7 +421,7 @@
       <code>fn:jposition</code> (spec:fn-40#functions-on-jnodes “Functions on JNodes”;
       <code>fn:jposition</code> is spec:fn-40@2026-09-15#func-jposition “fn:jposition”,
       retired by the draft of 13 October 2026 and its definition removed by
-      internal record plan-0180)
+      internal record of 2026-11-11)
       and fn:type-of's <code>"jnode()"</code> (spec:fn-40#func-type-of “fn:type-of”), with fn40-check cells,
       draft-example rows and the QT4 bookings.</li>
       <li>Measured: the 32 QT4 sets that name a JNode construct, 2875 → 2903
@@ -494,9 +494,9 @@
       <code>nav:jnode-key</code> is matched by atomic-equal for
       <code>jnode(K, T)</code>, and <code>nav:jnode-value</code> is the item
       T is tested against. <code>nav:jnode-position</code>, the
-      jposition, went with the property (internal record plan-0186).</li>
+      jposition, went with the property (internal record of 2026-11-11).</li>
       <li>Today <code>fn:jkey</code> and <code>fn:jvalue</code> (and, until
-      internal record plan-0180 removed it, <code>fn:jposition</code>) type their
+      internal record of 2026-11-11 removed it, <code>fn:jposition</code>) type their
       <code>jnode()?</code> parameter themselves, in <code>%jnode-argument</code> (src/fn/fn40.lisp). That is
       the one caller of <code>jnode-p</code> outside jnode.lisp, and
       test-xquery-reader-j1c-jnode-functions pins the callers. J2's

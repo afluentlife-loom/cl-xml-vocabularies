@@ -1,5 +1,5 @@
 ;;;; tools/read-check.lisp — the commit-time read check: a commit may not hold
-;;;; a .lisp file that does not read to its end (internal record plan-0728, decision 1251).
+;;;; a .lisp file that does not read to its end (internal record of 2026-12-03, decision of 2026-12-03).
 ;;;;
 ;;;; WHY. A run's debug tail, trimmed by hand from a committed instrument
 ;;;; script, took two closing parentheses with it, and nothing read the file

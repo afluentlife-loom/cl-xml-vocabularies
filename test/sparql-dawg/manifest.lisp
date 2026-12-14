@@ -100,7 +100,7 @@
      Positive/NegativeUpdateSyntaxTest[11] — an update must parse / must not
    The update syntax tests carry `11' in SPARQL 1.1's manifests and not in
    SPARQL 1.2's (sparql12/syntax-triple-terms-*); CSVResultFormatTest is
-   sparql11/csv-tsv-res's. Until internal record plan-0483 (decision 778) those three
+   sparql11/csv-tsv-res's. Until internal record of 2026-11-24 (decision of 2026-11-23) those three
    types were missing here, so their 23 listed members never ran."
   (mapcar (lambda (row) (cons (mf-iri (first row)) (rest row)))
           '(("QueryEvaluationTest" :query)
@@ -124,7 +124,7 @@
 
 (defun manifest-members (graph)
   "The members of GRAPH's mf:entries collections, in the lists' order —
-   the tests a manifest holds (internal record plan-0475, decision 767)."
+   the tests a manifest holds (internal record of 2026-11-23, decision of 2026-11-22)."
   (let ((lists nil))
     (rdf:do-triples (tr graph)
       (when (string= (rdf:triple-predicate tr) (mf-iri "entries"))
@@ -144,7 +144,7 @@
   "The names (mf:name, else the subject) of MANIFEST-PATH's mf:entries
    members with no type READ-MANIFEST dispatches on: listed tests that
    never run. Empty for every manifest of *MANIFEST-CEILINGS* since
-   internal record plan-0483; 23 before it."
+   internal record of 2026-11-24; 23 before it."
   (let ((graph (read-manifest-graph manifest-path)))
     (loop for subj in (manifest-members graph)
           unless (manifest-member-test-type graph subj)
@@ -163,7 +163,7 @@
    collection, not every test described in the file: the W3C drops a
    test from a manifest by taking it out of the list (sparql10
    optional-filter's dawg-optional-filter-005-simplified, `Ambiguity in
-   SPARQL 1.0', is still described there). Until internal record plan-0475 (decision
+   SPARQL 1.0', is still described there). Until internal record of 2026-11-23 (decision
    767) this read every subject typed with a test type, in the reverse
    of the triple order, and so ran that one.
 
@@ -413,14 +413,14 @@
     ("sparql/sparql10/solution-seq/manifest.ttl" . 0)   ; 13 of 13
     ;; 13 of 13: sort-6 and sort-8, which order terms of different kinds
     ;; and failed once the driver judged an indexed result in order
-    ;; (internal record plan-0611, decision 1030), pass since SPARQL-ORDER-COMPARE ranks the
+    ;; (internal record of 2026-11-28, decision of 2026-11-28), pass since SPARQL-ORDER-COMPARE ranks the
     ;; kinds first (SPARQL 1.1 Query, section 15.1: unbound < blank node <
-    ;; IRI < literal; internal record plan-0633, decision 1067)
+    ;; IRI < literal; internal record of 2026-11-29, decision of 2026-10-06)
     ("sparql/sparql10/sort/manifest.ttl" . 0)
     ;; 79 of 81: syntax-order-05.rq, syntax-order-06.rq and
     ;; syntax-expr-05.rq pass since a prefixed-name call renders to XPath
     ;; as the EQName its PREFIX declares, the empty prefix's among them
-    ;; (internal record plan-0550, decision 909); syntax-qname-03.rq and -08.rq fail
+    ;; (internal record of 2026-11-26, decision of 2026-11-25); syntax-qname-03.rq and -08.rq fail
     ("sparql/sparql10/syntax-sparql1/manifest.ttl" . 2)
     ("sparql/sparql10/syntax-sparql2/manifest.ttl" . 0)   ; 53 of 53
     ("sparql/sparql10/syntax-sparql3/manifest.ttl" . 21)   ; 30 of 51
@@ -437,7 +437,7 @@
     ("sparql/sparql11/clear/manifest.ttl" . 0)   ; 4 of 4
     ("sparql/sparql11/construct/manifest.ttl" . 0)   ; 6 of 6
     ("sparql/sparql11/copy/manifest.ttl" . 0)   ; 6 of 6
-    ;; 0 of 6: csv01-csv03 entered 2026-11-24 (internal record plan-0483), booked by name
+    ;; 0 of 6: csv01-csv03 entered 2026-11-24 (internal record of 2026-11-24), booked by name
     ;; in *MANIFEST-UNAPPROVED-CEILINGS* with tsv01-tsv03
     ("sparql/sparql11/csv-tsv-res/manifest.ttl" . 6)
     ("sparql/sparql11/delete-data/manifest.ttl" . 0)   ; 6 of 6
@@ -445,9 +445,18 @@
     ("sparql/sparql11/delete-where/manifest.ttl" . 0)   ; 6 of 6
     ("sparql/sparql11/delete/manifest.ttl" . 0)   ; 19 of 19
     ("sparql/sparql11/drop/manifest.ttl" . 0)   ; 4 of 4
-    ("sparql/sparql11/entailment/manifest.ttl" . 32)   ; 38 of 70
+    ;; 41 of 70 since internal record of 2026-12-07: SELECT * projects no blank-node
+    ;; placeholder, and sparqldl-07, -08, -09 (undistinguished variables) pass;
+    ;; 42 of 70 since internal record of 2026-12-08: rdf01 (`RDF inference test', an ASK) by rule
+    ;; rdfD2 in the :rdf regime's own closure (decision of 2026-12-08). The 28 left
+    ;; are the OWL (24) and RIF (4) cases, booked decided scope by name in
+    ;; +BOOKED-CASE-CAUSES+ (entailment-regimes-not-claimed, decision of 2026-12-07)
+    ("sparql/sparql11/entailment/manifest.ttl" . 28)   ; 42 of 70
     ("sparql/sparql11/exists/manifest.ttl" . 0)   ; 5 of 5
-    ("sparql/sparql11/functions/manifest.ttl" . 2)   ; 66 of 68
+    ;; 67 of 68 since internal record of 2026-12-08: STRLANG refuses a number, an IRI and an
+    ;; empty tag (SPARQL 1.1 Query 17.4.2.11's simple-literal arguments),
+    ;; and `STRLANG() TypeErrors (updated for RDF 1.1)' passes
+    ("sparql/sparql11/functions/manifest.ttl" . 1)
     ("sparql/sparql11/grouping/manifest.ttl" . 0)   ; 6 of 6
     ("sparql/sparql11/json-res/manifest.ttl" . 0)   ; 4 of 4
     ("sparql/sparql11/move/manifest.ttl" . 0)   ; 6 of 6
@@ -459,29 +468,36 @@
     ("sparql/sparql11/syntax-fed/manifest.ttl" . 3)   ; 0 of 3
     ;; 78 of 92 and 48 of 54: the negative syntax-bindings-09.rq and
     ;; syntax-update-bad-07.ru pass since a token left after the query
-    ;; raises (internal record plan-0535, decision 874); syntax-select-expr-04.rq's
+    ;; raises (internal record of 2026-11-25, decision of 2026-11-25); syntax-select-expr-04.rq's
     ;; `(:function(?x +?y) AS ?F)' since an empty-prefix call renders as
-    ;; an EQName (internal record plan-0550, decision 909); the negative syntax-SELECTscope2
+    ;; an EQName (internal record of 2026-11-26, decision of 2026-11-25); the negative syntax-SELECTscope2
     ;; and syn-bad-03.rq since an (expr AS ?v) whose ?v is in scope is
-    ;; refused (internal record plan-0611, decision 1031); the positive syntax-SELECTscope1.rq
+    ;; refused (internal record of 2026-11-28, decision of 2026-11-28); the positive syntax-SELECTscope1.rq
     ;; since a UNION after a `{SELECT …}' group is read (SPARQL 1.1 Query,
-    ;; section 19.8, [53] and [67]; internal record plan-0633, decision 1068)
+    ;; section 19.8, [53] and [67]; internal record of 2026-11-29, decision of 2026-10-06)
     ("sparql/sparql11/syntax-query/manifest.ttl" . 14)
     ("sparql/sparql11/syntax-update-1/manifest.ttl" . 6)
     ("sparql/sparql11/syntax-update-2/manifest.ttl" . 0)   ; 1 of 1
     ("sparql/sparql11/update-silent/manifest.ttl" . 0)   ; 13 of 13
     ("sparql/sparql12/codepoint-escapes/manifest.ttl" . 6)   ; 2 of 8
-    ("sparql/sparql12/eval-triple-terms/manifest.ttl" . 37)   ; 0 of 37
-    ("sparql/sparql12/expression/manifest.ttl" . 5)   ; 0 of 5
+    ;; internal record of 2026-12-07: triple terms read and evaluate
+    ("sparql/sparql12/eval-triple-terms/manifest.ttl" . 0)   ; 37 of 37
+    ;; internal record of 2026-12-07: TRIPLE / SUBJECT / PREDICATE / OBJECT / isTRIPLE; internal record of 2026-12-08:
+    ;; `triple on string literals' (RDF 1.2 base direction); the 1 left is
+    ;; not-not (an XPath reading of `!!')
+    ("sparql/sparql12/expression/manifest.ttl" . 1)   ; 4 of 5
     ("sparql/sparql12/grouping/manifest.ttl" . 0)   ; 1 of 1
-    ("sparql/sparql12/lang-basedir/manifest.ttl" . 9)   ; 2 of 11
+    ;; 11 of 11 since internal record of 2026-12-08 (2 of 11 before, both for another reason):
+    ;; `"x"@en--ltr', rdf:dirLangString, LANGDIR / hasLANG / hasLANGDIR /
+    ;; STRLANGDIR, its:dir in the JSON results
+    ("sparql/sparql12/lang-basedir/manifest.ttl" . 0)
     ("sparql/sparql12/rdf11/manifest.ttl" . 1)   ; 2 of 3
-    ;; 65 of 65: the 2 update syntax tests entered 2026-11-24 (internal record plan-0483)
+    ;; 65 of 65: the 2 update syntax tests entered 2026-11-24 (internal record of 2026-11-24)
     ("sparql/sparql12/syntax-triple-terms-negative/manifest.ttl" . 0)
-    ;; 3 of 113: the 18 update syntax tests entered 2026-11-24 (internal record plan-0483),
-    ;; failing; every failure booked by name in *MANIFEST-UNAPPROVED-CEILINGS*
-    ("sparql/sparql12/syntax-triple-terms-positive/manifest.ttl" . 110)
-    ("sparql/sparql12/version/manifest.ttl" . 6)   ; 3 of 9
+    ;; 113 of 113 since internal record of 2026-12-07 (3 of 113 before: the query reader read
+    ;; no triple term, reified triple or annotation)
+    ("sparql/sparql12/syntax-triple-terms-positive/manifest.ttl" . 0)
+    ("sparql/sparql12/version/manifest.ttl" . 0)   ; 9 of 9 (3 before internal record of 2026-12-08's VERSION)
     )
   "MANIFEST-PATH -> MAX FAILURES, measured 2026-09-08 at 17cb348.
 
@@ -497,13 +513,13 @@
    excluded, so that implementing any of it SHOWS.")
 
 ;;;; A manifest read WITH ITS UNAPPROVED ENTRIES (READ-MANIFEST
-;;;; :ONLY-APPROVED NIL), its failures booked by NAME (decision 746,
-;;;; internal record plan-0466). The ceilings above run only dawgt:Approved/Proposed
+;;;; :ONLY-APPROVED NIL), its failures booked by NAME (decision of 2026-11-22,
+;;;; internal record of 2026-11-22). The ceilings above run only dawgt:Approved/Proposed
 ;;;; entries, and the SPARQL 1.1 property-path manifest's nine entries
 ;;;; with no dawgt:approval held the only W3C queries binding just the
 ;;;; object of a `*' or `?' (`?s :p* :o', zero_or_more_set_start) — the
-;;;; door internal record plan-0427 repaired, which no gate case reached. internal record plan-0473's census
-;;;; (decision 760) found 88 such entries in 17 of the 69 manifests, every
+;;;; door internal record of 2026-11-22 repaired, which no gate case reached. internal record of 2026-11-22's census
+;;;; (decision of 2026-11-22) found 88 such entries in 17 of the 69 manifests, every
 ;;;; one with no dawgt:approval, and booked the 15 manifests failing at
 ;;;; most 5 cases with them.
 
@@ -515,41 +531,42 @@
     ;; mf:requires mf:XsdDateOperations, an optional feature: SPARQL 1.1
     ;; Query §17.3's operator mapping has no xsd:date row, which only an
     ;; extension adds (SPARQL 1.1 Query §17.3.1). Its one booking: guard33
-    ;; reads it from here (internal record plan-0483, decision 779).
+    ;; reads it from here (internal record of 2026-11-24, decision of 2026-11-23).
     ("sparql/sparql10/open-world/manifest.ttl"
      "date-1")
     ;; 5 of 5, 1 unapproved: dawg-optional-filter-005-not-simplified, the
     ;; `Preferred reading and SPARQL 1.1', passes since the OPTIONAL
     ;; translation lifts only the body's own filters (SPARQL 1.1 Query
-    ;; §18.2.2.6, internal record plan-0475); 005-simplified (`Ambiguity in SPARQL 1.0'),
+    ;; §18.2.2.6, internal record of 2026-11-23); 005-simplified (`Ambiguity in SPARQL 1.0'),
     ;; outside the mf:entries list, is no longer read
     ("sparql/sparql10/optional-filter/manifest.ttl")
     ("sparql/sparql10/regex/manifest.ttl")             ; 21 of 21, 17 unapproved
-    ;; 14 of 14, 1 unapproved: sort-6 and sort-8, booked by internal record plan-0611, pass
-    ;; since the kinds are ranked first (internal record plan-0633, decision 1067; see
+    ;; 14 of 14, 1 unapproved: sort-6 and sort-8, booked by internal record of 2026-11-28, pass
+    ;; since the kinds are ranked first (internal record of 2026-11-29, decision of 2026-10-06; see
     ;; *MANIFEST-CEILINGS*)
     ("sparql/sparql10/sort/manifest.ttl")
     ;; 46 of 47, 20 unapproved. Its one booking: guard34 reads it from here
-    ;; (internal record plan-0483, decision 779).
+    ;; (internal record of 2026-11-24, decision of 2026-11-23).
     ("sparql/sparql11/aggregates/manifest.ttl"
      "COUNT(DISTINCT *) with GROUP BY")
     ("sparql/sparql11/bindings/manifest.ttl")          ; 11 of 11, 1 unapproved
     ("sparql/sparql11/construct/manifest.ttl")         ; 7 of 7, 1 unapproved
     ("sparql/sparql11/delete-insert/manifest.ttl")     ; 17 of 17, 1 unapproved
     ("sparql/sparql11/exists/manifest.ttl")            ; 6 of 6, 1 unapproved
-    ("sparql/sparql11/functions/manifest.ttl"          ; 72 of 75, 7 unapproved
-     "CONCAT() without parameter"
-     ;; approved, and within the ceiling of 2 above
-     "STRDT() TypeErrors (updated for RDF 1.1)"
-     "STRLANG() TypeErrors (updated for RDF 1.1)")
+    ;; 74 of 75, 7 unapproved, since internal record of 2026-12-08: `CONCAT() without parameter'
+    ;; (no argument, no tag to keep) and `STRLANG() TypeErrors (updated for
+    ;; RDF 1.1)' pass
+    ("sparql/sparql11/functions/manifest.ttl"
+     ;; approved, and within the ceiling of 1 above
+     "STRDT() TypeErrors (updated for RDF 1.1)")
     ("sparql/sparql11/negation/manifest.ttl")          ; 12 of 12, 1 unapproved
     ;; 33 of 33, 9 unapproved: its three negated property sets with an
     ;; inverse member pass since PATH-NEG-PAIRS evaluates them as
-    ;; SPARQL 1.1 Query §18.2.2.3 translates them (internal record plan-0473); the check stays, for
+    ;; SPARQL 1.1 Query §18.2.2.3 translates them (internal record of 2026-11-22); the check stays, for
     ;; `?s :p* :o' and `?s :p? :o'
     ("sparql/sparql11/property-path/manifest.ttl")
     ;; 0 of 6, none unapproved: booked by NAME since csv01-csv03 (typed
-    ;; mf:CSVResultFormatTest) entered the run (internal record plan-0483, decision 778).
+    ;; mf:CSVResultFormatTest) entered the run (internal record of 2026-11-24, decision of 2026-11-23).
     ;; Each is an :ERROR in READ-SPARQL-RESULTS, which reads no CSV and no
     ;; TSV results (`unknown SPARQL Results format'): the formats of SPARQL
     ;; 1.1 Query Results CSV and TSV Formats (W3C Recommendation, 21 March
@@ -559,80 +576,26 @@
      "csv01 - CSV Result Format" "cvs02 - CSV Result Format"
      "csv03 - CSV Result Format" "tsv01 - TSV Result Format"
      "tsv02 - TSV Result Format" "tsv03 - TSV Result Format")
-    ;; 3 of 113, none unapproved (each dawgt:Proposed): booked by NAME since
-    ;; the 18 mf:PositiveUpdateSyntaxTest entered the run (internal record plan-0483, decision
-    ;; 778), so every failure is named. Each is a text the parser rejects
-    ;; where SPARQL 1.2 Query Language (W3C Working Draft) admits it: triple
-    ;; terms `<<( s p o )>>', reified triples `<< s p o ~ r >>' and
-    ;; annotation blocks `{| ... |}' (RDF 1.2), in a query pattern or in an
-    ;; update's quad data and templates. The engine has not implemented them.
-    ;; The 92 query syntax tests were held by the count ceiling alone until
-    ;; then; the 18 update syntax tests are the last 18 names.
-    ("sparql/sparql12/syntax-triple-terms-positive/manifest.ttl"
-      "annotation-anonreifier-01.rq" "annotation-anonreifier-02.rq"
-      "annotation-anonreifier-03.rq" "annotation-anonreifier-04.rq"
-      "annotation-anonreifier-05.rq" "annotation-anonreifier-06.rq"
-      "annotation-anonreifier-07.rq" "annotation-anonreifier-08.rq"
-      "annotation-anonreifier-09.rq" "annotation-anonreifier-multiple-01.rq"
-      "annotation-anonreifier-multiple-02.rq"
-      "annotation-anonreifier-multiple-03.rq"
-      "annotation-anonreifier-multiple-04.rq" "annotation-reifier-01.rq"
-      "annotation-reifier-02.rq" "annotation-reifier-03.rq"
-      "annotation-reifier-04.rq" "annotation-reifier-05.rq"
-      "annotation-reifier-06.rq" "annotation-reifier-07.rq"
-      "annotation-reifier-08.rq" "annotation-reifier-09.rq"
-      "annotation-reifier-multiple-01.rq" "annotation-reifier-multiple-02.rq"
-      "annotation-reifier-multiple-03.rq" "annotation-reifier-multiple-04.rq"
-      "annotation-reifier-multiple-05.rq" "annotation-reifier-multiple-06.rq"
-      "annotation-reifier-multiple-07.rq" "annotation-reifier-multiple-08.rq"
-      "annotation-reifier-multiple-09.rq" "annotation-reifier-multiple-10.rq"
-      "basic-anonreifier-01.rq" "basic-anonreifier-02.rq"
-      "basic-anonreifier-03.rq" "basic-anonreifier-04.rq"
-      "basic-anonreifier-06.rq" "basic-anonreifier-07.rq"
-      "basic-anonreifier-08.rq" "basic-anonreifier-09.rq"
-      "basic-anonreifier-10.rq" "basic-anonreifier-11.rq"
-      "basic-anonreifier-12.rq" "basic-anonreifier-13.rq"
-      "basic-reifier-01.rq" "basic-reifier-02.rq" "basic-reifier-03.rq"
-      "basic-reifier-04.rq" "basic-reifier-06.rq" "basic-reifier-07.rq"
-      "basic-reifier-08.rq" "basic-reifier-09.rq" "basic-reifier-10.rq"
-      "basic-reifier-11.rq" "basic-reifier-12.rq" "basic-reifier-13.rq"
-      "basic-tripleterm-01.rq" "basic-tripleterm-02.rq"
-      "basic-tripleterm-03.rq" "basic-tripleterm-04.rq"
-      "basic-tripleterm-05.rq" "basic-tripleterm-06.rq"
-      "basic-tripleterm-07.rq" "bnode-anonreifier-01.rq"
-      "bnode-anonreifier-02.rq" "bnode-anonreifier-03.rq"
-      "bnode-reifier-01.rq" "bnode-reifier-02.rq" "bnode-reifier-03.rq"
-      "bnode-tripleterm-01.rq" "bnode-tripleterm-02.rq"
-      "bnode-tripleterm-03.rq" "compound-all.rq" "compound-anonreifier.rq"
-      "compound-reifier.rq" "compound-tripleterm-subject.rq"
-      "compound-tripleterm.rq" "expr-tripleterm-01.rq" "expr-tripleterm-06.rq"
-      "inside-anonreifier-01.rq" "inside-anonreifier-02.rq"
-      "inside-reifier-01.rq" "inside-reifier-02.rq" "inside-tripleterm-01.rq"
-      "inside-tripleterm-02.rq" "nested-anonreifier-01.rq"
-      "nested-anonreifier-02.rq" "nested-reifier-01.rq" "nested-reifier-02.rq"
-      "nested-tripleterm-01.rq" "nested-tripleterm-02.rq"
-      "subject-tripleterm.rq"
-      "update-anonreifier-01.ru" "update-anonreifier-02.ru"
-      "update-anonreifier-03.ru" "update-anonreifier-04.ru"
-      "update-anonreifier-05.ru" "update-anonreifier-06.ru"
-      "update-reifier-01.ru" "update-reifier-02.ru" "update-reifier-03.ru"
-      "update-reifier-04.ru" "update-reifier-05.ru" "update-reifier-06.ru"
-      "update-reifier-07.ru" "update-reifier-08.ru"
-      "update-tripleterm-01.ru" "update-tripleterm-03.ru"
-      "update-tripleterm-04.ru" "update-tripleterm-05.ru"))
+    ;; 113 of 113, none unapproved (each dawgt:Proposed): booked by NAME
+    ;; since the 18 mf:PositiveUpdateSyntaxTest entered the run (internal record of 2026-11-24,
+    ;; decision of 2026-11-23). Its 110 names — texts the parser refused where SPARQL
+    ;; 1.2 admits them: triple terms `<<( s p o )>>', reified triples `<< s p
+    ;; o ~ r >>' and annotation blocks `{| ... |}' — emptied by internal record of 2026-12-07,
+    ;; whose query reader reads all three.
+    ("sparql/sparql12/syntax-triple-terms-positive/manifest.ttl"))
   "MANIFEST-PATH followed by the NAMES of the cases allowed to fail when it
    is run with its unapproved entries: the property-path manifest measured
-   2026-11-22 at 23ae1195 (internal record plan-0466), the rest at 788f56a9 (internal record plan-0473's
-   census, decision 760: every manifest of *MANIFEST-CEILINGS* holding an
+   2026-11-22 at 23ae1195 (internal record of 2026-11-22), the rest at 788f56a9 (internal record of 2026-11-22's
+   census, decision of 2026-11-22: every manifest of *MANIFEST-CEILINGS* holding an
    entry with no dawgt:approval and failing at most 5 cases when run with
    them; sparql11/syntax-query, 19 failing, and sparql12/eval-triple-terms,
-   41, are listed in internal record plan-0473's record instead); the optional-filter
-   booking emptied 2026-11-23 (internal record plan-0475); csv-tsv-res and
+   41, are listed in internal record of 2026-11-22's record instead); the optional-filter
+   booking emptied 2026-11-23 (internal record of 2026-11-23); csv-tsv-res and
    sparql12/syntax-triple-terms-positive added 2026-11-24, when the 23
    members of types READ-MANIFEST had not dispatched entered the run
-   (internal record plan-0483, decision 778).
+   (internal record of 2026-11-24, decision of 2026-11-23).
 
-   THE ONE HOME for the gate's W3C SPARQL failure bookings (decision 779):
+   THE ONE HOME for the gate's W3C SPARQL failure bookings (decision of 2026-11-23):
    discipline-guards' guard33 (the sparql10 leaf manifests) and guard34
    (sparql11/aggregates) declare no failure of their own but read the
    names booked here, so a booking removed here reds both labels.
@@ -646,14 +609,14 @@
   "The names *MANIFEST-UNAPPROVED-CEILINGS* books to fail for
    RELATIVE-MANIFEST-PATH (`sparql/sparql10/open-world/manifest.ttl'), NIL
    when it books none. discipline-guards' guard33 and guard34 read their
-   declared failures through this (internal record plan-0483, decision 779)."
+   declared failures through this (internal record of 2026-11-24, decision of 2026-11-23)."
   (rest (assoc relative-manifest-path *manifest-unapproved-ceilings*
                :test #'string=)))
 
 (defun undispatched-ceiling-members ()
   "`MANIFEST: NAME' for every mf:entries member of a manifest of
-   *MANIFEST-CEILINGS* that READ-MANIFEST cannot dispatch (internal record plan-0483,
-   decision 778: 23 before it, none after)."
+   *MANIFEST-CEILINGS* that READ-MANIFEST cannot dispatch (internal record of 2026-11-24,
+   decision of 2026-11-23: 23 before it, none after)."
   (loop for (path) in *manifest-ceilings*
         append (mapcar (lambda (name) (format nil "~a: ~a" path name))
                        (handler-case (undispatched-manifest-members (test-path path))
@@ -661,7 +624,7 @@
 
 (defun observe-manifest-results (case-observer set results)
   "Hand CASE-OBSERVER (the gate's, VERIFY::%SUITE-CASE-OBSERVER; NIL, nothing)
-   one manifest run's RESULTS as a set's records (internal record plan-0658, decision 1120):
+   one manifest run's RESULTS as a set's records (internal record of 2026-12-01, decision of 2026-11-29):
    (\"dawg\" SET RECORDS VALUES), a passing case its id, any other
    (ID OUTCOME CONDITION NIL) — OUTCOME :FAIL or :ERROR, CONDITION the raise
    it ended in (an :error's, a refused positive syntax test's), which the
@@ -694,11 +657,38 @@
   "How many cases RUN-MANIFEST-CEILINGS' runs judge in ORDER (a result
    :ORDERED, EXPECTED-ORDER-RELEVANT-P): those whose expected result set's
    solutions carry rs:index, the W3C suite's mark that `order of solutions
-   is relevant for passing the test'. Measured 2026-11-28 (internal record plan-0611,
-   decision 1030; its s0-census.txt): sparql10/sort's 13 and, with its
+   is relevant for passing the test'. Measured 2026-11-28 (internal record of 2026-11-28,
+   decision of 2026-11-28; its s0-census.txt): sparql10/sort's 13 and, with its
    unapproved entry, its 14, and sparql10/solution-seq's 10 (its Limit 3,
    Offset 3 and Slice 3 expect no solution, so nothing to index).
-   Before internal record plan-0611 the driver judged every result as a multiset: 0.")
+   Before internal record of 2026-11-28 the driver judged every result as a multiset: 0.")
+
+(defun entailment-closure-findings ()
+  "What the :rdf and :rdfs closures of sparql11/entailment's rdf01.ttl
+   (`ex:a ex:b ex:c') get wrong, as strings; NIL when each is its own
+   (internal record of 2026-12-08, decision of 2026-12-08): :rdf holds rdfD2's `ex:b rdf:type
+   rdf:Property' and no RDFS triple (`ex:b rdfs:subPropertyOf ex:b'),
+   :rdfs holds both. No W3C case tells the two closures apart, nor needs
+   rdfD2 under :rdfs; this check does."
+  (let* ((graph (with-open-file (s (test-path "sparql/sparql11/entailment/rdf01.ttl")
+                                   :external-format :utf-8)
+                  (rdf:read-turtle s)))
+         (b "http://example.org/ns#b")
+         (rdfd2 (list b rdf:+rdf-type+ rdf:+rdf-property+))
+         (rdfs6 (list b rdf:+rdfs-subproperty-of+ b))
+         (findings '()))
+    (loop for (regime holds lacks) in `((:rdf (,rdfd2) (,rdfs6)) (:rdfs (,rdfd2 ,rdfs6) ()))
+          do (let ((closure (rdf:dataset-default-graph
+                             (let ((sparql::*sparql-entailment-regime* regime))
+                               (sparql::entailment-aware-dataset
+                                (rdf:make-dataset :default-graph graph))))))
+               (dolist (tr holds)
+                 (unless (apply #'rdf:graph-contains-p closure tr)
+                   (push (format nil "the ~(~s~) closure lacks ~{~a~^ ~}" regime tr) findings)))
+               (dolist (tr lacks)
+                 (when (apply #'rdf:graph-contains-p closure tr)
+                   (push (format nil "the ~(~s~) closure holds ~{~a~^ ~}" regime tr) findings)))))
+    (nreverse findings)))
 
 (defun run-manifest-ceilings (&key (verbose t) case-observer)
   "Run every manifest in *MANIFEST-CEILINGS* and compare failures to
@@ -707,15 +697,16 @@
    its ceiling. Each manifest of *MANIFEST-UNAPPROVED-CEILINGS* is one
    check more, run with its unapproved entries: it passes when every case
    that fails is one it names. A last check holds READ-MANIFEST to a
-   manifest's mf:entries list and its order (internal record plan-0475), one more holds the
-   cases judged in order to *MANIFEST-ORDERED-CASES* (internal record plan-0611), and one
+   manifest's mf:entries list and its order (internal record of 2026-11-23), one more holds the
+   cases judged in order to *MANIFEST-ORDERED-CASES* (internal record of 2026-11-28), one
    more fails on any listed member of a type it does not dispatch
-   (internal record plan-0483).
+   (internal record of 2026-11-24), and one more on an :rdf or :rdfs closure that is not its
+   own (ENTAILMENT-CLOSURE-FINDINGS; internal record of 2026-12-08).
 
    CASE-OBSERVER, when given (the gate's), is told each manifest run's
    records and failing values (OBSERVE-MANIFEST-RESULTS), so the case
    register books every failing case's code and wrong answer by name
-   (internal record plan-0658, decision 1120): a count ceiling holds how many fail, the
+   (internal record of 2026-12-01, decision of 2026-11-29): a count ceiling holds how many fail, the
    register which and how.
 
    Reports both directions. Over ceiling is a FAILURE naming the
@@ -773,7 +764,7 @@
                      (format t "~&  sparql-manifest improved: ~a (with unapproved): ~a passes, booked to fail — TIGHTEN~%"
                              path id)))))))
     ;; One check more: READ-MANIFEST reads the mf:entries list, in its
-    ;; order (internal record plan-0475) — optional-filter's, which leaves
+    ;; order (internal record of 2026-11-23) — optional-filter's, which leaves
     ;; dawg-optional-filter-005-simplified out though the file describes it.
     (let ((want '("OPTIONAL-FILTER" "OPTIONAL - Outer FILTER"
                   "OPTIONAL - Outer FILTER with BOUND"
@@ -789,20 +780,27 @@
                (format t "~&  FAIL sparql-manifest entries list: optional-filter reads ~s, its mf:entries ~s~%"
                        got want))))
     ;; And one: the cases whose expected result marks its order relevant
-    ;; (rs:index) are judged in order (internal record plan-0611) — *MANIFEST-ORDERED-CASES*
+    ;; (rs:index) are judged in order (internal record of 2026-11-28) — *MANIFEST-ORDERED-CASES*
     ;; of them; none when the driver judges every result as a multiset.
     (cond ((= ordered *manifest-ordered-cases*) (incf pass))
           (t (incf fail)
              (format t "~&  FAIL sparql-manifest order: ~d cases judged in order, ~d expected (*MANIFEST-ORDERED-CASES*)~%"
                      ordered *manifest-ordered-cases*)))
     ;; And one: every listed member has a type READ-MANIFEST dispatches on
-    ;; (internal record plan-0483) — a listed test of another type never runs.
+    ;; (internal record of 2026-11-24) — a listed test of another type never runs.
     (let ((undispatched (undispatched-ceiling-members)))
       (cond ((null undispatched) (incf pass))
             (t (incf fail)
                (dolist (u undispatched)
                  (format t "~&  FAIL sparql-manifest entries list: ~a is listed, of no type READ-MANIFEST dispatches~%"
                          u)))))
+    ;; And one: :rdf and :rdfs are each their own closure, rdfD2 in both
+    ;; (internal record of 2026-12-08, decision of 2026-12-08) — ENTAILMENT-CLOSURE-FINDINGS.
+    (let ((findings (entailment-closure-findings)))
+      (cond ((null findings) (incf pass))
+            (t (incf fail)
+               (dolist (f findings)
+                 (format t "~&  FAIL sparql-manifest entailment: ~a~%" f)))))
     (when verbose
       (format t "~&  sparql-manifests: ~d tests run, ~d passed, ~d failed across ~d manifests~%"
               total-run total-pass (- total-run total-pass)

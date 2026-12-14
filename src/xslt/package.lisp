@@ -2,20 +2,23 @@
 ;;;;
 ;;;; Navigator-polymorphic: patterns and template dispatch go through the
 ;;;; `nav:` protocol, so the same engine works over FXML, CXML, STP, and
-;;;; the code-dom backends. Result trees are built on cxml-stp (mutable).
+;;;; the code-dom backends. Stylesheets are read from the scaffold; result
+;;;; trees are built on the piece table (nav:make-piece-builder) — on
+;;;; cxml-stp only when a caller loads the optional xslt-stp system and asks
+;;;; for `:result-sink :tree'.
 
 (defpackage #:cl-xml-vocabularies/xslt
   (:use #:cl)
-  ;; the coded raise (src/vocab/error-kind.lisp, internal record plan-0640)
+  ;; the coded raise (src/vocab/error-kind.lisp, internal record of 2026-12-01)
   (:import-from #:cl-xml-vocabularies/error-kind #:coded-error)
   ;; No nickname onto cxml-stp — a package-local nickname is a READ-TIME
   ;; dependency, and /xslt has none on any XML library since 2026-08-19.
-  ;; stp-sink.lisp (the optional xslt-stp system) writes `stp:` through
-  ;; CXML-STP's own global nickname, which exists once that library loads.
+  ;; stp-sink.lisp (the optional xslt-stp system, retired by internal record of 2026-12-06)
+  ;; wrote `stp:` through CXML-STP's own global nickname.
   (:local-nicknames
     ;; the standard function namespaces' homes, for the names this code
     ;; writes in them: NECESSARY by name here, a defpackage's only
-    ;; designator (internal record plan-0383)
+    ;; designator (internal record of 2026-11-19)
     (#:fn-ns    #:|com.afluentlife.fn|)
     (#:map-ns   #:|com.afluentlife.map|)
     (#:array-ns #:|com.afluentlife.array|)
@@ -27,13 +30,14 @@
     (#:xt    #:cl-xml-vocabularies/types)
     (#:seq   #:cl-xml-vocabularies/sequences)
     (#:xsd   #:cl-xml-vocabularies/xsd)
-    (#:ck    #:cl-xml-vocabularies/coercion-kernel))
+    (#:ck    #:cl-xml-vocabularies/coercion-kernel)
+    ;; the SBCL facade: the one place src/ names SBCL's internals (internal record of 2026-12-06)
+    (#:host  #:cl-xml-vocabularies/host))
   ;; NOTE: shadowing-import-from typed-math attempted; tracked as
   ;; future migration when fn/eval shadowing-import is complete
   ;; (XSLT depends transitively on both). For now `tm:` prefix
   ;; available where typed semantics wanted.
   (:export
-   #:*text-run-writes*
    ;; Top-level API — the spec-separated pair.
    ;;   TRANSFORM              returns (values result-doc compiled-ss); no serialisation.
    ;;   SERIALIZE-RESULT       applies xsl:output to a result-doc; returns string.
@@ -46,6 +50,15 @@
    #:*package-library*
    #:register-package
    #:find-package-in-library
+   ;; a library package's file (internal record of 2026-12-08, decision of 2026-12-08)
+   #:register-package-file
+   #:package-file-refusal
+   #:find-package-file-refusal
+   #:package-file-refusal-path
+   #:package-file-refusal-reason
+   #:package-file-compile-error
+   #:package-file-compile-error-condition
+   #:package-file-compile-error-declared-name
    #:transform-to-string
    #:transform-string
    #:serialize-result
@@ -62,7 +75,7 @@
    #:file-result-delivery
    #:zip-result-delivery
    #:serialize-piece-result
-   ;; Result events (result-delivery.lisp; internal record plan-0730): a result document's
+   ;; Result events (result-delivery.lisp; internal record of 2026-12-03): a result document's
    ;; completion, and a result tree as the structured events it is
    #:result-document-completed
    #:result-completed-href #:result-completed-output #:result-completed-method
@@ -73,7 +86,7 @@
    #:transform-prepared
    #:compile-stylesheet
    ;; The principal module's parse a caller makes before COMPILE-STYLESHEET
-   ;; (internal record plan-0388): XTSE0165 by analogy for text that does not parse.
+   ;; (internal record of 2026-11-19): XTSE0165 by analogy for text that does not parse.
    #:parse-stylesheet-file
    #:parse-stylesheet-text
    ;; Output-spec accessor (needed when callers hold a compiled
@@ -89,6 +102,9 @@
    #:xslt-static-errors
    #:xslt-static-errors-list
    #:greedy-static-errors
+   ;; The compilation report's seam (internal record of 2026-12-11, decision of 2026-12-11): called
+   ;; with the finished compile state; the writer is outside the compiler.
+   #:*compilation-observer*
    ;; Other useful internals for tests.
    #:pattern-matches-p
    #:compile-pattern
@@ -101,7 +117,7 @@
    ;; relearned (and drifted from) per surface language.
    #:error-code-qname
    ;; …and its code as a QT3 `code' writes it, which the QT3 driver and
-   ;; tools/pul-wire.lisp both read (internal record plan-0549)
+   ;; tools/pul-wire.lisp both read (internal record of 2026-11-25)
    #:error-code-name
    #:xslt-stylesheet))
 
@@ -185,7 +201,7 @@
   "Whether xsl:evaluate is enabled where this is called: the value of
    *DYNAMIC-EVALUATION-ENABLED* in force. The function library, which loads
    before this layer, reads it through FN::*DYNAMIC-EVALUATION-READER*, filled
-   below (internal record plan-0747, decision 1276; until then it looked the variable up by
+   below (internal record of 2026-12-04, decision of 2026-12-04; until then it looked the variable up by
    name)."
   *dynamic-evaluation-enabled*)
 

@@ -159,13 +159,9 @@
 
 (defun %promoted-to-float (n prototype)
   "N, an integer, as numeric promotion converts it to PROTOTYPE's float
-   type: the nearest float, or :+INF / :-INF past that type's range."
-  (let ((most (rational (if (typep prototype 'double-float)
-                            most-positive-double-float
-                            most-positive-single-float))))
-    (cond ((> n most) :+inf)
-          ((< n (- most)) :-inf)
-          (t (float n prototype)))))
+   type: the nearest float, or :+INF / :-INF past that type's range —
+   rounded by the engine (XN:PROMOTE-TO-FLOAT, internal record of 2026-12-08)."
+  (xn:promote-to-float n (if (typep prototype 'double-float) 'double-float 'single-float)))
 
 (defun subsequence-end (rs rl start length)
   "round($start) + round($length), RS and RL the two bounds rounded to
@@ -179,7 +175,7 @@
    first, the sum rounded to it — and exact for two xs:integer or
    xs:decimal bounds. So an xs:integer start of -9223372036854775805 with
    an xs:double length of 9.223372036854775807e18 is -2^63 + 2^63, nothing
-   selected (internal record plan-0333's C51, decision 539), where the exact sum 3 selected
+   selected (internal record of 2026-11-16's C51, decision of 2026-11-16), where the exact sum 3 selected
    two items; two integers stay exact (qt4 subsequence-40-011, -014).
    Under 3.1 both operands arrive as xs:double (its signature) and add in
    doubles here."
@@ -558,7 +554,7 @@
 ;; inline: every general comparison asks it of both operands
 ;; (EVAL::%RANGE-GENERAL-COMPARE), almost always of a non-range. Behind a
 ;; full call it cost xslt-vars and xslt-params ~50 instructions an item,
-;; +0.4% (da2bcecf, internal record plan-0166 S1)
+;; +0.4% (da2bcecf, internal record of 2026-11-10 S1)
 (declaim (inline range-carrier-p))
 
 (defun range-carrier-p (x)

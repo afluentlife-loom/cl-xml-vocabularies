@@ -3,7 +3,7 @@
 ;;;; gate's results stream skipped a case under, with the cases it holds, the
 ;;;; decision or record that declined it, and whether declining is principled (a
 ;;;; spec option, version or choice taken on purpose), the harness's (a choice
-;;;; about the gate) or a gap (internal record plan-0591 (c); David 2026-11-27: `be able to
+;;;; about the gate) or a gap (internal record of 2026-11-27 (c); David 2026-11-27: `be able to
 ;;;; enumerate unsupported features').
 ;;;;
 ;;;; THE ROWS are a stream's case records (tools/outcome-oracle.lisp's
@@ -12,7 +12,7 @@
 ;;;; only when no suite of the same gate RAN it (a case the main QT3 pass skips
 ;;;; as route/xquery-band and the booked band then runs is not declined), or,
 ;;;; for a ROUTE declared with :ran-in, when that corpus ran it (a QT4 case
-;;;; qt4-31-band skips as route/qt3-bands, which a QT3 band runs; internal record plan-0595).
+;;;; qt4-31-band skips as route/qt3-bands, which a QT3 band runs; internal record of 2026-11-28).
 ;;;; THE DECLARATIONS are data/declined-features.sexp: per cause, or per cause
 ;;;; and feature, its kind, verdict and the decision that declined it. The one
 ;;;; cause that holds several features, unsupported-feature-declined, is split by
@@ -128,7 +128,7 @@
    rows ran, :BY NIL for a cause no declaration names. Ordered by corpus
    (+CORPORA+), then cases, most first. Unit: one entry is one cause (with its
    reason and declined feature) in one corpus, counting cases.
-   A ROUTE is not a decline (internal record plan-0595, decision 1009): a case skipped under a
+   A ROUTE is not a decline (internal record of 2026-11-28, decision of 2026-11-27): a case skipped under a
    cause declared :kind :route :ran-in C counts as run when corpus C ran the
    same set and case — the QT3 twins qt4-31-band skips are run by QT3's
    bands — and a route no suite took is counted, under its own row, as any
@@ -146,7 +146,7 @@
     ;; one row per case, whatever order ROWS come in (the gate's are newest
     ;; first, a stream file's oldest first): another-version's yields to any
     ;; other cause — a version band ran the case at its own version, and what
-    ;; is left is why it still did not run (internal record plan-0595: QT4's 12 3.1-only
+    ;; is left is why it still did not run (internal record of 2026-11-28: QT4's 12 3.1-only
     ;; cases skipped at 3.1 as well) — and otherwise the least cause, then
     ;; reason, in string order
     (flet ((rank (r) (format nil "~:[0~;1~] ~a ~a" (equal (nth 11 r) "other-spec-version")
@@ -217,10 +217,10 @@
     "the case — with its class, kind and verdict and the decision or record behind"
     "it. Verdicts: principled, a spec option, version or implementation-defined"
     "choice taken on purpose; harness, a choice about what the gate runs, not about"
-    "the engine; gap, the engine cannot do what the case asks (internal record plan-0591 (c))."
+    "the engine; gap, the engine cannot do what the case asks (internal record of 2026-11-27 (c))."
     "A route is not a decline: a case one suite skips because another suite of"
     "the same gate runs it (route/xquery-band, route/qt3-bands) is counted only"
-    "if no suite ran it (internal record plan-0595)."
+    "if no suite ran it (internal record of 2026-11-28)."
     ""
     "The query is tools/declined-features.lisp, its declarations"
     "data/declined-features.sexp. The gate suite declined-features rebuilds each"
@@ -239,9 +239,9 @@
     ""
     "| construct | written by | refused with | cases | declined by |"
     "|---|---|---|---:|---|"
-    "| `map{ KEY := VALUE }`, a map constructor's entry written with `:=` | the XSLT 3.0 drafts (XPath 3.1 §3.11.1.1 writes `KEY : VALUE`) | XPST0003, its message led by `declined:pre-recommendation-map-syntax` (the information XPath 3.1 §2.3.2 lets an implementation add) | XT-Speedo: 15 | internal record plan-0729 item 3 (decision 1252); Saxon-HE 13.0 refuses it with XPST0003 too |"
-    "| `map:new(…)` | the XSLT 3.0 drafts (F&O 3.1 §17.1 has map:merge) | XPST0017 (XPath 3.1 §3.1.5), the same lead | XT-Speedo: the same 15 (each also writes `:=`) | internal record plan-0729 item 3 (decision 1252) |")
-  "The block of syntax declined by name (internal record plan-0729 item 3), after the corpus
+    "| `map{ KEY := VALUE }`, a map constructor's entry written with `:=` | the XSLT 3.0 drafts (XPath 3.1 §3.11.1.1 writes `KEY : VALUE`) | XPST0003, its message led by `declined:pre-recommendation-map-syntax` (the information XPath 3.1 §2.3.2 lets an implementation add) | XT-Speedo: 15 | internal record of 2026-12-03 item 3 (decision of 2026-12-03); Saxon-HE 13.0 refuses it with XPST0003 too |"
+    "| `map:new(…)` | the XSLT 3.0 drafts (F&O 3.1 §17.1 has map:merge) | XPST0017 (XPath 3.1 §3.1.5), the same lead | XT-Speedo: the same 15 (each also writes `:=`) | internal record of 2026-12-03 item 3 (decision of 2026-12-03) |")
+  "The block of syntax declined by name (internal record of 2026-12-03 item 3), after the corpus
    blocks: no corpus driver skips a case for it, so CHECK compares none of
    it, and WRITE-TABLE writes it so that a rewrite from a gate keeps it.")
 

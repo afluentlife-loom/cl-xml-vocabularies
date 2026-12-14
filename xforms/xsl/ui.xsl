@@ -154,7 +154,7 @@
 
   <!-- The elements a support element belongs to: one under anything else
        labels nothing this pass reads, and is skipped. A case's label is
-       kept (2026-10-26, R6 of internal record plan-0008): XForms 1.1 §9.2.2 gives a case no
+       kept (2026-10-26, R6 of internal record of 2026-10-26): XForms 1.1 §9.2.2 gives a case no
        content of its own beyond a group's behaviour, and a group's begins
        with its label; a renderer showing a switch as navigation titles the
        case's scene with it. -->
@@ -301,7 +301,7 @@
     </xsl:call-template>
   </xsl:template>
 
-  <!-- SVG-HOSTED FORMS (internal record plan-0251; David, 2026-11-14: "compiler splits
+  <!-- SVG-HOSTED FORMS (internal record of 2026-11-14; David, 2026-11-14: "compiler splits
        it"). XForms 1.1's abstract names SVG as a host; XForms 2.0's
        attribute value templates bind a host attribute to the model. The split
        keeps XE2: an SVG attribute holding an AVT reads the model, so it is

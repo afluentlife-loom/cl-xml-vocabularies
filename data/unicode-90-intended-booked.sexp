@@ -1,32 +1,32 @@
 ;;;; data/unicode-90-intended-booked.sexp — XSLT 3.0 unicode-90's booked
 ;;;; failures IN ITS INTENDED READING for the OCCASIONAL Unicode tier
 ;;;; (tools/unicode-tier2.lisp, +CORPUS-BOOKED+'s :XSLT30-INTENDED row reads
-;;;; this file; decision 365 (b), internal record plan-0232). The intended reading binds
+;;;; this file; decision of 2026-11-09 (b), internal record of 2026-11-15). The intended reading binds
 ;;;; unicode90-Gen-001.xsl's charclass to each Gen case's document category
 ;;;; through a scratch copy of the catalogue, so the 1,444 Gen cases test the
 ;;;; 9.0 classes; the set AS WRITTEN is data/unicode-90-booked.sexp, booked
-;;;; apart (decision 349).
+;;;; apart (decision of 2026-11-09).
 ;;;;
-;;;; :UNBOOKED until the orchestrator's whole run in one image on the m4 (the
+;;;; :UNBOOKED until the orchestrator's whole run in one image on the the Apple M4 Max machine (the
 ;;;; tool header's one-form command, (unicode-tier2::xslt-failures
 ;;;; "unicode-90" :intended t)): its printed list replaces BOTH data below —
 ;;;; the :UNBOOKED and the empty list — with this header's date, commit and
 ;;;; host added. Until then the tier reports the set UNJUDGED, never green.
-;;;; Expected: the 207 failing cases of internal record plan-0232's sliced Intel run
-;;;; (internal record plan-0232 (s1-u90-intended-full.tsv)), each classed
-;;;; in internal record plan-0232/s1-mechanisms.txt — 142 corpus expectations, 45 heddle
+;;;; Expected: the 207 failing cases of internal record of 2026-11-15's sliced Intel run
+;;;; (internal record of 2026-11-15), each classed
+;;;; in internal record of 2026-11-15/s1-mechanisms.txt — 142 corpus expectations, 45 heddle
 ;;;; limits, 20 the engine defect E1.
 ;;;; Booked 2026-11-15, twice. First from the orchestrator's whole run in one
-;;;; 16 GB image on the m4 at main 70b51718: 207 cases, case for case
-;;;; internal record plan-0232's sliced run. Then, after the heddle landing (heddle 68bdea1,
-;;;; internal record plan-0233's counted repeats; decisions 486–488), from a second whole run
+;;;; 16 GB image on the the Apple M4 Max machine at main 70b51718: 207 cases, case for case
+;;;; internal record of 2026-11-15's sliced run. Then, after the heddle landing (heddle 68bdea1,
+;;;; internal record of 2026-11-15's counted repeats; decisions of 2026-11-15–488), from a second whole run
 ;;;; at i132 73eb33e8: 144 cases, 63 fewer and none new. Gone: all 20 of E1
 ;;;; (:auto now sends an over-limit count to :native, which answers through
 ;;;; the version seam, instead of :ppcre), 41 of M6's 43 (the grouped count is
 ;;;; counted, not refused) and both of M9 (no control-stack exhaustion).
-;;;; C-023 and Cn-023, M6 at internal record plan-0232, still fail (internal record plan-0233: false by M3).
+;;;; C-023 and Cn-023, M6 at internal record of 2026-11-15, still fail (internal record of 2026-11-15: false by M3).
 ;;;; Left: 72 M4, 31 M5, 20 M3, 8 M2, 4 M10, 4 M11, 3 M12, 2 M6, all corpus
-;;;; expectations (internal record plan-0232/s1-mechanisms.txt). Re-book from a new whole run
+;;;; expectations (internal record of 2026-11-15/s1-mechanisms.txt). Re-book from a new whole run
 ;;;; after any change to a table set, the generator, the version seam or
 ;;;; heddle.
 ("unicode90-001" "unicode90-002" "unicode90-003" "unicode90-004"

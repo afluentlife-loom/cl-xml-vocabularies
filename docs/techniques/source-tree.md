@@ -36,8 +36,8 @@ trees a transform builds use another structure.
 ### Measured
 
 Over 89 XT-Speedo cases the parse stage takes 0.869 times Saxon-HE 13.0's
-time, as a geometric mean (internal record plan-0686). It was 1.202 times before the last two
-rounds of work on it (internal record plan-0680).
+time, as a geometric mean (internal record of 2026-12-01). It was 1.202 times before the last two
+rounds of work on it (internal record of 2026-12-01).
 
 <a id="octet-names"></a>
 ## A name test compares without making strings

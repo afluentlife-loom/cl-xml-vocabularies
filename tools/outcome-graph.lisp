@@ -13,6 +13,7 @@
 ;;;;   data/reltable.xml —reltable-to-ntriples.xsl→      file → ASDF system
 ;;;;   docs/ontology/specs.ttl, or the citation graph    sections, citations
 ;;;;   the booking tables (this file, from Lisp data)    booked cases
+;;;;   docs/ontology/patterns.ttl, when asked (:patterns) patterns, arcs
 ;;;;
 ;;;; loaded into ONE rdf:graph and asked the named queries in
 ;;;; tools/outcome-graph/queries/ with SPARQL. The SQL and Cypher oracles
@@ -197,12 +198,16 @@
       (rdf:graph-add store tr)))
   store)
 
-(defun store (&key results catalogues (reltable t) (specs t) citations (bookings t))
+(defun store (&key results catalogues (reltable t) (specs t) citations (bookings t) patterns)
   "One graph: each results FILE in RESULTS (projected, labels prefixed apart),
    the catalogues of the CATALOGUES corpora (T for all four), the reltable,
    the specs (docs/ontology/specs.ttl) — or, with CITATIONS true, the
-   citation graph, which carries the specs and every citation edge — and the
-   booked cases. Returns the rdf:graph."
+   citation graph, which carries the specs and every citation edge — the
+   booked cases, and with PATTERNS true docs/ontology/patterns.ttl (read with
+   its revision base, as docs/ontology/README.md reads it), which the pattern
+   and arc queries ask (pattern-instances.rq and three more, docs/ontology/
+   queries.rq's Q1, Q3, Q5 and Q7 retired into them by internal record of 2026-12-08, decision
+   1794). Returns the rdf:graph."
   (let ((store (rdf:make-graph)))
     (loop for file in results for i from 0
           do (merge-ntriples store (project-results file :bnode (format nil "r~d" i))))
@@ -218,6 +223,20 @@
                                (uiop:read-file-string (here "docs/ontology/specs.ttl")))
                         "sp")))
     (when bookings (merge-ntriples store (project-bookings)))
+    (when patterns
+      ;; the iri system named at run time: this file is loaded as a tool, and
+      ;; its other sources do not need it; loaded by the helper, which reloads
+      ;; no system already loaded (internal record of 2026-11-28, decision of 2026-11-28)
+      (unless (find-package "CL-XML-VOCABULARIES/IRI")
+        (unless (find-package "LOAD-WITHOUT-RELOAD")
+          (load (here "tools/load-without-reload.lisp")))
+        (uiop:symbol-call "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD" "cl-xml-vocabularies/iri"))
+      (merge-graph store (rdf:read-turtle-from-string
+                          (uiop:read-file-string (here "docs/ontology/patterns.ttl"))
+                          :base-iri (concatenate 'string
+                                                 (uiop:symbol-call "CL-XML-VOCABULARIES/IRI" "REVISION-BASE")
+                                                 "docs/ontology/patterns.ttl"))
+                   "pt"))
     store))
 
 ;;; ------------------------------------------------------------------

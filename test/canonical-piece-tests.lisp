@@ -16,7 +16,7 @@
   (list (ldb (byte 8 0) n) (ldb (byte 8 8) n) (ldb (byte 8 16) n) (ldb (byte 8 24) n)))
 
 (defun %cpt-str (string)
-  (let ((octets (coerce (sb-ext:string-to-octets string :external-format :utf-8) 'list)))
+  (let ((octets (coerce (host:string-to-octets string :external-format :utf-8) 'list)))
     (append (%cpt-u32 (length octets)) octets)))
 
 (defun %cpt-layout (&key (magic '(#x89 #x58 #x50 #x44 #x0D #x0A #x1A #x0A))
@@ -27,7 +27,7 @@
    length), NAMESPACES (element prefix uri), CONTENT a string or a list of
    octets. COUNTS overrides the four header counts."
   (let ((content (if (stringp content)
-                     (coerce (sb-ext:string-to-octets content :external-format :utf-8) 'list)
+                     (coerce (host:string-to-octets content :external-format :utf-8) 'list)
                      content)))
     (coerce
      (append magic (%cpt-u32 version) (%cpt-str convention)

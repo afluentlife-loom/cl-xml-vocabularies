@@ -269,18 +269,24 @@
    Every key but a string and a keyword is MIXED into a fixnum
    (%DISTINCT-KEY-MIX): SBCL's EQUAL table over the exact values of doubles
    such as i/7 put 20,000 of them in a few buckets (405 ms where the mixed
-   keys take 3.3; internal record plan-0474 S1).
+   keys take 3.3; internal record of 2026-11-23 S1).
    Added 2026-10-16 (afl-el EL1): fn:distinct-values and fn:duplicate-values
    compared every item with every earlier one, so 50,000 values never
    finished; the temporal, duration, QName and binary keys and the mixing
-   2026-11-23 (internal record plan-0474, decision 761: 20,000 dateTimes took 22 s)."
+   2026-11-23 (internal record of 2026-11-23, decision of 2026-11-22: 20,000 dateTimes took 22 s)."
   (let ((v (xt:unwrap item)))
     (flet ((rounded (x type limit)
-             (cond ((and (floatp x) (sb-ext:float-nan-p x)) :nan)
-                   ((and (floatp x) (sb-ext:float-infinity-p x)) (if (plusp x) :+inf :-inf))
+             (cond ((and (floatp x) (host:float-nan-p x)) :nan)
+                   ((and (floatp x) (host:float-infinity-p x)) (if (plusp x) :+inf :-inf))
                    ((>= (abs x) limit) :big)
-                   ;; the rounding's exact value, -0 being 0
-                   (t (rational (coerce x type))))))
+                   ;; the rounding's exact value, -0 being 0 — a rational
+                   ;; rounded by the engine (XN:PROMOTE-TO-FLOAT, decision
+                   ;; 2041), never the host's COERCE: SBCL before 2.6.2
+                   ;; rounds a ratio wrongly (#2139007), so the decimal
+                   ;; 1.00000005960464477539062500001 keyed 1.0 at single
+                   ;; precision there and left xs:float('1.0000001') it is eq
+                   ;; to (internal record of 2026-12-13)
+                   (t (rational (xn:promote-to-float x type))))))
       (cond ((xn:nan-p v) '(:nan))
             ((numberp v)
              (remove-duplicates
@@ -415,7 +421,8 @@
         ((and (numberp a) (numberp b))
          (multiple-value-bind (x y)
              (cl-xml-vocabularies/coercion-kernel:compare-operands a b)
-           (= x y)))
+           ;; promotion past the range is INF (internal record of 2026-12-08)
+           (if (or (keywordp x) (keywordp y)) (eq x y) (= x y))))
           ;; Strings: under the collation in force (XPath 3.1 §2.1.1's
           ;; default, or the explicit $collation CALL-WITH-COLLATION
           ;; bound). Codepoint is STRING=, unchanged.
@@ -516,7 +523,7 @@
           ((stringp x)
            (multiple-value-bind (n ok) (xn:parse-xnum-double x)
              (if ok
-                 (if (numberp n) (coerce n 'double-float) n)
+                 (if (numberp n) (xn:promote-to-float n 'double-float) n) ; internal record of 2026-12-08
                  xn:+nan+)))
           (t x))))
 
@@ -590,7 +597,8 @@
             ;; parse to; a real number becomes a genuine xs:double,
             ;; which is what makes `min(xs:untypedAtomic('3'))
             ;; instance of xs:double` true (K-SeqMINFunc-9).
-            ((numberp n) (coerce n 'double-float))
+            ;; rounded by the engine, INF past the range (internal record of 2026-12-08)
+            ((numberp n) (xn:promote-to-float n 'double-float))
             (t n))))
       x))
 
@@ -675,8 +683,9 @@
           (and (typep a 'double-float) (typep b 'double-float))
           (and (typep a 'single-float) (typep b 'single-float)))
       (+ a b)
-      (multiple-value-call #'+
-        (cl-xml-vocabularies/coercion-kernel:promote-operands a b))))
+      (multiple-value-bind (x y) (cl-xml-vocabularies/coercion-kernel:promote-operands a b)
+        ;; a rational promoted past the range is INF: TM:+'s arms (internal record of 2026-12-08)
+        (if (or (keywordp x) (keywordp y)) (tm:+ x y) (+ x y)))))
 
 (defun %duration-sum (a b)
   "A + B for two durations of one kind, as fn:sum and fn:avg fold them —
@@ -698,7 +707,8 @@
 (defun xpath-add (a b)
   "Add two XPath values — numbers, xnum specials, or durations.
    Promotes untypedAtomic strings to double before arithmetic.
-   Traps float overflow → ±INF."
+   A float overflow is ±INF by XN:WITH-HOST-FLOAT (internal record of 2026-12-09; the trap
+   was caught before)."
   (let ((a (promote-for-arithmetic a))
         (b (promote-for-arithmetic b)))
     ;; FN:SUM/FN:AVG requires every item to be numeric, or every item
@@ -733,11 +743,13 @@
        ;; agreement is an accident of two specifications and the
        ;; table is the one this engine answers to. Same-representation
        ;; pairs, the fold's hot case, keep the plain `+`.
-       (handler-case (%numeric-sum a b)
-         (floating-point-overflow ()
-           (if (or (plusp a) (plusp b))
-               xn:+positive-infinity+
-               xn:+negative-infinity+))))
+       ;; a float overflow is ±INF by XN:WITH-HOST-FLOAT, not a caught
+       ;; trap (internal record of 2026-12-09), through TM:WITH-IEEE-ARITHMETIC-ON: two doubles
+       ;; no trap can fire on switch no float mode (internal record of 2026-12-02 R3), nor do
+       ;; two rationals
+       (if (or (floatp a) (floatp b))
+           (tm:with-ieee-arithmetic-on (a b) (%numeric-sum a b))
+           (%numeric-sum a b)))
       ;; Durations — fn:sum/fn:avg requires every item to be the SAME
       ;; primitive type (F&O: "all xs:yearMonthDuration, or all
       ;; xs:dayTimeDuration" — a bare xs:duration has no primitive
@@ -772,14 +784,8 @@
       ((or (xn:nan-p a) (xn:nan-p b)
            (xn:infinite-p a) (xn:infinite-p b))
        (tm:+ a b))
-      ;; Plain numbers — trap overflow
-      (t
-       (handler-case (+ a b)
-         (floating-point-overflow ()
-           (if (or (and (numberp a) (plusp a))
-                   (and (numberp b) (plusp b)))
-               xn:+positive-infinity+
-               xn:+negative-infinity+)))))))
+      ;; Plain numbers — an overflow is ±INF (XN:WITH-HOST-FLOAT; internal record of 2026-12-09)
+      (t (xn:with-host-float (+ a b))))))
 
 ;; Added 2026-10-04 (numeric-result-types census).
 (defun %decimal-sum (decimal result)
@@ -822,7 +828,7 @@
       ;; / QName is still FORG0006, not an identity.
       ((and (null (cdr s)) (not (stringp (xt:unwrap (car s)))))
        (%require-summable (%cast-untyped-for-aggregate (%require-sum-input (car s)))))
-      ;; Multiple INTEGERS: folded by plain addition (internal record plan-0656 R3). The
+      ;; Multiple INTEGERS: folded by plain addition (internal record of 2026-11-30 R3). The
       ;; general fold below reaches exactly this for them — an integer is
       ;; its own promotion, no untypedAtomic, every %REQUIRE-SUM-INPUT
       ;; refusal is of a non-number, no xs:decimal to keep (%DECIMAL-SUM),
@@ -883,12 +889,14 @@
     ((xn:nan-p total) xn:+nan+)
     ;; Infinity propagates
     ((xn:infinite-p total) total)
-    ;; Duration
+    ;; Duration: its seconds rounded as decimal division rounds (internal record of 2026-12-08)
     ((typep total 'cl-xml-vocabularies/datetime:xpath-duration)
-     (cl-xml-vocabularies/datetime:duration-divide-by-number total count))
+     (cl-xml-vocabularies/datetime:duration-divide-by-number
+      total count #'tm:round-to-decimal-division))
     ;; Numeric — divide, preserving float type
-    ((typep total 'double-float) (/ total (coerce count 'double-float)))
-    ((typep total 'single-float) (/ total (coerce count 'single-float)))
+    ;; the count, an xs:integer, promoted by the engine (internal record of 2026-12-08)
+    ((typep total 'double-float) (/ total (xn:promote-to-float count 'double-float)))
+    ((typep total 'single-float) (/ total (xn:promote-to-float count 'single-float)))
     ;; Integer/decimal → xs:decimal by the `div' operator's own
     ;; division (TM:/), which F&O 3.1 §14.4.2 defines avg as
     ;; ("sum($arg) div count($arg)"): the CL rational printed 30
@@ -912,7 +920,7 @@
           ((stringp x)
            (multiple-value-bind (n ok) (xn:parse-xnum-double x)
              (if ok
-                 (if (numberp n) (coerce n 'double-float) n)
+                 (if (numberp n) (xn:promote-to-float n 'double-float) n) ; internal record of 2026-12-08
                  x)))
           (t x))))
 
@@ -1364,7 +1372,8 @@
   ;; pair since 2026-09-10; the six representation-specific methods it
   ;; replaced each spelled one cell of the same table.
   (multiple-value-bind (x y) (cl-xml-vocabularies/coercion-kernel:compare-operands a b)
-    (= x y)))
+    ;; promotion past the range is INF (internal record of 2026-12-08)
+    (if (or (keywordp x) (keywordp y)) (eq x y) (= x y))))
 
 ;; Strings — case-sensitive
 (defmethod xpath-deep-equal-dispatch ((a string) (b string)) (string= a b))
@@ -1469,7 +1478,7 @@
   "The collector of the DEEP-EQUAL-WALK in progress — a cons whose car
    holds, most recent first, the comparisons the step being run DEFERRED
    (DEEP-EQUAL-LATER) — or NIL outside a walk. Bound once a walk; the
-   walk empties it before each step. Added by internal record plan-0605 (decision 1022):
+   walk empties it before each step. Added by internal record of 2026-11-28 (decision of 2026-11-27):
    until then each level of nested arrays, maps or elements was a level of
    the control stack, and 3,440 nested arrays ended the image.")
 
@@ -1523,7 +1532,12 @@
   (let* ((fname "fn:deep-equal")
          (opts (%options-map-40 map "deep-equal" fname))
          (items-equal (%option-value opts "items-equal"))
-         (unordered (let ((v (and opts (xm:map-lookup opts "unordered-elements"))))
+         ;; `xs:QName*', converted by the converter every option shares (%OPTION-COERCED):
+         ;; [q] and [[q]] are q, [] none, an xs:untypedAtomic or a node XPTY0117 (the type
+         ;; is namespace-sensitive), a map or a function FOTY0013. Until 2026-12-06 the
+         ;; value was unwrapped and checked by hand: an array, an untyped value, a map
+         ;; XPTY0004 (internal record of 2026-12-06, decision of 2026-12-06)
+         (unordered (let ((v (%option-coerced opts "unordered-elements" "xs:QName*" fname)))
                       (mapcar #'xt:unwrap (if (listp v) v (list v))))))
     (when (and items-equal
                (not (and (xpath-function-item-p items-equal)
@@ -1583,7 +1597,7 @@
         (values nil nil)
         (let* ((r (let ((*deep-equal-pending* nil))
                     ;; the user's function sees no walk's deferral: a
-                    ;; comparison it makes is its own (internal record plan-0605)
+                    ;; comparison it makes is its own (internal record of 2026-11-28)
                     (invoke-function-item
                      f (subseq (list x y) 0 (xpath-function-item-arity f)))))
                (v (xt:unwrap (if (and (consp r) (null (cdr r))) (car r) r))))
@@ -1637,7 +1651,7 @@
 (defmethod xpath-deep-equal-dispatch ((a vector) (b vector))
   ;; the members DEFERRED in order (DEEP-EQUAL-LATER), the kinds and sizes
   ;; checked first: inside a walk each level of nesting costs heap, not
-  ;; stack (internal record plan-0605)
+  ;; stack (internal record of 2026-11-28)
   (cond
     ;; One-sided strings: can't be deep-equal to a non-string vector
     ((or (stringp a) (stringp b)) nil)
@@ -1756,7 +1770,7 @@
                (nreverse entries))))
       (let ((ea (significant a)) (eb (significant b)))
         ;; each entry, then the order, DEFERRED in that order
-        ;; (DEEP-EQUAL-LATER; internal record plan-0605)
+        ;; (DEEP-EQUAL-LATER; internal record of 2026-11-28)
         (and (= (length ea) (length eb))
              (every (lambda (entry) (deep-equal-later #'deep-equal-map-entry-40-step entry eb))
                     ea)
@@ -1768,7 +1782,7 @@
   (if *deep-equal-options*
       (deep-equal-maps-40-p a b)
       ;; the size first, then each entry DEFERRED in the map's order
-      ;; (DEEP-EQUAL-LATER; internal record plan-0605)
+      ;; (DEEP-EQUAL-LATER; internal record of 2026-11-28)
       (and (= (xm:map-size a) (xm:map-size b))
            (xm:do-map (k va a t)
              (unless (deep-equal-later #'deep-equal-map-entry-step (cons k va) b)
@@ -1811,7 +1825,7 @@
    Honors *DEEP-EQUAL-COLLATION-STRENGTH* for nested string comparisons.
    An ENTRY: a walk of its own (DEEP-EQUAL-WALK) over
    DEEP-EQUAL-SEQUENCES-STEP, so the nesting below it costs heap, not
-   stack (internal record plan-0605)."
+   stack (internal record of 2026-11-28)."
   (deep-equal-walk #'deep-equal-sequences-step a b))
 
 (defun deep-equal-sequences-step (a b)
@@ -1897,7 +1911,7 @@
    (DEEP-EQUAL-PERMUTATION-P). A merged text run (:TEXT . STRING) meets
    only text, by equal-strings (DEEP-EQUAL-CHILD-40-STEP). In order, each
    pair is DEFERRED (DEEP-EQUAL-LATER); a permutation's tries are
-   disjunctive, each a walk of its own (internal record plan-0605)."
+   disjunctive, each a walk of its own (internal record of 2026-11-28)."
   (if unordered
       (deep-equal-permutation-p
        ca cb (lambda (x y) (deep-equal-walk #'deep-equal-child-40-step x y)))
@@ -1917,7 +1931,7 @@
    is-id property', and the same of idrefs-property and is-idrefs. Until
    2026-10-08 those two were read and not applied, this docstring saying no
    backend carried the properties; the evaluator's is-id judgment
-   (%NODE-ID-KIND) did, for fn:id and fn:idref (internal record plan-0003 S4)."
+   (%NODE-ID-KIND) did, for fn:id and fn:idref (internal record of 2026-10-26 S4)."
   (let ((o *deep-equal-options*)
         (element-p (eq (cl-xml-vocabularies/dom:node-type a) :element)))
     (flet ((bindings (n)
@@ -2097,7 +2111,7 @@
            (ecase ka
              (:document
               (let ((ca (content-nodes a)) (cb (content-nodes b)))
-                ;; each pair DEFERRED in order (DEEP-EQUAL-LATER; internal record plan-0605)
+                ;; each pair DEFERRED in order (DEEP-EQUAL-LATER; internal record of 2026-11-28)
                 (and (= (length ca) (length cb))
                      (every (lambda (x y) (deep-equal-later #'deep-equal-item-step x y)) ca cb))))
              (:element
@@ -2147,7 +2161,7 @@
              ((:element-only :mixed)
               (let* ((kinds (if (eq variety :mixed) '(:element :text) '(:element)))
                      (ca (children a kinds)) (cb (children b kinds)))
-                ;; each pair DEFERRED in order (DEEP-EQUAL-LATER; internal record plan-0605)
+                ;; each pair DEFERRED in order (DEEP-EQUAL-LATER; internal record of 2026-11-28)
                 (and (= (length ca) (length cb))
                      (every (lambda (x y) (deep-equal-later #'deep-equal-item-step x y)) ca cb)))))))))
 
@@ -2155,7 +2169,7 @@
   "Item-level comparison honoring the active deep-equal collation
    (DEEP-EQUAL-ITEM-STEP). An ENTRY: a walk of its own (DEEP-EQUAL-WALK),
    so arrays, maps and elements nested below X and Y cost heap, not
-   stack — until internal record plan-0605 (decision 1022) each level was a level of the
+   stack — until internal record of 2026-11-28 (decision of 2026-11-27) each level was a level of the
    control stack and 3,440 nested arrays ended the image."
   (deep-equal-walk #'deep-equal-item-step x y))
 
@@ -2259,7 +2273,7 @@
    own example (F&O 4.0 #func-deep-equal, Examples) `deep-equal((1, 1, 2,
    3), (1, 2, 3, 3), options := { 'ordered': false() })' → false() is a
    multiset, as is the unordered-elements rule's `deep-equal to some
-   permutation'. David decided 2026-10-21 (WSL day2 Q01a): the
+   permutation'. David decided 2026-10-21 (the x86-64 Linux machine day2 Q01a): the
    permutation. Until then the set reading answered true there (QT4
    fo-test-fn-deep-equal-010)."
   (if (and *deep-equal-options* (not (deo-ordered *deep-equal-options*)))
@@ -2282,7 +2296,7 @@
    and only if every item in the sequence $input1 is deep-equal to an item
    at some position in the sequence $input2, and vice versa' — read, as
    the section's own example reads it, as a permutation
-   (DEEP-EQUAL-SEQUENCES-40-P; David 2026-10-21, WSL day2 Q01a).
+   (DEEP-EQUAL-SEQUENCES-40-P; David 2026-10-21, the x86-64 Linux machine day2 Q01a).
    With no map, a 4.0 host still compares by the 4.0 rule, every option
    at its table default (a processing instruction between two text nodes
    is dropped and the text merged — QT4 K2-SeqDeepEqualFunc-20a); a 3.1
@@ -2334,32 +2348,39 @@
                       neither a map nor an array cannot be compared"))))
         (xt:xpath-bool (deep-equal-sequences-40-p sa sb))))))
 
-(defun grouping-coarse-number (r)
-  "A real at single-float precision, for GROUPING-KEY-BUCKET's numeric
-   bucket: zero of either sign is one bucket (eq says -0 = 0), and a
-   magnitude beyond single-float range is one bucket per sign rather
-   than an overflow."
-  (if (> (abs r) 3.0d38)
-      (if (plusp r) :+big :-big)
-      (let ((s (coerce r 'single-float)))
-        (if (zerop s) 0.0f0 s))))
+(defun grouping-number-buckets (r)
+  "The buckets of a real R for GROUPING-KEY-BUCKETS: its keys under BOTH
+   its double and its float rounding (DISTINCT-VALUE-MEETING-KEYS, the one
+   owner for fn:distinct-values), each as (:NUM . KEY). B.2 decides a pair
+   at the wider of its types, so two eq numbers meet at the double (a
+   decimal against a double, a float against a double) or at the float (a
+   decimal against a float): every eq pair shares one bucket, though the
+   relation is not transitive (decision of 2026-12-08, replacing the one
+   single-float bucket under which 1 + 2^-24 as a double, rounding to 1,
+   left the decimal 1.00000005960464477539062500001 it is eq to)."
+  (mapcar (lambda (k) (cons :num k)) (distinct-value-meeting-keys r)))
 
-(defun grouping-key-bucket (k)
-  "The BUCKET of an atomic grouping key K, and whether that bucket is
-   EXACT — (values BUCKET EXACT-P). The one owner of `which grouping keys
-   can be equivalent' for XSLT's xsl:for-each-group group-by (XSLT 3.0
-   §14.1) and XQuery's group by clause (XQuery 3.1 §3.12.7), which both
-   compare keys by fn:deep-equal — `eq` with B.2 promotion, NaN equal to
-   itself, strings under the collation in force, a timezone-less instant
-   under the implicit timezone.
+(defun grouping-key-buckets (k)
+  "The BUCKETS of an atomic grouping key K, and whether they are EXACT —
+   (values BUCKETS EXACT-P), BUCKETS a list. The one owner of `which
+   grouping keys can be equivalent' for XSLT's xsl:for-each-group group-by
+   and group-adjacent (XSLT 3.0 §14.1) and XQuery's group by clause (XQuery
+   3.1 §3.12.7), which both compare keys by fn:deep-equal — `eq` with B.2
+   promotion, NaN equal to itself, strings under the collation in force, a
+   timezone-less instant under the implicit timezone.
 
    That relation is NOT transitive across numeric precisions
    (xs:float(0.1) eq 0.1, 0.1 eq xs:double(0.1), xs:float(0.1) ne
-   xs:double(0.1)), so no hash key can BE the identity. This function
-   answers a bucket that every deep-equal pair shares;
-   GROUPING-KEYS-EQUIVALENT-P confirms within it when EXACT-P is false.
-   EXACT-P is true where equal buckets ARE equal keys — strings through
-   the collation key, instants, booleans, durations, names, octets.
+   xs:double(0.1)), so no one hash key can BE the identity. A number has
+   TWO buckets, its double and its float rounding (GROUPING-NUMBER-BUCKETS,
+   decision of 2026-12-08), and every deep-equal pair shares at least one; a
+   grouping looks in each and GROUPING-KEYS-EQUIVALENT-P confirms within
+   them when EXACT-P is false. Where a key meets more than one group the
+   callers take the FIRST in order of first appearance (XSLT 3.0 §14.5:
+   `one of these groups is selected in an implementation-dependent way').
+   Every other key has one bucket; EXACT-P is true where equal buckets ARE
+   equal keys — strings through the collation key, instants, booleans,
+   durations, names, octets.
 
    Moved here from XSLT's KEY-TO-HASH-KEY 2026-10-08, when XQuery's group
    by was found keying numbers by their exact value and dates by their
@@ -2367,55 +2388,57 @@
    were two groups, and so were a dateTime with the implicit timezone and
    one without (QT3 same-key-006, -013..-015). The Gregorian arm is new
    with the move: both callers had keyed xs:gYear and its kin by struct
-   identity, so two equal values were never one group."
-  (cond
-    ((null k) (values :empty-key t))        ; empty sequence is its own bucket
-    ;; a typed value buckets by what it wraps; a decimal LITERAL (the
-    ;; XPATH-DECIMAL struct) by its exact value
-    ((cl-xml-vocabularies/types:typed-value-p k)
-     (grouping-key-bucket (cl-xml-vocabularies/types:tv-value k)))
-    ((cl-xml-vocabularies/xnum:xpath-decimal-p k)
-     (grouping-key-bucket (cl-xml-vocabularies/xnum:xpath-decimal-value k)))
-    ;; NaN is equal to itself under deep-equal, whatever its type
-    ((cl-xml-vocabularies/xnum:nan-p k) (values :nan t))
-    ((member k '(:+inf :-inf)) (values k t))
-    ;; Numbers: the value at SINGLE-FLOAT precision — the lowest precision
-    ;; B.2 decides any pair at, so every eq-equal pair lands in one bucket;
-    ;; deep-equal then separates what the bucket cannot.
-    ((realp k) (values (cons :num (grouping-coarse-number k)) nil))
-    ((member k '(:true :false)) (values (cons :bool k) t))
-    ((xpath-qname-p k)
-     (values (list :qname (xpath-qname-namespace k) (xpath-qname-local-name k)) t))
-    ;; Strings through the COLLATION KEY of the collation in force — equal
-    ;; under the collation iff equal as keys. An anyURI or untypedAtomic was
-    ;; unwrapped to its string above, which is deep-equal's promotion.
-    ((stringp k) (values (cons :str (cl-xml-vocabularies/collation:collation-key-string k)) t))
-    ;; Instants: deep-equal places a timezone-less value on the timeline
-    ;; under the implicit timezone, so the bucket is that instant — per
-    ;; type, since a date and a dateTime (or a gYear and a gMonth) are
-    ;; never deep-equal.
-    ((or (typep k 'cl-xml-vocabularies/datetime:xpath-datetime)
-         (typep k 'cl-xml-vocabularies/datetime:xpath-date)
-         (typep k 'cl-xml-vocabularies/datetime:xpath-time)
-         (gregorian-value-p k))
-     (values (list :instant (type-of k) (datetime-to-seconds-with-implicit-tz k)) t))
-    ;; Durations, and the two binaries, by the value deep-equal compares —
-    ;; the same forms the map layer's CANONICAL-KEY uses.
-    ((typep k 'cl-xml-vocabularies/datetime:xpath-duration)
-     (values (list :duration
-                   (cl-xml-vocabularies/datetime:duration-total-months k)
-                   (cl-xml-vocabularies/datetime:duration-total-seconds k))
-             t))
-    ((or (xt:hex-binary-p k) (xt:base64-binary-p k))
-     (values (cons :octets (coerce (xt:binary-octets k) 'list)) t))
-    (t (values k t))))
+   identity, so two equal values were never one group. Until 2026-12-09
+   (internal record of 2026-12-09) it was GROUPING-KEY-BUCKET, one bucket, a number's at
+   single-float precision."
+  (flet ((one (bucket) (values (list bucket) t)))
+    (cond
+      ((null k) (one :empty-key))           ; empty sequence is its own bucket
+      ;; a typed value buckets by what it wraps; a decimal LITERAL (the
+      ;; XPATH-DECIMAL struct) by its exact value
+      ((cl-xml-vocabularies/types:typed-value-p k)
+       (grouping-key-buckets (cl-xml-vocabularies/types:tv-value k)))
+      ((cl-xml-vocabularies/xnum:xpath-decimal-p k)
+       (grouping-key-buckets (cl-xml-vocabularies/xnum:xpath-decimal-value k)))
+      ;; NaN is equal to itself under deep-equal, whatever its type
+      ((cl-xml-vocabularies/xnum:nan-p k) (one :nan))
+      ((member k '(:+inf :-inf)) (one k))
+      ;; Numbers: the double and the float rounding — B.2 decides any pair
+      ;; at one of them, so every eq pair shares a bucket; deep-equal then
+      ;; separates what the buckets cannot.
+      ((realp k) (values (grouping-number-buckets k) nil))
+      ((member k '(:true :false)) (one (cons :bool k)))
+      ((xpath-qname-p k)
+       (one (list :qname (xpath-qname-namespace k) (xpath-qname-local-name k))))
+      ;; Strings through the COLLATION KEY of the collation in force — equal
+      ;; under the collation iff equal as keys. An anyURI or untypedAtomic was
+      ;; unwrapped to its string above, which is deep-equal's promotion.
+      ((stringp k) (one (cons :str (cl-xml-vocabularies/collation:collation-key-string k))))
+      ;; Instants: deep-equal places a timezone-less value on the timeline
+      ;; under the implicit timezone, so the bucket is that instant — per
+      ;; type, since a date and a dateTime (or a gYear and a gMonth) are
+      ;; never deep-equal.
+      ((or (typep k 'cl-xml-vocabularies/datetime:xpath-datetime)
+           (typep k 'cl-xml-vocabularies/datetime:xpath-date)
+           (typep k 'cl-xml-vocabularies/datetime:xpath-time)
+           (gregorian-value-p k))
+       (one (list :instant (type-of k) (datetime-to-seconds-with-implicit-tz k))))
+      ;; Durations, and the two binaries, by the value deep-equal compares —
+      ;; the same forms the map layer's CANONICAL-KEY uses.
+      ((typep k 'cl-xml-vocabularies/datetime:xpath-duration)
+       (one (list :duration
+                  (cl-xml-vocabularies/datetime:duration-total-months k)
+                  (cl-xml-vocabularies/datetime:duration-total-seconds k))))
+      ((or (xt:hex-binary-p k) (xt:base64-binary-p k))
+       (one (cons :octets (coerce (xt:binary-octets k) 'list))))
+      (t (one k)))))
 
 (defun grouping-keys-equivalent-p (a b)
   "Are two ATOMIC grouping keys equivalent — fn:deep-equal, decided through
-   GROUPING-KEY-BUCKET: the same bucket, and, unless the bucket is exact,
-   deep-equal itself (XSLT 3.0 §14.1, XQuery 3.1 §3.12.7)."
-  (multiple-value-bind (ha exact) (grouping-key-bucket a)
-    (and (equal ha (grouping-key-bucket b))
+   GROUPING-KEY-BUCKETS: a bucket in common, and, unless the buckets are
+   exact, deep-equal itself (XSLT 3.0 §14.1, XQuery 3.1 §3.12.7)."
+  (multiple-value-bind (ha exact) (grouping-key-buckets a)
+    (and (intersection ha (grouping-key-buckets b) :test #'equal)
          (or exact (eq :true (fn:|deep-equal| a b))))))
 
 ;;; --- Cardinality checks ---
@@ -2480,7 +2503,7 @@
     ((xpath-function-item-p f) (xpath-function-item-arity f))
     ((and (symbolp f) (fboundp f)) (%coercible-function-arity (symbol-function f)))
     ((functionp f)
-     (let ((args (sb-introspect:function-lambda-list f)))
+     (let ((args (host:function-lambda-list f)))
        (if (intersection args '(&rest &optional &key))
            nil
            (length args))))
@@ -2592,9 +2615,9 @@
    marked by its `(:coerced …)' equivalence) whose declared return type is
    xs:LOCAL with an occurrence indicator in OCCURRENCES — so that every
    result it delivers has ALREADY been converted to that type, by the
-   coercion rules, inside the wrapper (internal record plan-0159 S2)?
+   coercion rules, inside the wrapper (internal record of 2026-11-09 S2)?
 
-   Then a higher-order body has nothing left to judge: internal record plan-0159's census
+   Then a higher-order body has nothing left to judge: internal record of 2026-11-09's census
    found every refusal of such a result raised in the wrapper's own
    conversion and none by the body's check (FUNCTION-RESULT-AS-BOOLEAN,
    ENSURE-KEY-SEQUENCE, the comparator's integer test), so the body only
@@ -2633,8 +2656,8 @@
 (defvar *map-or-array-caller* nil
   "The evaluator's EVAL::CALL-MAP-OR-ARRAY, (TARGET ARG) to map:get or
    array:get of TARGET with ARG converted at the built-in door: its symbol,
-   filled by the evaluator, which loads after this layer. Until internal record plan-0747
-   (decision 1276) looked up by name.")
+   filled by the evaluator, which loads after this layer. Until internal record of 2026-12-04
+   (decision of 2026-12-04) looked up by name.")
 
 (defun coerce-to-xpath-function (f &optional expected-arity expected-return)
   "Return a CL callable for F, which may be:
@@ -2696,7 +2719,7 @@
                 ;; #id-array-lookup), its one argument converted by that
                 ;; built-in's declared type at the built-in door:
                 ;; EVAL::CALL-MAP-OR-ARRAY, which a dynamic call reaches
-                ;; too. Until internal record plan-0132 S2 a map looked up the raw argument
+                ;; too. Until internal record of 2026-11-09 S2 a map looked up the raw argument
                 ;; and an array raised a Lisp SIMPLE-ERROR for every
                 ;; non-integer, xs:untypedAtomic('1') included. The
                 ;; evaluator loads after this layer and fills
@@ -2714,7 +2737,7 @@
     ;; static answer, fn-filter-016/019/022, carries
     ;; `feature="staticTyping"`, which this engine does not claim.)
     ;;
-    ;; …EXCEPT WHERE THE WRAPPER HAS ALREADY CONVERTED IT (internal record plan-0159 S2). A
+    ;; …EXCEPT WHERE THE WRAPPER HAS ALREADY CONVERTED IT (internal record of 2026-11-09 S2). A
     ;; callback that reached the body through the call door is function
     ;; coercion's wrapper, whose result is the coercion rules' xs:boolean
     ;; (a node whose value is `true' included); the body then only reads the
@@ -2870,7 +2893,7 @@
    vocabulary prefixes (no namespace when none knows it); a bare `local' in
    fn:, XPath's default function namespace. FN:|function-name|'s lift,
    factored out so a message naming a function by a stored name resolves it
-   as the item's name is resolved (internal record plan-0084 S1)."
+   as the item's name is resolved (internal record of 2026-11-05 S1)."
   ;; A stylesheet function's item carries its name as an xs:QName
   ;; with the DECLARATION's prefix (EVAL-NAMED-FN-REF, 2026-09-25).
   (when (xpath-qname-p n)
@@ -2905,7 +2928,7 @@
    Returns the name of a function-item as an xs:QName, or the empty
    sequence for anonymous (inline) functions. The item's :name slot
    is a display string (`prefix:local` or bare `local`); lift it
-   here (STORED-FUNCTION-QNAME, internal record plan-0084 S1), resolving the prefix
+   here (STORED-FUNCTION-QNAME, internal record of 2026-11-05 S1), resolving the prefix
    against the registered vocabulary prefixes. A bare name is an fn:
    function per XPath's default function namespace."
   (cond
@@ -2924,7 +2947,7 @@
     ((xpath-function-item-p fi) (xpath-function-item-arity fi))
     ((functionp fi)
      ;; CL function passed in directly — best-effort introspection.
-     (let ((args (sb-introspect:function-lambda-list fi)))
+     (let ((args (host:function-lambda-list fi)))
        (or (position '&rest args) (length args))))
     ((or (xm:xdm-map-p fi) (and (vectorp fi) (not (stringp fi)))) 1)
     (t (error "fn:function-arity: not a function-item: ~S" fi))))
@@ -2935,6 +2958,12 @@
    the late binding because fn can't depend on eval at compile time,
    but the function-lookup logic lives in eval (which knows how to
    resolve a QName via the environment).
+
+   It holds the SYMBOL EVAL::LOOKUP-NAMED-FUNCTION-AS-ITEM, not its
+   function object (decision of 2026-12-13), and is FUNCALLed through it: a call
+   through the name is one a watcher's encapsulation sees, and the name
+   is where an override is swapped. Guard41 (test/discipline-guards.lisp)
+   fails if a function object is installed again.
 
    DEFVAR, NOT DEFPARAMETER — see the identical note on
    fn::*FUNCTION-INVOKE-HOOK* (src/fn/runtime.lisp) for why the
@@ -3175,7 +3204,7 @@
    (XQUERY::ORDER-LESS-P) and fn:sort / array:sort's keys
    (SORT-KEY-ITEM-LESS-P). Until 2026-10-08 both fell back to comparing the
    values' strings, so `order by' put 12:00:00 before 02:00:00+13:00 and
-   2000-01-01T12:00:00 before 2000-01-01T02:00:00+13:00 (internal record plan-0003 S12, QT4
+   2000-01-01T12:00:00 before 2000-01-01T02:00:00+13:00 (internal record of 2026-10-26 S12, QT4
    cbcl-duplicate-values-007)."
   (let ((fa (sort-key-b2-family a))
         (fb (sort-key-b2-family b)))
@@ -3198,7 +3227,7 @@
    xs:QName keys by namespace URI then local name. Until 2026-10-28 the
    sort read only XPath 3.1's B.2 table, so fn:sort, fn:highest and
    fn:lowest refused a pair the 4.0 `lt' ordered (QT4 highest-120,
-   lowest-120; internal record plan-0029 S7). Two keys of different families stay
+   lowest-120; internal record of 2026-10-28 S7). Two keys of different families stay
    XPTY0004."
   (let ((family (and (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
                      (%compare-family a))))
@@ -3217,7 +3246,8 @@
     ;; same promotion the eq-family and the operators use (2026-09-10).
     ((and (numberp a) (numberp b))
      (multiple-value-bind (x y) (cl-xml-vocabularies/coercion-kernel:compare-operands a b)
-       (< x y)))
+       ;; promotion past the range is INF, which XNUM< orders (internal record of 2026-12-08)
+       (if (or (keywordp x) (keywordp y)) (xn:xnum< x y) (< x y))))
     ((and (stringp a) (stringp b))
      (if strength
          (minusp (cl-xml-vocabularies/collation:collation-compare

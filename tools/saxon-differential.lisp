@@ -34,10 +34,10 @@
 ;;;; Saxon is OPTIONAL: it needs a native library, and an image without
 ;;;; it reports zero cases rather than failing.
 ;;;;
-;;;; TWO BACKENDS, ONE CHOICE (decision 663, internal record plan-0402). SaxonC-HE (the
+;;;; TWO BACKENDS, ONE CHOICE (decision of 2026-11-20, internal record of 2026-11-20). SaxonC-HE (the
 ;;;; saxon-xslt binding, in this process) or Saxon-HE for Java
 ;;;; (tools/saxon-java.lisp, a JVM per call, found per host: MacPorts on the
-;;;; Intel, Homebrew on the M5). SAXON_BACKEND (or *BACKEND*) names one —
+;;;; Intel, Homebrew on the Apple M5 Max machine). SAXON_BACKEND (or *BACKEND*) names one —
 ;;;; saxonc, java — or auto, the default: SaxonC where it loads, else Java.
 ;;;; Every instrument that arbitrates against Saxon loads this file and
 ;;;; goes through SAXON-AVAILABLE-P and TRANSFORM-STRING, so the choice is
@@ -48,7 +48,7 @@
   (asdf:load-system "cl-xml-vocabularies/impl"))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -110,7 +110,7 @@
              ;; SaxonC's processor (its GraalVM isolate) leaves SIGCHLD
              ;; at SIG_DFL, and every child this image waits on after
              ;; it costs PROCESS-WAIT's 10 s: SBCL's handler back at
-             ;; once, on either exit (decision 492, internal record plan-0312; the
+             ;; once, on either exit (decision of 2026-11-15, internal record of 2026-11-16; the
              ;; gate's own restores: RESTORE-SIGCHLD-HANDLER)
              (unwind-protect (funcall (find-symbol "MAKE-PROCESSOR" "SAXON-XSLT"))
                (sb-sys:enable-interrupt sb-unix:sigchld #'sb-unix::sigchld-handler))
@@ -160,7 +160,7 @@
    serialized result as a string, or a SIGNALLED refusal whose code
    SAXON-ERROR-CODE reads — SAXON-XSLT:TRANSFORM-STRING's contract, which the
    Java arm keeps. The one door every instrument arbitrating against Saxon
-   goes through (internal record plan-0402); with no backend available it signals."
+   goes through (internal record of 2026-11-20); with no backend available it signals."
   (unless (saxon-available-p)
     (error "no Saxon backend: ~a" (saxon-unavailable-reason)))
   (ecase *saxon-backend*
@@ -258,7 +258,7 @@
 
 (defun check (&key verbose)
   "Returns (values PASS FAIL): the Java arm's own cells (SAXON-JAVA:SELF-TEST,
-   internal record plan-0402's pins, which need no Saxon and so run on every host and with
+   internal record of 2026-11-20's pins, which need no Saxon and so run on every host and with
    every backend) and the hand corpus (%CORPUS-CHECK)."
   (multiple-value-bind (arm-pass arm-fail arm-failed) (saxon-java:self-test)
     (when (or verbose arm-failed)

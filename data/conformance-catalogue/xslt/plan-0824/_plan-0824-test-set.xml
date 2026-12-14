@@ -1,0 +1,527 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0824">
+  <description>internal record of 2026-12-06's text-derived cells (36 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0824-E-stylesheet-key-match-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 6); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-stylesheet-key-match-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-stylesheet-accumulator-rule-match-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 7); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-stylesheet-accumulator-rule-match-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-stylesheet-key-use-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 8); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-stylesheet-key-use-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-stylesheet-accumulator-initial-value-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 9); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-stylesheet-accumulator-initial-value-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-stylesheet-accumulator-rule-select-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 10); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-stylesheet-accumulator-rule-select-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-package-template-match-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 11); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0824-E-package-template-match-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-package-key-match-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 12); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0824-E-package-key-match-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-package-accumulator-rule-match-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 13); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0824-E-package-accumulator-rule-match-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-package-key-use-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 14); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0824-E-package-key-use-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-package-accumulator-initial-value-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 15); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0824-E-package-accumulator-initial-value-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-package-accumulator-rule-select-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 16); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0824-E-package-accumulator-rule-select-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-stylesheet-template-match-xsl-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 17); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-stylesheet-template-match-xsl-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-stylesheet-key-use-xsl-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 18); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-stylesheet-key-use-xsl-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-used-package-template-match-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 19); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-d8e5d5027991.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0824-E-used-package-template-match-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-accumulator-rule-body-catch-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 20); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-accumulator-rule-body-catch-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-control-template-body-catch-err-bound" ccx:spec-anchor="spec:xslt-30#try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 21); expected as its cells give it: VALUE &lt;out&gt;E1&lt;/out&gt;</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-control-template-body-catch-err-bound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>E1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-control-accumulator-rule-body-catch-err-bound" ccx:spec-anchor="spec:xslt-30#try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 22); expected as its cells give it: VALUE &lt;out/&gt;</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-control-accumulator-rule-body-catch-err-bound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-control-override-variable-xsl-original" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 23); expected as its cells give it: VALUE &lt;out&gt;Pv+&lt;/out&gt;</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-44c8064bc07d.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0824-E-control-override-variable-xsl-original.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>Pv+</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-control-override-function-xsl-original" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 24); expected as its cells give it: VALUE &lt;out&gt;G1+&lt;/out&gt;</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f2350efba9a9.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0824-E-control-override-function-xsl-original.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>G1+</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-outside-template-body-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 25); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-outside-template-body-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-outside-template-body-catch-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors spec:xslt-30#try-catch spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 26); expected as its cells give it: XPST0081</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-outside-template-body-catch-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-outside-template-match-err-prefix-bound" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 27); expected as its cells give it: XPST0008</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-outside-template-match-err-prefix-bound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-E-outside-template-match-xsl-original-bound" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 28); expected as its cells give it: XPST0008</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-E-outside-template-match-xsl-original-bound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-executed-no-map" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 29); expected as its cells give it: XTSE1590</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-R-executed-no-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE1590"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-unexecuted-no-map" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 30); expected as its cells give it: XTSE1590</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-R-unexecuted-no-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE1590"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-uncalled-template-no-map" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 31); expected as its cells give it: XTSE1590</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-R-uncalled-template-no-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE1590"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-uncalled-function-no-map" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 32); expected as its cells give it: XTSE1590</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-R-uncalled-function-no-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE1590"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-unexecuted-two-names-one-map" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 33); expected as its cells give it: XTSE1590</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-R-unexecuted-two-names-one-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE1590"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-package-unexecuted-no-map" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 34); expected as its cells give it: XTSE1590</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0824-R-package-unexecuted-no-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE1590"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-used-package-map-not-visible" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 35); expected as its cells give it: XTSE1590</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-a11c9c53818e.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0824-R-used-package-map-not-visible.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE1590"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-used-package-own-no-map" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 36); expected as its cells give it: XTSE1590</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-7c87f6caf4a8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0824-R-used-package-own-no-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE1590"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-control-executed-map" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 37); expected as its cells give it: VALUE &lt;out&gt;A&lt;/out&gt;</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-R-control-executed-map.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;out&gt;A&lt;/out&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-control-unexecuted-map-declared-after" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 38); expected as its cells give it: VALUE &lt;out/&gt;</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-R-control-unexecuted-map-declared-after.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;out/&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-control-executed-eqname-map" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 39); expected as its cells give it: VALUE &lt;out&gt;A&lt;/out&gt;</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-R-control-executed-eqname-map.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;out&gt;A&lt;/out&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-control-unexecuted-empty" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 40); expected as its cells give it: VALUE &lt;out/&gt;</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-R-control-unexecuted-empty.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;out/&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0824-R-control-output-no-map" ccx:spec-anchor="spec:xslt-30#character-maps">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 41); expected as its cells give it: XTSE1590</description>
+    <created by="plan-0824" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0824-R-control-output-no-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE1590"/>
+    </result>
+  </test-case>
+</test-set>

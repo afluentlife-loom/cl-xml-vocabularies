@@ -29,7 +29,7 @@
 ;;;;     selects any node inside the target — an element, or a comment the
 ;;;;     form owns; the resolver climbs to the enclosing top-level form.
 ;;;;     Symbol names are UPPER case there. code-query's CL-qualified name
-;;;;     test, `pkg::sym', is REFUSED in an address (internal record plan-0377): it can
+;;;;     test, `pkg::sym', is REFUSED in an address (internal record of 2026-11-18): it can
 ;;;;     select only forms that use the symbol, never its definition.
 ;;;;
 ;;;; IDENTITY by the pointer, CONTENT by XPath; an address reaching several
@@ -135,7 +135,7 @@
    so the read runs with *PACKAGE* a scratch package made for it and
    deleted after: the editors' reader reads a file's forms up to and
    including the first after its IN-PACKAGE in the CALLER's package
-   (internal record plan-0380, decision 632: 6 names of src/dom/navigator.lisp's
+   (internal record of 2026-11-19, decision of 2026-11-18: 6 names of src/dom/navigator.lisp's
    namespace-node defstruct into a fresh caller package, 1 of
    src/code-dom/edit.lisp into COMMON-LISP-USER)."
   (let* ((scratch (loop for name = (symbol-name (gensym "FORM-ADDRESS-READ-"))
@@ -192,7 +192,7 @@
    node, the file itself, or a comment or whitespace that lies BETWEEN
    forms (one a form owns, leading it, selects that form).
 
-   Refuses an ADDRESS testing a CL-qualified name, `pkg::sym' (internal record plan-0377):
+   Refuses an ADDRESS testing a CL-qualified name, `pkg::sym' (internal record of 2026-11-18):
    a definer's element records no @package — only a call or a symbol does
    (src/code-dom/builder.lisp) — so the test can select only the forms that
    USE the symbol, and an editor addressing `the defun' took its one caller
@@ -267,7 +267,7 @@
    is REFUSED, each named by its line: FIND-DEFINITION's last, the
    definition in force, is a reader's answer, and an editor taking it
    edited one of several silently (a redefinition, a #+/#- pair; review
-   2026-11-18, internal record plan-0377)."
+   2026-11-18, internal record of 2026-11-18)."
   (let ((forms (funcall (%rev-uri "SCAN-DEFINITIONS") text))
         (find (%rev-uri "FIND-DEFINITION"))
         (line-of (%rev-uri "%LINE-OF")))
@@ -393,7 +393,7 @@
 (defun %prefix (token)
   "TOKEN's written package prefix — the text before its first package
    marker outside |bars| — as the reader cases it: upper case except where
-   barred, bars removed (`fx' -> \"FX\", `|fx|' -> \"fx\"; until internal record plan-0378
+   barred, bars removed (`fx' -> \"FX\", `|fx|' -> \"fx\"; until internal record of 2026-11-18
    the bars went and the case they kept with them, so `|p|::x' was taken
    for P). \"\" for a keyword or `#:', NIL when it has none."
   (let ((c (let ((in-bars nil))
@@ -413,7 +413,7 @@
   "Whether package designators A and B, each as the reader cases it
    (%PREFIX), name one package: the same name, or one package by
    FIND-PACKAGE in READING — the package the form is read in, so its
-   package-local nicknames first (internal record plan-0378: a source qualifier written
+   package-local nicknames first (internal record of 2026-11-18: a source qualifier written
    `fx::' with fx a nickname of the reading package's named nothing
    through the global FIND-PACKAGE) — when the image has READING."
   (or (string= a b)
@@ -550,7 +550,7 @@ char-node-charset methods (heddle, 2026-10-09). `(setf x)' stays a name."
    FORM-NAME is the editors' own syntax: NAME [QUALIFIER ...] [LAMBDA-LIST]
    [`[N]']. A package prefix on NAME must name the package the source
    writes there (or, unprefixed there, the IN-PACKAGE in force where the
-   form stands — %FORM-PACKAGE; the file's first one until internal record plan-0377, so a
+   form stands — %FORM-PACKAGE; the file's first one until internal record of 2026-11-18, so a
    form under a second IN-PACKAGE was compared against the wrong package,
    review 2026-11-18 cell 4.4); qualifiers
    and a lambda list narrow a method when they are given. A method may also be
@@ -597,7 +597,7 @@ char-node-charset methods (heddle, 2026-10-09). `(setf x)' stays a name."
 (defun %code-dom-definer-p (form-type)
   "True when the code DOM names the definitions of head FORM-TYPE (its
    *DEFINING-FORMS*): a name it matches to nothing then names nothing,
-   and is refused rather than left to cl-mcp's matcher (internal record plan-0378)."
+   and is refused rather than left to cl-mcp's matcher (internal record of 2026-11-18)."
   (let ((head (%local-name form-type)))
     (and (find head cd::*defining-forms* :key #'symbol-name :test #'string=) t)))
 
@@ -618,7 +618,7 @@ char-node-charset methods (heddle, 2026-10-09). `(setf x)' stays a name."
    when the code DOM names no definition of that head (a project's own
    definer, define-x) — the editors then fall back to their own matcher.
    A head the code DOM does name (*DEFINING-FORMS*) matching nothing is
-   REFUSED (internal record plan-0378): NIL handed the name to cl-mcp's SYMBOL-NAME
+   REFUSED (internal record of 2026-11-18): NIL handed the name to cl-mcp's SYMBOL-NAME
    matcher, which answered `defun other-package::f' and `defun camelcase'
    with an f and a |camelCase| the code DOM had rightly not matched.
    Several matches without an index signal, listing them by what tells
@@ -659,7 +659,7 @@ char-node-charset methods (heddle, 2026-10-09). `(setf x)' stays a name."
    symbol to — a list such as (41 \"FLWORExpr\"), which lisp-outline prints
    and rev-uri reads as an anonymous form: RESOLVE then DECLINES it (NIL),
    and the editors' own matcher, which takes the name as printed, answers.
-   Every other pointer identifying nothing is refused (internal record plan-0378)."
+   Every other pointer identifying nothing is refused (internal record of 2026-11-18)."
   (and (= 1 (length parts))
        (string= (car (first parts)) "form")
        (let ((items (funcall (%rev-uri "%BODY-ITEMS") (cdr (first parts)))))
@@ -674,7 +674,7 @@ char-node-charset methods (heddle, 2026-10-09). `(setf x)' stays a name."
    protocol for DECLINING — only for a form(TYPE NAME) pointer that
    identifies nothing and whose NAME rev-uri gives no symbol to
    (%DECLINABLE-POINTER-P): the editors' matcher answers it as printed. A
-   refusal is final: the editors no longer retry it as a name (internal record plan-0378)."
+   refusal is final: the editors no longer retry it as a name (internal record of 2026-11-18)."
   (let ((parts (pointer-parts address)))
     (cond ((and parts (%declinable-pointer-p parts)
                 (null (%pointer-form-start (%read-whole-file file) parts)))

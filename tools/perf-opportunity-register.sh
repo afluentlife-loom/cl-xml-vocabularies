@@ -1,36 +1,36 @@
 #!/bin/sh
 # tools/perf-opportunity-register.sh — the performance opportunity register
-# (internal record plan-0652, decision 1098): one row an opportunity the benchmarking
-# records measured, its cases, engines, share of the gap on internal record plan-0644's
+# (internal record of 2026-11-29, decision of 2026-11-29): one row an opportunity the benchmarking
+# records measured, its cases, engines, share of the gap on internal record of 2026-11-29's
 # shared case set, technique, owner and recommended order.
 #
 #   tools/perf-opportunity-register.sh generate [DIR]   # the register, to stdout
 #   tools/perf-opportunity-register.sh check    [DIR]   # regenerate; compare with the committed register.txt
 #
-# THE DATA. The rows are internal record plan-0652 (opportunities.txt)
+# THE DATA. The rows are internal record of 2026-11-29
 # (hand-written from the records; its header says the fields). The
 # measurements are the records' tables, named with their sha256 in
-# internal record plan-0652 (sources.txt) and read through
+# internal record of 2026-11-29 and read through
 # tools/table-store.sh: re-derived from git when the table's diff is in
 # this checkout, else from the table store; a table that does not hash to
-# its declaration is refused. internal record plan-0621's s2-fixes.txt and s1-classes.txt
+# its declaration is refused. internal record of 2026-11-29's s2-fixes.txt and s1-classes.txt
 # are committed text, read as they are.
 #
 # PERF_REGISTER_SOURCES and PERF_REGISTER_ROWS name other copies of those
 # two files (the known-bad cells plant faults in copies, never here);
 # PERF_REGISTER_AWK another program and PERF_REGISTER_DERIVE_SHA= (empty) a
-# derive without its hash — internal record plan-0652's falsification arms, nothing else.
+# derive without its hash — internal record of 2026-11-29's falsification arms, nothing else.
 #
-# AFTER A PLAN LANDS. DIR is a re-run's directory (internal record plan-0644's
+# AFTER A PLAN LANDS. DIR is a re-run's directory (internal record of 2026-11-29's
 # instruments/rerun-cl.sh NEW, or all.sh's): its cases-merged.tsv replaces
-# internal record plan-0644 S1's merged table and its cl.tsv CL's stages, so the shares are
+# internal record of 2026-11-29 S1's merged table and its cl.tsv CL's stages, so the shares are
 # read against the new column; mark the landed rows' STATUS in
 # opportunities.txt, then commit the new register beside the plan's record.
 #
-# THE RULES are internal record plan-0652's record's (its preamble): the shared set is the
+# THE RULES are internal record of 2026-11-29's record's (its preamble): the shared set is the
 # cases CL, SaxonC-HE, Saxon-HE/J and route A all pass; a row's ceiling
 # share is the sum of ln(ratio) over its cases in the set over the set's
-# sum; its measured share is internal record plan-0621's, in CL / route A instructions.
+# sum; its measured share is internal record of 2026-11-29's, in CL / route A instructions.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
 D=$ROOT/docs/investigations/plan-0652

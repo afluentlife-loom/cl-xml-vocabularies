@@ -2,8 +2,8 @@
 ;;;; and --help (tools/xslt-cli.lisp, FOLLOWED-DRAFTS): a row per draft, its file
 ;;;; in specs/, that file's SHA-256 as data/spec-cache.sexp records it, and its
 ;;;; status line as the draft's own w3c-doctype heading states it. The published
-;;;; tree carries no specs/ (decision 1164) and carries this, so a snapshot's CLI
-;;;; names the drafts as the tip's does (internal record plan-0691). Written by
+;;;; tree carries no specs/ (decision of 2026-11-30) and carries this, so a snapshot's CLI
+;;;; names the drafts as the tip's does (internal record of 2026-12-01). Written by
 ;;;; XSLT-CLI::WRITE-FOLLOWED-DRAFTS from specs/; re-run it when a draft moves
 ;;;; (xqueryx-tests' X42z cells hold it to data/spec-cache.sexp and specs/).
 (

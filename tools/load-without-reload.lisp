@@ -1,6 +1,6 @@
 ;;;; tools/load-without-reload.lisp — the harness's LOAD-WITHOUT-RELOAD for a
-;;;; file LOADed where the test system may not be loaded (internal record plan-0606,
-;;;; decision 1023).
+;;;; file LOADed where the test system may not be loaded (internal record of 2026-11-28,
+;;;; decision of 2026-11-28).
 ;;;;
 ;;;; ONE DEFINITION. The helper is test/harness.lisp's
 ;;;; CL-XML-VOCABULARIES/TEST:LOAD-WITHOUT-RELOAD: load a system, reload no
@@ -15,7 +15,7 @@
 ;;;;     this package and evaluated: the same definition, no second copy.
 ;;;; The form evaluated is kept on the symbol's plist (FORM; the harness's
 ;;;; symbol when it is the harness's function), so a cell can compare it
-;;;; with the harness's (internal record plan-0606 C5). Loaded again, the file changes
+;;;; with the harness's (internal record of 2026-11-28 C5). Loaded again, the file changes
 ;;;; nothing: a bound LOAD-WITHOUT-RELOAD is left as it is.
 ;;;;
 ;;;; A library, not an instrument (no USAGE block: tools/layered-view.lisp

@@ -121,7 +121,9 @@
    ;; than DOM for the reason src/xslt and src/rdf both use NAV: DOM
    ;; is two-faced in this project (CL-XML-VOCABULARIES/DOM vs
    ;; FXML.DOM), so the unambiguous spelling is the one to reach for.
-   (#:nav  #:cl-xml-vocabularies/dom))
+   (#:nav  #:cl-xml-vocabularies/dom)
+   ;; the implementation layer (decision of 2026-12-09): host:make-hash-table* (internal record of 2026-12-10)
+   (#:host #:cl-xml-vocabularies/host))
   ;; NOTE: shadowing-import-from typed-math was attempted but reverted
   ;; because the SPARQL aggregate-pipeline has substantial CL idiom
   ;; dependencies (mod/floor/divide-as-integer in aggregate
@@ -165,7 +167,7 @@
    #:read-result-set-ttl
 
    ;; Solution-set equality (multiset, with bnode bijection; in order
-   ;; where the expected result's order is relevant, internal record plan-0611)
+   ;; where the expected result's order is relevant, internal record of 2026-11-28)
    #:solutions=
    #:solutions-in-order=
    #:solution=

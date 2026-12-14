@@ -7,7 +7,8 @@
 ;;;; define-schema-vocabulary MOP machinery).
 ;;;;
 ;;;; Scope:
-;;;;   - Read an XSD file via cxml-stp parse
+;;;;   - Read an XSD file through the scaffold reader
+;;;;     (DOM:PARSE-FILE-WITH-BASE-URI; a cxml-stp parse until 2026-08-19)
 ;;;;   - Walk its element tree extracting top-level declarations
 ;;;;     (xs:element, xs:attribute, xs:simpleType, xs:complexType,
 ;;;;     xs:group, xs:attributeGroup)
@@ -99,13 +100,13 @@
   ;; document walked into this vocabulary, recorded before the document's
   ;; components are (RECORD-IDENTITY-CONSTRAINT-NAMES): the identity-
   ;; constraint definitions of this namespace a keyref's refer may name
-  ;; (XSD 1.1 Part 1 §3.11.2 {referenced key}; internal record plan-0208, decision 299).
+  ;; (XSD 1.1 Part 1 §3.11.2 {referenced key}; internal record of 2026-11-12, decision of 2026-11-12).
   ;; Read only through a SCOPE that holds this vocabulary (IC-REFER-NAMES-
   ;; KEY-P): a registry vocabulary's names accumulate over unrelated walks
-  ;; (internal record plan-0216, decision 325).
+  ;; (internal record of 2026-11-13, decision of 2026-11-09).
   (identity-constraint-names nil :type list)
   ;; The schema document set this vocabulary was last walked in, which a
-  ;; keyref's refer is judged against (internal record plan-0216, decisions 325, 326): the
+  ;; keyref's refer is judged against (internal record of 2026-11-13, decisions of 2026-11-09, 2026-11-09): the
   ;; bound *VOCABULARY-SCOPE* (a hash table) for a walk under one, else the
   ;; IC-DOCUMENT-SET of the one walk that made it.
   (identity-constraint-set nil)
@@ -170,7 +171,7 @@
    TYPE-REF-NAMESPACE-URI then read as a declared binding. A document with
    no targetNamespace (a chameleon include, a no-namespace schema) is left
    without one, and an unprefixed reference stays in the vocabulary in
-   hand — XSD's reading there too. Until internal record plan-0515 (decision 843) a
+   hand — XSD's reading there too. Until internal record of 2026-11-24 (decision of 2026-11-24) a
    reference was resolved by the xs:schema element's bindings alone and an
    unprefixed one with no default namespace in its own vocabulary, so a
    reference XSD resolves dropped its particle in silence (the W3C XSD
@@ -181,7 +182,7 @@
                           (effective-bindings vocab))))
     (if (and (not (assoc "" bindings :test #'equal))
              (if (xs-element-p owner "schema")
-                 (stp-attr owner "targetNamespace")
+                 (schema-attr owner "targetNamespace")
                  (%ic-schema-target-namespace owner)))
         (acons "" "" bindings)
         bindings)))
@@ -223,7 +224,7 @@
   ;; (UNREAD-IDENTITY-CONSTRAINT; SV0a). An xs:keyref (2026-10-14)
   ;; is (:keyref NAME SELECTORS FIELDS (URI . LOCAL) NAMESPACE), the
   ;; fifth its refer — checked in identity-constraints.lisp. Since
-  ;; internal record plan-0208 (decision 299) every entry carries a sixth, NAMESPACE, its
+  ;; internal record of 2026-11-12 (decision of 2026-11-12) every entry carries a sixth, NAMESPACE, its
   ;; {target namespace}, and a unique or key a NIL fifth: a refer is
   ;; matched to (NAMESPACE . NAME), IC-QNAME."
   (identity-constraints nil :type list)
@@ -335,13 +336,13 @@
    naming makes the fresh walk mint the same anonymous names a
    validated source carries.")
 
-(defvar *engine-schema-vocabularies* (make-hash-table :test 'equal :synchronized t)
+(defvar *engine-schema-vocabularies* (host:make-hash-table* :test 'equal :synchronized t)
   "Schema file namestring → the vocabulary ENGINE-SCHEMA-VOCABULARY
    (canonicalisation.lisp) walked from it, each in a scope of its own:
    the schemas the engine validates its own results against. Not in
    *XSD-VOCABULARY-REGISTRY*, by design; ALL-VOCABULARIES lists them
    beside it. Synchronized because evaluations on several threads ask
-   for them at once (internal record plan-0507).")
+   for them at once (internal record of 2026-11-24).")
 
 (defun find-vocabulary (uri)
   "Return the xsd-vocabulary registered for URI, or NIL: the bound
@@ -354,12 +355,12 @@
   "Return the vocabulary for URI, creating one if absent. Its package is
    URI's registered home (CL-XML-XMLNS) when it has one, else a fresh one
    made by the registry's own door, EQNAME:FRESH-NAMESPACE-PACKAGE — named
-   by the URI, or Q{uri} — and registered :PROVISIONAL (internal record plan-0111): the
+   by the URI, or Q{uri} — and registered :PROVISIONAL (internal record of 2026-11-07): the
    URI's own vocabulary, loaded later, adopts it (cl-xml-xmlns
    DEFINE-XML-VOCABULARY renames it to the vocabulary's name), so the names
    this walk interns there are that vocabulary's names whichever loads
    first. The no-namespace key \"\" gets a fresh Q{} package of its own per
-   vocabulary, unregistered, as before. Until internal record plan-0383 (decision 639) this
+   vocabulary, unregistered, as before. Until internal record of 2026-11-19 (decision of 2026-11-19) this
    was a second package door beside the registry's, gensym-named XSD-NS-n,
    and took an optional PACKAGE-NAME no caller passed.
 
@@ -375,7 +376,7 @@
    them reachable via the canonical find-type API in addition to
    the vocab.simple-types hash table.
 
-   THE LIFETIMES (internal record plan-0395, decision 655): the vocabulary is a schema's
+   THE LIFETIMES (internal record of 2026-11-20, decision of 2026-11-19): the vocabulary is a schema's
    compiled unit, so it pins its home for its life (EQNAME:PIN-HOMES); a
    home made here is made on sight, :PROVISIONAL, and DEFINED once its
    vocabulary adopts it; and the home is noted as read by the compile in
@@ -388,7 +389,7 @@
                (progn (cl-xml-vocabularies/eqname:note-home-read (xsd-vocabulary-package found))
                       found)))
         (let* ((package (or (cl-xml-xmlns:find-namespace-package uri)
-                            ;; a name no package has, by the URI (internal record plan-0097:
+                            ;; a name no package has, by the URI (internal record of 2026-11-06:
                             ;; never a name an earlier walk's home holds)
                             (cl-xml-vocabularies/eqname:fresh-namespace-package key)))
                (vocab (make-xsd-vocabulary
@@ -399,7 +400,7 @@
           ;; PROVISIONAL: a walk that reaches a namespace (through
           ;; xs:import) before its own vocabulary loads holds the home for
           ;; that vocabulary, whose DEFINE-XML-VOCABULARY adopts it by
-          ;; renaming it instead of being refused (internal record plan-0111)
+          ;; renaming it instead of being refused (internal record of 2026-11-07)
           (when (and uri (not (equal uri ""))
                      (not (cl-xml-xmlns:find-namespace-package uri)))
             (cl-xml-xmlns:register-namespace uri package :provisional t)
@@ -473,20 +474,22 @@
        (equal (cl-xml-vocabularies/dom:namespace-uri element) +xsd-namespace+)
        (equal (cl-xml-vocabularies/dom:local-name element) local-name)))
 
-(defun stp-attr (element name)
+(defun schema-attr (element name)
   "Return the value of attribute NAME on ELEMENT, or NIL. NAME is
    the local-name; we don't try to match namespace here because
    schema-level attributes (name, type, ref, etc.) live in the
    no-namespace per the XSD spec.
 
-   Name preserved for caller compatibility despite the implementation
-   no longer being cxml-stp-specific. Routes through nav:attributes
-   which handles both shapes the protocol allows: list-of-attr-nodes
-   (cxml-stp / rune-dom) and alist-of-cons (s-xml-form)."
+   Reads through the navigator protocol (nav:attributes), so it takes
+   any tree the protocol serves, the scaffold a schema document is
+   parsed into included. It handles both attribute shapes the protocol
+   allows: list-of-attr-nodes (the scaffold, cxml-stp, rune-dom) and
+   alist-of-cons (s-xml-form). Named STP-ATTR until internal record of 2026-12-07: the name
+   outlived the cxml-stp implementation."
   (loop for attr in (cl-xml-vocabularies/dom:attributes element)
         thereis (cond
-                  ;; Attribute-as-node case (cxml-stp / rune-dom):
-                  ;; the attr is itself a node; use its local-name.
+                  ;; Attribute-as-node case (the scaffold, cxml-stp,
+                  ;; rune-dom): the attr is itself a node; use its local-name.
                   ((cl-xml-vocabularies/dom:node-p attr)
                    (and (equal (cl-xml-vocabularies/dom:local-name attr) name)
                         (cl-xml-vocabularies/dom:string-value attr)))
@@ -495,10 +498,11 @@
                    (and (equal (symbol-name (car attr)) name)
                         (cdr attr))))))
 
-(defun stp-children (element)
+(defun schema-children (element)
   "Return a list of element children of ELEMENT (skipping text /
-   comments / PIs). Name preserved for caller compatibility;
-   implementation now navigator-driven."
+   comments / PIs), read through the navigator protocol. Named
+   STP-CHILDREN until internal record of 2026-12-07: the name outlived the cxml-stp
+   implementation."
   (loop for child in (cl-xml-vocabularies/dom:child-nodes element)
         when (and (cl-xml-vocabularies/dom:node-p child)
                   (eq (cl-xml-vocabularies/dom:node-type child) :element))
@@ -534,7 +538,7 @@
    first, each (ROOT VOCAB BINDINGS): its xs:schema element, the vocabulary
    it was walked into and its xmlns bindings; :NONE outside a walk.
    WALK-XSD-TREE binds it for the outermost walk and, when that walk ends,
-   hands it to JUDGE-SCHEMA-REFERENCES (internal record plan-0502, decision 816): the
+   hands it to JUDGE-SCHEMA-REFERENCES (internal record of 2026-11-24, decision of 2026-11-23): the
    references judged are this walk's documents' own, never a record an
    earlier walk left in a vocabulary.")
 
@@ -553,7 +557,7 @@
   (:documentation
    "What the outermost schema walk knows of the xs:override elements it
    has read (XSD 1.1 Part 1 §4.2.5, Overriding component definitions;
-   internal record plan-0531, decision 867): which override children replaced a component
+   internal record of 2026-11-25, decision of 2026-11-25): which override children replaced a component
    and which components were replaced — the src-resolve judge reads
    neither an unread child nor a replaced original, since neither is a
    component of the schema — which targets were walked under which
@@ -575,10 +579,11 @@
 
 (defun walk-xsd-file (pathname &key (target-namespace-override nil))
   "Walk the XSD at PATHNAME. Convenience wrapper that parses the
-   file via cxml-stp and delegates to walk-xsd-tree.
-   For tree shapes other than cxml-stp (s-xml-form Lisp literals,
-   rune-dom DOMs, fxml DOMs once bridged, etc.), call walk-xsd-tree
-   directly with a navigator-protocol-compliant root.
+   file with the scaffold reader (DOM:PARSE-FILE-WITH-BASE-URI) and
+   delegates to walk-xsd-tree.
+   For a tree already built (s-xml-form Lisp literals, an STP or
+   rune-dom DOM through its navigator backend, etc.), call
+   walk-xsd-tree directly with a navigator-protocol-compliant root.
    Returns the xsd-vocabulary for the schema's target namespace.
    Recurses on xs:include / xs:import declarations, filling the WALKER's
    tables transitively.
@@ -631,19 +636,66 @@
    duplicate. Two xs:element name=\"temp\" loaded silently until
    2026-10-05 (XSLT30TS error-0220a, XTSE0220 at xsl:import-schema)."
   (let ((seen (make-hash-table :test 'equal)))
-    (dolist (c (stp-children root))
+    (dolist (c (schema-children root))
       (let* ((kind (cond ((xs-element-p c "element") :element)
                          ((xs-element-p c "attribute") :attribute)
                          ((or (xs-element-p c "complexType") (xs-element-p c "simpleType")) :type)
                          ((xs-element-p c "group") :group)
                          ((xs-element-p c "attributeGroup") :attribute-group)
                          ((xs-element-p c "notation") :notation)))
-             (name (and kind (stp-attr c "name"))))
+             (name (and kind (schema-attr c "name"))))
         (when name
           (when (gethash (cons kind name) seen)
             (error "schema declares two top-level ~(~a~) components named ~s (sch-props-correct)"
                    kind name))
           (setf (gethash (cons kind name) seen) t))))))
+
+(defun vocabulary-top-level-names (vocabulary)
+  "(SYMBOL-SPACE . LOCAL) for every top-level component VOCABULARY
+   declares, its namespace being VOCABULARY's: types (simple and complex
+   share one symbol space), elements, attributes, groups, attribute
+   groups. Moved here from the XSLT compiler's schema roles (internal record of 2026-12-05),
+   where it was %VOCABULARY-TOP-LEVEL-NAMES, so the one comparison
+   (INCOMPATIBLE-VOCABULARY-COMPONENTS) serves XQuery's modules too."
+  (let ((names '()))
+    (flet ((space (kind table)
+             (maphash (lambda (local v) (declare (ignore v)) (push (cons kind local) names)) table)))
+      (space :type (xsd-vocabulary-simple-types vocabulary))
+      (space :type (xsd-vocabulary-complex-types vocabulary))
+      (space :element (xsd-vocabulary-elements vocabulary))
+      (space :attribute (xsd-vocabulary-attributes vocabulary))
+      (space :group (xsd-vocabulary-groups vocabulary))
+      (space :attribute-group (xsd-vocabulary-attribute-groups vocabulary)))
+    names))
+
+(defun incompatible-vocabulary-components (vocabularies-a vocabularies-b one-set-p)
+  "The first (SPACE NAMESPACE LOCAL) that a vocabulary of VOCABULARIES-A and
+   one of VOCABULARIES-B both declare when they are not one set of
+   components, or NIL: the union of the two is then not a valid schema.
+   Two vocabularies are one set when they are one object, or when ONE-SET-P
+   (called with the two) says so — the host's identity of the schema
+   documents walked into each: one document walked twice is still one set
+   of components.
+
+   THE REGISTRY CHECK, one rule for both hosts (internal record of 2026-12-05, decision of 2026-12-05):
+   the XSLT compiler's schema roles (XTSE0220; XSLT 4.0's
+   spec:xslt-40#multiple-schemas “Multiple Schemas” keeps `the requirement that all schemas used in a transformation
+   must be compatible') and XQuery's modules, whose participating ISSDs
+   XQuery 3.1 §2.2.5 Consistency Constraints requires to be equivalent
+   without defining a result when they are not. A definition from another
+   document is taken as incompatible without further analysis, which XDM
+   permits (the schema roles' reading since internal record of 2026-10-29)."
+  (dolist (a vocabularies-a)
+    (dolist (b vocabularies-b)
+      (when (and (not (eq a b))
+                 (equal (xsd-vocabulary-uri a) (xsd-vocabulary-uri b))
+                 (not (funcall one-set-p a b)))
+        (let ((shared (intersection (vocabulary-top-level-names a)
+                                    (vocabulary-top-level-names b)
+                                    :test #'equal)))
+          (when shared
+            (return-from incompatible-vocabulary-components
+              (list (car (first shared)) (xsd-vocabulary-uri a) (cdr (first shared))))))))))
 
 (define-condition unread-identity-constraint (cl-xml-vocabularies/dom:skipped-rec-feature)
   ((kind :initarg :kind :reader unread-identity-constraint-kind)
@@ -663,10 +715,10 @@
     the walker cannot read (PARSE-IDENTITY-CONSTRAINT): a selector or field
     outside the restricted XPath of XSD 1.1 Part 1 §3.11.6, an unresolved
     prefix or refer, a keyref's refer that names no key or unique
-    (src-resolve; internal record plan-0208, decision 299), no name. Such a schema breaks a
+    (src-resolve; internal record of 2026-11-12, decision of 2026-11-12), no name. Such a schema breaks a
     schema component constraint (Selector Value OK, Fields Value OK) or
     QName resolution. A step in the xmlns namespace was this family's from
-    internal record plan-0200 until internal record plan-0208 (decision 298): it is read now, and said by
+    internal record of 2026-11-12 until internal record of 2026-11-12 (decision of 2026-11-12): it is read now, and said by
     XMLNS-IDENTITY-CONSTRAINT-STEP. Until 2026-10-19 the
     constraint was dropped with no message, and an instance it refuses
     validated in silence. Handle or muffle this class. Under
@@ -693,7 +745,7 @@
     in that namespace, so the step selects nothing; the constraint is KEPT
     and checked as written, the REC's answer — an xs:key whose field is
     @xmlns:a finds every selected element lacking its field, and a field
-    `@xmlns:a | @k' still checks @k (internal record plan-0208, decision 298). From internal record plan-0200
+    `@xmlns:a | @k' still checks @k (internal record of 2026-11-12, decision of 2026-11-12). From internal record of 2026-11-12
     until then the constraint was left out (UNREAD-IDENTITY-CONSTRAINT, `not
     checked'). A warning, the words `selects nothing'; handle or muffle this
     class. Under DOM:*STRICT-READINGS* the schema is refused instead
@@ -705,7 +757,7 @@
    and xs:unique in its documents — what a keyref's refer in them is judged
    against (IC-REFER-NAMES-KEY-P). Such a walk merges into the image
    registry's vocabularies, whose names accumulate over every walk the
-   image has made, so until internal record plan-0216 (decision 325) a no-namespace key K
+   image has made, so until internal record of 2026-11-13 (decision of 2026-11-09) a no-namespace key K
    one schema declared answered a refer K in an unrelated schema walked
    later. Under a scope the set is the scope itself."
   (vocabularies nil :type list)
@@ -715,7 +767,7 @@
   "The IC-DOCUMENT-SET of the walk in progress when no *VOCABULARY-SCOPE*
    is bound: made by the outermost WALK-XSD-TREE, so that every document
    it includes and imports joins the same set; NIL outside a walk, and
-   under a scope, whose set is the scope (internal record plan-0216, decision 325).")
+   under a scope, whose set is the scope (internal record of 2026-11-13, decision of 2026-11-09).")
 
 (defun record-identity-constraint-names (root vocab)
   "Record on VOCAB the name of every xs:key and xs:unique in the schema
@@ -727,9 +779,9 @@
    §3.11.2, {target namespace} `The ·actual value· of the targetNamespace
    [attribute] of the <schema> ancestor element information item if
    present, otherwise ·absent·', which a chameleon include and the
-   no-target-namespace convention give as VOCAB's (internal record plan-0208, decision
+   no-target-namespace convention give as VOCAB's (internal record of 2026-11-12, decision
    299). A walk with no scope records each also on its IC-DOCUMENT-SET as
-   (URI . NAME), what its refers are judged against (internal record plan-0216, decision
+   (URI . NAME), what its refers are judged against (internal record of 2026-11-13, decision
    325)."
   (let ((pending (list root))
         (set (xsd-vocabulary-identity-constraint-set vocab)))
@@ -737,13 +789,13 @@
           do (let ((e (pop pending)))
                (cond ((xs-element-p e "annotation"))
                      ((or (xs-element-p e "key") (xs-element-p e "unique"))
-                      (let ((name (stp-attr e "name")))
+                      (let ((name (schema-attr e "name")))
                         (when name
                           (pushnew name (xsd-vocabulary-identity-constraint-names vocab) :test #'equal)
                           (when (ic-document-set-p set)
                             (pushnew (cons (xsd-vocabulary-uri vocab) name) (ic-document-set-names set)
                                      :test #'equal)))))
-                     (t (setf pending (append (stp-children e) pending))))))))
+                     (t (setf pending (append (schema-children e) pending))))))))
 
 (defun walk-xsd-tree (root &key base-path target-namespace-override)
   "Walk an already-parsed XSD tree whose root is ROOT (any node
@@ -769,7 +821,7 @@
    The OUTERMOST walk (no other in progress) collects every document it
    reads, its includes, imports and redefinitions with it, and when the
    last is in judges their component references
-   (JUDGE-SCHEMA-REFERENCES, src-resolve; internal record plan-0502, decision 816) —
+   (JUDGE-SCHEMA-REFERENCES, src-resolve; internal record of 2026-11-24, decision of 2026-11-23) —
    after the whole walk, since a reference may name what a later
    document declares."
   (if (eq *schema-walk-documents* :none)
@@ -790,8 +842,8 @@
    a later document declares had nothing to be built from — for a door
    that assembles one schema from several resources, XQuery's location
    hints (XQuery 3.1 §4.11, `multiple physical resources to be assembled to
-   form the schema') and fn:xsd-validator's schema roots. Until internal record plan-0515
-   (decision 845) each was an outermost walk of its own, so a document
+   form the schema') and fn:xsd-validator's schema roots. Until internal record of 2026-11-24
+   (decision of 2026-11-24) each was an outermost walk of its own, so a document
    naming what a LATER one declares was refused alone (QT3 qischema042's
    first hint). Inside a walk already, THUNK is simply called."
   (if (eq *schema-walk-documents* :none)
@@ -822,17 +874,17 @@
     (error "walk-xsd-tree: root is not <xs:schema>: ~S" root))
   (check-unique-top-level-names root)
   ;; no assertion is read past any longer: canonicalisation reads each into
-  ;; its type and the validator evaluates it (internal record plan-0481), so the warning
+  ;; its type and the validator evaluates it (internal record of 2026-11-24), so the warning
   ;; UNEVALUATED-ASSERTIONS that stood here (2026-10-18) is retired
   (let* ((*identity-constraint-walk-set*
            (or *identity-constraint-walk-set*
                (and (null *vocabulary-scope*) (make-ic-document-set))))
-         (tns (or (stp-attr root "targetNamespace")
+         (tns (or (schema-attr root "targetNamespace")
                   target-namespace-override
                   ""))
          (vocab (ensure-vocabulary tns))
-         ;; the schema document set this walk is part of (internal record plan-0216,
-         ;; decision 325): the scope, else the outermost walk's own
+         ;; the schema document set this walk is part of (internal record of 2026-11-13,
+         ;; decision of 2026-11-09): the scope, else the outermost walk's own
          (set (or *vocabulary-scope* *identity-constraint-walk-set*)))
     (setf (xsd-vocabulary-identity-constraint-set vocab) set)
     (when (ic-document-set-p set)
@@ -840,13 +892,13 @@
     ;; Form defaults (arc 3): spec default is unqualified for both.
     ;; See the struct slots' own comment for the include caveat.
     (setf (xsd-vocabulary-element-form-default vocab)
-          (if (equal (stp-attr root "elementFormDefault") "qualified")
+          (if (equal (schema-attr root "elementFormDefault") "qualified")
               :qualified :unqualified)
           (xsd-vocabulary-attribute-form-default vocab)
-          (if (equal (stp-attr root "attributeFormDefault") "qualified")
+          (if (equal (schema-attr root "attributeFormDefault") "qualified")
               :qualified :unqualified)
           (xsd-vocabulary-block-default vocab)
-          (parse-block-set (stp-attr root "blockDefault")))
+          (parse-block-set (schema-attr root "blockDefault")))
     (record-identity-constraint-names root vocab)
     ;; Extract xmlns prefix bindings before walking children. Merge
     ;; with any existing bindings (an xs:include reuses the same
@@ -893,7 +945,7 @@
   (when (equal (cl-xml-vocabularies/dom:namespace-uri element) +xsd-namespace+)
     (loop for (attribute . kind) in (cdr (assoc (cl-xml-vocabularies/dom:local-name element)
                                                 +schema-reference-attributes+ :test #'equal))
-          for value = (stp-attr element attribute)
+          for value = (schema-attr element attribute)
           when value
             nconc (case kind
                     (:elements (mapcar (lambda (q) (list attribute q :element)) (split-whitespace value)))
@@ -913,7 +965,7 @@
     (labels ((walk (e)
                (unless (or (xs-element-p e "annotation") (%override-unread-p e))
                  (dolist (r (%schema-element-references e)) (push (cons e r) out))
-                 (dolist (c (stp-children e)) (walk c)))))
+                 (dolist (c (schema-children e)) (walk c)))))
       (walk root))
     (nreverse out)))
 
@@ -950,7 +1002,7 @@
    names, a string. XSD's reading alone (%REFERENCE-NAMESPACE, OWNER's
    in-scope namespaces, an unprefixed name with no default namespace in no
    namespace when OWNER's document has a targetNamespace) — the reader's
-   own since internal record plan-0515 (decision 843; REFERENCE-BINDINGS). Until then the
+   own since internal record of 2026-11-24 (decision of 2026-11-24; REFERENCE-BINDINGS). Until then the
    reader's older reading was asked too and either resolving was enough, so
    a reference XSD reads as {}a loaded when the document declared its own
    `a'. A namespace no schema document of WALKED, this walk's, provides —
@@ -992,7 +1044,7 @@
                (length named) named))))
   (:documentation
    "JUDGE-SCHEMA-REFERENCES' refusal: REFERENCES, each a reference that
-   names no component, in words. Its own class since internal record plan-0515 (decision
+   names no component, in words. Its own class since internal record of 2026-11-24 (decision
    845), so a door that assembles one schema from several location hints
    can answer it as a schema that is not valid (XQuery 3.1 §4.11,
    err:XQST0012)."))
@@ -1005,13 +1057,13 @@
    Document)) clause 1, `That component is a member of the value of the
    appropriate property of the schema'. One that names none
    (%UNRESOLVED-REFERENCE) refuses the schema, every such reference named
-   in one error, UNRESOLVED-SCHEMA-REFERENCES. Until internal record plan-0502 (decision
+   in one error, UNRESOLVED-SCHEMA-REFERENCES. Until internal record of 2026-11-24 (decision
    816) the reader dropped it in silence — BUILD-ELEMENT-DECL answered NIL
    and the particle was gone, so XQUF 3.0 Appendix E.1's schema text, whose
    transformWithExpr writes `ref=\"pathExpr\"' with no default namespace,
-   loaded and refused every transformWithExpr (internal record plan-0496 F2). A walk
+   loaded and refused every transformWithExpr (internal record of 2026-11-23 F2). A walk
    holding an xs:override is judged on what the override made the schema
-   (%SCHEMA-DOCUMENT-REFERENCES; internal record plan-0531, decision 867)."
+   (%SCHEMA-DOCUMENT-REFERENCES; internal record of 2026-11-25, decision of 2026-11-25)."
   (let ((walked (remove-duplicates (mapcar #'second documents)))
         (unresolved '()))
     (dolist (document (reverse documents))
@@ -1092,11 +1144,11 @@
              (override-not-read-location c) (override-not-read-what c) (override-not-read-document c))))
   (:documentation
    "The reader's refusal, by name, of an xs:override it cannot read as
-   XSD 1.1 Part 1 §4.2.5 asks — WHAT says which part. Since internal record plan-0531
-   (decision 867) the reader reads xs:override (PROCESS-OVERRIDE); what
+   XSD 1.1 Part 1 §4.2.5 asks — WHAT says which part. Since internal record of 2026-11-25
+   (decision of 2026-11-25) the reader reads xs:override (PROCESS-OVERRIDE); what
    is left is a child matching a group or attributeGroup child of an
    xs:redefine in the target set, which Appendix F.2 replaces and the
-   reader does not redefine (PROCESS-REDEFINE). From internal record plan-0515 (decision
+   reader does not redefine (PROCESS-REDEFINE). From internal record of 2026-11-24 (decision
    844) until then every xs:override was refused so, and before that it
    was read as nothing. Each door answers its standard code for a schema it
    cannot use: XQuery import schema err:XQST0059 (XQuery 3.1 §4.11),
@@ -1121,8 +1173,8 @@
    Part 1 §3.8.6.1 clause 2 (BUILD-GROUP-REF-PARTICLE); a complex type
    definition, XSD 1.1 Part 1 §3.4.6.1 clause 3 (%ENSURE-COMPLEX-CANONICAL-
    TYPE); an element declaration's substitution group, XSD 1.1 Part 1
-   §3.3.6.1 clause 5 (JUDGE-SUBSTITUTION-GROUP-CYCLES). Until internal record plan-0553
-   (decision 914) the first two recursed until the control stack was
+   §3.3.6.1 clause 5 (JUDGE-SUBSTITUTION-GROUP-CYCLES). Until internal record of 2026-11-25
+   (decision of 2026-11-25) the first two recursed until the control stack was
    exhausted, which killed an image under the W3C XSD suite's ms groupB012,
    and the third loaded."))
 
@@ -1142,9 +1194,9 @@
    same value for its name attribute', and with two the transformation
    names no result (the W3C XSD suite's saxon over021)."
   (let ((entries '()))
-    (dolist (c (stp-children override-elt) (nreverse entries))
+    (dolist (c (schema-children override-elt) (nreverse entries))
       (let ((local (cl-xml-vocabularies/dom:local-name c))
-            (name (stp-attr c "name")))
+            (name (schema-attr c "name")))
         (when (and name
                    (member local '("simpleType" "complexType" "group" "attributeGroup"
                                    "element" "attribute" "notation")
@@ -1152,7 +1204,7 @@
                    (equal (cl-xml-vocabularies/dom:namespace-uri c) +xsd-namespace+))
           (when (find-if (lambda (e) (and (equal (first e) local) (equal (second e) name))) entries)
             (error "xs:override of ~s holds two xs:~a children named ~s: XSD 1.1 Part 1 Appendix F.2 clause 1 (Transformation for xs:override) replaces a component by the one child of its element type and name"
-                   (stp-attr override-elt "schemaLocation") local name))
+                   (schema-attr override-elt "schemaLocation") local name))
           (when *override-walk*
             (let ((table (override-walk-elements *override-walk*)))
               (unless (gethash c table) (setf (gethash c table) :unread))))
@@ -1164,7 +1216,7 @@
    its element type and name that replaces it (XSD 1.1 Part 1 Appendix F.2
    clause 1), noted :READ and CHILD :REPLACED; else CHILD itself (clause
    2)."
-  (let* ((name (and *override-children* (stp-attr child "name")))
+  (let* ((name (and *override-children* (schema-attr child "name")))
          (entry (and name
                      (equal (cl-xml-vocabularies/dom:namespace-uri child) +xsd-namespace+)
                      (find-if (lambda (e)
@@ -1189,7 +1241,7 @@
    and will not be conforming' (saxon over022). The same declaration
    walked again (SAME-SCHEMA-PLACE-P) is no conflict, and a walk without
    an override refuses nothing here."
-  (let ((name (stp-attr element "name"))
+  (let ((name (schema-attr element "name"))
         (local (cl-xml-vocabularies/dom:local-name element)))
     (when (and *override-walk* name)
       (let* ((space (if (member local '("simpleType" "complexType") :test #'equal) "type" local))
@@ -1214,8 +1266,8 @@
    Properties Correct and XSD 1.1 Part 1 §3.4.6.1 Complex Type Definition Properties
    Correct, `no circular definitions'; saxon over011, over014)."
   (let* ((deriv (%first-derivation element))
-         (base (and deriv (stp-attr deriv "base")))
-         (name (stp-attr element "name")))
+         (base (and deriv (schema-attr deriv "base")))
+         (name (schema-attr element "name")))
     (when (and base (%self-derivation-p (string-trim " " base) name))
       (multiple-value-bind (prefix local) (split-qname (string-trim " " base))
         (declare (ignore local))
@@ -1254,7 +1306,7 @@
           (when *override-walk* (push key (override-walk-visited *override-walk*)))
           (let* ((root (cl-xml-vocabularies/dom:document-element
                         (cl-xml-vocabularies/dom:parse-file-with-base-uri path)))
-                 (old (stp-attr root "targetNamespace")))
+                 (old (schema-attr root "targetNamespace")))
             (when (and old (not (equal old (xsd-vocabulary-uri vocab))))
               (error "xs:override of ~s: its targetNamespace ~s is not the overriding document's ~:[(none)~;~:*~s~] (XSD 1.1 Part 1 §4.2.5, src-override clause 2)"
                      location old (let ((new (xsd-vocabulary-uri vocab))) (and (plusp (length new)) new))))
@@ -1285,9 +1337,9 @@
    (Transformation for xs:override) clause 1. Inside a target already, E is
    the override E2 of clause 4: the children in force (O1's) first, then
    E2's own that match none of them (clauses 4.1-4.3). A child that matches
-   nothing stays no component (`it will be ignored'). Until internal record plan-0531
-   (decision 867) every xs:override was refused, OVERRIDE-NOT-READ
-   (internal record plan-0515, decision 844); before that it was read as nothing."
+   nothing stays no component (`it will be ignored'). Until internal record of 2026-11-25
+   (decision of 2026-11-25) every xs:override was refused, OVERRIDE-NOT-READ
+   (internal record of 2026-11-24, decision of 2026-11-24); before that it was read as nothing."
   (let* ((own (%override-entries override-elt))
          (children (append *override-children*
                            (remove-if (lambda (e)
@@ -1295,7 +1347,7 @@
                                                                   (equal (second o) (second e))))
                                                  *override-children*))
                                       own))))
-    (%walk-override-target (stp-attr override-elt "schemaLocation")
+    (%walk-override-target (schema-attr override-elt "schemaLocation")
                            (or base-path (%node-base-path override-elt))
                            vocab children)))
 
@@ -1304,7 +1356,7 @@
    named component as the override children in force leave it
    (%OVERRIDING-CHILD; XSD 1.1 Part 1 Appendix F.2 clause 1), and judged
    for what an override can make wrong (%JUDGE-OVERRIDE-COMPONENT)."
-  (dolist (original (stp-children schema-elt))
+  (dolist (original (schema-children schema-elt))
     (let ((child (%overriding-child original)))
       (%judge-override-component vocab child original)
       (cond
@@ -1363,7 +1415,7 @@
    chameleon pattern), in which case it inherits the includer's. Inside an
    xs:override's target set the include is an override with the children
    in force (XSD 1.1 Part 1 Appendix F.2 clause 3; %WALK-OVERRIDE-TARGET)."
-  (let* ((location (stp-attr include-elt "schemaLocation"))
+  (let* ((location (schema-attr include-elt "schemaLocation"))
          (resolved (resolve-schema-location location base-path)))
     (cond (*override-children*
            (%walk-override-target location base-path vocab *override-children*))
@@ -1380,7 +1432,7 @@
    once a <xs:redefine> has replaced it: only the redefinition's own
    self-derivation names it. NAME__redefined, or with a count when TABLE
    already hides one under it: a redefine of a document that itself
-   redefines NAME hides a second original, and until internal record plan-0553 (decision
+   redefines NAME hides a second original, and until internal record of 2026-11-25 (decision
    914) it took the first's name, so the inner redefinition's base named
    itself and recursed without end (the W3C XSD suite's ms addB007,
    expected valid)."
@@ -1436,7 +1488,7 @@
 (defun %first-derivation (element)
   "The first xs:restriction or xs:extension below ELEMENT, depth first, or
    NIL: the derivation a type definition makes."
-  (dolist (c (stp-children element))
+  (dolist (c (schema-children element))
     (if (or (xs-element-p c "restriction")
             (xs-element-p c "extension"))
         (return c)
@@ -1449,7 +1501,7 @@
    must make of itself (%REDEFINE-TYPE)."
   (let* ((body (xsd-vocab-type-body-element record))
          (deriv (and body (%first-derivation body))))
-    (and deriv (stp-attr deriv "base"))))
+    (and deriv (schema-attr deriv "base"))))
 
 (defun %redefine-type (elt vocab table processor)
   "One simpleType / complexType child of <xs:redefine>: the original
@@ -1468,9 +1520,9 @@
    among its grand-[children] the ·actual value· of whose base [attribute]
    must be the same as the ·actual value· of its own name attribute plus
    target namespace' — the name compared as %SELF-DERIVATION-P compares it.
-   Until internal record plan-0502 (decision 816) such a redefinition replaced the original
+   Until internal record of 2026-11-24 (decision of 2026-11-23) such a redefinition replaced the original
    in silence (XQUF 3.0 Appendix E.1's simpleMapExpr, extending `expr')."
-  (let* ((name (stp-attr elt "name"))
+  (let* ((name (schema-attr elt "name"))
          (hidden (and name (%redefine-hide-original name table vocab))))
     (funcall processor elt vocab)
     (let* ((new (and name (gethash name table)))
@@ -1507,7 +1559,7 @@
    group or attributeGroup child, which is not redefined here, is refused
    by name (OVERRIDE-NOT-READ). The redefined document itself is in no
    override's target set (XSD 1.1 Part 1 §4.2.5)."
-  (let* ((location (stp-attr redefine-elt "schemaLocation"))
+  (let* ((location (schema-attr redefine-elt "schemaLocation"))
          (resolved (resolve-schema-location location base-path)))
     (when (and resolved
                (probe-file resolved)
@@ -1516,7 +1568,7 @@
       (let ((*override-children* '()))
         (walk-xsd-file resolved
                        :target-namespace-override (xsd-vocabulary-uri vocab))))
-    (dolist (original (stp-children redefine-elt))
+    (dolist (original (schema-children redefine-elt))
       (let ((child (%overriding-child original)))
         (cond
           ((xs-element-p child "simpleType")
@@ -1529,19 +1581,19 @@
                 (or (xs-element-p child "group") (xs-element-p child "attributeGroup")))
            (error 'override-not-read
                   :what (format nil "it replaces the ~a ~s of an xs:redefine of ~s, which this processor does not redefine"
-                                (cl-xml-vocabularies/dom:local-name child) (stp-attr child "name") location)
+                                (cl-xml-vocabularies/dom:local-name child) (schema-attr child "name") location)
                   :document (and base-path (namestring base-path))))
           ((or (xs-element-p child "group") (xs-element-p child "attributeGroup"))
            (warn "xs:redefine of ~a ~s in ~a is not yet supported; the original definition is kept"
                  (if (xs-element-p child "group") "group" "attributeGroup")
-                 (stp-attr child "name") base-path)))))))
+                 (schema-attr child "name") base-path)))))))
 
 (defparameter +xml-namespace-uri+ "http://www.w3.org/XML/1998/namespace"
   "The namespace the prefix xml is bound to by definition (XML Namespaces
    1.0 section 3): its prefix is always xml, and it need not, and under
    any other prefix may not, be declared. Defined once for the package,
    here: this file loads before canonicalisation.lisp and s-xml-emit.lisp,
-   which read it (internal record plan-0484).")
+   which read it (internal record of 2026-11-25).")
 
 (defun %reference-namespace (prefix vocab owner)
   "The namespace name XSD 1.1 Part 1 §3.17.6.2 gives a reference whose
@@ -1722,9 +1774,9 @@
    door (`xsl:import-schema namespace=fn') knew fn:number and a schema's
    own `<xs:import namespace=fn/>' did not: XSLT 4.0 import-schema-204's
    `ref=\"fn:number\"' left the content model refusing fn:number,
-   XTTE1510 (internal record plan-0003 S2)."
-  (let* ((ns (stp-attr import-elt "namespace"))
-         (location (stp-attr import-elt "schemaLocation"))
+   XTTE1510 (internal record of 2026-10-26 S2)."
+  (let* ((ns (schema-attr import-elt "namespace"))
+         (location (schema-attr import-elt "schemaLocation"))
          (named (resolve-schema-location location base-path))
          (resolved (or (and named (probe-file named) named)
                        (and ns (builtin-schema-pathname ns)))))
@@ -1754,16 +1806,16 @@
    Recorded, not interpreted: the validator asks the hook to evaluate
    TEST (SELECTED-ALTERNATIVE-TYPE). Each entry is (TEST TYPE-REF .
    BINDINGS), BINDINGS what TYPE-REF, written on its xs:alternative, is
-   resolved with (REFERENCE-BINDINGS; internal record plan-0515, decision 843)."
-  (loop for c in (stp-children elt)
+   resolved with (REFERENCE-BINDINGS; internal record of 2026-11-24, decision of 2026-11-24)."
+  (loop for c in (schema-children elt)
         for i from 1
         when (xs-element-p c "alternative")
-          collect (list* (stp-attr c "test")
-                        (or (stp-attr c "type")
+          collect (list* (schema-attr c "test")
+                        (or (schema-attr c "type")
                             (let ((body (find-if (lambda (b)
                                                    (or (xs-element-p b "complexType")
                                                        (xs-element-p b "simpleType")))
-                                                 (stp-children c))))
+                                                 (schema-children c))))
                               (cond
                                 ((null body) nil)
                                 ((xs-element-p body "complexType")
@@ -1786,15 +1838,15 @@
    Both complex (bite 7.5) and simple (this bite) inline bodies
    synthesise. The recursive-particle case (build-element-decl)
    handles inline bodies inside content models."
-  (let* ((name (stp-attr elt "name"))
-         (declared-type-ref (stp-attr elt "type"))
-         (default (stp-attr elt "default"))
-         (fixed (stp-attr elt "fixed"))
-         (nillable (equal (stp-attr elt "nillable") "true"))
+  (let* ((name (schema-attr elt "name"))
+         (declared-type-ref (schema-attr elt "type"))
+         (default (schema-attr elt "default"))
+         (fixed (schema-attr elt "fixed"))
+         (nillable (equal (schema-attr elt "nillable") "true"))
          (anon-body (find-if
                      (lambda (c) (or (xs-element-p c "simpleType")
                                      (xs-element-p c "complexType")))
-                     (stp-children elt))))
+                     (schema-children elt))))
     (when name
       (let* ((sym (intern-vocab-symbol vocab name))
              ;; Synthesise an anonymous vocab-type when there's an
@@ -1817,10 +1869,10 @@
                :bindings (reference-bindings elt vocab)
                :anonymous-type-body anon-body
                :default default :fixed fixed :nillable nillable
-               :abstract (equal (stp-attr elt "abstract") "true")
-               :block (let ((own (stp-attr elt "block")))
+               :abstract (equal (schema-attr elt "abstract") "true")
+               :block (let ((own (schema-attr elt "block")))
                         (if own (parse-block-set own) (xsd-vocabulary-block-default vocab)))
-               :substitution-group-ref (stp-attr elt "substitutionGroup")
+               :substitution-group-ref (schema-attr elt "substitutionGroup")
                :type-alternatives (parse-type-alternatives elt vocab name)
                :identity-constraints (element-identity-constraints elt vocab)))))))
 
@@ -1833,11 +1885,11 @@
    warning, or under DOM:*STRICT-READINGS* the refusal of the schema
    (SV0a, 2026-10-19). One read with a step in the xmlns namespace is kept
    and said: XMLNS-IDENTITY-CONSTRAINT-STEP, a warning that the step
-   selects nothing, or under strictness the refusal (internal record plan-0208, decision
+   selects nothing, or under strictness the refusal (internal record of 2026-11-12, decision
    298). A keyref whose refer is not yet known to name a key or unique of
    its schema document set is kept PENDING on VOCAB, judged by
-   FINALISE-VOCABULARY (JUDGE-PENDING-KEYREFS; internal record plan-0216, decision 326)."
-  (loop for c in (stp-children elt)
+   FINALISE-VOCABULARY (JUDGE-PENDING-KEYREFS; internal record of 2026-11-13, decision of 2026-11-09)."
+  (loop for c in (schema-children elt)
         for kind = (cond ((xs-element-p c "unique") :unique)
                          ((xs-element-p c "key") :key)
                          ((xs-element-p c "keyref") :keyref))
@@ -1846,13 +1898,13 @@
                             (when why
                               (cl-xml-vocabularies/dom:signal-skipped-rec-feature
                                (if constraint 'xmlns-identity-constraint-step 'unread-identity-constraint)
-                               :kind kind :name (stp-attr c "name") :element (stp-attr elt "name") :why why))
+                               :kind kind :name (schema-attr c "name") :element (schema-attr elt "name") :why why))
                             (when (and constraint (eq (seventh constraint) :pending))
-                              (push (list constraint (stp-attr elt "name") (stp-attr c "refer")
+                              (push (list constraint (schema-attr elt "name") (schema-attr c "refer")
                                           (xsd-vocabulary-identity-constraint-set vocab)
                                           ;; whether its document imports no namespace
                                           ;; (clause 4.1.2), which JUDGE-PENDING-KEYREFS
-                                          ;; reads as XSD-VOCABULARY-IMPORTS (internal record plan-0242)
+                                          ;; reads as XSD-VOCABULARY-IMPORTS (internal record of 2026-11-14)
                                           (%ic-no-namespace-import-p (%ic-schema-element c)))
                                     (xsd-vocabulary-pending-keyrefs vocab)))
                             constraint))
@@ -1863,39 +1915,39 @@
    FIELDS REFER NAMESPACE), a keyref's with a seventh, its refer's STATUS —
    :READ, or :PENDING until FINALISE-VOCABULARY judges whether it names a
    key or unique of its schema document set, :LEFT-OUT when it names none
-   (JUDGE-PENDING-KEYREFS; internal record plan-0216, decision 326) — with prefixes resolved NOW against ELT's and
+   (JUDGE-PENDING-KEYREFS; internal record of 2026-11-13, decision of 2026-11-09) — with prefixes resolved NOW against ELT's and
    VOCAB's bindings: SELECTORS the selector's alternatives, each a step list
    (PARSE-IC-STEPS); FIELDS one entry per xs:field, each ITS list of
    alternatives; REFER a keyref's (URI . LOCAL), NIL for a unique or key;
    NAMESPACE the constraint's {target namespace}, VOCAB's (so its QName is
    (NAMESPACE . NAME), IC-QNAME, which a refer is matched against since
-   internal record plan-0208, decision 299). Returns (values CONSTRAINT NIL); (values
+   internal record of 2026-11-12, decision of 2026-11-12). Returns (values CONSTRAINT NIL); (values
    CONSTRAINT WHY) when it is read but a selector or field step is in the
-   xmlns namespace and selects nothing (%IC-XMLNS-WHY; kept, decision 298,
-   where from internal record plan-0200 it was left out); or (values NIL WHY) when the
+   xmlns namespace and selects nothing (%IC-XMLNS-WHY; kept, decision of 2026-11-12,
+   where from internal record of 2026-11-12 it was left out); or (values NIL WHY) when the
    constraint cannot be read — a selector or field outside XSD 1.1 Part 1
    §3.11.6's restricted XPath (Selector Value OK, Fields Value OK), an
    unresolved prefix, no name, or a keyref's refer that does not resolve,
    or resolves into a namespace src-resolve clause 4.2 does not license its
-   document to name (IC-REFER-NAMESPACE-LICENSED-P; internal record plan-0226, decision
+   document to name (IC-REFER-NAMESPACE-LICENSED-P; internal record of 2026-11-14, decision
    360: in either walk order, where until then it was read when the schema
    of that namespace was walked first), or into no namespace where clause
-   4.1 does not license it (internal record plan-0242, decision 413) —
+   4.1 does not license it (internal record of 2026-11-14, decision of 2026-11-14) —
    which ELEMENT-IDENTITY-CONSTRAINTS reports
    (UNREAD-IDENTITY-CONSTRAINT) rather than dropping it in silence, as it
-   did until 2026-10-19 (SV0a). From internal record plan-0208 (decision 299) until
-   internal record plan-0216 a keyref whose refer named no key or unique was answered
+   did until 2026-10-19 (SV0a). From internal record of 2026-11-12 (decision of 2026-11-12) until
+   internal record of 2026-11-13 a keyref whose refer named no key or unique was answered
    here, at walk time, (values NIL WHY) — before a key in a schema walked
-   later was known (decision 326)."
-  (let* ((name (stp-attr elt "name"))
+   later was known (decision of 2026-11-09)."
+  (let* ((name (schema-attr elt "name"))
          (selector-elt (find-if (lambda (c) (xs-element-p c "selector"))
-                                (stp-children elt)))
+                                (schema-children elt)))
          (field-elts (remove-if-not (lambda (c) (xs-element-p c "field"))
-                                    (stp-children elt)))
-         (selector-path (and selector-elt (stp-attr selector-elt "xpath")))
+                                    (schema-children elt)))
+         (selector-path (and selector-elt (schema-attr selector-elt "xpath")))
          (selectors (parse-ic-alternatives selector-path vocab selector-elt))
          (fields (loop for f in field-elts
-                       collect (parse-ic-alternatives (stp-attr f "xpath") vocab f t)))
+                       collect (parse-ic-alternatives (schema-attr f "xpath") vocab f t)))
          (bad-field (position :invalid fields))
          (xmlns-why (%ic-xmlns-why selector-path selectors field-elts fields))
          (namespace (xsd-vocabulary-uri vocab)))
@@ -1907,25 +1959,25 @@
       ((null fields) (values nil "it has no field"))
       (bad-field
        (values nil (format nil "its field ~s is not in the restricted XPath of identity constraints"
-                           (stp-attr (nth bad-field field-elts) "xpath"))))
+                           (schema-attr (nth bad-field field-elts) "xpath"))))
       ((eq kind :keyref)
        ;; a keyref names the key or unique it refers to: its refer QName,
        ;; resolved now as the paths' prefixes are, to (URI . LOCAL); whether
        ;; it names a key or unique of its schema document set is its seventh
        ;; element, :READ when it already does, else :PENDING until
-       ;; FINALISE-VOCABULARY judges it (internal record plan-0216, decision 326)
+       ;; FINALISE-VOCABULARY judges it (internal record of 2026-11-13, decision of 2026-11-09)
        ;; — unless its namespace is one src-resolve clause 4.2 does not
        ;; license its document to name (IC-REFER-NAMESPACE-LICENSED-P), an
-       ;; error in either walk order, said here (internal record plan-0226, decision 360)
+       ;; error in either walk order, said here (internal record of 2026-11-14, decision of 2026-11-09)
        (let ((refer (ic-refer-qname elt vocab)))
          (cond ((null refer)
-                (values nil (format nil "its refer ~s does not resolve" (stp-attr elt "refer"))))
+                (values nil (format nil "its refer ~s does not resolve" (schema-attr elt "refer"))))
                ((not (ic-refer-namespace-licensed-p refer elt vocab))
                 (values nil (if (equal (car refer) "")
                                 (format nil "its refer ~s, {}~a, is in no namespace, and its schema document has a targetNamespace and no xs:import with no namespace (src-resolve clause 4.1)"
-                                        (stp-attr elt "refer") (cdr refer))
+                                        (schema-attr elt "refer") (cdr refer))
                                 (format nil "its refer ~s, {~a}~a, is in a namespace its schema document does not import (src-resolve clause 4.2)"
-                                        (stp-attr elt "refer") (car refer) (cdr refer)))))
+                                        (schema-attr elt "refer") (car refer) (cdr refer)))))
                (t
                 (values (list kind name selectors fields refer namespace
                               (if (ic-refer-names-key-p refer (xsd-vocabulary-identity-constraint-set vocab) vocab)
@@ -1940,25 +1992,25 @@
    in XML binds xml and xmlns by definition (RAW-PREFIX-DEFAULT, as
    %IC-NAME-TEST reads a path's prefix); NIL when it does not resolve (the
    keyref is dropped, as an unparseable path drops its constraint). Until
-   internal record plan-0200 the two ASSOCs alone, so refer=\"xml:K\" in a schema whose
+   internal record of 2026-11-12 the two ASSOCs alone, so refer=\"xml:K\" in a schema whose
    targetNamespace is the XML namespace did not resolve and its keyref was
    dropped. An UNPREFIXED refer is in ELT's in-scope default namespace,
    then VOCAB's, as XSD 1.1 Part 1 §3.17.6.2 resolves a QName in a schema
    document; with none, in no namespace — which, in a document with no
    targetNamespace walked into a namespace (a chameleon include, the
    no-target-namespace convention), is VOCAB's, as RESOLVE-REF-TARGET-VOCAB
-   reads an unprefixed reference. Until internal record plan-0208 (decision 299) an
+   reads an unprefixed reference. Until internal record of 2026-11-12 (decision of 2026-11-12) an
    unprefixed refer was in no namespace whatever the default.
    THAT LAST IS OUR READING, NOT A REC SENTENCE, for a document walked into
    a namespace with no xs:include (DEFINE-SCHEMA-VOCABULARY's synthesised
-   URN, TARGET-NAMESPACE-OVERRIDE): David, 2026-11-13, decision 327;
-   internal record plan-0216. The nearest REC text is the chameleon transformation, which
+   URN, TARGET-NAMESPACE-OVERRIDE): David, 2026-11-13, decision of 2026-11-09;
+   internal record of 2026-11-13. The nearest REC text is the chameleon transformation, which
    for a document D2 with no targetNamespace included by one with a
    targetNamespace (and so for a chameleon include it is the REC's rule)
    matches xs:keyref/@refer among the references it rewrites:
    spec:xsd-11-1#chameleon-xslt (cites) “Update all QName references in D2 that do not have a namespace name”.
    spec:xml-names#ns-decl (implements) “The prefix xml is by definition bound to the namespace name http://www.w3.org/XML/1998/namespace.”"
-  (let ((refer (stp-attr elt "refer")))
+  (let ((refer (schema-attr elt "refer")))
     (when refer
       (multiple-value-bind (prefix local) (split-qname refer)
         (let ((uri (if prefix
@@ -1984,25 +2036,25 @@
    xs:schema element above ELT, nothing is known against it. Any other
    (clause 4.2) only when that name is the document's targetNamespace
    (4.2.1) — here VOCAB's, which is also a no-targetNamespace document's
-   once walked into a namespace (decision 327) — the namespace of an
+   once walked into a namespace (decision of 2026-11-09) — the namespace of an
    xs:import of that document (4.2.2; with no xs:schema element above ELT,
    an import of VOCAB's), the XSD namespace (4.2.3) or the XSI namespace
    (4.2.4). A refer outside them is an error whichever schemas the set
    holds, so PARSE-IDENTITY-CONSTRAINT leaves its keyref out at walk time,
-   in either walk order: clause 4.2 since internal record plan-0226 (decision 360), clause
-   4.1 since internal record plan-0242 (decision 413) — until then a refer in no namespace
+   in either walk order: clause 4.2 since internal record of 2026-11-14 (decision of 2026-11-09), clause
+   4.1 since internal record of 2026-11-14 (decision of 2026-11-14) — until then a refer in no namespace
    under a targetNamespace was judged as any other refer, and read when a
    no-namespace schema holding its key was walked before it. Not asked
    here: the xmlns namespace, in which no schema declares components, so
    its refer names no key or unique in either order (JUDGE-PENDING-KEYREFS;
-   internal record plan-0208, decision 299, kept by decision 417).
+   internal record of 2026-11-12, decision of 2026-11-12, kept by decision of 2026-11-14).
    spec:xsd-11-1#sec-src-resolve (implements) “element information item of that schema document”
    spec:xsd-11-1#sec-src-resolve (implements) “element information item with no namespace”"
   (let ((uri (car refer))
         (schema (%ic-schema-element elt)))
     (if (equal uri "")
         (and (or (null schema)
-                 (null (stp-attr schema "targetNamespace"))
+                 (null (schema-attr schema "targetNamespace"))
                  (%ic-no-namespace-import-p schema))
              t)
         (and (or (equal uri (xsd-vocabulary-uri vocab))
@@ -2012,8 +2064,8 @@
                                "http://www.w3.org/2000/xmlns/")
                          :test #'equal)
                  (if schema
-                     (some (lambda (c) (and (xs-element-p c "import") (equal (stp-attr c "namespace") uri)))
-                           (stp-children schema))
+                     (some (lambda (c) (and (xs-element-p c "import") (equal (schema-attr c "namespace") uri)))
+                           (schema-children schema))
                      (member uri (xsd-vocabulary-imports vocab) :test #'equal)))
              t))))
 
@@ -2033,8 +2085,8 @@
    an {identity-constraint category} of key or unique'; a QName that
    resolves to none is a schema error (src-resolve). A refer in the xmlns
    namespace names none: no schema declares components in it. Until
-   internal record plan-0208 (decision 299) nothing asked, and a refer naming no key read
-   every value as `no value of the key'; until internal record plan-0216 (decision 325) it
+   internal record of 2026-11-12 (decision of 2026-11-12) nothing asked, and a refer naming no key read
+   every value as `no value of the key'; until internal record of 2026-11-13 (decision of 2026-11-09) it
    asked FIND-VOCABULARY, so the names an unrelated walk left in the image
    registry answered it."
   (cond ((ic-document-set-p set)
@@ -2057,27 +2109,27 @@
    (FINALISE-VOCABULARY) over every keyref still pending in VOCAB's schema
    document set — not only VOCAB's, so a keyref finalised before the
    schema holding its key was walked is judged again when that schema is
-   finalised (internal record plan-0216, decision 326: A then B answers as B then A). A
+   finalised (internal record of 2026-11-13, decision of 2026-11-09: A then B answers as B then A). A
    pending keyref whose refer names a key or unique of the set
    (IC-REFER-NAMES-KEY-P) is :READ. One whose refer is in the xmlns
    namespace, or in a namespace the set has a vocabulary of, or in one its
    own document does not import, names none: it is :LEFT-OUT and said,
    UNREAD-IDENTITY-CONSTRAINT through DOM:SIGNAL-SKIPPED-REC-FEATURE — a
    warning, or under DOM:*STRICT-READINGS* the refusal of the schema
-   (CXSR0002), the words internal record plan-0208 (decision 299) gave at walk time. One
+   (CXSR0002), the words internal record of 2026-11-12 (decision of 2026-11-12) gave at walk time. One
    whose refer is in a namespace the document imports and no schema of the
    set has yet stays pending — no namespace too when the document holds an
    xs:import with no namespace (src-resolve clause 4.1.2, the entry's fifth
-   element; internal record plan-0242, decision 413: until then it was left out at the
+   element; internal record of 2026-11-14, decision of 2026-11-14: until then it was left out at the
    finalisation before the no-namespace schema came, judged in walk
    order) — judged at the finalisation that brings it;
    the checkers skip it meanwhile (IC-CHECKED-CONSTRAINTS), and the doors
    judge it for good when they hand the vocabularies over to validation
-   (JUDGE-HANDED-OVER-KEYREFS; internal record plan-0226, decision 358). A refer in a
+   (JUDGE-HANDED-OVER-KEYREFS; internal record of 2026-11-14, decision of 2026-11-09). A refer in a
    foreign namespace its document does not import never reaches here, nor
-   (since internal record plan-0242, decision 413) one in no namespace that clause 4.1
+   (since internal record of 2026-11-14, decision of 2026-11-14) one in no namespace that clause 4.1
    does not license — but one in the xmlns namespace still does
-   (IC-REFER-NAMESPACE-LICENSED-P; decisions 360, 417). An entry made
+   (IC-REFER-NAMESPACE-LICENSED-P; decisions of 2026-11-09, 2026-11-14). An entry made
    in another set (a registry vocabulary walked again by an unrelated walk)
    is that set's to judge."
   (let ((set (xsd-vocabulary-identity-constraint-set vocab)))
@@ -2109,7 +2161,7 @@
   "VOCABULARIES, handed over to validation, with every keyref still pending
    on them or on a vocabulary they import (VOCABULARY-IMPORT-CLOSURE)
    judged for good, against its own schema document set — at the CONSUMER
-   (internal record plan-0226, decision 358, option b of internal record plan-0216's Q1). A keyref pending
+   (internal record of 2026-11-14, decision of 2026-11-09, option b of internal record of 2026-11-13's Q1). A keyref pending
    there has its refer in a namespace its document imports that no schema
    of its set had when the set was finalised (JUDGE-PENDING-KEYREFS), and
    no later finalisation may come: no point at which a set is complete is
@@ -2124,8 +2176,8 @@
    DOM:*STRICT-READINGS* the refusal (CXSR0002). Oldest first, each taken
    off its list before it is judged, so a refusal leaves the rest pending.
    A keyref judged here stays judged: a schema of its namespace walked
-   into the set after the handover does not reopen it. From internal record plan-0216
-   until internal record plan-0226 such a keyref was left out with no word and never
+   into the set after the handover does not reopen it. From internal record of 2026-11-13
+   until internal record of 2026-11-14 such a keyref was left out with no word and never
    refused."
   (dolist (v (vocabulary-import-closure vocabularies))
     (loop while (xsd-vocabulary-pending-keyrefs v)
@@ -2154,7 +2206,7 @@
         when (and (eq (cl-xml-vocabularies/dom:node-type n) :element)
                   (equal (cl-xml-vocabularies/dom:local-name n) "schema")
                   (equal (cl-xml-vocabularies/dom:namespace-uri n) "http://www.w3.org/2001/XMLSchema"))
-          return (stp-attr n "targetNamespace")))
+          return (schema-attr n "targetNamespace")))
 
 (defun %ic-schema-element (element)
   "The xs:schema element above ELEMENT — the schema document holding it —
@@ -2172,10 +2224,10 @@
   "Does the xs:schema element SCHEMA (or NIL) hold an xs:import with no
    namespace attribute — src-resolve clause 4.1.2, which licenses its
    document to name components in no namespace
-   (IC-REFER-NAMESPACE-LICENSED-P; internal record plan-0242, decision 413)?"
+   (IC-REFER-NAMESPACE-LICENSED-P; internal record of 2026-11-14, decision of 2026-11-14)?"
   (and schema
-       (some (lambda (c) (and (xs-element-p c "import") (null (stp-attr c "namespace"))))
-             (stp-children schema))
+       (some (lambda (c) (and (xs-element-p c "import") (null (schema-attr c "namespace"))))
+             (schema-children schema))
        t))
 
 (defun %ic-xmlns-why (selector-path selectors field-elts fields)
@@ -2186,9 +2238,9 @@
    namespace node, not an attribute, so such a step selects nothing.
    PARSE-IDENTITY-CONSTRAINT keeps the constraint, checked as written, and
    answers this beside it (XMLNS-IDENTITY-CONSTRAINT-STEP; under
-   DOM:*STRICT-READINGS* the schema is refused): decision 298, internal record plan-0208.
-   From internal record plan-0200 (decision 268) until then the constraint was left out
-   (UNREAD-IDENTITY-CONSTRAINT); before internal record plan-0200, since internal record plan-0190 xmlns
+   DOM:*STRICT-READINGS* the schema is refused): decision of 2026-11-12, internal record of 2026-11-12.
+   From internal record of 2026-11-12 (decision of 2026-11-12) until then the constraint was left out
+   (UNREAD-IDENTITY-CONSTRAINT); before internal record of 2026-11-12, since internal record of 2026-11-11 xmlns
    resolved by definition, such a step was read with no word.
    spec:xml-names#ns-decl (implements) “The prefix xmlns is used only to declare namespace bindings and is by definition bound to the namespace name http://www.w3.org/2000/xmlns/.”"
   (flet ((names-xmlns-p (alternatives)
@@ -2205,7 +2257,7 @@
               for alternatives in fields
               when (names-xmlns-p alternatives)
                 return (format nil "its field ~s names the xmlns namespace, in which no node is, and selects nothing"
-                               (stp-attr f "xpath"))))))
+                               (schema-attr f "xpath"))))))
 
 (defun parse-ic-alternatives (path vocab &optional element field)
   "PATH split on `|' — XSD 1.1 Part 1 §3.11.6.2 [1] Selector ::= Path ( '|'
@@ -2246,11 +2298,11 @@
                                       (equal (cl-xml-vocabularies/dom:namespace-uri n)
                                              "http://www.w3.org/2001/XMLSchema"))
                               return n)))
-         (d (string-trim " " (or (and element (stp-attr element "xpathDefaultNamespace"))
-                                 (and schema (stp-attr schema "xpathDefaultNamespace"))
+         (d (string-trim " " (or (and element (schema-attr element "xpathDefaultNamespace"))
+                                 (and schema (schema-attr schema "xpathDefaultNamespace"))
                                  "##local"))))
     (cond ((equal d "##local") "")
-          ((equal d "##targetNamespace") (or (and schema (stp-attr schema "targetNamespace")) ""))
+          ((equal d "##targetNamespace") (or (and schema (schema-attr schema "targetNamespace")) ""))
           ((equal d "##defaultNamespace")
            (or (cdr (find-if (lambda (b) (or (null (car b)) (equal (car b) "")))
                              (cl-xml-vocabularies/dom:in-scope-namespace-bindings element)))
@@ -2272,7 +2324,7 @@
    in-scope namespaces first, then VOCAB's, then as Namespaces in XML binds
    xml and xmlns by definition, which no schema document need declare
    (RAW-PREFIX-DEFAULT, as the navigators' raw NAMESPACE-URI-FOR-PREFIX
-   reads them). Until internal record plan-0190 the two ASSOCs alone, so `@xml:lang' in an
+   reads them). Until internal record of 2026-11-11 the two ASSOCs alone, so `@xml:lang' in an
    xs:field did not resolve and its constraint was dropped. An unprefixed
    name is in DEFAULT's namespace (%IC-DEFAULT-NAMESPACE, for an element
    step; no namespace for an attribute step).
@@ -2333,7 +2385,7 @@
    LOCAL is :ANY for a wildcard. `.' is no step. A prefix resolves in
    ELEMENT's in-scope namespaces first — the xs:selector or xs:field it is
    written on — then in VOCAB's, xml and xmlns by definition (%IC-NAME-TEST,
-   internal record plan-0190); an unresolved one is :INVALID, as is anything
+   internal record of 2026-11-11); an unresolved one is :INVALID, as is anything
    the grammar does not produce (a predicate, another axis, `//' after the
    start). An unprefixed ELEMENT name is in the expression's {default
    namespace}, from xpathDefaultNamespace (%IC-DEFAULT-NAMESPACE; KF1,
@@ -2356,16 +2408,16 @@
    to the element-side handling). The attribute's type-ref slot
    is set to the synthetic name so downstream resolution finds
    the inline-defined type."
-  (let* ((name (stp-attr elt "name"))
-         (declared-type-ref (stp-attr elt "type"))
-         (use (let ((u (stp-attr elt "use")))
+  (let* ((name (schema-attr elt "name"))
+         (declared-type-ref (schema-attr elt "type"))
+         (use (let ((u (schema-attr elt "use")))
                 (cond ((equal u "required")   :required)
                       ((equal u "prohibited") :prohibited)
                       (t                      :optional))))
-         (default (stp-attr elt "default"))
-         (fixed (stp-attr elt "fixed"))
+         (default (schema-attr elt "default"))
+         (fixed (schema-attr elt "fixed"))
          (anon-body (find-if (lambda (c) (xs-element-p c "simpleType"))
-                             (stp-children elt))))
+                             (schema-children elt))))
     (when name
       (let* ((sym (intern-vocab-symbol vocab name))
              (anon-name
@@ -2387,9 +2439,9 @@
    is declared. Used by symbol-walker to capture schema-author
    intent for receiver-side error messages."
   (let ((parts '()))
-    (dolist (annotation (stp-children elt))
+    (dolist (annotation (schema-children elt))
       (when (xs-element-p annotation "annotation")
-        (dolist (doc (stp-children annotation))
+        (dolist (doc (schema-children annotation))
           (when (xs-element-p doc "documentation")
             ;; Concatenate the text children of the documentation
             ;; element. Tree-shape-agnostic via the navigator
@@ -2479,19 +2531,19 @@
 
 (defun process-simple-type (elt vocab)
   "Top-level <xs:simpleType name='X'>...</xs:simpleType>."
-  (let* ((name (stp-attr elt "name"))
+  (let* ((name (schema-attr elt "name"))
          (variety-elt (find-if (lambda (c)
                                  (or (xs-element-p c "restriction")
                                      (xs-element-p c "list")
                                      (xs-element-p c "union")))
-                               (stp-children elt)))
+                               (schema-children elt)))
          (variety (cond ((null variety-elt) nil)
                         ((xs-element-p variety-elt "restriction")
                          :simple-atomic)
                         ((xs-element-p variety-elt "list") :simple-list)
                         ((xs-element-p variety-elt "union") :simple-union)))
          (base-ref (and (eq variety :simple-atomic) variety-elt
-                        (stp-attr variety-elt "base")))
+                        (schema-attr variety-elt "base")))
          ;; XSD 1.1 Part 2 §4.1.2: `<restriction>' names its base either
          ;; by `base=' or by an inline `<simpleType>' child — the two are
          ;; the one-of the XML representation offers. The inline form
@@ -2504,7 +2556,7 @@
          (inline-base (and (eq variety :simple-atomic) variety-elt
                            (null base-ref)
                            (find-if (lambda (c) (xs-element-p c "simpleType"))
-                                    (stp-children variety-elt))))
+                                    (schema-children variety-elt))))
          (annotation (extract-annotation-text elt)))
     (when name
       (let ((sym (intern-vocab-symbol vocab name))
@@ -2523,7 +2575,7 @@
 
 (defun process-complex-type (elt vocab)
   "Top-level <xs:complexType name='X'>...</xs:complexType>."
-  (let* ((name (stp-attr elt "name")))
+  (let* ((name (schema-attr elt "name")))
     (when name
       (let ((sym (intern-vocab-symbol vocab name)))
         (register-top-level-type vocab name (xsd-vocabulary-complex-types vocab)
@@ -2534,7 +2586,7 @@
 
 (defun process-group (elt vocab)
   "Top-level <xs:group name='X'>...</xs:group>."
-  (let ((name (stp-attr elt "name")))
+  (let ((name (schema-attr elt "name")))
     (when name
       (let ((sym (intern-vocab-symbol vocab name)))
         (setf (gethash name (xsd-vocabulary-groups vocab))
@@ -2544,7 +2596,7 @@
 
 (defun process-attribute-group (elt vocab)
   "Top-level <xs:attributeGroup name='X'>...</xs:attributeGroup>."
-  (let ((name (stp-attr elt "name")))
+  (let ((name (schema-attr elt "name")))
     (when name
       (let ((sym (intern-vocab-symbol vocab name)))
         (setf (gethash name (xsd-vocabulary-attribute-groups vocab))

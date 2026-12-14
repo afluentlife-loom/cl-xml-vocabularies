@@ -19,15 +19,16 @@
 (defun root () (namestring (asdf:system-source-directory :cl-xml-vocabularies)))
 
 (defun child (forms &key dev)
-  "Run FORMS (strings) in a fresh pinned SBCL; (values exit-code output).
+  "Run FORMS (strings) in a fresh pinned SBCL — this image's own runtime and
+   core, whatever PATH holds; (values exit-code output).
    DEV sets CL_XML_VOCABULARIES_DEV_RECORDS=1 and nothing else."
   (let ((env (append (list (format nil "CL_SOURCE_REGISTRY=~a/:" (string-right-trim "/" (root))))
                      (when dev (list "CL_XML_VOCABULARIES_DEV_RECORDS=1")))))
     (unless (find-package "CL-XML-VOCABULARIES/VERIFY")
       (let ((*standard-output* (make-broadcast-stream)))
         (load (asdf:system-relative-pathname :cl-xml-vocabularies "tools/verify-everything.lisp"))))
-    ;; a RELEASE child's FASLs in a scratch of its own (decision 355,
-    ;; internal record plan-0225); a DEV child's go to the dev-records root by the .asd's own
+    ;; a RELEASE child's FASLs in a scratch of its own (decision of 2026-11-09,
+    ;; internal record of 2026-11-14); a DEV child's go to the dev-records root by the .asd's own
     ;; rule — the property the dev cells test
     (uiop:symbol-call
      "CL-XML-VOCABULARIES/VERIFY" "CALL-WITH-CHILD-FASL-SCRATCH"
@@ -36,7 +37,9 @@
        (multiple-value-bind (out err code)
            (uiop:run-program
             (append (list "env") env
-                    (list "sbcl" "--dynamic-space-size" "2048" "--non-interactive"
+                    ;; the RUNNING runtime and core, never a PATH sbcl (internal record of 2026-12-08, decision of 2026-12-08)
+                    (list (namestring sb-ext:*runtime-pathname*) "--core" (namestring sb-ext:*core-pathname*)
+                          "--dynamic-space-size" "2048" "--non-interactive"
                           "--load" (namestring (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))
                     (loop for f in forms append (list "--eval" f)))
             :output :string :error-output :string :ignore-error-status t
@@ -67,6 +70,7 @@
 (defparameter +probe+
   "(progn
      (handler-bind ((warning #'muffle-warning)) (asdf:load-system \"cl-xml-vocabularies/dom\"))
+     (format t \"~&RUNTIME ~a|~a|~a~%\" sb-ext:*runtime-pathname* sb-ext:*core-pathname* (lisp-implementation-version))
      (format t \"~&MODE ~a~%\" (symbol-value (find-symbol \"*RECORD-MODE*\" \"CL-XML-VOCABULARIES/RECORDS\")))
      (format t \"~&SLOTS ~a~%\" (length (sb-mop:class-slots (find-class (find-symbol \"PIECE-DOCUMENT\" \"CL-XML-VOCABULARIES/DOM\")))))
      (format t \"~&FASL ~a~%\" (namestring (first (asdf:output-files 'asdf:compile-op
@@ -83,6 +87,11 @@
 (cl-xml-vocabularies/records:define-record (stamp-probe) (a 1))" o))
     src))
 
+(defun this-runtime ()
+  "RUNTIME|CORE|VERSION of this image, as +PROBE+'s RUNTIME line prints a
+   child's: a child spawned from it must print the same (decision of 2026-12-08)."
+  (format nil "~a|~a|~a" sb-ext:*runtime-pathname* sb-ext:*core-pathname* (lisp-implementation-version)))
+
 (defun cells ()
   (multiple-value-bind (dcode dout) (child (list +probe+) :dev t)
     (multiple-value-bind (rcode rout) (child (list +probe+))
@@ -94,7 +103,13 @@
              (lambda () (equal "1" (answer dout "SLOTS"))))
        (cons "dev: FASLs go under the dev-records cache root"
              (lambda () (let ((f (answer dout "FASL"))) (and f (eql 0 (search (dev-root) f))))))
+       (cons "dev child runs this image's runtime, core and version (decision of 2026-12-08)"
+             (lambda () (or (equal (this-runtime) (answer dout "RUNTIME"))
+                            (list :child (answer dout "RUNTIME") :parent (this-runtime)))))
        (cons "release child loads" (lambda () (or (eql 0 rcode) (list :exit rcode))))
+       (cons "release child runs this image's runtime, core and version (decision of 2026-12-08)"
+             (lambda () (or (equal (this-runtime) (answer rout "RUNTIME"))
+                            (list :child (answer rout "RUNTIME") :parent (this-runtime)))))
        (cons "release: *record-mode* is :RELEASE"
              (lambda () (equal "RELEASE" (answer rout "MODE"))))
        (cons "release: piece-document has its real slots"

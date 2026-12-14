@@ -180,7 +180,7 @@
    no tab, newline or return, and no space that leads, trails or follows
    another. OCTETS-WHITE-SPACE-NORMAL-P asks the same of octets. Read by its
    own element type, a document's strings being simple: every value a type
-   collapses is asked it, and every valid attribute (internal record plan-0753)."
+   collapses is asked it, and every valid attribute (internal record of 2026-12-04)."
   (macrolet ((scan (type)
                `(let ((end (length (the ,type text))) (space t))
                   (dotimes (i end (or (= end 0) (not space)))
@@ -359,7 +359,7 @@
    (XSD 1.1 Part 2 §4.3.13.3), VALUE $value as ASSERTION-VALUE-ITEMS gives
    it, TYPES NIL or a function of a node of NODE's subtree answering the
    governing type the validation gave it (*ASSERTION-NODE-TYPES*). This system has no XPath, so src/eval installs one, as it installs
-   *TYPE-ALTERNATIVE-TEST-FN*. NIL: no assertion is judged (internal record plan-0481).")
+   *TYPE-ALTERNATIVE-TEST-FN*. NIL: no assertion is judged (internal record of 2026-11-24).")
 
 (defvar *assertion-node-types* nil
   "NIL, or the governing type of each element and attribute one validation
@@ -371,12 +371,12 @@
    once some type with assertions has been built (*ASSERTION-TYPES-BUILT*).
    XSD 1.1 Part 1 §3.13.4.1 clause 1.2 types an assertion's data model
    instance by the validation, not by its host: the evaluator types its copy
-   of the subtree from this table (internal record plan-0481).")
+   of the subtree from this table (internal record of 2026-11-24).")
 
 (defun note-assertion-node-type (node type)
   "NODE's governing TYPE kept in *ASSERTION-NODE-TYPES* when it is bound —
    the one recorder the frames (%ANNOTATE-WITH-TYPE) and the reference
-   walk call, so neither carries the test (internal record plan-0481)."
+   walk call, so neither carries the test (internal record of 2026-11-24)."
   (when (and type *assertion-node-types*)
     (setf (gethash node *assertion-node-types*) type)))
 
@@ -413,7 +413,7 @@
 
 (defun %validate-value-against-facets (text type)
   "VALIDATE-VALUE-AGAINST-TYPE's judgment of everything but the assertions
-   facet (split out by internal record plan-0481), as that function was until then.
+   facet (split out by internal record of 2026-11-24), as that function was until then.
    Parse TEXT (a lexical string) via TYPE's nearest xs: builtin
    ancestor, then check the parsed value against TYPE's full facet
    chain. The xsl:*/@type seam's ATTRIBUTE half: an attribute's
@@ -507,7 +507,7 @@
 (defun validate-value-against-type (text type)
   "Is the lexical form TEXT valid against the simple TYPE? Every facet but
    the assertions facet is %VALIDATE-VALUE-AGAINST-FACETS' (the whole of
-   this function until internal record plan-0481); then the assertions facet, XSD 1.1
+   this function until internal record of 2026-11-24); then the assertions facet, XSD 1.1
    Part 2 §4.3.13.3 (SIMPLE-ASSERTION-VIOLATED), so a value an assertion
    refuses is refused wherever a simple value is judged: an attribute,
    an element's simple content, a list or union member, a list cast.
@@ -528,7 +528,7 @@
    first that accepts TEXT (VALIDATE-VALUE-AGAINST-TYPE's own order); any other
    type's is its whiteSpace facet's (APPLY-WHITE-SPACE-FACET), xs:anySimpleType
    having none. TEXT itself, EQ, when it is collapsed already, as nearly every
-   value is written: no facet changes it. internal record plan-0753."
+   value is written: no facet changes it. internal record of 2026-12-04."
   (cond
     ((white-space-collapsed-p text) text)
     ((typep type 'xsd-list-type) (format nil "~{~A~^ ~}" (split-whitespace text)))
@@ -543,7 +543,7 @@
    schema document wrote or NIL — XSD 1.1 Part 1 §3.5.4 Attribute Use Validation
    Rules: `U.{value constraint}, if present, otherwise U.{attribute
    declaration}.{value constraint}, if present', so a use by reference has the
-   global declaration's when it gives none of its own. internal record plan-0753: until then the
+   global declaration's when it gives none of its own. internal record of 2026-12-04: until then the
    use's own alone was read, an absent one's default was not given and its fixed
    value held nothing."
   (let ((default (attribute-use-default use)) (fixed (attribute-use-fixed use))
@@ -557,7 +557,7 @@
    NIL: what an attribute the instance leaves out has as its string. XSD 1.1 Part
    1 §3.2.2 XML Representation of Attribute Declaration Schema Components: `the
    ·normalized value· (with respect to the {type definition}) of the [attribute]',
-   where the use keeps the text the schema document wrote. internal record plan-0753: until then
+   where the use keeps the text the schema document wrote. internal record of 2026-12-04: until then
    that text was the attribute's. Made once a use and kept on it."
   (let ((known (%attribute-use-value-constraint use)))
     (if (eq known :unasked)
@@ -721,7 +721,7 @@
    present, their union (clause 2.2.2.3, ATTRIBUTE-WILDCARD-UNION). Under
    restriction with both, its own (clause 2.1); with none of its own, the
    base's — where clause 2.1 says absent: the approximation kept from
-   before internal record plan-0531, a recorded limit. Until internal record plan-0531 (decision 868) an
+   before internal record of 2026-11-25, a recorded limit. Until internal record of 2026-11-25 (decision of 2026-11-25) an
    extension's own wildcard hid its base's (ms wildZ013b, wildZ013c)."
   (when (typep type 'xsd-complex-type)
     (let ((own (xsd-complex-type-attribute-wildcard type))
@@ -741,7 +741,7 @@
    (EFFECTIVE-ATTRIBUTE-WILDCARD). ADMITS-P is VALIDATE-INSTANCE's
    namespace-constraint test, judged against the namespace the wildcard
    was DECLARED in; a composed wildcard (an intersection or union, its
-   constraint resolved; internal record plan-0531, decision 868) is read by
+   constraint resolved; internal record of 2026-11-25, decision of 2026-11-25) is read by
    NAMESPACE-CONSTRAINT-ADMITS-P instead — the one door an attribute
    wildcard passes, so neither validator's ADMITS-P meets one.
    processContents skip and lax admit; strict also needs a global
@@ -806,7 +806,7 @@
    the union member that validated the item. So every item of a list of
    xs:ID is an ID value, a union's value is one only when the member chosen
    is, and any other type answers by its base chain (XS-ID-TYPE-P,
-   XS-IDREF-KIND), as the whole table did until internal record plan-0485 (decision 783),
+   XS-IDREF-KIND), as the whole table did until internal record of 2026-11-23 (decision of 2026-11-23),
    when an ID reached through a union member or a list item never entered
    it (QT3 id/id2.xml's ids:ID-Union `omicron'). The member is chosen as
    SCHEMA-ACTUAL-VALUE chooses it, the first that validates. XDM's is-id is
@@ -837,7 +837,7 @@
    it is a list whose item type, or a union some member of which, can — the
    question a caller asks of the type before it reads any value
    (NOTE-ATTRIBUTE-VALUE-CONSTRAINTS), or with no value to read (a
-   declaration unit's %DU-ID-KIND, internal record plan-0495)."
+   declaration unit's %DU-ID-KIND, internal record of 2026-11-23)."
   (typecase type
     (xsd-list-type (id-table-type-p (xsd-list-type-item-type type)))
     (xsd-union-type (some #'id-table-type-p (xsd-union-type-member-types type)))
@@ -850,7 +850,7 @@
    ASSESSMENT-ID-TABLE, so the root is the document element): XSD 1.1 Part 1
    §3.3.4.5's note, `if the X element is the validation root, then 'abcd'
    will have no element binding … So the first clause is violated', and
-   `the content of Z produces no binding' (internal record plan-0502, decision 817; until
+   `the content of Z produces no binding' (internal record of 2026-11-24, decision of 2026-11-23; until
    then the root's content bound the document node). XSD 1.1 Part 1 §3.17.5.2
    (ID/IDREF Table), an ID/IDREF binding's [binding]: `every element
    information item for which … it has an attribute information item in its
@@ -861,8 +861,8 @@
    attributes of one element, content equal to its parent's ID attribute.
    The W3C XSD suite reads it so under 1.1 (sun idConstrDefs00301m2_n, `In
    XSD 1.1 the instance is valid, because multiple IDs for an element are
-   now permitted'; saxon id001.v01, id003.v01, id004.v01). Until internal record plan-0495
-   (decision 807) a second carrier NODE was a duplicate. The one judge for
+   now permitted'; saxon id001.v01, id003.v01, id004.v01). Until internal record of 2026-11-23
+   (decision of 2026-11-23) a second carrier NODE was a duplicate. The one judge for
    NOTE-ID-CONSTRAINTS and, through it, REJUDGE's %REJUDGE-DUPLICATES."
   (let ((parent (nav:parent-node node)))
     (and parent
@@ -875,7 +875,7 @@
    content, binds no element: XSD 1.1 Part 1 §3.3.4.5 (Validation Root
    Valid (ID/IDREF)) clause 1, `There is no ID/IDREF binding in
    E.[ID/IDREF table] whose [binding] is the empty set' — the complaint
-   NOTE-ID-CONSTRAINTS makes, a document-level one (internal record plan-0502, decision
+   NOTE-ID-CONSTRAINTS makes, a document-level one (internal record of 2026-11-24, decision
    817)."
   (funcall complain-document
            "~a/~a: xs:ID value ~s binds no element: it is the validation root's own content (XSD 1.1 Part 1 §3.3.4.5 clause 1)"
@@ -896,7 +896,7 @@
    duplicate when another element binds it (ID-BINDING-ELEMENT); an xs:ID
    NODE binds to no element — the validation root's own content — and no
    earlier carrier binds is XSD 1.1 Part 1 §3.3.4.5's clause 1, an ID/IDREF
-   binding whose [binding] is empty (internal record plan-0502, decision 817; the root's
+   binding whose [binding] is empty (internal record of 2026-11-24, decision of 2026-11-23; the root's
    attributes are noted before its content, and REJUDGE's
    %REJUDGE-DUPLICATES puts the carriers that bind first); ONLY, when
    given, the one ID value judged (REJUDGE's, a value at a time); each xs:IDREF is recorded and judged once the whole
@@ -913,7 +913,7 @@
   (let ((on-note (and ids type (gethash :on-note ids))))
     (when on-note (funcall on-note node value type path label)))
   ;; every ID value and IDREF value of the actual value, each by its
-  ;; validating type (ID-TABLE-VALUES; internal record plan-0485): a union member's, a list
+  ;; validating type (ID-TABLE-VALUES; internal record of 2026-11-23): a union member's, a list
   ;; item's, as well as the base chain's
   (when (and ids type)
     (multiple-value-bind (id-values idref-values) (id-table-values value type)
@@ -924,9 +924,9 @@
              (setf (gethash v ids) node)
              (unless binding (%complain-unbound-id complain-document path label v)))
             ;; one binding element, one binding (ID-BINDING-ELEMENT;
-            ;; internal record plan-0495): the same node, siblings, an element and its
+            ;; internal record of 2026-11-23): the same node, siblings, an element and its
             ;; content's ID; and a carrier that binds none adds none
-            ;; (internal record plan-0502)
+            ;; (internal record of 2026-11-24)
             ((or (null binding) (eq (id-binding-element prev) binding)) nil)
             (t (funcall complain-document "~a/~a: duplicate xs:ID value ~s" path label v)))))
       (dolist (v idref-values)
@@ -1072,7 +1072,7 @@
    §3.3.2 XML Representation of Element Declaration Schema Components: `the
    ·normalized value· (with respect to the ·effective simple type definition·)
    of the [attribute]', where the declaration keeps the text the schema
-   document wrote (internal record plan-0753: until then that text); a mixed type's is
+   document wrote (internal record of 2026-12-04: until then that text); a mixed type's is
    xs:string's, the text itself. Split 2026-10-20 (XT1) so a
    stream driver asks it of the kinds its events showed."
   (let ((constraint (and decl (or (element-decl-fixed decl) (element-decl-default decl)))))
@@ -1230,7 +1230,7 @@
    the form as it is (OCTETS-WHITE-SPACE-NORMAL-P) and every step's
    pattern must match it (OCTETS-MATCH-PATTERNS-P)."
   (and *settle-by-octets*
-       ;; an assertions facet reads the value, never the octets (internal record plan-0481)
+       ;; an assertions facet reads the value, never the octets (internal record of 2026-11-24)
        (null (xsd-effective-assertions type))
        (multiple-value-bind (judged white-space patterns) (octet-judged-type type)
          (and judged
@@ -1331,7 +1331,7 @@
    `notKnown' (recorded). $value (clause 2.3): for simple content that its content
    type accepts, the XDM representation of the value under it, else the
    empty sequence. One COMPLAIN per false assertion, named cvc-assertion.
-   Shared by the frames and the reference walk (internal record plan-0481)."
+   Shared by the frames and the reference walk (internal record of 2026-11-24)."
   (let ((assertions (and *assertion-test-fn* (typep type 'xsd-complex-type)
                          (xsd-effective-assertions type))))
     (when assertions
@@ -1656,8 +1656,12 @@
   (annotate nil)
   ;; NIL, or the host's function of a valid attribute and its [schema
   ;; normalized value], called when that is not the text written
-  ;; (%HAND-NORMALIZED-VALUE; internal record plan-0753)
+  ;; (%HAND-NORMALIZED-VALUE; internal record of 2026-12-04)
   (normalize nil)
+  ;; NIL, or the host's function of a valid element of simple content and its
+  ;; [schema normalized value], called when that is not its text
+  ;; (%HAND-ELEMENT-NORMALIZED-VALUE; internal record of 2026-12-05)
+  (normalize-elements nil)
   (mark nil)
   (partial nil)
   ;; the engine's *SAFETY* (0-3), read once on the caller's thread when the
@@ -1739,6 +1743,10 @@
   (kinds '() :type list)
   (text nil)
   (fixed-mark nil)
+  ;; set by a STREAM driver only: :UNASKED until the element's first text asks
+  ;; whether the stream holds its text back, then T or NIL (%FRAME-HOLDS-TEXT-P;
+  ;; internal record of 2026-12-05)
+  (held :unasked)
   ;; a PARTIAL RUN's record of how the frame was opened, so that REJUDGE
   ;; can open it again without its parent (partial-rejudge.lisp; afl-fp,
   ;; 2026-10-21): (:OPEN TYPE DECL PARENT-IC), the arguments %VFRAME-OPEN
@@ -1754,7 +1762,8 @@
                      (vframe-path f) path (vframe-kind f) :validate (vframe-assessed f) nil
                      (vframe-content f) nil (vframe-cm f) nil (vframe-cm-done f) nil
                      (vframe-seen f) nil (vframe-ic f) ic (vframe-texts f) 0 (vframe-text-mark f) nil
-                     (vframe-kinds f) '() (vframe-text f) nil (vframe-fixed-mark f) nil)
+                     (vframe-kinds f) '() (vframe-text f) nil (vframe-fixed-mark f) nil
+                     (vframe-held f) :unasked)
                f)
         (%make-vframe :element element :path path :ic ic))))
 
@@ -1794,7 +1803,7 @@
    is not the text written. Every valid attribute of a tree that holds a value to
    normalize comes here (NAV:UNCOLLAPSED-ATTRIBUTE-P), so the document's own octets
    are asked first (NAV:ATTRIBUTE-WHITE-SPACE-COLLAPSED-P): no string is made of a
-   value no facet can change. internal record plan-0753."
+   value no facet can change. internal record of 2026-12-04."
   (when (and type (not (nav:attribute-white-space-collapsed-p attribute)))
     (let* ((text (nav:string-value attribute))
            (normal (schema-normalized-value text type)))
@@ -1802,14 +1811,34 @@
       (unless (or (eq text normal) (string= text normal))
         (funcall normalize attribute normal)))))
 
-(defun %make-validation-context (vocabularies mode annotate mark partial ids safety &optional normalize)
+(defun %hand-element-normalized-value (normalize element type text-fn)
+  "NORMALIZE, VALIDATE-INSTANCE's NORMALIZE-ELEMENTS, called with the valid ELEMENT
+   of simple content and its [schema normalized value] under the simple TYPE
+   (SCHEMA-NORMALIZED-VALUE) when that is not its text, TEXT-FN's (the text it was
+   judged by). XDM 3.1 §6.2.4 Construction from a PSVI: `If the element has a simple
+   type or a complex type with simple content: its string-value is the [schema
+   normalized value] of the node.' The document's own octets are asked first
+   (NAV:NODE-CONTENT-OCTETS): a text already collapsed, as nearly every element's
+   is, no facet changes, and no string is made of it. An element that takes its
+   declaration's value is judged by that value, normalized already
+   (ELEMENT-VALUE-CONSTRAINT-TAKEN), so it is never handed here. internal record of 2026-12-05."
+  (unless (multiple-value-bind (octets start end) (nav:node-content-octets element)
+            (and octets (octets-white-space-normal-p octets start end "collapse")))
+    (let* ((text (funcall text-fn))
+           (normal (schema-normalized-value text type)))
+      ;; EQ when no facet could change it
+      (unless (or (eq text normal) (string= text normal))
+        (funcall normalize element normal)))))
+
+(defun %make-validation-context (vocabularies mode annotate mark partial ids safety &optional normalize normalize-elements)
   "A validation's context. SAFETY, the engine's *SAFETY*, is an argument:
    the caller reads it (NAV:CURRENT-SAFETY) on its own thread. The ANNOTATE-FN
    is the attributes' verdict's alone (an element is annotated by
    %ANNOTATE-WITH-TYPE), so a valid attribute's normalized value is handed to
-   NORMALIZE there."
+   NORMALIZE there; a valid element's of simple content is handed to
+   NORMALIZE-ELEMENTS where its content is judged (%FRAME-FINISH-SIMPLE)."
   (let ((ctx (%make-vctx :vocabularies vocabularies :mode mode :annotate annotate
-                         :normalize normalize
+                         :normalize normalize :normalize-elements normalize-elements
                          :mark mark :partial partial :ids ids :safety safety)))
     (setf (vctx-complain-fn ctx)
           (lambda (control &rest args) (apply #'%vctx-complain ctx control args))
@@ -1873,7 +1902,8 @@
 (defun %validate-simple (ctx element text type path)
   "ELEMENT's TEXT against the simple TYPE: annotated, or a complaint. An
    empty TEXT (white space only) that the type refuses is the required field
-   left empty, which a partial run counts pending (%VCTX-COMPLAIN-PENDING)."
+   left empty, which a partial run counts pending (%VCTX-COMPLAIN-PENDING).
+   True when TEXT is valid (internal record of 2026-12-05: its normalized value is then handed on)."
   (multiple-value-bind (ok kind) (validate-value-against-type text type)
     (cond
       ;; FIRST: the qualified names have no lexical parser (the next clause
@@ -1881,13 +1911,15 @@
       ;; scope — QNAME-LITERAL-COMPLAINT
       ((and (type-derived-from-qname-or-notation-p type)
             (qname-literal-complaint text element type))
-       (%value-complain ctx text "~a: ~a" path (qname-literal-complaint text element type)))
+       (%value-complain ctx text "~a: ~a" path (qname-literal-complaint text element type))
+       nil)
       ;; no parser anywhere in the chain: nothing to check against, accept
-      ((and (not ok) (eq kind :no-lexical-parser)) (%annotate-with-type ctx element type))
+      ((and (not ok) (eq kind :no-lexical-parser)) (%annotate-with-type ctx element type) t)
       ((not ok)
        (%value-complain ctx text "~a: value ~s violates ~a of ~a"
-                        path text kind (qname-local (xsd-type-qname type))))
-      (t (%annotate-with-type ctx element type)))))
+                        path text kind (qname-local (xsd-type-qname type)))
+       nil)
+      (t (%annotate-with-type ctx element type) t))))
 
 (defun %attribute-use-for (uses a-uri a-local)
   (find-if (lambda (u)
@@ -2069,9 +2101,44 @@
                (%frame-begin-content ctx frame)))))
     frame))
 
+(defvar *annotate-not-known-elements* nil
+  "Whether lax descent annotates an element no declaration governs xs:anyType (T)
+   or leaves it unannotated, xs:untyped to the host (NIL, the default). Its
+   [validity] is notKnown: XDM 3.1 §3.3.1.1 Element and Attribute Node Types, `The
+   [validity] property exists and is \" notKnown \", the schema type of an element
+   is xs:anyType', and XSLT 3.0 §25.4.1 Validating Constructed Elements and
+   Attributes, of lax validation, `Any nodes whose validation outcome is a validity
+   property of notKnown are annotated as xs:anyType in the case of an element, and
+   xs:untypedAtomic in the case of an attribute' — the attribute is left as it is.
+   THE ATTRIBUTE IS THE HOSTS' REFINEMENT, BOOKED (internal record of 2026-12-07, decision of 2026-12-07):
+   the XDM sentence's general rule gives it `the type of an attribute is
+   xs:anySimpleType', and XQuery 3.1 §3.21, spec:fn-40#xsd-validation and XSLT
+   3.0 §25.4.1.1 each give xs:untypedAtomic; the engine reads the host's
+   sentence, booked as EVAL's spec rule
+   :XQUERY31-3.21-NOT-KNOWN-ATTRIBUTE-UNTYPED-ATOMIC.
+   An XSLT transformation binds it T (XSLT::CALL-WITH-TRANSFORM-SCOPE), so every
+   validation it asks annotates as the text gives, streamed and tree alike, the
+   frames being both drivers' (%LAX-FRAME; the reference walk's
+   VALIDATE-LAX-SUBTREE the same); the lax pass CL makes over a document fn:doc
+   reads under the imported schemas, which no instruction asked for, binds it NIL
+   (XSLT::VALIDATED-SOURCED-DOCUMENT). XQuery's validate expression and
+   fn:xsd-validator (fn:doc's and fn:parse-xml's xsd-validation option with
+   it) bind it T around their own assessment, XQuery 3.1 §3.21 Validate
+   Expressions and spec:fn-40#xsd-validation “XSD validation” giving the same xs:anyType
+   (XQ::EVAL-VALIDATE, XQ::XSD-VALIDATOR-ASSESS; internal record of 2026-12-07). Until internal record of 2026-12-06
+   no caller could ask: lax validation of an undeclared element left it
+   xs:untyped at every instruction door (internal record of 2026-12-06 F3).")
+
 (defun %lax-frame (ctx element path parent-ic)
-  "An element no declaration governs, reached by lax descent."
+  "An element no declaration governs, reached by lax descent: annotated xs:anyType
+   when *ANNOTATE-NOT-KNOWN-ELEMENTS* (its validity notKnown), else left as it is."
   (let ((frame (%vframe-acquire ctx element path parent-ic)))
+    (when *annotate-not-known-elements*
+      ;; the frame's type too, the state an element declared xs:anyType is in
+      ;; (%FRAME-BEGIN-CONTENT): a stream writes an element's annotation from
+      ;; it at the start tag (XSD::%XVT-OPEN-OBLIGATIONS)
+      (setf (vframe-type frame) (anytype-canonical))
+      (%annotate-with-type ctx element (vframe-type frame)))
     (setf (vframe-opened frame)
           (and (vctx-partial-run ctx)
                (progn (setf (vctx-unit ctx) element) (list :lax parent-ic))))
@@ -2186,6 +2253,47 @@
   (and (eq (vframe-kind frame) :validate)
        (eq (vframe-content frame) :element-only)))
 
+(defun %frame-simple-content-type (frame)
+  "The simple type FRAME's element's text is judged against, or NIL: its type's
+   own for a simple type, its simple content's (SIMPLE-CONTENT-VALIDATION-TYPE)
+   for a complex type with simple content — %FRAME-FINISH-CONTENT's two."
+  (case (vframe-content frame)
+    (:simple-type (vframe-type frame))
+    (:simple (simple-content-validation-type (vframe-type frame)))))
+
+(defun %frame-holds-text-p (frame)
+  "Does a stream present FRAME's element's text at its end tag, as one text node
+   of its [schema normalized value], holding back the text its events give? A
+   validated element of simple content whose type's white space a facet can
+   change: a list's, a union's (by the member that accepts it), replace's or
+   collapse's (XSD 1.1 Part 2 §4.3.6 whiteSpace). XDM 3.1 §6.2.4 Construction
+   from a PSVI: `If the element has a simple type or a complex type with simple
+   content: its string-value is the [schema normalized value] of the node', of
+   whose children `the processor may use a sequence of nodes containing the
+   Processing Instruction and Comment Nodes corresponding to the processing
+   instruction and comment information items found in the [children] property,
+   plus an optional single Text Node whose string value is the [schema
+   normalized value]'. The stream's half of %HAND-ELEMENT-NORMALIZED-VALUE: the
+   tree's copy gives the element the same text, last (XSD-TAP-ATTACH). Asked
+   once a frame, at its first text, and kept (VFRAME-HELD). internal record of 2026-12-05."
+  (let ((held (vframe-held frame)))
+    (if (eq held :unasked)
+        (setf (vframe-held frame)
+              (and (eq (vframe-kind frame) :validate)
+                   (let ((type (%frame-simple-content-type frame)))
+                     (and type
+                          (or (typep type '(or xsd-list-type xsd-union-type))
+                              (member (xsd-facet-effective type :white-space) '("replace" "collapse")
+                                      :test #'equal))
+                          t))))
+        held)))
+
+(defun %frame-held-text (frame)
+  "The text a stream presents at the end tag of FRAME's element, whose text it
+   held (%FRAME-HOLDS-TEXT-P): the [schema normalized value] of the text its
+   events gave. internal record of 2026-12-05."
+  (schema-normalized-value (or (vframe-text frame) "") (%frame-simple-content-type frame)))
+
 (defun %vframe-text (ctx frame text)
   "A character child TEXT of FRAME's element."
   (let ((ws (nav:node-whitespace-only-p text)))
@@ -2235,11 +2343,21 @@
 
 (defun %frame-finish-simple (ctx frame type)
   "FRAME's simple content against TYPE: settled by its octets where the
-   document keeps them, else by its text (%FRAME-ELEMENT-TEXT)."
-  (let ((element (vframe-element frame)))
+   document keeps them, else by its text (%FRAME-ELEMENT-TEXT). A valid
+   element's [schema normalized value], when it is not its text, is handed
+   to the host's NORMALIZE-ELEMENTS (%HAND-ELEMENT-NORMALIZED-VALUE; internal record of 2026-12-05)."
+  (let ((element (vframe-element frame))
+        (normalize (vctx-normalize-elements ctx)))
     (if (element-octets-settle-type-p element type)
-        (progn (%annotate-with-type ctx element type) t)
-        (progn (%validate-simple ctx element (%frame-element-text ctx frame) type (vframe-path frame)) nil))))
+        (progn (%annotate-with-type ctx element type)
+               (when normalize
+                 (%hand-element-normalized-value normalize element type
+                                                 (lambda () (%frame-element-text ctx frame))))
+               t)
+        (let ((text (%frame-element-text ctx frame)))
+          (when (and (%validate-simple ctx element text type (vframe-path frame)) normalize)
+            (%hand-element-normalized-value normalize element type (lambda () text)))
+          nil))))
 
 (defun %vctx-insert-at-mark (ctx complaints mark)
   "COMPLAINTS, made now, placed in the violations at MARK — a tail the
@@ -2286,7 +2404,7 @@
 (defun %frame-finish-content (ctx frame)
   "The content judged now that it is complete; for a complex type, the
    element annotated and then its assertions asked (NOTE-TYPE-ASSERTIONS,
-   internal record plan-0481). A STREAMED frame's element keeps no subtree to evaluate an
+   internal record of 2026-11-24). A STREAMED frame's element keeps no subtree to evaluate an
    assertion over, so its assertions are not asked (a recorded residue)."
   (let ((element (vframe-element frame)) (type (vframe-type frame)) (path (vframe-path frame)))
     (case (vframe-content frame)
@@ -2299,7 +2417,7 @@
            ;; cvc-id for simple content too: XSD 1.1 Part 1 §3.17.5.2,
            ;; `Element information items that have complex types with
            ;; simple content can appear in the ·eligible item set·'
-           ;; (internal record plan-0495, decision 806; the W3C suite's saxon id008)
+           ;; (internal record of 2026-11-23, decision of 2026-11-23; the W3C suite's saxon id008)
            (note-id-constraints element (%frame-element-text ctx frame) content-type path
                                 (nav:local-name element) (vctx-ids ctx) (vctx-complain-document-fn ctx)))))
       (:simple-type
@@ -2406,7 +2524,7 @@
    walk (VALIDATE-INSTANCE-REFERENCE) alike. XSLT 3.0 §25.4.2 Validating
    Document Nodes: `The single element node child is validated, using the
    supplied values of the validation and type attributes'. Added
-   2026-10-29 (internal record plan-0047 S3)."
+   2026-10-29 (internal record of 2026-10-29 S3)."
   (case (nav:node-type node)
     (:element (list node))
     (:document (remove :element (nav:child-nodes node) :key #'nav:node-type :test-not #'eq))))
@@ -2424,7 +2542,7 @@
    child'. Until 2026-10-29 a document node was refused here (`cannot
    validate a document node against a named type'), so fn:doc's and
    fn:parse-xml's `type Q{…}T' xsd-validation was FODC0014 (QT4
-   fn-doc-40-064, fn-doc-available-40-064, parse-xml-433; internal record plan-0047 S3).
+   fn-doc-40-064, fn-doc-available-40-064, parse-xml-433; internal record of 2026-10-29 S3).
    Whether the document holds exactly one element is each caller's check
    (XTTE1550, XQDY0061, fn:xsd-validator's XPTY0004)."
   (unless (member (nav:node-type node) '(:element :document))
@@ -2527,11 +2645,11 @@
   (list (reverse (vctx-violations ctx)) (vctx-root-found-p ctx)
         (vctx-xsi-unresolved-p ctx) (reverse (vctx-document-violations ctx))))
 
-(defun %validate-instance-frames (node vocabularies mode annotate type mark partial safety &optional normalize)
+(defun %validate-instance-frames (node vocabularies mode annotate type mark partial safety &optional normalize normalize-elements)
   "The four values of VALIDATE-INSTANCE, by the frames, their context
    constructed with SAFETY."
   (let ((ctx (%make-validation-context vocabularies mode annotate mark partial
-                                       (assessment-id-table node) safety normalize)))
+                                       (assessment-id-table node) safety normalize normalize-elements)))
     (%validate-node ctx node type)
     (%complain-unresolved-idrefs (vctx-ids ctx) (vctx-complain-document-fn ctx))
     (%vctx-result ctx)))
@@ -2555,7 +2673,7 @@
 (defvar *schema-compiled-validation* t
   "VALIDATE-INSTANCE first offers a scaffold document or element to the schema-compiled pass
    (schema-compiled.lisp: SCHEMA-COMPILED-DOOR); a document it judges valid is answered from it,
-   anything else goes to the frames unchanged. T (the default since internal record plan-0682, decision 1166) is every
+   anything else goes to the frames unchanged. T (the default since internal record of 2026-12-01, decision of 2026-11-30) is every
    adopted part, the content automata and the strict typed values; a list of part keywords (:AUTOMATA
    :TYPED-VALUES) only those, the others done the general way inside the pass — the part cells. NIL:
    the frames alone, the other side of tools/schema-compiled-differential.lisp.")
@@ -2596,7 +2714,10 @@
    after its annotation: XDM 3.1 §6.3.4 Construction from a PSVI gives the
    attribute that string-value. The attribute is untouched here; whoever hands
    the validated tree out writes it (XSLT::VALIDATE-COLLECTING-VALUES;
-   internal record plan-0753).
+   internal record of 2026-12-04). It is called too with each valid ELEMENT of simple content
+   whose [schema normalized value] is not its text (XDM 3.1 §6.2.4
+   Construction from a PSVI; %HAND-ELEMENT-NORMALIZED-VALUE, internal record of 2026-12-05),
+   which the host tells from an attribute by its node kind.
 
    PARTIAL (2026-09-06): NODE is a PREFIX of an element — the content
    a nested validation failure interrupted (XSLT's WITH-VALIDATED-
@@ -2620,32 +2741,38 @@
    VALIDATE-INSTANCE-REFERENCE, runs too — FIRST, recording only, so it
    reads the tree the caller handed over — and any difference is the
    internal error VALIDATION-CROSS-CHECK-FAILURE."
-  (let* (;; handed over: a keyref still pending is judged now (internal record plan-0226)
+  (let* (;; handed over: a keyref still pending is judged now (internal record of 2026-11-14)
          (vocabularies (judge-handed-over-keyrefs (vocabulary-import-closure vocabularies)))
          ;; NAV:CURRENT-SAFETY, the one reader (2026-10-19, SX1: a private
          ;; FIND-SYMBOL here signalled in an image without the eval package),
          ;; read ONCE on the caller's thread: the context is made with it (SX5)
          (safety (nav:current-safety))
+         ;; an element's text is asked where its content is judged, its octets
+         ;; first (%HAND-ELEMENT-NORMALIZED-VALUE) — and only in a tree that
+         ;; holds a text a facet could change in an element with no element
+         ;; child, asked of the whole tree first, as the attributes are
+         ;; (internal record of 2026-12-05)
+         (normalize-elements (and normalize (nav:uncollapsed-leaf-text-p node) normalize))
          ;; asked of the whole tree first: where no attribute holds white space a
          ;; facet could change, as in nearly every document, no attribute is
-         ;; asked (internal record plan-0753)
+         ;; asked (internal record of 2026-12-04)
          (normalize (and normalize (nav:uncollapsed-attribute-p node) normalize))
          (cross-check (>= safety 3))
          (annotations '())
          ;; an assertion's instance is typed by the validation (XSD 1.1 Part
          ;; 1 §3.13.4.1 clause 1.2): where the host writes no annotation, or
          ;; the reference walk runs (its ANNOTATE only records), the
-         ;; validation's own types are kept for the evaluator (internal record plan-0481)
+         ;; validation's own types are kept for the evaluator (internal record of 2026-11-24)
          (*assertion-node-types* (and (or (null annotate) cross-check)
                                       *assertion-test-fn* (plusp *assertion-types-built*)
                                       (make-hash-table :test 'eq))))
     (note-annotating-vocabularies vocabularies)
-    ;; the schema-compiled pass (internal record plan-0672, the default since internal record plan-0682): a
+    ;; the schema-compiled pass (internal record of 2026-11-30, the default since internal record of 2026-12-01): a
     ;; scaffold judged valid by it is answered from it, its annotations the
     ;; frames' own; anything else goes on to the frames
     (when (and *schema-compiled-validation*
                (schema-compiled-door node vocabularies mode type partial cross-check
-                                     annotate mark-insignificant-whitespace normalize))
+                                     annotate mark-insignificant-whitespace normalize normalize-elements))
       (return-from validate-instance (values nil t nil nil)))
     (let* ((reference (and cross-check
                            ;; first, on the tree as handed over (SX4)
@@ -2658,7 +2785,7 @@
                           (push (list n u l) annotations)
                           (when annotate (funcall annotate n u l)))
                         annotate)
-                    type mark-insignificant-whitespace partial safety normalize)))
+                    type mark-insignificant-whitespace partial safety normalize normalize-elements)))
       (when reference
         (%validation-cross-check reference result (reverse annotations)))
       (values-list result))))

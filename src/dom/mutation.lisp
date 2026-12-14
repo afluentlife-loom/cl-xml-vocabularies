@@ -92,7 +92,10 @@
     (error 'edit-inside-read-extent :node node :operation operation))
   (when *read-borrows*
     (error 'borrow-conflict :node node :operation operation))
-  ;; counted once admitted: PIECE-DOCUMENT-EDITS (internal record plan-0556)
+  ;; an open edit set takes the document's snapshot before its first write
+  ;; (internal record of 2026-12-05): every edit's writes come after this check
+  (when *edit-set* (edit-set-touch (pn-document node)))
+  ;; counted once admitted: PIECE-DOCUMENT-EDITS (internal record of 2026-11-26)
   (incf (pd-edits (pn-document node)))
   node)
 
@@ -108,19 +111,19 @@
         collect c))
 
 (defun %pd-set-children (doc parent children)
-  (setf (aref (pd-first-children doc) parent)
-        (if children (first children) -1))
+  (journaled-setf doc (aref (pd-first-children doc) parent) (if children (first children) -1))
   (loop for rest on children
-        do (setf (aref (pd-parents doc) (first rest)) parent
-                 (aref (pd-next-siblings doc) (first rest))
-                 (if (rest rest) (second rest) -1))))
+        do (journaled-setf doc
+                           (aref (pd-parents doc) (first rest)) parent
+                           (aref (pd-next-siblings doc) (first rest)) (if (rest rest) (second rest) -1))))
 
 (defun %pd-detach (doc i)
   "Unlink a record. §4.3: a subtree deletion is NOT a tombstone — the
    records stay physically inside the parent's run, which is exactly
    why that run is now dirty."
-  (setf (aref (pd-parents doc) i) -1
-        (aref (pd-next-siblings doc) i) -1))
+  (journaled-setf doc
+                  (aref (pd-parents doc) i) -1
+                  (aref (pd-next-siblings doc) i) -1))
 
 ;;; ------------------------------------------------------------------
 ;;; Namespace carriage on insert (§4.9 + §14bis.4)
@@ -205,7 +208,7 @@
              (builder (%make-piece-builder :document doc
                                            :stack (list (cons holder -1))))
              (tops (%pd-append-with-carriage builder nodes parent-node)))
-        (setf (aref (pd-first-children doc) holder) -1)
+        (journaled-setf doc (aref (pd-first-children doc) holder) -1)
         tops)))
 
 ;;; ------------------------------------------------------------------
@@ -217,7 +220,8 @@
                                (pn-content (piece-node-at doc into))
                                (pn-content (piece-node-at doc from)))))
     (multiple-value-bind (off len) (pd-append-fresh doc combined)
-      (setf (aref (pd-content-buffers doc) into) 0
+      (journaled-setf doc
+            (aref (pd-content-buffers doc) into) 0
             (aref (pd-content-offs doc) into) off
             (aref (pd-content-lens doc) into) len
             (aref (pd-content-strings doc) into) nil))))
@@ -269,7 +273,7 @@
    the edit made them, for an editor that merges them once a set of edits
    is done (PD-NORMALISE-TEXT): XQUF 3.0 §8.2.3 merges `as a net result of
    the above steps', after deletes that address the original text nodes
-   by identity (internal record plan-0332)."
+   by identity (internal record of 2026-11-16)."
   (pd-check-edit parent-node operation)
   (let* ((doc (pn-document parent-node))
          (parent (pn-live-index parent-node))
@@ -299,7 +303,7 @@
    all — with the nodes of WITH. Returns the inserted nodes as
    piece-node handles of PARENT's document, in document order. NORMALISE
    NIL defers the text merge (%PD-SPLICE, PD-NORMALISE-TEXT). A FROM or TO
-   that is no child of PARENT is refused, nothing edited: until internal record plan-0735 it
+   that is no child of PARENT is refused, nothing edited: until internal record of 2026-12-03 it
    was taken for an open end, so an edit of a node no longer there destroyed
    its former siblings."
   (pd-check-edit parent 'pd-replace-children)
@@ -355,9 +359,9 @@
    node contains adjacent text nodes, these adjacent text nodes are merged
    into a single text node … If, as a net result of the above steps, the
    children property of some node contains an empty text node, that empty
-   text node is deleted' (internal record plan-0332). Returns PARENT and, second, a function
+   text node is deleted' (internal record of 2026-11-16). Returns PARENT and, second, a function
    of a node of its document: the node that holds its text now, the node
-   itself when it was not merged away, NIL when it was dropped (internal record plan-0739)."
+   itself when it was not merged away, NIL when it was dropped (internal record of 2026-12-04)."
   (pd-check-edit parent 'pd-normalise-text)
   (let* ((doc (pn-document parent))
          (survivor (nth-value 1 (%pd-normalise-text doc (pn-live-index parent) '()))))
@@ -367,7 +371,7 @@
                 (and record (piece-node-at doc record)))))))
 
 ;;; ------------------------------------------------------------------
-;;; A whole-document checkpoint (internal record plan-0440: XQUF 3.0 §8.2.3's atomicity)
+;;; A whole-document checkpoint (internal record of 2026-11-21: XQUF 3.0 §8.2.3's atomicity)
 ;;;
 ;;; An edit writes a piece document's columns IN PLACE (this file's head),
 ;;; so an editor that must leave no trace of a set of edits that failed
@@ -468,7 +472,7 @@
          ;; still carries, so without this the record would read as a
          ;; live attribute again without its kind ever changing back.
          (when (= 6 (aref (pd-kinds doc) hit))
-           (setf (aref (pd-kinds doc) hit) 2)
+           (journaled-setf doc (aref (pd-kinds doc) hit) 2)
            (decf (pd-tombstones doc)))
          ;; …and the handle comes back to life with it. pd-remove-
          ;; attribute stales the wrapper IN ITS SLOT rather than
@@ -477,8 +481,9 @@
          ;; and appending a fresh one.
          (let ((w (aref (pd-wrappers doc) hit)))
            (when (and w (minusp (pn-index w)))
-             (setf (pn-index w) hit)))
-         (setf (aref (pd-name-ids doc) hit) name-id
+             (journaled-setf doc (pn-index w) hit)))
+         (journaled-setf doc
+               (aref (pd-name-ids doc) hit) name-id
                (aref (pd-content-buffers doc) hit) 0
                (aref (pd-content-offs doc) hit) off
                (aref (pd-content-lens doc) hit) len
@@ -494,8 +499,11 @@
   (let ((record (pd-add-record doc 2 :parent element :name-id name-id
                                      :content-off off
                                      :content-len len)))
-    (setf (gethash element (pd-ensure-late-attributes doc))
-          (nconc (gethash element (pd-late-attributes doc)) (list record)))
+    ;; APPEND, not NCONC: an open edit set journals the list's old head, which
+    ;; a NCONC would extend in place (internal record of 2026-12-05)
+    (journaled-setf doc
+                    (gethash element (pd-ensure-late-attributes doc))
+                    (append (gethash element (pd-late-attributes doc)) (list record)))
     (pd-note-card doc element)
     (piece-node-at doc record)))
 
@@ -559,8 +567,9 @@
   (let* ((doc (pn-document element))
          (a (pn-live-index attribute)))
     (when (/= 6 (aref (pd-kinds doc) a))
-      (setf (aref (pd-kinds doc) a) 6)
-      (setf (aref (pd-content-strings doc) a) nil)
+      (journaled-setf doc
+                      (aref (pd-kinds doc) a) 6
+                      (aref (pd-content-strings doc) a) nil)
       (incf (pd-tombstones doc))
       ;; §4.9's @tombstone-accessor clarification: reaching an accessor on a tombstone means
       ;; a handle to a REMOVED attribute is being read, which is §4.8's
@@ -571,9 +580,9 @@
       ;; both sit on. The wrapper stays in its slot so a revive can
       ;; restore it and keep EQ (see pd-set-attribute).
       (let ((w (aref (pd-wrappers doc) a)))
-        (when w (setf (pn-index w) -1)))
+        (when w (journaled-setf doc (pn-index w) -1)))
       (when (and (piece-node-p attribute) (not (minusp (pn-index attribute))))
-        (setf (pn-index attribute) -1)))
+        (journaled-setf doc (pn-index attribute) -1)))
     nil))
 
 ;;; ------------------------------------------------------------------
@@ -588,7 +597,7 @@
    that deletion, and the merge of the text it leaves adjacent, to
    PD-NORMALISE-TEXT (%PD-SPLICE): the text node stays in its place,
    empty, so a later edit of the same set still finds it there (XQUF 3.0
-   §8.2.3; internal record plan-0735)."
+   §8.2.3; internal record of 2026-12-03)."
   (pd-check-edit node 'pd-set-content)
   (let* ((doc (pn-document node))
          (i (pn-live-index node))
@@ -604,7 +613,8 @@
          nil))
       (t
        (multiple-value-bind (off len) (pd-append-fresh doc string)
-         (setf (aref (pd-content-buffers doc) i) 0
+         (journaled-setf doc
+               (aref (pd-content-buffers doc) i) 0
                (aref (pd-content-offs doc) i) off
                (aref (pd-content-lens doc) i) len
                (aref (pd-content-strings doc) i) nil))
@@ -637,7 +647,7 @@
    XQUF 3.0 §8.2.7 upd:propagateNamespace propagates a binding whose
    `$prefix as xs:NCName' — never the empty prefix — and F&O 4.0 fn:update
    gives a renamed element's in-scope namespaces `a binding for the prefix and
-   the namespace URI of its new name', its children none (internal record plan-0659: QT4
+   the namespace URI of its new name', its children none (internal record of 2026-11-30: QT4
    namespace-errors-q16, fn-update-xquf-namespace-errors-q16). For an
    element being built (a piece builder's) as well as an edited one."
   (push-ns-declaration (pn-document element) (pn-live-index element) (cons "" default))
@@ -676,7 +686,7 @@
    reader derives from the name, IN-SCOPE-NAMESPACE-BINDINGS) is declared
    on the element first (%PD-KEEP-NAMESPACES), as XQUF 3.0 §5.6 has a copy
    keep them: `all in-scope-namespaces of the original element are
-   retained in the new copy'. Until internal record plan-0456 (decision 733) a renamed
+   retained in the new copy'. Until internal record of 2026-11-22 (decision of 2026-11-22) a renamed
    copy dropped its old prefix's binding, from itself and its
    descendants (QT4 upd-transform-with-021, id-rename-expr-033, -059)."
   (pd-check-edit node 'pd-rename)
@@ -685,7 +695,7 @@
          (prefix (or prefix ""))
          (uri (or uri ""))
          (before (and (eq (node-type node) :element) (in-scope-namespace-bindings node))))
-    (setf (aref (pd-name-ids doc) i) (pd-intern-name doc prefix local uri))
+    (journaled-setf doc (aref (pd-name-ids doc) i) (pd-intern-name doc prefix local uri))
     (case (node-type node)
       (:element
        (%pd-keep-namespaces doc node before prefix)
@@ -804,7 +814,7 @@
     (setf (gethash old map) new)
     (when (= kind 1)
       ;; the RECORDS: ATTRIBUTES would add what a schema gives a typed element
-      ;; by default, made at each reading and stored nowhere (internal record plan-0746)
+      ;; by default, made at each reading and stored nowhere (internal record of 2026-12-04)
       (let ((attributes (pn-attributes node)))
         (incf dropped (%pd-count-tombstones doc old))
         (setf (aref (pd-attr-counts doc) new) (length attributes))
@@ -858,7 +868,11 @@
    is deliberately no separate \"flatten\" entity.
 
    §14bis.1: the block is appended to the SAME document, root case
-   included; a rebuild never changes the document."
+   included; a rebuild never changes the document.
+
+   Refused while an edit set is open (EDIT-INSIDE-EDIT-SET): the set's
+   journal addresses records by index, which a rebuild moves (internal record of 2026-12-05)."
+  (when *edit-set* (error 'edit-inside-edit-set :node node :operation 'pd-rebuild))
   (pd-check-edit node 'pd-rebuild)
   (let* ((doc (pn-document node))
          (old (pn-live-index node))

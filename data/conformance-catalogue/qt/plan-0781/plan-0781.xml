@@ -1,0 +1,704 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2010/09/qt-fots-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0781">
+  <description>internal record of 2026-12-05's text-derived cells (70 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0781-q-dup-allow-duplicate-names" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-allow-duplicate-names (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-allow-duplicate-names-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-byte-order-mark" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-byte-order-mark (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-byte-order-mark-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-cdata-section-elements" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-cdata-section-elements (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-cdata-section-elements-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-doctype-public" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-doctype-public (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-doctype-public-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-doctype-system" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-doctype-system (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-doctype-system-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-encoding" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-encoding (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-encoding-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-escape-uri-attributes" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-escape-uri-attributes (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-escape-uri-attributes-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-html-version" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-html-version (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-html-version-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-include-content-type" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-include-content-type (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-include-content-type-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-indent" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-indent (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-indent-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-item-separator" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-item-separator (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-item-separator-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-json-node-output-method" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-json-node-output-method (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-json-node-output-method-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-media-type" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-media-type (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-media-type-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-method" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-method (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-method-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-normalization-form" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-normalization-form (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-normalization-form-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-omit-xml-declaration" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-omit-xml-declaration (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-omit-xml-declaration-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-standalone" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-standalone (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-standalone-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-suppress-indentation" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-suppress-indentation (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-suppress-indentation-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-undeclare-prefixes" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-undeclare-prefixes (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-undeclare-prefixes-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-use-character-maps" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-use-character-maps (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-use-character-maps-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-version" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-version (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a parameter given twice: the count of distinct node names is not the count of children (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-version-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-allow-duplicate-names" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-allow-duplicate-names (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-allow-duplicate-names-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-byte-order-mark" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-byte-order-mark (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-byte-order-mark-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-cdata-section-elements" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-cdata-section-elements (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-cdata-section-elements-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-doctype-public" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-doctype-public (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-doctype-public-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-doctype-system" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-doctype-system (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-doctype-system-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-encoding" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-encoding (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-encoding-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-escape-uri-attributes" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-escape-uri-attributes (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-escape-uri-attributes-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-html-version" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-html-version (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-html-version-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-include-content-type" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-include-content-type (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-include-content-type-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-indent" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-indent (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-indent-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-json-node-output-method" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-json-node-output-method (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-json-node-output-method-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-method" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-method (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-method-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-normalization-form" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-normalization-form (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-normalization-form-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-omit-xml-declaration" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-omit-xml-declaration (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-omit-xml-declaration-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-standalone" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-standalone (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-standalone-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-suppress-indentation" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-suppress-indentation (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-suppress-indentation-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-bad-undeclare-prefixes" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-bad-undeclare-prefixes (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a value outside the parameter's type in the schema: the lax validation fails (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-bad-undeclare-prefixes-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-unknown-output" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-unknown-output (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: an output:* element naming no parameter: the root's content model (the substitution group or xs:any ##other) refuses it (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-unknown-output-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-unknown-nons" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-unknown-nons (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a child in no namespace: refused by the root's content model (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-unknown-nons-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-root-attr" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-root-attr (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a no-namespace attribute on the root, whose type has none (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-root-attr-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-param-attr" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-param-attr (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a second no-namespace attribute on a parameter (base-param-type allows ##other only) (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-param-attr-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-no-value" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-no-value (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a parameter without its required value attribute (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-no-value-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-cm-twice" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-cm-twice (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: a character mapped twice: the use-character-maps expression yields two strings (SEPM0018); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-cm-twice-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-cm-long" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-cm-long (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: character= of two characters: char-type has length 1 (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-cm-long-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-dup-other" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance">
+    <description>internal record of 2026-12-05: s2-cells.txt q-dup-other (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance: an element of another namespace given twice: the count is over every child, */node-name(.) (SEPM0019); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-dup-other-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-wrong-root" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0115 spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-wrong-root (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0115): XQuery 3.1 §2.2.4: XQST0115 when the document yields a serialization error; Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: a root other than output:serialization-parameters: the document is invalid (SEPM0017); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-wrong-root-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0115"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-missing" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0119">
+    <description>internal record of 2026-12-05: s2-cells.txt q-missing (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0119): XQuery 3.1 §2.2.4: XQST0119 when the processor cannot produce an XDM instance from the output:parameter-document value (no document at the location); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-missing-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-serialization-error code="XQST0119"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-not-well-formed" ccx:spec-anchor="spec:xquery-31#id-serialization spec:xquery-31#ERRXQST0119 spec:xquery-31#ERRXQST0115">
+    <description>internal record of 2026-12-05: s2-cells.txt q-not-well-formed (door Q, XQuery output:parameter-document declaration; the text's answer there: err XQST0119|XQST0115): XQuery 3.1 §2.2.4: an ill-formed document yields no XDM instance (XQST0119) or a serialization error (XQST0115); cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-not-well-formed-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <any-of><assert-serialization-error code="XQST0119"/><assert-serialization-error code="XQST0115"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-allow-duplicate-names" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-allow-duplicate-names (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: allow-duplicate-names given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-allow-duplicate-names-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-byte-order-mark" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-byte-order-mark (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: byte-order-mark given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-byte-order-mark-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-cdata-section-elements" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-cdata-section-elements (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&lt;e1&gt;&lt;!\\[CDATA\\[a\\]\\]&gt;&lt;/e1&gt;&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: cdata-section-elements given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-cdata-section-elements-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-doctype-public" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-doctype-public (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: doctype-public given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-doctype-public-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-doctype-system" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-doctype-system (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: doctype-system given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-doctype-system-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-encoding" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-encoding (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: encoding given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-encoding-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-escape-uri-attributes" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-escape-uri-attributes (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: escape-uri-attributes given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-escape-uri-attributes-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-html-version" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-html-version (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: html-version given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-html-version-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-include-content-type" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-include-content-type (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: include-content-type given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-include-content-type-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-indent" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-indent (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: indent given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-indent-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-item-separator" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-item-separator (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: item-separator given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-item-separator-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-json-node-output-method" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-json-node-output-method (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: json-node-output-method given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-json-node-output-method-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-media-type" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-media-type (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: media-type given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-media-type-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-method" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-method (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: method given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-method-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-normalization-form" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-normalization-form (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: normalization-form given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-normalization-form-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-omit-xml-declaration" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-omit-xml-declaration (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: omit-xml-declaration given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-omit-xml-declaration-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-standalone" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-standalone (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: standalone given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-standalone-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-suppress-indentation" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-suppress-indentation (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: suppress-indentation given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-suppress-indentation-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-undeclare-prefixes" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-undeclare-prefixes (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: undeclare-prefixes given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-undeclare-prefixes-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-use-character-maps" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-use-character-maps (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&lt;e1&gt;A&lt;/e1&gt;&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: use-character-maps given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-use-character-maps-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0781-q-ok-version" ccx:spec-anchor="spec:xquery-31#id-serialization spec:ser-31#serparams-in-xdm-instance spec:ser-31#serparams-schema">
+    <description>internal record of 2026-12-05: s2-cells.txt q-ok-version (door Q, XQuery output:parameter-document declaration; the text's answer there: re [&quot;+&gt;a&lt;|CDATA\\[a&quot;]): XQuery 3.1 §2.2.4 with Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data Model Instance and Serialization 3.1 B Schema for Serialization Parameters: version given a value inside its type, read without XQST0115; only the absence of the error and the query's result (string abz) are observable here, not its serialization; cl=meets</description>
+    <created by="plan-0781" on="2026-12-05"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="serialization"/>
+    <test>declare namespace output = 'http://www.w3.org/2010/xslt-xquery-serialization'; declare option output:parameter-document 'q-ok-version-params.xml';  &lt;doc&gt;&lt;e1&gt;a&lt;/e1&gt;&lt;e2&gt;b&lt;/e2&gt;&lt;p&gt;z&lt;/p&gt;&lt;/doc&gt;</test>
+    <result>
+      <assert-string-value>abz</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

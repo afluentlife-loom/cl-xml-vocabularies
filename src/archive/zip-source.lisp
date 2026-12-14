@@ -38,10 +38,11 @@
              write the vector to a pathname or use a stream."))))
 
 (defun %list-entry-names (zip-handle)
-  "Return a list of entry-name strings in archive order. Uses
-   zip:do-zipfile-entries to walk the directory."
+  "Return a list of entry-name strings in archive order — the walk of
+   ZIP-ORDER:DO-ZIP-ENTRIES, not ZIP:DO-ZIPFILE-ENTRIES, which is the zip
+   library's hash-table order (the host's: internal record of 2026-12-14)."
   (let ((names '()))
-    (zip:do-zipfile-entries (name entry zip-handle)
+    (cl-xml-vocabularies/zip-order:do-zip-entries (name entry zip-handle)
       (declare (ignore entry))
       (push name names))
     (nreverse names)))

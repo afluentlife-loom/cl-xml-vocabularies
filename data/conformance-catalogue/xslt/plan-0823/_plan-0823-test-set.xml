@@ -1,0 +1,768 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0823">
+  <description>internal record of 2026-12-06's text-derived cells (50 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0823-f2-doc-is-document-abs-none" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the URI is passed to fn:doc, one node; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-doc-is-document-abs-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-document-is-doc-abs-none" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the URI is passed to fn:doc, one node; document() read first; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-document-is-doc-abs-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-annotation-document-first-abs-none" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the document is fn:doc's, typed as fn:doc's whatever fn:doc's policy (F&amp;O 3.1 §14.6.1 fn:doc, implementation-defined); cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-annotation-document-first-abs-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-doc-is-document-rel-none" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the URI is passed to fn:doc, one node; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-doc-is-document-rel-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-document-is-doc-rel-none" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the URI is passed to fn:doc, one node; document() read first; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-document-is-doc-rel-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-annotation-document-first-rel-none" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the document is fn:doc's, typed as fn:doc's whatever fn:doc's policy (F&amp;O 3.1 §14.6.1 fn:doc, implementation-defined); cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-annotation-document-first-rel-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-doc-is-document-mixed-none" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the URI is passed to fn:doc, one node; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-doc-is-document-mixed-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-document-is-doc-mixed-none" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the URI is passed to fn:doc, one node; document() read first; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-document-is-doc-mixed-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-annotation-document-first-mixed-none" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the document is fn:doc's, typed as fn:doc's whatever fn:doc's policy (F&amp;O 3.1 §14.6.1 fn:doc, implementation-defined); cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-annotation-document-first-mixed-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-doc-spellings-none" ccx:spec-anchor="spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: F&amp;O 3.1 §14.6.1 fn:doc: the same URI after resolution to an absolute URI, the same document node; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-doc-spellings-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-fragment-none" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the fragment removed, fn:doc's document, the element it identifies; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-fragment-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-doc-is-document-abs-m" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the URI is passed to fn:doc, one node; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-doc-is-document-abs-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-document-is-doc-abs-m" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the URI is passed to fn:doc, one node; document() read first; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-document-is-doc-abs-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-annotation-document-first-abs-m" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the document is fn:doc's, typed as fn:doc's whatever fn:doc's policy (F&amp;O 3.1 §14.6.1 fn:doc, implementation-defined); cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-annotation-document-first-abs-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-doc-is-document-rel-m" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the URI is passed to fn:doc, one node; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-doc-is-document-rel-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-document-is-doc-rel-m" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the URI is passed to fn:doc, one node; document() read first; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-document-is-doc-rel-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-annotation-document-first-rel-m" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the document is fn:doc's, typed as fn:doc's whatever fn:doc's policy (F&amp;O 3.1 §14.6.1 fn:doc, implementation-defined); cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-annotation-document-first-rel-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-doc-is-document-mixed-m" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the URI is passed to fn:doc, one node; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-doc-is-document-mixed-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-document-is-doc-mixed-m" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the URI is passed to fn:doc, one node; document() read first; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-document-is-doc-mixed-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-annotation-document-first-mixed-m" ccx:spec-anchor="spec:xslt-30#func-document spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the document is fn:doc's, typed as fn:doc's whatever fn:doc's policy (F&amp;O 3.1 §14.6.1 fn:doc, implementation-defined); cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-annotation-document-first-mixed-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-doc-spellings-m" ccx:spec-anchor="spec:fn-31#func-doc">
+    <description>internal record of 2026-12-06: F&amp;O 3.1 §14.6.1 fn:doc: the same URI after resolution to an absolute URI, the same document node; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-doc-spellings-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f2-fragment-m" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-06: XSLT 3.0 §20.1 fn:document: the fragment removed, fn:doc's document, the element it identifies; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f2-fragment-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>true</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f3-sd-tree-lax-v-none" ccx:spec-anchor="spec:xslt-30#validating-constructed-nodes spec:xdm-31#PSVI2NodeTypes spec:xslt-30#source-document-validation spec:xslt-30#validating-document-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: lax, notKnown, xs:anyType; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f3-sd-tree-lax-v-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/A[ 042 ]A[ true ]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f3-sd-tree-lax-v-o" ccx:spec-anchor="spec:xslt-30#validating-constructed-nodes spec:xdm-31#PSVI2NodeTypes spec:xslt-30#source-document-validation spec:xslt-30#validating-document-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: lax, notKnown, xs:anyType; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f3-sd-tree-lax-v-o.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/A[ 042 ]A[ true ]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f3-sd-tree-lax-a-none" ccx:spec-anchor="spec:xslt-30#validating-constructed-nodes spec:xdm-31#PSVI2NodeTypes spec:xslt-30#source-document-validation spec:xslt-30#validating-document-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: lax, notKnown, xs:anyType; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f3-sd-tree-lax-a-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/A[ 042 ]A[ true ]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-sd-tree-lax-v-m" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#source-document-validation spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-sd-tree-lax-v-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-sd-tree-lax-a-a" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#source-document-validation spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-sd-tree-lax-a-a.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-sd-tree-strict-v-m" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#source-document-validation spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-sd-tree-strict-v-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-sd-tree-strict-a-a" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#source-document-validation spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-sd-tree-strict-a-a.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f3-sd-stream-lax-v-none" ccx:spec-anchor="spec:xslt-30#validating-constructed-nodes spec:xdm-31#PSVI2NodeTypes spec:xslt-30#source-document-validation spec:xslt-30#validating-document-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: lax, notKnown, xs:anyType; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f3-sd-stream-lax-v-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/A[ 042 ]A[ true ]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f3-sd-stream-lax-v-o" ccx:spec-anchor="spec:xslt-30#validating-constructed-nodes spec:xdm-31#PSVI2NodeTypes spec:xslt-30#source-document-validation spec:xslt-30#validating-document-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: lax, notKnown, xs:anyType; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f3-sd-stream-lax-v-o.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/A[ 042 ]A[ true ]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f3-sd-stream-lax-a-none" ccx:spec-anchor="spec:xslt-30#validating-constructed-nodes spec:xdm-31#PSVI2NodeTypes spec:xslt-30#source-document-validation spec:xslt-30#validating-document-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: lax, notKnown, xs:anyType; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f3-sd-stream-lax-a-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/A[ 042 ]A[ true ]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-sd-stream-lax-v-m" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#source-document-validation spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-sd-stream-lax-v-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-sd-stream-lax-a-a" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#source-document-validation spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-sd-stream-lax-a-a.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-sd-stream-strict-v-m" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#source-document-validation spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-sd-stream-strict-v-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-sd-stream-strict-a-a" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#source-document-validation spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-sd-stream-strict-a-a.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f3-merge-tree-lax-v-none" ccx:spec-anchor="spec:xslt-30#validating-constructed-nodes spec:xdm-31#PSVI2NodeTypes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-document-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: lax, notKnown, xs:anyType; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f3-merge-tree-lax-v-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/A[ 042 ]A[ true ]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f3-merge-tree-lax-v-o" ccx:spec-anchor="spec:xslt-30#validating-constructed-nodes spec:xdm-31#PSVI2NodeTypes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-document-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: lax, notKnown, xs:anyType; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f3-merge-tree-lax-v-o.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/A[ 042 ]A[ true ]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f3-merge-tree-lax-a-none" ccx:spec-anchor="spec:xslt-30#validating-constructed-nodes spec:xdm-31#PSVI2NodeTypes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-document-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: lax, notKnown, xs:anyType; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f3-merge-tree-lax-a-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/A[ 042 ]A[ true ]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-merge-tree-lax-v-m" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-merge-tree-lax-v-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-merge-tree-lax-a-a" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-merge-tree-lax-a-a.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-merge-tree-strict-v-m" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-merge-tree-strict-v-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-merge-tree-strict-a-a" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-merge-tree-strict-a-a.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f3-merge-stream-lax-v-none" ccx:spec-anchor="spec:xslt-30#validating-constructed-nodes spec:xdm-31#PSVI2NodeTypes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-document-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: lax, notKnown, xs:anyType; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f3-merge-stream-lax-v-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/A[ 042 ]A[ true ]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f3-merge-stream-lax-v-o" ccx:spec-anchor="spec:xslt-30#validating-constructed-nodes spec:xdm-31#PSVI2NodeTypes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-document-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: lax, notKnown, xs:anyType; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f3-merge-stream-lax-v-o.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/A[ 042 ]A[ true ]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f3-merge-stream-lax-a-none" ccx:spec-anchor="spec:xslt-30#validating-constructed-nodes spec:xdm-31#PSVI2NodeTypes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-document-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: lax, notKnown, xs:anyType; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f3-merge-stream-lax-a-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/A[ 042 ]A[ true ]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-merge-stream-lax-v-m" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-merge-stream-lax-v-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-merge-stream-lax-a-a" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-merge-stream-lax-a-a.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-merge-stream-strict-v-m" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-merge-stream-strict-v-m.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0823-f4-merge-stream-strict-a-a" ccx:spec-anchor="spec:xslt-30#validating-document-nodes spec:xslt-30#merge-input-sequences spec:xslt-30#validating-constructed-nodes">
+    <description>internal record of 2026-12-06: XSLT 3.0 §25.4.2 Validating Document Nodes: the document validated inside a literal result element, its annotations kept; cl=meets at 6aa16cb70</description>
+    <created by="plan-0823" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0823-f4-merge-stream-strict-a-a.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r>T/S[042]S[true]</r>]]></assert-xml>
+    </result>
+  </test-case>
+</test-set>

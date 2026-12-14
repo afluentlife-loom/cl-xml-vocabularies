@@ -3,9 +3,10 @@
 ## Reporting a problem
 
 Please report a suspected vulnerability **privately**, not in a public
-issue. The private channel (GitHub private vulnerability reporting, or a
-contact address) is **to be decided before publication**; until it is
-stated here, there is no supported way to report one.
+issue: email the maintainer, David Hart, at `david@afluentlife.com`. Say
+which commit you tested, and include the smallest stylesheet, query or
+document that shows the problem and what it lets an attacker do. Reports
+go to him personally; there is no security team or embargo process.
 
 There are no supported releases yet: only the default branch.
 
@@ -33,7 +34,7 @@ enforces it; where nothing enforces a policy, it says so. What holds today:
   untrusted nested code: every trust cell NIL, no xsl:evaluate inside it,
   its returned function items marked (src/xslt/instructions.lisp). A 3.0
   stylesheet has no such attribute; its target keeps the stylesheet's trust
-  (internal record plan-0161, decision 78).
+  (internal record of 2026-11-09, decision of 2026-11-10).
 - **External entities and DTDs (trust-external), closed by default.** A
   parse by the scaffold reader fetches an external DTD subset or external
   entity only when `cl-xml-vocabularies/dom:*trust-external*` is true, and
@@ -41,8 +42,8 @@ enforces it; where nothing enforces a policy, it says so. What holds today:
   identifier with any URI scheme first (it is never fetched, at any trust:
   an XHTML DOCTYPE naming an http: DTD parses as before), then, when the
   special is false, refuses before it opens anything
-  (src/dom/scaffold.lisp). The special is **NIL by default** (decision 716,
-  internal record plan-0442, closing internal record plan-0433's external-entity door): a parse no caller
+  (src/dom/scaffold.lisp). The special is **NIL by default** (decision of 2026-11-21,
+  internal record of 2026-11-21, closing internal record of 2026-11-21's external-entity door): a parse no caller
   grants — `cl-xml-vocabularies/dom:parse-xml` of a document another party
   sent, the principal source, a stylesheet module — resolves no external
   identifier, and a reference to one, or an external subset, is
@@ -63,7 +64,7 @@ enforces it; where nothing enforces a policy, it says so. What holds today:
   `nav:parse-file-to-stp` (the optional dom-stp system) — and give cxml
   `cl-xml-vocabularies/dom:trusted-entity-resolver`, which asks the same
   special in the same order, so they too fetch an external subset or
-  entity only when the host grants it (decision 726, internal record plan-0453; until then
+  entity only when the host grants it (decision of 2026-11-21, internal record of 2026-11-22; until then
   they fetched whatever the special said). **At the host's door** —
   `dom:parse-xml`, a transform's principal source (tree or streamed), the
   two cxml parses — a refusal reaches the host as `err:FODC0016 — DOOR:
@@ -80,7 +81,7 @@ enforces it; where nothing enforces a policy, it says so. What holds today:
   installed, the handler's `handle-doc` parses a fetched document with
   `*trust-external*` bound to NIL whatever the caller's door allows, so an
   external subset or entity a remote document names is refused (FODC0016
-  at the door) rather than read from the local file system (internal record plan-0147).
+  at the door) rather than read from the local file system (internal record of 2026-11-09).
 - **EXPath File is behind its own trust.** The optional
   `cl-xml-vocabularies/expath-file` system registers its functions when
   loaded, but every one calls `file-door` first, which refuses with
@@ -89,7 +90,7 @@ enforces it; where nothing enforces a policy, it says so. What holds today:
   canonical form (`..` and symbolic links resolved) lies outside it
   (src/expath/file.lisp), asking `trust-admits-path-p`
   (src/dom/scaffold.lisp) — the ONE reading of a NIL / T / directory cell
-  that fn:put, the read cell below and XLink share (internal record plan-0161, decision 76).
+  that fn:put, the read cell below and XLink share (internal record of 2026-11-09, decision of 2026-11-10).
   The default is NIL. EXPath Binary (optional,
   `cl-xml-vocabularies/expath-binary`) touches no file.
 - **fn:put is behind EXPath File's trust.** With the XQuery Update Facility
@@ -99,14 +100,14 @@ enforces it; where nothing enforces a policy, it says so. What holds today:
   directory reading: NIL (the default) refuses every fn:put with FODC0016, a
   directory refuses a path outside it (src/xquery-update/eval.lisp). There
   is one write-trust cell; fn:put's own `*file-write-trust*` was retired by
-  internal record plan-0147.
+  internal record of 2026-11-09.
 - **XLink linkbases** are retrieved by `load-linkbases` only as
   `cl-xml-vocabularies/xlink:*linkbase-trust*` admits them —
   `%linkbase-trusted-p`: NIL (the default) refuses every retrieval, T
   admits any, a directory admits file: URIs within it by
   `trust-admits-path-p`'s reading — the whole path canonical, so a link
   inside the directory that leads out of it is refused — and no other URI,
-  so no network (src/xlink/xlink.lisp; internal record plan-0161, decision 76: until then
+  so no network (src/xlink/xlink.lisp; internal record of 2026-11-09, decision of 2026-11-10: until then
   only the file's directory was resolved, and a file link leading out was
   admitted).
 - **The SPARQL reader** no longer evaluates input through the Lisp reader
@@ -133,7 +134,7 @@ enforces it; where nothing enforces a policy, it says so. What holds today:
   it probes the path; `FROM`'s loader `try-load-iri-as-graph`, which answers
   an empty graph for an IRI it cannot load, lets the refusal through, and
   `LOAD SILENT` swallows it as it swallows any failure — nothing is read;
-  internal record plan-0161, decision 78); and both result-delivery backends'
+  internal record of 2026-11-09, decision of 2026-11-10); and both result-delivery backends'
   `deliver-result-document`, which refuse before anything is buffered, so a
   refused delivery writes no result at all. The condition is
   `cl-xml-vocabularies/dom:path-untrusted`, an error whose report carries
@@ -142,14 +143,14 @@ enforces it; where nothing enforces a policy, it says so. What holds today:
   refused reference, without probing it. The cell is asked AFTER the host's
   own answers — a `:document-resolver`, the mirror
   `cl-xml-vocabularies/fn:*uri-resource-overrides*`, the available
-  documents and collections — which are the caller's allow-list. (internal record plan-0147.)
+  documents and collections — which are the caller's allow-list. (internal record of 2026-11-09.)
 - **A root directory admits no network.** Under NIL or a directory the
   optional http(s) handler retrieves nothing — `trusted-fetch` asks for T
   (src/http/http-scheme.lisp) — and XLink's directory admits only file:
   IRIs (`%linkbase-trusted-p`, above). There is no separate network cell: a
   host that sets a root and wants http(s) documents supplies them itself,
   through its `:document-resolver` or the mirror, which are asked before
-  any cell (internal record plan-0161, decision 79).
+  any cell (internal record of 2026-11-09, decision of 2026-11-10).
 - **Locale names stay in the engine's data.** A collation URI's `lang` and
   a `lang` given to number formatting name a file under data/cldr/; a lang
   holding `/` or `..` names no shipped data, whatever the trust, and no
@@ -157,7 +158,7 @@ enforces it; where nothing enforces a policy, it says so. What holds today:
   src/collation/tailoring.lisp; `rbnf-locale`, src/fn/rbnf.lisp). The
   engine reads its own CLDR files at its own trust, `*trust-external*` T for
   their DTD, so number formatting works inside untrusted nested code
-  (`%cldr-document-element`, src/fn/rbnf.lisp). (internal record plan-0161, decision 78.)
+  (`%cldr-document-element`, src/fn/rbnf.lisp). (internal record of 2026-11-09, decision of 2026-11-10.)
 - **The environment** is open: fn:environment-variable and
   fn:available-environment-variables read
   `cl-xml-vocabularies/fn::*environment-variables*`, whose default
@@ -171,8 +172,8 @@ enforces it; where nothing enforces a policy, it says so. What holds today:
   `call-with-nested-code-trust` binds the cell
   `cl-xml-vocabularies/dom:*trust-environment*` to NIL, under which both
   functions answer the empty sequence; a function item the trusted caller
-  made reads the caller's environment again (internal record plan-0324, decision 519, which
-  reverses the environment half of decision 77a — until then untrusted code
+  made reads the caller's environment again (internal record of 2026-11-15, decision of 2026-11-15, which
+  reverses the environment half of decision of 2026-11-09 — until then untrusted code
   kept the caller's environment).
 
 What is **open** (in the hardening note's priority order):
@@ -185,8 +186,8 @@ What is **open** (in the hardening note's priority order):
    `(cl-xml-vocabularies/dom:call-with-nested-code-trust nil thunk)`: every
    cell NIL, so fn:doc, fn:doc-available, unparsed-text, unparsed-text-lines,
    unparsed-text-available, collection and json-doc of a file URI refuse
-   (FODC0016, or false), and its parses fetch nothing (internal record plan-0442 measured
-   each; decision 716). A host's **`:document-resolver` is
+   (FODC0016, or false), and its parses fetch nothing (internal record of 2026-11-21 measured
+   each; decision of 2026-11-21). A host's **`:document-resolver` is
    not a deny**: it is asked only by `resolve-and-parse-document` — always
    for `document()`, but for `fn:doc` only when no scheme handler answered
    first (`%doc-string` calls `dispatch-uri-doc` before it, so
@@ -220,7 +221,7 @@ What is **open** (in the hardening note's priority order):
    raw delivery's sequences, maps and arrays at any depth, the value the
    post-process function receives (`%fn-transform-mark-results`,
    src/xslt/fn-transform.lisp) — and in an untrusted loaded module's
-   variables (`fn:load-xquery-module`) (internal record plan-0161, decision 77b).
+   variables (`fn:load-xquery-module`) (internal record of 2026-11-09, decision of 2026-11-09).
    `trusted: true()` gives the caller's trust, never more:
    an inner trusted call under an untrusted outer one stays untrusted.
    Resources the caller made available (its resolver, its mirror, its
@@ -228,10 +229,10 @@ What is **open** (in the hardening note's priority order):
    merely READ is not among them: fn:doc's execution-scope cache is keyed by
    the trust of the code that asks (`documents-by-uri-key`,
    src/fn/runtime.lisp), so untrusted code's fn:doc of it meets the door
-   (internal record plan-0324, decision 518). An untrusted module's `import module` asks the
+   (internal record of 2026-11-15, decision of 2026-11-15). An untrusted module's `import module` asks the
    read cell for every module file, the host's `*module-locations*`
-   included (`library-module-truenames`, src/xquery/eval.lisp; internal record plan-0324,
-   decision 520). Under 3.1, whose option tables have
+   included (`library-module-truenames`, src/xquery/eval.lisp; internal record of 2026-11-15,
+   decision of 2026-11-15). Under 3.1, whose option tables have
    no such key, the option is not read and nested code has the caller's
    trust. `xsl:evaluate`'s own `trusted` attribute (XSLT 4.0) is read the
    same way (above); xsl:evaluate is off unless the host enables it.
@@ -246,13 +247,13 @@ What is **open** (in the hardening note's priority order):
    closes or confines it (above).
 4. **XInclude** (src/xinclude/) has two doors, and only one asks trust.
    Called by a host — `resolve`, `resolve-file` — it stays a host-invoked
-   processor, by decision (internal record plan-0161, decision 78): it reads any local file
+   processor, by decision (internal record of 2026-11-09, decision of 2026-11-10): it reads any local file
    an `xi:include` names (`resolve-href-relative-to`, `acquire`), with no
    trust check, because only a host calls it — a host that runs it over
    untrusted input confines it itself. Reached by a stylesheet or a query —
    F&O 4.0's `xinclude` option of fn:doc, fn:doc-available, fn:parse-xml
-   and XSLT's document(), through `fn::*xinclude-hook*` (internal record plan-0542,
-   decision 894) — it is `fn-option-processor`, whose `acquire` asks,
+   and XSLT's document(), through `fn::*xinclude-hook*` (internal record of 2026-11-26,
+   decision of 2026-11-25) — it is `fn-option-processor`, whose `acquire` asks,
    before anything is probed, the two cells every fn: door asks:
    `*trust-external*` as the door bound it (F&O 4.0's trust-external
    covers documents referenced by XInclude elements; absent means false

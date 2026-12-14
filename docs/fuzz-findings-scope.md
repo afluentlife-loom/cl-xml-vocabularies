@@ -1,5 +1,7 @@
 # Fuzz findings — scoped against the in-flight architecture work
 
+<!-- audience: contributor -->
+
 Scoped 2026-08-23 from the Stage 0 ledger (`data/fuzz-findings/`, 27
 entries, commit 409ad80). Every mechanism below was verified in a
 COLD image; see "The warm image lied" for why that matters.

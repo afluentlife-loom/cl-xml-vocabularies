@@ -73,7 +73,7 @@
    error.communication …), each once, in the order first raised, joined by
    spaces — as its trace notes them (TRACE-NOTE :error); NIL for none. The
    suite's own error names: the code a failing test is registered with
-   (internal record plan-0658, decision 1120)."
+   (internal record of 2026-12-01, decision of 2026-11-29)."
   (let ((names '()))
     (dolist (entry (session-trace session))
       (dolist (note (trace-entry-notes entry))
@@ -84,7 +84,7 @@
 (defun run-w3c-test (id &key (macrostep-limit 2000))
   "Run test ID. (values RESULT DETAIL HOST CODE), RESULT :PASS, :FAIL, :ERROR
    or :SKIP, HOST the host it ran on (NIL when it did not run), CODE what a
-   result that is not a pass is registered with (internal record plan-0658, decision 1120):
+   result that is not a pass is registered with (internal record of 2026-12-01, decision of 2026-11-29):
    a :FAIL's error events (SESSION-ERROR-EVENTS), an :ERROR's condition."
   (let ((test (find id (manifest-tests) :key #'first :test #'string=)))
     (unless test (error "no test ~a in the manifest" id))
@@ -115,7 +115,7 @@
 (defun run-w3c-suite (&key only)
   "Every test of the manifest (or ONLY, a list of ids): (ID CONFORMANCE
    RESULT DETAIL TRACE CODE) each, in manifest order, TRACE the run's traces
-   (HOST-TRACE-XML) when it passed, CODE RUN-W3C-TEST's (internal record plan-0658). The
+   (HOST-TRACE-XML) when it passed, CODE RUN-W3C-TEST's (internal record of 2026-12-01). The
    converted files are removed after."
   (unwind-protect
        (loop for (id conformance) in (manifest-tests)
@@ -142,9 +142,9 @@
 
 (defun test-w3c-suite ()
   "The IRP XPath subset, test by test against scxml/test/w3c-expected.sexp:
-   every mandatory and optional test as recorded there (internal record plan-0560 H2 b).
-   Each test is recorded for the gate's case register too (internal record plan-0658,
-   decision 1120): a pass by its id, a skip with its reason, a failure with
+   every mandatory and optional test as recorded there (internal record of 2026-11-26 H2 b).
+   Each test is recorded for the gate's case register too (internal record of 2026-12-01,
+   decision of 2026-11-29): a pass by its id, a skip with its reason, a failure with
    its error events and a digest of its detail (the state it ended in and
    its logs), an error with its condition — so a booked failure (241, 244)
    whose end or error events move is red there, though the verdict

@@ -129,7 +129,7 @@
             "graphemes" "characters" "char"
             ;; the sequence family (afl-f4 F2). spec:fn-40@2026-09-15#func-subsequence-where “fn:subsequence-where”,
             ;; which the draft of 13 October 2026 retired, is no longer declared: its
-            ;; definition went (internal record plan-0182), and a declared name has one
+            ;; definition went (internal record of 2026-11-11), and a declared name has one
             ;; (SWIFT-EMIT::DECLARED-NOT-IMPLEMENTED is empty);
             ;; EVAL::+FN-RETIRED-BY-DRAFT+ still refuses the name as XPST0017
             "index-where" "take-while" "do-until" "while-do"
@@ -150,7 +150,7 @@
             "decode-from-uri" "parse-uri" "build-uri"
             ;; spec:fn-40@2026-09-15#func-csv-to-arrays “fn:csv-to-arrays”, retired by the draft of
             ;; 13 October 2026, is no longer declared: its definition went
-            ;; (internal record plan-0182); EVAL::+FN-RETIRED-BY-DRAFT+ refuses the name
+            ;; (internal record of 2026-11-11); EVAL::+FN-RETIRED-BY-DRAFT+ refuses the name
             "parse-csv" "csv-to-xml"
             "element-to-map-plan" "element-to-map" "map-to-element"
             "collation" "collation-available" "hash"
@@ -168,7 +168,7 @@
             "parse-html" "html-doc"
             ;; the J1 queue (2026-10-14): spec:fn-40#functions-on-jnodes “Functions on JNodes”.
             ;; spec:fn-40@2026-09-15#func-jposition “fn:jposition”, which the draft of 13
-            ;; October 2026 retired, is no longer declared: its definition went (internal record plan-0180),
+            ;; October 2026 retired, is no longer declared: its definition went (internal record of 2026-11-11),
             ;; and a declared name has one (SWIFT-EMIT::DECLARED-NOT-IMPLEMENTED is empty);
             ;; EVAL::+FN-RETIRED-BY-DRAFT+ still refuses the name as XPST0017
             "jtree" "jkey" "jvalue"
@@ -176,7 +176,7 @@
             "drop-while" "index-of-substring" "trim-space"
             "substring-before-last" "substring-after-last"
             "duration-to-seconds" "days-in-month"
-            ;; new in the F&O 4.0 draft of 28 October 2026 (internal record plan-0080 S3)
+            ;; new in the F&O 4.0 draft of 28 October 2026 (internal record of 2026-11-04 S3)
             "generate" "update"
             ;; XSLT 4.0's own (X47b, 2026-10-17): spec:xslt-40#func-map-for-key “fn:map-for-key”;
             ;; spec:xslt-40#func-apply-templates “fn:apply-templates” (X51a, 2026-10-19)

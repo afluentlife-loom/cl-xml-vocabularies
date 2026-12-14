@@ -304,7 +304,7 @@
            ;; the token must READ as this number: any #x… once took any
            ;; integer (#xBF held 65535, scaffold.lisp); only a token that
            ;; can be nothing but a number is read (NUMBER-TEXT-VALUE), so
-           ;; no symbol is interned into the caller's package (internal record plan-0380)
+           ;; no symbol is interned into the caller's package (internal record of 2026-11-19)
            (and (member kind '(:token :dispatch))
                 (let ((v (number-text-value pn (subseq text (sp:node-start pn) (sp:node-end pn)))))
                   (and (numberp v)
@@ -316,12 +316,19 @@
 
 (defun alignable-children (pn)
   "PN's children, a dotted tail list's spliced in: (a . (b c)) is (a b c)
-   to the lexer, so B and C are elements of the outer form."
-  (loop for (c . more) on (sp:node-children pn)
-        if (and more (eq (sp:node-kind c) :token) (null (sp:node-package c))
-                (equal (sp:node-name c) ".") (eq (sp:node-kind (first more)) :list))
-          append (alignable-children (first more)) and do (loop-finish)
-        else collect c))
+   to the lexer, so B and C are elements of the outer form. The head is
+   collected and the tail appended after the loop, never by LOOP's APPEND X
+   AND DO (LOOP-FINISH): SBCL 2.6.11 compiles that clause without the append
+   (SB-IMPL::COPY-LIST-TO declared FLUSHABLE; internal record of 2026-12-08's REPORT and its
+   sbcl-2.6.11-loop-append-repro.lisp), and lost the tail (decision of 2026-12-08)."
+  (let ((tail '()))
+    (append (loop for (c . more) on (sp:node-children pn)
+                  when (and more (eq (sp:node-kind c) :token) (null (sp:node-package c))
+                            (equal (sp:node-name c) ".") (eq (sp:node-kind (first more)) :list))
+                    do (setf tail (alignable-children (first more)))
+                       (loop-finish)
+                  collect c)
+            tail)))
 
 (defun assign-raw-spans (b root)
   (let ((all '()))
@@ -504,7 +511,7 @@
    so a transform's unchanged regions are slices of the file."
   (or (slot-value p 'octets)
       (setf (slot-value p 'octets)
-            (sb-ext:string-to-octets (projection-buffer p) :external-format :utf-8))))
+            (cl-xml-vocabularies/text:encode-string (projection-buffer p)))))
 
 (defmethod nav:node-buffer-slice ((n code-trivia))
   "A live projection's text or comment node is the bytes of its gap: the

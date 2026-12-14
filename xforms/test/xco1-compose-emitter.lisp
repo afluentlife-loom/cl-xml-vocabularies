@@ -1,5 +1,5 @@
 ;;;; xforms/test/xco1-compose-emitter.lisp — the Jetpack Compose emitter
-;;;; (xforms/emit/compose.xsl, internal record plan-0008 C2, 2026-10-26), Android beside the
+;;;; (xforms/emit/compose.xsl, internal record of 2026-10-26 C2, 2026-10-26), Android beside the
 ;;;; UIKit storyboard emitter.
 ;;;;
 ;;;; On one inline form holding every construct the UIKit emitter renders —
@@ -23,7 +23,7 @@
 ;;;;      Vintage iPad's selvedge-remote/forms/address.xhtml at selvedge
 ;;;;      2a5e971) emitted whole: five cases, four back triggers, nothing
 ;;;;      left out.
-;;;; The Gradle build and the emulator are internal record plan-0008 C3 and C4, not here: a
+;;;; The Gradle build and the emulator are internal record of 2026-10-26 C3 and C4, not here: a
 ;;;; build fetches from the network and takes minutes.
 
 (in-package #:cl-xml-vocabularies-xforms/test)
@@ -98,7 +98,7 @@
     "put(\"type\", \"hello\")" "put(\"type\", \"watch\")" "put(\"type\", \"set\")"
     "put(\"type\", \"invoke\")" "\"values\" ->" "\"changed\" ->")
   "The selvedge-remote contract as the runtime must spell it, written by
-   hand from Vintage iPad's description of it (2026-10-26, for internal record plan-0008):
+   hand from Vintage iPad's description of it (2026-10-26, for internal record of 2026-10-26):
    the served keys' suffixes, submittable, the navigator watched as
    NAME.navigator with its stack of Form-CASE scenes, the four messages out
    and the two in.")
@@ -118,7 +118,7 @@
   (xf:emit-compose (xf:compile-form (xco1-form)) :part :runtime))
 
 (defun test-xquery-reader-xco1-compose-emitter (&key (view (xco1-view)) (runtime (xco1-runtime)))
-  "The Jetpack Compose emitter (internal record plan-0008 C2): each construct's statement,
+  "The Jetpack Compose emitter (internal record of 2026-10-26 C2): each construct's statement,
    the navigation, what it leaves out and says so, its report, the
    selvedge-remote contract its runtime speaks, and the worked example. VIEW and RUNTIME
    are the texts judged (a mutated emitter's, to falsify the pins)."

@@ -1,9 +1,9 @@
 # tools/perf-opportunity-register.awk — the register's arithmetic and its
-# text (internal record plan-0652); run by tools/perf-opportunity-register.sh, which names
+# text (internal record of 2026-11-29); run by tools/perf-opportunity-register.sh, which names
 # each input with part=NAME before it. Every figure is computed here from
 # the tables; nothing is carried over from a record's prose.
 
-# a ratio at the clock's grain, as internal record plan-0644's compare.py takes it: max(a, 0.1 ms) / max(b, 0.1 ms)
+# a ratio at the clock's grain, as internal record of 2026-11-29's compare.py takes it: max(a, 0.1 ms) / max(b, 0.1 ms)
 function ratio(a, b) { a += 0; b += 0; return (a > 0.1 ? a : 0.1) / (b > 0.1 ? b : 0.1) }
 function pos(x) { return x > 0 ? x : 0 }
 function num(x) { return x ~ /^-?[0-9]+(\.[0-9]+)?([eE]-?[0-9]+)?$/ }

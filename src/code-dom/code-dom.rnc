@@ -124,7 +124,7 @@ special =
   | element typecase { mixed { head?, attribute operator { "typecase" }, case-content } }
   | element etypecase { mixed { head?, attribute operator { "etypecase" }, case-content } }
     # BUILD-IF-CHILDREN: test and then always present, possibly empty; each
-    # argument past the third an extra of its own, after else (internal record plan-0581)
+    # argument past the third an extra of its own, after else (internal record of 2026-11-27)
   | element if { mixed { head?, attribute operator { "if" },
                  element test { mixed { form? } }, element then { mixed { form? } },
                  (element else { mixed { form } }, element extra { mixed { form } }*)? } }

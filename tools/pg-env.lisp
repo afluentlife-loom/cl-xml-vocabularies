@@ -1,7 +1,7 @@
 ;;;; tools/pg-env.lisp — WHICH PostgreSQL a host's oracles talk to
 ;;;; (afl-tog T4b, 2026-10-22).
 ;;;;
-;;;; Postgres is not always at Postgres.app's path: on the WSL gate host it
+;;;; Postgres is not always at Postgres.app's path: on the the x86-64 Linux machine gate host it
 ;;;; is the system PostgreSQL 18 (/usr/lib/postgresql/18/bin, port 5432,
 ;;;; systemd). Each host MAY carry ~/.config/cl-xml-vocabularies/pg.env, a
 ;;;; sh file of assignments:

@@ -1,0 +1,621 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0992">
+  <description>internal record of 2026-12-09's text-derived cells (38 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0992-strm.copy-elem.strict.strip" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.copy-elem.strict.strip (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation strict, xsl:copy of the element with validation strip over copy-of @* validation='preserve'; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 25.4.1.1: strip makes each contained attribute xs:untypedAtomic, is-id unchanged (decision of 2026-12-09 a); a STREAMED row held to its unstreamed twin unstrm.copy-elem.strict.strip; cl=meets (internal record of 2026-12-09 s2/cells-strip.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.copy-elem.strict.strip.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.copy-elem.strict.absent" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.copy-elem.strict.absent (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation strict, xsl:copy of the element with validation absent over copy-of @* validation='preserve'; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 25.4.1.1: strip makes each contained attribute xs:untypedAtomic, is-id unchanged (decision of 2026-12-09 a); a STREAMED row held to its unstreamed twin unstrm.copy-elem.strict.absent; cl=meets (internal record of 2026-12-09 s2/cells-strip.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.copy-elem.strict.absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.builtin-doc.strict.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.builtin-doc.strict.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation strict, the shallow-copy rule; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: a copied attribute keeps its annotation (decision of 2026-12-09 b); a STREAMED row held to its unstreamed twin unstrm.builtin-doc.strict.rule; cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.builtin-doc.strict.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.builtin-attr.strict.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.builtin-attr.strict.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation strict, the shallow-copy rule; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: a copied attribute keeps its annotation (decision of 2026-12-09 b); a STREAMED row held to its unstreamed twin unstrm.builtin-attr.strict.rule; cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.builtin-attr.strict.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.copy-elem.lax.strip" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.copy-elem.lax.strip (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation lax, xsl:copy of the element with validation strip over copy-of @* validation='preserve'; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 25.4.1.1: strip makes each contained attribute xs:untypedAtomic, is-id unchanged (decision of 2026-12-09 a); a STREAMED row held to its unstreamed twin unstrm.copy-elem.lax.strip; cl=meets (internal record of 2026-12-09 s2/cells-strip.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.copy-elem.lax.strip.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.copy-elem.lax.absent" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.copy-elem.lax.absent (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation lax, xsl:copy of the element with validation absent over copy-of @* validation='preserve'; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 25.4.1.1: strip makes each contained attribute xs:untypedAtomic, is-id unchanged (decision of 2026-12-09 a); a STREAMED row held to its unstreamed twin unstrm.copy-elem.lax.absent; cl=meets (internal record of 2026-12-09 s2/cells-strip.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.copy-elem.lax.absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.builtin-doc.lax.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.builtin-doc.lax.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation lax, the shallow-copy rule; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: a copied attribute keeps its annotation (decision of 2026-12-09 b); a STREAMED row held to its unstreamed twin unstrm.builtin-doc.lax.rule; cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.builtin-doc.lax.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.builtin-attr.lax.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.builtin-attr.lax.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation lax, the shallow-copy rule; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: a copied attribute keeps its annotation (decision of 2026-12-09 b); a STREAMED row held to its unstreamed twin unstrm.builtin-attr.lax.rule; cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.builtin-attr.lax.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.copy-elem.type.strip" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.copy-elem.type.strip (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation type, xsl:copy of the element with validation strip over copy-of @* validation='preserve'; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 25.4.1.1: strip makes each contained attribute xs:untypedAtomic, is-id unchanged (decision of 2026-12-09 a); a STREAMED row held to its unstreamed twin unstrm.copy-elem.type.strip; cl=meets (internal record of 2026-12-09 s2/cells-strip.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.copy-elem.type.strip.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.copy-elem.type.absent" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.copy-elem.type.absent (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation type, xsl:copy of the element with validation absent over copy-of @* validation='preserve'; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 25.4.1.1: strip makes each contained attribute xs:untypedAtomic, is-id unchanged (decision of 2026-12-09 a); a STREAMED row held to its unstreamed twin unstrm.copy-elem.type.absent; cl=meets (internal record of 2026-12-09 s2/cells-strip.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.copy-elem.type.absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.builtin-doc.type.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.builtin-doc.type.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation type, the shallow-copy rule; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: a copied attribute keeps its annotation (decision of 2026-12-09 b); a STREAMED row held to its unstreamed twin unstrm.builtin-doc.type.rule; cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.builtin-doc.type.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.builtin-attr.type.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.builtin-attr.type.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation type, the shallow-copy rule; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: a copied attribute keeps its annotation (decision of 2026-12-09 b); a STREAMED row held to its unstreamed twin unstrm.builtin-attr.type.rule; cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.builtin-attr.type.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.initmode-shallow-copy.strict.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#streamed-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.initmode-shallow-copy.strict.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the principal source validated strict, the initial mode shallow-copy; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule preserves; 25.4.1.1; a STREAMED row held to its unstreamed twin unstrm.initmode-shallow-copy.strict.rule; cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <environment>
+      <source role="." file="v.xml" streaming="true" validation="strict"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.initmode-shallow-copy.strict.rule.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.initmode-shallow-copy.lax.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#streamed-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell strm.initmode-shallow-copy.lax.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the principal source validated lax, the initial mode shallow-copy; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule preserves; 25.4.1.1; a STREAMED row held to its unstreamed twin unstrm.initmode-shallow-copy.lax.rule; cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <environment>
+      <source role="." file="v.xml" streaming="true" validation="lax"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.initmode-shallow-copy.lax.rule.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.copy-elem.strict.strip" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.copy-elem.strict.strip (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation strict, xsl:copy of the element with validation strip over copy-of @* validation='preserve'; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 25.4.1.1: strip makes each contained attribute xs:untypedAtomic, is-id unchanged (decision of 2026-12-09 a); cl=meets (internal record of 2026-12-09 s2/cells-strip.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.copy-elem.strict.strip.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.copy-elem.strict.absent" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.copy-elem.strict.absent (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation strict, xsl:copy of the element with validation absent over copy-of @* validation='preserve'; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 25.4.1.1: strip makes each contained attribute xs:untypedAtomic, is-id unchanged (decision of 2026-12-09 a); cl=meets (internal record of 2026-12-09 s2/cells-strip.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.copy-elem.strict.absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.builtin-doc.strict.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.builtin-doc.strict.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation strict, the shallow-copy rule; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: a copied attribute keeps its annotation (decision of 2026-12-09 b); cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.builtin-doc.strict.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.builtin-attr.strict.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.builtin-attr.strict.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation strict, the shallow-copy rule; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: a copied attribute keeps its annotation (decision of 2026-12-09 b); cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.builtin-attr.strict.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.copy-elem.lax.strip" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.copy-elem.lax.strip (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation lax, xsl:copy of the element with validation strip over copy-of @* validation='preserve'; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 25.4.1.1: strip makes each contained attribute xs:untypedAtomic, is-id unchanged (decision of 2026-12-09 a); cl=meets (internal record of 2026-12-09 s2/cells-strip.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.copy-elem.lax.strip.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.copy-elem.lax.absent" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.copy-elem.lax.absent (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation lax, xsl:copy of the element with validation absent over copy-of @* validation='preserve'; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 25.4.1.1: strip makes each contained attribute xs:untypedAtomic, is-id unchanged (decision of 2026-12-09 a); cl=meets (internal record of 2026-12-09 s2/cells-strip.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.copy-elem.lax.absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.builtin-doc.lax.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.builtin-doc.lax.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation lax, the shallow-copy rule; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: a copied attribute keeps its annotation (decision of 2026-12-09 b); cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.builtin-doc.lax.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.builtin-attr.lax.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.builtin-attr.lax.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation lax, the shallow-copy rule; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: a copied attribute keeps its annotation (decision of 2026-12-09 b); cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.builtin-attr.lax.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.copy-elem.type.strip" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.copy-elem.type.strip (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation type, xsl:copy of the element with validation strip over copy-of @* validation='preserve'; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 25.4.1.1: strip makes each contained attribute xs:untypedAtomic, is-id unchanged (decision of 2026-12-09 a); cl=meets (internal record of 2026-12-09 s2/cells-strip.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.copy-elem.type.strip.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.copy-elem.type.absent" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.copy-elem.type.absent (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation type, xsl:copy of the element with validation absent over copy-of @* validation='preserve'; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 25.4.1.1: strip makes each contained attribute xs:untypedAtomic, is-id unchanged (decision of 2026-12-09 a); cl=meets (internal record of 2026-12-09 s2/cells-strip.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.copy-elem.type.absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.builtin-doc.type.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.builtin-doc.type.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation type, the shallow-copy rule; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: a copied attribute keeps its annotation (decision of 2026-12-09 b); cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.builtin-doc.type.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.builtin-attr.type.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.builtin-attr.type.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the source's validation type, the shallow-copy rule; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: a copied attribute keeps its annotation (decision of 2026-12-09 b); cl=meets (internal record of 2026-12-09 s2/cells-builtin.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.builtin-attr.type.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.initmode-shallow-copy.strict.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.initmode-shallow-copy.strict.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the principal source validated strict, the initial mode shallow-copy; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule preserves; 25.4.1.1; the environment's &lt;schema&gt; validates the unstreamed principal source (decision of 2026-12-09); cl=meets (internal record of 2026-12-09 s2/cells-element.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <environment>
+      <schema role="source-reference" file="id.xsd"/>
+      <source role="." file="v.xml" validation="strict"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.initmode-shallow-copy.strict.rule.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.initmode-deep-copy.strict.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#validation spec:xslt-30#built-in-templates-deep-copy">
+    <description>internal record of 2026-12-09's cell unstrm.initmode-deep-copy.strict.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the principal source validated strict, the initial mode deep-copy; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.2: the rule preserves; 25.4.1.1; the environment's &lt;schema&gt; validates the unstreamed principal source (decision of 2026-12-09); cl=meets (internal record of 2026-12-09 s2/cells-element.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <environment>
+      <schema role="source-reference" file="id.xsd"/>
+      <source role="." file="v.xml" validation="strict"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.initmode-deep-copy.strict.rule.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.initmode-shallow-copy.lax.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#validation spec:xslt-30#built-in-templates-shallow-copy">
+    <description>internal record of 2026-12-09's cell unstrm.initmode-shallow-copy.lax.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the principal source validated lax, the initial mode shallow-copy; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.3: the rule preserves; 25.4.1.1; the environment's &lt;schema&gt; validates the unstreamed principal source (decision of 2026-12-09); cl=meets (internal record of 2026-12-09 s2/cells-element.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <environment>
+      <schema role="source-reference" file="id.xsd"/>
+      <source role="." file="v.xml" validation="lax"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.initmode-shallow-copy.lax.rule.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.initmode-deep-copy.lax.rule" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#validation spec:xslt-30#built-in-templates-deep-copy">
+    <description>internal record of 2026-12-09's cell unstrm.initmode-deep-copy.lax.rule (internal record of 2026-12-09, readers A-C; internal record of 2026-12-09 withheld its annotation reader); r/e/@id of type xs:ID by id.xsd, the principal source validated lax, the initial mode deep-copy; count(id('x2', $t)), count(element-with-id('x2', $t)), count($t//@id[. instance of attribute(*, xs:ID)]) over the grounded copy $t; 6.7.2: the rule preserves; 25.4.1.1; the environment's &lt;schema&gt; validates the unstreamed principal source (decision of 2026-12-09); cl=meets (internal record of 2026-12-09 s2/cells-element.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <environment>
+      <schema role="source-reference" file="id.xsd"/>
+      <source role="." file="v.xml" validation="lax"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.initmode-deep-copy.lax.rule.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>1 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.builtin-deep.strict.elements" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-deep-copy spec:xslt-30#copy-of">
+    <description>internal record of 2026-12-09's cell strm.builtin-deep.strict.rule, readers D E F of internal record of 2026-12-09's cells.lisp: e of type eT, k of type xs:ID (an element's annotation, an element's is-id, a simple element's annotation); the source's validation strict, the deep-copy rule (6.7.2: copy-of validation=&quot;preserve&quot;; 25.4.1.1: every copied node keeps its annotation, is-id unchanged; decision of 2026-12-09); a STREAMED row held to its unstreamed twin unstrm.builtin-deep.strict.elements; cl=meets (internal record of 2026-12-09 s2/cells-element.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.builtin-deep.strict.elements.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>2 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.builtin-deep.lax.elements" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-deep-copy spec:xslt-30#copy-of">
+    <description>internal record of 2026-12-09's cell strm.builtin-deep.lax.rule, readers D E F of internal record of 2026-12-09's cells.lisp: e of type eT, k of type xs:ID (an element's annotation, an element's is-id, a simple element's annotation); the source's validation lax, the deep-copy rule (6.7.2: copy-of validation=&quot;preserve&quot;; 25.4.1.1: every copied node keeps its annotation, is-id unchanged; decision of 2026-12-09); a STREAMED row held to its unstreamed twin unstrm.builtin-deep.lax.elements; cl=meets (internal record of 2026-12-09 s2/cells-element.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.builtin-deep.lax.elements.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>2 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.builtin-deep.type.elements" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-deep-copy spec:xslt-30#copy-of">
+    <description>internal record of 2026-12-09's cell strm.builtin-deep.type.rule, readers D E F of internal record of 2026-12-09's cells.lisp: e of type eT, k of type xs:ID (an element's annotation, an element's is-id, a simple element's annotation); the source's validation type, the deep-copy rule (6.7.2: copy-of validation=&quot;preserve&quot;; 25.4.1.1: every copied node keeps its annotation, is-id unchanged; decision of 2026-12-09); a STREAMED row held to its unstreamed twin unstrm.builtin-deep.type.elements; cl=meets (internal record of 2026-12-09 s2/cells-element.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.builtin-deep.type.elements.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>2 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.builtin-deep.strict.elements" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-deep-copy spec:xslt-30#copy-of">
+    <description>internal record of 2026-12-09's cell unstrm.builtin-deep.strict.rule, readers D E F of internal record of 2026-12-09's cells.lisp: e of type eT, k of type xs:ID (an element's annotation, an element's is-id, a simple element's annotation); the source's validation strict, the deep-copy rule (6.7.2: copy-of validation=&quot;preserve&quot;; 25.4.1.1: every copied node keeps its annotation, is-id unchanged; decision of 2026-12-09); cl=meets (internal record of 2026-12-09 s2/cells-element.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.builtin-deep.strict.elements.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>2 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.builtin-deep.lax.elements" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-deep-copy spec:xslt-30#copy-of">
+    <description>internal record of 2026-12-09's cell unstrm.builtin-deep.lax.rule, readers D E F of internal record of 2026-12-09's cells.lisp: e of type eT, k of type xs:ID (an element's annotation, an element's is-id, a simple element's annotation); the source's validation lax, the deep-copy rule (6.7.2: copy-of validation=&quot;preserve&quot;; 25.4.1.1: every copied node keeps its annotation, is-id unchanged; decision of 2026-12-09); cl=meets (internal record of 2026-12-09 s2/cells-element.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.builtin-deep.lax.elements.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>2 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-unstrm.builtin-deep.type.elements" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#source-document-validation spec:xslt-30#built-in-templates-deep-copy spec:xslt-30#copy-of">
+    <description>internal record of 2026-12-09's cell unstrm.builtin-deep.type.rule, readers D E F of internal record of 2026-12-09's cells.lisp: e of type eT, k of type xs:ID (an element's annotation, an element's is-id, a simple element's annotation); the source's validation type, the deep-copy rule (6.7.2: copy-of validation=&quot;preserve&quot;; 25.4.1.1: every copied node keeps its annotation, is-id unchanged; decision of 2026-12-09); cl=meets (internal record of 2026-12-09 s2/cells-element.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-unstrm.builtin-deep.type.elements.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>2 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.initmode-deep-copy.strict.elements" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#streamed-validation spec:xslt-30#built-in-templates-deep-copy">
+    <description>internal record of 2026-12-09's cell strm.initmode-deep-copy.strict.rule, readers D E F of internal record of 2026-12-09's cells.lisp: e of type eT, k of type xs:ID (an element's annotation, an element's is-id, a simple element's annotation); the principal source validated strict and streamed, the initial mode deep-copy (6.7.2; 25.4.1.1; decision of 2026-12-09); its unstreamed twin answers 2 1 2 (s2/cells-element.txt); cl=meets (internal record of 2026-12-09 s2/cells-element.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <environment>
+      <source role="." file="v.xml" streaming="true" validation="strict"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.initmode-deep-copy.strict.elements.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>2 1 2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0992-strm.initmode-deep-copy.lax.elements" ccx:spec-anchor="spec:xdm-31#const-psvi-attribute spec:xslt-30#validating-using-validation-attribute spec:xslt-30#streamed-validation spec:xslt-30#built-in-templates-deep-copy">
+    <description>internal record of 2026-12-09's cell strm.initmode-deep-copy.lax.rule, readers D E F of internal record of 2026-12-09's cells.lisp: e of type eT, k of type xs:ID (an element's annotation, an element's is-id, a simple element's annotation); the principal source validated lax and streamed, the initial mode deep-copy (6.7.2; 25.4.1.1; decision of 2026-12-09); its unstreamed twin answers 2 1 2 (s2/cells-element.txt); cl=meets (internal record of 2026-12-09 s2/cells-element.txt)</description>
+    <created by="plan-0992" on="2026-12-09"/>
+    <environment>
+      <source role="." file="v.xml" streaming="true" validation="lax"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0992-strm.initmode-deep-copy.lax.elements.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>2 1 2</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

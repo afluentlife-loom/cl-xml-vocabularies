@@ -21,7 +21,7 @@
 ;;;; cycle WARNING on a pertinent bind is the run-time xforms-compute-exception
 ;;;; Appendix C.3 requires.
 ;;;;
-;;;; WHAT IT IS NOT (decisions 1 and 4 stay open; Q6): no code-dom, no remote
+;;;; WHAT IT IS NOT (decisions of 2026-11-06 and 2026-11-14 stay open; Q6): no code-dom, no remote
 ;;;; model, no shared undo. A bind whose lens is not xml-text is REFUSED by
 ;;;; LENS-REFUSED at the one door, CHECK-BIND-LENS.
 ;;;;
@@ -61,7 +61,7 @@
    "An operation (a set-value, an activation, a dispatch, a set-index, a
     perform) asked of a model that a fatal error halted, XForms 1.1 §4.5's
     \"Fatal error (halts processing)\": refused before anything runs, so
-    nothing is dispatched or published (decision 495). EVENT is the
+    nothing is dispatched or published (decision of 2026-11-15). EVENT is the
     exception the model halted on. A probe still reads it."))
 
 (define-condition lens-refused (form-model-condition)
@@ -88,7 +88,7 @@
     a submission. Not an XForms event: the form is not wrong, the processor
     is short."))
 
-;;; ── The expression-language profile (internal record plan-0015, 2026-10-27) ──
+;;; ── The expression-language profile (internal record of 2026-10-27, 2026-10-27) ──
 ;;; How a form model evaluates its expressions is a NAMED PROFILE, chosen
 ;;; per form model when it is made (MAKE-FORM-MODEL :EXPRESSION-PROFILE) and
 ;;; never at a call site. What a profile does is PROFILE-IR's (the IR
@@ -109,13 +109,13 @@
    :XPATH-4.0 — XPath 4.0, compatibility mode false: every expression read
    and evaluated under the generation EVALUATE-XPATH's :LANGUAGE-VERSION :4.0
    selects (PROFILE-LANGUAGE-VERSION), the IR as read. The Rust port's
-   HostOptions::language_version Xpath40 (decision 551, internal record plan-0342; its
-   internal record plan-0336), so the trace replay witnesses a form read under 4.0. Asked
+   HostOptions::language_version Xpath40 (decision of 2026-11-16, internal record of 2026-11-17; its
+   internal record of 2026-11-16), so the trace replay witnesses a form read under 4.0. Asked
    for by the host, never the default.")
 
 (defparameter +default-expression-profile+ :xpath-3.1
   "The profile a form model gets when MAKE-FORM-MODEL names none — THE place
-   the decision is written. David, 2026-10-27 (internal record plan-0015): `Move the
+   the decision is written. David, 2026-10-27 (internal record of 2026-10-27): `Move the
    FormModel to 3.1.' plan-0011 found the server's FormModel (then always
    :XPATH-1.0-COMPAT) and the device engine (XPath 3.1) disagreeing on 4 of 6
    arithmetic probes, `1 + 2' xs:double against xs:integer. To change the
@@ -155,7 +155,7 @@
     ((:xpath-3.1 :xpath-1.0-compat) :3.1)
     (:xpath-4.0 :4.0)))
 
-;;; ── The failure policy (internal record plan-0022, 2026-10-28) ──
+;;; ── The failure policy (internal record of 2026-10-28, 2026-10-28) ──
 ;;; What a bind's computed expression gives when its evaluation FAILS — a
 ;;; dynamic error, never a static one (FAILED-EVALUATION-P) — is a NAMED
 ;;; POLICY, and which policy a form model has is its expression profile's
@@ -164,7 +164,7 @@
 (defparameter +profile-failure-policies+
   '((:xpath-3.1 . :xforms-2.0-stand-in)
     (:xpath-1.0-compat . :xforms-1.1-exception)
-    ;; the port's one policy, whichever generation its host asks for (internal record plan-0342)
+    ;; the port's one policy, whichever generation its host asks for (internal record of 2026-11-17)
     (:xpath-4.0 . :xforms-2.0-stand-in))
   "Each expression profile's failure policy — THE place the decision is
    written (David, 2026-10-28: `the :xpath-1.0-compat profile keeps NaN, and
@@ -196,7 +196,7 @@
    is set to true'; constraint (#model-prop-constraint) `If the expression
    fails to evaluate or evaluates to false, the associated data node is not
    valid'. type is a datatype name, not an expression (#model-prop-type).
-   Extracted with tools/spec-queries.lisp (internal record plan-0022 H4). The compiler
+   Extracted with tools/spec-queries.lisp (internal record of 2026-10-28 H4). The compiler
    emits no initial aspect yet (compiled-form.rnc); its entry waits for it.")
 
 (defun profile-failure-policy (profile)
@@ -249,9 +249,11 @@
    its expressions are evaluated, one of +EXPRESSION-PROFILES+, fixed when it
    is made (MAKE-FORM-MODEL). TIMEZONE is the host's local time zone in
    minutes east of UTC and RANDOM-STATE random()'s generator, seeded by the
-   host (decisions 460, 461): the form's, not the image's. HALTED-ON is the
-   XForms exception event a fatal error halted it on, or NIL (decision 495):
-   a halted model refuses every operation (RUN-OPERATION)."
+   host (decisions of 2026-11-14, 2026-11-14): the form's, not the image's. HALTED-ON is the
+   XForms exception event a fatal error halted it on, or NIL (decision of 2026-11-15):
+   a halted model refuses every operation (RUN-OPERATION). HELD is the feed's
+   batches closed inside an open edit set, not yet published (HOLD-BATCH,
+   internal record of 2026-12-06)."
   source ir models namespaces
   (expression-profile +default-expression-profile+ :read-only t)
   (timezone 0 :read-only t) (random-state nil)
@@ -268,18 +270,18 @@
   (batch nil) (batches '()) (subscribers '())
   (state-baseline '()) (failed-links '()) (raising nil)
   (base nil) (focused nil)
-  (publishing nil) (unpublished '())
+  (publishing nil) (unpublished '()) (held '())
   (unsupported '())
-  ;; the scene target's stable item ids (form-scene.lisp, internal record plan-0250): an
+  ;; the scene target's stable item ids (form-scene.lisp, internal record of 2026-11-14): an
   ;; instance node → its id, minted once in ui-objects document order from
   ;; one counter per form, never reused
   (item-ids (make-hash-table :test 'eq)) (next-item-id 0))
 
 (defun form-model-halted-p (fm)
-  "The host's reader of FM's halted state (decision 505): the XForms
+  "The host's reader of FM's halted state (decision of 2026-11-15): the XForms
    exception event a fatal error halted FM on, or NIL while it runs. A
    halted model still answers its probes and its scene frames; every
-   operation is refused, FORM-MODEL-HALTED (decision 495). Read only: the
+   operation is refused, FORM-MODEL-HALTED (decision of 2026-11-15). Read only: the
    slot is RUN-OPERATION's to set."
   (form-model-halted-on fm))
 
@@ -486,7 +488,7 @@
 
 (defun compile-for-model (source &optional language-version)
   "SOURCE compiled, its expressions read under LANGUAGE-VERSION (the form
-   model's profile's, PROFILE-LANGUAGE-VERSION; internal record plan-0349), or the XForms
+   model's profile's, PROFILE-LANGUAGE-VERSION; internal record of 2026-11-17), or the XForms
    fatal error the compiler's refusal names (it found the form's binding or
    version wrong before any model ran)."
   (handler-case (compile-form source :language-version language-version)
@@ -505,18 +507,18 @@
    +EXPRESSION-PROFILES+ — by default +DEFAULT-EXPRESSION-PROFILE+, XPath
    3.1; :XPATH-1.0-COMPAT for XForms 1.1's own XPath 1.0 (XForms 1.1 §7), as
    the W3C XForms 1.1 suite's runner asks; :XPATH-4.0 for XPath 4.0, as the
-   port's HostOptions::language_version asks (internal record plan-0342). TIMEZONE is the host's local time
+   port's HostOptions::language_version asks (internal record of 2026-11-17). TIMEZONE is the host's local time
    zone, minutes east of UTC within xsd's ±14:00 — what local-date(),
    local-dateTime() and adjust-dateTime-to-timezone() call local — by
-   default 0, UTC, never the image's (decision 460). RANDOM-SEED, a
-   non-negative integer, seeds random() (decision 461): the host supplies
+   default 0, UTC, never the image's (decision of 2026-11-14). RANDOM-SEED, a
+   non-negative integer, seeds random() (decision of 2026-11-14): the host supplies
    it, a fixed one only in tests; without one this image, as the host,
    seeds it from its own entropy. INSTANCE-DOCUMENTS, ((ID . DOCUMENT) …), are
    the host's own documents for the instances of those ids (NIL: one with no
    id), in edit mode (DOM:PD-FROM-SCAFFOLD), in place of what the form names:
    the form edits them, from its making on, and a reset puts their content
    back in them, so whoever is told of the edits of such a document
-   (DOM:*CHANGE-RECORDER*) is told of the form's (internal record plan-0741). Signals XFORMS-FATAL (the halted
+   (DOM:*CHANGE-RECORDER*) is told of the form's (internal record of 2026-12-04). Signals XFORMS-FATAL (the halted
    model in its FORM-MODEL slot) when the form halts, LENS-REFUSED for a lens
    this FormModel does not serve, and FORM-MODEL-UNSUPPORTED for what it
    cannot do."
@@ -531,7 +533,7 @@
         unless (and (nav:piece-node-p document) (eq (nav:node-type document) :document))
           do (error "make-form-model: ~s is not a document a form can edit" document))
   ;; compiled under the profile's generation, so a 4.0 form's binds have
-  ;; the dependencies their texts name (internal record plan-0349, decision 570)
+  ;; the dependencies their texts name (internal record of 2026-11-17, decision of 2026-11-17)
   (let* ((ir (or ir (compile-for-model source (profile-language-version expression-profile))))
          (root (nav:document-element ir))
          (fm (%make-form-model :source source :ir ir :namespaces (form-namespaces source) :base base
@@ -639,7 +641,7 @@
    reads as its conditional and refuses (XF Q2's :SYNTAX row). Every other
    unreadable expression is the form's error, the exception its position
    makes it (the suite's 4.5.1.a5 `%', 4.5.2.a `es@#invalidXpath').
-   Under :XPATH-3.1 if() is the FORM's error too (re-judged by internal record plan-0015):
+   Under :XPATH-3.1 if() is the FORM's error too (re-judged by internal record of 2026-10-27):
    XPath 3.1 Appendix A.3 reserves `if' as a function name (`not allowed as
    function names in an unprefixed form because expression syntax takes
    precedence'), so a 3.1 form that writes if(c, a, b) is not syntactically
@@ -661,8 +663,8 @@
    EXPRESSION-UNREADABLE, which FM-EVAL turns into the form's exception or,
    for the engine's one known gap, FORM-MODEL-UNSUPPORTED. The memo keeps
    that condition for a text it cannot read and signals it again, so the
-   same text is refused the same way every time, its code kept (internal record plan-0352,
-   decision 573: it kept NIL and answered `unreadable', without XPST0003)."
+   same text is refused the same way every time, its code kept (internal record of 2026-11-17,
+   decision of 2026-11-17: it kept NIL and answered `unreadable', without XPST0003)."
   (multiple-value-bind (ir found) (gethash expr (form-model-compiled fm))
     (cond ((not found)
            (handler-case (setf (gethash expr (form-model-compiled fm))
@@ -719,7 +721,7 @@
   (:documentation
    "A host's probe (FORM-MODEL-EVAL, FORM-MODEL-STRING) whose expression, or
     whose CONTEXT expression, failed: the error returned to the host, and
-    nothing else (decision 459) — no XForms exception is dispatched into the
+    nothing else (decision of 2026-11-14) — no XForms exception is dispatched into the
     form, which keeps running. The probe is the host's question, not one of
     the form's expressions, so the form's failure policy does not apply."))
 
@@ -737,8 +739,8 @@
    :SIGNAL (a bind's computed expression, COMPUTED-VALUE), an evaluation
    that FAILED (FAILED-EVALUATION-P: a dynamic error) signals
    EXPRESSION-EVALUATION-FAILED for the caller's failure policy, while any
-   other error is :COMPUTE's exception (internal record plan-0022), or, for :PROBE (a
-   host's probe), PROBE-FAILED and nothing dispatched (decision 459). What is the
+   other error is :COMPUTE's exception (internal record of 2026-10-28), or, for :PROBE (a
+   host's probe), PROBE-FAILED and nothing dispatched (decision of 2026-11-14). What is the
    engine's and not the form's — a function it does not have (XPST0017),
    XPATH-COMPAT-GAP-P's if() — is FORM-MODEL-UNSUPPORTED."
   (let* ((model (or model (node-model fm context) (first (form-model-models fm))))
@@ -754,7 +756,7 @@
                                    (format nil "~a: ~a" expr text))))))
       (handler-case
           (let ((ir (compiled-expression fm expr))
-                ;; evaluated under the generation it was read under (internal record plan-0342)
+                ;; evaluated under the generation it was read under (internal record of 2026-11-17)
                 (ck:*language-version* (profile-language-version (form-model-expression-profile fm))))
             (cl-xml-vocabularies/fn:with-xpath-context (:context-position position :context-size size)
               (eval:eval-ir-with-environment
@@ -992,7 +994,7 @@
    aspect a stand-in (FAILURE-STAND-IN), COMPUTED-EXPRESSION-FAILED is
    signalled and the stand-in returned — or the value of a handler's
    USE-VALUE; HALT-WITH-COMPUTE-EXCEPTION, or a policy with no stand-in,
-   is xforms-compute-exception (XForms 1.1 §7.5), as before internal record plan-0022. A
+   is xforms-compute-exception (XForms 1.1 §7.5), as before internal record of 2026-10-28. A
    static error is the exception under every policy."
   (let* ((aspect (fm-mip-aspect mip))
          (expr (fm-mip-expr mip))
@@ -1027,7 +1029,7 @@
    that applied the model item property\"): a calculate's value \"converted
    to a string with the XPath string() function, and stored\" (XForms 1.1
    §6.1.5), the others as booleans — each through COMPUTED-VALUE, which
-   applies the profile's failure policy (internal record plan-0022)."
+   applies the profile's failure policy (internal record of 2026-10-28)."
   (let* ((entries (gethash (fm-mip-bind mip) (fm-model-bind-nodes model)))
          (size (length entries)))
     (loop for (node . nil) in entries
@@ -1108,10 +1110,10 @@
   "NODE's value was written by the edit CHANGE records: NODE is in L, its
    schema is told, and the open batch holds the value with its record. A text
    node the edit eliminated (XForms 1.1 §10.2) is in no instance now, so what
-   was written is the parent it left (internal record plan-0736). A text node's value is its
+   was written is the parent it left (internal record of 2026-12-03). A text node's value is its
    element's too, and it is the element that expressions, binds and controls
    read: the element is in L, told to the schema and in the batch beside it
-   (internal record plan-0739)."
+   (internal record of 2026-12-04)."
   (let* ((written (if (member node (dom:change-removed change)) (dom:change-parent change) node))
          (element (and (eq (nav:node-type written) :text) (nav:parent-node written)))
          (model (node-model fm written)))
@@ -1440,7 +1442,7 @@
 
 (defun form-model-eval (fm expr &rest keys &key model instance context)
   "EXPR evaluated in PROBE-CONTEXT's context, for a host's probes and the Q5
-   runner. A failure is PROBE-FAILED, the host's alone (decision 459)."
+   runner. A failure is PROBE-FAILED, the host's alone (decision of 2026-11-14)."
   (declare (ignore model instance context))
   (multiple-value-bind (ctx m) (apply #'probe-context fm keys)
     (fm-eval fm expr ctx :model m :on-error :probe)))
@@ -1448,7 +1450,7 @@
 (defun form-model-string (fm expr &rest keys &key model instance context)
   "EXPR's string as a control shows it — FM-STRING's, as FM's expression
    profile writes it — in PROBE-CONTEXT's context. A failure is
-   PROBE-FAILED, the host's alone (decision 459)."
+   PROBE-FAILED, the host's alone (decision of 2026-11-14)."
   (declare (ignore model instance context))
   (multiple-value-bind (ctx m) (apply #'probe-context fm keys)
     (fm-string fm expr ctx :model m :on-error :probe)))

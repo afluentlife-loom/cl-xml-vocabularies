@@ -1,0 +1,1 @@
+<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template name="inc"><xsl:evaluate xpath="'ends-with(static-base-uri(), &quot;/sub/inc-base.xsl&quot;)'"/></xsl:template></xsl:stylesheet>

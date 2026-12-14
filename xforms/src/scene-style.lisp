@@ -1,4 +1,4 @@
-;;;; xforms/src/scene-style.lisp — the scene's STYLE ELEMENT (internal record plan-0254 H2;
+;;;; xforms/src/scene-style.lisp — the scene's STYLE ELEMENT (internal record of 2026-11-15 H2;
 ;;;; the note docs/backlog/xforms-scene.xhtml §3.2).
 ;;;;
 ;;;; Presentation by class. An SVG `style' element in the scene substrate
@@ -60,7 +60,7 @@
   ((reason :initarg :reason :reader scene-style-refused-reason))
   (:report (lambda (c s) (format s "scene style refused: ~a" (scene-style-refused-reason c))))
   (:documentation "A style element's text outside the scene's CSS subset
-   (internal record plan-0254 H2): signalled when the authored scene is rendered, so no
+   (internal record of 2026-11-15 H2): signalled when the authored scene is rendered, so no
    frame carries it."))
 
 (defun scene-style-refuse (control &rest args)
@@ -157,9 +157,9 @@
            (entry (assoc property +scene-style-properties+ :test #'string=)))
       (unless entry (scene-style-refuse "a property outside the subset: ~s" property))
       (when (find #\! value) (scene-style-refuse "~a: !important is outside the subset" property))
-      ;; decision 510 (David, relayed 2026-11-15): url() stays outside the
+      ;; decision of 2026-11-15 (David, relayed 2026-11-15): url() stays outside the
       ;; subset, refused by name in any letter case, as svg-syntax now reads
-      ;; URL( as url( (decision 464)
+      ;; URL( as url( (decision of 2026-11-14)
       (when (search "url(" value :test #'char-equal)
         (scene-style-refuse "~a: url() is outside the subset" property))
       (unless (scene-style-value-p (fourth entry) value)

@@ -575,7 +575,7 @@
    (step W1, 2026-10-20: SKIP-NODE and USE-VALUE). AFTER-END, if given, is
    called after each element's end tag reaches SINK and before that
    event's AFTER-EVENT, with no argument — the end of the innermost
-   element its BEFORE-START saw (internal record plan-0048: the consumer's unit closes
+   element its BEFORE-START saw (internal record of 2026-10-29: the consumer's unit closes
    there). Returns SINK."
   (labels ((note () (when after-event (funcall after-event)))
            (start (n)
@@ -636,8 +636,8 @@
    :STREAM, which :RESTARTS now answers with a stop)."))
 
 (defun stream-unit-matcher (unit)
-  "A predicate on an element node for the consumer's UNIT (internal record plan-0044 Q-A,
-   built by internal record plan-0048): a function of the node, used as it is; or an
+  "A predicate on an element node for the consumer's UNIT (internal record of 2026-10-29 Q-A,
+   built by internal record of 2026-10-29): a function of the node, used as it is; or an
    expanded name, `Q{URI}LOCAL' or a bare LOCAL for no namespace, interned
    ONCE here (the external-API boundary, naming substrate B5) and compared
    by identity with each node's NAME (invariant I2: no name compared as
@@ -658,8 +658,8 @@
          (lambda (n) (eq (name n) symbol)))))))
 
 (defstruct (stream-unit (:conc-name su-) (:constructor %make-stream-unit (matcher)))
-  "The consumer's unit as a stream passes (internal record plan-0044 Q-A: the CALLER
-   declares it, beside the failure mode; built by internal record plan-0048 S6): MATCHER,
+  "The consumer's unit as a stream passes (internal record of 2026-10-29 Q-A: the CALLER
+   declares it, beside the failure mode; built by internal record of 2026-10-29 S6): MATCHER,
    STREAM-UNIT-MATCHER's predicate; STACK, the elements open now, innermost
    first; OPEN, those of them that are units. A unit's hold is released at
    its end AND when pristine, never at one alone: STREAM-UNIT-OPEN-P keeps
@@ -754,21 +754,27 @@
    node. The tree side of the streamed copy's dual run, and the DTD
    differential's (tools/dtd-stream-differential.lisp), which owned it until
    step W0 (2026-10-20). Each step's number counts the same-named elements
-   before the TAIL PARENT-IF-CHILD answers (internal record plan-0319, decision 512); the
-   walk steps only through elements, each a child of an element parent, so
-   no path moved."
+   among the preceding siblings MAP-PRECEDING-SIBLINGS walks back over
+   (internal record of 2026-12-08, decision of 2026-12-08; until then those before the TAIL
+   PARENT-IF-CHILD answers, the parent's whole child list: internal record of 2026-11-15,
+   decision of 2026-11-15); the walk steps only through elements, each a child of an
+   element parent, so no path moved."
   (when node
     (let ((steps '()))
       (loop for n = node then (parent-node n)
             while (and n (eq (node-type n) :element))
             do (let* ((name (qualified-name n))
-                      (k (multiple-value-bind (p children tail) (parent-if-child n)
-                           (if (and p (eq (node-type p) :element))
-                               (1+ (loop for c on children
-                                         until (eq c tail)
-                                         count (and (eq (node-type (car c)) :element)
-                                                    (string= (qualified-name (car c)) name))))
-                               1))))
+                      (p (parent-node n))
+                      (k (if (and p (eq (node-type p) :element))
+                             (let ((k 1))
+                               (map-preceding-siblings
+                                (lambda (c)
+                                  (when (and (eq (node-type c) :element)
+                                             (string= (qualified-name c) name))
+                                    (incf k)))
+                                n)
+                               k)
+                             1)))
                  (push (format nil "/~a[~d]" name k) steps)))
       (format nil "~{~a~}" steps))))
 
@@ -905,7 +911,7 @@
 (defun %dvsc-unit-hold-opener (tap sink kinds keep unit)
   "%DVSC-HOLD-OPENER's BEFORE-START, and with a STREAM-UNIT UNIT one more
    hold, handed to KEEP the same way, before the start tag of each element
-   that opens a unit (internal record plan-0044 Q-A, internal record plan-0048 S6): step S's overlapping
+   that opens a unit (internal record of 2026-10-29 Q-A, internal record of 2026-10-29 S6): step S's overlapping
    holds, a unit's beside an IDREF's. No UNIT, the opener as it was."
   (let ((opener (%dvsc-hold-opener tap sink kinds keep)))
     (if (null unit)
@@ -950,7 +956,7 @@
    FLOW, a RESTART-FLOW under :RESTARTS, answers each violation through
    %DVSC-RESPOND and its restarts; otherwise a stopping mode stops at the
    first (STOP-AT-FIRST-VIOLATION). UNIT, a STREAM-UNIT or NIL: the
-   consumer's unit, held where holds are (internal record plan-0048 S6)."
+   consumer's unit, held where holds are (internal record of 2026-10-29 S6)."
   (let* ((policy (validation-hold-policy sink failure-mode))
          (stops (and (member failure-mode '(:all-or-nothing :restarts)) t))
          (safety (current-safety))
@@ -1006,7 +1012,7 @@
    nothing stands in for a resource that was not read: an untrusted fetch
    STREAMED-VIOLATION-FODC0016, an unbased system identifier
    (SYSTEM-IDENTIFIER-UNBASED) STREAMED-VIOLATION-FODC0002, the code the
-   refusal carries (EXTERNAL-RESOURCE-REFUSAL-CODE; internal record plan-0472, decision 758:
+   refusal carries (EXTERNAL-RESOURCE-REFUSAL-CODE; internal record of 2026-11-24, decision of 2026-11-22:
    the unbased one was published as FODC0016). HANDLER sees it like any
    violation; once it is answered, the refusal itself goes on to its door
    (under the same code there), as before W1."
@@ -1059,8 +1065,8 @@
    INPUT (%DVSC-CROSS-CHECK) before any verdict is raised: a self-check,
    DTD-STREAM-CROSS-CHECK-FAILURE on a mismatch.
 
-   UNIT, beside the failure mode, is the CONSUMER's unit (internal record plan-0044 Q-A,
-   decided by David 2026-10-29: the caller declares it; internal record plan-0048 S6): an
+   UNIT, beside the failure mode, is the CONSUMER's unit (internal record of 2026-10-29 Q-A,
+   decided by David 2026-10-29: the caller declares it; internal record of 2026-10-29 S6): an
    element name or a predicate (STREAM-UNIT-MATCHER). Under a mode that
    stops and holds by obligation (:RESTARTS), each unit's start opens a
    hold beside any IDREF's, released at the unit's end AND when pristine,

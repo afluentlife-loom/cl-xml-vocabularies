@@ -10,9 +10,8 @@
     (let ((result (cl:ceiling x)))
       (if (and (zerop result) (minusp (float-sign x)))
           (if (typep x 'single-float) -0.0f0 -0.0d0)
-          (if (typep x 'single-float)
-              (coerce result 'single-float)
-              (coerce result 'double-float)))))
+          ;; the engine converts the integer back (internal record of 2026-12-08, decision of 2026-12-08)
+          (exact-result-as-float result x))))
   ;; a NON-INTEGER ratio (the integer method above takes the rest) is an
   ;; xs:decimal — its ceiling must stay one, boxed because it is whole (F&O
   ;; 3.1 §4.4: "if the type of $arg is an instance of type T then the

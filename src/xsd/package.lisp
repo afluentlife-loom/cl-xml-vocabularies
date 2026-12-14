@@ -19,7 +19,8 @@
   (:local-nicknames
     (#:xs #:|com.afluentlife.xs|)
     (#:nav #:cl-xml-vocabularies/dom)
-    (#:re #:heddle))
+    (#:re #:heddle)
+    (#:host #:cl-xml-vocabularies/host))
   ;; partial validation's records are the DOM package's (dtd-partial.lisp),
   ;; one owner for the XSD and DTD halves; imported here and re-exported
   ;; below with PARTIAL-VALIDATE, so the API is one package's (afl-fp,
@@ -192,7 +193,7 @@
    #:install-element-functions
    ;; the engine's slots on every installed class, named HERE, not in the
    ;; vocabulary's home, where an element or attribute of the same local
-   ;; name is (internal record plan-0383, decision 639)
+   ;; name is (internal record of 2026-11-19, decision of 2026-11-19)
    #:content
    #:simple-content
    #:extension-attrs
@@ -233,6 +234,10 @@
    #:walk-xsd-pathname
    #:walk-xsd-element
    #:call-with-one-schema-walk
+   ;; the schema registry's comparison, one rule for XSLT's schema roles
+   ;; and XQuery's modules (internal record of 2026-12-05)
+   #:vocabulary-top-level-names
+   #:incompatible-vocabulary-components
    #:unresolved-schema-references
    #:override-not-read
    #:circular-schema-component
@@ -276,7 +281,7 @@
    #:+lex-patterns+
    #:finalise-vocabulary
    #:walk-xsd-tree
-   ;; XSD 1.1 assertions, read and evaluated (internal record plan-0481; until then read
+   ;; XSD 1.1 assertions, read and evaluated (internal record of 2026-11-24; until then read
    ;; past with the UNEVALUATED-ASSERTIONS warning, 2026-10-18)
    #:*assertion-test-fn*
    #:xsd-assertion
@@ -293,14 +298,14 @@
    #:unread-identity-constraint-element
    #:unread-identity-constraint-why
    ;; an identity constraint with a step in the xmlns namespace, kept and
-   ;; said to select nothing (internal record plan-0208, decision 298)
+   ;; said to select nothing (internal record of 2026-11-12, decision of 2026-11-12)
    #:xmlns-identity-constraint-step
    #:xmlns-identity-constraint-step-kind
    #:xmlns-identity-constraint-step-name
    #:xmlns-identity-constraint-step-element
    #:xmlns-identity-constraint-step-why
    ;; a keyref still pending judged where its vocabularies are handed to
-   ;; validation (internal record plan-0226, decision 358)
+   ;; validation (internal record of 2026-11-14, decision of 2026-11-09)
    #:judge-handed-over-keyrefs
    ;; step U: each element declaration's streamed-validation obligations
    #:declaration-unit
@@ -311,6 +316,8 @@
    #:find-vocabulary
    #:ensure-xml-namespace-vocabulary
    #:*vocabulary-scope*
+   ;; lax descent's notKnown element as xs:anyType (internal record of 2026-12-06)
+   #:*annotate-not-known-elements*
    #:make-vocabulary-scope
    #:ensure-vocabulary
    #:all-vocabularies

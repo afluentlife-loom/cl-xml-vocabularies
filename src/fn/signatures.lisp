@@ -18,13 +18,13 @@
 ;;;; comes from, so it can be checked by eye against F&O; and there is
 ;;;; no second type reader to disagree with the first.
 ;;;;
-;;;; ONE TABLE SINCE internal record plan-0087 S3. The F&O rows are no longer written
+;;;; ONE TABLE SINCE internal record of 2026-11-05 S3. The F&O rows are no longer written
 ;;;; here: *FN-SIGNATURES* is derived, when the evaluator loads, from
 ;;;; the table F&O 3.1's own markup gives (EVAL::*DERIVED-FN-SIGNATURES*,
 ;;;; the one the call door reads), and only XSLT 3.0's fn-namespace
 ;;;; functions, which no F&O table declares, are declared by hand
 ;;;; (*XSLT-FN-SIGNATURES*). Typed function tests read the derived
-;;;; tables directly (EVAL::%BUILTIN-ITEM-SIGNATURE, internal record plan-0085 S3);
+;;;; tables directly (EVAL::%BUILTIN-ITEM-SIGNATURE, internal record of 2026-11-05 S3);
 ;;;; what still reads this file's rows is that function's fallback for
 ;;;; an fn name neither F&O table declares, the Swift and Rust exports,
 ;;;; and the fuzzer's pool.
@@ -44,7 +44,7 @@
     ("copy-of"        1 ("item()*")                    "item()*"))
   "The signatures of the fn-namespace functions XSLT 3.0 declares and no F&O
    table does: (local-name arity (parameter-types…) return-type), as SPEC
-   TEXT. The only rows of *FN-SIGNATURES* written by hand since internal record plan-0087 S3
+   TEXT. The only rows of *FN-SIGNATURES* written by hand since internal record of 2026-11-05 S3
    — no derived table reads XSLT's function signatures, and these two names
    are the ones the hand table carried.")
 
@@ -52,7 +52,7 @@
   "Declared signatures: (local-name arity (parameter-types…) return-type),
    types as SPEC TEXT parsed with the engine's own parser.
 
-   DERIVED, NOT DECLARED HERE (internal record plan-0087 S3, David's decision on internal record plan-0086
+   DERIVED, NOT DECLARED HERE (internal record of 2026-11-05 S3, David's decision on internal record of 2026-11-05
    Q5: one signature table). Until then this was a hand-written table of
    about 95 F&O 3.1 rows, a second source beside the derived table the
    call door reads. Now the evaluator sets it when it loads
@@ -66,7 +66,7 @@
 (defvar *fn-variadic-signatures*
   '()
   "Variadic functions: (local-name minimum-arity parameter-type return-type).
-   DERIVED with *FN-SIGNATURES* (internal record plan-0087 S3): each fn row F&O 3.1 marks
+   DERIVED with *FN-SIGNATURES* (internal record of 2026-11-05 S3): each fn row F&O 3.1 marks
    variadic, its last parameter's type the one every further argument
    takes — fn:concat, the only one.
 

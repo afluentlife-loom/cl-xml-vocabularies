@@ -1,5 +1,7 @@
 # Typed delivery on the tagged stepper — scope
 
+<!-- audience: contributor -->
+
 **Stage A, 2026-08-20.** Narrative:
 `memory/narrative/typed-delivery-2026-08.md`. The first production
 consumer of the stream-native regex machinery the lazy-DFA arc left

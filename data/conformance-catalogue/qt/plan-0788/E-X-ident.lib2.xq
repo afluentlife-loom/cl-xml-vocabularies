@@ -1,0 +1,1 @@
+module namespace geh="urn:geo-h"; import schema namespace g="urn:s" at "s_int.xsd"; declare function geh:mk() { "7" cast as Q{urn:s}T };declare function geh:take($x as Q{urn:s}T) as xs:string { string($x) };declare function geh:is($x) as xs:boolean { $x instance of Q{urn:s}T };

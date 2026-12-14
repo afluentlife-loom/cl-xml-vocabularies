@@ -1,5 +1,7 @@
 # Naming substrate — the name-kind table
 
+<!-- audience: contributor -->
+
 **Status 2026-08-22: rung 1 (this table) DRAFT and §7 RESOLVED; rung 2
 (`nav:name` as a new primary generic, 11 backends, I1 contract test)
 BUILT and REVIEWED — Guard 22 at 13 checks (slice, piece, cxml-stp,

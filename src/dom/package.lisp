@@ -45,7 +45,9 @@
   ;; without fxml already loaded, so every consumer of the core paid
   ;; for fxml whether or not it ever saw an fxml tree. The nicknames
   ;; moved with the methods that used them, to the dom-fxml package
-  ;; (src/dom/fxml-navigator.lisp), on 2026-08-19.
+  ;; (src/dom/fxml-navigator.lisp), on 2026-08-19. The one nickname is
+  ;; the SBCL facade, in the trunk every consumer already loads.
+  (:local-nicknames (#:host #:cl-xml-vocabularies/host))
   (:export
    ;; Parsing that keeps provenance
    #:parse-file-with-base-uri
@@ -65,7 +67,7 @@
    #:missing-navigator-backend-for
    ;; Node protocol — generic functions on DOM nodes
    #:node-p
-   #:item-node-p        ; NODE-P with an atomic item answered before the dispatch (internal record plan-0576)
+   #:item-node-p        ; NODE-P with an atomic item answered before the dispatch (internal record of 2026-11-26)
    #:node-type          ; :document :element :attribute :text :comment :pi :namespace
    #:local-name
    #:namespace-uri
@@ -78,22 +80,30 @@
    #:+no-namespace+ #:xmlns-pending-p
    ;; The principal node type of an axis — exported for the name tests
    ;; resolved once a step (eval's apply-step, the XSLT pattern
-   ;; compiler), which hand it to NAMED-NODE-P (internal record plan-0385).
+   ;; compiler), which hand it to NAMED-NODE-P (internal record of 2026-11-19).
    #:axis-principal-node-type
    ;; The slice scaffold — zero-copy source documents (scaffold.lisp).
    #:scaffold-parse
    ;; A document given as a string, as the octets every reader reads
-   ;; (internal record plan-0300): UTF-8, its declared encoding rewritten to match.
+   ;; (internal record of 2026-11-15): UTF-8, its declared encoding rewritten to match.
    #:string-document-octets
    ;; An entity's declared encoding judged as the scaffold judges it, for a
-   ;; reader that is not the scaffold (internal record plan-0318): the XSD reader's.
+   ;; reader that is not the scaffold (internal record of 2026-11-16): the XSD reader's.
    #:require-declared-encoding
    ;; ... and read by it, a declared ISO-8859-1 transcoded as the scaffold
-   ;; transcodes it (internal record plan-0326, decision 537).
+   ;; transcodes it (internal record of 2026-11-16, decision of 2026-11-16).
    #:transcode-declared-encoding
    ;; The scanner as an EVENT PRODUCER — the third producer of the
    ;; xml-* protocol below, and the first that does not walk a tree.
    #:scaffold-emit-events
+   ;; The in-memory tree builder's record limit and its refusal (internal record of 2026-12-07):
+   ;; 2^31−1 records a document, past it XPDY0130 by name; stream instead.
+   #:*in-memory-tree-record-limit* #:in-memory-tree-limit-exceeded
+   #:in-memory-tree-limit-exceeded-tree #:in-memory-tree-limit-exceeded-limit
+   #:in-memory-tree-limit-exceeded-code
+   ;; … and its byte limit, the second quantity (internal record of 2026-12-07): a parsed
+   ;; document's source and decoded side buffer, 2^31−1 bytes each.
+   #:*in-memory-tree-byte-limit* #:in-memory-tree-limit-exceeded-quantity
    ;; PULL over the scanner, in a thread, and the stream-node backend
    ;; (stream-source.lisp): the streamed XSLT executor's substrate.
    #:open-stream-document #:close-stream-document #:with-stream-document
@@ -111,7 +121,7 @@
    #:fold-tap #:tap-open #:tap-close #:tap-end-document #:tap-marks #:tap-stripped
    ;; the DTD validator on fold taps, and a validated streamed copy (afl-sw)
    #:dtd-validate-stream #:dtd-validate-tree #:dtd-validated-stream-copy #:stream-copy-document
-   ;; the consumer's unit (internal record plan-0048 S6)
+   ;; the consumer's unit (internal record of 2026-10-29 S6)
    #:stream-unit-matcher #:make-stream-unit #:stream-unit-start #:stream-unit-end
    #:stream-unit-open-p
    #:streamed-validation-error #:streamed-validation-error-code
@@ -185,6 +195,8 @@
    #:violation-node #:violation-unit
            #:stream-map-children #:stream-skip
    #:stream-set-default-text
+   ;; …and the text it holds back, given there instead (internal record of 2026-12-05)
+   #:stream-set-text-held
    #:stream-string-value #:stream-map-events #:stream-node-order-key
    #:stream-navigation-error #:stream-navigation-error-node
    #:stream-navigation-error-operation
@@ -215,16 +227,20 @@
    #:sn-document #:sn-index
    #:sd-local-offs #:sd-offset-line-column
    #:scaffold-error
-   #:scaffold-window-indexed   ; a window with indexing, refused (internal record plan-0307)
+   #:scaffold-window-indexed   ; a window with indexing, refused (internal record of 2026-11-15)
    ;; the defect and its byte, without the source path — what a reply
    ;; to a remote caller may say (web's fragment endpoint, 2026-10-02)
    #:scaffold-error-message #:scaffold-error-position
    #:slice-name-test-symbol
    #:slice-matching-children #:slice-nth-matching-child #:slice-same-name-position
    #:slice-following-siblings #:slice-preceding-siblings
+   #:slice-same-name-count-before   ; internal record of 2026-12-08: xsl:number's default count, fn:path's [n]
    #:slice-matching-attributes
    #:slice-matching-descendants
    #:slice-document-named-nodes
+   #:slice-document-child-value-bits   ; internal record of 2026-12-05 R3
+   ;; a step counted, or selected, from the record columns (internal record of 2026-12-07)
+   #:slice-column-test #:slice-column-origins #:slice-axis-tally
    ;; The piece table — the result-side twin (piece.lisp).
    #:piece-node
    #:piece-node-p
@@ -247,10 +263,13 @@
    #:pb-mark-non-inheriting
    #:pb-mark-local-namespaces
    #:pb-mark-copy-not-inheriting
+   #:*copy-landing*
+   #:pb-landing
+   #:pb-mark-copy-boundary
    #:pb-document
    #:piece-builder-root
    #:pn-name-symbol
-   ;; THE ONE NAME MATCHER (internal record plan-0385): EQ on the stored NAME
+   ;; THE ONE NAME MATCHER (internal record of 2026-11-19): EQ on the stored NAME
    #:node-name-symbol #:named-node-p
    #:piece-materialize-stp
    ;; The event-sink protocol (sink.lisp): what a tree BUILDER receives.
@@ -267,7 +286,7 @@
    #:sink-comment #:sink-processing-instruction
    #:sink-copy #:sink-item #:sink-annotation
    #:sink-checkpoint #:sink-rollback #:sink-output-position
-   ;; what has left an octet sink, monotone (internal record plan-0730)
+   ;; what has left an octet sink, monotone (internal record of 2026-12-03)
    #:octet-sink-octets-released
    ;; loom L2's third generic: a hold committed (streamed-validation
    ;; step S, 2026-10-19)
@@ -295,7 +314,8 @@
    #:octet-sink #:make-octet-sink #:octet-sink-octets #:octet-sink-string #:octet-sink-finish
    #:tee-sink #:make-tee-sink
    ;; the order of one start tag's namespace declarations, for all three
-   ;; writers — pieces, tree (xslt-stp) and octet (internal record plan-0400)
+   ;; writers — pieces, tree (xslt-stp, retired by internal record of 2026-12-06) and octet
+   ;; (internal record of 2026-11-20)
    #:sort-declarations-by-prefix
    ;; The mutation substrate — the edit layer over the record/buffer
    ;; documents (mutation.lisp; docs/scaffold-mutation-spec.md §5).
@@ -341,7 +361,7 @@
    ;; One edit applied now, and the record of what it changed: the layer
    ;; the XQuery Update Facility and the form actions share (change.lisp).
    #:apply-change #:merge-changed-text
-   ;; and who is told of each before it is made (internal record plan-0741)
+   ;; and who is told of each before it is made (internal record of 2026-12-04)
    #:*change-recorder* #:change-recorder #:recorder-told #:told-changes
    #:merge-text-under #:declare-namespace #:bind-namespace #:isolate-namespaces
    #:change #:change-kind #:change-target #:change-parent
@@ -364,9 +384,11 @@
    #:type-annotation
    #:annotate-slice-node
    #:annotate-piece-node
-   ;; …and the schema normalized value of an attribute (internal record plan-0753)
+   ;; …and the schema normalized value of an attribute (internal record of 2026-12-04)
    #:attribute-white-space-collapsed-p
    #:uncollapsed-attribute-p
+   ;; …and of an element's text (internal record of 2026-12-05)
+   #:uncollapsed-leaf-text-p
    #:write-piece-attribute-value
    #:scaffold-with-attribute-values
    #:annotate-current-attribute
@@ -387,7 +409,7 @@
    #:schema-declared-type-ok-p
    #:pd-detached-top-p
    ;; a lazy assembly's part mounted at its include, and its account
-   ;; (internal record plan-0556, decisions 918 and 921)
+   ;; (internal record of 2026-11-26, decisions of 2026-11-25 and 2026-11-25)
    #:mount-piece-document
    #:piece-document-mount
    #:piece-document-bytes
@@ -412,23 +434,25 @@
    #:mark-local-namespaces
    #:resolve-node-test
    #:resolve-name-test-prefix
+   #:resolve-lexical-qname-prefix
+   #:*stylesheet-namespace-scope*
    #:kind-test-name-40-matches-p
    ;; the kind-test name rule, once: eval's `instance of' door asks it
-   ;; with its own prefix refusal (internal record plan-0385)
+   ;; with its own prefix refusal (internal record of 2026-11-19)
    #:%kind-test-name-matches-p #:%kind-test-target-name
    #:resolve-lexical-qname
    #:unresolvable-namespace-prefix
    #:unresolvable-prefix
    #:*static-namespace-bindings*
-   #:*implicit-namespace-bindings*   ; the host's predeclared prefixes (internal record plan-0072 S2)
-   #:standard-namespaces             ; the one table's lists, by role (internal record plan-0084 S6)
-   #:*message-namespace-role*        ; whose predeclared prefixes a message writes (internal record plan-0084 S4)
+   #:*implicit-namespace-bindings*   ; the host's predeclared prefixes (internal record of 2026-10-31 S2)
+   #:standard-namespaces             ; the one table's lists, by role (internal record of 2026-11-05 S6)
+   #:*message-namespace-role*        ; whose predeclared prefixes a message writes (internal record of 2026-11-05 S4)
    #:*default-element-namespace*
    #:qualified-name
    #:parent-node
    #:root               ; derived: provenance/owning-document (fn:root)
    #:child-nodes        ; returns list
-   #:parent-if-child    ; the parent a node is a child of, or NIL (internal record plan-0307)
+   #:parent-if-child    ; the parent a node is a child of, or NIL (internal record of 2026-11-15)
    #:attributes         ; returns alist of (name . value) or list of attr nodes
    #:string-value       ; XPath string-value
    #:typed-value-of     ; XPath dm:typed-value() accessor
@@ -456,6 +480,9 @@
    #:axis-preceding-sibling
    #:axis-following
    #:axis-preceding
+   ;; the backward walks, nearest first, no whole child list (internal record of 2026-12-08)
+   #:map-preceding-siblings
+   #:map-preceding
    #:axis-self
    #:axis-attribute
    #:axis-namespace
@@ -467,14 +494,14 @@
    #:tree-creation-order
    #:*document-creation-counter*
    ;; a constructed tree made after a given creation order, and its size
-   ;; (fn:generate's byte estimate, internal record plan-0092 S1)
+   ;; (fn:generate's byte estimate, internal record of 2026-11-06 S1)
    #:constructed-tree-since
    #:sort-into-document-order
    #:merge-slice-node-sequences
    ;; Bound by callers whose extent is read-only; see the docstring.
    #:*document-order-index*
    #:*document-order-index-builds*
-   ;; the engine's run-state scope at its entry points (internal record plan-0384,
+   ;; the engine's run-state scope at its entry points (internal record of 2026-11-19,
    ;; src/dom/engine-scope.lisp)
    #:with-engine-scope
    #:enter-engine-scope
@@ -484,7 +511,7 @@
    ;; Node tests
    #:node-test-matches-p
    ;; the code DOM's CL-qualified name test, answered by the node's model
-   ;; (internal record plan-0365)
+   ;; (internal record of 2026-11-18)
    #:cl-qualified-name-matches-p
    ;; Document construction
    #:parse-xml
@@ -498,7 +525,7 @@
    #:sxml-form-of
    #:sxml-element-form-p
    #:sxml-name-refused
-   ;; a foreign tree copied where it enters (foreign-door.lisp, internal record plan-0382)
+   ;; a foreign tree copied where it enters (foreign-door.lisp, internal record of 2026-11-19)
    #:foreign-node-p #:admit-node #:admit-value #:admit-bindings #:foreign-origin
    #:origin-value
    ;; html5-navigator.lisp (the dom-html5 system) — over cl-html5-parser
@@ -511,6 +538,20 @@
    ;; too) and the owner of an undeclared reference under an unread
    ;; external subset (undeclared-entities.lisp, 2026-10-15)
    #:+html5-character-references+ #:+whatwg-entity-public-ids+
+   ;; the readings a user may choose (reading-profiles.lisp; internal record of 2026-12-09)
+   #:+readings-namespace+ #:+reading-bundles+ #:reading-refused #:reading-refused-code
+   #:reading-refused-what #:reading-switch #:reading-switch-name #:reading-switch-languages
+   #:reading-switch-values #:reading-switch-bundles #:reading-switch-departs
+   #:reading-switch-sections #:reading-switch-read-at #:reading-switch-sites
+   #:reading-switch-governs #:reading-switch-doc #:*reading-switches* #:find-reading-switch
+   #:define-reading-switch #:reading-profile #:reading-profile-bundle
+   #:reading-profile-settings #:reading-profile-processor-level #:reading-profile-description
+   #:make-reading-profile #:*reading-profile* #:reading #:resolve-readings #:same-readings-p
+   #:call-with-readings #:with-readings #:readings-for-door #:enter-readings
+   #:note-reading-applied #:reading-decides
+   ;; internal record of 2026-12-09 (decision of 2026-12-09): an error a reading chose, named at the API door
+   #:call-at-reading-door #:with-reading-door #:reading-named-error #:reading-named-error-original
+   #:reading-named-error-readings
    #:*strict-readings* #:reading-beyond-the-rec #:suppress-indentation-case-reading
    #:corpus-option-key-reading #:dropped-option-key-reading
    ;; the other kind: a REC feature skipped while answering, its table and
@@ -525,24 +566,24 @@
    ;; David, 2026-10-20, issue #30)
    #:*trust-external* #:external-resource-untrusted
    ;; the same trust for another library's parse (cxml's entity resolver),
-   ;; and the host's door: the refusal as err:FODC0016 (internal record plan-0453)
+   ;; and the host's door: the refusal as err:FODC0016 (internal record of 2026-11-22)
    #:trusted-entity-resolver #:call-with-refusal-as-error #:*engine-refusal-door*
-   ;; a relative system identifier with no base, refused by name (internal record plan-0460)
+   ;; a relative system identifier with no base, refused by name (internal record of 2026-11-22)
    #:system-identifier-unbased #:refuse-unbased-system-id #:external-resource-refusal-code
    ;; the EXPath File module's trust: NIL, T, or a sandbox directory (E3)
    #:*trust-expath-file*
-   ;; local file reads and result delivery: T, NIL or a root (internal record plan-0147)
+   ;; local file reads and result delivery: T, NIL or a root (internal record of 2026-11-09)
    #:*trust-local-files*
-   ;; the environment variables: T, or NIL in untrusted code (internal record plan-0324)
+   ;; the environment variables: T, or NIL in untrusted code (internal record of 2026-11-15)
    #:*trust-environment*
-   ;; the path door every NIL / T / directory cell shares (internal record plan-0147)
+   ;; the path door every NIL / T / directory cell shares (internal record of 2026-11-09)
    #:refuse-untrusted-path #:trust-admits-path-p #:canonical-path-string
    ;; ...and the condition it signals, an ERROR whose report carries the
-   ;; code, so a caller that catches every error can let it through (internal record plan-0161)
+   ;; code, so a caller that catches every error can let it through (internal record of 2026-11-09)
    #:path-untrusted
-   ;; nested code's trust, F&O 4.0's `trusted' option (internal record plan-0147)
+   ;; nested code's trust, F&O 4.0's `trusted' option (internal record of 2026-11-09)
    #:call-with-nested-code-trust
-   ;; ...and the caller's trust, carried across that door (internal record plan-0316)
+   ;; ...and the caller's trust, carried across that door (internal record of 2026-11-15)
    #:current-code-trust #:call-with-code-trust
    #:external-resource-untrusted-what #:external-resource-untrusted-path
    #:*undeclared-entities* #:undeclared-entities-resolved
@@ -559,26 +600,26 @@
    ;; what a path wraps implicitly (2026-10-15, J3a: spec:fn-40#func-jtree “fn:jtree”)
    #:jtree-container-p
    ;; the host's quotas on an evaluation, and their refusal, XPDY0130 by
-   ;; name (internal record plan-0459, decision 736)
+   ;; name (internal record of 2026-11-22, decision of 2026-11-22)
    #:*evaluation-quota* #:with-evaluation-quota #:make-evaluation-quota
    #:evaluation-quota #:quota-exceeded #:quota-exceeded-quota
    #:quota-exceeded-detail #:quota-exceeded-code
    ;; the evaluator's dispatches tick the meter; a compilation arms its own
    #:*meter* #:meter-tick #:compile-time-meter
    ;; a builtin asks the evaluation's ledger before it allocates; the XQUF
-   ;; receiver's limit (internal record plan-0470, decision 753)
+   ;; receiver's limit (internal record of 2026-11-22, decision of 2026-11-22)
    #:meter-ask #:when-ledger #:refuse-update-list-past-quota #:quota-update-list
-   ;; the declared release (internal record plan-0556, decision 919)
+   ;; the declared release (internal record of 2026-11-26, decision of 2026-11-25)
    #:ledger-meter #:meter-room #:meter-release
    ;; the meter that keeps a ledger, bound beside *METER*: an unarmed ask is
-   ;; one test of it (internal record plan-0488)
+   ;; one test of it (internal record of 2026-11-23)
    #:*ledger* #:meter-ledger-of
-   ;; the host guard: its refusal, quota-host, no XPDY0130 (decision 824);
-   ;; its lines, the host's to set (decisions 825, 826); the reservation
-   ;; pool (decision 829) — internal record plan-0506
+   ;; the host guard: its refusal, quota-host, no XPDY0130 (decision of 2026-11-24);
+   ;; its lines, the host's to set (decisions of 2026-11-24, 2026-11-24); the reservation
+   ;; pool (decision of 2026-11-24) — internal record of 2026-11-24
    #:host-refused #:host-refused-detail #:host-refused-quota #:host-refused-retryable-p
    #:*host-refuse-line* #:*host-hard-line* #:host-refuse-line #:host-hard-line
    #:host-pool #:make-host-pool #:reserve-evaluation #:release-evaluation
    ;; the control stack's headroom and the reserve every recursion bounded
-   ;; by the stack keeps free (internal record plan-0596, decision 1006)
+   ;; by the stack keeps free (internal record of 2026-11-27, decision of 2026-11-27)
    #:control-stack-headroom #:control-stack-exhausted-p #:*recursion-stack-reserve*))

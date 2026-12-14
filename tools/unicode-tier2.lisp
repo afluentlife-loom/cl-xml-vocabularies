@@ -6,7 +6,7 @@
 ;;;; Unicode versions is architecturally sound" (David, 2026-10-22): run it
 ;;;; on an idle machine — the test-outcome graph's complement pass names it —
 ;;;; and RE-RUN IT, unicode-90 included, AFTER ANY CHANGE TO A TABLE SET, THE
-;;;; GENERATOR OR THE VERSION SEAM (David's decision 349, internal record plan-0224): the
+;;;; GENERATOR OR THE VERSION SEAM (David's decision of 2026-11-09, internal record of 2026-11-13): the
 ;;;; gate holds every version's tables only through tier 1's cells and the
 ;;;; regex-classes set.
 ;;;;
@@ -36,15 +36,15 @@
 ;;;;                   as written and as intended, each booked apart),
 ;;;;                   each against +CORPUS-BOOKED+. XSLT 3.0 regex-classes
 ;;;;                   (at 6.0.0, 120 cases, ~24 s) left this tier for the
-;;;;                   gate in internal record plan-0224: xslt30-ceilings runs it under its
+;;;;                   gate in internal record of 2026-11-13: xslt30-ceilings runs it under its
 ;;;;                   own ceiling and books its three failures by name
 ;;;;                   (*XSLT30-CEILING-CASES*).
 ;;;;
-;;;; COST, measured 2026-10-22 and again 2026-11-13 (internal record plan-0224) on the
+;;;; COST, measured 2026-10-22 and again 2026-11-13 (internal record of 2026-11-13) on the
 ;;;; Intel MBP (2.3 GHz i9): :ucd 1.4-2.8 s, :regex 0.5 s and :normalization
 ;;;; 9 s for all eight versions; :corpus about a minute for QT3/QT4 — and
 ;;;; XSLT 3.0 unicode-90. Its 1,460 cases took 0.2 s to the driver's 60 s
-;;;; timeout each until internal record plan-0224 hashed the general comparison's `. = $c'
+;;;; timeout each until internal record of 2026-11-13 hashed the general comparison's `. = $c'
 ;;;; (89% of a timed-out case's time): since then 0.0-57 s, no timeout,
 ;;;; 4,794 s of case time for the whole set (436 pass, 1,018 fail), except
 ;;;; that six cases (C and Cn x fn-matches13, -16, -19: a million error
@@ -55,21 +55,21 @@
 ;;;;     --eval '(load "tools/unicode-tier2.lisp")' \
 ;;;;     --eval '(print (unicode-tier2::xslt-failures "unicode-90"))'
 ;;;;
-;;;; about 45 minutes on the m4 (80 on the Intel); should the image still
+;;;; about 45 minutes on the the Apple M4 Max machine (80 on the x86-64 Intel Mac); should the image still
 ;;;; die, re-run with :from past the case it died in (each case is
 ;;;; independent) and book that case as failing. Its list goes into
 ;;;; data/unicode-90-booked.sexp, which +CORPUS-BOOKED+ reads. Booked
-;;;; 2026-11-14 from that run on the m4 at e7b64ab2: 37 minutes in one
+;;;; 2026-11-14 from that run on the the Apple M4 Max machine at e7b64ab2: 37 minutes in one
 ;;;; 16 GB image, 1,024 failing (the six heap cases finish and fail).
 ;;;;
-;;;; UNICODE-90 INTENDED (decision 365 (b), internal record plan-0232). As written the set
+;;;; UNICODE-90 INTENDED (decision of 2026-11-09 (b), internal record of 2026-11-15). As written the set
 ;;;; cannot judge the 9.0 classes: the catalogue never passes
 ;;;; unicode90-Gen-001.xsl's charclass, so its 1,444 Gen cases all test
 ;;;; \p{Ll}. The tier also reads it as intended — charclass bound to each
 ;;;; Gen case's document category through a scratch copy of the catalogue
 ;;;; (INTENDED-TEST-SET; the corpus is only read) — booked apart, in
 ;;;; data/unicode-90-intended-booked.sexp (+CORPUS-BOOKED+'s :XSLT30-INTENDED
-;;;; row). Measured in 3 GB slices on the Intel at ed2d9d06: 1,253 pass, 207
+;;;; row). Measured in 3 GB slices on the x86-64 Intel Mac at ed2d9d06: 1,253 pass, 207
 ;;;; fail, none exhausting the heap, 4,883 s of case time (max 59.8 s). THE
 ;;;; WHOLE RUN THAT BOOKS IT, one form, on an idle machine, never during a
 ;;;; gate:
@@ -100,7 +100,7 @@
                             (or (uiop:getenv-absolute-directory "XDG_CACHE_HOME")
                                 (merge-pathnames ".cache/" (user-homedir-pathname))))))
     (or (probe-file p)
-        (error "unicode-tier2: ~a is not in the source cache — run tools/fn40-unicode-tables.sh --ucd-only" p))))
+        (error "unicode-tier2: ~a is not in the source cache — run tools/ucd-tables.sh pack ~a" p version))))
 
 (defun lines (path)
   (with-open-file (in path :external-format :utf-8)
@@ -238,12 +238,12 @@
     (:qt4 "fn/normalize-unicode.xml" ())
     (:qt4 "fn/lower-case.xml" ())
     (:qt4 "fn/upper-case.xml" ())
-    ;; regex-classes left for the gate (internal record plan-0224): its three booked cases
+    ;; regex-classes left for the gate (internal record of 2026-11-13): its three booked cases
     ;; are *XSLT30-CEILING-CASES*' now, one owner
-    ;; booked 2026-11-14 from the whole run on the m4 (decision 349 S3):
+    ;; booked 2026-11-14 from the whole run on the the Apple M4 Max machine (decision of 2026-11-09 S3):
     ;; 1,024 of 1,460, the corpus as written; the list is data
     (:xslt30 "unicode-90" (:file "data/unicode-90-booked.sexp"))
-    ;; the INTENDED reading (decision 365 (b), internal record plan-0232): charclass bound
+    ;; the INTENDED reading (decision of 2026-11-09 (b), internal record of 2026-11-15): charclass bound
     ;; to each Gen case's category, booked apart; :UNBOOKED until the
     ;; occasional machine's whole run (the header's second command)
     (:xslt30-intended "unicode-90" (:file "data/unicode-90-intended-booked.sexp")))
@@ -256,19 +256,19 @@
    file, a first datum :UNBOOKED — has its failures printed and reported
    UNJUDGED, never green: (unicode-tier2::xslt-failures \"unicode-90\") is
    the list to book, with :INTENDED T for the intended reading's. unicode-90 was booked from the occasional machine's
-   whole run (the header's command) on the m4, 2026-11-14, one 16 GB image
-   in 37 minutes: the six heap cases finish and fail. internal record plan-0224 ran it whole on the
+   whole run (the header's command) on the the Apple M4 Max machine, 2026-11-14, one 16 GB image
+   in 37 minutes: the six heap cases finish and fail. internal record of 2026-11-13 ran it whole on the
    Intel in slices (1,018 failing and 6 that exhaust a 3 GB heap,
-   internal record plan-0224 (s2-u90-full.tsv)) and classed every failure
+   internal record of 2026-11-13) and classed every failure
    by mechanism: the catalogue never passes the stylesheet's charclass, so
    1,444 Gen cases test \\p{Ll} whatever their document, and the rest are
    corpus expectations and two heddle limits (s1-mechanisms.txt). The
-   intended reading, measured by internal record plan-0232 in 3 GB slices on the Intel
-   (internal record plan-0232 (s1-u90-intended-full.tsv)): 1,253 pass,
+   intended reading, measured by internal record of 2026-11-15 in 3 GB slices on the x86-64 Intel Mac
+   (internal record of 2026-11-15): 1,253 pass,
    207 fail, none dying — 142 corpus expectations, 45 heddle limits and 20
    an engine defect, E1: a counted repeat past heddle's NFA limit goes to
    its :ppcre backend, which answers \\p{X} outside the version seam
-   (internal record plan-0232/s1-mechanisms.txt).")
+   (internal record of 2026-11-15/s1-mechanisms.txt).")
 
 (defun qt-failures (corpus set)
   "The cases of SET that fail, in CORPUS :qt3 or :qt4, at their versions."
@@ -289,8 +289,8 @@
   "unicode-90's catalogue at TS-PATH as text, with each case on
    unicode90-Gen-001.xsl given <param name=\"charclass\" select=\"'X'\"/>
    after its initial-mode, X the category its <source> document is named
-   for (docs/unicode-X.xml): the INTENDED reading (decision 365 (b),
-   internal record plan-0232). The stylesheet's charclass defaults to 'Ll' and the catalogue
+   for (docs/unicode-X.xml): the INTENDED reading (decision of 2026-11-09 (b),
+   internal record of 2026-11-15). The stylesheet's charclass defaults to 'Ll' and the catalogue
    never passes one, so as written all 1,444 Gen cases test \\p{Ll}. The
    corpus file is only read. Refuses unless every Gen case got exactly one
    binding."
@@ -378,7 +378,7 @@
 ;;; ── the entry point ─────────────────────────────────────────────────────
 
 (defun run (&key (parts '(:ucd :regex :normalization :corpus))
-                 (versions text:+shipped-unicode-versions+) (verbose t))
+                 (versions text:+installable-unicode-versions+) (verbose t))
   "The occasional tier. Returns (values PASS FAIL): one check per part per
    version (one per corpus set), red when anything differs from the files
    or the booking."

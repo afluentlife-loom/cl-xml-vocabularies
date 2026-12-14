@@ -10,7 +10,7 @@
    cases it) to (FOUND . READINGS): whether FIND-PACKAGE answered it in
    the reading package of any element the query tested, and the reading
    packages where it did not. A PKG found in none is
-   CODE-QUERY-UNKNOWN-PACKAGE once the query is evaluated (internal record plan-0365): a
+   CODE-QUERY-UNKNOWN-PACKAGE once the query is evaluated (internal record of 2026-11-18): a
    file's own IN-PACKAGE form is read in the package before it, which
    need not know the file's nicknames, so one element cannot decide.")
 
@@ -26,11 +26,11 @@
    clause, a keyword ...), as the XPath selects them; one concept can land
    under several node shapes, so a count from one XPath can under-count.
 
-   THE DOOR OF THE CL-QUALIFIED NAME (internal record plan-0365, decision 605). Here, and
+   THE DOOR OF THE CL-QUALIFIED NAME (internal record of 2026-11-18, decision of 2026-11-18). Here, and
    in no other XPath door, `pkg::sym' whose first name is no axis is a
    name test (PARSER:*CL-QUALIFIED-NAMES*): the elements whose symbol,
    read as the element's file reads it, IS PKG::SYM — qualified or not
-   (CL-QUALIFIED-NAME-MATCHES-P below; internal record plan-0380, decision 633); a PKG
+   (CL-QUALIFIED-NAME-MATCHES-P below; internal record of 2026-11-19, decision of 2026-11-18); a PKG
    that names no package in the file of any element the query tested is
    CODE-QUERY-UNKNOWN-PACKAGE. Every other door refuses the text
    XPST0003, as XPath 4.0 A.1 says."
@@ -55,15 +55,15 @@
   (:documentation
    "A CL-qualified name test's PKG that FIND-PACKAGE answers in none of
     the packages the queried file's elements are read in (READING, their
-    names): an error naming it, never an empty match (internal record plan-0365, decision
+    names): an error naming it, never an empty match (internal record of 2026-11-18, decision
     605)."))
 
 (defun reading-package (node)
   "The package NODE's form is read in, as READ-ORIGIN reads it: the one the
    IN-PACKAGE before its top-level form named; with none, or one the image
    lacks, the DEFAULT (CALL-IN-DEFAULT-PACKAGE) — COMMON-LISP-USER, whose
-   names its FIND-PACKAGE sees — and a second value T. Until internal record plan-0380
-   (decision 632) that was the caller's *PACKAGE*, so the caller's
+   names its FIND-PACKAGE sees — and a second value T. Until internal record of 2026-11-19
+   (decision of 2026-11-18) that was the caller's *PACKAGE*, so the caller's
    package-local nicknames decided the query. A node the builder makes
    with no origin of its own (a body, a parameter list) is read where its
    nearest ancestor with one is; only a tree built from live forms, which
@@ -117,7 +117,7 @@
 (defun node-symbol (node reading default-p)
   "The symbol NODE names — a symbol atom's, a call's head — as READ makes
    it in READING (DEFAULT-P: in the DEFAULT package, READING-PACKAGE),
-   interning nothing (internal record plan-0380, decision 633): (values SYMBOL HOME NAME).
+   interning nothing (internal record of 2026-11-19, decision of 2026-11-18): (values SYMBOL HOME NAME).
    SYMBOL is the symbol that exists, or NIL with HOME the package READ
    would intern NAME in — NIL where that is no live package (#:x, a
    qualifier naming no package, the DEFAULT package). An unqualified token
@@ -131,7 +131,7 @@
 
 (defmethod nav:cl-qualified-name-matches-p ((node code-node) package-name symbol-name)
   "The CL-qualified name test `PKG::SYM' as the queried file's reader
-   resolves it (internal record plan-0365, decision 605). PKG and SYM are read as the CL
+   resolves it (internal record of 2026-11-18, decision of 2026-11-18). PKG and SYM are read as the CL
    reader reads an unescaped token under the standard readtable — upcased,
    readtable case :upcase (CLHS 23.1.2) — so `xeval::evaluate-xpath',
    `xeval::EVALUATE-XPATH' and `XEVAL::Evaluate-Xpath' are one name, and
@@ -139,17 +139,17 @@
    FIND-PACKAGE in the package NODE's file is read in (READING-PACKAGE:
    its package-local nicknames first). A form or atom matches when the
    symbol it names, read in that package (NODE-SYMBOL), IS PKG::SYM —
-   identity (internal record plan-0380, decision 633): an unqualified FORMAT read in a
+   identity (internal record of 2026-11-19, decision of 2026-11-18): an unqualified FORMAT read in a
    package using CL is cl::format, a shadowed FORMAT is not, and a
    qualifier written by a nickname or the full name is the same package.
    Where neither symbol exists, the two match when READ would intern them
    in the same package under the same name; nothing is interned. The
    written qualifier stays @package, which this test no longer compares
-   (until internal record plan-0380 an unqualified symbol was never a match). Where PKG
+   (until internal record of 2026-11-19 an unqualified symbol was never a match). Where PKG
    names no package in NODE's reading package NODE is no match, and
    CODE-QUERY is told (*CL-QUALIFIED-PACKAGES*): a PKG found in no
    element's reading package is CODE-QUERY-UNKNOWN-PACKAGE, outside
-   CODE-QUERY at once. Until internal record plan-0365 NODE-TEST-MATCHES-P matched @name
+   CODE-QUERY at once. Until internal record of 2026-11-18 NODE-TEST-MATCHES-P matched @name
    by STRING-EQUAL and @package by case-insensitive substring, with no
    package looked up."
   (typecase node

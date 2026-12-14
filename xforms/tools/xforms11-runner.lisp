@@ -43,21 +43,21 @@
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a
-  ;; system loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+  ;; system loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
   (load (merge-pathnames "../../tools/load-without-reload.lisp"
                          #.(or *compile-file-truename* *load-truename*))))
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  ;; LOAD-WITHOUT-RELOAD, not LOAD-SYSTEM nor REQUIRE-SYSTEM (internal record plan-0589,
-  ;; internal record plan-0616): the XForms pins LOAD this file in the middle of the xforms
+  ;; LOAD-WITHOUT-RELOAD, not LOAD-SYSTEM nor REQUIRE-SYSTEM (internal record of 2026-11-27,
+  ;; internal record of 2026-12-02): the XForms pins LOAD this file in the middle of the xforms
   ;; label's run (XF5-RUNNER), and a LOAD-SYSTEM there plans every loaded
   ;; system below it again — in an image that met serapeum's cold-cache
-  ;; race (internal record plan-0225) that session recompiled iter.lisp and reloaded the
+  ;; race (internal record of 2026-11-14) that session recompiled iter.lisp and reloaded the
   ;; engine and the xforms systems under the run. REQUIRE-SYSTEM skips a
   ;; system already loaded, but loads an absent one with no :FORCE-NOT, so
   ;; that session plans the loaded systems below it too (ASDF 3.3.1,
-  ;; internal record plan-0599 F3): with the race forced, LOADing this file after the test
-  ;; system reloaded 32 of them (internal record plan-0616 X1). The helper loads only what
+  ;; internal record of 2026-11-27 F3): with the race forced, LOADing this file after the test
+  ;; system reloaded 32 of them (internal record of 2026-12-02 X1). The helper loads only what
   ;; is missing and reloads nothing; in a cold image it loads everything,
   ;; as before.
   (load-without-reload:load-without-reload "cl-xml-vocabularies/impl")
@@ -155,12 +155,12 @@
 
 (defparameter +suite-expression-profile+ :xpath-1.0-compat
   "The expression profile every form model of this runner is made with
-   (XF:MAKE-FORM-MODEL :EXPRESSION-PROFILE), selected EXPLICITLY (internal record plan-0015,
+   (XF:MAKE-FORM-MODEL :EXPRESSION-PROFILE), selected EXPLICITLY (internal record of 2026-10-27,
    2026-10-27): the FormModel's default is XPath 3.1, but the W3C XForms 1.1
    suite measures XForms 1.1, whose expressions XForms 1.1 §7 says `are based
    on [XPath 1.0]', so its booking (data/xforms11-model-gate.sexp) is
    measured in XPath 1.0 compatibility mode, as it was booked. On 3.1 four
-   cases move (6.1.4.b, 6.1.5.a, 7.8.1.a, 7.9.6.a; internal record plan-0015 S3).")
+   cases move (6.1.4.b, 6.1.5.a, 7.8.1.a, 7.9.6.a; internal record of 2026-10-27 S3).")
 
 (defun open-model (doc base)
   "DOC run as a FormModel through xforms-ready (XForms 1.1 §4.2) — BASE the
@@ -214,7 +214,7 @@
                  (format nil "dispatch: no target ~a" (attr step "target")))))
       (xf:xforms-fatal (c) (setf (run-state-halted state) (xf:xforms-fatal-event c)) nil)
       ;; the runner's own probe (an input's ref) failing is the runner's
-      ;; problem, not the form's halt (decision 459)
+      ;; problem, not the form's halt (decision of 2026-11-14)
       (xf:probe-failed (c) (format nil "~a: ~a" kind c))
       (xf:form-model-unsupported (c) (setf (run-state-unsupported state) (princ-to-string c)) nil))))
 
@@ -340,7 +340,7 @@
   "While CASE-OUTCOMES checks a case, the exception events its scenarios'
    forms halted on (XForms 1.1 §4.5.1), newest first; :OFF otherwise, when
    CHECK-SCENARIO keeps none. The suite's own error names: what a case that
-   does not pass is registered with (internal record plan-0658, decision 1120).")
+   does not pass is registered with (internal record of 2026-12-01, decision of 2026-11-29).")
 
 (defun check-scenario (doc base scenario)
   "SCENARIO on a fresh FormModel of DOC: its state after xforms-ready, its
@@ -507,7 +507,7 @@
    (KIND OUTCOME REASON), or NIL for a pass; CODE the exception events the
    case's forms halted on (*CASE-HALTS*, joined by spaces), NIL for none;
    CHECKS every check's (KIND OUTCOME) — the case's answer, which the gate's
-   case register digests for a case that does not pass (internal record plan-0658, decision
+   case register digests for a case that does not pass (internal record of 2026-12-01, decision
    1120). JUDGE-BOOKING and WRITE-BOOKING read the first three."
   (loop for chapter in (named catalogue "chapter")
         append (loop for case in (named chapter "case")

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0902">
+  <description>internal record of 2026-12-08's text-derived cells (4 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0902-docarg-empty" ccx:spec-anchor="spec:xslt-30#func-document spec:xpath-31#id-function-conversion-rules">
+    <description>internal record of 2026-12-08's cell empty (internal record of 2026-12-08, level 3.0; s1-cells.txt, s2-cells.txt); the empty sequence as the second argument: XSLT 3.0 func-document: fn:document($uri-sequence as item()*, $base-node as node()), and The XPath rules for function calling ensure that it is a type error if the supplied value of the second argument is anything other than a single node; XPath 3.1 function conversion rules: if the resulting value does not match the expected type, a type error is raised [err:XPTY0004]; cl=meets</description>
+    <created by="plan-0902" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0902-docarg-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0902-docarg-string" ccx:spec-anchor="spec:xslt-30#func-document spec:xpath-31#id-function-conversion-rules">
+    <description>internal record of 2026-12-08's cell string (internal record of 2026-12-08, level 3.0; s1-cells.txt, s2-cells.txt); a string as the second argument: XSLT 3.0 func-document: fn:document($uri-sequence as item()*, $base-node as node()), and The XPath rules for function calling ensure that it is a type error if the supplied value of the second argument is anything other than a single node; XPath 3.1 function conversion rules: if the resulting value does not match the expected type, a type error is raised [err:XPTY0004]; cl=meets</description>
+    <created by="plan-0902" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0902-docarg-string.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0902-docarg-two" ccx:spec-anchor="spec:xslt-30#func-document spec:xpath-31#id-function-conversion-rules">
+    <description>internal record of 2026-12-08's cell two (internal record of 2026-12-08, level 3.0; s1-cells.txt, s2-cells.txt); two nodes as the second argument: XSLT 3.0 func-document: fn:document($uri-sequence as item()*, $base-node as node()), and The XPath rules for function calling ensure that it is a type error if the supplied value of the second argument is anything other than a single node; XPath 3.1 function conversion rules: if the resulting value does not match the expected type, a type error is raised [err:XPTY0004]; cl=meets</description>
+    <created by="plan-0902" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0902-docarg-two.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0902-docarg-control-node" ccx:spec-anchor="spec:xslt-30#func-document spec:xpath-31#id-function-conversion-rules">
+    <description>internal record of 2026-12-08's cell control-node (internal record of 2026-12-08, level 3.0; s1-cells.txt, s2-cells.txt); the control: one node as the second argument, its base URI resolving ns.xml: XSLT 3.0 func-document: fn:document($uri-sequence as item()*, $base-node as node()), and The XPath rules for function calling ensure that it is a type error if the supplied value of the second argument is anything other than a single node; XPath 3.1 function conversion rules: if the resulting value does not match the expected type, a type error is raised [err:XPTY0004]; cl=meets</description>
+    <created by="plan-0902" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0902-docarg-control-node.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+</test-set>

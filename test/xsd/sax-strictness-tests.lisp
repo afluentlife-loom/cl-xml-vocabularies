@@ -827,8 +827,8 @@
     ((,(xmlns-sym "xs") . ,+xs-uri+)
      (,(xs "targetNamespace") . "http://example.com/group-demo")
      ;; its unprefixed references name its own components, which only a
-     ;; default namespace says (XSD 1.1 Part 1 §3.17.6.2; internal record plan-0515,
-     ;; decision 843: without it they are in no namespace)
+     ;; default namespace says (XSD 1.1 Part 1 §3.17.6.2; internal record of 2026-11-24,
+     ;; decision of 2026-11-24: without it they are in no namespace)
      (,(xmlns-sym "xmlns") . "http://example.com/group-demo"))
     (,(xs "group")
      ((,(xs "name") . "header"))
@@ -1432,7 +1432,7 @@
   `(,(xs "schema")
     ((,(xmlns-sym "xs") . ,+xs-uri+)
      (,(xs "targetNamespace") . ,+cycle-demo-uri+)
-     ;; unprefixed references name its own (internal record plan-0515, decision 843)
+     ;; unprefixed references name its own (internal record of 2026-11-24, decision of 2026-11-24)
      (,(xmlns-sym "xmlns") . ,+cycle-demo-uri+))
     (,(xs "attributeGroup")
      ((,(xs "name") . "Self"))
@@ -1448,7 +1448,7 @@
   `(,(xs "schema")
     ((,(xmlns-sym "xs") . ,+xs-uri+)
      (,(xs "targetNamespace") . ,+cycle-demo-uri+)
-     ;; unprefixed references name its own (internal record plan-0515, decision 843)
+     ;; unprefixed references name its own (internal record of 2026-11-24, decision of 2026-11-24)
      (,(xmlns-sym "xmlns") . ,+cycle-demo-uri+))
     (,(xs "attributeGroup")
      ((,(xs "name") . "A"))
@@ -1538,7 +1538,7 @@
   `(,(xs "schema")
     ((,(xmlns-sym "xs") . ,+xs-uri+)
      (,(xs "targetNamespace") . ,+mixed-content-demo-uri+)
-     ;; unprefixed references name its own (internal record plan-0515, decision 843)
+     ;; unprefixed references name its own (internal record of 2026-11-24, decision of 2026-11-24)
      (,(xmlns-sym "xmlns") . ,+mixed-content-demo-uri+))
     ;; Element-only: <strict><a/><a/></strict> — sequence of <a> only.
     (,(xs "element")

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2010/09/qt-fots-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0825">
+  <description>internal record of 2026-12-06's text-derived cells (18 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0825-Q1-fn-predeclared" ccx:spec-anchor="spec:xquery-31#id-namespace-declaration">
+    <description>internal record of 2026-12-06's catalogue candidate Q1-fn-predeclared (internal record of 2026-12-06 line 34); expected as its cells give it: VALUE 1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>fn:abs(-1)</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q2-fn-declared-standard" ccx:spec-anchor="spec:xquery-31#id-namespace-declaration">
+    <description>internal record of 2026-12-06's catalogue candidate Q2-fn-declared-standard (internal record of 2026-12-06 line 35); expected as its cells give it: VALUE 1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace fn = &quot;http://www.w3.org/2005/xpath-functions&quot;; fn:abs(-1)</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q3-fn-elsewhere-no-function" ccx:spec-anchor="spec:xquery-31#id-function-calls">
+    <description>internal record of 2026-12-06's catalogue candidate Q3-fn-elsewhere-no-function (internal record of 2026-12-06 line 36); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace fn = &quot;urn:x&quot;; fn:abs(-1)</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q4-fn-elsewhere-user-function" ccx:spec-anchor="spec:xquery-31#id-function-calls">
+    <description>internal record of 2026-12-06's catalogue candidate Q4-fn-elsewhere-user-function (internal record of 2026-12-06 line 37); expected as its cells give it: VALUE U1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace fn = &quot;urn:x&quot;; declare function fn:abs($a) { &quot;U1&quot; }; fn:abs(-1)</test>
+    <result>
+      <assert-string-value>U1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q5-fn-undeclared-by-empty-uri" ccx:spec-anchor="spec:xquery-31#id-namespace-declaration">
+    <description>internal record of 2026-12-06's catalogue candidate Q5-fn-undeclared-by-empty-uri (internal record of 2026-12-06 line 38); expected as its cells give it: XPST0081</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace fn = &quot;&quot;; fn:abs(-1)</test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q6-fn-elsewhere-unprefixed" ccx:spec-anchor="spec:xquery-31#id-namespace-declaration">
+    <description>internal record of 2026-12-06's catalogue candidate Q6-fn-elsewhere-unprefixed (internal record of 2026-12-06 line 39); expected as its cells give it: VALUE 1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace fn = &quot;urn:x&quot;; abs(-1)</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q7-fn-elsewhere-named-ref" ccx:spec-anchor="spec:xquery-31#id-function-calls">
+    <description>internal record of 2026-12-06's catalogue candidate Q7-fn-elsewhere-named-ref (internal record of 2026-12-06 line 40); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace fn = &quot;urn:x&quot;; fn:abs#1(-1)</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q8-fn-elsewhere-partial" ccx:spec-anchor="spec:xquery-31#id-function-calls">
+    <description>internal record of 2026-12-06's catalogue candidate Q8-fn-elsewhere-partial (internal record of 2026-12-06 line 41); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace fn = &quot;urn:x&quot;; fn:abs(?)(-1)</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q9-fn-elsewhere-head-shortcut" ccx:spec-anchor="spec:xquery-31#id-function-calls">
+    <description>internal record of 2026-12-06's catalogue candidate Q9-fn-elsewhere-head-shortcut (internal record of 2026-12-06 line 42); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace fn = &quot;urn:x&quot;; fn:head(for $i in 1 to 3 return $i)</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q10-math-elsewhere" ccx:spec-anchor="spec:xquery-31#id-function-calls">
+    <description>internal record of 2026-12-06's catalogue candidate Q10-math-elsewhere (internal record of 2026-12-06 line 43); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace math = &quot;urn:x&quot;; math:pi()</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q11-other-prefix-standard" ccx:spec-anchor="spec:xquery-31#id-namespace-declaration">
+    <description>internal record of 2026-12-06's catalogue candidate Q11-other-prefix-standard (internal record of 2026-12-06 line 44); expected as its cells give it: VALUE 1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace f = &quot;http://www.w3.org/2005/xpath-functions&quot;; f:abs(-1)</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q12-fn-bound-to-array-head" ccx:spec-anchor="spec:xquery-31#id-function-calls">
+    <description>internal record of 2026-12-06's catalogue candidate Q12-fn-bound-to-array-head (internal record of 2026-12-06 line 45); expected as its cells give it: XPTY0004</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace fn = &quot;http://www.w3.org/2005/xpath-functions/array&quot;; fn:head(for $i in 1 to 3 return $i)</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q13-fn-elsewhere-on-constructed-element" ccx:spec-anchor="spec:xquery-31#id-namespace-declaration">
+    <description>internal record of 2026-12-06's catalogue candidate Q13-fn-elsewhere-on-constructed-element (internal record of 2026-12-06 line 46); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>&lt;a xmlns:fn=&quot;urn:x&quot;&gt;{fn:abs(-1)}&lt;/a&gt;/string()</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q14-fn-elsewhere-exists-shortcut" ccx:spec-anchor="spec:xquery-31#id-function-calls">
+    <description>internal record of 2026-12-06's catalogue candidate Q14-fn-elsewhere-exists-shortcut (internal record of 2026-12-06 line 47); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace fn = &quot;urn:x&quot;; fn:exists(for $i in 1 to 3 return $i)</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q15-fn-elsewhere-unevaluated" ccx:spec-anchor="spec:xquery-31#id-function-calls">
+    <description>internal record of 2026-12-06's catalogue candidate Q15-fn-elsewhere-unevaluated (internal record of 2026-12-06 line 48); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare namespace fn = &quot;urn:x&quot;; if (true()) then 2 else fn:abs(-1)</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-Q16-unknown-standard-unevaluated" ccx:spec-anchor="spec:xquery-31#id-function-calls">
+    <description>internal record of 2026-12-06's catalogue candidate Q16-unknown-standard-unevaluated (internal record of 2026-12-06 line 49); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>if (true()) then 2 else fn:nosuch(-1)</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-A1-fn-default" ccx:spec-anchor="spec:xpath-31#id-xp-static-context-components">
+    <description>internal record of 2026-12-06's catalogue candidate A1-fn-default (internal record of 2026-12-06 line 50); expected as its cells give it: VALUE 1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XP31"/>
+    <test>fn:abs(-1)</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-A10-unknown-standard-unevaluated" ccx:spec-anchor="spec:xpath-31#id-xp-static-context-components">
+    <description>internal record of 2026-12-06's catalogue candidate A10-unknown-standard-unevaluated (internal record of 2026-12-06 line 59); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependency type="spec" value="XP31"/>
+    <test>if (true()) then 2 else fn:nosuch(-1)</test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+</test-set>

@@ -1,7 +1,7 @@
 ;;;; tools/ontology-terms.lisp — every term an emitter writes is defined,
-;;;; once, in the ontology (internal record plan-0714, decision 1220; internal record plan-0708 F6, R5).
+;;;; once, in the ontology (internal record of 2026-12-02, decision of 2026-12-02; internal record of 2026-12-02 F6, R5).
 ;;;;
-;;;; THE FINDING THIS ANSWERS. internal record plan-0708's census: the citation roles were
+;;;; THE FINDING THIS ANSWERS. internal record of 2026-12-02's census: the citation roles were
 ;;;; defined only as a Lisp list and a RELAX NG choice; :citesSectionNumber,
 ;;;; :inDefinition, :inFile and :shortName were written by emitters and
 ;;;; defined nowhere; the literate server's arcroles and the reltable's were
@@ -42,7 +42,7 @@
 (defpackage #:ontology-terms
   (:use #:cl)
   (:export #:sources #:emitted-terms #:defined-terms #:problems #:written-form
-           #:+namespaces+ #:+ontology-files+))
+           #:+namespaces+ #:+ontology-files+ #:*citation-turtle*))
 
 (in-package #:ontology-terms)
 
@@ -219,6 +219,14 @@
               (marked-terms (file-text rel) marker))
       (error "~A writes no term after ~S: the census no longer reads it" rel marker)))
 
+(defvar *citation-turtle* nil
+  "The citation graph's Turtle as SOURCES last rendered it (CITATION-GRAPH:TURTLE,
+   the whole graph: specs.ttl's part and every edge), or NIL. Kept so that
+   ontology-freshness's inference-lint-citation-graph cell lints the graph
+   terms-defined already built, instead of reading every citation document a
+   second time (internal record of 2026-12-08, decision of 2026-12-08: the build is ~8 s, the render read
+   back and linted ~1 s). The cell takes it and sets it back to NIL.")
+
 (defun sources ()
   "The emitters, as (LABEL EMITTER THUNK). THUNK answers the terms that
    emitter writes (a list of IRIs, with (:PROBLEM WHY) for an emitter whose
@@ -244,13 +252,20 @@
        (list "the citation graph's Turtle" "tools/citation-graph.lisp TURTLE"
              (lambda ()
                (if (sym "TURTLE" "CITATION-GRAPH")
-                   (turtle-terms (call "TURTLE" "CITATION-GRAPH"))
+                   ;; kept for the citation graph's inference lint, which
+                   ;; reads this render rather than build the graph again
+                   (turtle-terms (setf *citation-turtle* (call "TURTLE" "CITATION-GRAPH")))
                    "cl-xml-vocabularies/citation-graph is not loaded")))
        (list "the spec-links rows' Turtle" "tools/spec-links.lisp TURTLE"
              (lambda ()
                (if (sym "TURTLE" "SPEC-LINKS")
                    (turtle-terms (call "TURTLE" "SPEC-LINKS"))
                    "tools/spec-links.lisp is not loaded")))
+       (list "the spec geometry's Turtle" "tools/spec-geometry.lisp TRIPLES"
+             (lambda ()
+               (if (sym "TRIPLES" "SPEC-GEOMETRY")
+                   (turtle-terms (call "TRIPLES" "SPEC-GEOMETRY"))
+                   "tools/spec-geometry.lisp is not loaded")))
        (list "the reltable" "tools/reltable.lisp RENDER"
              (lambda ()
                (union (xlink-terms (file-text "data/reltable.xml"))

@@ -39,17 +39,17 @@ trap 'rm -f "$TMP"' EXIT
 # tools/xquery-grammar-40.xsl), and src/xquery/grammar-40.xml.
 #
 # `tools/xquery-grammar.sh xpath-rec31' extracts the XPath 3.1 REC's
-# grammar (internal record plan-0031 S2, 2026-10-28): the same two stages and the same
+# grammar (internal record of 2026-10-28 S2, 2026-10-28): the same two stages and the same
 # stylesheet, its production-id prefix, spec label and source passed as
 # parameters, into src/xquery/grammar-xpath-31.xml.
 #
 # `tools/xquery-grammar.sh xpath-40' extracts the XPath 4.0 draft's grammar
-# (internal record plan-0035 S5, 2026-10-28): the 4.0 stylesheet, its production-id prefix,
+# (internal record of 2026-10-28 S5, 2026-10-28): the 4.0 stylesheet, its production-id prefix,
 # spec label and source passed as parameters, into
 # src/xquery/grammar-xpath-40.xml.
 #
 # `tools/xquery-grammar.sh xslt-patterns-30' extracts XSLT 3.0 §5.5.2's
-# pattern grammar (internal record plan-0041 S1, 2026-10-29) from specs/xslt-rec30.xml, and
+# pattern grammar (internal record of 2026-10-29 S1, 2026-10-29) from specs/xslt-rec30.xml, and
 # `xslt-patterns-40' the XSLT 4.0 draft's appendix E (Pattern Syntax
 # Summary) from specs/xslt-40.xml: the same first stage, one stylesheet for
 # both row shapes (tools/xslt-pattern-grammar.xsl), into
@@ -74,7 +74,7 @@ esac
 # CL_XSLT names the processor (default bin/cl-xslt). bin/cl-xslt is an
 # ignored build output and can be older than the tree: one dumped on
 # 2026-08-29 sorts the anchor graph's counts as strings, so it does not
-# reproduce the tracked grammar-31.xml (measured 2026-10-28, internal record plan-0031
+# reproduce the tracked grammar-31.xml (measured 2026-10-28, internal record of 2026-10-28
 # S2). Point CL_XSLT at a command running this tree's engine
 # (tools/xslt-cli.lisp) when the binary is stale.
 CL_XSLT="${CL_XSLT:-bin/cl-xslt}"

@@ -1,5 +1,7 @@
 # Thompson NFA engine for streams — scope
 
+<!-- audience: contributor -->
+
 **Branch `thompson-stream-nfa`, opened 2026-08-20.** Narrative:
 `memory/narrative/thompson-stream-nfa-2026-08.md`. This is the brief
 in the `feedback_spec_tests_review_protocol` sense: what is being

@@ -1,6 +1,6 @@
 ;;;; fn40-update.lisp — fn:update, new in the F&O 4.0 draft of 28 October
-;;;; 2026 (spec:fn-40#func-update “fn:update”, Issue 2873 PR 2881; internal record plan-0080 S3),
-;;;; on its $actions map since the draft of 11 November 2026 (internal record plan-0306 S2).
+;;;; 2026 (spec:fn-40#func-update “fn:update”, Issue 2873 PR 2881; internal record of 2026-11-04 S3),
+;;;; on its $actions map since the draft of 11 November 2026 (internal record of 2026-11-15 S2).
 ;;;;
 ;;;; `Returns a copy of a tree in which selected nodes have been changed,
 ;;;; renamed, replaced, or deleted, or in which nodes have been inserted next
@@ -13,7 +13,7 @@
 ;;;; present, or otherwise by C with the changes of value and rename,
 ;;;; followed by the nodes supplied by after.' An action's value is called
 ;;;; with C when it is a single function item that is neither a map nor an
-;;;; array (%UPDATE-ACTION). Until internal record plan-0306 the third parameter was the 28
+;;;; array (%UPDATE-ACTION). Until internal record of 2026-11-15 the third parameter was the 28
 ;;;; October draft's (spec:fn-40@2026-10-28#func-update “fn:update”)
 ;;;; `$replacement as item()* := ()', whose map was a replacement item.
 ;;;;
@@ -178,7 +178,7 @@
    default C had: F&O 4.0 fn:update gives the renamed element `a binding for
    the prefix and the namespace URI of its new name' and its children, the
    nodes that take their place, none, while the piece builder derives a
-   child's scope from its parent (DOM::PD-KEEP-DEFAULT-NAMESPACE; internal record plan-0659,
+   child's scope from its parent (DOM::PD-KEEP-DEFAULT-NAMESPACE; internal record of 2026-11-30,
    QT4 fn-update-xquf-namespace-errors-q16). A child an action renamed or
    replaced, or followed by nodes an after action supplies, is not the last
    node written under its own name, and is left as written."
@@ -196,7 +196,7 @@
   "Write the nodes that take the place of NODE's children (%UPDATE-EMIT), the
    element NAME — (URI LOCAL PREFIX), or NIL — renames it to open: when the
    rename gives it a default namespace it did not have, each child element
-   keeps its own (%UPDATE-KEEP-DEFAULT; internal record plan-0659). Its own function so
+   keeps its own (%UPDATE-KEEP-DEFAULT; internal record of 2026-11-30). Its own function so
    %UPDATE-CONSTRUCT-ELEMENT stays under the CC ratchet's band."
   (let ((new-default (and name (zerop (length (or (third name) "")))
                           (plusp (length (first name)))
@@ -480,9 +480,9 @@
    which so fills no Map or Array position: `the nodes supplied for a
    child of a Map JNode must be children of a Map JNode, and those
    supplied for a child of an Array JNode must be children of an Array
-   JNode' (FOUP0004). Until internal record plan-0229 J took G's kind, and was accepted as
+   JNode' (FOUP0004). Until internal record of 2026-11-15 J took G's kind, and was accepted as
    an entry or member wherever G's kind matched.
-   The parent is NAV:PARENT-IF-CHILD's, the one asker (internal record plan-0307, decision
+   The parent is NAV:PARENT-IF-CHILD's, the one asker (internal record of 2026-11-15, decision
    470)."
   (let ((parent (cl-xml-vocabularies/dom:parent-if-child j)))
     (and parent (%update-jnode-kind parent))))
@@ -589,7 +589,7 @@
    Sequence position, and an XNode no JNode position. A JNode with a parent
    that is no child of it (the item axis's J: %UPDATE-PARENT-KIND is NIL)
    is no child of a Map JNode, so a Sequence position takes it (decision
-   262) and a Map or an Array position refuses it (internal record plan-0229)."
+   262) and a Map or an Array position refuses it (internal record of 2026-11-15)."
   (let ((out '()))
     (labels ((child-pair (j)
                (let ((jk (%update-parent-kind j)))

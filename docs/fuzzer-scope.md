@@ -1,5 +1,7 @@
 # Fuzzer scope — generated input the gate never thought of
 
+<!-- audience: contributor -->
+
 Scoped 2026-08-23; **Stage 0 BUILT the same day** (`tools/fuzz.lisp`,
 gate GREEN 224,211/0/2,759). Narrative, including the six findings and
 the four harness bugs that had to be cleared first:
@@ -67,7 +69,7 @@ is the deliverable; the generator is how it gets filled.
 | Context documents | The hand corpus has THREE distinct sources, all tiny | `tools/emit-xslt-cases.lisp` |
 | IR → text unparser | **Does not exist.** | — |
 
-## Decision 1 — generate IR, not text
+## Decision of 2026-11-06 — generate IR, not text
 
 SQLsmith generates an AST, not a string, and that is the right
 choice here too, for four reasons that each stand alone:
@@ -100,7 +102,7 @@ XPath (XPST0003 on both sides, or on neither)? It also reaches the
 lexer's fixup rules (operator-as-name, `*` ambiguity), which IR
 generation never does.
 
-## Decision 2 — the oracle is a wrapper stylesheet
+## Decision of 2026-11-06 — the oracle is a wrapper stylesheet
 
 Saxon has no XPath entry point here, so every generated expression
 is embedded:
@@ -131,7 +133,7 @@ serialisation boundary; implementation-defined limits (precision,
 depth); collation-dependent ordering. Each allowlist entry names its
 reason; an entry with no reason is a finding in disguise.
 
-## Decision 3 — Saxon cost shapes the batch
+## Decision of 2026-11-18 — Saxon cost shapes the batch
 
 `transform-string` COMPILES a stylesheet per call. Per-expression
 compile cost is unmeasured; if it is ~10 ms, 10k expressions is

@@ -34,7 +34,7 @@
    comma (XQUF 3.0 §7.6), try/catch (§7.5), an extension expression (§7.8),
    the node constructors (§7.12), and the module's own wrappers around its
    body (EVAL-FORM's), which are no expressions of the query's — the
-   facility's revalidation-mode stamp among them (internal record plan-0480).")
+   facility's revalidation-mode stamp among them (internal record of 2026-11-23).")
 
 (defun xquf-annotation-p (annotations local)
   "Does the annotation list ANNOTATIONS, each (NAME VALUE-IR …), hold
@@ -49,7 +49,7 @@
    %updating or %simple annotation in a given annotation set
    [err:XUST0033].' XQUF 3.0 §2.3.1's grammar lists the InlineFunctionExpr beside
    the AnnotatedDecl. Asked by XQUF-CHECK-FUNCTION-DECLARATION and
-   XQUF-INLINE-FUNCTION-CATEGORY: until internal record plan-0354 (decision 576) the count
+   XQUF-INLINE-FUNCTION-CATEGORY: until internal record of 2026-11-17 (decision of 2026-11-17) the count
    was the declaration's own, and an inline function's set was not
    counted."
   (when (> (count-if (lambda (a) (member (first a)
@@ -85,8 +85,8 @@
    MODULE), (:prolog-namespaces NAMESPACES MODULE), and the import-schemas,
    construction-mode and serialization-parameters stamps, each (HEAD VALUE
    INNER), the heads EVAL-FORM passes through before it reaches a module
-   (+XQUF-MODULE-WRAPPER-HEADS+) — or FORM itself. Until internal record plan-0362 only
-   the version wrapper was read through (internal record plan-0348, decision 567), so a
+   (+XQUF-MODULE-WRAPPER-HEADS+) — or FORM itself. Until internal record of 2026-11-18 only
+   the version wrapper was read through (internal record of 2026-11-17, decision of 2026-11-17), so a
    main module whose prolog binds a prefix — `declare namespace', `import
    module namespace' — hid its prolog behind :prolog-namespaces, and its
    declared updating functions were not known."
@@ -100,8 +100,8 @@
    (:prolog-namespaces NAMESPACES MODULE) stamp — its `declare namespace'
    and `import module namespace' prefixes (XQ::PROLOG-NAMESPACES-STAMP) —
    or a library's own `module namespace' prefix (:module :prefix P :uri U,
-   as XQ::LIBRARY-MODULE-FROM-TEXT reads one). Added by internal record plan-0367
-   (decision 608) for CHECK-UPDATE-CATEGORIES."
+   as XQ::LIBRARY-MODULE-FROM-TEXT reads one). Added by internal record of 2026-11-18
+   (decision of 2026-11-18) for CHECK-UPDATE-CATEGORIES."
   (loop while (and (consp form) (member (first form) +xquf-module-wrapper-heads+))
         when (eq (first form) :prolog-namespaces)
           return (second form)
@@ -119,8 +119,8 @@
    the evaluator's own key, XQ::FUNCTION-REGISTRY-KEY's expanded QName and
    arity (through XQ::FUNCTION-DECLARATION-KEYS), its name expanded in the
    statically known namespaces in force, which the caller binds to the
-   module's. Split out of MODULE-UPDATING-FUNCTIONS by internal record plan-0362 (decision
-   596). Until internal record plan-0367 (decision 608) a declaration was recorded by its
+   module's. Split out of MODULE-UPDATING-FUNCTIONS by internal record of 2026-11-18 (decision
+   596). Until internal record of 2026-11-18 (decision of 2026-11-18) a declaration was recorded by its
    lexical (PREFIX LOCAL), so a call naming it any other way — by EQName,
    under another prefix bound to its namespace, unprefixed under a default
    function namespace — was not known, and one declared by EQName or
@@ -142,22 +142,22 @@
    expanded in its own namespaces. A main module declaring `xquery version
    \"4.0\"' is read inside its (:language-version VERSION MODULE) stamp
    (XQ::MAIN-MODULE-LANGUAGE-STAMP, the one wrapper the reader puts round a
-   module): until internal record plan-0348 (decision 567) the stamp hid its prolog, so
+   module): until internal record of 2026-11-17 (decision of 2026-11-17) the stamp hid its prolog, so
    under 4.0 no declared updating function was known, and the XUST0001 of
    XQUF 3.0 §7.1, XQUF 3.0 §7.4 and XQUF 3.0 §7.13 was not raised for a call
    of one. A declaration is recorded at every arity of its range
    (XQ::FUNCTION-ARITY-RANGE, M required parameters to N in all; XQuery 4.0
    spec:xquery-40#id-function-parameters “Function Parameters”): until
-   internal record plan-0354 (decision 578) only N was, so a 4.0 call leaving an optional
+   internal record of 2026-11-17 (decision of 2026-11-17) only N was, so a 4.0 call leaving an optional
    parameter to its default was not known as a call of an updating
    function. An imported library's are the importer's too:
    spec:xquery-40#id-module-import “Module Import”, `the static context of
    module A will contain the statically known function definitions … of
    module B', and XQUF 3.0 §7.10, `A function call of an updating function
-   is an updating expression'. Until internal record plan-0362 (decision 596, internal record plan-0354 R2)
+   is an updating expression'. Until internal record of 2026-11-18 (decision of 2026-11-18, internal record of 2026-11-17 R2)
    they were not known, from a 3.1 library or a 4.0 one, and a library
-   module (head :module) was read as no module. Until internal record plan-0367 (decision
-   608, internal record plan-0362 R2) every entry was a lexical (PREFIX LOCAL ARITY), a
+   module (head :module) was read as no module. Until internal record of 2026-11-18 (decision
+   608, internal record of 2026-11-18 R2) every entry was a lexical (PREFIX LOCAL ARITY), a
    library's under its import's prefix, and fn:put was (\"fn\" \"put\") or
    (NIL \"put\") — matched by spelling, where XQuery 3.1 §3.1.5 Static
    Function Calls matches `the expanded QName and number of arguments'."
@@ -178,8 +178,8 @@
    (XQUF-MODULE-NAMESPACES) ahead of its prolog's, which its function names
    are expanded in. A library that cannot be found or read is left out
    here: the import's own error is raised where the evaluator processes it,
-   as before. Asked by CHECK-UPDATE-CATEGORIES (internal record plan-0362, decision 596).
-   Until internal record plan-0367 (decision 608) a library was keyed by the prefix its
+   as before. Asked by CHECK-UPDATE-CATEGORIES (internal record of 2026-11-18, decision of 2026-11-18).
+   Until internal record of 2026-11-18 (decision of 2026-11-18) a library was keyed by the prefix its
    import binds, and an import binding none was left out."
   (setf form (xquf-module-form form))
   (when (and (consp form) (member (first form) '(:main-module :library-module :module)))
@@ -203,14 +203,14 @@
    inside its importer's snapshot (XQUF-QUERY-EXTENT), so this is where
    its own rules are asked: XQUF 3.0 §4.2, `If a simple function is not
    declared as external, its FunctionBody must be a simple expression
-   [err:XUST0001]'. Until internal record plan-0362 (decision 596) no library was
+   [err:XUST0001]'. Until internal record of 2026-11-18 (decision of 2026-11-18) no library was
    walked. The module's function names, declared and called, are expanded
    in NAMESPACES — a library's, as XQUF-IMPORTED-LIBRARIES answers them —
    or the module's own (XQUF-MODULE-NAMESPACES), ahead of the namespaces
    in force: XQuery 3.1 §3.1.5.1 Evaluating Static and Dynamic Function
    Calls, `Using the expanded QName corresponding to FC's EQName, and the
    arity of FC's ArgumentList, the corresponding function is looked up'
-   (internal record plan-0367, decision 608)."
+   (internal record of 2026-11-18, decision of 2026-11-18)."
   (let ((dom:*static-namespace-bindings*
           (append (or namespaces (xquf-module-namespaces form)) dom:*static-namespace-bindings*)))
     (let* ((libraries (xquf-imported-libraries form))
@@ -235,7 +235,7 @@
    category' (XQUF 3.0 §7.6 the comma, §7.10 a call's arguments, §7.4 a
    conditional's branches, §7.5 the try clause and its catch clauses) says
    what the containing expression's category is, and exempts no operand
-   from its own rules. Until internal record plan-0340 this was LOOP … THEREIS, which
+   from its own rules. Until internal record of 2026-11-16 this was LOOP … THEREIS, which
    stopped at the first updating operand, so a prohibited form behind one —
    `(delete node $x/b, let $v := delete node $x/c return ())' — was never
    walked and its XUST0001 never raised. FORMS may be dotted: the IR
@@ -260,7 +260,7 @@
     (:xquf-modify . xquf-modify-category)
     (:main-module . xquf-module-category)
     (:library-module . xquf-module-category)
-    ;; a library as XQ::LIBRARY-MODULE-FROM-TEXT reads one (internal record plan-0362)
+    ;; a library as XQ::LIBRARY-MODULE-FROM-TEXT reads one (internal record of 2026-11-18)
     (:module . xquf-module-category)
     (:flwor . xquf-flwor-category)
     (:let . xquf-binding-category)
@@ -373,7 +373,7 @@
    Function Call Syntax”, `KeywordArgument ::= EQName \":=\" Argument',
    lets the placeholder stand behind a keyword,
    (:keyword-argument NAME (:placeholder)). EVAL::CALL-ARGUMENT-FORM, which
-   XQUF-CALL-CATEGORY asked until internal record plan-0348 (decision 557), answers :keyword
+   XQUF-CALL-CATEGORY asked until internal record of 2026-11-17 (decision of 2026-11-16), answers :keyword
    before it looks for a placeholder, so `local:f(a := ?)' was walked as a
    call of an updating function."
   (some (lambda (a)
@@ -388,12 +388,12 @@
    application of an updating function, then it is a simple expression
    returning an updating function': a call with an argument placeholder
    (XQUF-PARTIAL-APPLICATION-P) takes its arguments' category alone, never
-   the function's. Until internal record plan-0332 a partial application of a declared
+   the function's. Until internal record of 2026-11-16 a partial application of a declared
    updating function was walked as a call of it, so it was XUST0001
    wherever an updating operand is prohibited. The call is matched by its
    expanded QName and arity, XQ::FUNCTION-REGISTRY-KEY in the module's
    namespaces (CHECK-UPDATE-CATEGORIES binds them), as FNS is keyed: until
-   internal record plan-0367 (decision 608) by its lexical prefix and local name, so
+   internal record of 2026-11-18 (decision of 2026-11-18) by its lexical prefix and local name, so
    `Q{urn:u}upd(…)', `n:upd(…)' under another prefix bound to urn:u, or
    `upd(…)' under a default function namespace urn:u was not a call of
    u:upd."
@@ -416,7 +416,7 @@
   "A dynamic function invocation's argument list, (:dynamic-call ARG …)
    inside its :filter: XQUF 3.0 §7.11, `The PrimaryExpr and the argument
    expressions of a dynamic function invocation can be expressions of any
-   category.' Until internal record plan-0340 the head had no rule and was one of XQUF 3.0
+   category.' Until internal record of 2026-11-16 the head had no rule and was one of XQUF 3.0
    §7.13's other expressions, so any updating argument was XUST0001."
   (xquf-any (rest f) fns))
 
@@ -427,7 +427,7 @@
    category' — and spec:xquery-40#id-function-calls “Static Function Call
    Syntax” makes an argument `either supplied positionally, or identified
    by a name (called a keyword)'. Until
-   internal record plan-0348 (decision 557) the head had no rule and was one of XQUF 3.0
+   internal record of 2026-11-17 (decision of 2026-11-16) the head had no rule and was one of XQUF 3.0
    §7.13's other expressions, so an updating keyword argument was XUST0001
    where the same argument written positionally was not."
   (xquf-category (third f) fns))
@@ -438,7 +438,7 @@
    TryTargetExpr or one of the catch expressions is an updating expression,
    then the conditional expression is an updating expression.' — the
    try/catch, a transparent head, is the OR of its try clause and these.
-   Until internal record plan-0331 a catch clause had no rule and was one of §7.13's other
+   Until internal record of 2026-11-16 a catch clause had no rule and was one of §7.13's other
    expressions, XUST0001 for an updating handler."
   (xquf-category (third f) fns))
 
@@ -452,8 +452,8 @@
    makes the item's UPDATING flag — so EVAL::REFUSE-UPDATING-DYNAMIC-CALL
    refuses its dynamic call (XUDY0038, XQUF 3.0 §7.11), and a partial
    application and a coercion keep it. Destructive, and idempotent. Added
-   internal record plan-0354 (decision 575): until then the item was not updating, and its
-   dynamic call applied the update. Until internal record plan-0362 (decision 595) the mark
+   internal record of 2026-11-17 (decision of 2026-11-17): until then the item was not updating, and its
+   dynamic call applied the update. Until internal record of 2026-11-18 (decision of 2026-11-18) the mark
    was a %updating written into ANNOTATIONS, which under XQuery 4.0
    fn:function-annotations reported though the query had not written it
    (spec:fn-40#func-function-annotations “fn:function-annotations”)."
@@ -467,14 +467,14 @@
    walked. XQUF 3.0 §7.9: `If %simple is specified: The FunctionBody must
    not be an updating expression [err:XUST0001]'; under %updating or no
    annotation `The FunctionBody can be an expression of any category'.
-   Until internal record plan-0348 (decision 568) the rule walked (CAR (LAST F)) — the
+   Until internal record of 2026-11-17 (decision of 2026-11-17) the rule walked (CAR (LAST F)) — the
    annotation list when there is one, so an annotated function's body was
    never walked: %simple over an updating body passed, and so did a
    prohibited form inside a %updating body. Its annotation set holds at
    most one %updating or %simple (XQUF-REFUSE-CATEGORY-ANNOTATIONS, XUST0033;
-   internal record plan-0354, decision 576), and with neither and an updating body it
+   internal record of 2026-11-17, decision of 2026-11-17), and with neither and an updating body it
    returns an updating function (XQUF-MARK-UPDATING-INLINE-FUNCTION;
-   internal record plan-0354, decision 575)."
+   internal record of 2026-11-17, decision of 2026-11-17)."
   (destructuring-bind (params return-type body &key annotations updating) (rest f)
     (declare (ignore params return-type updating))
     (xquf-refuse-category-annotations annotations "an inline function")

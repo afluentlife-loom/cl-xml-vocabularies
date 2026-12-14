@@ -1,0 +1,1 @@
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:p" version="3.0"><xsl:function name="p:f" visibility="private"><xsl:param name="a1"/><xsl:sequence select="'P1'"/></xsl:function></xsl:stylesheet>

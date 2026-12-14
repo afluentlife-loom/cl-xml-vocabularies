@@ -60,7 +60,7 @@
    whiteSpace is read like the others: a type's own facet is what
    XSD-FACET-EFFECTIVE finds first, and spec:xsd-11-2#rf-whiteSpace
    “whiteSpace” lets `any type ·derived· by ·facet-based restriction· from
-   string' carry `any of the three legal values'. Until internal record plan-0137 it was
+   string' carry `any of the three legal values'. Until internal record of 2026-11-09 it was
    missing here, so a schema's restriction of xs:string with whiteSpace
    collapse kept its ancestor's preserve: its casts, its relabeling and its
    element validation all judged the string unnormalized.")
@@ -72,11 +72,11 @@
    simple type's restriction (EXTRACT-VOCAB-TYPE-FACETS) and a
    simpleContent restriction (SIMPLE-CONTENT-RESTRICTION-TYPE)."
   (let ((pairs '()))
-    (dolist (c (stp-children restriction))
+    (dolist (c (schema-children restriction))
       (let ((cell (assoc (cl-xml-vocabularies/dom:local-name c)
                          +xs-facet-kinds+ :test #'equal)))
         (when cell
-          (let ((value (stp-attr c "value")))
+          (let ((value (schema-attr c "value")))
             ;; Every constraining facet's XML representation has a
             ;; REQUIRED `value' (XSD 1.1 Part 2 §4.3.x); a facet
             ;; written without one — `<xs:enumeration values="yes"/>'
@@ -99,9 +99,9 @@
    {default namespace} the xpathDefaultNamespace mapping
    (%IC-DEFAULT-NAMESPACE, which identity constraints share), its
    {expression} the test attribute, which is required."
-  (loop for c in (stp-children parent)
+  (loop for c in (schema-children parent)
         when (xs-element-p c local)
-          collect (let ((test (stp-attr c "test")))
+          collect (let ((test (schema-attr c "test")))
                     (unless test
                       (error "xs:~a has no test attribute" local))
                     (incf *assertion-types-built*)
@@ -118,10 +118,10 @@
    children (the shorthand form), or among the children of its
    complexContent's or simpleContent's restriction or extension."
   (append (assertion-components body "assert")
-          (loop for content in (stp-children body)
+          (loop for content in (schema-children body)
                 when (or (xs-element-p content "complexContent")
                          (xs-element-p content "simpleContent"))
-                  append (loop for derivation in (stp-children content)
+                  append (loop for derivation in (schema-children content)
                                when (or (xs-element-p derivation "restriction")
                                         (xs-element-p derivation "extension"))
                                  append (assertion-components derivation "assert")))))
@@ -136,7 +136,7 @@
     ;; Body is the simpleType element; find its restriction child.
     (let ((restriction
             (find-if (lambda (c) (xs-element-p c "restriction"))
-                     (stp-children body))))
+                     (schema-children body))))
       (and restriction
            (restriction-raw-facets restriction (xsd-vocab-type-name vocab-type))))))
 
@@ -145,7 +145,7 @@
    share of its assertions facet (XSD 1.1 Part 2 §4.3.13.2) — or NIL."
   (let* ((body (xsd-vocab-type-body-element vocab-type))
          (restriction (and body (find-if (lambda (c) (xs-element-p c "restriction"))
-                                         (stp-children body)))))
+                                         (schema-children body)))))
     (and restriction (assertion-components restriction "assertion"))))
 
 (defun vocab-type-restriction-base-ref (vocab-type)
@@ -162,8 +162,8 @@
       (body
        (let ((restriction
                (find-if (lambda (c) (xs-element-p c "restriction"))
-                        (stp-children body))))
-         (and restriction (stp-attr restriction "base"))))
+                        (schema-children body))))
+         (and restriction (schema-attr restriction "base"))))
       (t nil))))
 
 (defvar *complex-types-in-derivation* '()
@@ -174,7 +174,7 @@
    POPULATE-VOCAB-COMPLEX-TYPE-SLOTS binds it empty: a base built in full
    may hold content that names the type being derived from it (XMLSchema.xsd's
    realGroup and groupRef; ms groupB018's redefined complexType), and that
-   is no derivation (internal record plan-0553, decision 914).")
+   is no derivation (internal record of 2026-11-25, decision of 2026-11-25).")
 
 ;;; ===================================================================
 ;;; Lazy canonical-type build with cycle protection
@@ -207,7 +207,7 @@
    If recursive resolution re-enters this function on the same
    vocab-type, it sees :building, warns, and returns NIL. A complex type
    is never :building: its circular derivation is found by
-   %ENSURE-COMPLEX-CANONICAL-TYPE (internal record plan-0553). The unwind-protect ensures
+   %ENSURE-COMPLEX-CANONICAL-TYPE (internal record of 2026-11-25). The unwind-protect ensures
    abnormal exits don't strand the slot in :building state — a retry can
    succeed."
   (let ((cached (xsd-vocab-type-canonical-type vocab-type)))
@@ -257,7 +257,7 @@
    is refused before its skeleton is built again — XSD 1.1 Part 1 §3.4.6.1
    clause 3, `There are no circular definitions, except for that of
    ·xs:anyType·' — CIRCULAR-SCHEMA-COMPONENT, naming the chain. Until
-   internal record plan-0553 (decision 914) it recursed until the control stack was
+   internal record of 2026-11-25 (decision of 2026-11-25) it recursed until the control stack was
    exhausted (sun xsd007.e, ms addB101)."
   (let* ((name (format nil "{~a}~a" (xsd-vocabulary-uri vocab) (xsd-vocab-type-name vocab-type)))
          (stack *complex-types-in-derivation*)
@@ -341,7 +341,7 @@
    prefix is read as the navigators' raw NAMESPACE-URI-FOR-PREFIX reads
    it (RAW-NAMESPACE-URI-FOR-PREFIX): the nearest entry, else \"\" for
    the default and the XML and xmlns namespaces for xml and xmlns, which
-   no schema document need declare — until internal record plan-0181 an ASSOC alone, so
+   no schema document need declare — until internal record of 2026-11-11 an ASSOC alone, so
    an enumeration member xml:lang had no value. NIL when the prefix is
    bound to nothing: such a literal has no value, and an enumeration
    member without a value matches nothing.
@@ -467,10 +467,10 @@
    `violates ENUMERATION' (XSLT30TS validation-0601; gap 97)."
   (let* ((body (xsd-vocab-type-body-element vocab-type))
          (restriction (and body (find-if (lambda (c) (xs-element-p c "restriction"))
-                                         (stp-children body))))
+                                         (schema-children body))))
          (inline (and restriction
                       (find-if (lambda (c) (xs-element-p c "simpleType"))
-                               (stp-children restriction)))))
+                               (schema-children restriction)))))
     (when inline
       (let* ((anon-name (synthesise-anonymous-simple-vocab-type
                          vocab inline (format nil "~A-base" (xsd-vocab-type-name vocab-type))))
@@ -485,8 +485,8 @@
   (let* ((body (xsd-vocab-type-body-element vocab-type))
          (list-elt (and body
                         (find-if (lambda (c) (xs-element-p c "list"))
-                                 (stp-children body))))
-         (item-type-ref (and list-elt (stp-attr list-elt "itemType")))
+                                 (schema-children body))))
+         (item-type-ref (and list-elt (schema-attr list-elt "itemType")))
          ;; No itemType attribute: the inline <xs:simpleType> child of
          ;; <xs:list> IS the item type — the second base-less shape the
          ;; schema-for-xslt's `modes' type carries (its list's item is an
@@ -496,7 +496,7 @@
          ;; spec:xsd-11-1#map.std.list (implements) “corresponding to the <simpleType> among the [children] of <list>, whichever is present”
          (inline-item (and list-elt (null item-type-ref)
                            (find-if (lambda (c) (xs-element-p c "simpleType"))
-                                    (stp-children list-elt))))
+                                    (schema-children list-elt))))
          (item-type (if inline-item
                         (let* ((anon-name (synthesise-anonymous-simple-vocab-type
                                            vocab inline-item
@@ -536,9 +536,9 @@
   (let* ((body (xsd-vocab-type-body-element vocab-type))
          (union-elt (and body
                          (find-if (lambda (c) (xs-element-p c "union"))
-                                  (stp-children body))))
+                                  (schema-children body))))
          (member-attr (and union-elt
-                           (stp-attr union-elt "memberTypes")))
+                           (schema-attr union-elt "memberTypes")))
          (member-refs (and member-attr (split-whitespace member-attr)))
          (named-members
            (loop for ref in member-refs
@@ -546,7 +546,7 @@
                  when resolved collect resolved))
          (inline-simple-bodies
            (and union-elt
-                (loop for c in (stp-children union-elt)
+                (loop for c in (schema-children union-elt)
                       when (xs-element-p c "simpleType") collect c)))
          (anonymous-members
            (loop with parent-name = (xsd-vocab-type-name vocab-type)
@@ -586,13 +586,13 @@
    amount\">-1234</z:a>' was valid although positive-money-amount
    restricts money-amount by minInclusive 0 (QT3 qischema90631-err,
    XQDY0027)."
-  (let* ((sc (find-if (lambda (c) (xs-element-p c "simpleContent")) (stp-children body)))
+  (let* ((sc (find-if (lambda (c) (xs-element-p c "simpleContent")) (schema-children body)))
          (restriction (and sc (find-if (lambda (c) (xs-element-p c "restriction"))
-                                       (stp-children sc))))
+                                       (schema-children sc))))
          (facets (and restriction
                       (restriction-raw-facets restriction (qname-local (xsd-type-qname type)))))
          ;; its xs:assertion children are facets of the content type too
-         ;; (XSD 1.1 Part 2 §4.3.13.2; internal record plan-0481)
+         ;; (XSD 1.1 Part 2 §4.3.13.2; internal record of 2026-11-24)
          (assertions (and restriction (assertion-components restriction "assertion")))
          (base (xsd-type-base type))
          (base-content (and (or facets assertions)
@@ -670,7 +670,7 @@
       (setf (xsd-type-assertions skeleton)
             (complex-type-assertion-components body))
       (setf (slot-value skeleton 'prohibited-substitutions)
-            (let ((own (stp-attr body "block")))
+            (let ((own (schema-attr body "block")))
               (if own (parse-block-set own) (xsd-vocabulary-block-default vocab)))))))
 
 (defun build-vocab-complex-type (vocab-type vocab)
@@ -697,7 +697,7 @@
    mixed=\"1\", and its p:mixed content was refused as text in an
    element-only type (K2-SeqDeepEqualFunc-39). An absent attribute is
    false."
-  (let ((v (stp-attr elt name)))
+  (let ((v (schema-attr elt name)))
     (and v (eq (parse-xsd-boolean (string-trim '(#\Space #\Tab #\Newline #\Return) v))
                :true))))
 
@@ -718,10 +718,10 @@
    type ELEMENT-ONLY where the spec makes it empty, and fn:deep-equal
    could not tell the two apart (QT3 K2-SeqDeepEqualFunc-38)."
   (let ((c (find-if #'explicit-content-child-p children)))
-    (flet ((occurs (name) (let ((v (stp-attr c name)))
+    (flet ((occurs (name) (let ((v (schema-attr c name)))
                             (and v (string-trim '(#\Space #\Tab #\Newline #\Return) v))))
            (no-particles-p ()
-             (notany (lambda (k) (not (xs-element-p k "annotation"))) (stp-children c))))
+             (notany (lambda (k) (not (xs-element-p k "annotation"))) (schema-children c))))
       (cond ((null c) nil)
             ((equal (occurs "maxOccurs") "0") nil)
             ((and (or (xs-element-p c "sequence") (xs-element-p c "all")) (no-particles-p)) nil)
@@ -731,7 +731,7 @@
 (defun detect-complex-content-type (body)
   "Determine the content-type keyword (:empty, :simple,
    :element-only, :mixed) for a complex-type body element."
-  (let ((children (stp-children body)))
+  (let ((children (schema-children body)))
     (cond
       ((find-if (lambda (c) (xs-element-p c "simpleContent")) children)
        :simple)
@@ -744,11 +744,11 @@
                            children))
               (deriv (find-if (lambda (c) (or (xs-element-p c "extension")
                                               (xs-element-p c "restriction")))
-                              (stp-children cc)))
+                              (schema-children cc)))
               (mixed (and cc (schema-attr-true-p cc "mixed")))
               (has-particle
                 (and deriv
-                     (explicit-content-particle-child (stp-children deriv)))))
+                     (explicit-content-particle-child (schema-children deriv)))))
          (cond
            ((and has-particle mixed) :mixed)
            (has-particle             :element-only)
@@ -811,8 +811,8 @@
    §3.4.2.3.3 clause 1:
    the complexContent's [attribute] wins when present)."
   (let ((cc (find-if (lambda (c) (xs-element-p c "complexContent"))
-                     (stp-children body))))
-    (if (and cc (stp-attr cc "mixed"))
+                     (schema-children body))))
+    (if (and cc (schema-attr cc "mixed"))
         (schema-attr-true-p cc "mixed")
         (schema-attr-true-p body "mixed"))))
 
@@ -822,7 +822,7 @@
    BASE-OVERRIDE, when given, replaces the body's `base=' — an
    <xs:redefine>d complex type derives from its hidden original
    (PROCESS-REDEFINE), which the parsed tree cannot say."
-  (let* ((children (stp-children body))
+  (let* ((children (schema-children body))
          (sc (find-if (lambda (c) (xs-element-p c "simpleContent"))
                       children))
          (cc (find-if (lambda (c) (xs-element-p c "complexContent"))
@@ -831,8 +831,8 @@
     (if wrapper
         (let* ((deriv (find-if (lambda (c) (or (xs-element-p c "extension")
                                                (xs-element-p c "restriction")))
-                               (stp-children wrapper)))
-               (base-ref (or base-override (and deriv (stp-attr deriv "base"))))
+                               (schema-children wrapper)))
+               (base-ref (or base-override (and deriv (schema-attr deriv "base"))))
                (method (cond ((null deriv) :extension)
                              ((xs-element-p deriv "extension") :extension)
                              ((xs-element-p deriv "restriction") :restriction)
@@ -862,7 +862,7 @@
          (let ((built (with-reference-bindings (c vocab) (build-attribute-use c vocab))))
            (when built (push built uses))))
         ((xs-element-p c "attributeGroup")
-         (let ((ref (stp-attr c "ref")))
+         (let ((ref (schema-attr c "ref")))
            (when ref
              (dolist (spliced (with-reference-bindings (c vocab)
                                 (splice-attribute-group-ref ref vocab)))
@@ -875,7 +875,7 @@
    EFFECTIVE-ATTRIBUTE-SCOPE gives (directly, or inside its simpleContent /
    complexContent derivation) — its own xs:anyAttribute, intersected with
    the {attribute wildcard} of every attribute group it references
-   (%COMPLETE-ATTRIBUTE-WILDCARD). Until internal record plan-0531 (decision 868) the
+   (%COMPLETE-ATTRIBUTE-WILDCARD). Until internal record of 2026-11-25 (decision of 2026-11-25) the
    body's own xs:anyAttribute alone, so a wildcard reached through an
    attribute group was not collected (ms wildZ013b, wildZ013c: `attribute
    is not declared'). The union with a base's wildcard under extension
@@ -900,7 +900,7 @@
   (let* ((local-elt (find-if (lambda (c) (xs-element-p c "anyAttribute")) children))
          (local (and local-elt (%any-attribute-wildcard local-elt vocab)))
          (groups (loop for c in children
-                       for ref = (and (xs-element-p c "attributeGroup") (stp-attr c "ref"))
+                       for ref = (and (xs-element-p c "attributeGroup") (schema-attr c "ref"))
                        for w = (and ref (with-reference-bindings (c vocab)
                                           (%referenced-attribute-group-wildcard ref vocab seen)))
                        when w collect w)))
@@ -924,7 +924,7 @@
                              (gethash local (xsd-vocabulary-attribute-groups target-vocab)))))
       (when (and vocab-group (not (member vocab-group seen :test #'eq)))
         (with-document-bindings (vocab-group)
-          (%complete-attribute-wildcard (stp-children (xsd-vocab-group-body-element vocab-group))
+          (%complete-attribute-wildcard (schema-children (xsd-vocab-group-body-element vocab-group))
                                         target-vocab
                                         (cons vocab-group seen)))))))
 
@@ -933,9 +933,9 @@
    processContents as written (as for xs:any, BUILD-WILDCARD-PARTICLE),
    and VOCAB's target namespace, which ##other and ##targetNamespace are
    relative to."
-  (let ((pc (stp-attr elt "processContents")))
+  (let ((pc (schema-attr elt "processContents")))
     (make-instance 'xsd-wildcard
-                   :namespace (or (stp-attr elt "namespace") "##any")
+                   :namespace (or (schema-attr elt "namespace") "##any")
                    :process-contents (cond ((equal pc "lax") :lax)
                                            ((equal pc "skip") :skip)
                                            (t :strict))
@@ -1071,13 +1071,13 @@
         (seen* (if (member vocab-group seen :test #'eq)
                    seen
                    (cons vocab-group seen))))
-    (dolist (c (stp-children body))
+    (dolist (c (schema-children body))
       (cond
         ((xs-element-p c "attribute")
          (let ((built (with-reference-bindings (c vocab) (build-attribute-use c vocab))))
            (when built (push built uses))))
         ((xs-element-p c "attributeGroup")
-         (let ((nested-ref (stp-attr c "ref")))
+         (let ((nested-ref (schema-attr c "ref")))
            (when nested-ref
              (dolist (spliced (with-reference-bindings (c vocab)
                                 (splice-attribute-group-ref
@@ -1090,15 +1090,15 @@
    declarations for BODY. Reused by build-content-model for the
    compositor lookup — both attribute and content-model concerns
    share the same wrapper-aware scope walk."
-  (let* ((kids (stp-children body))
+  (let* ((kids (schema-children body))
          (wrapper (find-if (lambda (c) (or (xs-element-p c "simpleContent")
                                            (xs-element-p c "complexContent")))
                            kids)))
     (if wrapper
         (let ((deriv (find-if (lambda (c) (or (xs-element-p c "extension")
                                               (xs-element-p c "restriction")))
-                              (stp-children wrapper))))
-          (and deriv (stp-children deriv)))
+                              (schema-children wrapper))))
+          (and deriv (schema-children deriv)))
         kids)))
 
 (defun build-attribute-use (attr-elt vocab)
@@ -1119,18 +1119,18 @@
    name in a restriction, which EFFECTIVE-ATTRIBUTE-USES applies; the
    use is built with whatever type the shape resolves so its NAME can
    be matched, and is never itself a member of the effective set)."
-  (let* ((name (stp-attr attr-elt "name"))
-         (ref  (stp-attr attr-elt "ref"))
-         (type-ref (stp-attr attr-elt "type"))
-         (use (stp-attr attr-elt "use"))
+  (let* ((name (schema-attr attr-elt "name"))
+         (ref  (schema-attr attr-elt "ref"))
+         (type-ref (schema-attr attr-elt "type"))
+         (use (schema-attr attr-elt "use"))
          (required (equal use "required"))
          (prohibited (equal use "prohibited"))
-         (default (stp-attr attr-elt "default"))
-         (fixed (stp-attr attr-elt "fixed"))
+         (default (schema-attr attr-elt "default"))
+         (fixed (schema-attr attr-elt "fixed"))
          (inline-simple
            (and name (null type-ref)
                 (find-if (lambda (c) (xs-element-p c "simpleType"))
-                         (stp-children attr-elt)))))
+                         (schema-children attr-elt)))))
     (cond
       (inline-simple
        (let* ((anon-name (synthesise-anonymous-simple-vocab-type
@@ -1189,7 +1189,7 @@
                                          :scope :global
                                          ;; its own {value constraint}, the
                                          ;; effective one of a use that gives
-                                         ;; none (internal record plan-0753)
+                                         ;; none (internal record of 2026-12-04)
                                          :default (xsd-vocab-attribute-default vocab-attr)
                                          :fixed (xsd-vocab-attribute-fixed vocab-attr))))
                (make-instance 'xsd-attribute-use
@@ -1266,7 +1266,7 @@
                       (or (xs-element-p c "restriction")
                           (xs-element-p c "list")
                           (xs-element-p c "union")))
-                    (stp-children body-element)))
+                    (schema-children body-element)))
          (variety (cond ((null variety-elt) nil)
                         ((xs-element-p variety-elt "restriction")
                          :simple-atomic)
@@ -1274,7 +1274,7 @@
                         ((xs-element-p variety-elt "union") :simple-union)))
          (base-ref (and (eq variety :simple-atomic)
                         variety-elt
-                        (stp-attr variety-elt "base"))))
+                        (schema-attr variety-elt "base"))))
     (setf (gethash unique-name (xsd-vocabulary-simple-types vocab))
           (make-xsd-vocab-type
             :name unique-name
@@ -1354,8 +1354,8 @@
    groups', refused before its body is built again (%BUILD-GROUP-BODY).
    BUILD-CONTENT-MODEL binds it empty: a type's content is not among the
    particles of the group an element of that type sits in, so recursion
-   through an element's type (ms particlesZ010) is no cycle. Until internal record plan-0553
-   (decision 914) there was no note, and a circular group recursed until
+   through an element's type (ms particlesZ010) is no cycle. Until internal record of 2026-11-25
+   (decision of 2026-11-25) there was no note, and a circular group recursed until
    the control stack was exhausted.")
 
 (defun build-content-model (body vocab)
@@ -1383,16 +1383,16 @@
          (xs-element-p elt "all"))
      (make-instance 'xsd-particle
                     :term (build-model-group elt vocab)
-                    :min-occurs (parse-occurs (stp-attr elt "minOccurs") 1)
-                    :max-occurs (parse-occurs (stp-attr elt "maxOccurs") 1)))
+                    :min-occurs (parse-occurs (schema-attr elt "minOccurs") 1)
+                    :max-occurs (parse-occurs (schema-attr elt "maxOccurs") 1)))
     ((xs-element-p elt "element")
-     ;; its ref= or type= as XSD reads a QName written on ELT (decision 843)
+     ;; its ref= or type= as XSD reads a QName written on ELT (decision of 2026-11-24)
      (let ((decl (with-reference-bindings (elt vocab) (build-element-decl elt vocab))))
        (and decl
             (make-instance 'xsd-particle
                            :term decl
-                           :min-occurs (parse-occurs (stp-attr elt "minOccurs") 1)
-                           :max-occurs (parse-occurs (stp-attr elt "maxOccurs") 1)))))
+                           :min-occurs (parse-occurs (schema-attr elt "minOccurs") 1)
+                           :max-occurs (parse-occurs (schema-attr elt "maxOccurs") 1)))))
     ((xs-element-p elt "group")
      (with-reference-bindings (elt vocab) (build-group-ref-particle elt vocab)))
     ((xs-element-p elt "any")
@@ -1405,8 +1405,8 @@
    attributes from ELT; defaults to spec defaults (\"##any\" and
    :strict). Occurrence bounds come from minOccurs/maxOccurs at
    the xs:any element itself."
-  (let ((namespace (or (stp-attr elt "namespace") "##any"))
-        (pc-raw (stp-attr elt "processContents"))
+  (let ((namespace (or (schema-attr elt "namespace") "##any"))
+        (pc-raw (schema-attr elt "processContents"))
         (annotation (extract-annotation-text elt)))
     (let ((process-contents
             (cond
@@ -1420,8 +1420,8 @@
                                           :namespace namespace
                                           :process-contents process-contents
                                           :annotation annotation)
-                     :min-occurs (parse-occurs (stp-attr elt "minOccurs") 1)
-                     :max-occurs (parse-occurs (stp-attr elt "maxOccurs") 1)))))
+                     :min-occurs (parse-occurs (schema-attr elt "minOccurs") 1)
+                     :max-occurs (parse-occurs (schema-attr elt "maxOccurs") 1)))))
 
 (defun build-group-ref-particle (elt vocab)
   "Build an xsd-particle for an <xs:group ref='...'/> appearance.
@@ -1441,8 +1441,8 @@
    Walker.lisp's old behaviour shared by EQ; the migration to
    walk-xsd-form swapped that for mirror at bite 9b. A group among its own
    particles is refused before its body is built again
-   (%BUILD-GROUP-BODY; XSD 1.1 Part 1 §3.8.6.1 clause 2, internal record plan-0553)."
-  (let ((ref (stp-attr elt "ref")))
+   (%BUILD-GROUP-BODY; XSD 1.1 Part 1 §3.8.6.1 clause 2, internal record of 2026-11-25)."
+  (let ((ref (schema-attr elt "ref")))
     (when ref
       (multiple-value-bind (prefix local) (split-qname ref)
         (let* ((target-vocab (resolve-ref-target-vocab prefix vocab))
@@ -1458,14 +1458,14 @@
                                  (or (xs-element-p c "sequence")
                                      (xs-element-p c "choice")
                                      (xs-element-p c "all")))
-                               (stp-children body)))))
+                               (schema-children body)))))
           (when compositor-elt
             (make-instance 'xsd-particle
                            :term (%build-group-body vocab-group local compositor-elt target-vocab)
                            :min-occurs (parse-occurs
-                                         (stp-attr elt "minOccurs") 1)
+                                         (schema-attr elt "minOccurs") 1)
                            :max-occurs (parse-occurs
-                                         (stp-attr elt "maxOccurs") 1))))))))
+                                         (schema-attr elt "maxOccurs") 1))))))))
 
 (defun %build-group-body (vocab-group local compositor-elt target-vocab)
   "The model group COMPOSITOR-ELT, the body of the top-level group
@@ -1494,7 +1494,7 @@
                           ((xs-element-p elt "all")      :all))))
     (make-instance 'xsd-model-group
                    :compositor compositor
-                   :particles (loop for c in (stp-children elt)
+                   :particles (loop for c in (schema-children elt)
                                     for p = (build-particle-for-element c vocab)
                                     when p collect p))))
 
@@ -1510,7 +1510,7 @@
    form=\"unqualified\" attribute inside an attributeFormDefault=
    \"qualified\" schema (import-schema-051/056's zip) reported both
    'not declared' and 'required missing' at once."
-  (let ((form (stp-attr elt "form")))
+  (let ((form (schema-attr elt "form")))
     (if (cond
           ((equal form "qualified") t)
           ((equal form "unqualified") nil)
@@ -1537,20 +1537,20 @@
      it, wires the resulting xsd-complex-type to :type slot.
    - ref='X': reference to a top-level element decl; mirrors as
      fresh decl. Cross-namespace via vocab.prefix-bindings."
-  (let* ((name (stp-attr elt "name"))
-         (ref  (stp-attr elt "ref"))
-         (type-ref (stp-attr elt "type"))
-         (default  (stp-attr elt "default"))
-         (fixed    (stp-attr elt "fixed"))
-         (nillable (equal (stp-attr elt "nillable") "true"))
+  (let* ((name (schema-attr elt "name"))
+         (ref  (schema-attr elt "ref"))
+         (type-ref (schema-attr elt "type"))
+         (default  (schema-attr elt "default"))
+         (fixed    (schema-attr elt "fixed"))
+         (nillable (equal (schema-attr elt "nillable") "true"))
          (inline-complex
            (and name (null type-ref)
                 (find-if (lambda (c) (xs-element-p c "complexType"))
-                         (stp-children elt))))
+                         (schema-children elt))))
          (inline-simple
            (and name (null type-ref) (null inline-complex)
                 (find-if (lambda (c) (xs-element-p c "simpleType"))
-                         (stp-children elt)))))
+                         (schema-children elt)))))
     (cond
       (inline-complex
        (let* ((anon-name (synthesise-anonymous-complex-vocab-type
@@ -1625,7 +1625,7 @@
                               :fixed   (xsd-vocab-element-fixed   vocab-elt)
                               :nillable (xsd-vocab-element-nillable vocab-elt)
                               ;; …and its {abstract} and {disallowed
-                              ;; substitutions} (internal record plan-0682 F-ref: the copy
+                              ;; substitutions} (internal record of 2026-12-01 F-ref: the copy
                               ;; took neither, so an abstract element, or an
                               ;; xsi:type its block= forbids, validated
                               ;; through a ref). XSD 1.1 Part 1 §3.3.1
@@ -1946,7 +1946,7 @@
    by repeatedly following any member of the {substitution group
    affiliations} property' — CIRCULAR-SCHEMA-COMPONENT, naming the way
    round (%SUBSTITUTION-CYCLE). Made by FINALISE-VOCABULARY before it
-   builds anything. Until internal record plan-0553 (decision 914) such a schema loaded:
+   builds anything. Until internal record of 2026-11-25 (decision of 2026-11-25) such a schema loaded:
    %SG-BUILD-INDEX closes its graph in at most table-size passes and
    %SUBSTITUTION-HEAD-CANONICAL-TYPE stops at depth 16, so nothing
    recursed without bound and nothing refused (sun xsd009.e, xsd010.e; ibm
@@ -2045,7 +2045,7 @@
                                           (or (xs-element-p c "sequence")
                                               (xs-element-p c "choice")
                                               (xs-element-p c "all")))
-                                        (stp-children body)))))
+                                        (schema-children body)))))
                    (when compositor-elt
                      (let* ((mg (with-document-bindings (vocab-group)
                                              (build-model-group compositor-elt vocab)))
@@ -2272,10 +2272,10 @@
    schema document set (JUDGE-PENDING-KEYREFS): made here, once the
    local declarations' keyrefs are parsed too and the vocabularies walked
    so far are known, and remade at each later finalisation in the set
-   (internal record plan-0216, decision 326; at walk time from internal record plan-0208 until then).
+   (internal record of 2026-11-13, decision of 2026-11-09; at walk time from internal record of 2026-11-12 until then).
 
    First, before anything is built, a circular substitution group is
-   refused (JUDGE-SUBSTITUTION-GROUP-CYCLES; internal record plan-0553, decision 914)."
+   refused (JUDGE-SUBSTITUTION-GROUP-CYCLES; internal record of 2026-11-25, decision of 2026-11-25)."
   (judge-substitution-group-cycles vocab)
   (eagerly-populate-canonical-types vocab)
   (populate-vocab-elements-into-registry vocab)

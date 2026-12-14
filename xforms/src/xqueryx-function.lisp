@@ -60,13 +60,13 @@
    :LANGUAGE-VERSION, which MAKE-FORM-MODEL gives its expression profile's
    generation (PROFILE-LANGUAGE-VERSION), so a form read under :XPATH-4.0 has
    its 4.0 texts read for the depend pass and their dependencies are the
-   paths they name, not `everything' (internal record plan-0349, decision 570; internal record plan-0342's
+   paths they name, not `everything' (internal record of 2026-11-17, decision of 2026-11-17; internal record of 2026-11-17's
    R2). Only the reading of an expression takes it, never the compiler's
    own XSLT.")
 
 (defun xfc-expression-ir (expression &optional (front-end +xfc-default-front-end+))
   "EXPRESSION, a string, read to IR by FRONT-END (+XFC-DEFAULT-FRONT-END+),
-   under *XFC-LANGUAGE-VERSION* when it names a generation (internal record plan-0349).
+   under *XFC-LANGUAGE-VERSION* when it names a generation (internal record of 2026-11-17).
    A syntax error is the front end's own XPST0003."
   (let ((ck:*language-version* (or *xfc-language-version* ck:*language-version*)))
     (ecase front-end
@@ -120,7 +120,7 @@
   ;; refusal is a length and a last character, never a scan: until
   ;; 2026-10-15 a POSITION-IF over the whole name ran first, and with this
   ;; provider registered fn-string retired 25% more instructions, every
-  ;; built-in call row 7-25% (perf-ratchet, the M4 Max and Intel alike)
+  ;; built-in call row 7-25% (perf-ratchet, the Apple M4 Max machine and Intel alike)
   (let ((local-p (cond ((stringp name)
                         (let ((n (length name)))
                           (and (>= n 7)
@@ -202,7 +202,7 @@
    Not the declared-function channel, where the row stood until 2026-10-25:
    EVAL-FUNCTION-CALL asks that channel on every evaluation of every call,
    so with this system loaded each built-in call paid a turn to serve
-   xfc:xqueryx alone (internal record ab-0001, R2). No built-in names
+   xfc:xqueryx alone (internal record of 2026-10-24, R2). No built-in names
    xfc:xqueryx, so the extension channel, asked only once a call has
    resolved to no built-in, gives every call the same answer — as fn:put's
    move did (65b73d6c). REGISTER-EXTENSION-FUNCTION-PROVIDER takes a stale

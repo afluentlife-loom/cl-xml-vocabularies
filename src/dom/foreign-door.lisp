@@ -1,17 +1,17 @@
 ;;;; foreign-door.lisp — a foreign tree converted where it enters the engine
-;;;; (internal record plan-0382, decision 636).
+;;;; (internal record of 2026-11-19, decision of 2026-11-19).
 ;;;;
 ;;;; A FOREIGN node is one of a tree the engine does not own: cxml-stp's,
 ;;;; FXML's, cxml's DOM, cl-html5-parser's (the optional backends,
 ;;;; +OPTIONAL-NAVIGATOR-BACKENDS+). The navigator protocol reads them, but
 ;;;; it reads their names as STRINGS: NAV:NAME interns on every call
-;;;; (internal record plan-0370 H1, 29 cells), because a foreign node has no slot to keep
+;;;; (internal record of 2026-11-18 H1, 29 cells), because a foreign node has no slot to keep
 ;;;; the symbol in, and no lazy design measured beat the per-call intern
-;;;; (internal record plan-0370 R2). So a foreign tree is not read in place: ADMIT-NODE
+;;;; (internal record of 2026-11-18 R2). So a foreign tree is not read in place: ADMIT-NODE
 ;;;; copies its document ONCE, through the piece builder (SINK-COPY, what
 ;;;; fn:copy-of does), and answers the copy's node standing for the one
 ;;;; handed in. Every node the evaluator then holds is engine-owned and its
-;;;; NAME a stored symbol (internal record plan-0382 S1: NAV:NAME over LARGE's 600,001
+;;;; NAME a stored symbol (internal record of 2026-11-19 S1: NAV:NAME over LARGE's 600,001
 ;;;; named nodes 3.5 ms on the copy against 27.9 ms interned on FXML's; the
 ;;;; copy itself 0.37-0.45 s, once a document).
 ;;;;
@@ -24,7 +24,7 @@
 ;;;; lives (*ADMITTED-DOCUMENTS*, weak): fn:doc's `the same document node'
 ;;;; (F&O 3.1 §14.6.1) holds across the door.
 ;;;;
-;;;; WHERE IT IS CALLED (internal record plan-0382 S2, internal record plan-0390 S2): the API's context item
+;;;; WHERE IT IS CALLED (internal record of 2026-11-19 S2, internal record of 2026-11-19 S2): the API's context item
 ;;;; and variable values (EVALUATE-XPATH, EVAL-S-XQUERY), XSLT's source node,
 ;;;; initial match selection, parameters and stylesheet (TRANSFORM,
 ;;;; TRANSFORM-PREPARED, COMPILE-STYLESHEET); the runtime's
@@ -33,7 +33,7 @@
 ;;;; DISPATCH-URI-COLLECTION); an extension function's result
 ;;;; (BUILTIN-RESULT-DOOR).
 ;;;;
-;;;; AND THE WAY BACK (internal record plan-0390, decision 648): where a caller receives
+;;;; AND THE WAY BACK (internal record of 2026-11-19, decision of 2026-11-19): where a caller receives
 ;;;; nodes it receives its OWN — ORIGIN-VALUE at EVALUATE-XPATH's,
 ;;;; EVAL-S-XQUERY's and TRANSFORM's results and at an extension function's
 ;;;; :NODE arguments (CONVERT-FN-ARGS) — so cl-archive-xpath's EVAL-XPATH
@@ -43,7 +43,7 @@
 
 (in-package #:cl-xml-vocabularies/dom)
 
-(defvar *foreign-class-memo* (make-hash-table :test 'eq :synchronized t)
+(defvar *foreign-class-memo* (host:make-hash-table* :test 'eq :synchronized t)
   "CLASS → T or :NO, whether a node of that class is FOREIGN (FOREIGN-NODE-P):
    asked of the class precedence list once a class, since ADMIT-VALUE asks
    it of every item of a value handed in.")
@@ -60,12 +60,12 @@
                    (setf (gethash class *foreign-class-memo*)
                          (if (missing-navigator-backend-for object) t :no)))))))
 
-(defvar *admitted-documents* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *admitted-documents* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "A foreign tree's root (its document node, or a parentless element) → the
    root of its piece copy, made once by ADMIT-NODE: the same foreign
    document is admitted to the same copy while it lives.")
 
-(defvar *foreign-origins* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *foreign-origins* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "The root of a piece copy ADMIT-NODE made → the foreign root it copies:
    FOREIGN-ORIGIN's way back.")
 
@@ -106,7 +106,7 @@
   "NODE's address from its tree's root, a list of steps the other tree of a
    copy can follow: (:CHILD I) by %CHILD-STEP, (:ATTRIBUTE NAME) and
    (:NAMESPACE NAME) by NAME, the symbol both trees answer for one expanded
-   name (decision 635's invariant; XPath 3.1 §3.3.2.2 compares expanded
+   name (decision of 2026-11-19's invariant; XPath 3.1 §3.3.2.2 compares expanded
    QNames)."
   (let ((path '()))
     (loop for parent = (parent-node node)
@@ -178,7 +178,7 @@
    NODE is of no such copy: the way back across the door for an API that
    hands the caller's own nodes back (ORIGIN-VALUE, at EVALUATE-XPATH's
    result and the other exits; XPointer's, which mapped its own until
-   internal record plan-0392, receives them through EVALUATE-XPATH). A namespace node answers
+   internal record of 2026-11-19, receives them through EVALUATE-XPATH). A namespace node answers
    the namespace node of the caller's element with that prefix."
   (let ((origin (and (node-p node)
                      (gethash (root node) *foreign-origins*))))
@@ -189,7 +189,7 @@
   "VALUE as a caller receives it: a single item or a sequence (a list) with
    every node of an ADMIT-NODE copy replaced by the caller's node it stands
    for (FOREIGN-ORIGIN), and every other item — a node the engine made, an
-   atomic value, a map — as itself (internal record plan-0390, decision 648). VALUE itself,
+   atomic value, a map — as itself (internal record of 2026-11-19, decision of 2026-11-19). VALUE itself,
    not a copy of the list, when nothing maps; nothing walked while no copy
    lives."
   (if (zerop (hash-table-count *foreign-origins*))

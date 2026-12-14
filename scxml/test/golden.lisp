@@ -1,6 +1,6 @@
 ;;;; scxml/test/golden.lisp — the golden run traces: the corpus the Rust and
 ;;;; Swift interpreters will be held to, byte for byte, as the scene's golden
-;;;; frames hold the scene port (internal record plan-0250; internal record plan-0545's build plan, stage 2).
+;;;; frames hold the scene port (internal record of 2026-11-14; internal record of 2026-11-25's build plan, stage 2).
 ;;;;
 ;;;; scxml/test/golden/traces.xml is one <traces> document: a <run> for every
 ;;;; IRP test this system passes, in manifest order, each with the trace of
@@ -16,7 +16,7 @@
 
 (defparameter +golden-traces-sha256+
   "f8a0519ab395b0a72a5de7d35c8b5f29169312880b7c48cffeb4dca9ec3fe224"
-  "The SHA-256 of scxml/test/golden/traces.xml as committed (internal record plan-0560 S2:
+  "The SHA-256 of scxml/test/golden/traces.xml as committed (internal record of 2026-11-26 S2:
    153 runs of the IRP suite, three census charts, 168,626 bytes).")
 
 (defun golden-traces-path ()
@@ -76,7 +76,7 @@
 (defun emission-or-failure (suite-results)
   "EMIT-GOLDEN-TRACES' text, or, when the emission signals, a text that
    says so: a failure there fails the golden checks rather than the suite's
-   runner (internal record plan-0560 S3: under F3 a raw error from the cap ended the image)."
+   runner (internal record of 2026-11-26 S3: under F3 a raw error from the cap ended the image)."
   (handler-case (emit-golden-traces suite-results)
     (error (e) (format nil "golden emission failed: ~a" e))))
 

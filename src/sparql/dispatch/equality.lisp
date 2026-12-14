@@ -59,13 +59,13 @@
 ;;;;                                 (FILTER's handler-case drops row)
 ;;;;   sparql-order-compare : the kinds FIRST (SPARQL 1.1 Query, section
 ;;;;                          15.1: unbound < bnode < IRI < literal, before
-;;;;                          this dispatcher is asked; internal record plan-0633), then
+;;;;                          this dispatcher is asked; internal record of 2026-11-29), then
 ;;;;                          INCOMP → %CROSS-KIND-ORDER's lex-compare
 ;;;;                          within kind; the literal pairs this
 ;;;;                          dispatcher answers :LESS both ways (lang
 ;;;;                          against none or another, date-family across
 ;;;;                          types) take %LITERAL-PAIR-ORDER's fixed
-;;;;                          order first (internal record plan-0641)
+;;;;                          order first (internal record of 2026-11-30)
 ;;;;
 ;;;; ───────────────────────────────────────────────────────────────────
 ;;;; Hot-path discipline
@@ -384,6 +384,22 @@
     ((cl:< a b) :less)
     (t :greater)))
 
+(defun %triple-term-compare (a b mode)
+  "%RDF-COMPARE's RDF 1.2 triple-term row (internal record of 2026-12-07): NIL when neither A
+   nor B is a triple term; :INCOMP when one is — a triple term against any
+   other term is no comparable pair; else the first of subject, predicate
+   and object that is not :EQUAL, compared in this same MODE — sameTerm's
+   term identity, `='s values: the sparql12 eval-triple-terms op-2
+   expectation holds <<( :a :b 123 )>> = <<( :a :b 123.0 )>> while sameTerm
+   does not."
+  (let ((ta (rdf:triple-p a)) (tb (rdf:triple-p b)))
+    (cond ((not (or ta tb)) nil)
+          ((not (and ta tb)) :incomp)
+          (t (loop for part in '(rdf:triple-subject rdf:triple-predicate rdf:triple-object)
+                   for r = (%rdf-compare (funcall part a) (funcall part b) :mode mode)
+                   unless (eq r :equal) return r
+                   finally (return :equal))))))
+
 (defun %rdf-compare (a b &key (mode :value))
   "Walk the decision table. Returns :EQUAL / :LESS / :GREATER / :INCOMP.
 
@@ -418,6 +434,9 @@
     (cond
       ;; -------- Unbound -----------------------------------------------
       ((or (null a) (null b)) :incomp)
+
+      ;; -------- RDF 1.2 triple term (internal record of 2026-12-07) -----------------------
+      ((%triple-term-compare a b mode))
 
       ;; -------- Hot path: both atomized numerics ----------------------
       ;; numeric-typed-literal->number + normalize-plain-string above
@@ -479,7 +498,7 @@
       ;; mapping → RDFterm-fallback says they're definitively-different
       ;; terms. Encoded as :less so value-equal returns FALSE and != TRUE.
       ;; Required by W3C date-2 @required-by. (Not an order: ORDER BY
-      ;; takes %LITERAL-PAIR-ORDER's for such a pair first, internal record plan-0641.)
+      ;; takes %LITERAL-PAIR-ORDER's for such a pair first, internal record of 2026-11-30.)
       ((or (typep a 'cl-xml-vocabularies/datetime:xpath-datetime)
            (typep a 'cl-xml-vocabularies/datetime:xpath-date)
            (typep a 'cl-xml-vocabularies/datetime:xpath-time)
@@ -503,11 +522,13 @@
       ;; fallback applies, value-equal returns FALSE). Encoded as :less
       ;; so the caller's :equal check fails. Not a type error — the
       ;; lang tag's presence makes the terms definitively distinct.
-      ;; (ORDER BY orders two tags by %LITERAL-PAIR-ORDER first, internal record plan-0641.)
+      ;; (ORDER BY orders two tags by %LITERAL-PAIR-ORDER first, internal record of 2026-11-30.)
       ((and (rdf:literal-p a) (rdf:literal-p b)
             (rdf:literal-language a) (rdf:literal-language b))
        (cond
-         ((string-equal (rdf:literal-language a) (rdf:literal-language b))
+         ;; the same tag and, RDF 1.2, the same base direction: `"a"@en--ltr'
+         ;; and `"a"@en' are different terms (internal record of 2026-12-08)
+         ((rdf:same-lang-dir-p a b)
           (cond ((string= (rdf:literal-lexical-form a)
                           (rdf:literal-lexical-form b)) :equal)
                 ((string< (rdf:literal-lexical-form a)
@@ -521,7 +542,7 @@
       ;; alone separates the terms). RDFterm-equal fallback: FALSE.
       ;; Encoded as :less. Required for W3C open-eq-08 etc. where
       ;; `"xyz" != "xyz"@en` is TRUE (rows pass the !=). ORDER BY puts the
-      ;; untagged one first, by %LITERAL-PAIR-ORDER (internal record plan-0641).
+      ;; untagged one first, by %LITERAL-PAIR-ORDER (internal record of 2026-11-30).
       ((and (rdf:literal-p a) (rdf:literal-p b)
             (or (rdf:literal-language a) (rdf:literal-language b)))
        :less)
@@ -610,7 +631,7 @@
       ;; FALSE — encoded here as :less so the caller's :equal check
       ;; fails. (The relative order is a fiction for §15.1 @order-by-fiction use;
       ;; SPARQL-ORDER-COMPARE ranks the kinds before it asks here, so
-      ;; ORDER BY never reads it: internal record plan-0633, decision 1067.)
+      ;; ORDER BY never reads it: internal record of 2026-11-29, decision of 2026-10-06.)
       ;;
       ;; This is the open-eq-08/10/11/12 + date-2 pivot: bnode vs
       ;; literal, IRI vs literal, IRI vs bnode were previously
@@ -667,9 +688,12 @@
    date) as ONE rank — both are a literal's value, and a pair of them meets
    in %RDF-COMPARE's numeric, boolean and date rows as before. Taken by
    SPARQL-ORDER-COMPARE before %RDF-COMPARE, whose :LESS for a pair of
-   different kinds means `not equal' for `=', not an order (internal record plan-0633,
-   decision 1067)."
-  (min (%kind-rank x) 3))
+   different kinds means `not equal' for `=', not an order (internal record of 2026-11-29,
+   decision of 2026-10-06). An RDF 1.2 triple term ranks after the literals, 4
+   (internal record of 2026-12-07; the sparql12 eval-triple-terms order-1 / order-2 cases)."
+  (if (rdf:triple-p x)
+      4
+      (min (%kind-rank x) 3)))
 
 (defun %date-family-type (x)
   "The name of X's date-family type — \"date\", \"dateTime\" or \"time\" —
@@ -709,7 +733,7 @@
    xsd:dateTime and xsd:time by their type's name, so a date never meets a
    dateTime on value. NIL for every other pair (within one tag or one date
    type %RDF-COMPARE orders by lexical form or by value), so no other
-   pair's order moves (internal record plan-0641, decision 1083)."
+   pair's order moves (internal record of 2026-11-30, decision of 2026-11-29)."
   (multiple-value-bind (ca ka) (%literal-order-key a)
     (multiple-value-bind (cb kb) (%literal-order-key b)
       (cond ((or (null ca) (null cb)) nil)
@@ -799,7 +823,7 @@
    %RDF-COMPARE answers :LESS whichever comes first for such a pair (its
    `definitely not equal' for `=') and compares a simple literal with an
    IRI by their strings, which gave CL:SORT an inconsistent predicate and
-   sparql10/sort's sort-6 and sort-8 the wrong order (internal record plan-0633, decision
+   sparql10/sort's sort-6 and sort-8 the wrong order (internal record of 2026-11-29, decision
    1067). `=', `!=' and sameTerm read %RDF-COMPARE directly, unchanged.
 
    WITHIN THE LITERAL KIND, the pairs %RDF-COMPARE answers :LESS whichever
@@ -807,12 +831,22 @@
    date-family value against a literal or value not of its type) take
    %LITERAL-PAIR-ORDER's fixed order before %RDF-COMPARE is asked: SPARQL
    1.1 Query, section 15.1 leaves them undefined, but CL:SORT needs some
-   consistent answer (internal record plan-0641, decision 1083)."
+   consistent answer (internal record of 2026-11-30, decision of 2026-11-29)."
   (let ((ka (%order-kind-rank a))
         (kb (%order-kind-rank b)))
     (cond
       ((< ka kb) -1)
       ((> ka kb) 1)
+      ;; two triple terms: by subject, then predicate, then object, each
+      ;; by this same order (internal record of 2026-12-07)
+      ((= ka 4)
+       (let ((r (sparql-order-compare (rdf:triple-subject a) (rdf:triple-subject b))))
+         (if (/= r 0)
+             r
+             (let ((r (sparql-order-compare (rdf:triple-predicate a) (rdf:triple-predicate b))))
+               (if (/= r 0)
+                   r
+                   (sparql-order-compare (rdf:triple-object a) (rdf:triple-object b)))))))
       (t
        (let ((r (or (%literal-pair-order a b) (%rdf-compare a b))))
          (when (eq r :incomp) (setf r (%cross-kind-order a b)))

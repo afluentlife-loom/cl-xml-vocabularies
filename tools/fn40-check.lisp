@@ -30,7 +30,7 @@
 ;;;;              --load tools/fn40-check.lisp \
 ;;;;              --eval '(fn40-check:report)'
 
-;; SPEC-COPIES (tools/spec-copies.lisp, internal record plan-0683): a sub-check that reaches
+;; SPEC-COPIES (tools/spec-copies.lisp, internal record of 2026-12-01): a sub-check that reaches
 ;; a spec copy this tree lacks skips by the copy's name
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "SPEC-COPIES")
@@ -140,7 +140,7 @@
     (("math:tanh")    "math:tanh(1)"                       "0.7615941559557649d0" "REC: math:tanh(1)")
     (("math:cosh")    "math:cosh(xs:double('INF'))"        "+INF"      "REC note: cosh is EVEN, so INF not NaN")
     ;; the Rules' IEEE sinh, not the non-normative Notes' NaN (
-    ;; spec:fn-40#id-function-signatures-notes “Notes”); NAN here until 2026-10-28, internal record plan-0029 S9
+    ;; spec:fn-40#id-function-signatures-notes “Notes”); NAN here until 2026-10-28, internal record of 2026-10-28 S9
     (("math:sinh")    "math:sinh(xs:double('INF'))"        "+INF"      "REC rule: IEEE 754 sinh(INF) is INF")
     (("math:sinh")    "math:sinh(xs:double('-INF'))"       "-INF"      "REC rule: IEEE 754 sinh(-INF) is -INF")
     (("math:tanh")    "math:tanh(xs:double('-INF'))"       "-1.0d0"    "REC note: tanh SATURATES")
@@ -172,11 +172,11 @@
                       "act, then test")
     (("fn:while-do")  "while-do(1, function($v) { $v lt 100 }, function($v) { $v * 2 })" "128"
                       "test, then act")
-    ;; --- internal record plan-0080 S3 (2026-11-04): new in the draft of 28 October 2026,
+    ;; --- internal record of 2026-11-04 S3 (2026-11-04): new in the draft of 28 October 2026,
     ;; --- and its widenings to xs:integer
     (("fn:generate")  "generate(1, function($x) { $x + 1 })[1 to 5]" "(1 2 3 4 5)"
                       "REC (fn-40@2026-10-28): `generate(1, fn{.+1})[1 to 100] will deliver the first 100 positive integers and then terminate'")
-    ;; internal record plan-0306 S2: the draft of 11 November 2026's $actions form
+    ;; internal record of 2026-11-15 S2: the draft of 11 November 2026's $actions form
     (("fn:update")    "serialize(map { 'title': 'Ida Wells', 'price': 39 } => update(function($n) { $n//price }, map { 'value': function($n) { $n * 2 } }), map { 'method': 'json' })"
                       "{\"title\":\"Ida Wells\",\"price\":78}"     "REC: `The value of the entry is replaced, and its key is retained.'")
     (("fn:unix-dateTime") "string(unix-dateTime(-1))"     "1969-12-31T23:59:59.999Z"
@@ -500,7 +500,7 @@
      "spec:fn-40#id-converting-maps-to-elements “Converting maps to elements”: the round trip, mixed")
     (("fn:element-to-map" "fn:map-to-element" "fn:element-to-map-plan") "let $e := parse-xml('<a><b><c>1</c><c>2</c></b></a>')/* return let $o := map{'plan': element-to-map-plan($e)} return deep-equal($e, map-to-element(element-to-map($e, $o), $o))" "TRUE"
      "spec:fn-40#id-converting-maps-to-elements “Converting maps to elements”: the round trip, a list with its plan")
-    ;; internal record plan-0322 (decision 515): the mixed layout's `strings' is any atomic
+    ;; internal record of 2026-11-16 (decision of 2026-11-15): the mixed layout's `strings' is any atomic
     ;; item. element-to-map writes text as xs:untypedAtomic, so these round
     ;; trips go red if map-to-element ever takes xs:string alone; the
     ;; xs:string cells are the control, green under either reading.
@@ -519,7 +519,7 @@
     (("fn:map-to-element") "deep-equal(parse-xml('<p id=\"x\">a<i>b</i>c</p>')/*, map-to-element(map{'p': [map{'@id':'x'}, 'a', map{'i':'b'}, 'c']}))" "TRUE"
      "spec:fn-40#id-map-to-element-value “Reconstructing an element”: the control, the xs:string form of the mixed round trip")
     (("fn:map-to-element") "serialize(map-to-element(map{'a': 1}, map{'plan': map{'a': map{'layout':'xml'}, '*': map{'layout':'simple'}}}))" "<a>1</a>"
-     "spec:fn-40#id-map-to-element-plan “Selecting a layout”: a value xml does not match selects the next candidate (internal record plan-0322)")
+     "spec:fn-40#id-map-to-element-plan “Selecting a layout”: a value xml does not match selects the next candidate (internal record of 2026-11-16)")
     ;; --- fn:collation, fn:collation-available, fn:hash (2026-10-12) ---
     (("fn:collation") "collation(map{})" "http://www.w3.org/2013/collation/UCA"
      "spec:fn-40#func-collation “fn:collation”: the draft's first example, no query part")
@@ -531,11 +531,11 @@
      "spec:fn-40#func-collation “fn:collation”: true and false are yes and no")
     (("fn:collation") "collation(map{'strength': 2})" "http://www.w3.org/2013/collation/UCA?strength=2"
      "spec:fn-40#func-collation “fn:collation”: the value's string value")
-    ;; internal record plan-0429: the tracked draft exempts fn:collation from the
+    ;; internal record of 2026-11-23: the tracked draft exempts fn:collation from the
     ;; undescribed-key refusal (`except as regards the handling of options
     ;; not defined in this specification'): every string key is written as
     ;; given — the draft's own, the corpus's case-first, and a key no draft
-    ;; names (until internal record plan-0429 the second was read as caseFirst and the third
+    ;; names (until internal record of 2026-11-23 the second was read as caseFirst and the third
     ;; XPTY0004, X45a).
     (("fn:collation") "collation(map{'caseFirst':'lower'})" "http://www.w3.org/2013/collation/UCA?caseFirst=lower"
      "spec:fn-40#func-collation “fn:collation”: the keyword is the key as given")
@@ -906,7 +906,7 @@
     (("fn:system-properties") "system-properties()(QName('', 'xsd-version')) eq 1.1 and system-properties()(QName('', 'xsd-version')) instance of xs:decimal" "TRUE"
      "spec:fn-40#func-system-properties “fn:system-properties”: #xsd-version, the XSLT table's xsl:xsd-version as an xs:decimal")
     (("fn:system-properties") "let $p := system-properties() return ($p(QName('', 'schema-aware')), $p(QName('', 'supports-dtd-validation')), $p(QName('', 'supports-xinclude')))" "(TRUE TRUE TRUE)"
-     "spec:fn-40#func-system-properties “fn:system-properties”: each answer from its owner — the XSLT table's is-schema-aware, the validating reader (dtd-validation done, DTD validation V4: FALSE until 2026-10-18), the XInclude processor the XInclude system installs (FN::*XINCLUDE-HOOK*; FALSE until internal record plan-0542)")
+     "spec:fn-40#func-system-properties “fn:system-properties”: each answer from its owner — the XSLT table's is-schema-aware, the validating reader (dtd-validation done, DTD validation V4: FALSE until 2026-10-18), the XInclude processor the XInclude system installs (FN::*XINCLUDE-HOOK*; FALSE until internal record of 2026-11-26)")
     (("fn:system-properties") "map:size(system-properties())" "14"
      "spec:fn-40#func-system-properties “fn:system-properties”: the fourteen no-namespace properties; the XSLT namespace's only `In XSLT'")
     ;; --- the H queue (2026-10-14): fn:parse-html / fn:html-doc, through the seam ---
@@ -1105,7 +1105,9 @@
      "spec:fn-40#parsed-csv-structure-record “Record fn:parsed-csv-structure-record”: $r is an xs:integer")
     (("fn:parse-csv") "parse-csv('x,y', map{'header': 1})" "XPTY0004"
      "spec:fn-40#func-parse-csv “fn:parse-csv”: header is `a single boolean, or a sequence of zero or more strings'")
-    (("fn:csv-to-xml") "csv-to-xml('a\"b')" "FOCV0001"
+    ;; `a"b' itself, until internal record of 2026-12-04: a quote character in an unquoted field
+    ;; is an ordinary one since the draft of 13 October 2026
+    (("fn:csv-to-xml") "csv-to-xml('\"a\"b')" "FOCV0001"
      "spec:fn-40#func-csv-to-xml “fn:csv-to-xml”: `Error Conditions: See fn:parse-csv'")
     ;; --- the element-to-map family ---
     (("fn:element-to-map") "element-to-map(parse-xml('<a><b/></a>'), map{'plan': map{'a': map{'layout':'empty-plus'}}})" "FOJS0008"
@@ -1115,7 +1117,7 @@
     (("fn:element-to-map") "element-to-map(parse-xml('<a>x<i/></a>'), map{'plan': map{'a': map{'layout':'simple'}, '*': map{'layout':'empty'}}})" "FOJS0008"
      "spec:fn-40#id-conversion-plan-structure “Structure of the conversion plan”: a fallback that fails is unrecoverable")
     (("fn:element-to-map") "element-to-map(parse-xml('<a><b/><b/><c/></a>'), map{'plan': map{'a': map{'layout':'list', 'child':'b'}}})" "FOJS0008"
-     "spec:fn-40#id-list-layout “Layout: Simple List”: a list of two names fails (the child named since internal record plan-0315: a list entry without one is XPTY0004)")
+     "spec:fn-40#id-list-layout “Layout: Simple List”: a list of two names fails (the child named since internal record of 2026-11-15: a list entry without one is XPTY0004)")
     (("fn:element-to-map") "element-to-map(parse-xml('<a><b/><b/></a>'), map{'plan': map{'a': map{'layout':'list'}}})" "XPTY0004"
      "spec:fn-40#id-conversion-plan-structure “Structure of the conversion plan”: `The child entry is non-empty if and only if the value of layout is list or list-plus'")
     (("fn:element-to-map") "element-to-map(parse-xml('<a>haha</a>'), map{'plan': map{'a': map{'layout':'simple','type':'boolean'}}})" "FOJS0010"
@@ -1139,14 +1141,14 @@
     (("fn:map-to-element") "map-to-element(map{'a': ['x','y']})" "FOJS0009"
      "spec:fn-40#id-map-to-element-value “Reconstructing an element”: two consecutive atomic members")
     (("fn:map-to-element") "map-to-element(map{'a': ['1','2']}, map{'plan': map{'a': map{'layout':'list'}}})" "XPTY0004"
-     "spec:fn-40#id-conversion-plan-structure “Structure of the conversion plan”: `The child entry is non-empty if and only if the value of layout is list or list-plus' (FOJS0009 until internal record plan-0315)")
+     "spec:fn-40#id-conversion-plan-structure “Structure of the conversion plan”: `The child entry is non-empty if and only if the value of layout is list or list-plus' (FOJS0009 until internal record of 2026-11-15)")
     (("fn:element-to-map") "element-to-map(parse-xml('<p>x</p>')/*, map{'plan': map{'p': map{'layout':'simple', 'colour':'green'}}})" "XPTY0004"
      "spec:fn-40#id-conversion-plan-structure “Structure of the conversion plan”: a plan entry is an fn:element-conversion-plan-record, no other field")
     (("fn:element-to-map") "element-to-map(parse-xml('<a_xD800_/>')/*, map{'escape-names': true()})" "FOCH0001"
      "spec:fn-40#func-element-to-map “fn:element-to-map”: a decoded escape sequence that is not a valid XML character")
     (("fn:map-to-element") "map-to-element(map{'a': 'x'}, map{'plan': map{'a': map{'layout':'empty'}}})" "FOJS0009"
      "spec:fn-40#id-map-to-element-plan “Selecting a layout”: a value that matches none of its candidate layouts")
-    ;; internal record plan-0322 (decision 516): xml layout over a value that is not a
+    ;; internal record of 2026-11-16 (decision of 2026-11-15): xml layout over a value that is not a
     ;; string is refused by the selection (CHECK-XML-LAYOUT-REFUSAL-OWNER
     ;; pins whose refusal it is), a plan entry of xml layout with a child or
     ;; a type by the plan before any value
@@ -1353,7 +1355,7 @@
   (let* ((colon (position #\: name))
          (prefix (subseq name 0 colon))
          (local (subseq name (1+ colon)))
-         ;; the home by the registry (internal record plan-0383: no longer a table of names)
+         ;; the home by the registry (internal record of 2026-11-19: no longer a table of names)
          (pkg (funcall (find-symbol "SIGNATURE-PREFIX-HOME" "CL-XML-VOCABULARIES/EVAL")
                        prefix)))
     (and pkg (find-symbol local pkg))))
@@ -1515,7 +1517,7 @@
 
 (defun check-xinclude-option ()
   "The xinclude option of fn:doc, fn:doc-available and fn:parse-xml through
-   the XInclude system's processor (internal record plan-0542, decision 894), over
+   the XInclude system's processor (internal record of 2026-11-26, decision of 2026-11-25), over
    test/xinclude's fixtures, the host granting trust-external as the
    conformance harnesses do. spec:fn-40#func-doc “fn:doc”: `Any xi:include
    elements are expanded'; trust-external covers `documents referenced
@@ -1577,7 +1579,7 @@
   "Is NAME, \"prefix:local\", a function the tracked draft dropped
    (EVAL::+FN-RETIRED-BY-DRAFT+)? Asked by NAME, as the row is kept: a
    retired function whose definition is gone has no symbol to ask
-   (fn:jposition, internal record plan-0180, no longer declared by the fn vocabulary)."
+   (fn:jposition, internal record of 2026-11-11, no longer declared by the fn vocabulary)."
   (let ((colon (position #\: name)))
     (and colon
          (string= (subseq name 0 colon) "fn")
@@ -1748,7 +1750,7 @@
     ("func-decode-from-uri" "fn:decode-from-uri" 4 0)
     ;; 26 1 -> 27 0 on 2026-10-13 (mac-t T6): the example written as a string
     ;; template holding `&' reads, now that the XPath front end reads templates
-    ;; 27 0 -> 10 0 on 2026-11-15 (internal record plan-0306 S2): the draft of 11 November
+    ;; 27 0 -> 10 0 on 2026-11-15 (internal record of 2026-11-15 S2): the draft of 11 November
     ;; 2026 prints ten examples for fn:parse-uri, each passing
     ("func-parse-uri" "fn:parse-uri" 10 0)
     ("func-build-uri" "fn:build-uri" 1 0)
@@ -1760,10 +1762,10 @@
     ;; rules of the dropped fn:csv-to-arrays function' into fn:parse-csv (Issue
     ;; 2961), and prints no examples for it (EVAL::+FN-RETIRED-BY-DRAFT+)
     ("func-csv-to-arrays" "fn:csv-to-arrays" 0 0)
-    ;; 0 8 -> 7 8 on 2026-10-19 (the 13 October draft's examples); booked: the
-    ;; same draft's `Quote characters in unquoted fields are accepted as literal
-    ;; characters' (Issue 2961), which this engine still refuses (FOCV0001)
-    ("func-parse-csv" "fn:parse-csv" 7 8 0 nil ("inside an unquoted field" 1))
+    ;; 0 8 -> 7 8 on 2026-10-19 (the 13 October draft's examples), one booked:
+    ;; the same draft's `Quote characters in unquoted fields are accepted as
+    ;; literal characters' (Issue 2961); 8 8 at internal record of 2026-12-04, which accepts them
+    ("func-parse-csv" "fn:parse-csv" 8 8)
     ("func-csv-to-xml" "fn:csv-to-xml" 1 9)
     ("func-collation" "fn:collation" 3 1)
     ("func-collation-available" "fn:collation-available" 2 0)
@@ -1774,36 +1776,36 @@
     ("func-seconds" "fn:seconds" 7 0)
     ("func-build-dateTime" "fn:build-dateTime" 4 0)
     ("func-parts-of-dateTime" "fn:parts-of-dateTime" 3 0)
-    ;; 3 0 -> 4 0 on 2026-11-12 (internal record plan-0196): the artefact regenerated from
+    ;; 3 0 -> 4 0 on 2026-11-12 (internal record of 2026-11-12): the artefact regenerated from
     ;; the 28 October draft, which adds `unix-dateTime(-1000 * 60 * 60 * 24)'
     ;; and prints its third example as `1000 * 60 * 60 * 24'
     ("func-unix-dateTime" "fn:unix-dateTime" 4 0)
     ;; the element-to-map family writes elements as direct constructors: XQuery
     ("func-element-to-map-plan" "fn:element-to-map-plan" 4 0 0 4)
     ;; 9 0 0 9 and 7 0 0 7, each booked ("escape-names" 1), -> 10 0 0 9 and
-    ;; 8 0 0 7 on 2026-11-15 (internal record plan-0315): the 13 October draft's escape-names
+    ;; 8 0 0 7 on 2026-11-15 (internal record of 2026-11-15): the 13 October draft's escape-names
     ;; option is built, and its two examples pass
     ("func-element-to-map" "fn:element-to-map" 10 0 0 9)
     ("func-map-to-element" "fn:map-to-element" 8 0 0 7)
     ;; two prose results; the two New York examples pass over the engine's
     ;; time-zone database (Cloud1 TZ, 2026-10-19)
     ("func-civil-timezone" "fn:civil-timezone" 2 2)
-    ;; internal record plan-0206 (decision 295): fn:update's 21 examples. Ten are asked of
+    ;; internal record of 2026-11-12 (decision of 2026-11-12): fn:update's 21 examples. Ten are asked of
     ;; the XQuery reader: they write direct element constructors. Booked:
     ;; `update(document { <page><page/></page> }, …)', whose answer is a
     ;; document node — the draft prints its serialization,
     ;; `<section><section/></section>', which deep-equal reads as an
     ;; element, so the question as asked is FALSE.
-    ;; 20 0 0 11 -> 20 0 0 10 on 2026-11-13 (internal record plan-0211, decision 317): `fn { * }'
+    ;; 20 0 0 11 -> 20 0 0 10 on 2026-11-13 (internal record of 2026-11-13, decision of 2026-11-12): `fn { * }'
     ;; reads in the XPath reader, which lexed a `*' after `{' as the operator.
-    ;; 20 0 0 10 -> 23 0 0 13 on 2026-11-15 (internal record plan-0306 S2): the draft of 11
+    ;; 20 0 0 10 -> 23 0 0 13 on 2026-11-15 (internal record of 2026-11-15 S2): the draft of 11
     ;; November 2026's 24 examples, every one with $actions passing; the
     ;; document node's serialization still booked
     ("func-update" "fn:update" 23 0 0 13 ("FALSE" 1))
-    ;; internal record plan-0206 (decision 295): fn:generate's five titled examples, all
+    ;; internal record of 2026-11-12 (decision of 2026-11-12): fn:generate's five titled examples, all
     ;; unreadable — four prose results (two of them read $seed, or $fsa and
-    ;; $input, which nothing declares), not evaluated since internal record plan-0211
-    ;; (decision 318: the even numbers and the Markov walk ran to XPDY0130 at
+    ;; $input, which nothing declares), not evaluated since internal record of 2026-11-13
+    ;; (decision of 2026-11-12: the even numbers and the Markov walk ran to XPDY0130 at
     ;; +GENERATE-ITEM-LIMIT+ / -BYTE-LIMIT+, 8 s a run), and the Fibonacci
     ;; result `1, 1, 2, …, 55...', which is not XPath
     ("func-generate" "fn:generate" 0 5)
@@ -1822,12 +1824,12 @@
     ("func-while-do" "fn:while-do" 5 0)
     ;; 6 -> 7 on 2026-10-19: the 13 October draft's examples
     ("func-partition" "fn:partition" 7 0)
-    ;; 1 2 -> 2 1 on 2026-11-18 (internal record plan-0361, decision 591): the first
+    ;; 1 2 -> 2 1 on 2026-11-18 (internal record of 2026-11-18, decision of 2026-11-17): the first
     ;; example's `tail($balances)?*' followed by `)' now reads — src/parser
     ;; no longer takes the token after `?*' for an operator — and answers
     ;; the draft's 150, 90, 50, 350, 325
     ("func-scan" "fn:scan" 2 1)
-    ;; 0 10 -> 9 1 and 0 9 -> 9 0 on 2026-10-29 (internal record plan-0045 S3): `every(' and
+    ;; 0 10 -> 9 1 and 0 9 -> 9 0 on 2026-10-29 (internal record of 2026-10-29 S3): `every(' and
     ;; `some(' are calls, no longer the quantifier (PARSER::QUANTIFIER-CALL-P);
     ;; fn:every's one left writes a direct element constructor, not XPath
     ("func-every" "fn:every" 9 1)
@@ -1987,7 +1989,7 @@
      "the corpus expects `()' for a nilled record; spec:fn-40#id-record-layout “Layout: Record”: `Alongside any attributes, the value includes the additional entry \"#content\": #fn:null'")
     ;; fn/collation.xml's fn-collation-UCA-002, -011 and -018 are retired:
     ;; the tracked draft writes an option it does not define into the URI
-    ;; (internal record plan-0429), and each passes
+    ;; (internal record of 2026-11-23), and each passes
     ("fn/seconds.xml"
      ("seconds-900" "seconds-901")
      "the corpus expects XPTY0004 for NaN and INF; spec:xpath-40#id-coercion-rules “Coercion Rules”: an xs:double `is cast to type R', xs:decimal, and the cast's own error is FOCA0002")
@@ -2105,9 +2107,10 @@
     ;; Serialization-html-62 / -63 and Serialization-xhtml-69 / -70 (indent-
     ;; unit and line-ending) un-booked 2026-10-16, X40a: implemented through
     ;; every door (DOM::%SERIALIZATION-INDENT-UNIT, -LINE-ENDING, %LINE-ENDED)
-    ("ser/method-xhtml.xml"
-     ("Serialization-xhtml-72")
-     "the HTML5 DOCTYPE is written (the 4.0 default html-version), followed by the newline this serializer writes after every DOCTYPE; the case's pattern `<!DOCTYPE html><html' admits none, and Serialization says nothing of that newline")
+    ;; ser/method-xhtml.xml's Serialization-xhtml-72 un-booked by internal record of 2026-12-04:
+    ;; the DOCTYPE goes `immediately before the first element'
+    ;; (spec:ser-40#XHTML_DOCTYPE), so its newline is written only when
+    ;; indenting (DOM::%PLACE-DOCTYPE)
     ;; --- the J1 queue (2026-10-14): JNodes. David's decision on section
     ;; 8 of docs/backlog/jnodes.xhtml — the corpus's `gnode()' is booked
     ;; against the draft's `node()', by name, and fn:jtree follows the
@@ -2180,11 +2183,11 @@
   "QT4 cases booked by name, with the reason.")
 
 (defun check-artefact-current ()
-  "THE ARTEFACT IS THE DRAFT'S (decision 253, internal record plan-0196). The examples
+  "THE ARTEFACT IS THE DRAFT'S (decision of 2026-11-11, internal record of 2026-11-12). The examples
    CHECK-DRAFT-EXAMPLES asks are read from test/fn40-examples.xml, never
    from the draft, so a draft moved without regenerating the artefact left
    this suite green on examples the tracked draft no longer prints
-   (internal record plan-0187: the 28 October adoption, fn:unix-dateTime's fourth example
+   (internal record of 2026-11-11: the 28 October adoption, fn:unix-dateTime's fourth example
    among them). Red when the tracked artefact is not, character for
    character, what tools/fn40-examples.xsl gives from the tracked F&O 4.0
    (FN40-EXAMPLES:FRESH-P, through spec-queries); tools/fn40-examples.sh
@@ -2219,7 +2222,7 @@
    AN EXAMPLE WHOSE RESULT IS PROSE — `Raises error FOJS0010.' — passes
    when the expression alone raises an error carrying that code; any
    other prose result is counted unreadable, and its expression is not
-   evaluated (decision 318): no answer could change that count."
+   evaluated (decision of 2026-11-12): no answer could change that count."
   (unless (find-package "FN40-EXAMPLES")
     (load (merge-pathnames "tools/fn40-examples.lisp"
                            (asdf:system-source-directory :cl-xml-vocabularies))))
@@ -2244,7 +2247,7 @@
                  ;; any other prose result is unreadable whatever the
                  ;; answer, so the expression is not asked: fn:generate's
                  ;; unbounded examples cost every run 8 s to the engine's
-                 ;; limits (internal record plan-0211, decision 318)
+                 ;; limits (internal record of 2026-11-13, decision of 2026-11-12)
                  (got (if (and prose (not raises)) "" (ans asked :4.0)))
                  (reader #'ans))
             ;; not XPath: through the XQuery reader, counted apart
@@ -2306,7 +2309,7 @@
 (defun check-xslt-40-function-cells ()
   "*XSLT-40-FUNCTION-CELLS*: each XSLT 4.0 function answered in a version
    4.0 stylesheet at the 4.0 processor level, and XPST0017 in a version 3.0
-   one — and, since decision 1078 (internal record plan-0639), in a version 4.0 one at the
+   one — and, since decision of 2026-11-29 (internal record of 2026-12-01), in a version 4.0 one at the
    3.0 level, which processes it forwards compatibly (XSLT 3.0 §3.10)."
   (let ((transform (find-symbol "TRANSFORM-TO-STRING" "CL-XML-VOCABULARIES/XSLT"))
         (parse (find-symbol "PARSE-XML" "CL-XML-VOCABULARIES/DOM"))
@@ -2339,7 +2342,7 @@
           (incf *checks*)
           (let ((got (if (and transform parse level) (run "4.0" :3.0) "")))
             (unless (search "XPST0017" got)
-              (fail "4.0 at the 3.0 level ~a [~a]: got ~s, wanted XPST0017 (decision 1078)" label expr got)))
+              (fail "4.0 at the 3.0 level ~a [~a]: got ~s, wanted XPST0017 (decision of 2026-11-29)" label expr got)))
           (dolist (n names)
             (let ((sym (gate-symbol n)))
               (when sym (pushnew sym *exercised*)))))))))
@@ -2475,8 +2478,8 @@
    matches none of them, the function fails with a dynamic error
    [err:FOJS0009]', spec:fn-40#id-map-to-element-plan “Selecting a
    layout”), whose text names the candidates — not by the layout's own
-   reconstruction, whose `is not a string' refusal internal record plan-0322 removed as
-   unreachable (decision 516). An integer (QT4 map-to-element-215), a
+   reconstruction, whose `is not a string' refusal internal record of 2026-11-16 removed as
+   unreachable (decision of 2026-11-15). An integer (QT4 map-to-element-215), a
    boolean, a map, an array, a node and a function item, under the name's
    own entry, the fallback, and a record's child; two strings under the
    first two (a record's child of two items is refused before any layout,
@@ -2586,7 +2589,7 @@
 
 (defun check ()
   "Returns (values PASS REPORT SKIPPED): SKIPPED the sub-checks that reached
-   a spec copy this tree lacks (SPEC-COPIES, internal record plan-0683), each named in
+   a spec copy this tree lacks (SPEC-COPIES, internal record of 2026-12-01), each named in
    REPORT — abandoned there, neither passed nor failed."
   (let ((*failures* '()) (*checks* 0) (*exercised* '()) (skipped '()))
     (if (find-package "CL-XML-VOCABULARIES/EVAL")
@@ -2624,7 +2627,7 @@
     (unless pass (sb-ext:exit :code 1))))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))

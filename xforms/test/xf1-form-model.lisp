@@ -42,7 +42,7 @@
 
 (defun xf1-remake (fm &rest keys)
   "A fresh FormModel of FM's form, made with the host's KEYS (:TIMEZONE,
-   :RANDOM-SEED): the host's surface at model creation (internal record plan-0303)."
+   :RANDOM-SEED): the host's surface at model creation (internal record of 2026-11-15)."
   (apply #'xf:make-form-model (xf::form-model-source fm) keys))
 
 (defun xf1-probe (thunk)
@@ -56,7 +56,7 @@
 
 (defun xf1-op (thunk)
   "THUNK, a host's operation: :RETURNED, (:FATAL EVENT) when it halted the
-   model, or (:HALTED EVENT) when a halted model refused it (decision 495)."
+   model, or (:HALTED EVENT) when a halted model refused it (decision of 2026-11-15)."
   (handler-case (progn (funcall thunk) :returned)
     (xf:xforms-fatal (c) (list :fatal (xf:xforms-fatal-event c)))
     (xf:form-model-halted (c) (list :halted (xf:form-model-halted-event c)))))
@@ -82,7 +82,7 @@
 
 (defun xf1-halted-reads (fm halt)
   "FM past its first scene frame, then HALT (a host's operation, as XF1-OP
-   sees it), then what decision 505 says a halted model still serves: the
+   sees it), then what decision of 2026-11-15 says a halted model still serves: the
    host's reader FORM-MODEL-HALTED-P, the probes (eval, value, items,
    string), the next frame (produced, empty: nothing was published), the
    scene as it stood; then a write refused and the frame after it, empty."
@@ -99,7 +99,7 @@
 
 (defun xf1-halt-feed-and-frame (fm label)
   "FM past its first scene frame, then the trigger LABEL activated (as
-   XF1-OP sees it), then what decision 527 says the halting operation
+   XF1-OP sees it), then what decision of 2026-11-15 says the halting operation
    leaves: the feed's batches as (REVISION VALUE-LINES), the next frame —
    which shows what the feed announced, and nothing else — and the halt the
    host reads."
@@ -116,7 +116,7 @@
   "FM past its first scene frame, then the trigger LABEL activated by a host
    whose XFORMS-FATAL handler is of SHAPE — :CASE (a HANDLER-CASE) or :BIND
    (a HANDLER-BIND, outside the operation) — and what that handler reads
-   when it runs (decision 546): the feed's batches as (REVISION
+   when it runs (decision of 2026-11-16): the feed's batches as (REVISION
    VALUE-LINES), the frame it takes, and the halt."
   (let ((producer (xf:make-scene-producer fm)) (found nil))
     (xf:scene-first-frame producer)
@@ -136,7 +136,7 @@
   "Every reference to the form model's halted slot in xforms/src, read
    through the code DOM, sorted: DEFINER read, DEFINER write OPERATOR (a
    SETF place, then the operator of the value written), or slot-name
-   ELEMENT in PARENT OWNER for the slot's own symbol. Decision 528: the
+   ELEMENT in PARENT OWNER for the slot's own symbol. Decision of 2026-11-15: the
    halt is one-way when its only write is RUN-OPERATION's, of the fatal
    condition's event."
   (sort (loop for path in (directory (merge-pathnames "*.lisp" (asdf:system-relative-pathname "cl-xml-vocabularies-xforms" "src/")))
@@ -329,7 +329,7 @@
      "<xf:model><xf:instance><d:r><d:i>a</d:i><d:out/></d:r></xf:instance><xf:setvalue ev:event='xforms-insert' ref='/d:r/d:out' value='count(event(\"inserted-nodes\"))'/></xf:model>"
      "<xf:trigger><xf:label>go</xf:label><xf:insert ev:event='DOMActivate' nodeset='d:i'/></xf:trigger>"
      ,(lambda (fm) (xf:form-model-activate fm :label "go") (xf1-value fm "d:out")) "1")
-    ;; internal record plan-0022: an XForms function's error is the evaluation failing, so
+    ;; internal record of 2026-10-28: an XForms function's error is the evaluation failing, so
     ;; under the default profile (XPath 3.1) XForms 2.0's stand-in is stored
     ;; (specs/xforms-20.xml#model-prop-calculate); XForms 1.1 §7.5's
     ;; exception is the :xpath-1.0-compat twin's, in xf7
@@ -362,46 +362,46 @@
                         (list (getf d :profile) (and (search "xfc-poly31x2:" (getf d :compiler-hash)) t)
                               (getf d :revision) (getf d :binds))))
      ("1.1" t 0 ("ka")))
-    ;; ── the host's surface (decisions 459-461, internal record plan-0303) ──
-    ("decision 459: a host's probe that fails is PROBE-FAILED to the host, nothing is dispatched into the form, and the form keeps running"
+    ;; ── the host's surface (decisions 459-461, internal record of 2026-11-15) ──
+    ("decision of 2026-11-14: a host's probe that fails is PROBE-FAILED to the host, nothing is dispatched into the form, and the form keeps running"
      "<xf:model><xf:instance><d:r><d:a/></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/></xf:model>"
      "" ,(lambda (fm) (let ((n (length (xf:form-model-event-log fm))))
                         (list (xf1-probe (lambda () (xf:form-model-eval fm "digest('abc', 'MD4')")))
                               (= n (length (xf:form-model-event-log fm)))
                               (xf:form-model-set-value fm "x" "ka") (xf:form-model-value fm "ka"))))
      ((:probe-failed "digest('abc', 'MD4')") t 1 "x"))
-    ("decision 459: form-model-string's probe, and a probe whose context expression fails, fail alone too"
+    ("decision of 2026-11-14: form-model-string's probe, and a probe whose context expression fails, fail alone too"
      "<xf:model><xf:instance><d:r><d:a/></d:r></xf:instance></xf:model>"
      "" ,(lambda (fm) (list (xf1-probe (lambda () (xf:form-model-string fm "digest('abc', 'MD4')")))
                             (xf1-probe (lambda () (xf:form-model-eval fm "1" :context "digest('abc', 'MD4')")))
                             (find "xforms-compute-exception" (xf:form-model-event-log fm) :key #'first :test #'equal)))
      ((:probe-failed "digest('abc', 'MD4')") (:probe-failed "digest('abc', 'MD4')") nil))
-    ("decision 460: \"local\" is UTC when the host gives no zone — never the image's"
+    ("decision of 2026-11-14: \"local\" is UTC when the host gives no zone — never the image's"
      "<xf:model><xf:instance><d:r/></xf:instance></xf:model>"
      "" ,(lambda (fm) (list (subseq (xf:form-model-string fm "local-dateTime()") 19)
                             (subseq (xf:form-model-string fm "local-date()") 10)
                             (xf:form-model-string fm "adjust-dateTime-to-timezone('2026-01-01T00:00:00Z')")))
      ("Z" "Z" "2026-01-01T00:00:00Z"))
-    ("decision 460: \"local\" is the zone the host gives at model creation, minutes east of UTC"
+    ("decision of 2026-11-14: \"local\" is the zone the host gives at model creation, minutes east of UTC"
      "<xf:model><xf:instance><d:r/></xf:instance></xf:model>"
      "" ,(lambda (fm) (loop for tz in '(600 -330)
                             for m = (xf1-remake fm :timezone tz)
                             collect (subseq (xf:form-model-string m "local-dateTime()") 19)
                             collect (xf:form-model-string m "adjust-dateTime-to-timezone('2026-01-01T00:00:00Z')")))
      ("+10:00" "2026-01-01T10:00:00+10:00" "-05:30" "2025-12-31T18:30:00-05:30"))
-    ("decision 460: a zone that is not minutes within xsd's ±14:00 is refused at model creation"
+    ("decision of 2026-11-14: a zone that is not minutes within xsd's ±14:00 is refused at model creation"
      "<xf:model><xf:instance><d:r/></xf:instance></xf:model>"
      "" ,(lambda (fm) (loop for tz in '("+10:00" 841)
                             collect (handler-case (progn (xf1-remake fm :timezone tz) :made) (error () :refused))))
      (:refused :refused))
-    ("decision 461: random()'s seed is the host's — one seed, one sequence, in [0, 1); another seed, another"
+    ("decision of 2026-11-14: random()'s seed is the host's — one seed, one sequence, in [0, 1); another seed, another"
      "<xf:model><xf:instance><d:r/></xf:instance></xf:model>"
      "" ,(lambda (fm) (let ((a (xf1-draws (xf1-remake fm :random-seed 42) 3))
                             (b (xf1-draws (xf1-remake fm :random-seed 42) 3))
                             (c (xf1-draws (xf1-remake fm :random-seed 43) 3)))
                         (list (equal a b) (every (lambda (x) (and (<= 0 x) (< x 1))) a) (equal a c))))
      (t t nil))
-    ("decision 461: the generator is the form's — another model's draws do not move it, and random(true) under a seed is reproducible"
+    ("decision of 2026-11-14: the generator is the form's — another model's draws do not move it, and random(true) under a seed is reproducible"
      "<xf:model><xf:instance><d:r/></xf:instance></xf:model>"
      "" ,(lambda (fm) (let ((a (xf1-remake fm :random-seed 42)))
                         (xf1-draws (xf1-remake fm :random-seed 42) 2)
@@ -411,8 +411,8 @@
                                                      (xf:form-model-eval m "random()")))))
                                 (equal (run) (run))))))
      (t t))
-    ;; ── a fatal error halts the model (decision 495, internal record plan-0304) ──
-    ("decision 495: a host's dispatch of an exception halts the model — every later set-value, activate, dispatch, set-index and perform is refused by name, nothing dispatched or published; a probe still reads it"
+    ;; ── a fatal error halts the model (decision of 2026-11-15, internal record of 2026-11-15) ──
+    ("decision of 2026-11-15: a host's dispatch of an exception halts the model — every later set-value, activate, dispatch, set-index and perform is refused by name, nothing dispatched or published; a probe still reads it"
      "<xf:model><xf:instance><d:r><d:a/><d:i>1</d:i><d:i>2</d:i></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/></xf:model>"
      "<xf:input ref='d:a'><xf:label>A</xf:label></xf:input><xf:repeat id='rp' nodeset='d:i'><xf:output ref='.'/></xf:repeat><xf:trigger><xf:label>T</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a' value=\"'t'\"/></xf:trigger>"
      ,(lambda (fm) (cons (xf1-op (lambda () (xf:form-model-dispatch fm "xforms-compute-exception" nil)))
@@ -421,13 +421,13 @@
       (:halted "xforms-compute-exception") (:halted "xforms-compute-exception") (:halted "xforms-compute-exception")
       (:halted "xforms-compute-exception") (:halted "xforms-compute-exception")
       t t t "xforms-compute-exception" ""))
-    ("decision 495: an action's binding exception halts the model likewise"
+    ("decision of 2026-11-15: an action's binding exception halts the model likewise"
      "<xf:model><xf:instance><d:r><d:a/><d:i>1</d:i><d:i>2</d:i></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/></xf:model>"
      "<xf:input ref='d:a'><xf:label>A</xf:label></xf:input><xf:repeat id='rp' nodeset='d:i'><xf:output ref='.'/></xf:repeat><xf:trigger><xf:label>T</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a' value=\"'t'\"/></xf:trigger><xf:trigger><xf:label>Bad</xf:label><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (list (xf1-op (lambda () (xf:form-model-activate fm :label "Bad")))
                          (first (xf1-after-halt fm))))
      ((:fatal "xforms-binding-exception") (:halted "xforms-binding-exception")))
-    ("decision 495: the model a halted initialization hands the host refuses too"
+    ("decision of 2026-11-15: the model a halted initialization hands the host refuses too"
      "<xf:model><xf:instance><d:r><d:a/><d:i>1</d:i></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/></xf:model>"
      ""
      ,(lambda (fm) (declare (ignore fm))
@@ -440,7 +440,7 @@
                            (and halted (xf1-op (lambda () (xf:form-model-set-value halted "x" "ka"))))
                            (and halted (xf:form-model-revision halted)))))
      ("xforms-binding-exception" (:halted "xforms-binding-exception") 0))
-    ("decision 495: a model no fatal error reached is not halted, and a probe's own failure (decision 459) halts nothing"
+    ("decision of 2026-11-15: a model no fatal error reached is not halted, and a probe's own failure (decision of 2026-11-14) halts nothing"
      "<xf:model><xf:instance><d:r><d:a/></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/></xf:model>"
      ""
      ,(lambda (fm) (list (xf1-probe (lambda () (xf:form-model-eval fm "digest('abc', 'MD4')")))
@@ -448,20 +448,20 @@
                          (xf1-op (lambda () (xf:form-model-set-value fm "x" "ka")))
                          (xf:form-model-revision fm)))
      ((:probe-failed "digest('abc', 'MD4')") nil :returned 1))
-    ;; ── a halted model still serves reads and frames (decision 505, internal record plan-0317) ──
-    ("decision 505: after a host's dispatch of an exception the host reads the halt (FORM-MODEL-HALTED-P), every probe answers, the next frame is produced and empty, the scene is as it stood; a write is refused and the frame after it empty"
+    ;; ── a halted model still serves reads and frames (decision of 2026-11-15, internal record of 2026-11-15) ──
+    ("decision of 2026-11-15: after a host's dispatch of an exception the host reads the halt (FORM-MODEL-HALTED-P), every probe answers, the next frame is produced and empty, the scene is as it stood; a write is refused and the frame after it empty"
      "<xf:model><xf:instance><d:r><d:a>x</d:a><d:i>1</d:i><d:i>2</d:i></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/></xf:model>"
      "<xf:input ref='d:a'><xf:label>A</xf:label></xf:input><xf:repeat id='rp' nodeset='d:i'><xf:output ref='.'/></xf:repeat>"
      ,(lambda (fm) (xf1-halted-reads fm (lambda (fm) (xf:form-model-dispatch fm "xforms-compute-exception" nil))))
      ((:fatal "xforms-compute-exception") "xforms-compute-exception" "x" "x" 1 "2" t t
       (:halted "xforms-compute-exception") t))
-    ("decision 505: after an action's binding exception likewise"
+    ("decision of 2026-11-15: after an action's binding exception likewise"
      "<xf:model><xf:instance><d:r><d:a>x</d:a><d:i>1</d:i><d:i>2</d:i></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/></xf:model>"
      "<xf:input ref='d:a'><xf:label>A</xf:label></xf:input><xf:repeat id='rp' nodeset='d:i'><xf:output ref='.'/></xf:repeat><xf:trigger><xf:label>Bad</xf:label><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (xf1-halted-reads fm (lambda (fm) (xf:form-model-activate fm :label "Bad"))))
      ((:fatal "xforms-binding-exception") "xforms-binding-exception" "x" "x" 1 "2" t t
       (:halted "xforms-binding-exception") t))
-    ("decision 505: the model a halted initialization hands the host reads its halt, answers its probes and produces its first frame"
+    ("decision of 2026-11-15: the model a halted initialization hands the host reads its halt, answers its probes and produces its first frame"
      "<xf:model><xf:instance><d:r/></xf:instance></xf:model>"
      ""
      ,(lambda (fm) (declare (ignore fm))
@@ -476,7 +476,7 @@
                        (eql 0 (search "<frame " (xf:scene-first-frame producer)))
                        (equal (xf:scene-next-frame producer) (xf:scene-frame-text 1 '())))))))
      ("xforms-binding-exception" "x" t t))
-    ("decision 505: a running model's FORM-MODEL-HALTED-P is NIL, a probe's own failure leaves it NIL, and the reader has no SETF: a host cannot un-halt through it"
+    ("decision of 2026-11-15: a running model's FORM-MODEL-HALTED-P is NIL, a probe's own failure leaves it NIL, and the reader has no SETF: a host cannot un-halt through it"
      "<xf:model><xf:instance><d:r><d:a/></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/></xf:model>"
      ""
      ,(lambda (fm) (list (xf:form-model-halted-p fm)
@@ -484,22 +484,22 @@
                          (xf:form-model-halted-p fm)
                          (fboundp '(setf xf:form-model-halted-p))))
      (nil (:probe-failed "digest('abc', 'MD4')") nil nil))
-    ;; ── the halting operation closes its batch; the halt is one-way (decisions 527, 528, internal record plan-0327) ──
-    ("decision 527: an action that writes and then fails fatally publishes its write — revision 1, the value line — and its next frame shows exactly that write; then the model halts"
+    ;; ── the halting operation closes its batch; the halt is one-way (decisions of 2026-11-15, 2026-11-15, internal record of 2026-11-16) ──
+    ("decision of 2026-11-15: an action that writes and then fails fatally publishes its write — revision 1, the value line — and its next frame shows exactly that write; then the model halts"
      "<xf:model><xf:instance><d:r><d:a>x</d:a><d:i>1</d:i><d:i>2</d:i></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/></xf:model>"
      "<xf:input id='in' ref='d:a'><xf:label>A</xf:label></xf:input><xf:trigger><xf:label>Bad</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a' value=\"'w'\"/><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (xf1-halt-feed-and-frame fm "Bad"))
      ((:fatal "xforms-binding-exception") ((1 ("in value w")))
       "<frame xmlns=\"http://afluentlife.com/ns/ui-scene\" xmlns:s=\"http://afluentlife.com/ns/ui-scene\" xmlns:svg=\"http://www.w3.org/2000/svg\" revision=\"1\"><content id=\"in~t\">w</content></frame>"
       "xforms-binding-exception"))
-    ("decision 527: an action that fails fatally having written nothing publishes nothing, and its next frame is empty"
+    ("decision of 2026-11-15: an action that fails fatally having written nothing publishes nothing, and its next frame is empty"
      "<xf:model><xf:instance><d:r><d:a>x</d:a><d:i>1</d:i><d:i>2</d:i></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/></xf:model>"
      "<xf:input id='in' ref='d:a'><xf:label>A</xf:label></xf:input><xf:trigger><xf:label>NoWrite</xf:label><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (xf1-halt-feed-and-frame fm "NoWrite"))
      ((:fatal "xforms-binding-exception") nil
       "<frame xmlns=\"http://afluentlife.com/ns/ui-scene\" xmlns:s=\"http://afluentlife.com/ns/ui-scene\" xmlns:svg=\"http://www.w3.org/2000/svg\" revision=\"1\"/>"
       "xforms-binding-exception"))
-    ("decision 528: the halt is one-way from outside — FORM-MODEL-HALTED-ON and the slot are not exported, and the slot's only write in xforms/src is RUN-OPERATION's, of the fatal condition's event: no exported function un-halts a model"
+    ("decision of 2026-11-15: the halt is one-way from outside — FORM-MODEL-HALTED-ON and the slot are not exported, and the slot's only write in xforms/src is RUN-OPERATION's, of the fatal condition's event: no exported function un-halts a model"
      "<xf:model><xf:instance><d:r/></xf:instance></xf:model>"
      ""
      ,(lambda (fm) (declare (ignore fm))
@@ -508,15 +508,15 @@
               (remove-if (lambda (r) (search " read" r :from-end t :start2 (max 0 (- (length r) 5))))
                          (xf1-halted-slot-references))))
      (:internal :internal ("RUN-OPERATION write XFORMS-FATAL-EVENT" "slot-name slot in slots FORM-MODEL")))
-    ;; ── the halting batch is closed inside the XFORMS-FATAL handler, before the unwind (decision 546, internal record plan-0339) ──
-    ("decision 546: a host's HANDLER-CASE on a halting operation reads, in its handler, the write published — revision 1, the value line — the frame showing exactly it, and the halt"
+    ;; ── the halting batch is closed inside the XFORMS-FATAL handler, before the unwind (decision of 2026-11-16, internal record of 2026-11-16) ──
+    ("decision of 2026-11-16: a host's HANDLER-CASE on a halting operation reads, in its handler, the write published — revision 1, the value line — the frame showing exactly it, and the halt"
      "<xf:model><xf:instance><d:r><d:a>x</d:a><d:i>1</d:i><d:i>2</d:i></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/></xf:model>"
      "<xf:input id='in' ref='d:a'><xf:label>A</xf:label></xf:input><xf:trigger><xf:label>Bad</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a' value=\"'w'\"/><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (xf1-halt-in-handler fm "Bad" :case))
      (((1 ("in value w")))
       "<frame xmlns=\"http://afluentlife.com/ns/ui-scene\" xmlns:s=\"http://afluentlife.com/ns/ui-scene\" xmlns:svg=\"http://www.w3.org/2000/svg\" revision=\"1\"><content id=\"in~t\">w</content></frame>"
       "xforms-binding-exception"))
-    ("decision 546: a host's HANDLER-BIND on a halting operation, run at the signal, reads the same — the batch is closed inside RUN-OPERATION's handler, before any host's"
+    ("decision of 2026-11-16: a host's HANDLER-BIND on a halting operation, run at the signal, reads the same — the batch is closed inside RUN-OPERATION's handler, before any host's"
      "<xf:model><xf:instance><d:r><d:a>x</d:a><d:i>1</d:i><d:i>2</d:i></d:r></xf:instance><xf:bind id='ka' nodeset='d:a'/></xf:model>"
      "<xf:input id='in' ref='d:a'><xf:label>A</xf:label></xf:input><xf:trigger><xf:label>Bad</xf:label><xf:setvalue ev:event='DOMActivate' ref='d:a' value=\"'w'\"/><xf:insert ev:event='DOMActivate' nodeset=\"d:i[1 div 'a']\"/></xf:trigger>"
      ,(lambda (fm) (xf1-halt-in-handler fm "Bad" :bind))

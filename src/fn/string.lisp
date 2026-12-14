@@ -122,7 +122,7 @@
     (t (format nil "~A" x))))
 
 (defun message-eqname (uri local)
-  "The expanded name URI + LOCAL as an error message writes it (internal record plan-0079):
+  "The expanded name URI + LOCAL as an error message writes it (internal record of 2026-11-04):
    PREFIX:LOCAL when URI is a namespace every XPath static context
    predeclares — the engine's own table of them,
    DOM:+IMPLICIT-NAMESPACE-BINDINGS+ (fn, xs, math, map, array, xml, err;
@@ -134,9 +134,9 @@
 
    Under XQuery, whose static context also predeclares xsi and local
    (DOM:*MESSAGE-NAMESPACE-ROLE* :xquery, bound by the XQuery front end;
-   internal record plan-0084 S4), those prefixes too: a function the query declared prints
+   internal record of 2026-11-05 S4), those prefixes too: a function the query declared prints
    local:f, as the query wrote it. Both sets are rows of DOM's one table,
-   DOM:STANDARD-NAMESPACES (internal record plan-0084 S6)."
+   DOM:STANDARD-NAMESPACES (internal record of 2026-11-05 S6)."
   (let ((prefix (car (rassoc uri (cl-xml-vocabularies/dom:standard-namespaces
                                   cl-xml-vocabularies/dom:*message-namespace-role*)
                              :test #'equal))))
@@ -149,7 +149,7 @@
    any shape the engine stores one — a function item's NAME slot, the
    conversion error's FN-NAME (`abs', `fn:root', `Q{uri}f', an
    XPATH-QNAME) — or NIL for no name. Canonical whatever the call site
-   wrote (internal record plan-0079 S1 for items; internal record plan-0084 S1, David on internal record plan-0079 Q1, for
+   wrote (internal record of 2026-11-04 S1 for items; internal record of 2026-11-05 S1, David on internal record of 2026-11-04 Q1, for
    the conversion error's `function ~A' clause): the expanded name the
    engine's one lift gives (STORED-FUNCTION-QNAME, FN:|function-name|'s),
    then MESSAGE-EQNAME — fn:abs, math:sqrt, Q{urn:f}f, local:f under
@@ -167,14 +167,14 @@
 
 (defun message-function-name (item)
   "The function item ITEM as an error message names it, NAME#ARITY with the
-   name canonical whatever the reference wrote (internal record plan-0079; David, 2026-11-04,
-   internal record plan-0076 Q2: `I think using the fn: prefix helps clarity'): concat#2,
+   name canonical whatever the reference wrote (internal record of 2026-11-04; David, 2026-11-04,
+   internal record of 2026-11-01 Q2: `I think using the fn: prefix helps clarity'): concat#2,
    abs#1 and fn:concat#2 all print fn:concat#2 / fn:abs#1, map:merge#2,
    math:pi#0 and xs:integer#1 keep their standard prefix, and any other
    namespace — a stylesheet's or a query's own function — prints as an
    EQName, Q{uri}f#1 (MESSAGE-EQNAME). XQuery's local: is local:f#1 in a
    message a query raises, where XQuery predeclares it, and the EQName
-   elsewhere (internal record plan-0084 S4). The expanded name is
+   elsewhere (internal record of 2026-11-05 S4). The expanded name is
    FN:|function-name|'s, the engine's one resolution of every shape the
    NAME slot carries (a bare local, prefix:local, Q{uri}local, an
    XPATH-QNAME). A name with no expanded name (a prefix the vocabulary
@@ -182,7 +182,7 @@
    Q{}local. An item with no name — an inline function, a partial
    application (XPath 3.1 §3.1.5.1: its name is absent) — prints
    (anonymous-function)#N, Serialization 3.1 §10's spelling, which the
-   adaptive serializer writes too. Until internal record plan-0079 a declared function's
+   adaptive serializer writes too. Until internal record of 2026-11-04 a declared function's
    item, whose name is an XPATH-QNAME, printed `#S(XPATH-QNAME …)#1'."
   (format nil "~a#~d"
           (or (message-function-reference (xpath-function-item-name item))
@@ -191,7 +191,7 @@
 
 (defun message-value (value)
   "VALUE as an error message names it: the one door every message that
-   formats a runtime XDM value passes (internal record plan-0076). An atomic value is its
+   formats a runtime XDM value passes (internal record of 2026-11-01). An atomic value is its
    LEXICAL FORM, through TO-XPATH-STRING, with its type: a string as a
    string literal (\"abc\"), an xs:integer bare (50), every other atomic
    value as a constructor call, xs:dayTimeDuration(\"PT1H\"),
@@ -267,7 +267,7 @@
 
 (defun message-sequence-type (type)
   "TYPE, a sequence type's or an item type's IR, as an error message names
-   it: XPath SequenceType syntax (internal record plan-0079; David, 2026-11-04, internal record plan-0076
+   it: XPath SequenceType syntax (internal record of 2026-11-04; David, 2026-11-04, internal record of 2026-11-01
    Q3) — xs:integer*, function(item()*) as xs:string, map(xs:string,
    item()*), element(a), (xs:int | xs:string), record(\"a\" as xs:int). The
    second message door, beside MESSAGE-VALUE: the one every message that
@@ -285,7 +285,7 @@
    be cyclic. A string is a type already written (an as= attribute) and
    prints as it is. Its spellings are XQUERY::PRINT-SEQUENCE-TYPE's, which
    cannot serve here: it lives in the XQuery system, above eval and XSLT,
-   and signals on a form it does not know; the internal record plan-0079 S2 pin holds the
+   and signals on a form it does not know; the internal record of 2026-11-04 S2 pin holds the
    two to the same text on every form both render. NEVER SIGNALS: a form
    it does not know prints unrenderable-type(:HEAD), naming the form's
    head and never printing the form."
@@ -394,7 +394,7 @@
 (defun %message-annotation-constant (value)
   "VALUE, one constant of a function assertion — a VALUE-IR XQ::ANNOTATION-IR
    keeps — as text: a string literal and an integer as the XQuery printer
-   writes them (the internal record plan-0079 S2 pin holds the two to one text), any other
+   writes them (the internal record of 2026-11-04 S2 pin holds the two to one text), any other
    constant as the XPath string of its value, and a form that is neither
    named by its head (%MESSAGE-UNRENDERABLE): a message never signals."
   (cond ((and (consp value) (eq (first value) :literal) (stringp (second value)))
@@ -412,7 +412,7 @@
    LOCAL) VALUE-IR …) as XQ:ANNOTATED-FUNCTION-TEST keeps it, as
    FunctionTest text: `%Q{URI}LOCAL' and its constants
    (%MESSAGE-ANNOTATION-CONSTANT), as the XQuery printer writes them
-   (internal record plan-0462; the constants were dropped before)."
+   (internal record of 2026-11-23; the constants were dropped before)."
   (let* ((wildcard (eq (second test) :wildcard))
          (annotations (getf (if wildcard (cddr test) (cdddr test)) :annotations)))
     (format nil "~{%~a ~}~:[function(~{~a~^, ~}) as ~a~;function(*)~]"
@@ -587,11 +587,11 @@
    the focus is absent); explicit () still arrives as NIL → 0. Under 4.0
    a map, array or function item as that context value is FOTY0014
    (spec:fn-40#func-string-length “fn:string-length”, the tracked Error
-   Conditions; FOCUS-ATOMIZABLE-DEFAULT, internal record plan-0429; XPTY0004 under the
-   draft before, internal record plan-0192).
+   Conditions; FOCUS-ATOMIZABLE-DEFAULT, internal record of 2026-11-23; XPTY0004 under the
+   draft before, internal record of 2026-11-11).
    Under 3.1 it is fn:string's FOTY0014 (spec:fn-31#func-string-length
    “fn:string-length”: `equivalent to calling
-   fn:string-length(fn:string(.))'; internal record plan-0202)."
+   fn:string-length(fn:string(.))'; internal record of 2026-11-12)."
   (xpath-string-length s))
 
 (defun xpath-normalize-space (s)
@@ -618,11 +618,11 @@
    the focus is absent); explicit () still arrives as NIL → \"\". Under
    4.0 a map, array or function item as that context value is FOTY0014
    (spec:fn-40#func-normalize-space “fn:normalize-space”, the tracked Error
-   Conditions; FOCUS-ATOMIZABLE-DEFAULT, internal record plan-0429; XPTY0004 under the
-   draft before, internal record plan-0192).
+   Conditions; FOCUS-ATOMIZABLE-DEFAULT, internal record of 2026-11-23; XPTY0004 under the
+   draft before, internal record of 2026-11-11).
    Under 3.1 it is fn:string's FOTY0014 (spec:fn-31#func-normalize-space
    “fn:normalize-space”: the string value `calculated using fn:string';
-   internal record plan-0202)."
+   internal record of 2026-11-12)."
   (xpath-normalize-space s))
 
 (defun fn:|upper-case| (s)
@@ -647,7 +647,7 @@
    CL:SEARCH over undeclared sequences reads each character through the
    generic array path and compares with EQL, and was two thirds of XT-Speedo
    xmark-q14-4's transform (`contains(description, \"gold\")' over each
-   item's text; internal record plan-0685 R1: 0.318x A/B). Any other pair goes to SEARCH."
+   item's text; internal record of 2026-12-01 R1: 0.318x A/B). Any other pair goes to SEARCH."
   (if (and (typep sub '(simple-array character (*)))
            (typep s '(simple-array character (*))))
       (let ((m (length sub)) (n (length s)))
@@ -732,7 +732,7 @@
                 do (write-char c out)
               else
                 do (loop for byte across
-                         (sb-ext:string-to-octets (string c) :external-format :utf-8)
+                         (text:encode-string (string c))
                          do (format out "%~2,'0X" byte))))))
 
 (defun fn:|iri-to-uri| (s)
@@ -752,8 +752,7 @@
                 do (write-char c out)
               else
                 do (loop for byte across
-                         (sb-ext:string-to-octets (string c)
-                                                  :external-format :utf-8)
+                         (text:encode-string (string c))
                          do (format out "%~2,'0X" byte))))))
 
 (defparameter *iri-to-uri-safe-punctuation* "-_.!~*'()#$%&+,/:;=?@[]"
@@ -797,8 +796,7 @@
                 do (write-char c out)
               else
                 do (loop for byte across
-                         (sb-ext:string-to-octets (string c)
-                                                  :external-format :utf-8)
+                         (text:encode-string (string c))
                          do (format out "%~2,'0X" byte))))))
 
 (defun fn:|contains-token| (input token &optional collation)

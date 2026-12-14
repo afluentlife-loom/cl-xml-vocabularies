@@ -58,7 +58,7 @@
                            :test #'equal))
          (tree-kids (nav:child-nodes tree-books))
          (tree-elts (remove-if-not (lambda (n) (eq (nav:node-type n) :element)) tree-kids))
-         (threads-before (length (sb-thread:list-all-threads)))
+         (threads-before (length (host:list-all-threads)))
          (kids 0) (elts '()) (ordinals-ok t) (last-ord -1)
          (first-sv nil) (third-sv nil) (root-name nil) (first-attrs nil) (books-attrs nil))
     (nav:with-stream-document (doc file)
@@ -104,8 +104,8 @@
     (%se-check :pull-string-value-after-skip
                (equal third-sv (nav:string-value (third tree-elts))))
     (%se-check :pull-producer-reclaimed
-               (= threads-before (length (sb-thread:list-all-threads)))
-               (mapcar #'sb-thread:thread-name (sb-thread:list-all-threads)))))
+               (= threads-before (length (host:list-all-threads)))
+               (mapcar #'host:thread-name (host:list-all-threads)))))
 
 ;;; ------------------------------------------------------------------
 ;;; Differential
@@ -178,7 +178,7 @@
                          "<out><xsl:for-each select=\"head(BOOKLIST/BOOKS/ITEM)\"><xsl:copy-of select=\"*[.. is current()]\"/></xsl:for-each></out>"))
    ;; a degrade moved fn:current() to the snapshot with the context node
    ;; (sf-current-004: `current()/PRICE' was a second read); since
-   ;; internal record plan-0721 H11 `current()/PRICE' at the select's outer focus is
+   ;; internal record of 2026-12-02 H11 `current()/PRICE' at the select's outer focus is
    ;; ./PRICE, walked, no degrade
    (list :current-after-degrade
          (%se-stylesheet books-href
@@ -344,7 +344,7 @@
                out counters)))
 
 ;;; ------------------------------------------------------------------
-;;; Range operands (internal record plan-0435)
+;;; Range operands (internal record of 2026-11-22)
 ;;; ------------------------------------------------------------------
 
 (defparameter +se-range-operands+
@@ -356,10 +356,10 @@
     "xs:float(1.5) to 3" "xs:untypedAtomic('1') to 3" "1 to xs:untypedAtomic(' 3 ')"
     "xs:untypedAtomic('1.5') to 3" "xs:untypedAtomic('1.0') to 3" "'1' to 3" "1 to '3'"
     "() to 3" "1 to ()" "(1, 2) to 3" "1 to (2, 3)")
-  "internal record plan-0408's 30 XPath operand cells, each a range (its
+  "internal record of 2026-11-21's 30 XPath operand cells, each a range (its
    instruments/cells.lisp). Asked as `position() = E' and `position() eq E'
    on a streamed step, each must answer as the tree path does: until
-   internal record plan-0435 the walk's count decision took any numeric literal bound, and
+   internal record of 2026-11-22 the walk's count decision took any numeric literal bound, and
    `eq', so 1.5 to 3, 1 to 2.5, 1e0 to 3, 1 to 3e0, 1.5e0 to 3 (and, under
    `eq', 1 to 3) selected where the tree path raised XPTY0004 (XPath 3.1
    §3.4.1 Constructing Sequences, XPath 3.1 §3.7.1 Value Comparisons).")
@@ -394,9 +394,9 @@
   '(("position() eq 2 to 2" "<out>b</out>") ("position() eq 1 to 2" "ERR XPTY0004"))
   "`position() eq E' over a range on a streamed step, with the answer XPath
    3.1 §3.7.1 Value Comparisons (XPath 3.1) gives: a one-item range is one
-   atomic value, a two-item one XPTY0004. internal record plan-0435's door hands `eq' to
+   atomic value, a two-item one XPTY0004. internal record of 2026-11-22's door hands `eq' to
    the evaluator (R-EQ), so the streamed answer follows the evaluator's:
-   until internal record plan-0478 (decision 777) both paths refused `eq 2 to 2'.")
+   until internal record of 2026-11-23 (decision of 2026-11-23) both paths refused `eq 2 to 2'.")
 
 (defun %se-range-eq-checks ()
   "Each +SE-RANGE-EQ-ROWS+ predicate on a streamed step and on the tree
@@ -433,8 +433,8 @@
       (count-checks #'%se-range-operand-checks)
       (count-checks #'%se-range-eq-checks))
     ;; 9 pull + 27 cases x 3 (+8 expected) + 4 falsifiers + the range
-    ;; operands in two shapes (internal record plan-0435) + the `eq' rows on both paths
-    ;; (internal record plan-0478)
+    ;; operands in two shapes (internal record of 2026-11-22) + the `eq' rows on both paths
+    ;; (internal record of 2026-11-23)
     (setf checks (+ 9 (* 27 3) 8 4 (* 2 (length +se-range-operands+))
                     (* 2 (length +se-range-eq-rows+))))
     (let ((fail (length *streamed-execution-failures*)))

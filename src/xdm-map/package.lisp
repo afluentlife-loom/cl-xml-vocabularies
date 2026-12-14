@@ -10,6 +10,8 @@
     package at load (*MAP-KEY-TEST*), since they need the fn: value types
     this package must not depend on — coercion-kernel and src/fn sit below
     the map package and use the protocol too.")
+  ;; the implementation layer (internal record of 2026-12-09): the weak certificate table
+  (:local-nicknames (#:host #:cl-xml-vocabularies/host))
   (:export
    ;; the key semantics, installed by cl-xml-vocabularies/map at load
    #:*map-key-test* #:*map-key-hash*
@@ -24,5 +26,5 @@
    #:map-with #:map-without
    ;; a record: a map annotated with its record type (XPath 4.0)
    #:map-as-record #:map-record-type
-   ;; the tests a map has passed, inherited by map:remove (internal record plan-0656 R6)
+   ;; the tests a map has passed, inherited by map:remove (internal record of 2026-11-30 R6)
    #:map-certificates #:map-certify))

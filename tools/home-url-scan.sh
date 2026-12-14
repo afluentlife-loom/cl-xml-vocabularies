@@ -46,7 +46,7 @@ ALLOW=${2:-$HERE/home-url-allowlist.txt}
 DIR=$(cd "$DIR" && pwd -P)
 
 # The declared place: the top-level NAME.asd that defines the system NAME.
-# When several do (cl internal record plan-0723 gave cl-xml-vocabularies-contrib.asd a
+# When several do (cl internal record of 2026-12-03 gave cl-xml-vocabularies-contrib.asd a
 # primary system of its own, for Quicklisp's release install), the SHORTEST
 # name is the repository's: the others extend it, and `-' sorting before
 # `.' had made the contrib file the first found.
@@ -70,11 +70,11 @@ GIT=${HOME_URL_GIT:-git}
 # Can this git search with -P at all? An Apple git built without PCRE
 # refuses: "fatal: cannot use Perl-compatible regexes when not compiled with
 # USE_LIBPCRE". That host cannot run the scan, which says nothing about the
-# tree: SKIP, its reason, exit 4, no summary (internal record plan-0088 S9, internal record plan-0086 Q6). A
+# tree: SKIP, its reason, exit 4, no summary (internal record of 2026-11-05 S9, internal record of 2026-11-05 Q6). A
 # probe that fails any other way is a failure: exit 3. The probe's pattern
 # must NEED PCRE: Apple's git takes a plain literal under -P without one (it
 # searches it as a fixed string), so `probe' passed the probe and the scan
-# itself then died, exit 128 — the Intel's home-url RED (internal record plan-0376 S1). A
+# itself then died, exit 128 — the x86-64 Intel Mac's home-url RED (internal record of 2026-11-18 S1). A
 # lookahead is PCRE or nothing.
 P=$(mktemp -d); echo probe > "$P/probe"
 (cd "$P" && "$GIT" grep --no-index -q -P 'pro(?=be)' -- probe) 2> "$P/err"; prc=$?

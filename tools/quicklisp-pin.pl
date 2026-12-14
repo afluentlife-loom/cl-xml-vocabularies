@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 # tools/quicklisp-pin.pl — the gate's third-party dependencies at the
-# Quicklisp dist README promises, pinned (internal record plan-0661, decision 1125).
+# Quicklisp dist README promises, pinned (internal record of 2026-11-30, decision of 2026-11-29).
 #
 #   perl tools/quicklisp-pin.pl make  WALK DIST [SOURCES]  > data/quicklisp-pin.sexp
 #   perl tools/quicklisp-pin.pl remap PIN DIST < DIRS      > DIRS'
@@ -9,7 +9,7 @@
 # WHY. The gate's dependency mirror is what ASDF resolved on the machine that
 # synced it (tools/remote-gate.sh, SHIP THE CLOSURE): Ultralisp builds, a
 # qlot cache of an older Quicklisp dist, local checkouts — not the libraries
-# README tells a reader to get from Quicklisp (internal record plan-0661 S1: of the 64
+# README tells a reader to get from Quicklisp (internal record of 2026-11-30 S1: of the 64
 # Ultralisp and qlot directories, 26 were another release). The pin names
 # ONE dist and version and, for every third-party project the gate needs,
 # its release there; the mirror is then made of those releases and nothing
@@ -23,7 +23,7 @@
 # built, as cl-unicode does, where the files' content-sha1 does not).
 #
 # make: WALK is a closure walk's output (SYS NAME DIR and EDGE FROM TO lines;
-#   internal record plan-0661 (instruments/closure.lisp)). A system is
+#   internal record of 2026-11-30). A system is
 #   THIRD-PARTY when the dist's systems.txt names it and SOURCES (default
 #   the maintainer's libraries, lwcells and the gate-only projects, below)
 #   does not; the pin is every release the third-party systems required by
@@ -125,7 +125,7 @@ if ($mode eq 'make') {
   # indexes a release: not every .asd under it. iterate's release bundles copies
   # of other projects (ext/trivial-backtrace/), and, listed before
   # trivial-backtrace's own release, its copy was the one a gate loaded
-  # (internal record plan-0741 S4).
+  # (internal record of 2026-12-04 S4).
   for my $r (@{$pin->{releases}}) { my %seen;
     for my $f (@{$r->{files}}) { my $asd = "$dist/software/$r->{prefix}/$f";
       unless (-f $asd) { print STDERR "quicklisp-pin: REFUSING — $r->{prefix} has no $f, which the pin names\n"; exit 1 }

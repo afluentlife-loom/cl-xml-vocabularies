@@ -77,7 +77,7 @@
   "Does TEXT define a shell function whose body lists the checkout's TRACKED
    .asd files (git ls-files over '*.asd') and call it in a command
    substitution? That is the DERIVED registry (tools/play-worktree.sh's
-   asd_registry, internal record plan-0428, decision 698): the directories that hold the
+   asd_registry, internal record of 2026-11-22, decision of 2026-11-20): the directories that hold the
    checkout's tracked .asd files and the inherited configuration — the
    tree form's own checkout without its scan, and without an untracked
    nested checkout's or a symlinked directory's .asd. As coarse as the
@@ -109,7 +109,7 @@
 
    A DERIVED registry pins too: one assigned from a function of the
    script's own that registers the directories of the checkout's tracked
-   .asd files (DERIVED-REGISTRY-P; tools/play-worktree.sh, internal record plan-0428)."
+   .asd files (DERIVED-REGISTRY-P; tools/play-worktree.sh, internal record of 2026-11-22)."
   (let ((at (search "CL_SOURCE_REGISTRY=" text)))
     (and at (or (contains (subseq text at (min (length text) (+ at 200))) "//:")
                 (and (contains text "(:source-registry")
@@ -166,7 +166,7 @@
         ;; a suite whose subject silently emptied reports pass 0 and looks green
         (note (plusp sbcl-count) "scripts-found"
               (format nil "~D of ~D script~:P run sbcl" sbcl-count (length scripts))))
-      ;; the derived form, both ways (internal record plan-0428): from the tracked .asd
+      ;; the derived form, both ways (internal record of 2026-11-22): from the tracked .asd
       ;; files it pins; from a find(1) over the tree, which sees untracked
       ;; nested checkouts and symlinked directories, it does not
       (let ((good (format nil "reg_of() {~%  git -C \"$1\" ls-files -- '*.asd' | sed -e 's|[^/]*$||'~%}~%reg=$(reg_of \"$WT\")~%CL_SOURCE_REGISTRY=\"$reg\" sbcl~%"))

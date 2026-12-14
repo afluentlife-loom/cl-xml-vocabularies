@@ -1,0 +1,719 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0779">
+  <description>internal record of 2026-12-06's text-derived cells (51 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0779-t-false-absent" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-false-absent (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-false-absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r>after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-false-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-false-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-false-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-false-false" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-false-false (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-false-false.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r>after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-false-string-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-false-string-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-false-string-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-false-untyped-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-false-untyped-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-false-untyped-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-false-integer-1" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-false-integer-1 (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-false-integer-1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-false-empty" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-false-empty (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-false-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-false-two" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-false-two (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-false-two.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-errs-absent" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-errs-absent (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-errs-absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r>after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-errs-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-errs-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-errs-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-errs-false" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-errs-false (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-errs-false.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r>after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-errs-string-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-errs-string-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-errs-string-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-errs-untyped-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-errs-untyped-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-errs-untyped-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-errs-integer-1" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-errs-integer-1 (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-errs-integer-1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-errs-empty" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-errs-empty (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-errs-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-errs-two" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-errs-two (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-errs-two.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-true-absent" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-true-absent (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-true-absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r>after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-true-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-true-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-true-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r>after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-true-false" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-true-false (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-true-false.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r>after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-true-string-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-true-string-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-true-string-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-true-untyped-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-true-untyped-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-true-untyped-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r>after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-true-integer-1" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-true-integer-1 (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-true-integer-1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-true-empty" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-true-empty (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-true-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-true-two" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-true-two (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-true-two.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-in-function-absent" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-in-function-absent (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-in-function-absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r xmlns:f="urn:f">1after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-in-function-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-in-function-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-in-function-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{urn:f}MINE"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-in-function-false" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-in-function-false (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-in-function-false.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r xmlns:f="urn:f">1after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-in-function-string-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-in-function-string-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-in-function-string-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-in-function-untyped-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-in-function-untyped-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-in-function-untyped-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{urn:f}MINE"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-in-function-integer-1" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-in-function-integer-1 (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-in-function-integer-1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-in-function-empty" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-in-function-empty (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-in-function-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-in-function-two" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-in-function-two (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-in-function-two.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-streamed-absent" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-streamed-absent (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-streamed-absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r>after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-streamed-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-streamed-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-streamed-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-streamed-false" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-streamed-false (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-streamed-false.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r>after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-streamed-string-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-streamed-string-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-streamed-string-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-streamed-untyped-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-streamed-untyped-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-streamed-untyped-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-streamed-integer-1" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-streamed-integer-1 (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-streamed-integer-1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-streamed-empty" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-streamed-empty (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-streamed-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-streamed-two" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-streamed-two (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-streamed-two.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-nested-inner-absent" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-nested-inner-absent (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-nested-inner-absent.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;r&gt;after&lt;/r&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-t-message-control" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-t-message-control (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-t-message-control.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9000"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-s-none-absent" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-s-none-absent (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-s-none-absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r xmlns:xs="http://www.w3.org/2001/XMLSchema">after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-s-none-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-s-none-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-s-none-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r xmlns:xs="http://www.w3.org/2001/XMLSchema">after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-s-none-false" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-s-none-false (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-s-none-false.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r xmlns:xs="http://www.w3.org/2001/XMLSchema">after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-s-debug-true-absent" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-s-debug-true-absent (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-s-debug-true-absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r xmlns:xs="http://www.w3.org/2001/XMLSchema">after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-s-debug-true-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-s-debug-true-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-s-debug-true-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="Q{http://www.w3.org/2005/xqt-errors}XTMM9001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-s-debug-true-false" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-s-debug-true-false (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-s-debug-true-false.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r xmlns:xs="http://www.w3.org/2001/XMLSchema">after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-s-debug-false-absent" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-s-debug-false-absent (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-s-debug-false-absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r xmlns:xs="http://www.w3.org/2001/XMLSchema">after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-s-debug-false-true" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-s-debug-false-true (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-s-debug-false-true.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r xmlns:xs="http://www.w3.org/2001/XMLSchema">after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0779-s-debug-false-false" ccx:spec-anchor="spec:fn-31#options">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0779-s-debug-false-false (internal record of 2026-12-06)</description>
+    <created by="plan-0779" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0779-s-debug-false-false.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r><r xmlns:xs="http://www.w3.org/2001/XMLSchema">after</r></r>]]></assert-xml>
+    </result>
+  </test-case>
+</test-set>

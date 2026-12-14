@@ -65,7 +65,7 @@
   ;; relabeling: ATOM relabeled as an instance of the derived IDENTITY when
   ;; it is an instance of IDENTITY's primitive and its datum lies in
   ;; IDENTITY's value space, else NIL. The value space is the XSD layer's
-  ;; facets, so the host answers it (2026-10-08, internal record plan-0003 S6: until then
+  ;; facets, so the host answers it (2026-10-08, internal record of 2026-10-26 S6: until then
   ;; only the XQuery door relabeled, and an XSLT 4.0 as="xs:integer"
   ;; refused the xs:decimal 10.).
   (relabel (lambda (v id n ty) (declare (ignore v id n ty)) nil) :type function)

@@ -16,8 +16,9 @@
 ;;;; (gap-35 machinery: conventions + context capture), so it
 ;;;; composes with CL functions through the same doors as
 ;;;; everything else. Document literals validate at read time and
-;;;; construct at load time (STP nodes are not dumpable —
-;;;; load-time-value carries the string across the FASL boundary).
+;;;; construct at load time (a parsed document is not dumpable —
+;;;; load-time-value carries the string across the FASL boundary; the
+;;;; parse was cxml into STP until 2026-08-19, the scaffold since).
 
 (in-package #:cl-xml-vocabularies/eval)
 

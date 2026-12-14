@@ -3,12 +3,14 @@
 (defpackage #:cl-xml-vocabularies/eval
   (:use #:cl)
   (:import-from #:cl-xml-vocabularies/eqname #:name-symbol)
-  ;; a code's kind and the coded raise (src/vocab/error-kind.lisp, internal record plan-0640)
+  ;; a code's kind and the coded raise (src/vocab/error-kind.lisp, internal record of 2026-12-01)
   (:import-from #:cl-xml-vocabularies/error-kind #:error-code-kind #:coded-error)
+  ;; what a record is (src/fn/fn40.lisp): fn:type-of asks it too (i414)
+  (:import-from #:cl-xml-vocabularies/fn #:record-annotation #:record-reference-p)
   (:local-nicknames
     ;; the standard function namespaces' homes, for the names this code
     ;; writes in them (fn-ns:|concat|): NECESSARY by name here, a
-    ;; defpackage's only designator, and nowhere else (internal record plan-0383)
+    ;; defpackage's only designator, and nowhere else (internal record of 2026-11-19)
     (#:fn-ns    #:|com.afluentlife.fn|)
     (#:map-ns   #:|com.afluentlife.map|)
     (#:array-ns #:|com.afluentlife.array|)
@@ -26,7 +28,9 @@
     ;; the coercion kernel — reached by its full name throughout this
     ;; file's comparison doors; the nickname is for the language-version
     ;; opt-in at the entry points (2026-09-21).
-    (#:ck    #:cl-xml-vocabularies/coercion-kernel))
+    (#:ck    #:cl-xml-vocabularies/coercion-kernel)
+    ;; the SBCL facade: the one place src/ names SBCL's internals (internal record of 2026-12-06)
+    (#:host  #:cl-xml-vocabularies/host))
   ;; NOTE: shadowing-import-from typed-math was attempted but reverted.
   ;; The audit surfaced real CL contamination — datetime arithmetic
   ;; uses `mod` for modular wrap (CL semantics, always-positive), not
@@ -49,7 +53,7 @@
    #:call-ir-p #:call-name #:call-args #:make-call-ir
    #:eval-ir-with-environment
    ;; the doors' evaluation: an expression's compiled closures, or the
-   ;; interpreter (closures.lisp, internal record plan-0703)
+   ;; interpreter (closures.lisp, internal record of 2026-12-02)
    #:evaluate-ir #:*compile-xpath-ir*
    #:non-positional-predicate-p   ; a predicate that can never select by position (patterns use it)
    ;; Fresh lists joined front to back through a tail pointer (afl-ps,
@@ -153,7 +157,7 @@
    #:*static-variable-types*
    #:*static-default-function-prefix*
    #:*static-context-item-type*
-   ;; The static check of built-in arguments (internal record plan-0087 S4): the doors'
+   ;; The static check of built-in arguments (internal record of 2026-11-05 S4): the doors'
    ;; entry, its boundary binding, and the classification the gate suites read
    #:static-check-builtin-arguments
    #:*static-argument-check-suppressed*

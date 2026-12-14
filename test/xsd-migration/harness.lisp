@@ -22,7 +22,7 @@
 (defvar *fail* 0)
 (defvar *failures* nil)
 
-;; Per-case records for the gate (internal record plan-0195, decision 243): the protocol of
+;; Per-case records for the gate (internal record of 2026-11-11, decision of 2026-11-11): the protocol of
 ;; test/harness.lisp's *CASE-OBSERVER*, which is not loaded when this suite
 ;; runs in a gate, so RUN-MIGRATION-TESTS takes the observer as an argument.
 (defvar *case-observer* nil
@@ -72,7 +72,7 @@
            (actual (multiple-value-list (funcall run-fn input)))
            (ok (values-equivalent-p actual expected)))
       ;; the case's id is its printed input: distinct within every cohort
-      ;; (237 of 237 at internal record plan-0195's base), and the same in every run —
+      ;; (237 of 237 at internal record of 2026-11-11's base), and the same in every run —
       ;; printed under the standard syntax, whatever the caller binds
       (when (listp *case-records*)
         (let ((id (with-standard-io-syntax (prin1-to-string input))))

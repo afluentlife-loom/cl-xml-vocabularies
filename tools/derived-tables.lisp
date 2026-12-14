@@ -172,7 +172,7 @@
       "   (KIND PREFIX LOCAL ARITY DETAIL TEXT) rows, TEXT the entry verbatim."
       "   STREAM-USAGE-ROWS is the reader; a function with no row here is"
       "   assessed with navigation and recorded as a decline.\")"))
-   ;; spec:xslt-streaming-40#classifying-built-in-functions “Classifying Calls to Built-In Functions” (2026-10-17, WSL X41a): the same list in the
+   ;; spec:xslt-streaming-40#classifying-built-in-functions “Classifying Calls to Built-In Functions” (2026-10-17, the x86-64 Linux machine X41a): the same list in the
    ;; 4.0 document, by the same stylesheet; STREAM-USAGE-ROWS reads it
    ;; under the 4.0 version and the 3.0 one otherwise.
    (list
@@ -180,9 +180,9 @@
     :repair "tools/stream-usages-40.sh"
     :semantic-xsl "specs/to-semantic-xhtml.xsl"
     :row-xsl "tools/stream-usages.xsl"
-    ;; The current draft: pinned to 13 October 2026 by internal record plan-0073 S2 until
+    ;; The current draft: pinned to 13 October 2026 by internal record of 2026-10-31 S2 until
     ;; the engine adopted the 28 October rows (fn:generate, fn:update, the
-    ;; collection pair's options arity), internal record plan-0080 S2-S3.
+    ;; collection pair's options arity), internal record of 2026-11-04 S2-S3.
     :specs '(("xslt-streaming-40" . "xslt-streaming-40.xml"))
     :header
     '(";;;; stream-usages-40-derived.lisp — GENERATED FILE, DO NOT HAND-EDIT."
@@ -204,16 +204,16 @@
       "  \"spec:xslt-streaming-40#classifying-built-in-functions “Classifying Calls to Built-In Functions”, every built-in function's operand usages —"
       "   (KIND PREFIX LOCAL ARITY DETAIL TEXT) rows, TEXT the entry verbatim."
       "   STREAM-USAGE-ROWS reads this table under the 4.0 version.\")"))
-   ;; F&O 4.0 (2026-10-17, WSL X45a): the option names each function's
+   ;; F&O 4.0 (2026-10-17, the x86-64 Linux machine X45a): the option names each function's
    ;; section describes, for spec:fn-40#options “Options”'s undescribed-key rule (FN::%OPTIONS-MAP).
    (list
     :path "src/fn/fn40-options-derived.lisp"
     :repair "tools/fn-options-40.sh"
     :semantic-xsl "specs/to-semantic-xhtml.xsl"
     :row-xsl "tools/fn-options-40.xsl"
-    ;; Pinned to 13 October 2026 by internal record plan-0073 S2 until the engine adopted
-    ;; the collection pair's options, internal record plan-0080 S2-S3. Pinned to 28 October
-    ;; 2026 by internal record plan-0306 S2, and the current draft again since internal record plan-0328 S2:
+    ;; Pinned to 13 October 2026 by internal record of 2026-10-31 S2 until the engine adopted
+    ;; the collection pair's options, internal record of 2026-11-04 S2-S3. Pinned to 28 October
+    ;; 2026 by internal record of 2026-11-15 S2, and the current draft again since internal record of 2026-11-16 S2:
     ;; the 11 November draft drops fn:build-uri's unc-path option (Issue
     ;; 3005 PR 3027), so a unc-path key on fn:build-uri is XPTY0004 by
     ;; spec:fn-40#options “Options”, and qt4tests 69636709's
@@ -244,8 +244,8 @@
     :semantic-xsl "specs/to-semantic-xhtml.xsl"
     :row-xsl "tools/spec-sections.xsl"
     ;; The rows include LETTERED APPENDIX sections (A.2.3, H.1) since
-    ;; internal record plan-0179 (David's decision 199): the extractor reads "XQuery 3.1
-    ;; A.2.3" after its section sign since internal record plan-0176, and citation-targets
+    ;; internal record of 2026-11-10 (David's decision of 2026-11-10): the extractor reads "XQuery 3.1
+    ;; A.2.3" after its section sign since internal record of 2026-11-10, and citation-targets
     ;; abstained on all 66 such citations of frozen Recommendations until
     ;; there was a row to judge them against. tools/section-anchor-check
     ;; reads the same sections by its own route.
@@ -282,7 +282,7 @@
               ;; configuration apiece.
               ("xml-10" . "xml-10-rec5e.xml")
               ("xml-names" . "xml-names-rec3e.xml")
-              ;; Added 2026-11-11 (internal record plan-0191, decision 256): tracked since
+              ;; Added 2026-11-11 (internal record of 2026-11-11, decision of 2026-11-11): tracked since
               ;; 2026-10-15, keyed in *SPEC-META* with this row, so a
               ;; citation of its §5 / §6.1 has a row to resolve against.
               ("xml-names-11" . "xml-names11-rec2e.xml")
@@ -377,9 +377,37 @@
               ("xslt-streaming-40" . "xslt-streaming-40.xml")
               ("fn-40" . "functions-and-operators-40.xml")
               ("ser-40" . "serialization-40.xml")
-              ;; internal record plan-0681: tracked since internal record plan-0674's manifest and cited
+              ;; internal record of 2026-12-01: tracked since internal record of 2026-11-30's manifest and cited
               ;; ~200 times as "XQUF 3.0", which read as 1.0 until then
-              ("xquf-30" . "xquery-update-30-note20170124.xml"))
+              ("xquf-30" . "xquery-update-30-note20170124.xml")
+              ;; internal record of 2026-12-08 (decision of 2026-12-08): the RDF / SPARQL 1.2 drafts
+              ;; internal record of 2026-12-08 tracked, current revisions as the 4.0 drafts'
+              ;; rows are. Current ReSpec, native <section id> with the
+              ;; heading in a div.header-wrapper; tools/spec-sections.xsl
+              ;; reads a section's first DESCENDANT heading, so the default
+              ;; semantic stylesheet and it read them unchanged — measured,
+              ;; every number a function of its anchor in all nine.
+              ("rdf12-concepts" . "rdf12-concepts.xml")
+              ("rdf12-n-triples" . "rdf12-n-triples.xml")
+              ("rdf12-n-quads" . "rdf12-n-quads.xml")
+              ("rdf12-turtle" . "rdf12-turtle.xml")
+              ("rdf12-trig" . "rdf12-trig.xml")
+              ("sparql12-query" . "sparql12-query.xml")
+              ("sparql12-update" . "sparql12-update.xml")
+              ("sparql12-results-json" . "sparql12-results-json.xml")
+              ("sparql12-results-xml" . "sparql12-results-xml.xml")
+              ;; internal record of 2026-12-08 (decision of 2026-12-08): the two SPARQL 1.1 result-format
+              ;; RECs specs/to-semantic-xhtml.xsl did not section until it
+              ;; learned old ReSpec's div.section (CSV/TSV) and flat
+              ;; headings with the id on a text-bearing <a> (Results XML)
+              ("sparql-results-xml" . "sparql-results-xml-rec2e.xml")
+              ("sparql-results-csv-tsv" . "sparql-results-csv-tsv-rec11.xml")
+              ;; internal record of 2026-12-08 (decision of 2026-12-08): OWL 2 Profiles, MediaWiki's flat
+              ;; headings each after an empty <a id>, sectioned since
+              ;; to-semantic-xhtml.xsl's carrier table has the row for them
+              ;; (empty-anchor-before). §7's id-bearing div is the one place
+              ;; it does not reach (the plan's record)
+              ("owl2-profiles" . "owl2-profiles-rec2e.xml"))
     :header
     '(";;;; sections-derived.lisp — GENERATED FILE, DO NOT HAND-EDIT."
       ";;;;"
@@ -542,10 +570,10 @@
     ;; F&O is where signatures live. XPath 4.0 and XQuery 4.0 were run
     ;; through this stylesheet on 2026-09-20 and carry ZERO
     ;; `class="proto"` elements, exactly as their 3.1 predecessors did.
-    ;; The current draft: pinned to 13 October 2026 by internal record plan-0073 S2 until
+    ;; The current draft: pinned to 13 October 2026 by internal record of 2026-10-31 S2 until
     ;; the engine adopted the 28 October rows (fn:generate, fn:update, the
     ;; collection pair's options arity, three parameter types widened from
-    ;; xs:positiveInteger / xs:nonNegativeInteger to xs:integer), internal record plan-0080
+    ;; xs:positiveInteger / xs:nonNegativeInteger to xs:integer), internal record of 2026-11-04
     ;; S2-S3.
     :specs '(("fn-40" . "functions-and-operators-40.xml"))
     :header
@@ -620,10 +648,10 @@
     :repair "tools/fn-records-40.sh"
     :semantic-xsl "specs/to-semantic-xhtml.xsl"
     :row-xsl "tools/fn-records-40.xsl"
-    ;; Pinned to 13 October 2026 by internal record plan-0073 S2 until the engine adopted
+    ;; Pinned to 13 October 2026 by internal record of 2026-10-31 S2 until the engine adopted
     ;; location-record's and parsed-csv-structure-record's xs:integer
-    ;; fields, internal record plan-0080 S2-S3. Pinned to 28 October 2026 by internal record plan-0306 S2,
-    ;; and the current draft again since internal record plan-0328 S2: the 11 November
+    ;; fields, internal record of 2026-11-04 S2-S3. Pinned to 28 October 2026 by internal record of 2026-11-15 S2,
+    ;; and the current draft again since internal record of 2026-11-16 S2: the 11 November
     ;; draft prefixes the record names five field types refer to (`fn() as
     ;; fn:random-number-generator-record'), which EVAL::%BUILTIN-RECORD-FIELD-TYPE
     ;; had read in the fn namespace already, so no parsed type moves.
@@ -886,7 +914,7 @@
    October 2026', less the `W3C ' — as tools/xslt-cli.lisp's %DRAFT-STATUS
    reads it. Signals when the draft states none: a header must not guess."
   ;; SOURCE-FILE, so a table pinned to a superseded revision
-  ;; (specs/drafts/STEM-YYYYMMDD.xml, internal record plan-0073) states THAT draft's date
+  ;; (specs/drafts/STEM-YYYYMMDD.xml, internal record of 2026-10-31) states THAT draft's date
   (let* ((text (uiop:read-file-string (source-file file) :external-format :utf-8))
          (anchor "<a id=\"w3c-doctype\"/>")
          (at (search anchor text))
@@ -901,7 +929,7 @@
 
 (defun header-line (table line)
   "LINE of TABLE's :HEADER as written: `{draft}' is the status of the
-   draft TABLE's first spec is (SPEC-DRAFT-STATUS). Until internal record plan-0037 S0
+   draft TABLE's first spec is (SPEC-DRAFT-STATUS). Until internal record of 2026-10-29 S0
    (2026-10-29) the F&O 4.0 options table typed its draft's date, and named
    the draft of 15 September after it was regenerated from the draft of
    13 October."

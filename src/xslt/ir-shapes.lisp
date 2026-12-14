@@ -29,7 +29,7 @@
     (:disable-escaping 1 1 ())
     ;; (:cdata AVT-or-NIL INSTR), XSLT 4.0 only
     (:cdata         2 2 ())
-    ;; (:schema-role SCHEMA-ROLE-SCOPE INSTR), spec:xslt-40#multiple-schemas “Multiple Schemas” (internal record plan-0048)
+    ;; (:schema-role SCHEMA-ROLE-SCOPE INSTR), spec:xslt-40#multiple-schemas “Multiple Schemas” (internal record of 2026-10-29)
     (:schema-role   2 2 ())
     (:xsl-sequence  1 1 (1))
     ;; (:xsl-sequence-as AS BODY), XSLT 4.0 only
@@ -116,7 +116,7 @@
     (:sort-body  0 :rest ())
     (:when       2 2 (1))       ; a choose branch: (:when test-ir body)
     (:otherwise  1 1 ())        ; (:otherwise body)
-    (:catch      2 2 ())        ; (:catch error-patterns body)
+    (:catch      2 3 ())        ; (:catch error-patterns body [:xslt-40]) — internal record of 2026-12-07
     (:attribute-constant 3 3 ())  ; (:attribute-constant ns local value)
     ;; (:attribute-avt ns local template [flag]) — the corpus showed a
     ;; fourth operand on 2026-09-17 (67 sites in two sets); max 4.
@@ -135,14 +135,14 @@
 
 (defun %ir-instance-p (object)
   "Is OBJECT an instance the IR walk may descend: a structure or a class
-   instance (internal record plan-0415; %IR-CARRYING-SLOTS decides by the class's
+   instance (internal record of 2026-11-21; %IR-CARRYING-SLOTS decides by the class's
    package)?"
   (typep object '(or structure-object standard-object)))
 
 (defun %ir-carrying-slots (object)
   "The slot values of a struct or a class instance defined in this
    package or in eval, the two packages that hold compiled IR — a class
-   since internal record plan-0415 (XSLT-OUTPUT-SPEC and XSLT-MODE-POLICY: an IR type
+   since internal record of 2026-11-21 (XSLT-OUTPUT-SPEC and XSLT-MODE-POLICY: an IR type
    whose slots still churn is a class, internal record docs/rules.md `New types start as
    defclass'), an unbound slot skipped. Other instances (navigator nodes,
    documents, hash tables' contents) are not descended: the IR lives in
@@ -153,8 +153,8 @@
       (when (and pkg (member (package-name pkg)
                              '("CL-XML-VOCABULARIES/XSLT" "CL-XML-VOCABULARIES/EVAL")
                              :test #'string=))
-        (loop for slot in (sb-mop:class-slots class)
-              for name = (sb-mop:slot-definition-name slot)
+        (loop for slot in (host:class-slots class)
+              for name = (host:slot-definition-name slot)
               when (slot-boundp object name)
                 collect (slot-value object name))))))
 

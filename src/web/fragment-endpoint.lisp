@@ -104,7 +104,7 @@
   "Resolve DOC-PARAM (a relative path string) against *DOCUMENT-ROOT*,
    ensuring the result stays within the root. Returns the truename
    or NIL if outside the root, or if it is no file's name (a `[' with no
-   `]', which the host's pathname syntax refuses; internal record plan-0741)."
+   `]', which the host's pathname syntax refuses; internal record of 2026-12-04)."
   (let ((root (truename *document-root*)))
     (handler-case
         (let ((real (truename (merge-pathnames doc-param root))))
@@ -129,8 +129,12 @@
    anything else is wrapped in an XHTML `div' so multi-node sequences
    round-trip — the htmx consumer swaps the response into outerHTML, so
    the wrapper is not visible structurally as long as the htmx-rewrite
-   emits a wrapping <div hx-…>. Only element and text items go inside
-   the wrapper. An item that is no node is NO-SUBRESOURCE (internal record plan-0741).
+   emits a wrapping <div hx-…>. Every item a document's or an element's
+   children may be goes inside the wrapper: elements, text, comments and
+   processing instructions, which an include with no pointer has beside the
+   root element (XInclude 1.0 §4.2.1) and an xpointer() may select (internal record of 2026-12-06;
+   until then elements and text only). An attribute does not, as no child can
+   be one. An item that is no node is NO-SUBRESOURCE (internal record of 2026-12-04).
 
    Built through the sink protocol into a piece document and written by
    PIECE-TO-XML-STRING: no cxml-stp. Until 2026-10-02 this built and
@@ -153,7 +157,7 @@
                 (progn
                   (dom:sink-start-element "http://www.w3.org/1999/xhtml" "div" nil)
                   (dolist (n nodes)
-                    (when (member (dom:node-type n) '(:element :text))
+                    (when (member (dom:node-type n) '(:element :text :comment :processing-instruction))
                       (dom:sink-copy n)))
                   (dom:sink-end-element))))
           (dom:piece-to-xml-string (dom:piece-builder-root builder))))))
@@ -187,7 +191,7 @@
       ((null doc-param)
        '(400 (:content-type "text/plain")
          ("missing 'doc' query parameter")))
-      ;; the root itself, when resolved (internal record plan-0734 F7)
+      ;; the root itself, when resolved (internal record of 2026-12-04 F7)
       ((string= doc-param "")
        '(400 (:content-type "text/plain")
          ("empty 'doc' query parameter: it names no document")))
@@ -207,7 +211,13 @@
                                  (xpointer-param
                                   (xpointer:resolve-pointer-string
                                     xpointer-param doc))
-                                 (t (dom:document-element doc)))))
+                                 ;; the document's top-level items, comments
+                                 ;; and processing instructions beside the
+                                 ;; root element among them, as
+                                 ;; XInclude 1.0 §4.2.1 has them (decision
+                                 ;; 1309, internal record of 2026-12-06): until internal record of 2026-12-06 the
+                                 ;; document element alone
+                                 (t (xinclude:top-level-items doc)))))
                   (cond
                     ((null result)
                      '(404 (:content-type "text/plain")
@@ -219,7 +229,7 @@
                                   `(:cache-control ,*fragment-cache-control*)))
                          (,body))))))
               ;; first, as a kind of the next: a pointer that answered, with
-              ;; what is no part of a document (internal record plan-0741)
+              ;; what is no part of a document (internal record of 2026-12-04)
               (no-subresource (c)
                 `(404 (:content-type "text/plain")
                   (,(princ-to-string c))))
@@ -227,7 +237,10 @@
               ;; matching, and XPOINTER-UNRESOLVED is a subtype of
               ;; XPOINTER-ERROR. Added 2026-08-30, when XPointer began
               ;; signalling for a pointer that identifies nothing
-              ;; (Framework §3.2/§3.3) instead of returning NIL. Without
+              ;; (XPointer Framework §3.2, XPointer Framework §3.3; the
+              ;; spec named since internal record of 2026-12-06 gave this file a second
+              ;; specification with sections of those numbers) instead
+              ;; of returning NIL. Without
               ;; this the `(null result)` 404 below stopped being
               ;; reachable through the pointer path and a fragment that
               ;; simply is not there started reporting 400 Bad Request —

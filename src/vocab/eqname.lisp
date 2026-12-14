@@ -15,6 +15,9 @@
 
 (defpackage #:cl-xml-vocabularies/eqname
   (:use #:cl)
+  ;; the implementation's interface (src/host/interface.lisp, internal record of 2026-12-09):
+  ;; the weak tables below
+  (:local-nicknames (#:host #:cl-xml-vocabularies/host))
   (:export #:normalize-braced-uri #:collapse-xml-whitespace #:canonical-eqname
            #:uri-qualified-name-without-prefix
            ;; the identity layer (docs/naming-substrate-spec.md §2):
@@ -23,7 +26,7 @@
            #:*no-namespace-package* #:namespace-home-p
            #:scaffold-namespace-package #:fresh-namespace-package #:fn-home #:name-symbol
            #:name-uri #:name-string #:component-key #:function-key
-           ;; the homes' lifetimes and the pin (internal record plan-0395, decision 655)
+           ;; the homes' lifetimes and the pin (internal record of 2026-11-20, decision of 2026-11-19)
            #:home-lifetime #:home-pinned-p #:with-home-pins #:pin-homes
            #:note-home-read #:mark-sighted-home #:define-home))
 
@@ -111,7 +114,7 @@
 ;;; (phase-A review, 2026-08-23 — see the note left there).
 
 (defvar *no-namespace-package*
-  ;; NECESSARY (internal record plan-0383): the definition itself; no namespace has no URI to register
+  ;; NECESSARY (internal record of 2026-11-19): the definition itself; no namespace has no URI to register
   (or (find-package "com.afluentlife.no-namespace")
       (make-package "com.afluentlife.no-namespace" :use '()))
   "Home for names in NO namespace.
@@ -140,7 +143,7 @@
    names a vocabulary term rather than a definition. A package's NAME
    decides nothing: a code package can be called anything a document's
    URI spells (CL, KEYWORD, CL-XML-VOCABULARIES/EVAL, FXML.DOM), and
-   internal record plan-0095 S1 measured every one of them taken as a namespace's home
+   internal record of 2026-11-06 S1 measured every one of them taken as a namespace's home
    by name. Measured 2026-11-06 in an image with the engine loaded: the
    dotted-name arm this replaces in DOCRECORD answered only for code
    packages (FXML.DOM, QURI.URI, TRIVIA.LEVEL0 …) beyond the registered
@@ -157,13 +160,13 @@
    Named by the URI itself, the repo's URI-as-package-name convention,
    when the URI carries a colon and no package has that name: a colon
    cannot stand unescaped in a package prefix, so no code package is
-   called that (none in the loaded image, internal record plan-0095 S2). Otherwise —
+   called that (none in the loaded image, internal record of 2026-11-06 S2). Otherwise —
    a bare word such as CL or XSL, or a name some package already
    holds — `Q{URI}`, the URIQualifiedName's own braces, which no code
    package spells either, with a counter if even that is taken. The
    name is a convenience for a reader of the image and nothing more:
    NAME-URI answers the URI from the registration."
-  ;; NECESSARY (internal record plan-0383): the FIND-PACKAGEs probe for a NAME collision, the one question by name
+  ;; NECESSARY (internal record of 2026-11-19): the FIND-PACKAGEs probe for a NAME collision, the one question by name
   (let ((name (if (and (find #\: uri) (not (find-package uri)))
                   uri
                   (loop for k from 0
@@ -171,7 +174,7 @@
                         unless (find-package name) return name))))
     (make-package name :use '())))
 
-;;; ---- the homes' lifetimes (internal record plan-0395, decision 655) ----
+;;; ---- the homes' lifetimes (internal record of 2026-11-20, decision of 2026-11-19) ----
 ;;; A DEFINED vocabulary's home is permanent; a home a COMPILE has read names
 ;;; from (a stylesheet, an XQuery module, a schema) is pinned by the compiled
 ;;; unit for that unit's life; a home only a parsed document has used is
@@ -180,7 +183,7 @@
 ;;; (a later plan, with its own retained-memory measurement), so nothing
 ;;; below ever unregisters or deletes a home.
 
-(defvar *sighted-homes* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *sighted-homes* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Each namespace home made ON SIGHT rather than by a definition, with how:
    :DOCUMENT — by SCAFFOLD-NAMESPACE-PACKAGE, for a name met in a document,
    a pattern or an expression; :PROVISIONAL — by the XSD walker, for a
@@ -190,14 +193,14 @@
    no-namespace home. Weak on the home, so a home a later release deletes
    leaves no entry.")
 
-(defvar *home-pins* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *home-pins* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Compiled unit → the namespace homes it read names from (PIN-HOMES): a
    compiled stylesheet, an XQuery module's form, a walked schema's
    vocabulary. Weak on the UNIT, strong on the homes: the pin lasts exactly
    as long as the unit, which holds the names (symbols) it was compiled
    against — a template's pattern matches an element by EQ on its name
-   (internal record plan-0385), so a home released under a live unit would leave it matching
-   nothing a later parse makes (internal record plan-0395 S1, the unconditional drop).")
+   (internal record of 2026-11-19), so a home released under a live unit would leave it matching
+   nothing a later parse makes (internal record of 2026-11-20 S1, the unconditional drop).")
 
 (defvar *home-reads* nil
   "NIL, or the collector a compile binds (WITH-HOME-PINS): a cons whose CAR
@@ -209,7 +212,7 @@
   "Is a compile in progress noting the homes its name doors hand out
    (*HOME-READS*)? NAV:SLICE-NAME-TEST-SYMBOL takes the door whenever one
    is, so the compile pins every home it read; otherwise it may answer a
-   name it has answered before by identity (internal record plan-0676 R7)."
+   name it has answered before by identity (internal record of 2026-11-30 R7)."
   (and *home-reads* t))
 
 (defun note-home-read (home)
@@ -279,12 +282,12 @@
    or a provisional one its vocabulary has since adopted — permanent;
    :PINNED — made on sight, and some live compiled unit read names from it;
    :RELEASABLE — made on sight and pinned by nothing: only parsed documents
-   have used it, which a release (not built: internal record plan-0395) could drop. NIL for
+   have used it, which a release (not built: internal record of 2026-11-20) could drop. NIL for
    a package that is no namespace home (NAMESPACE-HOME-P)."
   ;; A home made on sight, by a schema walk (:PROVISIONAL) or a document or
   ;; stylesheet (:DOCUMENT), that the registry no longer calls provisional
-  ;; has been ADOPTED by its namespace's vocabulary: DEFINED (internal record plan-0111;
-  ;; the document's since internal record plan-0689, whose SCAFFOLD-NAMESPACE-PACKAGE
+  ;; has been ADOPTED by its namespace's vocabulary: DEFINED (internal record of 2026-11-07;
+  ;; the document's since internal record of 2026-12-01, whose SCAFFOLD-NAMESPACE-PACKAGE
   ;; registers it provisional).
   (let ((sighted (and home (gethash home *sighted-homes*))))
     (cond ((not (namespace-home-p home)) nil)
@@ -305,7 +308,7 @@
    nothing has registered gets a FRESH package (FRESH-NAMESPACE-PACKAGE),
    registered so the next document agrees with this one.
 
-   The registration is the ONLY way a URI finds a package. Until internal record plan-0095
+   The registration is the ONLY way a URI finds a package. Until internal record of 2026-11-06
    an unregistered URI was looked up as a package NAME first, so
    xmlns:a=\"CL\" made COMMON-LISP the namespace's home (a package-lock
    error at the first local name), \"CL-XML-VOCABULARIES/EVAL\" interned
@@ -316,13 +319,13 @@
    accepted and the namespace silently gets a package of its own."
   ;; …and a home made here is made ON SIGHT, its lifetime a document's until
   ;; a compiled unit pins it; every home answered is noted for the compile
-  ;; in progress, if any (internal record plan-0395, decision 655). It is registered
-  ;; PROVISIONAL, as a schema walk's is (internal record plan-0111): a document or stylesheet
+  ;; in progress, if any (internal record of 2026-11-20, decision of 2026-11-19). It is registered
+  ;; PROVISIONAL, as a schema walk's is (internal record of 2026-11-07): a document or stylesheet
   ;; that meets a namespace before the namespace's vocabulary loads holds
   ;; the home for it, and the vocabulary's DEFINE-XML-VOCABULARY ADOPTS it —
   ;; renames this package, so every name already interned here, in a node
   ;; or a compiled pattern, is the vocabulary's own symbol, its NAME-URI the
-  ;; registration's — instead of being refused (internal record plan-0689, decision 1177:
+  ;; registration's — instead of being refused (internal record of 2026-12-01, decision of 2026-12-01:
   ;; reltable-complete's stylesheet met XLink, and cl-xmlns-xlink could not
   ;; load after it). A second vocabulary is still refused: an adopted home
   ;; is no longer provisional.
@@ -338,8 +341,8 @@
   "The namespace home of the XPath functions namespace,
    http://www.w3.org/2005/xpath-functions — the package fn:concat's name is
    interned in — as the registry has it (CL-XML-XMLNS). The engine reaches
-   it here, by its URI, never by the package's name: until internal record plan-0383
-   (decision 639; internal record plan-0370 R4) twelve sites spelled
+   it here, by its URI, never by the package's name: until internal record of 2026-11-19
+   (decision of 2026-11-19; internal record of 2026-11-18 R4) twelve sites spelled
    (FIND-PACKAGE \"com.afluentlife.fn\"), and a home's name is a convenience
    for a reader of the image, not its identity (FRESH-NAMESPACE-PACKAGE)."
   (cl-xml-xmlns:find-namespace-package "http://www.w3.org/2005/xpath-functions"))
@@ -349,11 +352,11 @@
    has for it (CL-XML-XMLNS:FIND-PREFIX-PACKAGE), leaving its name and any
    other nickname. CL-XML-XMLNS's DEFINE-XML-VOCABULARY gives every
    vocabulary its prefix as a GLOBAL nickname, lower-case, so the reader,
-   which upcases an unescaped prefix, never reaches it: internal record plan-0370 found no
-   reader in src/, and internal record plan-0383 none in tools/, test/ or with the nicknames
-   removed under the labels (decision 639). A reader writes the home's
+   which upcases an unescaped prefix, never reaches it: internal record of 2026-11-18 found no
+   reader in src/, and internal record of 2026-11-19 none in tools/, test/ or with the nicknames
+   removed under the labels (decision of 2026-11-19). A reader writes the home's
    package-local nickname, or asks the registry; the names stay
-   com.afluentlife.PREFIX (decision 629)."
+   com.afluentlife.PREFIX (decision of 2026-11-18)."
   (dolist (prefix prefixes)
     (let ((home (cl-xml-xmlns:find-prefix-package prefix)))
       (when (and home (member prefix (package-nicknames home) :test #'string=))
@@ -376,7 +379,7 @@
    (NAMESPACE-HOME-P), so a symbol homed there, a keyword or an engine
    symbol, is in no namespace and answers \"\", as SXML-NAME-URI already
    did. A gensym (no home package) and *NO-NAMESPACE-PACKAGE* answer \"\"
-   too. Until internal record plan-0095 the package name was the fallback, and KEYWORD
+   too. Until internal record of 2026-11-06 the package name was the fallback, and KEYWORD
    or CL-XML-VOCABULARIES/EVAL answered as namespace URIs."
   (if (symbolp name)
       (let ((pkg (symbol-package name)))

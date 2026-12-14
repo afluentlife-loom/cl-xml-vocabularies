@@ -74,6 +74,7 @@
     (:default-collation        2 2 (2))
     (:static-base-uri          2 2 (2))
     (:default-element-namespace 2 2 (2))
+    (:xpath-language-version   2 2 (2))
     ;; --- Arithmetic --------------------------------------------------
     (:+ 2 2 (1 2)) (:- 2 2 (1 2)) (:* 2 2 (1 2))
     (:div 2 2 (1 2)) (:idiv 2 2 (1 2)) (:mod 2 2 (1 2))
@@ -100,7 +101,7 @@
     (:attribute 1 :rest ())
     ;; --- Higher-order ------------------------------------------------
     ;; 5 with its annotations, `:annotations ANNOTATIONS' (afl-fa FA1); 7
-    ;; with the XQUF walker's `:updating t' (internal record plan-0362)
+    ;; with the XQUF walker's `:updating t' (internal record of 2026-11-18)
     (:inline-fn    3 7 (3))
     (:named-fn-ref 2 2 ())
     ;; --- Operators / constructors ------------------------------------

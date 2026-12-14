@@ -335,21 +335,35 @@
    Template items can be plain triple-patterns (target the default
    graph) or `(:graph-template iri triples)` containers (target the
    named graph at iri). DELETE DATA on absent triples is a no-op
-   (no error)."
-  (let ((triples (getf (rest form) :triples)))
-    (multiple-value-bind (default-trs named-trs)
-        (classify-template-triples triples)
-      (let ((default-g (rdf:dataset-default-graph ds)))
-        (dolist (tr default-trs)
-          (apply-data-triple tr default-g mode)))
-      (dolist (cell named-trs)
-        (let* ((iri (car cell)) (tr (cdr cell))
-               (g (cond
-                    ((eq mode :insert)
-                     (resolve-graph-target ds iri :create-if-missing t))
-                    (t (rdf:dataset-named-graph ds iri)))))
-          (when g (apply-data-triple tr g mode))))
-      ds)))
+   (no error).
+
+   The template is grounded first (internal record of 2026-12-07): each blank node the parser
+   wrote as a placeholder variable (`[]', `_:b', a reified triple's or an
+   annotation's reifier) is one fresh blank node for the whole operation,
+   and a triple term with one inside it the RDF:TRIPLE it then is
+   (INSTANTIATE-TEMPLATE-TRIPLE). Before, the placeholder variable itself
+   went into the graph."
+  (let* ((triples (getf (rest form) :triples))
+         (sol nil))
+    (dolist (item triples)
+      (dolist (pat (if (graph-template-form-p item) (third item) (list item)))
+        (dolist (name (template-bnode-var-names pat))
+          (unless (solution-bound-p sol name)
+            (setf sol (solution-bind sol name (rdf:new-blank-node)))))))
+    (flet ((ground (tr) (or (instantiate-template-triple tr sol nil) tr)))
+      (multiple-value-bind (default-trs named-trs)
+          (classify-template-triples triples)
+        (let ((default-g (rdf:dataset-default-graph ds)))
+          (dolist (tr default-trs)
+            (apply-data-triple (ground tr) default-g mode)))
+        (dolist (cell named-trs)
+          (let* ((iri (car cell)) (tr (ground (cdr cell)))
+                 (g (cond
+                      ((eq mode :insert)
+                       (resolve-graph-target ds iri :create-if-missing t))
+                      (t (rdf:dataset-named-graph ds iri)))))
+            (when g (apply-data-triple tr g mode))))
+        ds))))
 
 (defun apply-data-triple (tr g mode)
   "Apply a single ground triple to G per MODE (:insert / :delete).
@@ -403,8 +417,16 @@
                (dolist (item template)
                  (cond
                    ((graph-template-form-p item)
-                    (let* ((iri (second item))
-                           (target (target-graph iri create-if-missing))
+                    (let* ((iri (let ((g (second item)))
+                                  ;; GRAPH ?g: the solution's graph name,
+                                  ;; and no target when it binds none
+                                  ;; (internal record of 2026-12-07)
+                                  (if (variable-form-p g)
+                                      (let ((v (resolve-pattern-slot g sol*)))
+                                        (if (stringp v) v :unbound))
+                                      g)))
+                           (target (and (not (eq iri :unbound))
+                                        (target-graph iri create-if-missing)))
                            (inner-pats (third item)))
                       (when target
                         (dolist (pat inner-pats)
@@ -430,12 +452,10 @@
               (let ((pats (if (graph-template-form-p item)
                               (third item) (list item))))
                 (dolist (pat pats)
-                  (dolist (slot pat)
-                    (when (and (variable-form-p slot)
-                               (template-bnode-var-name-p (variable-name slot))
-                               (not (solution-bound-p sol* (variable-name slot))))
-                      (setf sol* (solution-bind sol* (variable-name slot)
-                                                (rdf:new-blank-node))))))))
+                  ;; inside a triple-term pattern too (internal record of 2026-12-07)
+                  (dolist (name (template-bnode-var-names pat))
+                    (unless (solution-bound-p sol* name)
+                      (setf sol* (solution-bind sol* name (rdf:new-blank-node))))))))
             (collect-from-template insert-template sol*
                                     (lambda (e) (push e to-insert))
                                     t)))))                       ; insert: create-if-missing

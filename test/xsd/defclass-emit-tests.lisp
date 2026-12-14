@@ -261,8 +261,8 @@
     ((,(xmlns-sym "xs") . ,+xs-uri+)
      (,(xs "targetNamespace") . ,+inheritance-demo-uri+)
      ;; its unprefixed references name its own components, which only a
-     ;; default namespace says (XSD 1.1 Part 1 §3.17.6.2; internal record plan-0515,
-     ;; decision 843: without it they are in no namespace)
+     ;; default namespace says (XSD 1.1 Part 1 §3.17.6.2; internal record of 2026-11-24,
+     ;; decision of 2026-11-24: without it they are in no namespace)
      (,(xmlns-sym "xmlns") . ,+inheritance-demo-uri+))
     (,(xs "complexType")
      ((,(xs "name") . "Vehicle"))
@@ -352,7 +352,7 @@
   `(,(xs "schema")
     ((,(xmlns-sym "xs") . ,+xs-uri+)
      (,(xs "targetNamespace") . ,+facet-refine-demo-uri+)
-     ;; unprefixed references name its own (internal record plan-0515, decision 843)
+     ;; unprefixed references name its own (internal record of 2026-11-24, decision of 2026-11-24)
      (,(xmlns-sym "xmlns") . ,+facet-refine-demo-uri+))
     ;; Range-faceted user type
     (,(xs "simpleType")
@@ -449,7 +449,7 @@
   `(,(xs "schema")
     ((,(xmlns-sym "xs") . ,+xs-uri+)
      (,(xs "targetNamespace") . ,+element-fn-demo-uri+)
-     ;; unprefixed references name its own (internal record plan-0515, decision 843)
+     ;; unprefixed references name its own (internal record of 2026-11-24, decision of 2026-11-24)
      (,(xmlns-sym "xmlns") . ,+element-fn-demo-uri+))
     (,(xs "complexType")
      ((,(xs "name") . "Person"))

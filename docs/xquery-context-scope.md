@@ -1,5 +1,7 @@
 # XQuery evaluation context — Phase 0 enumeration
 
+<!-- audience: contributor -->
+
 **Arc:** xquery-environment-layer (narrative entry
 `xquery-environment-layer-2026-08.md`).
 **Phase 0 deliverable:** enumerate and measure. No engine code.

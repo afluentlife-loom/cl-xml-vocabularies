@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0789">
+  <description>internal record of 2026-12-05's text-derived cells (1 case), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0789-copy-of-zero-length-text" ccx:spec-anchor="spec:xslt-30#func-copy-of spec:xslt-30#shallow-copy spec:xslt-30#xsl-text">
+    <description>internal record of 2026-12-05 record F2 (no cells file): XSLT 3.0 §11.4.2 (an empty xsl:text constructs a zero-length text node; as text() it is the variable value, not content); XSLT 3.0 §18.3 fn:copy-of: copy-of($input) is $input ! internal:copy-item(.), an xsl:copy-of, and &quot;Returning the original node, however, is not allowed, except as an optimization when the processor can determine that this is equivalent&quot; (an is-comparison makes it observable); XSLT 3.0 §11.9.1: a text node copy &quot;returns a new node&quot; with the same string value. cl=departs (internal record of 2026-12-05 F2: FN::%COPY-OF-NODE answers the node itself for a zero-length text node)</description>
+    <created by="plan-0789" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0789-copy-of-zero-length-text.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r count="1" same="false" len="0" text="true"/>]]></assert-xml>
+    </result>
+  </test-case>
+</test-set>

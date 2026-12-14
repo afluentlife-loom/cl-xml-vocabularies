@@ -1,0 +1,1056 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0786">
+  <description>internal record of 2026-12-05's text-derived cells (62 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0786-F1-accept-public1-beside-private2-last" ccx:spec-anchor="spec:xslt-30#accepting-components spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F1-accept-public1-beside-private2-last; expected from the text: XSLT 3.0 §3.5.3.2 Accepting Components; XSLT 3.0 §3.5.3 Named Components in Packages (p:f#1 public in P is accepted private in the principal; p:f#2 private becomes hidden; the arity is part of the symbolic identifier); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F1-accept-public1-beside-private2-last.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F1r-control-private2-first" ccx:spec-anchor="spec:xslt-30#accepting-components spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F1r-control-private2-first; expected from the text: XSLT 3.0 §3.5.3.2 Accepting Components; XSLT 3.0 §3.5.3 Named Components in Packages (as F1 with the private arity declared first); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F1r.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F1r-control-private2-first.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F2-accept-public2-beside-private1-last" ccx:spec-anchor="spec:xslt-30#accepting-components spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F2-accept-public2-beside-private1-last; expected from the text: XSLT 3.0 §3.5.3.2 Accepting Components; XSLT 3.0 §3.5.3 Named Components in Packages (p:f#2 public in P is accepted private; p:f#1 private becomes hidden); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F2.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F2-accept-public2-beside-private1-last.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F3-private2-leaks-when-public1-last" ccx:spec-anchor="spec:xpath-31#ERRXPST0017 spec:xslt-30#accepting-components spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F3-private2-leaks-when-public1-last; expected from the text: XPath 3.1 err:XPST0017; XSLT 3.0 §3.5.3.2 Accepting Components; XSLT 3.0 §3.5.3 Named Components in Packages (p:f#2 private in P becomes hidden in the principal, so no function p:f#2 is in its static context); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F1r.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F3-private2-leaks-when-public1-last.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F4a-override-public1-beside-final2" ccx:spec-anchor="spec:xslt-30#function-visibility-and-overriding spec:xslt-30#package-overriding-components spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F4a-override-public1-beside-final2; expected from the text: XSLT 3.0 §10.3.4 Visibility and Overriding of Functions; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package; XSLT 3.0 §3.5.3 Named Components in Packages (the override of p:f#1 needs p:f#1 public or abstract (it is public); p:f#2 final is accepted private); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F4a.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F4a-override-public1-beside-final2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O1 P2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F4b-override-final2-beside-public1" ccx:spec-anchor="spec:xslt-30#err-XTSE3060 spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F4b-override-final2-beside-public1; expected from the text: XSLT 3.0 err:XTSE3060; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (the overridden p:f#2 is final); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F4a.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F4b-override-final2-beside-public1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3060"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F5-override-one-of-two-public-arities" ccx:spec-anchor="spec:xslt-30#function-visibility-and-overriding spec:xslt-30#package-overriding-components spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F5-override-one-of-two-public-arities; expected from the text: XSLT 3.0 §10.3.4 Visibility and Overriding of Functions; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package; XSLT 3.0 §3.5.3 Named Components in Packages (an override of p:f#1 replaces that arity only; p:f#2 is accepted); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F5-override-one-of-two-public-arities.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O1 P2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F5b-override-the-last-declared-arity" ccx:spec-anchor="spec:xslt-30#function-visibility-and-overriding spec:xslt-30#package-overriding-components spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F5b-override-the-last-declared-arity; expected from the text: XSLT 3.0 §10.3.4 Visibility and Overriding of Functions; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package; XSLT 3.0 §3.5.3 Named Components in Packages (an override of p:f#2 replaces that arity only); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F5b-override-the-last-declared-arity.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1 O2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F6-override-an-absent-arity" ccx:spec-anchor="spec:xslt-30#err-XTSE3058 spec:xslt-30#function-visibility-and-overriding">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F6-override-an-absent-arity; expected from the text: XSLT 3.0 err:XTSE3058; XSLT 3.0 §10.3.4 Visibility and Overriding of Functions (no p:f#3 in P: the override is homonymous with no component of the used package); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F6-override-an-absent-arity.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3058"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F7-local1-beside-accepted2" ccx:spec-anchor="spec:xslt-30#named-components spec:xslt-30#accepting-components spec:xslt-30#err-XTSE3050">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F7-local1-beside-accepted2; expected from the text: XSLT 3.0 §3.5.3 Named Components in Packages; XSLT 3.0 §3.5.3.2 Accepting Components; XSLT 3.0 err:XTSE3050 (the principal's p:f#1 and P's accepted p:f#2 are not homonymous (the arity is in the symbolic identifier), so no XTSE3050); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F7.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F7-local1-beside-accepted2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>L1 P2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F7b-control-local2-beside-accepted2" ccx:spec-anchor="spec:xslt-30#err-XTSE3050 spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F7b-control-local2-beside-accepted2; expected from the text: XSLT 3.0 err:XTSE3050; XSLT 3.0 §3.5.3 Named Components in Packages (the principal's p:f#2 and P's accepted p:f#2 are homonymous); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F7.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F7b-control-local2-beside-accepted2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3050"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F8-accept-hidden1-keeps-2" ccx:spec-anchor="spec:xslt-30#accepting-components spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F8-accept-hidden1-keeps-2; expected from the text: XSLT 3.0 §3.5.3.2 Accepting Components; XSLT 3.0 §3.5.3 Named Components in Packages (xsl:accept names=&quot;p:f#1&quot; visibility=&quot;hidden&quot; names arity 1 only; p:f#2 is accepted private); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F8-accept-hidden1-keeps-2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F8b-accept-hidden1-hides-1" ccx:spec-anchor="spec:xpath-31#ERRXPST0017 spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F8b-accept-hidden1-hides-1; expected from the text: XPath 3.1 err:XPST0017; XSLT 3.0 §3.5.3.2 Accepting Components (p:f#1 accepted hidden is not in the principal's static context); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F8b-accept-hidden1-hides-1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F9-accept1-beside-override2" ccx:spec-anchor="spec:xslt-30#accepting-components spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F9-accept1-beside-override2; expected from the text: XSLT 3.0 §3.5.3.2 Accepting Components; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (accept of p:f#1 and override of p:f#2 name different components); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F9-accept1-beside-override2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1 O2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F9b-control-accept2-and-override2" ccx:spec-anchor="spec:xslt-30#err-XTSE3051 spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F9b-control-accept2-and-override2; expected from the text: XSLT 3.0 err:XTSE3051; XSLT 3.0 §3.5.3.2 Accepting Components (xsl:accept names p:f#2, which the xsl:override of the same xsl:use-package declares); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F9b-control-accept2-and-override2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3051"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F10-original-in-override-of-1" ccx:spec-anchor="spec:xslt-30#refer-to-overridden spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F10-original-in-override-of-1; expected from the text: XSLT 3.0 §3.5.3.4 Referring to Overridden Components; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (xsl:original in the override of p:f#1 refers to P's p:f#1); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F10-original-in-override-of-1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O(P1)</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F11-override-abstract1-beside-public2" ccx:spec-anchor="spec:xslt-30#function-visibility-and-overriding spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F11-override-abstract1-beside-public2; expected from the text: XSLT 3.0 §10.3.4 Visibility and Overriding of Functions; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (an abstract p:f#1 may be overridden; p:f#2 is accepted); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F11.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F11-override-abstract1-beside-public2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O1 P2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F11b-original-of-abstract1" ccx:spec-anchor="spec:xslt-30#err-XTSE3075 spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F11b-original-of-abstract1; expected from the text: XSLT 3.0 err:XTSE3075; XSLT 3.0 §3.5.3.4 Referring to Overridden Components (xsl:original used where the overridden p:f#1 is abstract); cl=departs at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F11.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F11b-original-of-abstract1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F12-abstract1-not-overridden-is-hidden" ccx:spec-anchor="spec:xpath-31#ERRXPST0017 spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F12-abstract1-not-overridden-is-hidden; expected from the text: XPath 3.1 err:XPST0017; XSLT 3.0 §3.5.3.2 Accepting Components (abstract components of the used package become hidden in the using package, so p:f#1 is not in the static context); cl=departs at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F11.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F12-abstract1-not-overridden-is-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F11s-single-abstract-original" ccx:spec-anchor="spec:xslt-30#err-XTSE3075 spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F11s-single-abstract-original; expected from the text: XSLT 3.0 err:XTSE3075; XSLT 3.0 §3.5.3.4 Referring to Overridden Components (xsl:original used where the overridden (single-arity) p:f#1 is abstract); cl=departs at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F11s.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F11s-single-abstract-original.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F12s-single-abstract-not-overridden-is-hidden" ccx:spec-anchor="spec:xpath-31#ERRXPST0017 spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F12s-single-abstract-not-overridden-is-hidden; expected from the text: XPath 3.1 err:XPST0017; XSLT 3.0 §3.5.3.2 Accepting Components (abstract p:f#1 becomes hidden in the using package (single-arity twin of F12)); cl=departs at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F12s.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F12s-single-abstract-not-overridden-is-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F12r-control-abstract2-last-hidden" ccx:spec-anchor="spec:xslt-30#accepting-components spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F12r-control-abstract2-last-hidden; expected from the text: XSLT 3.0 §3.5.3.2 Accepting Components; XSLT 3.0 §3.5.3 Named Components in Packages (p:f#1 public is accepted; p:f#2 abstract becomes hidden); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F12r.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F12r-control-abstract2-last-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F12c-accept-abstract1-as-abstract-in-top-level" ccx:spec-anchor="spec:xslt-30#err-XTSE3080 spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F12c-accept-abstract1-as-abstract-in-top-level; expected from the text: XSLT 3.0 err:XTSE3080; XSLT 3.0 §3.5.3.2 Accepting Components (xsl:accept may keep p:f#1 abstract, and then the top-level package contains an abstract component); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F11.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F12c-accept-abstract1-as-abstract-in-top-level.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3080"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F13-function-lookup-in-used-beside-abstract2" ccx:spec-anchor="spec:xslt-30#dynamic-component-references spec:xslt-30#function-lookup">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F13-function-lookup-in-used-beside-abstract2; expected from the text: XSLT 3.0 §3.5.3.6 Dynamic References to Components; XSLT 3.0 §10.3.6 Dynamic Access to Functions (function-lookup in P sees P's own components excluding abstract ones (the principal's override is in another package)); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F13.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F13-function-lookup-in-used-beside-abstract2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F13b-function-lookup-in-principal" ccx:spec-anchor="spec:xslt-30#dynamic-component-references spec:xslt-30#function-lookup">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F13b-function-lookup-in-principal; expected from the text: XSLT 3.0 §3.5.3.6 Dynamic References to Components; XSLT 3.0 §10.3.6 Dynamic Access to Functions (function-lookup in the principal sees p:f#1 accepted and p:f#2 declared in its xsl:override); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F12r.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F13b-function-lookup-in-principal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F14-function-available-public1-private2" ccx:spec-anchor="spec:xslt-30#dynamic-component-references spec:xslt-30#func-function-available spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F14-function-available-public1-private2; expected from the text: XSLT 3.0 §3.5.3.6 Dynamic References to Components; XSLT 3.0 §24.1.1 fn:function-available; XSLT 3.0 §3.5.3.2 Accepting Components (function-available sees p:f#1 (accepted private) and not p:f#2 (private in P, hidden in the principal)); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F14-function-available-public1-private2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F15-expose1-public-of-undeclared-pair" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F15-expose1-public-of-undeclared-pair; expected from the text: XSLT 3.0 §3.5.3.1 Visibility of Components (xsl:expose names=&quot;p:f#1&quot; makes arity 1 public; p:f#2 stays private); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F15.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F15-expose1-public-of-undeclared-pair.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F15b-expose2-public-leaves-1-private" ccx:spec-anchor="spec:xpath-31#ERRXPST0017 spec:xslt-30#visibility">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F15b-expose2-public-leaves-1-private; expected from the text: XPath 3.1 err:XPST0017; XSLT 3.0 §3.5.3.1 Visibility of Components (xsl:expose of p:f#2 leaves p:f#1 private in P (the default), hence hidden in the principal); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F15b.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F15b-expose2-public-leaves-1-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F16-control-XTSE3010-by-arity" ccx:spec-anchor="spec:xslt-30#err-XTSE3010 spec:xslt-30#visibility">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F16-control-XTSE3010-by-arity; expected from the text: XSLT 3.0 err:XTSE3010; XSLT 3.0 §3.5.3.1 Visibility of Components (xsl:expose makes the explicitly private p:f#1 public); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F16.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F16-control-XTSE3010-by-arity.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3010"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F17-control-XTSE3020-absent-arity" ccx:spec-anchor="spec:xslt-30#err-XTSE3020 spec:xslt-30#visibility">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F17-control-XTSE3020-absent-arity; expected from the text: XSLT 3.0 err:XTSE3020; XSLT 3.0 §3.5.3.1 Visibility of Components (xsl:expose names p:f#3, which matches no component); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F17.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F17-control-XTSE3020-absent-arity.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F18-accept-an-absent-arity" ccx:spec-anchor="spec:xslt-30#err-XTSE3030 spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F18-accept-an-absent-arity; expected from the text: XSLT 3.0 err:XTSE3030; XSLT 3.0 §3.5.3.2 Accepting Components (xsl:accept names p:f#3, which matches no component of the used package); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F18-accept-an-absent-arity.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F19a-accept-public1-beside-final2" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F19a-accept-public1-beside-final2; expected from the text: XSLT 3.0 §3.5.3.2 Accepting Components (the accept table lets a public p:f#1 be accepted public; p:f#2 final is not named); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F4a.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F19a-accept-public1-beside-final2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F19b-control-accept-final2-as-public" ccx:spec-anchor="spec:xslt-30#err-XTSE3040 spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F19b-control-accept-final2-as-public; expected from the text: XSLT 3.0 err:XTSE3040; XSLT 3.0 §3.5.3.2 Accepting Components (the accept table does not let a final p:f#2 be accepted public); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F4a.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F19b-control-accept-final2-as-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3040"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F20-control-four-public-arities" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F20-control-four-public-arities; expected from the text: XSLT 3.0 §3.5.3 Named Components in Packages (four arities of p:f are four components, each called); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F20.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F20-control-four-public-arities.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P0 P1 P2 P3</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F21-alternating-visibility-0-3" ccx:spec-anchor="spec:xslt-30#dynamic-component-references spec:xslt-30#func-function-available spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F21-alternating-visibility-0-3; expected from the text: XSLT 3.0 §3.5.3.6 Dynamic References to Components; XSLT 3.0 §24.1.1 fn:function-available; XSLT 3.0 §3.5.3.2 Accepting Components (of p:f#0..3 the private arities are hidden in the principal and the public ones accepted); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F21.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F21-alternating-visibility-0-3.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>false true false true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F22-override-0-and-3-of-four" ccx:spec-anchor="spec:xslt-30#function-visibility-and-overriding spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F22-override-0-and-3-of-four; expected from the text: XSLT 3.0 §10.3.4 Visibility and Overriding of Functions; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (overrides of p:f#0 and p:f#3 replace those arities only); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F20.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F22-override-0-and-3-of-four.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O0 P1 P2 O3</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-F23-override-each-arity-0-3" ccx:spec-anchor="spec:xslt-30#function-visibility-and-overriding spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell F23-override-each-arity-0-3; expected from the text: XSLT 3.0 §10.3.4 Visibility and Overriding of Functions; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (each arity of p:f overridden); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-F20.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-F23-override-each-arity-0-3.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O0 O1 O2 O3</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-X10-override-arity1-no-schema" ccx:spec-anchor="spec:xslt-30#function-visibility-and-overriding spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X10-override-arity1-no-schema; expected from the text: XSLT 3.0 §10.3.4 Visibility and Overriding of Functions; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (the override of s:T#1 replaces arity 1 (no schema imported, so no constructor function)); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X10.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-X10-override-arity1-no-schema.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-X10b-control-arity1-only" ccx:spec-anchor="spec:xslt-30#function-visibility-and-overriding spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X10b-control-arity1-only; expected from the text: XSLT 3.0 §10.3.4 Visibility and Overriding of Functions; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (a single public s:T#1 overridden (no schema imported)); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X10b.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-X10b-control-arity1-only.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-T1-template-public" ccx:spec-anchor="spec:xslt-30#accepting-components spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell T1-template-public; expected from the text: XSLT 3.0 §3.5.3.2 Accepting Components; XSLT 3.0 §3.5.3 Named Components in Packages (a public named template is accepted private and callable); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-T1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-T1-template-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Pt</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-T2-template-override" ccx:spec-anchor="spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell T2-template-override; expected from the text: XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (the overriding named template replaces P's); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-T1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-T2-template-override.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Ot</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-T3-template-private" ccx:spec-anchor="spec:xslt-30#err-XTSE0650 spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell T3-template-private; expected from the text: XSLT 3.0 err:XTSE0650; XSLT 3.0 §3.5.3.2 Accepting Components (a private template of P is hidden in the principal, so no named template p:t is visible); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-T3.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-T3-template-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0650"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-T4-template-final-override" ccx:spec-anchor="spec:xslt-30#err-XTSE3060 spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell T4-template-final-override; expected from the text: XSLT 3.0 err:XTSE3060; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (the overridden template is final); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-T4.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-T4-template-final-override.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3060"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-T5-template-local-beside-accepted" ccx:spec-anchor="spec:xslt-30#err-XTSE3050 spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell T5-template-local-beside-accepted; expected from the text: XSLT 3.0 err:XTSE3050; XSLT 3.0 §3.5.3 Named Components in Packages (the principal's template p:t and P's accepted p:t are homonymous); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-T1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-T5-template-local-beside-accepted.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3050"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-V1-variable-public" ccx:spec-anchor="spec:xslt-30#accepting-components spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell V1-variable-public; expected from the text: XSLT 3.0 §3.5.3.2 Accepting Components; XSLT 3.0 §3.5.3 Named Components in Packages (a public global variable is accepted private and referable); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-V1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-V1-variable-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Pv</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-V2-variable-override" ccx:spec-anchor="spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell V2-variable-override; expected from the text: XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (the overriding variable replaces P's); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-V1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-V2-variable-override.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Ov</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-V3-variable-private" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell V3-variable-private; expected from the text: XPath 3.1 err:XPST0008; XSLT 3.0 §3.5.3.2 Accepting Components (a private variable of P is hidden in the principal); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-V3.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-V3-variable-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-V4-variable-local-beside-accepted" ccx:spec-anchor="spec:xslt-30#err-XTSE3050 spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell V4-variable-local-beside-accepted; expected from the text: XSLT 3.0 err:XTSE3050; XSLT 3.0 §3.5.3 Named Components in Packages (the principal's $p:v and P's accepted $p:v are homonymous); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-V1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-V4-variable-local-beside-accepted.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3050"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-A1-attribute-set-public" ccx:spec-anchor="spec:xslt-30#accepting-components spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell A1-attribute-set-public; expected from the text: XSLT 3.0 §3.5.3.2 Accepting Components; XSLT 3.0 §3.5.3 Named Components in Packages (a public attribute set is accepted and usable); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-A1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-A1-attribute-set-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><e x="Pa"/></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-A2-attribute-set-override" ccx:spec-anchor="spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell A2-attribute-set-override; expected from the text: XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (the overriding attribute set replaces P's); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-A1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-A2-attribute-set-override.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><e x="Oa"/></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-A3-attribute-set-private" ccx:spec-anchor="spec:xslt-30#err-XTSE0710 spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell A3-attribute-set-private; expected from the text: XSLT 3.0 err:XTSE0710; XSLT 3.0 §3.5.3.2 Accepting Components (a private attribute set of P is hidden in the principal, so p:as names no attribute set of the containing package); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-A3.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-A3-attribute-set-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0710"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-M1-mode-public" ccx:spec-anchor="spec:xslt-30#modes-and-packages spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell M1-mode-public; expected from the text: XSLT 3.0 §3.5.4 Overriding Template Rules from a Used Package; XSLT 3.0 §3.5.3.2 Accepting Components (a public mode of P, its rules applied from the principal); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-M1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-M1-mode-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Pm</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-M2-mode-override-rule" ccx:spec-anchor="spec:xslt-30#modes-and-packages spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell M2-mode-override-rule; expected from the text: XSLT 3.0 §3.5.4 Overriding Template Rules from a Used Package; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (a template rule added to the public mode in xsl:override takes part (it has the higher precedence as an overriding rule)); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-M1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-M2-mode-override-rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Om</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-M3-mode-final-override-rule" ccx:spec-anchor="spec:xslt-30#err-XTSE3060 spec:xslt-30#modes-and-packages">
+    <description>internal record of 2026-12-05 s2-cells.txt cell M3-mode-final-override-rule; expected from the text: XSLT 3.0 err:XTSE3060; XSLT 3.0 §3.5.4 Overriding Template Rules from a Used Package (a rule added by xsl:override to a final mode); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-M3.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-M3-mode-final-override-rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3060"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-K1-key-of-used-package" ccx:spec-anchor="spec:xslt-30#err-XTDE1260 spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell K1-key-of-used-package; expected from the text: XSLT 3.0 err:XTDE1260; XSLT 3.0 §3.5.5 Declarations Local to a Package (keys are local to their package: no xsl:key p:k in the containing package); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-K1-key-of-used-package.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE1260"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-K2-key-inside-its-package" ccx:spec-anchor="spec:xslt-30#func-key spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell K2-key-inside-its-package; expected from the text: XSLT 3.0 §20.2.2 fn:key; XSLT 3.0 §3.5.5 Declarations Local to a Package (P's key used inside P); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K2.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-K2-key-inside-its-package.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-AC1-accumulator-of-used-package" ccx:spec-anchor="spec:xslt-30#err-XTDE3340 spec:xslt-30#package-local-declarations spec:xslt-30#accumulators-visibility-and-overriding">
+    <description>internal record of 2026-12-05 s2-cells.txt cell AC1-accumulator-of-used-package; expected from the text: XSLT 3.0 err:XTDE3340; XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §18.2.8 Importing of Accumulators (accumulators are local to their package: no xsl:accumulator p:a in the package of the call); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-AC1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-AC1-accumulator-of-used-package.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3340"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-C1-cross-kind-homonyms" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell C1-cross-kind-homonyms; expected from the text: XSLT 3.0 §3.5.3 Named Components in Packages (a function, a template and a variable named p:x are different kinds, so not homonymous); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-C1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0786-C1-cross-kind-homonyms.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>F0 VT</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-I1-initial-function-first-of-two-arities" ccx:spec-anchor="spec:xslt-30#invoking-initial-function">
+    <description>internal record of 2026-12-05 s2-cells.txt cell I1-initial-function-first-of-two-arities; expected from the text: XSLT 3.0 §2.3.5 Function Call Invocation (the initial function named by expanded QName and arity 1); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0786-I1-initial-function-first-of-two-arities.xsl"/>
+      <initial-function xmlns:ccf="urn:p" name="ccf:f">
+        <param select="'a'"/>
+      </initial-function>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-I2-initial-function-last-of-two-arities" ccx:spec-anchor="spec:xslt-30#invoking-initial-function">
+    <description>internal record of 2026-12-05 s2-cells.txt cell I2-initial-function-last-of-two-arities; expected from the text: XSLT 3.0 §2.3.5 Function Call Invocation (the initial function named by expanded QName and arity 2); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0786-I2-initial-function-last-of-two-arities.xsl"/>
+      <initial-function xmlns:ccf="urn:p" name="ccf:f">
+        <param select="'a'"/>
+        <param select="'b'"/>
+      </initial-function>
+    </test>
+    <result>
+      <assert-string-value>P2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-I3-initial-function-private-arity" ccx:spec-anchor="spec:xslt-30#err-XTDE0041 spec:xslt-30#invoking-initial-function">
+    <description>internal record of 2026-12-05 s2-cells.txt cell I3-initial-function-private-arity; expected from the text: XSLT 3.0 err:XTDE0041; XSLT 3.0 §2.3.5 Function Call Invocation (the named arity 2 is private, not public or final); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0786-I3-initial-function-private-arity.xsl"/>
+      <initial-function xmlns:ccf="urn:p" name="ccf:f">
+        <param select="'a'"/>
+        <param select="'b'"/>
+      </initial-function>
+    </test>
+    <result>
+      <error code="XTDE0041"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0786-I4-initial-function-public1-beside-private2" ccx:spec-anchor="spec:xslt-30#invoking-initial-function">
+    <description>internal record of 2026-12-05 s2-cells.txt cell I4-initial-function-public1-beside-private2; expected from the text: XSLT 3.0 §2.3.5 Function Call Invocation (arity 1 public beside a private arity 2); cl=meets at the head afea3a66f</description>
+    <created by="plan-0786" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0786-I4-initial-function-public1-beside-private2.xsl"/>
+      <initial-function xmlns:ccf="urn:p" name="ccf:f">
+        <param select="'a'"/>
+      </initial-function>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

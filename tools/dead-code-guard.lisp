@@ -23,7 +23,7 @@
 ;;;;   (dcg:analyze :edge-kinds '(:xref))  ; over the compiler's edges alone:
 ;;;;                       ; what only a registry calls joins the pool, and is
 ;;;;                       ; rescued REGISTRY-HELD with the registry holding it
-;;;;                       ; (:registry-held), or reported (decision 718)
+;;;;                       ; (:registry-held), or reported (decision of 2026-11-21)
 ;;;;   (dcg:report *standard-output* '(:xref))
 
 (defpackage #:dead-code-guard
@@ -119,7 +119,7 @@ table's or hook's variable, a hook binding's hook)."
   "Classify every cg:dead-code candidate over EDGE-KINDS (code-graph's
 *EDGE-KINDS*: :ALL, every edge, the default; '(:XREF), the compiler's
 edges alone — the pool then holds what only a registry calls, the
-function library's home functions among it, decision 718). Returns a
+function library's home functions among it, decision of 2026-11-21). Returns a
 plist: :total :by-reason (alist reason->count, overlapping) :suspicious
 (list of candidates with NO rescue reason) :weak-only (rescued only by
 the loose name-dispatch heuristic — review-worthy) :registry-held (alist

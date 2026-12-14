@@ -165,19 +165,19 @@ test/blake3/
 test/xsdtests/
 /build/investigations/
 
-# internal record plan-0170: the memory topic index is generated where the memory is, never committed
+# internal record of 2026-11-10: the memory topic index is generated where the memory is, never committed
 docs/view/topics.md
 docs/view/topics/
 
-# Local, untracked data the gate reads where it is present (internal record plan-0449,
-# decision 722): data/local/dependents-smoke.sexp, the dependents-smoke
+# Local, untracked data the gate reads where it is present (internal record of 2026-11-22,
+# decision of 2026-11-21): data/local/dependents-smoke.sexp, the dependents-smoke
 # label's table, names the client's repositories and so does not ship.
 # A checkout without it runs that label's rule cells and a named skip.
 # Its last tracked text: `git show 82a83f1c:data/dependents-smoke.sexp`.
 data/local/
 
 # The corpus links tools/corpus.sh makes are symlinks, which a pattern
-# ending in / does not match: one internal record plan-0704 commit (757a0ba97, on WSL)
+# ending in / does not match: one internal record of 2026-12-02 commit (757a0ba97, on the x86-64 Linux machine)
 # tracked all twelve, each pointing into that host's home.
 /test/XT-Speedo
 /test/blake3
@@ -191,3 +191,12 @@ data/local/
 /test/xslt30-test
 /test/xslt40-test
 /test/xspec
+
+# the queue view (internal record of 2026-12-06, decision of 2026-12-06): private, rendered on demand by
+# tools/decisions-register.lisp WRITE-QUEUE-VIEW; it moves with every commit and day
+docs/decisions/queue.md
+# the defaults page (internal record of 2026-12-06, decision of 2026-12-06): private, rendered on demand by
+# tools/decisions-register.lisp WRITE-DEFAULTS-VIEW from the register
+docs/decisions/defaults.md
+# tools/decision-trace.lisp WRITE-VIEW (internal record of 2026-12-08): the rows' computed `carried out by'; it moves with every commit
+docs/decisions/carried-out.md

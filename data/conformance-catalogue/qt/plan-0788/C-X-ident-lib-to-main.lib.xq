@@ -1,0 +1,1 @@
+module namespace geo="urn:geo-f"; import schema namespace g="urn:s" at "s_int.xsd"; declare function geo:mk() { "7" cast as Q{urn:s}T };declare function geo:take($x as Q{urn:s}T) as xs:string { string($x) };declare function geo:is($x) as xs:boolean { $x instance of Q{urn:s}T };

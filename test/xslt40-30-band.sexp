@@ -1,8 +1,8 @@
 ;;;; test/xslt40-30-band.sexp — the xslt40 corpus booked for the gate (test/gate-40.lisp).
-;;;; Measured 2026-12-01, the Intel, play/intel-fwc: base 92b92ab4 + internal record plan-0639 S2. Printed by WRITE-GATE-40-BOOKING; do not edit by hand —
+;;;; Measured 2026-12-01, the x86-64 Intel Mac, play/intel-fwc: base 92b92ab4 + internal record of 2026-12-01 S2. Printed by WRITE-GATE-40-BOOKING; do not edit by hand —
 ;;;; re-measure and re-print. (SET :fail CASES :skip CEILING :reason R [:unstable CASES])
 (:corpus "xslt40"
- :measured "2026-12-01, the Intel, play/intel-fwc: base 92b92ab4 + internal record plan-0639 S2"
+ :measured "2026-12-01, the x86-64 Intel Mac, play/intel-fwc: base 92b92ab4 + internal record of 2026-12-01 S2"
  :sets
  (
   ("match" :fail nil :skip 0
@@ -14,9 +14,9 @@
   ("import" :fail nil :skip 0
    :reason "clean")
   ("include" :fail ("include-0904a" "include-0905a") :skip 0
-   :reason "2 failing when booked (2026-12-01, the Intel, play/intel-fwc: base 92b92ab4 + internal record plan-0639 S2): 2 an error the case expects is not raised; at XSLT 3.0 (internal record plan-0614, internal record plan-0639): include-0904a expected error XTSE0630, transform succeeded [gap diamond-include-40-rule-at-30]; include-0905a expected error XTSE0630, transform succeeded [gap diamond-include-40-rule-at-30]")
+   :reason "2 failing when booked (2026-12-01, the x86-64 Intel Mac, play/intel-fwc: base 92b92ab4 + internal record of 2026-12-01 S2): 2 an error the case expects is not raised; at XSLT 3.0 (internal record of 2026-11-29, internal record of 2026-12-01): include-0904a expected error XTSE0630, transform succeeded [gap diamond-include-40-rule-at-30]; include-0905a expected error XTSE0630, transform succeeded [gap diamond-include-40-rule-at-30]")
   ("variable" :fail ("variable-4901a") :skip 0
-   :reason "1 failing when booked (2026-12-01, the Intel, play/intel-fwc: base 92b92ab4 + internal record plan-0639 S2): 1 another error raised; at XSLT 3.0 (internal record plan-0614, internal record plan-0639): variable-4901a expected error XTDE0640, got: XPST0008 — $v is not in scope within its own declaration (XSLT 3.0 §9.9)  [greedy: none of expected in {XPST00 [spec-correct global-self-reference-xpst0008]")
+   :reason "1 failing when booked (2026-12-01, the x86-64 Intel Mac, play/intel-fwc: base 92b92ab4 + internal record of 2026-12-01 S2): 1 another error raised; at XSLT 3.0 (internal record of 2026-11-29, internal record of 2026-12-01): variable-4901a expected error XTDE0640, got: XPST0008 — $v is not in scope within its own declaration (XSLT 3.0 §9.9)  [greedy: none of expected in {XPST00 [spec-correct global-self-reference-xpst0008]")
   ("higher-order-functions" :fail nil :skip 0
    :reason "clean")
   ("current" :fail nil :skip 0
@@ -64,4 +64,4 @@
   ("type" :fail nil :skip 0
    :reason "clean")
   ("type-alias" :fail ("type-alias-001b") :skip 0
-   :reason "1 failing when booked (2026-12-01, the Intel, play/intel-fwc: base 92b92ab4 + internal record plan-0639 S2): 1 another error raised; at XSLT 3.0 (internal record plan-0614, internal record plan-0639): type-alias-001b expected error XPST0003, got: xsl:function complex result: XPST0051: as=\"Q{http://saxon.sf.net/complex}complex\" does not name a type [spec-correct undeclared-type-name-xpst0051]")))
+   :reason "1 failing when booked (2026-12-01, the x86-64 Intel Mac, play/intel-fwc: base 92b92ab4 + internal record of 2026-12-01 S2): 1 another error raised; at XSLT 3.0 (internal record of 2026-11-29, internal record of 2026-12-01): type-alias-001b expected error XPST0003, got: xsl:function complex result: XPST0051: as=\"Q{http://saxon.sf.net/complex}complex\" does not name a type [spec-correct undeclared-type-name-xpst0051]")))

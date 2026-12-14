@@ -52,7 +52,7 @@
    type'. A map coerced or cast to a SIMPLE record type is no record
    (spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”, `converted
    to a map N'), so the engine makes one only for a labeled record type
-   since 2026-11-06 (internal record plan-0091 S2; the draft of 13 October 2026 made one of
+   since 2026-11-06 (internal record of 2026-11-06 S2; the draft of 13 October 2026 made one of
    every coerced map). It IS a map (XDM-MAP-P holds, and every operation of this
    protocol reads it as one); RECORD-TYPE is the annotation, an item type's
    IR the evaluator owns — this package never reads it. Added 2026-10-14
@@ -115,9 +115,12 @@
   "Entries a builder holds as a list before it moves to a hash table.")
 
 (defstruct (map-builder (:constructor %make-map-builder ()) (:copier nil))
-  "Entries so far, in entry order: PAIRS, newest first, (KEY . VALUE)
-   conses, while there are few; then TABLE, a hash table under
-   *MAP-KEY-TEST* (an SBCL table iterates in the order it was filled)."
+  "Entries so far: PAIRS, every (KEY . VALUE) cons newest first, which IS
+   the entry order whatever the size; past +SMALL-BUILDER+ entries, TABLE, a
+   hash table under *MAP-KEY-TEST* from each key to its cons, which FINDS an
+   entry and never orders one. A host table's iteration order is insertion
+   order on SBCL and not on Clozure CL, where a map built past the small
+   builder came back out of order (internal record of 2026-12-13 F1, internal record of 2026-12-14)."
   (pairs '() :type list)
   (count 0 :type fixnum)
   (table nil))
@@ -130,66 +133,56 @@
   (%make-map-builder))
 
 (defun %builder-pair (builder key)
-  (find key (map-builder-pairs builder) :key #'car :test #'same-key))
+  "BUILDER's (KEY . VALUE) cons for KEY under op:same-key, or NIL."
+  (let ((table (map-builder-table builder)))
+    (if table
+        (values (gethash key table))
+        (find key (map-builder-pairs builder) :key #'car :test #'same-key))))
 
 (defun %builder-add (builder key value)
-  "Add the absent KEY with VALUE, last in entry order."
-  (let ((table (map-builder-table builder)))
-    (cond (table (setf (gethash key table) value))
-          ((< (map-builder-count builder) +small-builder+)
-           (push (cons key value) (map-builder-pairs builder)))
-          (t (let ((table (make-hash-table :test *map-key-test*)))
-               (dolist (p (reverse (map-builder-pairs builder)))
-                 (setf (gethash (car p) table) (cdr p)))
-               (setf (gethash key table) value
-                     (map-builder-table builder) table
-                     (map-builder-pairs builder) '()))))
+  "Add the absent KEY with VALUE, last in entry order: its cons goes on the
+   front of PAIRS, and into TABLE once there is one."
+  (let ((cell (cons key value))
+        (table (map-builder-table builder)))
+    (push cell (map-builder-pairs builder))
+    (cond (table (setf (gethash key table) cell))
+          ((>= (map-builder-count builder) +small-builder+)
+           ;; through the host layer, as every table of a named test is: on
+           ;; CCL a test named by HOST:DEFINE-HASH-TABLE-TEST needs its hash
+           ;; function passed (internal record of 2026-12-12: CCL refused every map past the small
+           ;; builder); on SBCL the compiler macro writes this very call
+           (let ((table (host:make-hash-table* :test *map-key-test*)))
+             (dolist (p (map-builder-pairs builder))
+               (setf (gethash (car p) table) p))
+             (setf (map-builder-table builder) table))))
     (incf (map-builder-count builder))))
 
 (defun map-builder-put (builder key value)
   "Set KEY to VALUE in BUILDER, replacing an entry under the same key —
    its key object too: under op:same-key an equal-but-different key (4 vs
    4.0e0) would otherwise keep the OLD key with the new value. The entry
-   keeps its place."
-  (let ((table (map-builder-table builder)))
-    (if table
-        ;; REMHASH then SETF reuses the freed slot: the place is kept
-        (multiple-value-bind (old present) (gethash key table)
-          (declare (ignore old))
-          (if present
-              (progn (remhash key table) (setf (gethash key table) value))
-              (%builder-add builder key value)))
-        (let ((p (%builder-pair builder key)))
-          (if p
-              (setf (car p) key (cdr p) value)
-              (%builder-add builder key value)))))
+   keeps its place: its cons is updated where it stands."
+  (let ((p (%builder-pair builder key)))
+    (if p
+        (setf (car p) key (cdr p) value)
+        (%builder-add builder key value)))
   builder)
 
 (defun map-builder-set-value (builder key value)
   "Set the value BUILDER holds for KEY to VALUE, keeping the key object of
    an entry already there (an absent KEY is added) — for a construction
    whose duplicate-key policy keeps the first key: map:merge."
-  (let ((table (map-builder-table builder)))
-    (if table
-        (multiple-value-bind (old present) (gethash key table)
-          (declare (ignore old))
-          (if present
-              (setf (gethash key table) value)
-              (%builder-add builder key value)))
-        (let ((p (%builder-pair builder key)))
-          (if p
-              (setf (cdr p) value)
-              (%builder-add builder key value)))))
+  (let ((p (%builder-pair builder key)))
+    (if p
+        (setf (cdr p) value)
+        (%builder-add builder key value)))
   builder)
 
 (defun map-builder-lookup (builder key)
   "BUILDER's value for KEY so far, as (values VALUE PRESENT-P) — for a
    construction with a duplicate-key policy (map:merge, xsl:map)."
-  (let ((table (map-builder-table builder)))
-    (if table
-        (gethash key table)
-        (let ((p (%builder-pair builder key)))
-          (if p (values (cdr p) t) (values nil nil))))))
+  (let ((p (%builder-pair builder key)))
+    (if p (values (cdr p) t) (values nil nil))))
 
 (defun %map-of-entries (entries n)
   "A map of ENTRIES, a fresh simple-vector in entry order whose ordinals
@@ -199,17 +192,15 @@
     (%make-map (hamt-build entries) n n order shift)))
 
 (defun map-builder-finish (builder)
-  "The map BUILDER holds. BUILDER is not to be used afterwards."
+  "The map BUILDER holds, its entries in the order PAIRS holds them (oldest
+   first) — never a hash table's iteration order. BUILDER is not to be used
+   afterwards."
   (let* ((n (map-builder-count builder))
          (entries (make-array n))
-         (i 0)
-         (table (map-builder-table builder)))
-    (flet ((add (k v)
-             (setf (svref entries i) (make-entry (key-hash k) k v i))
-             (incf i)))
-      (if table
-          (maphash #'add table)
-          (loop for (k . v) in (reverse (map-builder-pairs builder)) do (add k v))))
+         (i 0))
+    (loop for (k . v) in (reverse (map-builder-pairs builder))
+          do (setf (svref entries i) (make-entry (key-hash k) k v i))
+             (incf i))
     (%map-of-entries entries n)))
 
 (defun map-from-pairs (pairs)
@@ -249,13 +240,13 @@
                      (ord-set order shift ordinal e)
                      shift)))))
 
-(defvar *map-certificates* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *map-certificates* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Map -> the CERTIFICATES it carries: objects a caller gave MAP-CERTIFY
    to say `this map passed my test', for a test of EVERY ENTRY (a map
    type's keys and values), which every map made of a subset of its
    entries passes too. MAP-WITHOUT's result inherits its argument's
    certificates, so a map:remove of a checked map is not checked again
-   (internal record plan-0656 R6: XT-Speedo map-wordmap5-0's xsl:iterate parameter,
+   (internal record of 2026-11-30 R6: XT-Speedo map-wordmap5-0's xsl:iterate parameter,
    as=\"map(xs:string, element()*)\", rechecked whole at each of 1,294
    iterations, was 91.5% of the transform). Weak on the map: it keeps
    nothing alive.")
@@ -302,7 +293,7 @@
   "map:remove — a NEW map: M's entries except those whose key is
    op:same-key to one of KEYS (a list), the rest in their order. M is
    unchanged; M itself when no key is present (%MAP-WITHOUT). The new map
-   carries M's certificates (*MAP-CERTIFICATES*, internal record plan-0656 R6): its
+   carries M's certificates (*MAP-CERTIFICATES*, internal record of 2026-11-30 R6): its
    entries are some of M's."
   (let ((result (%map-without m keys))
         (certificates (map-certificates m)))

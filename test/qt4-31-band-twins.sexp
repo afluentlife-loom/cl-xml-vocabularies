@@ -1,11 +1,11 @@
 ;;;; test/qt4-31-band-twins.sexp — the 3.1-only QT4 cases that are QT3 cases too (the same
 ;;;; set file and case name), which a QT3 band runs in the same gate: qt4-31-band skips each
 ;;;; as a route (reason :qt3-twin, cause route/qt3-bands), so no case is counted twice
-;;;; (decision 1003, internal record plan-0595). (SET CASE ...), catalogue order. Written from internal record plan-0614 S1's
+;;;; (decision of 2026-11-27, internal record of 2026-11-28). (SET CASE ...), catalogue order. Written from internal record of 2026-11-29 S1's
 ;;;; control stream (5d7b799e): the 581 3.1-only QT4 cases against the QT3 suites' pass and fail
-;;;; rows, 496 matching (internal record plan-0595's 495 and fn-unparsed-text-054, a pass in both corpora since
-;;;; internal record plan-0597); a twin that stops being a 3.1-only case reddens qt4-31-band, and so does a
-;;;; candidate a QT3 suite ran that this list does not name (decision 1036, internal record plan-0614); one
+;;;; rows, 496 matching (internal record of 2026-11-28's 495 and fn-unparsed-text-054, a pass in both corpora since
+;;;; internal record of 2026-11-27); a twin that stops being a 3.1-only case reddens qt4-31-band, and so does a
+;;;; candidate a QT3 suite ran that this list does not name (decision of 2026-11-28, internal record of 2026-11-29); one
 ;;;; whose QT3 copy no suite runs shows in docs/declined-features.md's qt4 block.
 (
  ("fn/analyze-string.xml"

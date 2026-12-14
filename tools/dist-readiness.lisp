@@ -1,6 +1,6 @@
 ;;;; tools/dist-readiness.lisp — what a Quicklisp-format dist built from this
-;;;; repository indexes, held by the dependency-pins label (internal record plan-0711,
-;;;; decision 1213).
+;;;; repository indexes, held by the dependency-pins label (internal record of 2026-12-02,
+;;;; decision of 2026-12-02).
 ;;;;
 ;;;; WHY. Ultralisp builds its dist from the repository itself (Quicklisp
 ;;;; proper, later, from a request). Its check does not compile a system: it
@@ -10,7 +10,7 @@
 ;;;; name (quickdist's FIND-SYSTEM-FILES and GET-SYSTEMS, at the commit
 ;;;; ultralisp pins, 25e59421; a root .distignore's regexes, searched in each
 ;;;; .asd's path relative to the root, keep files out). An error anywhere
-;;;; fails the whole check. Until internal record plan-0711 cl-xml-vocabularies.asd read the
+;;;; fails the whole check. Until internal record of 2026-12-02 cl-xml-vocabularies.asd read the
 ;;;; two tier files as it was read, so the index offered the 35 tier systems
 ;;;; — the test suites, the gate's instruments, the lwcells contrib — beside
 ;;;; the user surface; the tier files are now read on demand (the .asd's
@@ -25,7 +25,7 @@
 ;;;; system is found by name from an empty registry, the way the gate and a
 ;;;; user ask for one. docs/dist-readiness.md is the checklist built on it.
 ;;;;
-;;;; THE WALK (internal record plan-0719, decision 1232). Quicklisp's client (2021-02-13,
+;;;; THE WALK (internal record of 2026-12-02, decision of 2026-12-02). Quicklisp's client (2021-02-13,
 ;;;; COMPUTE-LOAD-STRATEGY in its setup.lisp) follows the index's dependencies
 ;;;; with no visited set, stopping only at systems ASDF finds: with nothing of
 ;;;; ours installed it makes one call per PATH, and /impl was 20.3 million.
@@ -38,7 +38,7 @@
 ;;;; (dist-walk-known), and meets every third-party system its load needs, so
 ;;;; the client installs them (dist-walk-externals).
 ;;;;
-;;;; THE CONTRIB (internal record plan-0723, decision 1238). The four systems of
+;;;; THE CONTRIB (internal record of 2026-12-03, decision of 2026-12-03). The four systems of
 ;;;; cl-xml-vocabularies-contrib.asd are named cl-xml-vocabularies-contrib/X,
 ;;;; so the index attributes them to their file (until then, named
 ;;;; cl-xml-vocabularies/X, they were dropped). Every file's systems are now
@@ -184,7 +184,7 @@
                       (string= (symbol-name (first form)) "DEFSYSTEM"))
               collect (asdf:coerce-name (second form))))))
 
-;;; The client's walk (internal record plan-0719).
+;;; The client's walk (internal record of 2026-12-02).
 
 (defparameter *walk-bound* 100000
   "The calls a walk must stay under: about eleven seconds of the client
@@ -315,7 +315,7 @@
               do (loop for (name) in attributed do (enter name)))))
     (with-open-file (out file :direction :output :if-exists :supersede :external-format :utf-8)
       (format out ";;;; data/dist-walk.sexp — the third-party part of the index Quicklisp's client~%~
-                   ;;;; walks (internal record plan-0719): what tools/dist-readiness.lisp's walk cells read.~%~
+                   ;;;; walks (internal record of 2026-12-02): what tools/dist-readiness.lisp's walk cells read.~%~
                    ;;;; Written by MAKE-WALK-DATA there, from the systems.txt of the dists named.~%~
                    (:dists (~{(~{~s ~s~})~^ ~})~% :found ~s~% :systems~% (~{~s~^~%  ~}))~%"
               (mapcar (lambda (d) (list (first d) (second d))) dists) found
@@ -396,7 +396,7 @@
    the file. A dist lists each such .asd in the release, and Quicklisp's
    client installs a release by finding, for each listed .asd, the system
    named as the file (INSTALL of a RELEASE, its dist.lisp, 2021-02-13): one
-   without fails the install of the whole release (internal record plan-0723 S2)."
+   without fails the install of the whole release (internal record of 2026-12-03 S2)."
   (loop for (path attributed) in files
         when (and attributed
                   (not (assoc (pathname-name path) attributed :test #'string-equal)))
@@ -461,7 +461,7 @@
    fresh image or a dist's client asks: (KEY VERDICT MESSAGE). A tier system
    is found only if cl-xml-vocabularies.asd reads the tier files when the
    name is asked for. FILE, when given, is the .asd's file name NAME must be
-   defined for: a contrib system (internal record plan-0723) is found through its own file,
+   defined for: a contrib system (internal record of 2026-12-03) is found through its own file,
    cl-xml-vocabularies-contrib.asd, and names no other as its source file."
   (let* ((outer asdf/system-registry:*registered-systems*)
          (asdf/system-registry:*registered-systems* (make-hash-table :test 'equal)))
@@ -480,16 +480,16 @@
                   (t (format nil "~a is found by name from an empty registry but defined for ~a, not ~a"
                              name source file)))))))
 
-;;; The contrib file (internal record plan-0723, decision 1238). Its systems are indexed: they
+;;; The contrib file (internal record of 2026-12-03, decision of 2026-12-03). Its systems are indexed: they
 ;;; are named cl-xml-vocabularies-contrib/X, the primary name the index
 ;;; attributes to cl-xml-vocabularies-contrib.asd. The tools tier alone is
-;;; meant to stay out of the index (internal record plan-0711); a system any other .asd
+;;; meant to stay out of the index (internal record of 2026-12-02); a system any other .asd
 ;;; defines and the index drops is a finding.
 
 (defparameter *unindexed-files* '("cl-xml-vocabularies-tools.asd")
   "The .asd files whose systems the index is meant not to offer: the tools
    tier, read on demand under the primary name cl-xml-vocabularies
-   (internal record plan-0711). Every other file's systems must all be attributed to it.")
+   (internal record of 2026-12-02). Every other file's systems must all be attributed to it.")
 
 (defparameter *contrib-file* "cl-xml-vocabularies-contrib.asd"
   "The file of the contrib systems, the only systems that may need lwcells
@@ -570,7 +570,7 @@
     (nreverse problems)))
 
 (defun contrib-cells (&optional (root (root)))
-  "The contrib file under ROOT (internal record plan-0723), (KEY VERDICT MESSAGE) each: every
+  "The contrib file under ROOT (internal record of 2026-12-03), (KEY VERDICT MESSAGE) each: every
    system it defines says in its :description whether it depends on lwcells
    (and, if so, its licence and that this repository's MIT licence does not
    cover it), :license the repository's; README names each and says where
@@ -629,7 +629,7 @@
   "ROOT as Ultralisp's check reads it, (KEY VERDICT MESSAGE) each: the check
    passes; each .asd is attributed exactly the systems its own text defines
    (none read from another file, none dropped but the tools tier's, which
-   *UNINDEXED-FILES* names: internal record plan-0723); every attributed system has
+   *UNINDEXED-FILES* names: internal record of 2026-12-03); every attributed system has
    :AUTHOR, :DESCRIPTION and :LICENSE; the client's walk of each is under
    the bound and meets what its load needs; a tier system is found by name;
    the contrib cells (CONTRIB-CELLS)."

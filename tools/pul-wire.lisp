@@ -1,12 +1,12 @@
 ;;;; tools/pul-wire.lisp — a pending update list as data: its writer, its
-;;;; reader, and the export of internal record plan-0433's spike cases.
+;;;; reader, and the export of internal record of 2026-11-21's spike cases.
 ;;;;
-;;;; WHY THIS SHAPE (internal record plan-0433, decisions 703(b) and 713)
+;;;; WHY THIS SHAPE (internal record of 2026-11-21, decisions of 2026-11-15(b) and 713)
 ;;;;
 ;;;; The engine's list (XQ::UPDATE-PRIMITIVE, src/xquery-update/pul.lisp)
 ;;;; cannot leave the image: its targets are live node handles and its
-;;;; content live copies. Decision 713 fixes what a list must carry to
-;;;; travel — internal record plan-0432's R2: each primitive its KIND, its TARGET as an
+;;;; content live copies. Decision of 2026-11-21 fixes what a list must carry to
+;;;; travel — internal record of 2026-11-21's R2: each primitive its KIND, its TARGET as an
 ;;;; address into the tree AS IT WAS BEFORE ANY PRIMITIVE APPLIED (XQUF 3.0
 ;;;; §2.5: every target is the snapshot's), its CONTENT as XDM, its VALUE
 ;;;; and its position in EVALUATION ORDER (upd:mergeUpdates, XQUF 3.0
@@ -23,7 +23,7 @@
 ;;;; XQ::APPLY-UPDATES, whose :CHECK T is the receiver's re-check. So no
 ;;;; band can move by it.
 ;;;;
-;;;; THE FORM (version 2, internal record plan-0443; the Rust port's crates/xpath-ir
+;;;; THE FORM (version 2, internal record of 2026-11-21; the Rust port's crates/xpath-ir
 ;;;; src/pul.rs reads the same, behind its `xquf' feature). Compact JSON, as
 ;;;; the port's json::Json writes it, so a list re-encodes byte for byte:
 ;;;;   {"format":"xquf-pul","version":2,"inherit-namespaces":B,
@@ -52,31 +52,31 @@
 ;;;; of the module that made it (XQUF 3.0 §2.5 a main module's snapshot,
 ;;;; XQUF 3.0 §5.6 a copy modify's module), so a list a library module's
 ;;;; copy modify made carries the library's — the export's mode PER LIST,
-;;;; which a receiver's host hands APPLY-PUL to check (decision 852,
-;;;; internal record plan-0521).
+;;;; which a receiver's host hands APPLY-PUL to check (decision of 2026-11-24,
+;;;; internal record of 2026-11-24).
 ;;;; K is XQUF 3.0 §8.1's primitive name (insertInto, rename, …); V the
 ;;;; rename's NAME, replaceValue's string, a put's resolved URI, else null;
 ;;;; PARAMS a put's $params as their adaptive serialization (an XQuery
 ;;;; expression that reads back as them). insertInto puts its nodes LAST, as
 ;;;; XQ::APPLY-PRIMITIVE does: XQUF 3.0 §8.1.3 leaves the positions
 ;;;; `implementation-dependent', so the form states the engine's. Version 1
-;;;; (internal record plan-0433's spike, internal record plan-0433 (spike.json)) is
+;;;; (internal record of 2026-11-21's spike, internal record of 2026-11-21) is
 ;;;; version 2 less the typed properties, the bases' source and tree, the
 ;;;; params and the insertInto statement; APPLY-PUL reads both.
 ;;;;
 ;;;; A list's AFTER (CAPTURE-PUL) is {"error":CODE|null,"trees":[NODE…],
 ;;;; "puts":[TEXT…]}: what XQ::APPLY-UPDATES raised, its bases' trees once
-;;;; it returned (as they were when it raised: internal record plan-0440's atomicity) and
+;;;; it returned (as they were when it raised: internal record of 2026-11-21's atomicity) and
 ;;;; the texts its puts stored, in order; "scraped":true after "puts" when
 ;;;; CODE is ERROR-CODE's scrape of a condition that carries no code, not
-;;;; the engine's code (internal record plan-0563). The export of every update case
-;;;; (tools/emit-qt3-cases.lisp EXPORT-XQUF-CASES, internal record plan-0443) carries each
+;;;; the engine's code (internal record of 2026-11-26). The export of every update case
+;;;; (tools/emit-qt3-cases.lisp EXPORT-XQUF-CASES, internal record of 2026-11-21) carries each
 ;;;; row's lists as `updates' and their AFTERs as `after'; RECEIVE-UPDATES
 ;;;; is the CL receiver held to one row.
 ;;;;
 ;;;; USAGE (a cold image with the engine and cl-xml-vocabularies/xquery-update):
 ;;;;   (load "tools/pul-wire.lisp")
-;;;;   (pul-wire:check-spike #p"internal record plan-0433 (spike.json)")
+;;;;   (pul-wire:check-spike #p"internal record of 2026-11-21")
 
 (defpackage #:pul-wire
   (:use #:cl)
@@ -84,7 +84,7 @@
                     (#:xq #:cl-xml-vocabularies/xquery)
                     (#:eval #:cl-xml-vocabularies/eval)
                     ;; ERROR-CODE's reader: /xslt, which /xquery depends on
-                    ;; (internal record plan-0549)
+                    ;; (internal record of 2026-11-25)
                     (#:xslt #:cl-xml-vocabularies/xslt))
   (:export #:node-json #:capture-pul #:capture-cells #:pul-json #:read-json #:write-json
            #:json-text #:jget #:tree-digest #:rebuild #:apply-pul #:receive-updates #:revalidate-owed
@@ -219,7 +219,7 @@
 
 (defvar *form-version* 2
   "The version of the form NODE-JSON writes, so of every digest: 2, or 1
-   — internal record plan-0433's spike, whose canonical form has no typed properties —
+   — internal record of 2026-11-21's spike, whose canonical form has no typed properties —
    which APPLY-PUL binds for a version 1 list and CHECK-SPIKE for the
    spike's file.")
 
@@ -229,7 +229,7 @@
    is-id and is-idrefs (XDM 3.1 §6.3.1), each true or false. The id kind
    is the engine's one judgment (FN:*ATTRIBUTE-ID-KIND-FN*: the node's mark,
    else its annotation's); nilled is fn:nilled's. Version 1 carried none,
-   so a DTD-declared ID and a plain attribute were one digest (internal record plan-0443
+   so a DTD-declared ID and a plain attribute were one digest (internal record of 2026-11-21
    S1, K2); under *FORM-VERSION* 1 there are none still."
   (if (< *form-version* 2)
       '()
@@ -317,7 +317,7 @@
    its kind. A node that is its base's root is the empty path: a copy
    modify's copy of an attribute is a parentless attribute (XQUF 3.0 §5.6;
    QT4 upd/TransformExpressions.xml id-transform-expr-035), which version
-   1 had no address for (internal record plan-0443 S1)."
+   1 had no address for (internal record of 2026-11-21 S1)."
   (let* ((attribute-p (and (eq (dom:node-type node) :attribute) (dom:parent-node node)))
          (holder (if attribute-p (dom:parent-node node) node)))
     (list :obj
@@ -337,7 +337,7 @@
    XQUF 3.0 §5.6; a constructed node's), which a receiver rebuilds
    (REBUILD). Version 1 carried no tree, so a receiver rebuilt a copy
    from the input and refused its own engine's list where the copy is
-   not the input's (copy-namespaces no-preserve: internal record plan-0443 S1, K1)."
+   not the input's (copy-namespaces no-preserve: internal record of 2026-11-21 S1, K1)."
   (let ((source (position root sources)))
     (list :obj
           (cons "id" id)
@@ -348,7 +348,7 @@
 
 (defun params-json (params)
   "A put's $params (XQUF 3.0 §6.1: an output:serialization-parameters
-   element or a map; internal record plan-0432 put them on the primitive) as their
+   element or a map; internal record of 2026-11-21 put them on the primitive) as their
    adaptive serialization, which an XQuery reader reads back as the same
    value (PARAMS-VALUE) — so with no XML declaration, which an element's
    would otherwise begin with; null for none."
@@ -416,12 +416,12 @@
   "CONDITION's error code (\"XUDY0015\"), as the QT3 driver reads one:
    XSLT:ERROR-CODE-NAME, the engine's, which QT3-RAISED-CODE calls — its
    namespace kept, the local part in the standard error namespace, else
-   Q{uri}local (Q{}local in none). Since internal record plan-0549 (decision 908) the reader
-   is the engine's, not a find-symbol into the test package (internal record plan-0532 F4).
+   Q{uri}local (Q{}local in none). Since internal record of 2026-11-25 (decision of 2026-11-25) the reader
+   is the engine's, not a find-symbol into the test package (internal record of 2026-11-25 F4).
 
-   Called BARE (internal record plan-0563, decision 930): a failure of the reader — unbound,
+   Called BARE (internal record of 2026-11-26, decision of 2026-11-25): a failure of the reader — unbound,
    a bug — is raised here, never answered by the message scrape, which
-   answered every code a message spells with the reader gone (internal record plan-0549
+   answered every code a message spells with the reader gone (internal record of 2026-11-25
    F3). The scrape is kept for a condition that carries NO code at all —
    none of the engine's channels reads one (XSLT:ERROR-CODE-QNAME without
    its fallback answers NIL) — and answers the first code-shaped token its
@@ -468,7 +468,7 @@
 (defun fault-message (condition)
   "CONDITION's message when it names no error code (the eight characters
    ERROR-CODE looks for), else NIL: a failure of the engine's own apply or
-   of its host — what internal record plan-0440's pin injects — not an outcome the
+   of its host — what internal record of 2026-11-21's pin injects — not an outcome the
    specification defines, so not one a receiver reproduces."
   (let ((message (substitute #\Space #\Newline (princ-to-string condition))))
     (unless (loop for i from 0 to (- (length message) 8)
@@ -482,9 +482,9 @@
    GRANT (a list holding a put), `grant', the write trust it was applied
    under (GRANT-JSON); with FAULT, `fault', the message of what it raised
    when that names no error code — a failure no receiver reproduces, an
-   injected one (internal record plan-0440's pin) or the host's storage (internal record plan-0444 R4).
+   injected one (internal record of 2026-11-21's pin) or the host's storage (internal record of 2026-11-22 R4).
    With SCRAPED (ERROR-CODE's second value: CODE is the scrape of a
-   condition that carries no code, not the engine's code; internal record plan-0563),
+   condition that carries no code, not the engine's code; internal record of 2026-11-26),
    `scraped': true, and CODE written through *PUT-URI-REWRITE* as a fault
    is, so a message names no host."
   (list* :obj
@@ -511,7 +511,12 @@
    written. SOURCES, a function of no argument, answers at each list the
    roots the receiver holds itself (PUL-JSON). The engine applies every
    list itself and writes every put; nothing here changes what it does —
-   an error it raises is recorded and raised on."
+   an error it raises is recorded and raised on — but one thing: every list
+   is applied under its checkpoint (APPLY-UPDATES' :CHECKPOINT T), a copy
+   modify's too, since the AFTER of a failed list reads its trees, which a
+   copy modify's application no longer restores (internal record of 2026-12-05). The checkpoint
+   is an edit set since internal record of 2026-12-05 (DOM::WITH-EDIT-SET, an undo journal), the
+   copy it was before its differential oracle."
   (let ((seen '()))
     (sb-int:encapsulate 'xq::write-put-texts 'pul-wire
                         (lambda (writer staged)
@@ -526,7 +531,7 @@
                                                (multiple-value-bind (form roots)
                                                    (pul-json primitives
                                                              :inherit-namespaces (getf keys :inherit-namespaces t)
-                                                             ;; the mode the list was applied in (internal record plan-0480)
+                                                             ;; the mode the list was applied in (internal record of 2026-11-23)
                                                              :revalidation (string-downcase (getf keys :revalidation :skip))
                                                              :sources (and sources (funcall sources)))
                                                  (list :form form :roots roots))
@@ -541,13 +546,20 @@
                                                   (list :after
                                                         (apply #'after-json code (getf entry :roots) (car stored)
                                                                :fault fault
-                                                               ;; ERROR-CODE's mark (internal record plan-0563)
+                                                               ;; ERROR-CODE's mark (internal record of 2026-11-26)
                                                                :scraped scraped
                                                                ;; the grant a list holding a put was applied under
                                                                (when (some (lambda (p) (eq (xq::up-kind p) :put)) primitives)
                                                                  (list :grant dom:*trust-expath-file*))))))))
                                   (handler-case
-                                      (multiple-value-prog1 (let ((*stored-puts* stored)) (apply applier primitives keys))
+                                      ;; :CHECKPOINT T: the AFTER below reads a failed
+                                      ;; list's trees, a copy modify's copies included,
+                                      ;; which the engine no longer restores when nothing
+                                      ;; else can read them (internal record of 2026-12-05); the export keeps
+                                      ;; XQUF 3.0 §8.2.3's `reflects no changes', as a
+                                      ;; receiver applies it
+                                      (multiple-value-prog1 (let ((*stored-puts* stored))
+                                                              (apply applier primitives :checkpoint t keys))
                                         (record nil))
                                     (error (e)
                                       (multiple-value-bind (code scraped) (error-code e)
@@ -563,7 +575,7 @@
    (XQUF-U2-OUTCOME, XQUF-G-OUTCOME, the pins' own) — in the order made: a
    plist, :QUERY its text, :LISTS the entries CAPTURE-PUL recorded while it
    ran, in the order applied, :ERROR the code it raised or NIL, and
-   :SCRAPED T when that code is ERROR-CODE's scrape (internal record plan-0563). The third
+   :SCRAPED T when that code is ERROR-CODE's scrape (internal record of 2026-11-26). The third
    value counts the lists applied outside every such call, so a pin that
    reaches the facility another way is seen, not lost."
   (let ((cells '()) (inside nil))
@@ -584,7 +596,7 @@
                                                               (setf inside nil)))
                                               (error (e) (multiple-value-setq (code scraped) (error-code e)) (error e)))
                                          (push (list* :query query :lists (reverse (car sink)) :error code
-                                                      ;; ERROR-CODE's mark (internal record plan-0563)
+                                                      ;; ERROR-CODE's mark (internal record of 2026-11-26)
                                                       (when scraped (list :scraped t)))
                                                cells))))))
            (unwind-protect (funcall thunk)
@@ -762,7 +774,7 @@
    made it — a main module's for its snapshot (XQUF 3.0 §2.5), the library
    or main module holding a copy modify for that copy modify's
    (XQUF 3.0 §5.6) — so the export carries a mode per list, and a row's `settings'
-   state its main module's alone (decision 852, internal record plan-0521). MODE, when
+   state its main module's alone (decision of 2026-11-24, internal record of 2026-11-24). MODE, when
    given, is the mode the receiver's host states the list was applied in
    (the export's for that list): a list whose own mode is another is
    refused, naming both, as is a MODE or a list mode that is none of the
@@ -794,11 +806,11 @@
    :REVALIDATION the list's mode over SCHEMAS, the schemas the receiver's
    host holds (the list carries none): the engine's own upd:revalidate
    (XQUF 3.0 §8.2.3, §8.2.4) over the marks its upd:removeType made, so a
-   strict or lax list is received as it was applied. Until internal record plan-0508 any
+   strict or lax list is received as it was applied. Until internal record of 2026-11-24 any
    mode but skip was refused. MODE, when given, is the mode the
    receiver's host states the list was applied in, and a list whose own is
    another is refused before the first edit (LIST-REVALIDATION-MODE;
-   decision 852, internal record plan-0521). A put's params are read back from their
+   decision of 2026-11-24, internal record of 2026-11-24). A put's params are read back from their
    text (PARAMS-VALUE). Digests are taken in the list's own version's
    form (*FORM-VERSION*). ROOTS, edited, are returned."
   (let* ((version (jget form "version"))
@@ -844,7 +856,7 @@
    (REBUILD) — nothing written (its puts' texts kept, XQ::WRITE-PUT-TEXTS
    held), fn:put's write trust the grant the engine's host gave (refused,
    FODC0016, exactly where the engine's AFTER says it was: a put is a
-   capability the host grants, internal record plan-0433 F3), and since internal record plan-0456 the
+   capability the host grants, internal record of 2026-11-21 F3), and since internal record of 2026-11-22 the
    grant the AFTER carries (`grant', a list holding a put) — and its AFTER
    taken as the engine's was. One verdict per list: (:EXCLUDED FAULT WANT)
    when the engine's AFTER is a `fault' (FAULT-MESSAGE: an injected or a
@@ -854,10 +866,10 @@
    a list whose bases the receiver cannot hold (no tree carried, a source
    it cannot parse), which is a verdict, never an error out of here.
    SCHEMAS are the schemas the receiver's host holds, each list
-   revalidated against them in the mode it carries (APPLY-PUL; internal record plan-0508).
+   revalidated against them in the mode it carries (APPLY-PUL; internal record of 2026-11-24).
    MODES, one per list in UPDATES' order, are the modes the host states
    the lists were applied in, each handed to APPLY-PUL, which refuses a
-   list whose own is another (decision 852, internal record plan-0521); none, no check."
+   list whose own is another (decision of 2026-11-24, internal record of 2026-11-24); none, no check."
   (let ((held (make-hash-table)))
     (sb-int:encapsulate 'xq::write-put-texts 'pul-wire-receiver
                         (lambda (writer staged)
@@ -882,7 +894,7 @@
                                              (list :differs (format nil "no base: ~a" (error-code e))
                                                    (json-text want))))))
                                 (grant (assoc "grant" (rest want) :test #'string=))
-                                ;; (CODE SCRAPED): ERROR-CODE's values, its mark kept (internal record plan-0563)
+                                ;; (CODE SCRAPED): ERROR-CODE's values, its mark kept (internal record of 2026-11-26)
                                 (raised (multiple-value-list
                                          (handler-case
                                              (let ((*stored-puts* stored)
@@ -908,18 +920,18 @@
       (sb-int:unencapsulate 'xq::write-put-texts 'pul-wire-receiver))))
 
 (defun revalidate-owed (owed &key schemas)
-  "A Rust receiver's handover revalidated by the engine (internal record plan-0522, decision
+  "A Rust receiver's handover revalidated by the engine (internal record of 2026-11-24, decision
    853). OWED, `xquf-owed' version 1, is what a strict or lax list the port
    applied without revalidating owes: its `mode' and each owed base's
    `tree' by its `id', as the list left it, upd:removeType's annotations
    included. Each tree is rebuilt (REBUILD, its types stamped) and the
    roots handed to XQ::REVALIDATE-MARKS in that mode over SCHEMAS — the
-   schemas the CL host holds, the handover carrying none (decision 861) —
+   schemas the CL host holds, the handover carrying none (decision of 2026-11-24) —
    with those in scope, as XQ::APPLY-UPDATES revalidates its marks: the
    engine's own upd:revalidate (XQUF 3.0 §8.2.3, §8.2.4), not a copy. The
    answer, `xquf-revalidated' version 1: `error' the code it raised (null
    for none), `scraped' true when that is ERROR-CODE's scrape of a
-   condition carrying no code (internal record plan-0563), and `trees', each owed base's tree revalidated (NODE-JSON) by
+   condition carrying no code (internal record of 2026-11-26), and `trees', each owed base's tree revalidated (NODE-JSON) by
    its id — none on an error, where the sender puts its roots back (XQUF
    3.0 §8.2.3: `the resulting XDM instance reflects no changes'). Another
    format or version, or a mode that is neither strict nor lax, is refused
@@ -931,7 +943,7 @@
       (error "pul-wire: revalidation ~a is neither strict nor lax, so nothing is owed" (jget owed "mode")))
     (let* ((owed-bases (rest (jget owed "owed")))
            (roots (mapcar (lambda (o) (rebuild (jget o "tree"))) owed-bases))
-           ;; (CODE SCRAPED): ERROR-CODE's values, its mark kept (internal record plan-0563)
+           ;; (CODE SCRAPED): ERROR-CODE's values, its mark kept (internal record of 2026-11-26)
            (raised (multiple-value-list
                     (handler-case
                         ;; outside any read extent, as APPLY-UPDATES revalidates
@@ -957,7 +969,7 @@
      "copy $c := . modify insert node <p:x xmlns:p='urn:p' a='1'>t</p:x> into $c/r return $c")
     ("insert-into-and-rename" "<r xmlns:q=\"urn:q\"><a/></r>"
      "insert node <p:x xmlns:p='urn:p' a='1'>t</p:x> into /r, rename node /r/a as 'b'"))
-  "internal record plan-0433's spike cases (H1): (NAME INPUT QUERY), the query evaluated
+  "internal record of 2026-11-21's spike cases (H1): (NAME INPUT QUERY), the query evaluated
    with the parsed INPUT, mutable, as its context item. The first is a
    copy modify (XQUF 3.0 §5.6), whose list is the modify clause's and whose
    base is the copy; the second a main module's list (XQUF 3.0 §2.5) of two
@@ -1038,7 +1050,7 @@
    for byte; each case's list, applied by APPLY-PUL to a fresh parse of
    its input, gives the engine's own result tree; each refusal is refused
    for its reason and leaves the base as it was. Trees are compared in
-   the form of the file's lists' version (*FORM-VERSION*: internal record plan-0433's
+   the form of the file's lists' version (*FORM-VERSION*: internal record of 2026-11-21's
    spike.json is version 1). One row per check printed; the number failed
    returned."
   (let* ((text (string-right-trim '(#\Newline)

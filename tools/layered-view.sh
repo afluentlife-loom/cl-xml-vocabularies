@@ -1,6 +1,6 @@
 #!/bin/sh
 # tools/layered-view.sh — regenerate, refresh or check the layered view
-# (tools/layered-view.lisp; internal record plan-0170). Pinned to THIS checkout: ASDF
+# (tools/layered-view.lisp; internal record of 2026-11-10). Pinned to THIS checkout: ASDF
 # resolves its systems here (CL_SOURCE_REGISTRY), never in the primary.
 #
 #   tools/layered-view.sh regen                # internal record docs/view/ and CLAUDE.md (the L0); topics.md and topics/ where the memory is
@@ -10,7 +10,7 @@
 # The memory: $LAYERED_VIEW_MEMORY, else the PRIMARY checkout's
 # ~/.claude/projects/<its path, / and . as ->/memory/ (a worktree finds its
 # primary's through git's common directory) — layered-view:default-memory.
-# topics.md (the index) and topics/GROUP.md (its group pages, internal record plan-0189) are
+# topics.md (the index) and topics/GROUP.md (its group pages, internal record of 2026-11-11) are
 # memory-derived and never committed (.gitignore). --if-stale regenerates them
 # when a topic file, the generator or a group page is newer than the index
 # (WRITE-TOPICS writes the pages first), or a group page the index names is

@@ -1,0 +1,658 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0787">
+  <description>internal record of 2026-12-05's text-derived cells (36 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0787-K1-conflict-top-vs-used" ccx:spec-anchor="spec:xslt-30#err-XTSE0220 spec:xslt-30#import-schema spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell K1-conflict-top-vs-used; expected from the text: XSLT 3.0 err:XTSE0220; XSLT 3.0 §3.15 Importing Schema Components; XSLT 3.0 §3.5.5 Declarations Local to a Package (the principal imports urn:s's T as a string type, P as an integer type, from different documents: one name for different components in different packages; the union must be a valid schema (no code of its own: XTSE0220's synthetic schema, 'multiple definitions of the same name')); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-K1-conflict-top-vs-used.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0220"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-K1r-conflict-top-imports-first" ccx:spec-anchor="spec:xslt-30#err-XTSE0220 spec:xslt-30#import-schema spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell K1r-conflict-top-imports-first; expected from the text: XSLT 3.0 err:XTSE0220; XSLT 3.0 §3.15 Importing Schema Components; XSLT 3.0 §3.5.5 Declarations Local to a Package (K1 with the principal's xsl:import-schema before its xsl:use-package); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-K1r-conflict-top-imports-first.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0220"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-K2-conflict-two-used-packages" ccx:spec-anchor="spec:xslt-30#err-XTSE0220 spec:xslt-30#import-schema spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell K2-conflict-two-used-packages; expected from the text: XSLT 3.0 err:XTSE0220; XSLT 3.0 §3.15 Importing Schema Components; XSLT 3.0 §3.5.5 Declarations Local to a Package (two used packages P and Q import conflicting definitions of s:T); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+      <package role="secondary" file="q-K2.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-K2-conflict-two-used-packages.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0220"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-K3-conflict-through-a-chain" ccx:spec-anchor="spec:xslt-30#err-XTSE0220 spec:xslt-30#import-schema spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell K3-conflict-through-a-chain; expected from the text: XSLT 3.0 err:XTSE0220; XSLT 3.0 §3.15 Importing Schema Components; XSLT 3.0 §3.5.5 Declarations Local to a Package (the conflict reached through a chain: the principal (string T) uses Q, which uses P (integer T)); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+      <package role="secondary" file="q-K3.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-K3-conflict-through-a-chain.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0220"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-K4-disjoint-names-one-namespace" ccx:spec-anchor="spec:xslt-30#package-local-declarations spec:xslt-30#import-schema">
+    <description>internal record of 2026-12-05 s2-cells.txt cell K4-disjoint-names-one-namespace; expected from the text: XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §3.15 Importing Schema Components (P imports element a, the principal element b, both urn:s, no shared name: the union is valid and validation is against at least the union); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K4.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-K4-disjoint-names-one-namespace.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-X2a-consistent-castable" ccx:spec-anchor="spec:xslt-30#package-local-declarations spec:xslt-30#import-schema">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X2a-consistent-castable; expected from the text: XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §3.15 Importing Schema Components (one schema document imported by P and by the principal: the same components; castable answers by s:T in each package); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-X2a-consistent-castable.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-X2b-consistent-instance-of" ccx:spec-anchor="spec:xslt-30#package-local-declarations spec:xslt-30#import-schema">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X2b-consistent-instance-of; expected from the text: XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §3.15 Importing Schema Components (one schema document imported by P and by the principal: a value made by P's constructor is an instance of the principal's s:T); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-X2b-consistent-instance-of.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-X2br-consistent-instance-of-import-first" ccx:spec-anchor="spec:xslt-30#package-local-declarations spec:xslt-30#import-schema">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X2br-consistent-instance-of-import-first; expected from the text: XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §3.15 Importing Schema Components (X2b with the principal's import first); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-X2br-consistent-instance-of-import-first.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-X2c-consistent-typed-parameter" ccx:spec-anchor="spec:xslt-30#package-local-declarations spec:xslt-30#import-schema">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X2c-consistent-typed-parameter; expected from the text: XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §3.15 Importing Schema Components (one schema document imported by both: the principal's s:T('7') satisfies P's as=&quot;s:T&quot;); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-X2c-consistent-typed-parameter.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>7</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-X2e-consistent-schema-element" ccx:spec-anchor="spec:xslt-30#package-local-declarations spec:xslt-30#import-schema">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X2e-consistent-schema-element; expected from the text: XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §3.15 Importing Schema Components (one schema document imported by both: P's validated s:e matches schema-element(s:e)); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-X2e-consistent-schema-element.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-X2f-consistent-dynamic-doors" ccx:spec-anchor="spec:xslt-30#package-local-declarations spec:xslt-30#import-schema spec:xslt-30#func-type-available spec:xslt-30#function-lookup spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X2f-consistent-dynamic-doors; expected from the text: XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §3.15 Importing Schema Components; XSLT 3.0 §24.1.4 fn:type-available; XSLT 3.0 §10.3.6 Dynamic Access to Functions; XSLT 3.0 §10.4.1 Static context for the target expression (one schema document imported by both: type-available, function-lookup of the constructor and xsl:evaluate schema-aware in P all see s:T); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="dynamic_evaluation"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-X2f-consistent-dynamic-doors.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true true true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-X6-type-available-in-used" ccx:spec-anchor="spec:xslt-30#func-type-available spec:xslt-30#package-local-declarations spec:xslt-30#stylesheets-and-schemas">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X6-type-available-in-used; expected from the text: XSLT 3.0 §24.1.4 fn:type-available; XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §2.10 Stylesheets and XML Schemas (P imports nothing: type-available in P is false; in the importing principal true); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-X6-type-available-in-used.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>false true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S2-function-lookup-constructor-in-used" ccx:spec-anchor="spec:xslt-30#function-lookup spec:xslt-30#package-local-declarations spec:xpath-31#id-constructor-functions">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S2-function-lookup-constructor-in-used; expected from the text: XSLT 3.0 §10.3.6 Dynamic Access to Functions; XSLT 3.0 §3.5.5 Declarations Local to a Package; XPath 3.1 §3.14.4 Constructor Functions (function-lookup of s:T#1 in P (no import) finds no constructor; in the principal it does); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S2-function-lookup-constructor-in-used.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>false true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S3-evaluate-schema-aware-in-used" ccx:spec-anchor="spec:xslt-30#err-XTDE3160 spec:xslt-30#evaluate-static-context spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S3-evaluate-schema-aware-in-used; expected from the text: XSLT 3.0 err:XTDE3160; XSLT 3.0 §10.4.1 Static context for the target expression; XSLT 3.0 §3.5.5 Declarations Local to a Package (xsl:evaluate schema-aware in P takes P's in-scope schema definitions, which lack s:T: a static error in the target expression); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="dynamic_evaluation"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S3-evaluate-schema-aware-in-used.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S3c-evaluate-schema-aware-in-top" ccx:spec-anchor="spec:xslt-30#evaluate-static-context spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S3c-evaluate-schema-aware-in-top; expected from the text: XSLT 3.0 §10.4.1 Static context for the target expression; XSLT 3.0 §3.5.5 Declarations Local to a Package (xsl:evaluate schema-aware in the importing principal sees s:T); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="dynamic_evaluation"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S3c-evaluate-schema-aware-in-top.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S3n-evaluate-cast-to-unknown-type" ccx:spec-anchor="spec:xslt-30#err-XTDE3160 spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S3n-evaluate-cast-to-unknown-type; expected from the text: XSLT 3.0 err:XTDE3160; XSLT 3.0 §10.4.1 Static context for the target expression (a static error (a cast to an unknown type) in xsl:evaluate's target expression is XTDE3160); cl=departs at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="dynamic_evaluation"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S3n-evaluate-cast-to-unknown-type.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S4-homed-template-in-used" ccx:spec-anchor="spec:xslt-30#func-type-available spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S4-homed-template-in-used; expected from the text: XSLT 3.0 §24.1.4 fn:type-available; XSLT 3.0 §3.5.5 Declarations Local to a Package (type-available in a template of P (no import) is false, whoever calls it); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S4-homed-template-in-used.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S5-global-in-used" ccx:spec-anchor="spec:xslt-30#func-type-available spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S5-global-in-used; expected from the text: XSLT 3.0 §24.1.4 fn:type-available; XSLT 3.0 §3.5.5 Declarations Local to a Package (type-available in a global variable of P (no import) is false); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S5-global-in-used.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S5o-global-in-used-through-an-override-clone" ccx:spec-anchor="spec:xslt-30#func-type-available spec:xslt-30#package-local-declarations spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S5o-global-in-used-through-an-override-clone; expected from the text: XSLT 3.0 §24.1.4 fn:type-available; XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (S5 with the principal overriding another of P's globals: P's own global still sees P's (empty) schema set); cl=departs at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S5o-global-in-used-through-an-override-clone.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S6-typed-override-variable" ccx:spec-anchor="spec:xslt-30#package-overriding-components spec:xslt-30#package-local-declarations spec:xslt-30#dt-identical-types">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S6-typed-override-variable; expected from the text: XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package; XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §3.5.3.3's definition of identical types (two plain unions of the same members are identical) (an overriding variable of declared type s:T (one document imported by both) is compatible); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S6-typed-override-variable.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>9 9</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S6u-override-variable-of-a-type-only-the-user-imports" ccx:spec-anchor="spec:xslt-30#package-overriding-components spec:xslt-30#dt-identical-types spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S6u-override-variable-of-a-type-only-the-user-imports; expected from the text: XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package; XSLT 3.0 §3.5.3.3's definition of identical types (two plain unions of the same members are identical); XSLT 3.0 §3.5.5 Declarations Local to a Package (the overriding variable's union u2 and the overridden one's u1 have the same member types, so the types are identical; P reads the overriding value); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-S6u.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S6u-override-variable-of-a-type-only-the-user-imports.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S6r-as-S6u-the-import-after-the-use-package" ccx:spec-anchor="spec:xslt-30#package-overriding-components spec:xslt-30#dt-identical-types spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S6r-as-S6u-the-import-after-the-use-package; expected from the text: XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package; XSLT 3.0 §3.5.3.3's definition of identical types (two plain unions of the same members are identical); XSLT 3.0 §3.5.5 Declarations Local to a Package (S6u with the principal's xsl:import-schema after its xsl:use-package); cl=departs at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-S6u.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S6r-as-S6u-the-import-after-the-use-package.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-X3-used-types-not-imported-by-top" ccx:spec-anchor="spec:xslt-30#package-local-declarations spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X3-used-types-not-imported-by-top; expected from the text: XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (P's own castable, constructor and typed result work by P's import though the principal imports nothing); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-X3-used-types-not-imported-by-top.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true false 5</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-X4-top-names-used-type" ccx:spec-anchor="spec:xpath-31#ERRXQST0052 spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X4-top-names-used-type; expected from the text: XPath 3.1 err:XQST0052; XSLT 3.0 §3.5.5 Declarations Local to a Package (the principal names s:T in a cast without importing it; P's import does not reach the principal); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-X4-top-names-used-type.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XQST0052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S8-used-names-top-type-statically" ccx:spec-anchor="spec:xpath-31#ERRXQST0052 spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S8-used-names-top-type-statically; expected from the text: XPath 3.1 err:XQST0052; XSLT 3.0 §3.5.5 Declarations Local to a Package (P names s:T in a cast without importing it; the principal's import does not reach P); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-S8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S8-used-names-top-type-statically.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XQST0052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S9-type-attribute-top-without-import" ccx:spec-anchor="spec:xslt-30#err-XTSE1520 spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S9-type-attribute-top-without-import; expected from the text: XSLT 3.0 err:XTSE1520; XSLT 3.0 §3.5.5 Declarations Local to a Package (type=&quot;s:T&quot; in the principal, which imports nothing); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S9-type-attribute-top-without-import.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE1520"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-S10-type-attribute-top-with-import" ccx:spec-anchor="spec:xslt-30#package-local-declarations spec:xslt-30#stylesheets-and-schemas">
+    <description>internal record of 2026-12-05 s2-cells.txt cell S10-type-attribute-top-with-import; expected from the text: XSLT 3.0 §3.5.5 Declarations Local to a Package; XSLT 3.0 §2.10 Stylesheets and XML Schemas (type=&quot;s:T&quot; in the importing principal); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-S10-type-attribute-top-with-import.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-X5-validation-top-of-used-schema" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X5-validation-top-of-used-schema; expected from the text: XSLT 3.0 §3.5.5 Declarations Local to a Package (validation at run time is against at least the union of all packages' imports: the principal validates s:e by P's import); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-X5-validation-top-of-used-schema.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-V2-validation-in-used-of-top-schema" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell V2-validation-in-used-of-top-schema; expected from the text: XSLT 3.0 §3.5.5 Declarations Local to a Package (P validates s:e by the principal's import (the union)); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-V2-validation-in-used-of-top-schema.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-V3-validation-nowhere-imported" ccx:spec-anchor="spec:xslt-30#err-XTTE1512 spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell V3-validation-nowhere-imported; expected from the text: XSLT 3.0 err:XTTE1512; XSLT 3.0 §3.5.5 Declarations Local to a Package (strict validation of s:e with no package importing urn:s); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-V3-validation-nowhere-imported.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTTE1512"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-V4-validation-top-and-used-both" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-05 s2-cells.txt cell V4-validation-top-and-used-both; expected from the text: XSLT 3.0 §3.5.5 Declarations Local to a Package (both import the one document; the principal validates s:e); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-K1.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-V4-validation-top-and-used-both.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-C6c-control-arity2-beside-import" ccx:spec-anchor="spec:xslt-30#stylesheet-functions spec:xpath-31#id-constructor-functions">
+    <description>internal record of 2026-12-05 s2-cells.txt cell C6c-control-arity2-beside-import; expected from the text: XSLT 3.0 §10.3 Stylesheet Functions; XPath 3.1 §3.14.4 Constructor Functions (a stylesheet function s:T#2 beside the imported type's constructor s:T#1: different arity); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-C6c-control-arity2-beside-import.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>L2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-C6d-control-accepted-as-hidden" ccx:spec-anchor="spec:xslt-30#accepting-components spec:xpath-31#id-constructor-functions">
+    <description>internal record of 2026-12-05 s2-cells.txt cell C6d-control-accepted-as-hidden; expected from the text: XSLT 3.0 §3.5.3.2 Accepting Components; XPath 3.1 §3.14.4 Constructor Functions (P's s:T#1 accepted hidden, so s:T('5') is the constructor of the principal's imported s:T); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-C6d.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-C6d-control-accepted-as-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>5</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-C6e-control-element-name-has-no-constructor" ccx:spec-anchor="spec:xslt-30#stylesheet-functions spec:xpath-31#id-constructor-functions">
+    <description>internal record of 2026-12-05 s2-cells.txt cell C6e-control-element-name-has-no-constructor; expected from the text: XSLT 3.0 §10.3 Stylesheet Functions; XPath 3.1 §3.14.4 Constructor Functions (an element declaration has no constructor function, so s:e#1 is the stylesheet function); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-C6e-control-element-name-has-no-constructor.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>L1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-C6f-control-private-in-used" ccx:spec-anchor="spec:xslt-30#accepting-components spec:xpath-31#id-constructor-functions">
+    <description>internal record of 2026-12-05 s2-cells.txt cell C6f-control-private-in-used; expected from the text: XSLT 3.0 §3.5.3.2 Accepting Components; XPath 3.1 §3.14.4 Constructor Functions (P's private s:T#1 is hidden in the principal, so s:T('5') is the constructor); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-C6f.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-C6f-control-private-in-used.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>5</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0787-X10b-control-no-schema-override" ccx:spec-anchor="spec:xslt-30#function-visibility-and-overriding spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell X10b-control-no-schema-override; expected from the text: XSLT 3.0 §10.3.4 Visibility and Overriding of Functions; XSLT 3.0 §3.5.3.3 Overriding Components from a Used Package (no schema: the override of P's s:T#1 is called); cl=meets at the head 37e5e32e5</description>
+    <created by="plan-0787" on="2026-12-05"/>
+    <environment>
+      <package role="secondary" file="p-X10b.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0787-X10b-control-no-schema-override.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O1</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

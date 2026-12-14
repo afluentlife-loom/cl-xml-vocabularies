@@ -1,0 +1,2654 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0780">
+  <description>internal record of 2026-12-06's text-derived cells (189 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0780-fn-public" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-public (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>P</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-final" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-final (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-final.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>F</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-private" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-private (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-default-private" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-default-private (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-default-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-public-ref" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-public-ref (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-public-ref.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>P</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-private-ref" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-private-ref (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-private-ref.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-public-wrong-arity" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-public-wrong-arity (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-public-wrong-arity.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-reads-global" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-reads-global (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-reads-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-param-type" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-param-type (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-param-type.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-param-ok" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-param-ok (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-param-ok.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>25</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-unknown" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-unknown (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-unknown.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-builtin-concat" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-builtin-concat (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-builtin-concat.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>ab</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-builtin-math" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-builtin-math (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-builtin-math.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>8</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-builtin-map" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-builtin-map (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-builtin-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-builtin-array" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-builtin-array (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-builtin-array.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>2</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-constructor" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-constructor (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-constructor.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>4</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-shared-json" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-shared-json (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-shared-json.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>7</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-lookup-public" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-lookup-public (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-lookup-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>P</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-current" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-current (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-current.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-key" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-document" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-document (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-document.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-system-property" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-system-property (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-system-property.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-current-output-uri" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-current-output-uri (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-current-output-uri.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-current-group" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-current-group (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-current-group.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-current-grouping-key" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-current-grouping-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-current-grouping-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-current-merge-group" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-current-merge-group (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-current-merge-group.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-current-merge-key" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-current-merge-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-current-merge-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-regex-group" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-regex-group (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-regex-group.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-unparsed-entity-uri" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-unparsed-entity-uri (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-unparsed-entity-uri.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-unparsed-entity-public-id" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-unparsed-entity-public-id (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-unparsed-entity-public-id.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-element-available" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-element-available (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-element-available.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-function-available" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-function-available (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-function-available.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-type-available" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-type-available (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-type-available.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-available-system-properties" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-available-system-properties (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-available-system-properties.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-accumulator-before" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-accumulator-before (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-accumulator-before.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-accumulator-after" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-accumulator-after (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-accumulator-after.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-copy-of" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-copy-of (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-copy-of.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-snapshot" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-snapshot (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-snapshot.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-fn-xslt-fn-key" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-fn-xslt-fn-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-fn-xslt-fn-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-absent-prefix" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-absent-prefix (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-absent-prefix.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>pa</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-absent-unbound" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-absent-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-absent-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-absent-xmlns-ignored" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-absent-xmlns-ignored (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-absent-xmlns-ignored.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><x xmlns="urn:d">0</x></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-absent-xdn-instruction" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-absent-xdn-instruction (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-absent-xdn-instruction.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>db</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-absent-xdn-stylesheet" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-absent-xdn-stylesheet (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-absent-xdn-stylesheet.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>db</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-absent-xdn-inner-empty" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-absent-xdn-inner-empty (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-absent-xdn-inner-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>nc</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-ctx-prefix" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-ctx-prefix (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-ctx-prefix.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>pa</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-ctx-default" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-ctx-default (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-ctx-default.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>db</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-ctx-default-over-xdn" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-ctx-default-over-xdn (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-ctx-default-over-xdn.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-ctx-instruction-prefix-lost" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-ctx-instruction-prefix-lost (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-ctx-instruction-prefix-lost.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-ctx-xs-lost" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-ctx-xs-lost (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-ctx-xs-lost.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-ctx-document" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-ctx-document (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-ctx-document.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-ctx-eqname" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-ctx-eqname (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-ctx-eqname.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>pa</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-ctx-empty" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-ctx-empty (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-ctx-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTTE3170"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-ctx-two" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-ctx-two (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-ctx-two.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTTE3170"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-n-ctx-atomic" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-n-ctx-atomic (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-n-ctx-atomic.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTTE3170"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-child" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-child (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-child.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>12</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-map" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-map (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>12</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-both-distinct" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-both-distinct (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-both-distinct.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>13</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-both-same" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-both-same (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-both-same.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-map-ns" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-map-ns (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-map-ns.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>5</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-child-ns" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-child-ns (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-child-ns.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>5</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-map-string-key" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-map-string-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-map-string-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTTE3165"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-map-not-map" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-map-not-map (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-map-not-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTTE3165"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-map-two" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-map-two (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-map-two.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTTE3165"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-map-empty-seq" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-map-empty-seq (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-map-empty-seq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTTE3165"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-map-empty-map" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-map-empty-map (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-map-empty-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-map-seq-value" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-map-seq-value (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-map-seq-value.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>3</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-map-undeclared" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-map-undeclared (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-map-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-child-as-convert" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-child-as-convert (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-child-as-convert.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>true</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-child-as-fail" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-child-as-fail (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-child-as-fail.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTTE0590"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-global-not-in-scope" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-global-not-in-scope (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-global-not-in-scope.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-local-not-in-scope" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-local-not-in-scope (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-local-not-in-scope.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-shadow-global-fn" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-shadow-global-fn (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-shadow-global-fn.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>21</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-closure" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-closure (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-closure.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>60</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-closure-map" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-closure-map (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-closure-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>60</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-p-per-call" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-p-per-call (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-p-per-call.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>10 20 30 </out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-c-none" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-c-none (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-c-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>false</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-c-stylesheet" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-c-stylesheet (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-c-stylesheet.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>true</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-c-template" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-c-template (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-c-template.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>true</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-c-literal-element" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-c-literal-element (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-c-literal-element.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><x>true</x></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-c-instruction" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-c-instruction (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-c-instruction.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>true</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-c-inner-codepoint" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-c-inner-codepoint (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-c-inner-codepoint.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>false</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-c-compare" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-c-compare (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-c-compare.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-c-general" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-c-general (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-c-general.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>true</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-c-uca" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-c-uca (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-c-uca.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>true</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-b-absent" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-b-absent (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-b-absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>true</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-b-attr" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-b-attr (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-b-attr.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>http://example.com/b/</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-b-avt" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-b-avt (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-b-avt.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>http://example.com/c/</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-b-resolve" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-b-resolve (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-b-resolve.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>http://example.com/b/x</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-b-xml-base" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-b-xml-base (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-b-xml-base.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><x xml:base="http://example.com/x/">http://example.com/x/</x></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-a-match" ccx:spec-anchor="spec:xslt-30#dynamic-xpath">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-a-match (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-a-match.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>3</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-a-convert-node" ccx:spec-anchor="spec:xslt-30#dynamic-xpath">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-a-convert-node (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-a-convert-node.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>db</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-a-convert-untyped" ccx:spec-anchor="spec:xslt-30#dynamic-xpath">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-a-convert-untyped (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-a-convert-untyped.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1.51</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-a-promote" ccx:spec-anchor="spec:xslt-30#dynamic-xpath">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-a-promote (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-a-promote.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>true</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-a-fail-type" ccx:spec-anchor="spec:xslt-30#dynamic-xpath">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-a-fail-type (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-a-fail-type.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-a-fail-cardinality" ccx:spec-anchor="spec:xslt-30#dynamic-xpath">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-a-fail-cardinality (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-a-fail-cardinality.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-a-empty-ok" ccx:spec-anchor="spec:xslt-30#dynamic-xpath">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-a-empty-ok (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-a-empty-ok.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-a-absent" ccx:spec-anchor="spec:xslt-30#dynamic-xpath">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-a-absent (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-a-absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1 a</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-k-absent" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-k-absent (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-k-absent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPDY0002"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-k-one" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-k-one (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-k-one.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-k-empty" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-k-empty (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-k-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPDY0002"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-k-many" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-k-many (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-k-many.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTTE3210"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-k-focus" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-k-focus (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-k-focus.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1 1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-x-parse-error" ccx:spec-anchor="spec:xslt-30#dynamic-xpath">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-x-parse-error (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-x-parse-error.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-x-dynamic-error" ccx:spec-anchor="spec:xslt-30#dynamic-xpath">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-x-dynamic-error (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-x-dynamic-error.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-x-schema-aware-no" ccx:spec-anchor="spec:xslt-30#dynamic-xpath">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-x-schema-aware-no (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-x-schema-aware-no.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-x-enabled-fallback" ccx:spec-anchor="spec:xslt-30#dynamic-xpath">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-x-enabled-fallback (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-x-enabled-fallback.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-system-property" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-system-property (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-system-property.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>y</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-function-available" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-function-available (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-function-available.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>y</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-element-available" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-element-available (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-element-available.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>y</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-type-available" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-type-available (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-type-available.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>y</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-available-system-properties" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-available-system-properties (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-available-system-properties.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>y</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-concat" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-concat (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-concat.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>y</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-current-output-uri" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-current-output-uri (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-current-output-uri.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-document" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-document (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-document.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-key" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-current" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-current (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-current.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-stylesheet-function" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-stylesheet-function (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-stylesheet-function.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-shadow-current-output-uri" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-shadow-current-output-uri (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-shadow-current-output-uri.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-shadow-system-property" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-shadow-system-property (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-shadow-system-property.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>3</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-fa-current-output-uri" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-fa-current-output-uri (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-fa-current-output-uri.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>y</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-st-fa-stylesheet-function" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-st-fa-stylesheet-function (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-st-fa-stylesheet-function.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>y</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-attr" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-attr (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-attr.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-wildcard" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-wildcard (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-wildcard.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-kind-test" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-kind-test (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-kind-test.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-cast" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-cast (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-cast.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-instance-of" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-instance-of (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-instance-of.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-function" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-function (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-function.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-variable" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-variable (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-variable.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-fn-undeclared" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-fn-undeclared (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-fn-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-xs-undeclared" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-xs-undeclared (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-xs-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-map-undeclared" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-map-undeclared (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-map-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-ctx-q-on-context-only" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-ctx-q-on-context-only (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-ctx-q-on-context-only.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-ctx-f-lost-function" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-ctx-f-lost-function (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-ctx-f-lost-function.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-ctx-xml" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-ctx-xml (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-ctx-xml.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-absent-xml" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-absent-xml (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-absent-xml.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-ancestor-binds" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-ancestor-binds (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-ancestor-binds.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><w>pa</w></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-instruction-over-node" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-instruction-over-node (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-instruction-over-node.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><w xmlns:p="urn:x">0</w></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-ctx-over-instruction" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-ctx-over-instruction (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-ctx-over-instruction.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><w xmlns:p="urn:x">pa</w></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-nb-eqname-unbound" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-nb-eqname-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-nb-eqname-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>pa</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-cb-xml-base-template" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-cb-xml-base-template (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-cb-xml-base-template.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>http://example.com/t/</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-cb-xml-base-instruction" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-cb-xml-base-instruction (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-cb-xml-base-instruction.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>http://example.com/e/</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-cb-xml-base-resolve" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-cb-xml-base-resolve (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-cb-xml-base-resolve.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><x xml:base="http://example.com/x/">http://example.com/x/y</x></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-cb-attr-over-xml-base" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-cb-attr-over-xml-base (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-cb-attr-over-xml-base.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><x xml:base="http://example.com/x/">http://example.com/b/</x></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-cb-included-module" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-cb-included-module (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-cb-included-module.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>true</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-pd-content-no-as" ccx:spec-anchor="spec:xslt-30#variable-values">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-pd-content-no-as (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-pd-content-no-as.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>true</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-pd-content-no-as-string" ccx:spec-anchor="spec:xslt-30#variable-values">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-pd-content-no-as-string (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-pd-content-no-as-string.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>5</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-pd-content-as-element" ccx:spec-anchor="spec:xslt-30#variable-values">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-pd-content-as-element (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-pd-content-as-element.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>e</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-pd-content-as-sequence" ccx:spec-anchor="spec:xslt-30#variable-values">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-pd-content-as-sequence (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-pd-content-as-sequence.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>3</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-pd-content-as-fail" ccx:spec-anchor="spec:xslt-30#variable-values">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-pd-content-as-fail (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-pd-content-as-fail.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTTE0590"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-pd-empty-no-as" ccx:spec-anchor="spec:xslt-30#variable-values">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-pd-empty-no-as (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-pd-empty-no-as.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>true</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-pd-empty-as" ccx:spec-anchor="spec:xslt-30#variable-values">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-pd-empty-as (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-pd-empty-as.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-pd-content-map-wins" ccx:spec-anchor="spec:xslt-30#evaluate-dynamic-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-pd-content-map-wins (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-pd-content-map-wins.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-pd-content-reads-focus" ccx:spec-anchor="spec:xslt-30#variable-values">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-pd-content-reads-focus (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-pd-content-reads-focus.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>db</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-current-group" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-current-group (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-current-group.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-current-grouping-key" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-current-grouping-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-current-grouping-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-current-merge-group" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-current-merge-group (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-current-merge-group.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-current-merge-key" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-current-merge-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-current-merge-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-regex-group" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-regex-group (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-regex-group.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-unparsed-entity-uri" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-unparsed-entity-uri (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-unparsed-entity-uri.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-unparsed-entity-public-id" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-unparsed-entity-public-id (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-unparsed-entity-public-id.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-accumulator-before" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-accumulator-before (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-accumulator-before.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-accumulator-after" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-accumulator-after (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-accumulator-after.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-copy-of" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-copy-of (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-copy-of.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-snapshot" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-snapshot (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-snapshot.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-document-two" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-document-two (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-document-two.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-key-three" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-key-three (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-key-three.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-fn-key" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-fn-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-fn-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-key-ref" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-key-ref (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-key-ref.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-current-ref" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-current-ref (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-current-ref.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-function-lookup-key" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-function-lookup-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-function-lookup-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>y</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-static-variable-key" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-static-variable-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-static-variable-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-static-param-document" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-static-param-document (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-static-param-document.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-static-variable-current" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-static-variable-current (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-static-variable-current.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-shadow-current" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-shadow-current (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-shadow-current.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-shadow-document" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-shadow-document (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-shadow-document.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-shadow-key" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-shadow-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-shadow-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-generate-id" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-generate-id (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-generate-id.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>y</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-doc" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-doc (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-doc.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-xml><![CDATA[<out>y</out>]]></assert-xml><error code="FODC0002"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-math" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-math (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-math.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>y</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-se-not-in-false-branch" ccx:spec-anchor="spec:xslt-30#static-expression">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-se-not-in-false-branch (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-se-not-in-false-branch.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-te-current-ref" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-te-current-ref (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-te-current-ref.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-te-document-ref" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-te-document-ref (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-te-document-ref.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-te-key-ref" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-te-key-ref (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-te-key-ref.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-te-fn-prefixed-key" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-te-fn-prefixed-key (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-te-fn-prefixed-key.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-d-no-fallback" ccx:spec-anchor="spec:xslt-30#evaluation-as-optional-feature">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-d-no-fallback (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="dynamic_evaluation" satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-d-no-fallback.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3175"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-d-fallback" ccx:spec-anchor="spec:xslt-30#evaluation-as-optional-feature">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-d-fallback (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="dynamic_evaluation" satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-d-fallback.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>fb</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-d-try" ccx:spec-anchor="spec:xslt-30#evaluation-as-optional-feature">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-d-try (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="dynamic_evaluation" satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-d-try.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>caught</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0780-d-uninvoked" ccx:spec-anchor="spec:xslt-30#evaluation-as-optional-feature">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0780-d-uninvoked (internal record of 2026-12-06)</description>
+    <created by="plan-0780" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="dynamic_evaluation" satisfied="false"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0780-d-uninvoked.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>z</out>]]></assert-xml>
+    </result>
+  </test-case>
+</test-set>

@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0814">
+  <description>internal record of 2026-12-06's text-derived cells (20 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0814-L-stylesheet-key-match-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-stylesheet-key-match-prefix-unbound (internal record of 2026-12-06 line 6); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-stylesheet-key-match-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-stylesheet-accumulator-rule-match-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-stylesheet-accumulator-rule-match-prefix-unbound (internal record of 2026-12-06 line 7); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-stylesheet-accumulator-rule-match-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-stylesheet-key-use-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-stylesheet-key-use-prefix-unbound (internal record of 2026-12-06 line 8); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-stylesheet-key-use-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-stylesheet-accumulator-initial-value-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-stylesheet-accumulator-initial-value-prefix-unbound (internal record of 2026-12-06 line 9); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-stylesheet-accumulator-initial-value-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-stylesheet-accumulator-rule-select-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-stylesheet-accumulator-rule-select-prefix-unbound (internal record of 2026-12-06 line 10); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-stylesheet-accumulator-rule-select-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-package-template-match-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-package-template-match-prefix-unbound (internal record of 2026-12-06 line 11); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0814-L-package-template-match-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-package-key-match-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-package-key-match-prefix-unbound (internal record of 2026-12-06 line 12); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0814-L-package-key-match-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-package-accumulator-rule-match-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-package-accumulator-rule-match-prefix-unbound (internal record of 2026-12-06 line 13); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0814-L-package-accumulator-rule-match-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-package-key-use-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-package-key-use-prefix-unbound (internal record of 2026-12-06 line 14); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0814-L-package-key-use-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-package-accumulator-initial-value-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-package-accumulator-initial-value-prefix-unbound (internal record of 2026-12-06 line 15); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0814-L-package-accumulator-initial-value-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-package-accumulator-rule-select-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-package-accumulator-rule-select-prefix-unbound (internal record of 2026-12-06 line 16); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0814-L-package-accumulator-rule-select-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-used-package-template-match-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-used-package-template-match-prefix-unbound (internal record of 2026-12-06 line 17); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4669e1f7aef3.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0814-L-used-package-template-match-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-stylesheet-template-match-two-prefixes-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-stylesheet-template-match-two-prefixes-unbound (internal record of 2026-12-06 line 18); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-stylesheet-template-match-two-prefixes-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-control-template-match-local-prefix-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-control-template-match-local-prefix-undeclared (internal record of 2026-12-06 line 19); expected as its cells give it: XPST0008</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-control-template-match-local-prefix-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-control-key-match-local-prefix-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-control-key-match-local-prefix-undeclared (internal record of 2026-12-06 line 20); expected as its cells give it: XPST0008</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-control-key-match-local-prefix-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-control-template-match-local-prefix-declared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-control-template-match-local-prefix-declared (internal record of 2026-12-06 line 21); expected as its cells give it: VALUE &lt;out/&gt;</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-control-template-match-local-prefix-declared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-control-accumulator-rule-match-local-prefix-declared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-control-accumulator-rule-match-local-prefix-declared (internal record of 2026-12-06 line 22); expected as its cells give it: VALUE &lt;out/&gt;</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-control-accumulator-rule-match-local-prefix-declared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-control-template-match-xml-prefix-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-control-template-match-xml-prefix-undeclared (internal record of 2026-12-06 line 23); expected as its cells give it: XPST0008</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-control-template-match-xml-prefix-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-control-number-count-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-control-number-count-prefix-unbound (internal record of 2026-12-06 line 25); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-control-number-count-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0814-L-outside-template-match-err-prefix-unbound" ccx:spec-anchor="spec:xpath-31#ERRXPST0081 spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0814-L-outside-template-match-err-prefix-unbound (internal record of 2026-12-06 line 26); expected as its cells give it: XPST0081</description>
+    <created by="plan-0814" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0814-L-outside-template-match-err-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+</test-set>

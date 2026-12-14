@@ -1,8 +1,8 @@
 ;;;; tools/spec-copies.lisp — is this tree's copy of a specification here?
 ;;;;
 ;;;; The ONE predicate a gate cell asks before it reads a specification
-;;;; (internal record plan-0683, decision 1172). The public snapshot carries no specs/
-;;;; (decision 1164), and a tree without a copy is a host that lacks a
+;;;; (internal record of 2026-12-01, decision of 2026-12-01). The public snapshot carries no specs/
+;;;; (decision of 2026-11-30), and a tree without a copy is a host that lacks a
 ;;;; facility, not a defect: every cell that needs the copy SKIPS, by its
 ;;;; own name, with the copy named — never a pass, never a fail. With the
 ;;;; copy present nothing asks differently.
@@ -47,7 +47,7 @@
 
 (defvar *withheld* '()
   "Copies (named as COPY-PRESENT-P takes them) answered absent although on
-   disk: the falsification hook (internal record plan-0683 S3).")
+   disk: the falsification hook (internal record of 2026-12-01 S3).")
 
 (defvar *manifest* nil
   "data/spec-cache.sexp's rows, read once (MANIFEST).")
@@ -59,7 +59,7 @@
 
 (defun manifest ()
   "data/spec-cache.sexp's rows, each a plist :KEY :FILE :URL :SHA256 :BYTES
-   :LICENCE (internal record plan-0674)."
+   :LICENCE (internal record of 2026-11-30)."
   (or *manifest*
       (setf *manifest*
             (with-open-file (in (merge-pathnames "data/spec-cache.sexp" *project-root*)

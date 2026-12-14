@@ -137,7 +137,7 @@
    §A.3 reserves the name, so a 3.1 expression's `empty-sequence(1)' keeps
    its syntax error; spec:xpath-40#id-reserved-fn-names “Reserved Function
    Names” no longer lists it, and the generated XPath 4.0 grammar reads
-   the call (internal record plan-0230, B7)."
+   the call (internal record of 2026-11-15, B7)."
   (require-xpath-40 "a call of a function named empty-sequence")
   `(:call ,(make-function-name name) ,@args))
 
@@ -149,7 +149,7 @@
    XPST0003 unless the language generation in force is :4.0: XPath 3.1 has
    no node constructor. spec:xpath-40#id-textConstructors “Text Node
    Constructors”, spec:xpath-40#id-computed-comments “Computed Comment
-   Constructors” (internal record plan-0230, N1)."
+   Constructors” (internal record of 2026-11-15, N1)."
   (require-xpath-40 (if (eq kind :text)
                         "a computed text constructor"
                         "a computed comment constructor"))
@@ -167,7 +167,7 @@
    spec:xpath-40#id-computedConstructors “Computed Constructors”: a namespace or processing-instruction node is named by
    CompNodeNCName ::= MarkedNCName | (\"{\" Expr \"}\"), MarkedNCName ::= \"#\"
    NCName, so `#p:a' or `#Q{u}a' there is refused with XPST0003, as the
-   generated grammar refuses it (internal record plan-0309, decision 480)."
+   generated grammar refuses it (internal record of 2026-11-15, decision of 2026-11-14)."
   (ecase (first name)
     (:name-expr (values (second name) nil))
     (:literal-name
@@ -195,7 +195,7 @@
    spells it. Refused with XPST0003 unless the language generation in force
    is :4.0: XPath 3.1 has no node constructor.
    spec:xpath-40#id-computedConstructors “Computed Constructors”;
-   text and comment are COMPUTED-NODE-CONSTRUCTOR's (internal record plan-0309, decision
+   text and comment are COMPUTED-NODE-CONSTRUCTOR's (internal record of 2026-11-15, decision
    480)."
   (require-xpath-40 (ecase kind
                       (:document "a computed document constructor")
@@ -233,10 +233,10 @@
    and IntegerLiteral ::= Digits — no point, no exponent, no sign. The lexer's :NUMBER is any numeric literal: an
    integer for an IntegerLiteral, an XN decimal or a ratio for a
    DecimalLiteral, a double for a DoubleLiteral (as the lookup's
-   KeySpecifier, which asks INTEGERP the same way). Until internal record plan-0222
+   KeySpecifier, which asks INTEGERP the same way). Until internal record of 2026-11-14
    `f#1.5', `f#1e0' and `f#1.0' were read, and the export wrote the ratio,
    the double or the decimal inside {\"h\":\"integer\"} — not JSON
-   (internal record plan-0213's finding 2). A sign never reaches here: `f#-1' is the
+   (internal record of 2026-11-13's finding 2). A sign never reaches here: `f#-1' is the
    grammar's own XPST0003."
   (unless (integerp n)
     (parse-error* "a named function reference's arity is an IntegerLiteral, not ~a" n))
@@ -346,9 +346,9 @@
    EVAL::EVAL-BUT-WITH's.
 
    Refused under any generation but :4.0 (REQUIRE-XPATH-40). THE ONE OWNER
-   of the shape (internal record plan-0209 S2, 2026-11-12): the XQuery reader's ButWithExpr
+   of the shape (internal record of 2026-11-12 S2, 2026-11-12): the XQuery reader's ButWithExpr
    builds it here, in either of its grammars, and this file's grammar's
-   but-with-expr rule does since internal record plan-0217 (decision 328: the lexer's
+   but-with-expr rule does since internal record of 2026-11-13 (decision of 2026-11-09: the lexer's
    :but-with token, made under :4.0 only); XQueryX 3.1 has no element for
    it."
   (require-xpath-40 "a but with expression")
@@ -366,7 +366,7 @@
    section's own `equivalent to: let $V as T := E return $V'.
 
    Refused under any generation but :4.0 (REQUIRE-XPATH-40). THE ONE OWNER
-   of the shape (internal record plan-0329 S2, decision 525): this file's grammar's
+   of the shape (internal record of 2026-11-16 S2, decision of 2026-11-16): this file's grammar's
    coerce-expr rule (the lexer's :coerce, made under :4.0 only) and the
    XQuery reader's CoerceExpr, in either of its grammars, build it here;
    XQueryX 3.1 has no element for it."
@@ -775,7 +775,7 @@
                           ;; singleton map' — and the same of an array: MT's
                           ;; item type, exactly one. `as map(*)?' bound an
                           ;; empty value and every variable to () until
-                          ;; 2026-10-27 (internal record plan-0017 S11, QT4 let-map-020)
+                          ;; 2026-10-27 (internal record of 2026-10-27 S11, QT4 let-map-020)
                           (list :seq-type (second declared-type)))
                       (ecase kind
                         (:sequence nil)
@@ -1039,8 +1039,8 @@
    Refused under any generation but :4.0. THE ONE OWNER (2026-10-15, J2b):
    the XPath grammar's non-atomic-item-type rule and the XQuery reader's
    AnyXNodeType, read under :4.0 as an alternative to [186] ItemType; and
-   as a step's node test, the XPath grammar's node-test rule (internal record plan-0217,
-   decision 328) and the reader's MATCH-SIMPLE-NODE-TEST (internal record plan-0209); XQueryX
+   as a step's node test, the XPath grammar's node-test rule (internal record of 2026-11-13,
+   decision of 2026-11-09) and the reader's MATCH-SIMPLE-NODE-TEST (internal record of 2026-11-12); XQueryX
    3.1 has no element that spells one."
   (require-xpath-40 "the type xnode()")
   (list :kind-test :xnode))
@@ -1199,8 +1199,8 @@
    the evaluation of the module and what it imports). Every
    NAMED-RECORD-TYPE made carries it, and two references are one type only
    when their names AND their origins agree (EVAL::%SAME-RECORD-REFERENCE-P),
-   so a record type declared by two loads is two types (decision 520,
-   internal record plan-0324: QT4 fn-load-xquery-module-940, PR2934).
+   so a record type declared by two loads is two types (decision of 2026-11-15,
+   internal record of 2026-11-15: QT4 fn-load-xquery-module-940, PR2934).
    spec:xpath-40#id-record-test “Record Types”: `A labeled record type …
    has its own identity (loosely, a unique name)'.")
 
@@ -1229,7 +1229,7 @@
    when no field has one.
 
    ORIGIN is the module instance it was declared for, *RECORD-TYPE-ORIGIN*
-   when it was made: NIL, or one fn:load-xquery-module's load (internal record plan-0324).
+   when it was made: NIL, or one fn:load-xquery-module's load (internal record of 2026-11-15).
 
    ANCESTORS, for a DERIVED record type, is the expanded names of its base
    record type and of that type's own bases, nearest first, set when the
@@ -1247,7 +1247,7 @@
    initializing expression, and CONSTRAINED whether it has a constraint:
    what a derived declaration in an IMPORTING module can know of a base it
    did not read (XQ::RECORD-IMPORTED-BASE-FIELDS). The four added by
-   internal record plan-0330 (decision 525)."
+   internal record of 2026-11-16 (decision of 2026-11-16)."
   (name nil)
   (definition nil)
   (defaults nil)
@@ -1369,7 +1369,7 @@
                                                  (references (make-hash-table :test 'equal)))
   "IR with every reference to a named item type replaced by the item type
    it names — THE ONE OWNER of that substitution for both front ends
-   (moved here from XQ:EXPAND-NAMED-ITEM-TYPES, 2026-10-17, WSL X41b, so
+   (moved here from XQ:EXPAND-NAMED-ITEM-TYPES, 2026-10-17, the x86-64 Linux machine X41b, so
    that XSLT 4.0's xsl:item-type, which does not load the XQuery system,
    expands by the same walk). spec:xpath-40#id-matching-item “Item Types”: `If the expanded
    name matches a named item type in the static context, then it is taken
@@ -1597,7 +1597,7 @@
 
    XPath 4.0's four -or-self axes (+OR-SELF-AXES+) are axis names under
    :4.0 only; AXIS-STEP-FORM is what reads a step on one (2026-10-12, Z7).
-   So is the item axis (AXIS-NAME-40-P, internal record plan-0197), whose step stays the
+   So is the item axis (AXIS-NAME-40-P, internal record of 2026-11-12), whose step stays the
    plain (:ITEM TEST . PREDICATES) the evaluator's TRAVERSE-AXIS reads."
   (cond ((find name '("child" "descendant" "attribute" "self" "descendant-or-self"
                       "following-sibling" "following" "namespace"
@@ -1750,7 +1750,7 @@
                ;; XPath 4.0: `but with' after an operand (the lexer, under :4.0 only)
                :but-with
                ;; XPath 4.0: `coerce' before `as' after an operand (the lexer,
-               ;; under :4.0 only; internal record plan-0329)
+               ;; under :4.0 only; internal record of 2026-11-16)
                :coerce
                ;; `text' / `comment' before `{' where an operand starts: the
                ;; computed constructors (the action refuses them but under 4.0)
@@ -2027,7 +2027,7 @@
   ;; XPath 4.0's IntersectExceptExpr ::= ButWithExpr (("intersect" |
   ;; "except") ButWithExpr)* and ButWithExpr ::= InstanceofExpr ("but"
   ;; "with" InstanceofExpr)*, left-associative (BUT-WITH-EXPRESSION has
-  ;; the sentences, and refuses it under 3.1; internal record plan-0217, decision 328).
+  ;; the sentences, and refuses it under 3.1; internal record of 2026-11-13, decision of 2026-11-09).
   ;; The lexer makes :but-with under :4.0 only.
   (but-with-expr
    instanceof-expr
@@ -2046,7 +2046,7 @@
   ;; XPath 4.0's TreatExpr ::= CoerceExpr ("treat" "as" SequenceType)? and
   ;; CoerceExpr ::= CastableExpr ("coerce" "as" SequenceType)?
   ;; (COERCE-EXPRESSION has the sentences, and refuses it under 3.1;
-  ;; internal record plan-0329, decision 525). The lexer makes :coerce under :4.0 only, so
+  ;; internal record of 2026-11-16, decision of 2026-11-16). The lexer makes :coerce under :4.0 only, so
   ;; under 3.1 coerce-expr is castable-expr.
   (treat-expr
    coerce-expr
@@ -2346,7 +2346,7 @@
    jnode-type
    ;; …and the AnyXNodeType, `child::xnode()' and with the axis omitted
    ;; `xnode()' (XNODE-TYPE has the sentences; the navigator matches
-   ;; (:kind-test :xnode) as node(); internal record plan-0217, decision 328). :xnode-kw
+   ;; (:kind-test :xnode) as node(); internal record of 2026-11-13, decision of 2026-11-09). :xnode-kw
    ;; too is made under :4.0 only.
    (:xnode-kw :lparen :rparen (lambda* (nil nil nil) (xnode-type)))
    name-test)
@@ -2649,8 +2649,8 @@
    (:question :star
               (lambda* (nil nil) `(:lookup-op *)))
    ;; `?*` after a NAME or `)` — `$map?*`, `[...]?*` — lexes as
-   ;; :STAR-OR-MULTIPLY, and the fixup made it :MULTIPLY until internal record plan-0361
-   ;; (decision 591), when it learned whether the `?` is an occurrence
+   ;; :STAR-OR-MULTIPLY, and the fixup made it :MULTIPLY until internal record of 2026-11-18
+   ;; (decision of 2026-11-17), when it learned whether the `?` is an occurrence
    ;; indicator (ITEM-TYPE-STATE): a lookup's `?` gets :STAR now, an
    ;; indicator's `?` :MULTIPLY (`cast as xs:T? * 2'). Both tokens are
    ;; kept here as the wildcard; which one arrives is not information
@@ -2662,7 +2662,7 @@
    ;; ...and `?()': KeySpecifier's ParenthesizedExpr is "(" Expr? ")"
    ;; (XPath 3.1 §3.1.3, as in 4.0), so its Expr may be absent — the
    ;; empty key, which selects nothing. The IR is that of `?(())', as
-   ;; the reader builds it. XPST0003 until internal record plan-0222 (B4).
+   ;; the reader builds it. XPST0003 until internal record of 2026-11-14 (B4).
    (:question :lparen :rparen
               (lambda* (nil nil nil) '(:lookup-op (:paren (:sequence))))))
 
@@ -2692,7 +2692,7 @@
    ;; XPath 4.0's computed text and comment constructors (the draft's
    ;; CompTextConstructor and CompCommentConstructor, "text" / "comment"
    ;; EnclosedExpr): COMPUTED-NODE-CONSTRUCTOR builds the reader's IR
-   ;; (internal record plan-0230, N1)
+   ;; (internal record of 2026-11-15, N1)
    (:text-kw :lbrace :rbrace
              (lambda* (nil nil nil) (computed-node-constructor :text nil)))
    (:text-kw :lbrace expr :rbrace
@@ -2703,8 +2703,8 @@
                 (lambda* (nil nil e nil) (computed-node-constructor :comment e)))
    ;; ...and the draft's other five (CompDocConstructor, CompElemConstructor,
    ;; CompAttrConstructor, CompNamespaceConstructor, CompPIConstructor):
-   ;; COMPUTED-CONSTRUCTOR builds the reader's owners' IR (internal record plan-0309,
-   ;; decision 480)
+   ;; COMPUTED-CONSTRUCTOR builds the reader's owners' IR (internal record of 2026-11-15,
+   ;; decision of 2026-11-14)
    (:document-kw computed-enclosed-expr
                  (lambda* (nil e) (computed-constructor :document nil e)))
    (:element-kw computed-node-name computed-enclosed-expr
@@ -2851,7 +2851,7 @@
    ;; Names”), so outside a SequenceType it names a function. The lexer
    ;; cannot see type context; the LALR state can — SEQUENCE-TYPE reads the
    ;; token too, and the two never share a state (grammar-conflict-guard).
-   ;; EMPTY-SEQUENCE-CALL refuses it but under 4.0 (internal record plan-0230, B7).
+   ;; EMPTY-SEQUENCE-CALL refuses it but under 4.0 (internal record of 2026-11-15, B7).
    (:empty-sequence :lparen :rparen
                     (lambda* (name nil nil) (empty-sequence-call name nil)))
    (:empty-sequence :lparen arguments :rparen
@@ -2897,7 +2897,7 @@
   ;;; ================================================================
 
   ;; The arity is an IntegerLiteral, not any :number
-  ;; (NAMED-FUNCTION-REF-ARITY; internal record plan-0222).
+  ;; (NAMED-FUNCTION-REF-ARITY; internal record of 2026-11-14).
   (named-function-ref
    (:ncname :hash :number
             (lambda* (name nil n)
@@ -3120,7 +3120,7 @@
    (item-type :pipe item-type (lambda* (a nil b) (list b a)))
    (choice-alternatives :pipe item-type (lambda* (as nil a) (cons a as))))
 
-  ;; XPath 3.1 §2.5.5.3 FunctionTest: function(*) — any function item —
+  ;; XPath 3.1 §2.5.5.7 Function Test (FunctionTest): function(*) — any function item —
   ;; or a typed function test function(T,...) as T. The typed form is
   ;; parsed faithfully but matched permissively at eval time (any
   ;; function item; arity/type refinement is a recorded approximation).
@@ -3145,7 +3145,7 @@
                  (lambda* (nil nil types nil nil rt)
                    `(:function-test ,(nreverse types) ,rt))))
 
-  ;; XPath 3.1 §2.5.5.5 MapTest and §2.5.5.6 ArrayTest.
+  ;; XPath 3.1 §2.5.5.8 Map Test (MapTest) and XPath 3.1 §2.5.5.9 Array Test (ArrayTest).
   ;;
   ;; These were MISSING ENTIRELY until 2026-08-18, not merely missing
   ;; in standalone position: `instance of map(*)` was a parse error

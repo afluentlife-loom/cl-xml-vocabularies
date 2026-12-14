@@ -36,7 +36,7 @@
 ;;;; expensive to run and the one that ran was vacuous.
 ;;;;
 ;;;; SINCE 2026-10-22 (U1) the tables are the engine's own Unicode seam
-;;;; (src/text/unicode-database.lisp), at the default version, rather than
+;;;; (src/unicode/unicode-database.lisp), at the default version, rather than
 ;;;; cl-unicode: the regex layer answers from the seam, so the seam is what
 ;;;; it is held to.
 ;;;;

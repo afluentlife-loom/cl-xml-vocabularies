@@ -1,7 +1,7 @@
 ;;;; xforms/test/gh1-host-population.lisp — intel-gh H1 (2026-10-22): a
 ;;;; cell that needs a host facility is in the population on every host.
 ;;;;
-;;;; Gate w11 (WSL) ran the xforms suites at 1730 cells where gate i10 (the
+;;;; Gate w11 (the x86-64 Linux machine) ran the xforms suites at 1730 cells where gate i10 (the
 ;;;; Intel MBP) ran 1777, both "skip 0": the cells that need swiftc or
 ;;;; osascript (JXA) were simply absent on Linux, so the totals compared
 ;;;; nothing. Each such cell now goes through HOST-CHECK, a skip naming the
@@ -41,15 +41,15 @@
   `(("fe2's unit cells (one JXA cell)" ,(lambda () (fe2-unit-cells)) 1)
     ("xsw2's client functions (four JXA cells)" ,(lambda () (xsw2-unit-cells)) 4)
     ("fe1's feed cells, top level (four swiftc cells, four JXA cells)" ,(lambda () (fe1-feed-cells "" nil)) 8)
-    ;; the UIKit emitters' live cells, Interface Builder's (internal record plan-0363,
-    ;; decision 594): five failures on a Mac without Xcode until then
+    ;; the UIKit emitters' live cells, Interface Builder's (internal record of 2026-11-18,
+    ;; decision of 2026-11-17): five failures on a Mac without Xcode until then
     ("xuk1's and xuk2's live cells (five ibtool cells)"
      ,(lambda () (test-xquery-reader-xuk1-uikit-emitter) (test-xquery-reader-xuk2-uikit-navigation)) 5))
   "The sites the pin runs both ways: cheap ones, one per facility and shape.")
 
 (defun test-xquery-reader-gh1-host-population ()
   "intel-gh H1 (2026-10-22): hiding swiftc and osascript — and ibtool since
-   internal record plan-0363 (decision 594) — leaves every site's population and cell
+   internal record of 2026-11-18 (decision of 2026-11-17) — leaves every site's population and cell
    names as they were, the hidden cells skips."
   (format t "~%--- GH1: a host-facility cell is a named skip, never an absence ---~%")
   (loop for (label thunk host-cells) in +gh1-sites+

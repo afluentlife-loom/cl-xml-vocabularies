@@ -1,5 +1,7 @@
 # A regex engine for Common Lisp, with symbol-named captures — re-scope
 
+<!-- audience: contributor -->
+
 **Re-scoped 2026-09-14 on main at `f4f9284`, read-only.** Supersedes the
 FRAME of `docs/pike-vm-scope.md` (D1–D10, Stage B tables); keeps its
 mechanisms, pins, baselines and guards. Narrative:

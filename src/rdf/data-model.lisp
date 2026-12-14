@@ -35,6 +35,12 @@
   "The IRI of rdf:langString — the implicit datatype for
    language-tagged literals (RDF 1.1 §5).")
 
+(defparameter +rdf-dirLangString+
+  (concatenate 'string +rdf-namespace+ "dirLangString")
+  "The IRI of rdf:dirLangString — RDF 1.2's datatype for a language-tagged
+   literal with a base direction (sparql12 lang-basedir datatype.srj:
+   DATATYPE(\"foo\"@en--ltr) is this IRI; internal record of 2026-12-08).")
+
 (defparameter +xsd-string+
   (concatenate 'string +xsd-namespace+ "string")
   "The IRI of xs:string — the default datatype for plain literals
@@ -161,15 +167,20 @@
      - Typed literal: lexical form + arbitrary datatype IRI
      - Language-tagged literal: lexical form + language tag +
        implicit datatype rdf:langString
+   and RDF 1.2 a fourth, the directional language-tagged literal
+   `\"x\"@en--ltr': a language tag and a base direction, \"ltr\" or \"rtl\",
+   with the implicit datatype rdf:dirLangString (internal record of 2026-12-08).
 
-   We store all three uniformly as (lexical-form, datatype, language).
-   For language-tagged literals, DATATYPE is rdf:langString and
-   LANGUAGE is the BCP-47 tag string. For plain literals,
-   DATATYPE is xs:string and LANGUAGE is NIL. For typed literals,
-   DATATYPE is the user-specified IRI and LANGUAGE is NIL."
+   We store all four uniformly as (lexical-form, datatype, language,
+   direction). For language-tagged literals, DATATYPE is rdf:langString
+   (rdf:dirLangString when DIRECTION is given) and LANGUAGE is the BCP-47
+   tag string. For plain literals, DATATYPE is xs:string and LANGUAGE is
+   NIL. For typed literals, DATATYPE is the user-specified IRI and
+   LANGUAGE is NIL. DIRECTION is NIL but for the fourth shape."
   (lexical-form "" :type string)
   (datatype     +xsd-string+ :type string)
-  (language     nil :type (or null string)))
+  (language     nil :type (or null string))
+  (direction    nil :type (or null string)))
 
 (defun plain-literal (str)
   "Build a plain literal — datatype xs:string, no language."
@@ -181,24 +192,84 @@
                 :datatype datatype-iri
                 :language nil))
 
-(defun lang-literal (lexical-form language-tag)
+(defun lang-literal (lexical-form language-tag &optional direction)
   "Build a language-tagged literal. DATATYPE is implicitly
-   rdf:langString."
+   rdf:langString, or rdf:dirLangString when DIRECTION (\"ltr\" or
+   \"rtl\") is given."
   (make-literal :lexical-form lexical-form
-                :datatype +rdf-langString+
-                :language language-tag))
+                :datatype (if direction +rdf-dirLangString+ +rdf-langString+)
+                :language language-tag
+                :direction direction))
+
+(defun split-lang-dir (token)
+  "TOKEN is what follows `@' after a literal's quotes in Turtle, TriG,
+   N-Triples or a SPARQL query: a language tag, then optionally `--' and a
+   base direction. Returns (values LANGUAGE DIRECTION), DIRECTION NIL when
+   there is none, or signals RDF-ERROR. The one reading every reader shares
+   (internal record of 2026-12-08), as the rdf12 and sparql12 manifests have it:
+     - the direction is exactly `ltr' or `rtl' — `@en--unk' and `@en--LTR'
+       are refused (rdf12 N-Triples ntriples-langdir-bad-1 / -2, their Turtle
+       and TriG twins; sparql12 lang-basedir langdir-literal-invalid's
+       `@en--foo'); `@en--ltr' and `@en--rtl' are read (ntriples-langdir-1 / -2);
+     - the tag is subtags joined by single hyphens, each 1 to 8 letters or
+       digits, the first letters only — `@cantbethislong' is refused
+       (ntriples-langdir-bad-4, `bad language tag'), the 8 the subtag length
+       of BCP47, a normative reference of turtle-rec11 (E.1)."
+  (let* ((cut (search "--" token))
+         (tag (if cut (subseq token 0 cut) token))
+         (dir (and cut (subseq token (+ cut 2)))))
+    (flet ((bad (why)
+             (error 'rdf-error :message (format nil "language tag @~A: ~A" token why))))
+      (when (and dir (not (member dir '("ltr" "rtl") :test #'string=)))
+        (bad "a base direction is `ltr' or `rtl'"))
+      ;; UIOP:SPLIT-STRING of "" is NIL, no subtag to refuse: the empty tag
+      ;; first (STRLANG("abc", "") read "abc"@ until this line)
+      (when (zerop (length tag))
+        (bad "the tag is empty"))
+      (let ((subtags (uiop:split-string tag :separator "-")))
+        (loop for sub in subtags
+              for first = t then nil
+              do (unless (<= 1 (length sub) 8)
+                   (bad "each subtag has 1 to 8 characters"))
+                 (unless (every (if first #'alpha-char-p #'alphanumericp) sub)
+                   (bad (if first "the first subtag is letters" "a subtag is letters or digits")))))
+      (values tag dir))))
+
+(defun check-literal-datatype (datatype-iri)
+  "Refuse DATATYPE-IRI as an explicit `^^' datatype when it is
+   rdf:langString or rdf:dirLangString: a literal of those datatypes has a
+   language tag, which `^^' cannot give it (rdf12 N-Triples
+   ntriples-langdir-bad-3 `literal with missing language tag' and
+   ntriples-langdir-bad-5 `… missing language tag and direction';
+   internal record of 2026-12-08). Returns DATATYPE-IRI."
+  (when (member datatype-iri (list +rdf-langString+ +rdf-dirLangString+) :test #'equal)
+    (error 'rdf-error
+           :message (format nil "a literal typed <~A> needs a language tag" datatype-iri)))
+  datatype-iri)
 
 (defun literal= (a b)
-  "Two literals are equal iff their lexical-form, datatype, and
-   language all match (literal equality per RDF 1.1 §5.1)."
+  "Two literals are equal iff their lexical-form, datatype, language
+   and base direction all match (literal equality per RDF 1.1 §5.1; the
+   direction RDF 1.2's, internal record of 2026-12-08)."
   (and (literal-p a) (literal-p b)
        (string= (literal-lexical-form a) (literal-lexical-form b))
        (string= (literal-datatype a) (literal-datatype b))
+       (equal (literal-direction a) (literal-direction b))
        (or (and (null (literal-language a)) (null (literal-language b)))
            (and (literal-language a) (literal-language b)
                 ;; Language tags compare case-insensitively per BCP-47
                 (string-equal (literal-language a)
                               (literal-language b))))))
+
+(defun same-lang-dir-p (a b)
+  "True when literals A and B carry the same language tag (BCP-47,
+   case-insensitive) and the same base direction, both absent included —
+   the pair SPARQL's string functions and comparisons ask about where SPARQL
+   1.1 asked about the tag alone: CONCAT keeps `@en--ltr' only from
+   arguments that all have it, and gives a simple literal for `@en--ltr'
+   with `@en--rtl' or `@en' (sparql12 lang-basedir concat.srj; internal record of 2026-12-08)."
+  (and (equalp (literal-language a) (literal-language b))
+       (equal (literal-direction a) (literal-direction b))))
 
 (defun literal-to-ntriples-string (lit)
   "Internal helper for the LITERAL print-function. Avoids
@@ -217,7 +288,7 @@
     (write-char #\" s)
     (cond
       ((literal-language lit)
-       (format s "@~A" (literal-language lit)))
+       (format s "@~A~@[--~A~]" (literal-language lit) (literal-direction lit)))
       ((not (string= (literal-datatype lit) +xsd-string+))
        (format s "^^<~A>" (literal-datatype lit))))))
 
@@ -261,6 +332,10 @@
      (string= (blank-node-label x) (blank-node-label y)))
     ((and (literal-p x) (literal-p y))
      (literal= x y))
+    ;; RDF 1.2: a triple term is equal to another with equal components
+    ;; (internal record of 2026-12-07)
+    ((and (triple-p x) (triple-p y))
+     (triple= x y))
     (t nil)))
 
 ;;; ===================================================================
@@ -314,6 +389,12 @@
      (concatenate 'string "_:" (blank-node-label term)))
     ((literal-p term)
      (canonicalize-literal-key term))
+    ;; RDF 1.2 triple term (internal record of 2026-12-07): its components' keys, so two
+    ;; equal triple terms (TERM=) index alike
+    ((triple-p term)
+     (concatenate 'string "<<( " (term-key (triple-subject term))
+                  " " (term-key (triple-predicate term))
+                  " " (term-key (triple-object term)) " )>>"))
     ((null term) "")
     (t (princ-to-string term))))
 
@@ -328,7 +409,7 @@
       (escape-literal-for-key lex s)
       (write-char #\" s)
       (cond
-        (lang (format s "@~A" (string-downcase lang)))
+        (lang (format s "@~A~@[--~A~]" (string-downcase lang) (literal-direction lit)))
         ((and dt (not (string= dt +xsd-string+)))
          (format s "^^<~A>" dt))))))
 

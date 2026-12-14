@@ -100,7 +100,7 @@ citation =
   attribute section { text }?,
   attribute role { "confirms" | "sharpens" | "gap" | "artefact" | "implements" | "cites" }?,
   attribute title { text }?,
-  # a spec-fragment's KEY@REV (internal record plan-0073): the draft's own date or 8+ hex
+  # a spec-fragment's KEY@REV (internal record of 2026-10-31): the draft's own date or 8+ hex
   # digits of its retrieval SHA-256, as specs/drafts/register.xml names it.
   # Any text is kept here, the empty string included: whether the register
   # HOLDS the revision is citation-targets' judgment, and an unknown one is

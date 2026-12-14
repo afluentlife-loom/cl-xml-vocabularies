@@ -6,7 +6,7 @@
 ;;;; (REGISTER-EXTENSION-FUNCTION-PROVIDER), asked only once a call has
 ;;;; resolved to no built-in. This system registers :XFC on the second when it
 ;;;; loads (since 2026-10-25; on the first before, which cost every built-in
-;;;; call a turn — internal record ab-0001 R2). The pins hold that place,
+;;;; call a turn — internal record of 2026-10-24 R2). The pins hold that place,
 ;;;; that a built-in call never asks the row, and that neither channel grows:
 ;;;; one row however often the door is taken, and no allocation per call.
 
@@ -37,7 +37,7 @@
    (EVAL:*EXTENSION-FUNCTION-PROVIDERS*), not the declared-function one:
    EVAL-FUNCTION-CALL asks the declared channel on every evaluation of every
    call, so the :xfc row there made each built-in call pay a turn to serve
-   xfc:xqueryx alone (internal record ab-0001 R2, the cost fn:put's row
+   xfc:xqueryx alone (internal record of 2026-10-24 R2, the cost fn:put's row
    had, moved in 65b73d6c). The pins hold the new place, that a built-in
    call never asks the row, and the door's effect through both hosts."
   (format t "~%--- XL2: the xfc provider's one door ---~%")

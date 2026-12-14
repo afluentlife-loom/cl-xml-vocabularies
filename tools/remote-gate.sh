@@ -7,13 +7,15 @@
 #   tools/remote-gate.sh status NAME              # summary so far
 #   tools/remote-gate.sh wait   NAME              # block until done; print summary; fetch the log
 #   tools/remote-gate.sh sbcl   NAME [REF] -- ARGS  # pinned cold sbcl there, in the foreground
-#   tools/remote-gate.sh rm     NAME
+#   tools/remote-gate.sh rm     NAME [--keep-state] [--force --reason T]  # through the register THERE
+#   tools/remote-gate.sh mark   NAME STATUS [--dependents A,B] [--note T]  # the register there
+#   tools/remote-gate.sh ls | register [-h]       # the remote's worktrees / its register
 #   tools/remote-gate.sh closure                  # the dependency closure, one directory per line
 #   tools/remote-gate.sh heads  OUT < DIRS         # each checkout's commit, as sync writes it beside the mirror
 #   tools/remote-gate.sh deps-check              # does the mirror there match this machine? (run/sbcl ask first)
 #
 #   KEYS go to run-all, e.g.  run my-arc HEAD :include-qt3 t
-#   The LAND-TIME shard (internal record plan-0376, decision 625) is   run NAME REF :shard :land.process
+#   The LAND-TIME shard (internal record of 2026-11-18, decision of 2026-11-18) is   run NAME REF :shard :land.process
 #   — what tools/land-shard.sh runs here with LAND_SHARD_HOST set (verify only);
 #   a blocking gate (no :shard) leaves those suites unrun and out of TOTAL.
 #
@@ -60,6 +62,26 @@
 # worktree outside ~/quicklisp, PIN-asserted, leak-checked, under caffeinate
 # so the remote does not sleep mid-gate, and detached so a dropped ssh does
 # not kill it.
+#
+# THE REGISTER THERE (internal record of 2026-12-08, decision of 2026-12-08). The shipped play-worktree.sh
+# runs with PLAY_ROOT=$RROOT/wt, so its register is $RROOT/wt/.state/REGISTER
+# (play-worktree.sh, THE REGISTER: same format, same refusals). `run' and
+# `sbcl' register the worktree they make (owner PLAY_OWNER or this session,
+# plan PLAY_PLAN); `rm' is that host's play-worktree.sh rm, so it refuses
+# there what the register there protects, and the pushed ref is deleted only
+# when the remote rm succeeded; a remote whose shipped script predates the
+# register is refused (sync first). `mark', `ls' and `register' reach it.
+# THE HOST-LOCAL LAYOUT (Intel, the x86-64 Linux machine; no tool creates the last line):
+#   ~/play/remote-gate/primary           the remote primary, pushed to
+#   ~/play/remote-gate/wt/NAME           a worktree; wt/.state/NAME its STATE,
+#                                        deleted with it by rm
+#   ~/play/remote-gate/wt/.state/REGISTER  the register: one row per NAME,
+#                                        for the worktree AND for the next line
+#   ~/play/remote-gate/state/NAME        HAND-MADE by the orchestrator (BRIEF.md,
+#                                        the worker's fasl/, plants); never
+#                                        deleted by a tool. Give its NAME a row
+#                                        (`mark NAME active'), and remove it by
+#                                        hand only when the row says harvested.
 set -eu
 # The PRIMARY is the checkout that owns the repository (the parent of git's
 # common dir), not this script's parent: run from a linked worktree (a Claude
@@ -91,12 +113,12 @@ LOCAL=${TMPDIR:-/tmp}/remote-gate; mkdir -p "$LOCAL"
 # without SaxonC. Its Saxon-HE/ is a 1.2 GB documentation tree nothing loads.
 INSTALLED="$HOME_REAL/quicklisp/local-projects/saxon-xslt"
 INSTALLED_EXCLUDES="--exclude Saxon-HE --exclude .DS_Store --exclude *.fasl"
-# PINNED, though loaded at run time (decision 81, internal record plan-0162): ai-interact-mcp,
+# PINNED, though loaded at run time (decision of 2026-11-10, internal record of 2026-11-09): ai-interact-mcp,
 # the MCP server — a dependency of no system here, found by NAME by
 # code-dom-lossless's oracle (CLGREP-PACKAGE loads its clgrep file). Unshipped,
 # a remote gate found the HOST's own checkout through its Quicklisp, outside
 # the closure: DEPS-ESCAPE ai-interact-mcp on every remote row, and an oracle
-# whose version was that host's (internal record plan-0148). It is installed as INSTALLED is,
+# whose version was that host's (internal record of 2026-11-09). It is installed as INSTALLED is,
 # from THIS machine's checkout (GATE_AIM_DIR, else the running server's
 # AI_INTERACT_MCP_ROOT, else ~/quicklisp/local-projects/ai-interact-mcp) — but
 # into the MIRROR beside the closure, $RROOT/deps/<path>, not over the host's
@@ -107,9 +129,15 @@ INSTALLED_EXCLUDES="--exclude Saxon-HE --exclude .DS_Store --exclude *.fasl"
 RUNTIME_PINNED=${GATE_AIM_DIR:-${AI_INTERACT_MCP_ROOT:-$HOME_REAL/quicklisp/local-projects/ai-interact-mcp}}
 PG_BIN=${GATE_PG_BIN:-/Applications/Postgres.app/Contents/Versions/18/bin}
 PG_DATA=${GATE_PG_DATA:-'$HOME/Library/Application Support/Postgres/var-18'}
+# THE GATE HOST'S CLOZURE CL: GATE_CCL, the remote's CCL executable (absolute
+# there, or relative to the remote's home), reaches the gate as $CCL. A host
+# that names its CCL is a CCL gate host: the ccl-smoke, ccl-qt3 and ccl-qt3-full labels then
+# FAIL when that CCL is missing, rather than skip. Unset, the labels look in
+# ~/play/ccl/1.14/ccl/ and skip by name when no CCL is there.
+GATE_CCL=${GATE_CCL:-}
 
 die() { echo "remote-gate: $*" >&2; exit 2; }
-usage() { sed -n '5,25p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '5,27p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 # Keepalives: a FOREGROUND `sbcl' run holds this connection for its whole
 # length, and when the local machine slept (2026-10-06) the connection died
 # silently and the ssh waited for 5 h 39 min with the remote process long
@@ -147,12 +175,12 @@ closure() {
   # The dependency closure of every cl-xml-vocabularies/* system, as source
   # directories, from .asd files alone. The pin makes the walk start from
   # THIS checkout; the assert refuses if ASDF picked a nested copy.
-  # internal record plan-0372: the systems the dependents table smokes are roots too
+  # internal record of 2026-11-19: the systems the dependents table smokes are roots too
   # (they load in the gate's children, where no declared dependency of the
   # engine leads), so a remote gate holds the dependents it smokes. The
-  # table is a local, untracked file since decision 722 (internal record plan-0449):
+  # table is a local, untracked file since decision of 2026-11-21 (internal record of 2026-11-22):
   # absent, no dependent is a root, and this says so.
-  # internal record plan-0723 named the contrib systems cl-xml-vocabularies-contrib/X in a
+  # internal record of 2026-12-03 named the contrib systems cl-xml-vocabularies-contrib/X in a
   # file of their own, which nothing above loads: it is asked for by name
   # and its systems are roots too, or lwcells, clack and the rest fall out
   # of the mirror's registry (i401's gate: clos-navigator, cold-compile-guard).
@@ -194,7 +222,18 @@ closure() {
 
 state() { echo "$RROOT/wt/.state/$1"; }
 
-# THE MIRROR'S COMMITS (internal record plan-0464, decision 742; internal record plan-0451 R2). Sync's rsync
+# THE REGISTER THERE (see the header): the owner and plan a remote row gets,
+# and a refusal when the shipped play-worktree.sh predates the register.
+shq() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
+quote_args() { for a in "$@"; do printf ' %s' "$(shq "$a")"; done; }
+reg_owner() { echo "${PLAY_OWNER:-${CLAUDE_SESSION_ID:-$(id -un)@$(hostname -s)}} via remote-gate"; }
+reg_env() { printf 'PLAY_OWNER=%s PLAY_PLAN=%s' "$(shq "$(reg_owner)")" "$(shq "${PLAY_PLAN:-}")"; }
+need_remote_register() {
+  rsh "$REMOTE_ENV; sh '$RROOT/bin/play-worktree.sh' register >/dev/null 2>&1" ||
+    die "the play-worktree.sh shipped to $HOST predates the register (plan-0909), so its rm would refuse nothing: ship it first — tools/remote-gate.sh sync"
+}
+
+# THE MIRROR'S COMMITS (internal record of 2026-11-22, decision of 2026-11-22; internal record of 2026-11-22 R2). Sync's rsync
 # excludes .git, so a mirrored dependency had no commit for the
 # dependency-pins label to read and every remote gate skipped it — this
 # host's heddle mirror, older than its pin, among them. So for each
@@ -227,7 +266,7 @@ heads() {
 # invented: its gates will resolve the host's own copy, and land.sh refuses
 # the escape.
 #
-# THE QUICKLISP PIN (internal record plan-0661, decision 1125). README promises the
+# THE QUICKLISP PIN (internal record of 2026-11-30, decision of 2026-11-29). README promises the
 # third-party libraries from Quicklisp; the closure above is whatever ASDF
 # resolves here (Ultralisp builds, a qlot cache, local checkouts). With the
 # tracked pin, data/quicklisp-pin.sexp, the closure's third-party directories
@@ -239,7 +278,7 @@ heads() {
 # resolved (the mirror the gate had before the pin); sync then writes no pin
 # beside the mirror, so the dependency-pins label reads that mirror as not
 # under the pin (a named skip, not a pass).
-# DEFAULT ON (decision 1138, 2026-11-30): pin376, main 7902bcd8 under the pin,
+# DEFAULT ON (decision of 2026-01-01, 2026-11-30): pin376, main 7902bcd8 under the pin,
 # matched i376 on the same commit suite for suite and case record for case
 # record (only dependency-pins moved, skip to pass). GATE_QUICKLISP_PIN=off
 # ships the closure as resolved. The dist defaults to the pin's own copy,
@@ -252,7 +291,7 @@ shipped() {
   if pin_on; then
     closure > "$LOCAL/closure-resolved.txt"
     # the tool of the checkout this script is in, so that a branch's change to
-    # it is in the mirror that branch is gated over (internal record plan-0741 S4)
+    # it is in the mirror that branch is gated over (internal record of 2026-12-04 S4)
     perl "$INVOKER/tools/quicklisp-pin.pl" remap "$PRIMARY/data/quicklisp-pin.sexp" \
          "${GATE_QUICKLISP_DIST:-$(pin_dist)}" < "$LOCAL/closure-resolved.txt" ||
       die "the closure could not be pinned to the Quicklisp dist (above); GATE_QUICKLISP_PIN=off ships it as resolved"
@@ -265,7 +304,7 @@ shipped() {
   done
 }
 
-# THE MIRROR IS CHECKED, NOT TRUSTED (review R-F7, decision 46, 2026-11-09).
+# THE MIRROR IS CHECKED, NOT TRUSTED (review R-F7, decision of 2026-11-09, 2026-11-09).
 # "Re-run sync after any dependency change here" was a rule a person had to
 # remember, and a mirror that missed one change gated other code than this
 # machine's — GREEN, with DEPS 0, because the stale code resolved INSIDE the
@@ -277,7 +316,7 @@ shipped() {
 # excluded); each file's hash with its path, sorted bytewise, hashed again.
 # .dependency-head is left out too: sync writes it in the mirror only (see
 # heads below), so counted it would make every synced directory differ.
-# Measured 2026-11-09 on the Intel: 39 directories, 50 MB, 3.6 s.
+# Measured 2026-11-09 on the x86-64 Intel Mac: 39 directories, 50 MB, 3.6 s.
 # `deps-check' runs it alone. RUNTIME_PINNED (ai-interact-mcp) is digested
 # with the closure (SHIPPED); the INSTALLED projects are not checked: they
 # load at run time by name, outside the closure the registry pins.
@@ -384,19 +423,19 @@ case "$cmd" in
     rsh "test -f '$RROOT/config/common-lisp/source-registry.conf'" || die "no closure on $HOST — run: tools/remote-gate.sh sync"
     check_mirror
     git -C "$PRIMARY" push -q -f "ssh://$HOST$RPRIMARY" "$sha:refs/remote-gate/$name"
-    # …and the edit records (git notes, internal record plan-0001 S6a), so the gate's
+    # …and the edit records (git notes, internal record of 2026-10-24 S6a), so the gate's
     # edit-notes suite reads the notes on the commits it gates
     if git -C "$PRIMARY" rev-parse -q --verify refs/notes/edits >/dev/null; then
       git -C "$PRIMARY" push -q -f "ssh://$HOST$RPRIMARY" refs/notes/edits:refs/notes/edits
     fi
     ensure_primary_checkout "$name"
-    rsh "$REMOTE_ENV PLAY_CORPORA='${PLAY_CORPORA:-cache}'; sh '$RROOT/bin/play-worktree.sh' new '$name' 'refs/remote-gate/$name'"
+    rsh "$REMOTE_ENV PLAY_CORPORA='${PLAY_CORPORA:-cache}' $(reg_env); sh '$RROOT/bin/play-worktree.sh' new '$name' 'refs/remote-gate/$name'"
     # The PostgreSQL oracles' server (the ICU collation oracle; the outcome
     # graph's SQL and AGE oracles): the remote's own pg.env FIRST
     # (~/.config/cl-xml-vocabularies/pg.env: PG_BIN, PG_DATA, PGHOST, PGPORT,
     # LD_LIBRARY_PATH; tools/pg-env.lisp reads the same file), else the
     # Postgres.app defaults above. Nothing here names a host's layout (the
-    # WSL host's system PostgreSQL 18 is in its pg.env, not in this script).
+    # the x86-64 Linux machine host's system PostgreSQL 18 is in its pg.env, not in this script).
     # With PG_DATA, a stopped server is started; without it the server is
     # the host's service (systemd) and is only asked whether it is ready.
     pgenv=$(rsh 'f=$HOME/.config/cl-xml-vocabularies/pg.env
@@ -429,7 +468,13 @@ case "$cmd" in
     fi
     # caffeinate is macOS; without it the gate runs unwrapped (see the header).
     keepawake=$(rsh "command -v caffeinate >/dev/null 2>&1 && echo 'caffeinate -i'" || true)
-    rsh "$REMOTE_ENV XDG_CONFIG_HOME='$RROOT/config' PLAY_DEPS_ROOT='$RROOT/deps/$(for d in $INSTALLED; do printf ':%s' "$RHOME/${d#"$HOME_REAL"/}"; done)'; \
+    ccl_env=""
+    case "$GATE_CCL" in
+      "") ;;
+      /*) ccl_env=" CCL='$GATE_CCL'" ;;
+      *) ccl_env=" CCL='$RHOME/$GATE_CCL'" ;;
+    esac
+    rsh "$REMOTE_ENV$ccl_env XDG_CONFIG_HOME='$RROOT/config' PLAY_DEPS_ROOT='$RROOT/deps/$(for d in $INSTALLED; do printf ':%s' "$RHOME/${d#"$HOME_REAL"/}"; done)'; \
          nohup $keepawake sh -c \"sh '$RROOT/bin/play-worktree.sh' gate '$name' $*; echo EXIT \\\$?\" \
          > '$(state "$name")/run.out' 2>&1 < /dev/null &"
     echo "started: $name = $(git -C "$PRIMARY" rev-parse --short "$sha") on $HOST  (tools/remote-gate.sh wait $name)"
@@ -448,7 +493,7 @@ case "$cmd" in
     rsh "test -d '$(state "$name")'" 2>/dev/null || {
       git -C "$PRIMARY" push -q -f "ssh://$HOST$RPRIMARY" "$sha:refs/remote-gate/$name"
       ensure_primary_checkout "$name"
-      rsh "$REMOTE_ENV; sh '$RROOT/bin/play-worktree.sh' new '$name' 'refs/remote-gate/$name'" >/dev/null; }
+      rsh "$REMOTE_ENV $(reg_env); sh '$RROOT/bin/play-worktree.sh' new '$name' 'refs/remote-gate/$name'" >/dev/null; }
     # The worktree is made on FIRST use and reused after — so a later call
     # with another REF would run the OLD commit's code and answer for it
     # (measured 2026-10-01: an amended test file never reached the remote,
@@ -485,10 +530,20 @@ case "$cmd" in
     echo "ledger: $ledger"
     ;;
   rm)
-    name=${1:-}; [ -n "$name" ] || usage
+    # the remote's own rm, through the register there (THE REGISTER THERE);
+    # --keep-state, --force and --reason pass through; the branch is the
+    # pushed ref's, so it is always dropped
+    name=${1:-}; [ -n "$name" ] || usage; shift
     remote
-    rsh "$REMOTE_ENV; sh '$RROOT/bin/play-worktree.sh' rm '$name' --drop-branch"
+    need_remote_register
+    rsh "$REMOTE_ENV PLAY_OWNER=$(shq "$(reg_owner)"); sh '$RROOT/bin/play-worktree.sh' rm '$name' --drop-branch$(quote_args "$@")" ||
+      die "the remote rm of $name on $HOST refused or failed (above): nothing more removed, refs/remote-gate/$name kept"
     git -C "$PRIMARY" push -q "ssh://$HOST$RPRIMARY" ":refs/remote-gate/$name"
+    ;;
+  mark|ls|register)
+    remote
+    need_remote_register
+    rsh "$REMOTE_ENV PLAY_OWNER=$(shq "$(reg_owner)"); sh '$RROOT/bin/play-worktree.sh' $cmd$(quote_args "$@")"
     ;;
   *) usage;;
 esac

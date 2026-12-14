@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- docs/techniques/joins.md as XML, for the citation layer: spec:doc-joins#ID names a section by its id. Rendered by tools/doc-copies.lisp (internal record plan-0714); re-render it when the page changes, as the spec-links cell compares the two. -->
+<!-- docs/techniques/joins.md as XML, for the citation layer: spec:doc-joins#ID names a section by its id. Rendered by tools/doc-copies.lisp (internal record of 2026-12-02); re-render it when the page changes, as the spec-links cell compares the two. -->
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head><title>Joins</title></head>
 <body>
@@ -25,7 +25,7 @@ Techniques, and Tools</em>, 2nd edition, 2006, chapter 9.</p>
 <h3>Measured</h3>
 <p>With one repair to how an unvalidated attribute's value is read, this took 62%
 of the instructions off XMark's q8 and q9 before any join was built
-(internal record plan-0651).</p>
+(internal record of 2026-11-30).</p>
 </section>
 <section id="hash-join">
 <h2>Equality: a hash join</h2>
@@ -58,7 +58,7 @@ Computing Surveys 25(2), 1993, <a href="https://doi.org/10.1145/152610.152611">h
 </ul>
 <h3>Measured</h3>
 <p>Transform instructions over a 4 MB source, with the whole of this page in
-force (internal record plan-0651): XMark q8 98.9% fewer, q9 98.4% fewer. No output changed.</p>
+force (internal record of 2026-11-30): XMark q8 98.9% fewer, q9 98.4% fewer. No output changed.</p>
 </section>
 <section id="sorted-join">
 <h2>Order: a sorted side</h2>
@@ -75,7 +75,7 @@ bases&quot;, IBM Systems Journal 16(4), 1977, <a href="https://doi.org/10.1147/s
 <li><code>src/eval/eval.lisp</code>: <code>%range-join-build</code>, <code>%range-join-selection</code>, <code>%range-join-plan</code>, <code>%range-join-bound</code></li>
 </ul>
 <h3>Measured</h3>
-<p>As above: XMark q11 91.6% fewer instructions, q12 92.4% fewer (internal record plan-0651).</p>
+<p>As above: XMark q11 91.6% fewer instructions, q12 92.4% fewer (internal record of 2026-11-30).</p>
 </section>
 </body>
 </html>

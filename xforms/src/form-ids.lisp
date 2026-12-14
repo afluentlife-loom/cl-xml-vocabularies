@@ -1,12 +1,12 @@
 ;;;; xforms/src/form-ids.lisp — which nodes of the instance data hold an
 ;;;; xsd:ID (NODE-IDS), for the two that ask: an insert's clones and id().
 ;;;;
-;;;; ID(), XForms 1.1 §7.10.3 (internal record plan-0739, decision 1265), is at the file's end:
+;;;; ID(), XForms 1.1 §7.10.3 (internal record of 2026-12-04, decision of 2026-12-04), is at the file's end:
 ;;;; ELEMENT-IDS. It is the form's own function, not the engine's fn:id, which
 ;;;; asks a node's is-id property and so its annotation: instance data is judged
 ;;;; by its schema and never annotated.
 ;;;;
-;;;; AN INSERT'S CLONES (internal record plan-0736, decision 1261). XForms 1.1 §10.3: "The
+;;;; AN INSERT'S CLONES (internal record of 2026-12-03, decision of 2026-12-03). XForms 1.1 §10.3: "The
 ;;;; clones are deep copies of the original nodes except the contents of nodes
 ;;;; of type xsd:ID are modified to remain as unique values in the instance data
 ;;;; after the clones are inserted."

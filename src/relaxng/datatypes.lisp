@@ -32,7 +32,7 @@
 
 (defun %xpath (expr)
   ;; called directly: this system depends on /xpath, so the evaluator loads
-  ;; first (internal record plan-0747, decision 1276; until then looked up by name)
+  ;; first (internal record of 2026-12-04, decision of 2026-12-04; until then looked up by name)
   (cl-xml-vocabularies/eval:evaluate-xpath expr))
 
 (defun %lit (s)

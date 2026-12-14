@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<output:serialization-parameters xmlns:output="http://www.w3.org/2010/xslt-xquery-serialization"><output:use-character-maps><output:character-map character="a" map-string="A"/><output:character-map character="a" map-string="Z"/></output:use-character-maps></output:serialization-parameters>

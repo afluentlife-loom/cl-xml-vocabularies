@@ -88,9 +88,9 @@
 (define-condition streamed-violation-fodc0002 (streamed-validity-violation) ()
   (:documentation "FODC0002 (spec:fn-40#func-doc “fn:doc”): a relative system identifier
    with no base URI to resolve it against — refused by name while a streamed
-   copy reads (SYSTEM-IDENTIFIER-UNBASED; internal record plan-0460, decision 737), at every
-   trust. STOP-FLOW only, as FODC0016's: nothing was read. Until internal record plan-0472
-   (decision 758) it was published as FODC0016."))
+   copy reads (SYSTEM-IDENTIFIER-UNBASED; internal record of 2026-11-22, decision of 2026-11-22), at every
+   trust. STOP-FLOW only, as FODC0016's: nothing was read. Until internal record of 2026-11-24
+   (decision of 2026-11-22) it was published as FODC0016."))
 
 (defparameter +streamed-violation-classes+
   '(("FODC0007" . streamed-violation-fodc0007)

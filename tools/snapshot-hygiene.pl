@@ -1,6 +1,6 @@
 #!/usr/bin/perl
-# tools/snapshot-hygiene.pl — the published tree's hygiene scan (internal record plan-0661,
-# decision 1124): the kinds tools/home-url-scan.sh does not search, any
+# tools/snapshot-hygiene.pl — the published tree's hygiene scan (internal record of 2026-11-30,
+# decision of 2026-11-29): the kinds tools/home-url-scan.sh does not search, any
 # finding a refusal.
 #
 #   perl tools/snapshot-hygiene.pl DIR PRIVATE [ALLOW]
@@ -17,11 +17,11 @@
 # lan-host (a host name under .local, .localdomain, .lan or .modem), credential (a
 # private key block, the token shapes of AWS, GitHub, Slack, Anthropic,
 # OpenAI, Google, an assigned password/secret/key literal). Private: every
-# KIND the list names (internal record plan-0647's list: host, client, person) — ALL of
-# them searched, whatever their names (internal record plan-0647's hygiene.pl read the
-# list's host kind and never searched it: internal record plan-0661 S1). The rows are
-# internal record plan-0647's hygiene.pl's and, for the generic kinds, the shapes of
-# internal record plan-0648's rows the ports' tools/fresh-snapshot.sh scans with.
+# KIND the list names (internal record of 2026-11-29's list: host, client, person) — ALL of
+# them searched, whatever their names (internal record of 2026-11-29's hygiene.pl read the
+# list's host kind and never searched it: internal record of 2026-11-30 S1). The rows are
+# internal record of 2026-11-29's hygiene.pl's and, for the generic kinds, the shapes of
+# internal record of 2026-11-29's rows the ports' tools/fresh-snapshot.sh scans with.
 #
 # THE ALLOWLIST clears a GENERIC hit only: TAB-separated KIND PATH-GLOB
 # MATCH-REGEX REASON lines, KIND a generic kind, PATH-GLOB a shell glob on
@@ -32,7 +32,7 @@
 #
 # OUTPUT. A generic violation is printed FILE:LINE: KIND MATCH; a private
 # one is COUNTED only — its kind, files and hits and the files' top
-# directories — never its path, line or text (decision 1089). Then
+# directories — never its path, line or text (decision of 2026-11-29). Then
 #   snapshot-hygiene: K kind(s), H hit(s), A allowed, V violation(s)
 # Exit: 0 clean · 1 violations · 2 usage (no tree, no private list, a bad
 # allowlist entry).

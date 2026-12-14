@@ -1,7 +1,7 @@
-;;;; xforms/test/xf10-leftover-defects.lisp — XF10 (internal record plan-0739, decision 1265):
-;;;; what internal record plan-0736 found and left. Each expected value is the
+;;;; xforms/test/xf10-leftover-defects.lisp — XF10 (internal record of 2026-12-04, decision of 2026-12-04):
+;;;; what internal record of 2026-12-03 found and left. Each expected value is the
 ;;;; specifications', its sentence in the label; the census the cells were
-;;;; drawn from is internal record plan-0739 (instruments/census.lisp) and
+;;;; drawn from is internal record of 2026-12-04 and
 ;;;; census-ids.lisp.
 
 (in-package #:cl-xml-vocabularies-xforms/test)
@@ -131,9 +131,9 @@
                   :test #'equal)))
 
 (defun test-xquery-reader-xf10-leftover-defects ()
-  "XF10 (internal record plan-0739, decision 1265): a text node written, text nodes inserted
+  "XF10 (internal record of 2026-12-04, decision of 2026-12-04): a text node written, text nodes inserted
    together, and an ID by the schema."
-  (format t "~%--- XF10: what internal record plan-0736 left ---~%")
+  (format t "~%--- XF10: what internal record of 2026-12-03 left ---~%")
   (test-xf10-setvalue)
   (test-xf10-insert)
   (test-xf10-ids))

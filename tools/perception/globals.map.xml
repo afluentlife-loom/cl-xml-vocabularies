@@ -1,0 +1,768 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The map of one subsystem, FOUND from evidence. Written by internal record of 2026-12-12, then tools/perception/place-levels.xsl with tools/perception/levels.xml: the run's evidence as the instruments wrote it; to change it, run them again. -->
+<map xmlns="urn:cl-xml-vocabularies:subsystem-map" version="0.3" status="found" engine="16b8989e7" src-tree="f0b0be87ccfb">
+  <levels version="0.3">
+  <level n="0" name="step" cycle="one evaluation step, about 165 ns; one ledger ask every 8 to 30 microseconds" evidence="measured" set-by="evaluation">
+    <frame name="step budget" where="src/dom/engine-scope.lisp:645 meter-step; :627 %meter-check" reference="read" set-by="evaluation">The quota's steps, counted down exactly.</frame>
+    <frame name="quota ledger" where="src/dom/engine-scope.lisp:677 %meter-ask" reference="read" set-by="evaluation">A verdict on the text: the bytes the text asks for against the quota's ceiling, whatever the headroom (decision of 2026-11-22). A bound, not a loop.</frame>
+    <frame name="stack ceiling and reserve" where="src/dom/engine-scope.lisp:635 %meter-check; :426 *recursion-stack-reserve*" reference="read" set-by="image">The quota's stack bytes, read at every step when set; the reserve below every bounded recursion.</frame>
+  </level>
+  <level n="1" name="window" cycle="every 1,024 steps (256 while the image is tight), about 160 microseconds" evidence="measured" set-by="collection">
+    <frame name="deadline" where="src/dom/engine-scope.lisp:601 %meter-window-spent" reference="read" set-by="evaluation">The quota's deadline, read at a window's end. Most evaluations (median 9 to 89 microseconds) end before their first window.</frame>
+    <frame name="window size" where="src/dom/engine-scope.lisp:370 +meter-check-every+; :622 %meter-window-spent" reference="read" set-by="collection">How often the meter looks: 1,024 steps, 256 while the host guard reads the image as tight.</frame>
+    <frame name="deadline moved for a collection" where="src/dom/engine-scope.lisp:572 %meter-extend-deadline; :585 %host-guard-window" reference="read" set-by="collection">The guard moves a deadline later by the time its own collection took: the host's cost, not the evaluation's (decision of 2026-11-24). A widening, automatic, from above.</frame>
+  </level>
+  <level n="2" name="evaluation" cycle="one armed evaluation: median 9 to 89 microseconds, 90th percentile 0.15 to 1.5 ms" evidence="measured" set-by="image">
+    <frame name="the host's quota" where="src/dom/engine-scope.lisp:161 with-evaluation-quota; :104 *evaluation-quota*" reference="read" set-by="image">The host binds the limits each evaluation runs under.</frame>
+    <frame name="admission" where="src/dom/engine-scope.lisp:336 %host-guard-admit" reference="read" set-by="collection">A new arming past the refuse line is refused.</frame>
+    <frame name="engine scope" where="src/dom/engine-scope.lisp:811 call-with-engine-scope" reference="read" set-by="image">Every scope special fresh per request: isolation.</frame>
+    <role name="context-field" also="compilation"/>
+    <role name="transform-state"/>
+    <role name="analysis-state" also="compilation"/>
+  </level>
+  <level n="3" name="compilation" cycle="one stylesheet compiled: median 0.14 to 1.2 ms; once per stylesheet per image, or inside an evaluation (fn:transform)" evidence="measured" set-by="image">
+    <frame name="static parameters" where="src/xslt/static-exclusion.lisp:356 static-parameter-bindings" reference="read" set-by="image">Values set between compilations, by whoever compiles; read as variables while running.</frame>
+    <frame name="use-when" where="src/xslt/static-exclusion.lisp:824 apply-static-exclusions" reference="folded" set-by="image">A static value that removes instructions: consumed into the compiled stylesheet.</frame>
+    <frame name="the fold's budget" where="src/dom/engine-scope.lisp:503 compile-time-meter; :153 make-evaluation-quota (fold-steps 100,000)" reference="read" set-by="evaluation">A compilation's own step budget, from the quota in force; a nested compilation spends the outer evaluation's budget too.</frame>
+    <role name="compile-time"/>
+    <role name="compile-time-only"/>
+    <role name="analysis"/>
+  </level>
+  <level n="4" name="collection" cycle="one collection per 154 MiB allocated: every 135 to 253 ms" evidence="measured" set-by="image">
+    <frame name="host guard" where="src/dom/engine-scope.lisp:292 host-guard-after-gc; :301 %host-tight-p" reference="read" set-by="image">The image's level after a collection, against the refuse and hard lines. Its perception refreshes per collection; its comparison runs at every window.</frame>
+    <frame name="refuse and hard lines" where="src/dom/engine-scope.lisp:240 *host-refuse-line*; :245 *host-hard-line*; :250 host-refuse-line" reference="read" set-by="image">Set by the host, or derived from the image's heap: 1,459 MiB of 3,072.</frame>
+  </level>
+  <level n="5" name="image" cycle="one image's life: a gate child for one suite, a 13 to 74 minute gate, a warm image for hours" evidence="read" set-by="build">
+    <frame name="heap size" where="tools/play-worktree.sh (--dynamic-space-size 3072); tools/land.sh:178" reference="folded" set-by="build">Fixed when the image starts.</frame>
+    <frame name="host pool" where="src/dom/engine-scope.lisp:864 make-host-pool" reference="read" set-by="build">Admission across the image's evaluations.</frame>
+    <frame name="children under the gate" where="tools/verify-everything.lisp:1374 run-suite-in-child-retrying" reference="read" set-by="build">A suite dies in a child; the parent retries and goes on.</frame>
+    <role name="configuration" also="build"/>
+    <role name="extension-seam"/>
+    <role name="memo"/>
+    <role name="debug-hook"/>
+  </level>
+  <level n="6" name="build" cycle="one build of the system: 17 to 67 s cold, at every edit or commit" evidence="read" set-by="landing">
+    <frame name="the gate's heap floor" where="tools/verify-everything.lisp:137 +minimum-qt3-heap-mb+" reference="folded" set-by="design">The gate refuses in one second under 3,072 MB.</frame>
+    <frame name="constants and declarations" where="DEFCONSTANT, DECLAIM across src/" reference="folded" set-by="design">Consumed into the callers when they compile.</frame>
+    <frame name="development and release images" where="CLAUDE.md, warm-image hazards; decisions 658, 665, 666, 685" reference="folded" set-by="design">A define-record slot change loads warm in development; a release image restarts.</frame>
+    <role name="registration"/>
+    <role name="declared-table"/>
+  </level>
+  <level n="7" name="landing" cycle="one gate and landing: landings every 3.2 hours (median of six gaps, 1.6 to 8.7 h); the landing gate 13 minutes, the full gate 73 to 74" evidence="read" set-by="design">
+    <frame name="tighten-only references" where="src/compilation-report/reference.lisp:109 load-reference; :75 check-tightens" reference="read" set-by="design">A child limit looser than its parent's does not load (decision of 2026-12-11). A rule on every edge between two references, applied when a reference loads.</frame>
+    <frame name="the landing's compilation report" where="tools/land.sh:169" reference="read" set-by="design">Written per landing, beside the gate ledger.</frame>
+    <frame name="ratchets" where="tools/crap.lisp (cc-ratchet: the suite says TIGHTEN and the entry is lowered); tools/perf-ratchet.lisp (baselines lowered)" reference="read" set-by="landing">A ceiling lowered from the level's own observation: tighten only, by an act at the landing.</frame>
+    <frame name="the map's doors" where="docs/investigations/plan-1066/instruments/find-map.lisp (public, private)" reference="read" set-by="landing">Found per build from the mention graph.</frame>
+  </level>
+  <level n="8" name="trajectory" cycle="per landing" window="5 landings (about 16 hours) for stable reliance; 90 days for a record type" evidence="read" set-by="design">
+    <frame name="stable reliance" where="docs/investigations/plan-1066/instruments/find-map.lisp:225 earned-final" reference="read" set-by="design">A public door is stable when its outside callers held over the last 5 commits. Evidence for a promise, recomputed every run in both directions; the window (N = 5) is set from the design level, and the promise itself is not on this ladder.</frame>
+    <frame name="type hardening" where="docs/rules.md:205; CLAUDE.md, new types start as defclass" reference="folded" set-by="design">A record type becomes a defstruct after 90 stable days and a measured need, in a plan of its own.</frame>
+  </level>
+  <level n="9" name="design" cycle="design rounds every 1 to 3 hours on this thread; 13 to 27 reference-level decisions a day; a given reference unchanged for days" evidence="read" set-by="design">
+    <frame name="the maintainer's decisions" where="docs/decisions/register.xml (kind reference-level)" reference="read" set-by="design">The rules and references of every level below.</frame>
+  </level>
+  <reorganisation cycle="when an error persists, or when the maintainer explores">Changing the programme's architecture: which loops exist and how they connect (the compilation report, the visibility map, the slice, where the map lives). Made by the same person as the design level's references and at the same pace, but a different act: it rebuilds levels rather than setting their references. Powers calls this reorganisation, and keeps it outside the hierarchy.</reorganisation>
+</levels>
+  <subsystem name="globals and static parameters" home="src/xslt" members="312" public="2" final="0" stable="2" candidates="0" specials="93" owned="69" handed-in="24" unknown="0" abstract="0" overrides="2" stable-rule="public, with the same outside callers at each of the last 5 commits" promise-rule="proposed, not adopted: a door stable over 5 landings and relied on from beyond its home is a candidate; only a decision makes it final, and only a decision withdraws it">
+    <door name="cl-xml-vocabularies/xslt::%compile-stylesheet" visibility="public" orientation="alloic" direction="gives" reach="members" stable="5" budget="tight" file="src/xslt/compiler.lisp" line="2368" original="true">
+      <caller name="cl-xml-vocabularies/xslt::%compile-stylesheet-pass" file="src/xslt/compiler.lisp"/>
+    </door>
+    <door name="cl-xml-vocabularies/xslt::evaluate-globals" visibility="public" orientation="alloic" direction="gives" reach="members" stable="5" budget="tight" file="src/xslt/xslt.lisp" line="2481" original="true">
+      <caller name="cl-xml-vocabularies/xslt::call-with-transform-scope" file="src/xslt/xslt.lisp"/>
+      <caller name="cl-xml-vocabularies/xslt::package-globals" file="src/xslt/instructions.lisp"/>
+    </door>
+    <door name="cl-xml-vocabularies/dom::compile-time-meter" visibility="private" orientation="autic" budget="generous" file="src/dom/engine-scope.lisp" line="503"/>
+    <door name="cl-xml-vocabularies/eval::static-error-code-p" visibility="private" orientation="autic" budget="generous" file="src/eval/environment.lisp" line="97"/>
+    <door name="cl-xml-vocabularies/xsd::ensure-xml-namespace-vocabulary" visibility="private" orientation="autic" budget="generous" file="src/xsd/symbol-walker.lisp" line="1687"/>
+    <door name="cl-xml-vocabularies/xslt::make-compile-state" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="195"/>
+    <door name="cl-xml-vocabularies/xslt::static-element-language-version" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="812"/>
+    <door name="cl-xml-vocabularies/xslt::effective-new-each-time" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="1812"/>
+    <door name="cl-xml-vocabularies/xslt::function-memoizable-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="1817"/>
+    <door name="cl-xml-vocabularies/xslt::ledger-component-conflict" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="1891"/>
+    <door name="cl-xml-vocabularies/xslt::check-duplicate-components" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="1903"/>
+    <door name="cl-xml-vocabularies/xslt::check-hidden-function-homonyms" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="1947"/>
+    <door name="cl-xml-vocabularies/xslt::finalize-attribute-sets" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="1981"/>
+    <door name="cl-xml-vocabularies/xslt::warn-unreached-attribute-set-cycles" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2025"/>
+    <door name="cl-xml-vocabularies/xslt::check-attribute-set-references" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2077"/>
+    <door name="cl-xml-vocabularies/xslt::record-input-type-annotations" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2095"/>
+    <door name="cl-xml-vocabularies/xslt::effective-input-type-annotations" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2110"/>
+    <door name="cl-xml-vocabularies/xslt::home-using-package-components" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2129"/>
+    <door name="cl-xml-vocabularies/xslt::scope-override-clones" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2166"/>
+    <door name="cl-xml-vocabularies/xslt::check-character-map-references" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2182"/>
+    <door name="cl-xml-vocabularies/xslt::check-mode-references" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2244"/>
+    <door name="cl-xml-vocabularies/xslt::register-character-map" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2281"/>
+    <door name="cl-xml-vocabularies/xslt::note-implicit-template-modes" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2301"/>
+    <door name="cl-xml-vocabularies/xslt::%static-params-under-base" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2334"/>
+    <door name="cl-xml-vocabularies/xslt::%check-streamability-or-fall-back" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2719"/>
+    <door name="cl-xml-vocabularies/xslt::collect-static-namespaces" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2935"/>
+    <door name="cl-xml-vocabularies/xslt::collect-result-namespaces" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="2965"/>
+    <door name="cl-xml-vocabularies/xslt::stylesheet-base-uri" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3011"/>
+    <door name="cl-xml-vocabularies/xslt::%refuse-no-namespace-top-level" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3042"/>
+    <door name="cl-xml-vocabularies/xslt::%walk-top-level-children" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3057"/>
+    <door name="cl-xml-vocabularies/xslt::%allocate-import-precedence" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3085"/>
+    <door name="cl-xml-vocabularies/xslt::%item-type-component-name" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3119"/>
+    <door name="cl-xml-vocabularies/xslt::register-module-item-types" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3125"/>
+    <door name="cl-xml-vocabularies/xslt::%package-item-types" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3196"/>
+    <door name="cl-xml-vocabularies/xslt::walk-stylesheet-module" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3250"/>
+    <door name="cl-xml-vocabularies/xslt::file-user-function" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3349"/>
+    <door name="cl-xml-vocabularies/xslt::%file-declared-function" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3380"/>
+    <door name="cl-xml-vocabularies/xslt::%file-accumulator" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3431"/>
+    <door name="cl-xml-vocabularies/xslt::record-stylesheet-param-component" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3454"/>
+    <door name="cl-xml-vocabularies/xslt::process-top-level-decl" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3472"/>
+    <door name="cl-xml-vocabularies/xslt::%param-static-types" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3702"/>
+    <door name="cl-xml-vocabularies/xslt::%judge-globals-under-context-item" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="3775"/>
+    <door name="cl-xml-vocabularies/xslt::resolve-expose-accept-token" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="4733"/>
+    <door name="cl-xml-vocabularies/xslt::find-package-file-refusal" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="4851"/>
+    <door name="cl-xml-vocabularies/xslt::private-use-char-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="4906"/>
+    <door name="cl-xml-vocabularies/xslt::valid-package-version-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="4913"/>
+    <door name="cl-xml-vocabularies/xslt::package-version-syntax-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5004"/>
+    <door name="cl-xml-vocabularies/xslt::valid-package-version-range-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5026"/>
+    <door name="cl-xml-vocabularies/xslt::component-visible-across-boundary-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5109"/>
+    <door name="cl-xml-vocabularies/xslt::component-crosses-into-user-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5116"/>
+    <door name="cl-xml-vocabularies/xslt::component-key-name" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5185"/>
+    <door name="cl-xml-vocabularies/xslt::component-key-arity" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5192"/>
+    <door name="cl-xml-vocabularies/xslt::record-component-source" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5197"/>
+    <door name="cl-xml-vocabularies/xslt::check-component-conflicts" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5209"/>
+    <door name="cl-xml-vocabularies/xslt::record-visibility" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5274"/>
+    <door name="cl-xml-vocabularies/xslt::accepted-visibility-permitted-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5376"/>
+    <door name="cl-xml-vocabularies/xslt::parse-accept-rules" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5409"/>
+    <door name="cl-xml-vocabularies/xslt::names-token-valid-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5572"/>
+    <door name="cl-xml-vocabularies/xslt::check-expose-accept-syntax" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5585"/>
+    <door name="cl-xml-vocabularies/xslt::process-expose" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5612"/>
+    <door name="cl-xml-vocabularies/xslt::exposed-visibility-permitted-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5647"/>
+    <door name="cl-xml-vocabularies/xslt::expose-token-tier" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5673"/>
+    <door name="cl-xml-vocabularies/xslt::overridden-component-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5686"/>
+    <door name="cl-xml-vocabularies/xslt::exposable-components" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5692"/>
+    <door name="cl-xml-vocabularies/xslt::%claim-overridden-expose-tokens" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5727"/>
+    <door name="cl-xml-vocabularies/xslt::accepted-component-key-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5751"/>
+    <door name="cl-xml-vocabularies/xslt::%claim-accepted-expose-tokens" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5763"/>
+    <door name="cl-xml-vocabularies/xslt::resolve-exposed-visibility" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5800"/>
+    <door name="cl-xml-vocabularies/xslt::matching-accept-rule" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5920"/>
+    <door name="cl-xml-vocabularies/xslt::override-component-kind" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="5960"/>
+    <door name="cl-xml-vocabularies/xslt::same-sequence-type-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6151"/>
+    <door name="cl-xml-vocabularies/xslt::union-member-qnames" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6174"/>
+    <door name="cl-xml-vocabularies/xslt::identical-override-types-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6192"/>
+    <door name="cl-xml-vocabularies/xslt::judge-pending-override-types" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6230"/>
+    <door name="cl-xml-vocabularies/xslt::override-template-params" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6246"/>
+    <door name="cl-xml-vocabularies/xslt::message-component-name" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6258"/>
+    <door name="cl-xml-vocabularies/xslt::check-override-tunnel-params" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6270"/>
+    <door name="cl-xml-vocabularies/xslt::check-override-added-params" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6293"/>
+    <door name="cl-xml-vocabularies/xslt::same-context-item-type-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6306"/>
+    <door name="cl-xml-vocabularies/xslt::check-override-context-item" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6328"/>
+    <door name="cl-xml-vocabularies/xslt::check-override-template-extras" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6367"/>
+    <door name="cl-xml-vocabularies/xslt::check-override-new-each-time" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6379"/>
+    <door name="cl-xml-vocabularies/xslt::override-nontunnel-param" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6391"/>
+    <door name="cl-xml-vocabularies/xslt::check-override-attribute-set-streamable" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6407"/>
+    <door name="cl-xml-vocabularies/xslt::check-override-function-signature" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6422"/>
+    <door name="cl-xml-vocabularies/xslt::check-override-signature" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6463"/>
+    <door name="cl-xml-vocabularies/xslt::override-target-key" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6552"/>
+    <door name="cl-xml-vocabularies/xslt::check-override-target" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6574"/>
+    <door name="cl-xml-vocabularies/xslt::overridden-component-visibility" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6650"/>
+    <door name="cl-xml-vocabularies/xslt::refuse-original-of-abstract" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6674"/>
+    <door name="cl-xml-vocabularies/xslt::substitute-original-variable" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6694"/>
+    <door name="cl-xml-vocabularies/xslt::install-original-global" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6713"/>
+    <door name="cl-xml-vocabularies/xslt::override-function" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6743"/>
+    <door name="cl-xml-vocabularies/xslt::%refuse-apply-imports-in-override" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6786"/>
+    <door name="cl-xml-vocabularies/xslt::override-template" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6801"/>
+    <door name="cl-xml-vocabularies/xslt::override-global" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="6950"/>
+    <door name="cl-xml-vocabularies/xslt::override-attribute-set" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7018"/>
+    <door name="cl-xml-vocabularies/xslt::check-duplicate-overrides" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7049"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-table-diffs" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7087"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-override-replacements" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7096"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-home-of" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7121"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-rehomed" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7131"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-same-lineage-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7144"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-remap" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7155"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-entries" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7166"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-lineage-matches" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7179"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-target" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7194"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-moves-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7201"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-copy-table" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7210"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-install" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7216"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-table-unless-installed" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7225"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-build-copy" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7235"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-copy" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7274"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-clone-own" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7283"/>
+    <door name="cl-xml-vocabularies/xslt::rehome-through-nested-clones" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7307"/>
+    <door name="cl-xml-vocabularies/xslt::apply-overrides" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7343"/>
+    <door name="cl-xml-vocabularies/xslt::%refuse-library-global-context-item" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7444"/>
+    <door name="cl-xml-vocabularies/xslt::override-declaration-keys" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7480"/>
+    <door name="cl-xml-vocabularies/xslt::check-accept-override-conflicts" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7504"/>
+    <door name="cl-xml-vocabularies/xslt::accepted-visibilities" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7525"/>
+    <door name="cl-xml-vocabularies/xslt::merge-accepted-mode-policies" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7606"/>
+    <door name="cl-xml-vocabularies/xslt::file-unaccepted-as-private" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7619"/>
+    <door name="cl-xml-vocabularies/xslt::%accept-used-item-types" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7635"/>
+    <door name="cl-xml-vocabularies/xslt::%note-hidden-accepted-function" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7654"/>
+    <door name="cl-xml-vocabularies/xslt::%refuse-unlocated-package" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7662"/>
+    <door name="cl-xml-vocabularies/xslt::process-use-package" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="7676"/>
+    <door name="cl-xml-vocabularies/xslt::call-walking-for-role" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8032"/>
+    <door name="cl-xml-vocabularies/xslt::note-schema-document" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8045"/>
+    <door name="cl-xml-vocabularies/xslt::fill-schema-role-scopes" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8106"/>
+    <door name="cl-xml-vocabularies/xslt::judge-imported-schema-keyrefs" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8117"/>
+    <door name="cl-xml-vocabularies/xslt::note-schema-role-uses" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8132"/>
+    <door name="cl-xml-vocabularies/xslt::%incompatible-role-components" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8145"/>
+    <door name="cl-xml-vocabularies/xslt::check-schema-roles" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8164"/>
+    <door name="cl-xml-vocabularies/xslt::schema-document-identity" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8215"/>
+    <door name="cl-xml-vocabularies/xslt::environment-schema-document" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8229"/>
+    <door name="cl-xml-vocabularies/xslt::schema-document-octets" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8239"/>
+    <door name="cl-xml-vocabularies/xslt::same-schema-document-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8247"/>
+    <door name="cl-xml-vocabularies/xslt::merge-used-schema-registry" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8270"/>
+    <door name="cl-xml-vocabularies/xslt::registry-entry-for-document" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8282"/>
+    <door name="cl-xml-vocabularies/xslt::adopt-registry-vocabulary" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8292"/>
+    <door name="cl-xml-vocabularies/xslt::package-schema-registry" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8314"/>
+    <door name="cl-xml-vocabularies/xslt::check-package-schema-consistency" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8333"/>
+    <door name="cl-xml-vocabularies/xslt::check-import-schema-shape" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8370"/>
+    <door name="cl-xml-vocabularies/xslt::held-vocabulary" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8392"/>
+    <door name="cl-xml-vocabularies/xslt::walk-import-schema-location" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8405"/>
+    <door name="cl-xml-vocabularies/xslt::import-specified-schema" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8458"/>
+    <door name="cl-xml-vocabularies/xslt::process-import-schema" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8475"/>
+    <door name="cl-xml-vocabularies/xslt::embedded-module-or-document" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8591"/>
+    <door name="cl-xml-vocabularies/xslt::%element-local-base" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8665"/>
+    <door name="cl-xml-vocabularies/xslt::%no-statics-in-scope-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8684"/>
+    <door name="cl-xml-vocabularies/xslt::%static-bindings-at" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8692"/>
+    <door name="cl-xml-vocabularies/xslt::%module-reference-truename" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8779"/>
+    <door name="cl-xml-vocabularies/xslt::process-include-import" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="8906" original="true"/>
+    <door name="cl-xml-vocabularies/xslt::schedule-deferred-body" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9056"/>
+    <door name="cl-xml-vocabularies/xslt::drain-deferred-bodies" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9087"/>
+    <door name="cl-xml-vocabularies/xslt::note-global-precedence" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9100"/>
+    <door name="cl-xml-vocabularies/xslt::highest-precedence-globals" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9105"/>
+    <door name="cl-xml-vocabularies/xslt::declare-global" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9124"/>
+    <door name="cl-xml-vocabularies/xslt::check-output-method" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9144"/>
+    <door name="cl-xml-vocabularies/xslt::check-output-attribute-domains" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9165"/>
+    <door name="cl-xml-vocabularies/xslt::compile-output-spec" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9188"/>
+    <door name="cl-xml-vocabularies/xslt::compile-character-map" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9212"/>
+    <door name="cl-xml-vocabularies/xslt::compile-attribute-set" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9254"/>
+    <door name="cl-xml-vocabularies/xslt::compile-attribute-set-header" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9265"/>
+    <door name="cl-xml-vocabularies/xslt::resolve-namespace-alias-prefix" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9365"/>
+    <door name="cl-xml-vocabularies/xslt::process-namespace-alias" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9386"/>
+    <door name="cl-xml-vocabularies/xslt::check-alias-conflicts" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9415"/>
+    <door name="cl-xml-vocabularies/xslt::process-decimal-format" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9439"/>
+    <door name="cl-xml-vocabularies/xslt::%check-decimal-format-characters" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9501"/>
+    <door name="cl-xml-vocabularies/xslt::check-decimal-format-conflicts" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9524"/>
+    <door name="cl-xml-vocabularies/xslt::merge-decimal-formats" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9558"/>
+    <door name="cl-xml-vocabularies/xslt::note-global-declaration" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9583"/>
+    <door name="cl-xml-vocabularies/xslt::%static-declarations-consistent-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9593"/>
+    <door name="cl-xml-vocabularies/xslt::check-global-declarations" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="9620"/>
+    <door name="cl-xml-vocabularies/xslt::%mode-declared-attributes" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10096"/>
+    <door name="cl-xml-vocabularies/xslt::%mode-declaration-key" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10125"/>
+    <door name="cl-xml-vocabularies/xslt::process-mode" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10155"/>
+    <door name="cl-xml-vocabularies/xslt::process-enclosing-mode" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10210"/>
+    <door name="cl-xml-vocabularies/xslt::check-enclosing-modes" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10256"/>
+    <door name="cl-xml-vocabularies/xslt::%parse-on-no-match" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10280"/>
+    <door name="cl-xml-vocabularies/xslt::%parse-on-multiple-match" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10308"/>
+    <door name="cl-xml-vocabularies/xslt::%xsl-mode-yes-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10317"/>
+    <door name="cl-xml-vocabularies/xslt::%parse-mode-typed" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10325"/>
+    <door name="cl-xml-vocabularies/xslt::%mode-use-accumulators" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10343"/>
+    <door name="cl-xml-vocabularies/xslt::%set-mode-policy-attribute" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10358"/>
+    <door name="cl-xml-vocabularies/xslt::%declare-mode-policy" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10375"/>
+    <door name="cl-xml-vocabularies/xslt::%typed-mode-branch" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10432"/>
+    <door name="cl-xml-vocabularies/xslt::apply-typed-mode-patterns" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10478"/>
+    <door name="cl-xml-vocabularies/xslt::check-mode-conflicts" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10524"/>
+    <door name="cl-xml-vocabularies/xslt::check-mode-result-types" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10542"/>
+    <door name="cl-xml-vocabularies/xslt::space-test-identity" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10579"/>
+    <door name="cl-xml-vocabularies/xslt::check-space-conflicts" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10590"/>
+    <door name="cl-xml-vocabularies/xslt::compile-xsl-function" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10668"/>
+    <door name="cl-xml-vocabularies/xslt::%function-optional-defaults" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10676"/>
+    <door name="cl-xml-vocabularies/xslt::compile-xsl-function-header" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10734"/>
+    <door name="cl-xml-vocabularies/xslt::function-tail-sites" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10850"/>
+    <door name="cl-xml-vocabularies/xslt::check-key-collations" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10957"/>
+    <door name="cl-xml-vocabularies/xslt::propagate-key-backwards" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="10985"/>
+    <door name="cl-xml-vocabularies/xslt::check-key-composites" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11004"/>
+    <door name="cl-xml-vocabularies/xslt::note-output-declaration" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11016"/>
+    <door name="cl-xml-vocabularies/xslt::check-output-conflicts" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11038"/>
+    <door name="cl-xml-vocabularies/xslt::parse-space-rules" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11068"/>
+    <door name="cl-xml-vocabularies/xslt::%resolve-space-prefix" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11117"/>
+    <door name="cl-xml-vocabularies/xslt::parse-space-token" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11131"/>
+    <door name="cl-xml-vocabularies/xslt::compile-global-decl" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11185"/>
+    <door name="cl-xml-vocabularies/xslt::%runtime-required-param-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11206"/>
+    <door name="cl-xml-vocabularies/xslt::%compile-global-source" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11213"/>
+    <door name="cl-xml-vocabularies/xslt::compile-global-decl-header" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11284" original="true"/>
+    <door name="cl-xml-vocabularies/xslt::compile-global-context-item-decl" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11337"/>
+    <door name="cl-xml-vocabularies/xslt::finalize-global-context-item" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11376"/>
+    <door name="cl-xml-vocabularies/xslt::imported-schema-type-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11675"/>
+    <door name="cl-xml-vocabularies/xslt::xsl-original-function-in-scope-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11706"/>
+    <door name="cl-xml-vocabularies/xslt::check-xsl-original-function-reference" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11729"/>
+    <door name="cl-xml-vocabularies/xslt::check-function-references" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11743"/>
+    <door name="cl-xml-vocabularies/xslt::check-constructor-homonyms" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11832"/>
+    <door name="cl-xml-vocabularies/xslt::check-prefix-references" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11870"/>
+    <door name="cl-xml-vocabularies/xslt::type-reference-error-code" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11886"/>
+    <door name="cl-xml-vocabularies/xslt::judge-xsd-type-reference" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11909"/>
+    <door name="cl-xml-vocabularies/xslt::check-type-references" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11931"/>
+    <door name="cl-xml-vocabularies/xslt::check-template-references" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="11979"/>
+    <door name="cl-xml-vocabularies/xslt::ir-variable-reference-names" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12027"/>
+    <door name="cl-xml-vocabularies/xslt::compile-state-all-templates" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12067"/>
+    <door name="cl-xml-vocabularies/xslt::compile-state-all-functions" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12076"/>
+    <door name="cl-xml-vocabularies/xslt::%tree-count" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12127"/>
+    <door name="cl-xml-vocabularies/xslt::%prefix-visible-globals" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12140"/>
+    <door name="cl-xml-vocabularies/xslt::%judge-err-variable-reference" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12155"/>
+    <door name="cl-xml-vocabularies/xslt::%judge-prefixed-variable-references" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12193"/>
+    <door name="cl-xml-vocabularies/xslt::%declaration-static-form" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12254"/>
+    <door name="cl-xml-vocabularies/xslt::check-variable-references" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12273"/>
+    <door name="cl-xml-vocabularies/xslt::mode-token-key" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12400"/>
+    <door name="cl-xml-vocabularies/xslt::compile-template-modes" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12425"/>
+    <door name="cl-xml-vocabularies/xslt::expand-template-modes" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12492"/>
+    <door name="cl-xml-vocabularies/xslt::compile-template" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12514"/>
+    <door name="cl-xml-vocabularies/xslt::%compile-function-header-op" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12524"/>
+    <door name="cl-xml-vocabularies/xslt::%split-leading-declarations" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12541"/>
+    <door name="cl-xml-vocabularies/xslt::%check-template-result-type" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12563"/>
+    <door name="cl-xml-vocabularies/xslt::compile-template-header" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12591"/>
+    <door name="cl-xml-vocabularies/xslt::expand-union-template" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12742"/>
+    <door name="cl-xml-vocabularies/xslt::assign-branch-document-order" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12797"/>
+    <door name="cl-xml-vocabularies/xslt::split-leading-context-item" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="12925"/>
+    <door name="cl-xml-vocabularies/xslt::split-leading-params" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="13016"/>
+    <door name="cl-xml-vocabularies/xslt::pattern-priority-value" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="13060"/>
+    <door name="cl-xml-vocabularies/xslt::parse-number" visibility="private" orientation="autic" budget="generous" file="src/xslt/compiler.lisp" line="16075"/>
+    <door name="cl-xml-vocabularies/xslt::make-xslt-mode-policy" visibility="private" orientation="autic" budget="generous" file="src/xslt/ir.lisp" line="439"/>
+    <door name="cl-xml-vocabularies/xslt::record-original" visibility="private" orientation="autic" budget="generous" file="src/xslt/ir.lisp" line="863"/>
+    <door name="cl-xml-vocabularies/xslt::record-declaring-package" visibility="private" orientation="autic" budget="generous" file="src/xslt/ir.lisp" line="888"/>
+    <door name="cl-xml-vocabularies/xslt::carry-component-records" visibility="private" orientation="autic" budget="generous" file="src/xslt/ir.lisp" line="899"/>
+    <door name="cl-xml-vocabularies/xslt::pattern-rule-alternatives" visibility="private" orientation="autic" budget="generous" file="src/xslt/patterns.lisp" line="514"/>
+    <door name="cl-xml-vocabularies/xslt::static-expression-environment" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="119"/>
+    <door name="cl-xml-vocabularies/xslt::%module-static-names" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="139"/>
+    <door name="cl-xml-vocabularies/xslt::%refuse-forward-static-reference" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="149"/>
+    <door name="cl-xml-vocabularies/xslt::%higher-precedence-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="196"/>
+    <door name="cl-xml-vocabularies/xslt::%note-static-declaration" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="211"/>
+    <door name="cl-xml-vocabularies/xslt::%static-module-root" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="255"/>
+    <door name="cl-xml-vocabularies/xslt::%closure-declares-statics-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="302"/>
+    <door name="cl-xml-vocabularies/xslt::%static-walk-reference" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="330"/>
+    <door name="cl-xml-vocabularies/xslt::static-parameter-bindings" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="356" original="true"/>
+    <door name="cl-xml-vocabularies/xslt::use-when-attribute" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="483"/>
+    <door name="cl-xml-vocabularies/xslt::use-when-expression" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="498"/>
+    <door name="cl-xml-vocabularies/xslt::%forwards-compatible-ignored-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="506"/>
+    <door name="cl-xml-vocabularies/xslt::%use-when-error-discharged-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="566"/>
+    <door name="cl-xml-vocabularies/xslt::use-when-false-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="610"/>
+    <door name="cl-xml-vocabularies/xslt::shadow-attribute-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="658"/>
+    <door name="cl-xml-vocabularies/xslt::discarded-xsl-note-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="676"/>
+    <door name="cl-xml-vocabularies/xslt::stylesheet-uses-static-features-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="703"/>
+    <door name="cl-xml-vocabularies/xslt::shadow-attribute-value" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="717"/>
+    <door name="cl-xml-vocabularies/xslt::%static-pass-attribute" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="791"/>
+    <door name="cl-xml-vocabularies/xslt::%static-bindings-before" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="808"/>
+    <door name="cl-xml-vocabularies/xslt::apply-static-exclusions" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="824"/>
+    <door name="cl-xml-vocabularies/xslt::attribute-prefix" visibility="private" orientation="autic" budget="generous" file="src/xslt/static-exclusion.lisp" line="897"/>
+    <door name="cl-xml-vocabularies/xslt::sa-type-plural-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="259"/>
+    <door name="cl-xml-vocabularies/xslt::sa-global-declared-types" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="303"/>
+    <door name="cl-xml-vocabularies/xslt::sa-pattern-match-type" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="442"/>
+    <door name="cl-xml-vocabularies/xslt::sa-pattern-source" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="455"/>
+    <door name="cl-xml-vocabularies/xslt::sa-check-template" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="1216"/>
+    <door name="cl-xml-vocabularies/xslt::sa-check-modes" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="1250"/>
+    <door name="cl-xml-vocabularies/xslt::sa-streaming-parameter-binding" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="1263"/>
+    <door name="cl-xml-vocabularies/xslt::sa-check-function" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="1283"/>
+    <door name="cl-xml-vocabularies/xslt::sa-check-functions" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="1333"/>
+    <door name="cl-xml-vocabularies/xslt::sa-check-attribute-sets" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="1342"/>
+    <door name="cl-xml-vocabularies/xslt::sa-check-accumulators" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="1367"/>
+    <door name="cl-xml-vocabularies/xslt::%sa-streamable-source-document-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="1417"/>
+    <door name="cl-xml-vocabularies/xslt::sa-check-source-documents" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="1427"/>
+    <door name="cl-xml-vocabularies/xslt::%mark-group-clearing-invocations" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="1460"/>
+    <door name="cl-xml-vocabularies/xslt::mark-group-clearing-invocations" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="1476"/>
+    <door name="cl-xml-vocabularies/xslt::check-streamability" visibility="private" orientation="autic" budget="generous" file="src/xslt/streamability.lisp" line="1516"/>
+    <door name="cl-xml-vocabularies/xslt::%child-step-node-kinds" visibility="private" orientation="autic" budget="generous" file="src/xslt/templates.lisp" line="60"/>
+    <door name="cl-xml-vocabularies/xslt::pattern-node-kinds" visibility="private" orientation="autic" budget="generous" file="src/xslt/templates.lisp" line="72"/>
+    <door name="cl-xml-vocabularies/xslt::kind-settles-match-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/templates.lisp" line="96"/>
+    <door name="cl-xml-vocabularies/xslt::%kind-candidate-records" visibility="private" orientation="autic" budget="generous" file="src/xslt/templates.lisp" line="130"/>
+    <door name="cl-xml-vocabularies/xslt::%name-path-matcher" visibility="private" orientation="autic" budget="generous" file="src/xslt/templates.lisp" line="144"/>
+    <door name="cl-xml-vocabularies/xslt::build-template-table" visibility="private" orientation="autic" budget="generous" file="src/xslt/templates.lisp" line="194"/>
+    <door name="cl-xml-vocabularies/xslt::xslt-static-error" visibility="private" orientation="autic" budget="generous" file="src/xslt/validate.lisp" line="123"/>
+    <door name="cl-xml-vocabularies/xslt::validate-element" visibility="private" orientation="autic" budget="generous" file="src/xslt/validate.lisp" line="301"/>
+    <door name="cl-xml-vocabularies/xslt::island-fallback-children" visibility="private" orientation="autic" budget="generous" file="src/xslt/validate.lisp" line="310"/>
+    <door name="cl-xml-vocabularies/xslt::validate-stylesheet" visibility="private" orientation="autic" budget="generous" file="src/xslt/validate.lisp" line="324"/>
+    <door name="cl-xml-vocabularies/xslt::module-base-directory" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="1835"/>
+    <door name="cl-xml-vocabularies/xslt::translate-global-cycle" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="1884"/>
+    <door name="cl-xml-vocabularies/xslt::%assoc-name" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="1907"/>
+    <door name="cl-xml-vocabularies/xslt::note-global-in-own-scope" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2074"/>
+    <door name="cl-xml-vocabularies/xslt::note-static-global" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2117"/>
+    <door name="cl-xml-vocabularies/xslt::static-global-source-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2123"/>
+    <door name="cl-xml-vocabularies/xslt::%stylesheet-function-named" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2161"/>
+    <door name="cl-xml-vocabularies/xslt::ir-global-references" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2178"/>
+    <door name="cl-xml-vocabularies/xslt::static-global-names" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2258"/>
+    <door name="cl-xml-vocabularies/xslt::cycle-exempt-global-names" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2271"/>
+    <door name="cl-xml-vocabularies/xslt::order-globals-by-dependency" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2302"/>
+    <door name="cl-xml-vocabularies/xslt::defer-or-resignal-global-error" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2392"/>
+    <door name="cl-xml-vocabularies/xslt::%note-global-evaluation-error" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2407"/>
+    <door name="cl-xml-vocabularies/xslt::%force-global-cells" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2417"/>
+    <door name="cl-xml-vocabularies/xslt::%global-override-cell" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2428"/>
+    <door name="cl-xml-vocabularies/xslt::%global-param-implicitly-mandatory-p" visibility="private" orientation="autic" budget="generous" file="src/xslt/xslt.lisp" line="2459"/>
+    <special name="cl-xml-vocabularies/coercion-kernel::*language-version*" role="context-field" access="read bind" defined-in="src/coercion-kernel" ownership="handed-in" owner="src/coercion-kernel src/eval src/xquery src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/eval" count="15"/>
+      <writer kind="binder" directory="src/xquery" count="8"/>
+      <writer kind="binder" directory="src/xslt" count="14"/>
+      <writer kind="definition" directory="src/coercion-kernel" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/dom::*default-element-namespace*" role="context-field" access="read bind" defined-in="src/dom" ownership="handed-in" owner="src/dom src/eval src/xquery src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/eval" count="5"/>
+      <writer kind="binder" directory="src/xquery" count="5"/>
+      <writer kind="binder" directory="src/xslt" count="5"/>
+      <writer kind="definition" directory="src/dom" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/dom::*evaluation-quota*" role="configuration" access="read" defined-in="src/dom" ownership="handed-in" owner="src/dom" orientation="alloic" direction="takes" level="image" also="build">
+      <writer kind="definition" directory="src/dom" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/dom::*implicit-namespace-bindings*" role="context-field" access="bind" defined-in="src/dom" ownership="handed-in" owner="src/dom src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/xslt" count="3"/>
+      <writer kind="definition" directory="src/dom" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/dom::*in-engine-scope*" role="context-field" access="read" defined-in="src/dom" ownership="handed-in" owner="src/dom" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/dom" count="1"/>
+      <writer kind="definition" directory="src/dom" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/dom::*ledger*" role="context-field" access="bind" defined-in="src/dom" ownership="handed-in" owner="src/dom src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/dom" count="1"/>
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/dom" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/dom::*meter*" role="context-field" access="read bind" defined-in="src/dom" ownership="handed-in" owner="src/dom src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/dom" count="1"/>
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/dom" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/dom::*static-namespace-bindings*" role="context-field" access="read bind" defined-in="src/dom" ownership="handed-in" owner="src/dom src/eval src/xquery src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/eval" count="14"/>
+      <writer kind="binder" directory="src/xquery" count="10"/>
+      <writer kind="binder" directory="src/xslt" count="11"/>
+      <writer kind="definition" directory="src/dom" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/eqname::*no-namespace-package*" role="declared-table" access="read" defined-in="src/vocab" ownership="handed-in" owner="src/vocab" orientation="alloic" direction="takes" level="build">
+      <writer kind="definition" directory="src/vocab" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*stream-accumulator-after-context*" role="analysis" access="bind" defined-in="src/eval" ownership="handed-in" owner="src/eval src/xslt" orientation="alloic" direction="takes" level="compilation">
+      <writer kind="binder" directory="src/eval" count="3"/>
+      <writer kind="binder" directory="src/xslt" count="5"/>
+      <writer kind="definition" directory="src/eval" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*stream-context-posture*" role="analysis" access="bind" defined-in="src/eval" ownership="handed-in" owner="src/eval src/xslt" orientation="alloic" direction="takes" level="compilation">
+      <writer kind="binder" directory="src/eval" count="5"/>
+      <writer kind="binder" directory="src/xslt" count="7"/>
+      <writer kind="definition" directory="src/eval" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*stream-context-type*" role="analysis" access="bind" defined-in="src/eval" ownership="handed-in" owner="src/eval src/xslt" orientation="alloic" direction="takes" level="compilation">
+      <writer kind="binder" directory="src/eval" count="5"/>
+      <writer kind="binder" directory="src/xslt" count="7"/>
+      <writer kind="definition" directory="src/eval" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*stream-declared-variable-types*" role="analysis" access="read bind" defined-in="src/eval" ownership="handed-in" owner="src/eval src/xslt" visibility="overrides" orientation="alloic" direction="gives" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="5"/>
+      <writer kind="definition" directory="src/eval" count="1"/>
+      <writer kind="setter" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*stream-extensions*" role="configuration" access="bind" defined-in="src/eval" ownership="handed-in" owner="src/eval src/xslt" orientation="alloic" direction="takes" level="image" also="build">
+      <writer kind="binder" directory="src/eval" count="1"/>
+      <writer kind="binder" directory="src/xslt" count="4"/>
+      <writer kind="definition" directory="src/eval" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*stream-type-declines*" role="analysis-state" access="bind" defined-in="src/eval" ownership="handed-in" owner="src/eval src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/eval" count="1"/>
+      <writer kind="binder" directory="src/xslt" count="5"/>
+      <writer kind="definition" directory="src/eval" count="1"/>
+      <writer kind="setter" directory="src/eval" count="2"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*stream-user-function-rule*" role="analysis-state" access="bind" defined-in="src/eval" ownership="handed-in" owner="src/eval src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/xslt" count="3"/>
+      <writer kind="definition" directory="src/eval" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*stream-variable-postures*" role="analysis" access="bind" defined-in="src/eval" ownership="handed-in" owner="src/eval src/xslt" orientation="alloic" direction="takes" level="compilation">
+      <writer kind="binder" directory="src/eval" count="1"/>
+      <writer kind="binder" directory="src/xslt" count="2"/>
+      <writer kind="definition" directory="src/eval" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*stream-variable-types*" role="analysis" access="read bind" defined-in="src/eval" ownership="handed-in" owner="src/eval src/xslt" visibility="overrides" orientation="alloic" direction="gives" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="5"/>
+      <writer kind="definition" directory="src/eval" count="1"/>
+      <writer kind="setter" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/fn::*current-output-uri*" role="context-field" access="bind" defined-in="src/fn" ownership="handed-in" owner="src/eval src/fn src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/eval" count="1"/>
+      <writer kind="binder" directory="src/fn" count="1"/>
+      <writer kind="binder" directory="src/xslt" count="6"/>
+      <writer kind="definition" directory="src/fn" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/fn::*in-static-expression*" role="context-field" access="bind" defined-in="src/fn" ownership="handed-in" owner="src/fn src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/xslt" count="3"/>
+      <writer kind="definition" directory="src/fn" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/fn::*static-stylesheet-document*" role="compile-time-only" access="bind" defined-in="src/fn" ownership="handed-in" owner="src/fn src/xslt" orientation="alloic" direction="takes" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/fn" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/fn::*xpath-runtime*" role="context-field" access="read bind" defined-in="src/fn" ownership="handed-in" owner="src/eval src/fn src/xquery src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/eval" count="12"/>
+      <writer kind="binder" directory="src/fn" count="2"/>
+      <writer kind="binder" directory="src/xquery" count="5"/>
+      <writer kind="binder" directory="src/xslt" count="37"/>
+      <writer kind="definition" directory="src/fn" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xsd::*vocabulary-scope*" role="transform-state" access="read bind" defined-in="src/xsd" ownership="handed-in" owner="src/xquery src/xsd src/xslt" orientation="alloic" direction="takes" level="evaluation">
+      <writer kind="binder" directory="src/xquery" count="6"/>
+      <writer kind="binder" directory="src/xsd" count="1"/>
+      <writer kind="binder" directory="src/xslt" count="4"/>
+      <writer kind="definition" directory="src/xsd" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*accumulator-precedences*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*alias-decls*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*as-conversion-code*" role="context-field" access="bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/xslt" count="11"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*attribute-set-decls*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*attribute-set-references*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*character-map-precedences*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*character-map-references*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*compile-effective-version*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="7"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*compile-element*" role="compile-time-only" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="27"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*compile-state*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*component-conflicts*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*component-declaring-packages*" role="compile-time" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*component-originals*" role="compile-time" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*configured-schemas*" role="configuration" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="image" also="build">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*cycle-exempt-globals*" role="transform-state" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="evaluation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*decimal-format-decls*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*declaration-patterns*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*declarations-complete*" role="compile-time" access="read bind set" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+      <writer kind="setter" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*defer-bodies*" role="compile-time" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*defer-global-errors*" role="transform-state" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="evaluation">
+      <writer kind="binder" directory="src/xslt" count="2"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*deferred-bodies*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*enclosing-mode-ledger*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*function-memoizable*" role="memo" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="image">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*function-new-each-time*" role="compile-time" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*function-optional-defaults*" role="declared-table" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="build">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*function-precedences*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*function-references*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*global-declarations*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*global-precedences*" role="compile-time" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*globals-in-own-scope*" role="declared-table" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="build">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*globals-in-progress*" role="transform-state" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="evaluation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*hidden-accepted-functions*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*import-cursor*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="2"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*inherited-static-bindings*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="2"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*key-composites*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*mode-attribute-ledger*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*mode-references*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*module-below-principal-level*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="2"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*module-namespace-bindings*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*named-item-types*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*output-decls*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*package-library*" role="compile-time" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*packages-evaluating-globals*" role="transform-state" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="evaluation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*pattern-irs*" role="compile-time-only" access="bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*prefix-references*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*principal-module-document*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="2"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*sa-construct*" role="analysis" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="5"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*sa-enclosing-group-posture*" role="analysis" access="bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*sa-in-fork*" role="analysis" access="bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*sa-iterate-params*" role="analysis" access="bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*sa-outside*" role="analysis" access="bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="4"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*sa-phase*" role="analysis" access="bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*sa-state*" role="analysis" access="bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*sa-trace*" role="analysis" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*static-bindings-record*" role="compile-time" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*static-declarations*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*static-error-policy*" role="configuration" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="image" also="build">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*static-global-sources*" role="declared-table" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="build">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*static-module-cache*" role="memo" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="image">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*static-parameter-overrides*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*static-precedence-group*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="2"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*static-walk-ancestry*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="2"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*streaming-fallback*" role="compile-time" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*streaming-fallback-taken*" role="compile-time" access="set" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+      <writer kind="setter" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*template-references*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*try-scope*" role="context-field" access="bind" defined-in="src/xslt" ownership="handed-in" owner="src/xquery src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/xquery" count="1"/>
+      <writer kind="binder" directory="src/xslt" count="7"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*type-references*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*validating-version*" role="compile-time" access="read bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="binder" directory="src/xslt" count="1"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*validation-rules*" role="compile-time" access="read" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="compilation">
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+    <special name="cl-xml-vocabularies/xslt::*xslt-global-vars*" role="transform-state" access="bind" defined-in="src/xslt" ownership="owned" owner="src/xslt" orientation="autic" level="evaluation">
+      <writer kind="binder" directory="src/xslt" count="7"/>
+      <writer kind="definition" directory="src/xslt" count="1"/>
+    </special>
+  </subsystem>
+</map>

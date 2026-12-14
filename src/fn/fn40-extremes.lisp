@@ -23,7 +23,7 @@
          (strength (cl-xml-vocabularies/collation:effective-collation-strength collation))
          (kfn (if key (coerce-to-xpath-function key 1) #'atomize-to-sequence))
          ;; a key the call door's wrapper converted is only shaped, not
-         ;; atomized again (internal record plan-0159 S2); the untypedAtomic cast below is the
+         ;; atomized again (internal record of 2026-11-09 S2); the untypedAtomic cast below is the
          ;; spec's own wrapper and stays
          (shape (if (and key (converted-key-p key)) #'converted-key-list #'ensure-key-sequence))
          (modified (lambda (item)

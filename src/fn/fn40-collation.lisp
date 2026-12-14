@@ -3,8 +3,8 @@
 ;;;; (spec:fn-40#func-collation-available).
 ;;;;
 ;;;; WHICH DRAFT. specs/functions-and-operators-40.xml, the QT4 CG Editor's
-;;;; Draft of 11 November 2026 (internal record plan-0306; fn:collation's keys brought to it
-;;;; by internal record plan-0429). Both functions sit on the collation
+;;;; Draft of 11 November 2026 (internal record of 2026-11-15; fn:collation's keys brought to it
+;;;; by internal record of 2026-11-23). Both functions sit on the collation
 ;;;; layer's one resolver, COLLATION:RESOLVE-COLLATION: fn:collation only
 ;;;; writes a URI, and fn:collation-available asks the resolver whether it
 ;;;; takes one.
@@ -50,7 +50,7 @@
    actually recognizes the resulting collation URI', and no default is
    written into it.
 
-   EVERY KEY AS GIVEN. The tracked draft (since internal record plan-0306) exempts this
+   EVERY KEY AS GIVEN. The tracked draft (since internal record of 2026-11-15) exempts this
    function from the undescribed-key refusal: `The option parameter
    conventions apply, except as regards the handling of options not
    defined in this specification. Specifically: If the option key is of
@@ -60,7 +60,7 @@
    under fallback=no and ignored otherwise (COLLATION:PARSE-COLLATION-URI).
    So `keyword', `hiragana-quaternary' and the corpus's `case-first' are
    written as they are given (QT4 fn-collation-UCA-002, -011, -018, -802;
-   internal record plan-0429). Until internal record plan-0429 the map went through %OPTIONS-MAP-40, which
+   internal record of 2026-11-23). Until internal record of 2026-11-23 the map went through %OPTIONS-MAP-40, which
    refused a key the table does not name (XPTY0004) and rewrote case-first,
    case-level and max-variable as caseFirst, caseLevel and maxVariable (X45a,
    under the draft of 15 September 2026). A key of any other type is

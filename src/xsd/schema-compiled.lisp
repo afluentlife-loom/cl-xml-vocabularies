@@ -1,14 +1,14 @@
 ;;;; schema-compiled.lisp — the schema-compiled validation pass over a parsed scaffold: the DEFAULT
-;;;; validation of a scaffold document (internal record plan-0672's prototype, adopted by internal record plan-0682, decision 1166)
+;;;; validation of a scaffold document (internal record of 2026-11-30's prototype, adopted by internal record of 2026-12-01, decision of 2026-11-30)
 ;;;;
-;;;; Decision 1147 (David 2026-11-30): a schema gives a mostly CLOSED vocabulary known before a document
+;;;; Decision of 2026-11-30 (David 2026-11-30): a schema gives a mostly CLOSED vocabulary known before a document
 ;;;; is read. The published idea is schema-specific integrated parsing — IBM's XML Screamer (c. 2006)
 ;;;; and EXI's schema-informed grammars (W3C Efficient XML Interchange 1.0): the parser's tables
 ;;;; are generated from the schema. This file runs that idea AFTER CL's general scan, over the
-;;;; scaffold's columns and source octets. internal record plan-0672 measured three parts; internal record plan-0682 adopted two:
+;;;; scaffold's columns and source octets. internal record of 2026-11-30 measured three parts; internal record of 2026-12-01 adopted two:
 ;;;;
 ;;;;   NAMES: the scan's own name ids (interned once per document) mapped once per distinct pair to the
-;;;;       program's numbered names. internal record plan-0672's part (a), a perfect hash generated from the schema over
+;;;;       program's numbered names. internal record of 2026-11-30's part (a), a perfect hash generated from the schema over
 ;;;;       the local names' octets, cost MORE than this (its F3) and was not adopted;
 ;;;;   (b) CONTENT MODELS: each complex type's content model compiled to a DETERMINISTIC automaton over
 ;;;;       name ids (Glushkov's position automaton; XSD 1.1 Part 1 §3.8.6.4 Unique Particle
@@ -26,7 +26,7 @@
 ;;;; (+SC-FALLBACK-CAUSES+) and counted; tools/schema-compiled-differential.lisp holds the pass to the
 ;;;; frames over every corpus pair (the gate's schema-compiled-differential).
 ;;;;
-;;;; THE TABLES ARE PLAIN DATA (decision 1103: a port may load them or delegate validation to CL). Per
+;;;; THE TABLES ARE PLAIN DATA (decision of 2026-11-29: a port may load them or delegate validation to CL). Per
 ;;;; vocabulary list (SC-PROGRAM): the names, an EQUAL table (URI . LOCAL) -> fixnum id. Per complex
 ;;;; type (SC-TYPE): ALPHABET, a fixnum vector name id -> column (-1: never taken); TRANSITIONS, a fixnum
 ;;;; vector state * WIDTH + column -> next state (-1: refused), state 0 the start; ACCEPTING, a bit
@@ -39,7 +39,7 @@
 
 (in-package #:cl-xml-vocabularies/xsd)
 
-(defvar *schema-compiled-fallbacks* (make-hash-table :test 'eq :synchronized t)
+(defvar *schema-compiled-fallbacks* (host:make-hash-table* :test 'eq :synchronized t)
   "Cause keyword -> how many documents the schema-compiled pass sent to the general path for it, and
    :VALID -> how many it answered. Read by the plan's census; cleared by whoever reads it.")
 
@@ -76,7 +76,7 @@
 (defun %sc-part-p (part)
   "Is PART done the schema-compiled way in this run? :AUTOMATA and :TYPED-VALUES inside the pass (the
    general way otherwise); :PIECES, whether a piece document (a constructed result) is offered to the
-   pass at all (internal record plan-0682 step 4)."
+   pass at all (internal record of 2026-12-01 step 4)."
   (let ((v *schema-compiled-validation*))
     (or (eq v t) (and (listp v) (member part v) t))))
 
@@ -186,9 +186,9 @@
    under. By content because a caller may make the list afresh at every call — XSLT result validation
    appends the stylesheet's schemas each time (VALIDATE-RESULT-OR-FAIL), and the program rebuilt for
    each of the 6,562 catalog results behind the labels, only to fall back for the schema's assertions,
-   nearly doubled that door's cost (internal record plan-0682 step 4)."
-  (let ((by-list (load-time-value (make-hash-table :test 'eq :weakness :key :synchronized t)))
-        (by-content (load-time-value (make-hash-table :test 'eq :weakness :key :synchronized t)))
+   nearly doubled that door's cost (internal record of 2026-12-01 step 4)."
+  (let ((by-list (load-time-value (host:make-hash-table* :test 'eq :weakness :key :synchronized t)))
+        (by-content (load-time-value (host:make-hash-table* :test 'eq :weakness :key :synchronized t)))
         (stamp (%sc-stamp vocabularies)))
     (let ((known (gethash vocabularies by-list)))
       (if (and known (equal (car known) stamp))
@@ -394,7 +394,7 @@
    kept from the validation's scope could disagree with.")
 
 (defparameter +sc-conversion-validates+
-  ;; xs:boolean's value is the reader's since internal record plan-0682 repaired the
+  ;; xs:boolean's value is the reader's since internal record of 2026-12-01 repaired the
   ;; parser's white space (F-boolean: a valid "\n true\n" read :FALSE;
   ;; xsdtests typeDef00101m1_p): the two now agree on every form
   '(("integer" %sc-octets-integer t) ("boolean" %sc-octets-boolean t)
@@ -405,9 +405,9 @@
    space collapsed, XSD 1.1 Part 2 §4.3.6). READER answers only for a
    form in the type's lexical space — the value itself (VALUE-P), or T, the value then made by the
    parser from a form already known valid — and NIL for anything it does not vouch for, which the
-   general path then decides. Not *ANNOTATION-VALUE-PARSER*: it was lenient until internal record plan-0682 made it
+   general path then decides. Not *ANNOTATION-VALUE-PARSER*: it was lenient until internal record of 2026-12-01 made it
    decline a form outside the lexical space (an xs:integer \"x\" read :NAN, an xs:boolean \"TRUE\"
-   :FALSE, an xs:decimal \"1e3\" 1000; internal record plan-0672 S2), and a strict parse of a string is still a string
+   :FALSE, an xs:decimal \"1e3\" 1000; internal record of 2026-11-30 S2), and a strict parse of a string is still a string
    made first — the octets are read once, here.")
 
 (defun %sc-octets-integer (node)
@@ -555,14 +555,16 @@
    (doc :initarg :doc :reader sc-run-doc)
    (backend :initarg :backend :reader sc-run-backend
             :documentation ":SCAFFOLD (a parsed document's columns and source octets) or :PIECE (a
-             constructed result's piece-table columns, internal record plan-0682 step 4).")
+             constructed result's piece-table columns, internal record of 2026-12-01 step 4).")
    (vocabularies :initarg :vocabularies :reader sc-run-vocabularies)
    (automata-p :initarg :automata-p :reader sc-run-automata-p)
    (typed-p :initarg :typed-p :reader sc-run-typed-p)
    (columns :initarg :columns :reader sc-run-columns
-            :documentation "Plist of the scaffold's columns as simple vectors: :FIRST-CHILDREN
-             :NEXT-SIBLINGS :ATTR-COUNTS :LOCAL-OFFS :LOCAL-LENS :CONTENT-OFFS :CONTENT-LENS :KINDS
-             :FLAGS :URI-IDS :LOCAL-IDS.")
+            :documentation "Plist of the document's columns as simple vectors. A scaffold's: :PARENTS
+             :RECORDS (its record count, a fixnum) :NEXT-SIBLINGS :ATTR-COUNTS :CONTENT-OFFS
+             :CONTENT-LENS :KINDS :FLAGS :URI-IDS :LOCAL-IDS — no :FIRST-CHILDREN, which it derives
+             (%SC-FIRST-CHILD, internal record of 2026-12-08). A piece document's: :FIRST-CHILDREN :NEXT-SIBLINGS
+             :ATTR-COUNTS :KINDS :NAME-IDS.")
    (name-map :initarg :name-map :reader sc-run-name-map
              :documentation "Simple vector: the document's local-name id -> ((URI-ID . NAME-ID) ...), the
               program's name id of each pair asked (-1: no such name); a piece document's name id ->
@@ -578,14 +580,14 @@
 
 (defun %sc-data (vector)
   "VECTOR's simple data vector (a scaffold column: adjustable, never displaced)."
-  (sb-kernel:with-array-data ((data vector) (start) (end))
+  (host:with-array-data ((data vector) (start) (end))
     (declare (ignore end))
     (assert (zerop start))
     data))
 
 (defun %sc-make-run (program doc vocabularies)
   "A pass of PROGRAM over DOC — a scaffold document, or a piece document (a constructed result: its
-   columns have the scaffold's shape, names interned once into its QNAMES; internal record plan-0682 step 4) — the
+   columns have the scaffold's shape, names interned once into its QNAMES; internal record of 2026-12-01 step 4) — the
    parts as *SCHEMA-COMPILED-VALIDATION* turns them on. A piece document's typed values are not kept
    (NAV:KEEP-TYPED-VALUES is the scaffold's); its values are judged the general way."
   (if (typep doc 'nav::piece-document)
@@ -601,7 +603,9 @@
       (make-instance 'sc-run
                      :program program :doc doc :vocabularies vocabularies :backend :scaffold
                      :automata-p (%sc-part-p :automata) :typed-p (%sc-part-p :typed-values)
-                     :columns (list :first-children (%sc-data (nav::sd-first-children doc))
+                     ;; no :FIRST-CHILDREN: a scaffold derives it (%SC-FIRST-CHILD, internal record of 2026-12-08)
+                     :columns (list :parents (%sc-data (nav::sd-parents doc))
+                                    :records (fill-pointer (nav::sd-kinds doc))
                                     :next-siblings (%sc-data (nav::sd-next-siblings doc))
                                     :attr-counts (%sc-data (nav::sd-attr-counts doc))
                                     :content-offs (%sc-data (nav::sd-content-offs doc))
@@ -638,8 +642,8 @@
   "RECORD's name id in RUN's program, -1 when the program has no such name: the document's own name ids
    — a scaffold's URI id and local-name id, interned once per document by the scan; a piece document's
    name id, interned once per distinct name by its builder — mapped to the program's, once per distinct
-   name (SC-RUN-NAME-MAP). Not internal record plan-0672's part (a), a perfect hash over the local name's octets, which
-   cost 2% MORE than this string way (internal record plan-0672 F3; decision 1166)."
+   name (SC-RUN-NAME-MAP). Not internal record of 2026-11-30's part (a), a perfect hash over the local name's octets, which
+   cost 2% MORE than this string way (internal record of 2026-11-30 F3; decision of 2026-11-30)."
   (let* ((columns (sc-run-columns run))
          (piece (eq (sc-run-backend run) :piece))
          (slot (aref (the (simple-array (signed-byte 32) (*))
@@ -667,13 +671,38 @@
           (loop for i from start below end
                 always (member (aref source i) '(9 10 13 32)))))))
 
+(defun %sc-first-child (run record)
+  "RECORD's first child in RUN's document, -1 for none: a piece document's stored column; a scaffold's
+   DERIVED from its attribute counts and parents (NAV::RD-FIRST-CHILD; internal record of 2026-12-08, decision of 2026-12-08: a
+   parsed scaffold stores no first child)."
+  (let ((columns (sc-run-columns run)))
+    (if (eq (sc-run-backend run) :piece)
+        (aref (the nav::record-index-simple (getf columns :first-children)) record)
+        (nav::rd-first-child (getf columns :attr-counts) (getf columns :parents)
+                             (getf columns :records) record))))
+
+(defun %sc-next-sibling (run record)
+  "RECORD's next sibling in RUN's document, -1 for none: a piece document's stored column, a scaffold's
+   through NAV::RD-NEXT-SIBLING (internal record of 2026-12-08)."
+  (let ((columns (sc-run-columns run)))
+    (if (eq (sc-run-backend run) :piece)
+        (aref (the nav::record-index-simple (getf columns :next-siblings)) record)
+        (nav::rd-next-sibling (getf columns :next-siblings) record))))
+
+(defun %sc-attr-count (run record)
+  "How many attribute records follow RECORD in RUN's document: a piece document's stored column, a
+   scaffold's through NAV::RD-ATTR-COUNT (internal record of 2026-12-08)."
+  (let ((columns (sc-run-columns run)))
+    (if (eq (sc-run-backend run) :piece)
+        (aref (the nav::record-index-simple (getf columns :attr-counts)) record)
+        (nav::rd-attr-count (getf columns :attr-counts) record))))
+
 (defmacro %sc-do-children ((var run record) &body body)
   "BODY with VAR each child record of RECORD in RUN's document, in document order (the scaffold's
    first-child / next-sibling chain; attributes are not on it)."
-  (let ((columns (gensym "COLUMNS")) (next (gensym "NEXT")))
-    `(let* ((,columns (sc-run-columns ,run))
-            (,next (getf ,columns :next-siblings)))
-       (loop for ,var = (aref (getf ,columns :first-children) ,record) then (aref ,next ,var)
+  (let ((r (gensym "RUN")))
+    `(let ((,r ,run))
+       (loop for ,var = (%sc-first-child ,r ,record) then (%sc-next-sibling ,r ,var)
              while (/= ,var -1)
              do (progn ,@body)))))
 
@@ -744,7 +773,7 @@
    valid, every required one present (%VALIDATE-ATTRIBUTES), each annotated with its type. An
    undeclared one is a violation, or a fallback when the type has an attribute wildcard."
   (let ((uses (sc-type-attributes st)) (required 0))
-    (loop for a from (1+ record) to (+ record (aref (getf (sc-run-columns run) :attr-counts) record))
+    (loop for a from (1+ record) to (+ record (%sc-attr-count run record))
           unless (%sc-exempt-attribute-p run a)
             do (let ((entry (find (%sc-name-id run a) uses :key #'first)))
                  (cond
@@ -762,7 +791,7 @@
 
 (defun %sc-no-attributes (run record)
   "An element of a simple type carries none but exempt attributes (NOTE-SIMPLE-TYPE-ATTRIBUTES)."
-  (loop for a from (1+ record) to (+ record (aref (getf (sc-run-columns run) :attr-counts) record))
+  (loop for a from (1+ record) to (+ record (%sc-attr-count run record))
         unless (%sc-exempt-attribute-p run a)
           do (%sc-stop :violation "an element of a simple type cannot carry attributes")))
 
@@ -818,7 +847,7 @@
    element is judged: the frames read both at its start tag first (%VFRAME-OPEN), and either changes
    what its attributes and content are judged against — judged against the declared type, an
    attribute only the xsi:type'd type declares read as a violation (xsdtests addD004a)."
-  (loop for a from (1+ record) to (+ record (aref (getf (sc-run-columns run) :attr-counts) record))
+  (loop for a from (1+ record) to (+ record (%sc-attr-count run record))
         do (%sc-exempt-attribute-p run a)))
 
 (defun %sc-any-type-leaf (run record type)
@@ -826,7 +855,7 @@
    the frames' lax descent makes of it: annotated xs:anyType at its start tag, its text unjudged
    (%FRAME-BEGIN-CONTENT, %FRAME-BEGIN-LAX). Any other xs:anyType content falls back (:LAX-ANY-TYPE)."
   (let ((kinds (getf (sc-run-columns run) :kinds)))
-    (unless (zerop (aref (getf (sc-run-columns run) :attr-counts) record))
+    (unless (zerop (%sc-attr-count run record))
       (%sc-stop :fallback :lax-any-type))
     (%sc-do-children (c run record)
       (when (= (aref kinds c) nav::+kind-element+) (%sc-stop :fallback :lax-any-type)))
@@ -874,11 +903,13 @@
            (%sc-general-content run record type))
        (%sc-keep run record type (lambda () (nav:string-value (funcall element-fn))))))))
 
-(defun %sc-commit (run annotate mark normalize)
+(defun %sc-commit (run annotate mark normalize &optional normalize-elements)
   "A valid document's results written: every annotation through ANNOTATE (node uri local), as
    %ANNOTATE-WITH-TYPE hands them, in the general frames' order; every insignificant white-space
    record through MARK; each attribute's normalized value through NORMALIZE, as the frames hand it
-   (%HAND-NORMALIZED-VALUE); then part (c)'s typed values kept against the annotation column so written."
+   (%HAND-NORMALIZED-VALUE), and each element's of simple content — its entry the one whose type is
+   simple — through NORMALIZE-ELEMENTS (%HAND-ELEMENT-NORMALIZED-VALUE; internal record of 2026-12-05); then part (c)'s
+   typed values kept against the annotation column so written."
   (let ((doc (sc-run-doc run)) (annotations (reverse (sc-run-annotations run))))
     (when annotate
       (dolist (entry annotations)
@@ -888,11 +919,18 @@
     (when mark
       (dolist (record (reverse (sc-run-marks run)))
         (funcall mark (%sc-node run record))))
-    (when normalize
-      (dolist (entry annotations)
-        (let ((node (%sc-node run (car entry))))
-          (when (eq (nav:node-type node) :attribute)
-            (%hand-normalized-value normalize node (cdr entry))))))
+    (when (or normalize normalize-elements)
+      ;; the kinds column asked first: a node is made only for an entry that is handed
+      (let ((kinds (getf (sc-run-columns run) :kinds)))
+        (dolist (entry annotations)
+          (let ((kind (aref kinds (car entry))))
+            (cond ((= kind nav::+kind-element+)
+                   (when (and normalize-elements (not (typep (cdr entry) 'xsd-complex-type)))
+                     (let ((node (%sc-node run (car entry))))
+                       (%hand-element-normalized-value normalize-elements node (cdr entry)
+                                                       (lambda () (validation-element-text node))))))
+                  (normalize
+                   (%hand-normalized-value normalize (%sc-node run (car entry)) (cdr entry))))))))
     (when (sc-run-typed run)
       (let ((values (make-array (length (nav::sd-kinds doc)) :initial-element :no-typed-value)))
         (dolist (entry (sc-run-typed run))
@@ -912,11 +950,12 @@
   (or (plusp (nav::pd-edits doc)) (plusp (nav::pd-tombstones doc))
       (plusp (hash-table-count (nav::pd-late-attributes doc)))))
 
-(defun schema-compiled-validate (node vocabularies &key annotate mark normalize)
-  "The schema-compiled pass over NODE, a scaffold document or element, or — part :PIECES, internal record plan-0682
+(defun schema-compiled-validate (node vocabularies &key annotate mark normalize normalize-elements)
+  "The schema-compiled pass over NODE, a scaffold document or element, or — part :PIECES, internal record of 2026-12-01
    step 4 — a piece document or element (a constructed result), by declaration lookup in VOCABULARIES
    (an import closure, as VALIDATE-INSTANCE's frames take it), strict. (values :VALID NIL) when NODE is
-   valid — and then ANNOTATE (node uri local), MARK (node) and NORMALIZE (attribute string) have been
+   valid — and then ANNOTATE (node uri local), MARK (node), NORMALIZE (attribute string) and
+   NORMALIZE-ELEMENTS (element string; internal record of 2026-12-05) have been
    called exactly as the general frames call them, and a scaffold's part (c) typed values kept; else (values :FALLBACK CAUSE), CAUSE
    one of +SC-FALLBACK-CAUSES+ (:VIOLATION for an invalid document), nothing written. Counted.
    The technique, its prior art and its measurement:
@@ -948,11 +987,11 @@
                                  decl (element-decl-type decl))
                     (values :valid nil))
                 (case outcome
-                  (:valid (%sc-commit run annotate mark normalize) (sc-note-outcome :valid nil))
+                  (:valid (%sc-commit run annotate mark normalize normalize-elements) (sc-note-outcome :valid nil))
                   (:violation (sc-note-outcome :fallback :violation))
                   (t (sc-note-outcome :fallback detail))))))))))))
 
-(defun schema-compiled-door (node vocabularies mode type partial cross-check annotate mark &optional normalize)
+(defun schema-compiled-door (node vocabularies mode type partial cross-check annotate mark &optional normalize normalize-elements)
   "VALIDATE-INSTANCE's question, its switch on: may the schema-compiled pass answer for NODE, and did
    it find NODE valid? True only then (every annotation written). A TYPE or PARTIAL validation, a lax
    one and one at *SAFETY* 3 are not offered (counted by cause); a scaffold's kept typed values are
@@ -962,4 +1001,5 @@
         ((not (eq mode :strict)) (sc-note-outcome :fallback :lax-mode) nil)
         (cross-check (sc-note-outcome :fallback :safety-3) nil)
         (t (eq :valid (schema-compiled-validate node vocabularies :annotate annotate :mark mark
-                                                                         :normalize normalize)))))
+                                                                         :normalize normalize
+                                                                         :normalize-elements normalize-elements)))))

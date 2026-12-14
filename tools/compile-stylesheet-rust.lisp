@@ -8,7 +8,7 @@
 ;;;;                  (merge-pathnames "corpus/catalog.xsl" (cl-xml-vocabularies/rust-stylesheet:rust-tree))
 ;;;;                  :name "catalog")'
 ;;;;   ;; RUST-TREE is the rust-xml-vocabularies checkout: RUST_XML_VOCABULARIES,
-;;;;   ;; or one nested in or beside this tree (internal record plan-0050 S6). Then, in it:
+;;;;   ;; or one nested in or beside this tree (internal record of 2026-10-29 S6). Then, in it:
 ;;;;   cargo run -q -p catalog-stylesheet --example run -- corpus/catalog.xml
 ;;;;
 ;;;; WHAT THIS IS. The Lisp image is the COMPILER; Rust is the target.
@@ -53,7 +53,7 @@
 
 (defun rust-tree ()
   "The rust-xml-vocabularies checkout the generated crates belong to,
-   DISCOVERED, never assumed (Rust plan-0040 R4, internal record plan-0050 S6): the
+   DISCOVERED, never assumed (Rust plan-0040 R4, internal record of 2026-10-29 S6): the
    directory RUST_XML_VOCABULARIES names; else one nested in this tree
    (the old layout) or beside it, whichever holds a Cargo.toml. An error
    naming the variable when there is none."
@@ -80,7 +80,7 @@
   "The crate-name prefix of the Rust workspace DIR is in: the value of
    `prefix' in the [workspace.metadata.crate-names] table of the nearest
    Cargo.toml at or above DIR that declares [workspace] — the port's ONE
-   setting (cl internal record plan-0655, decisions 1106 and 1108), which its
+   setting (cl internal record of 2026-11-29, decisions of 2026-11-29 and 2026-11-29), which its
    tools/crate-names.py applies to the hand-written manifests. NIL when
    there is no such workspace or it sets no prefix: the names unprefixed,
    as before the setting."
@@ -100,7 +100,7 @@
    dependency KEY (its unprefixed name: xdm, xdm-generated, xslt-runner) is
    the crate at PATH: under PREFIX the package PREFIX-KEY, so the generated
    Rust, which names the crate by KEY (`use xdm::...'), is the same text
-   whatever the prefix (cl internal record plan-0655: those sources are frozen inputs)."
+   whatever the prefix (cl internal record of 2026-11-29: those sources are frozen inputs)."
   (if prefix
       (format nil "~a = { package = \"~a-~a\", path = \"~a\" }" key prefix key path)
       (format nil "~a = { path = \"~a\" }" key path)))
@@ -126,7 +126,7 @@
 ;;; ===================================================================
 ;;;
 ;;; The printer reads the engine's IR by POSITION, and the engine adds
-;;; slots (internal record plan-0050, from Rust plan-0043 F2/F4: xsl:source-document's
+;;; slots (internal record of 2026-10-29, from Rust plan-0043 F2/F4: xsl:source-document's
 ;;; body read as (car (last rest)) after a base-URI slot was appended
 ;;; behind it — 1,693 modules printed an empty body, silently). So every
 ;;; head an arm prints carries a row in +CONSUMED-IR-SLOTS+: the slots the
@@ -186,7 +186,7 @@
     (:operand :rtf 1 2)
     (:operand :when 2 2)
     (:operand :otherwise 1 1)
-    (:operand :catch 2 2)
+    (:operand :catch 2 3)
     (:operand :attribute-avt 3 4)
     (:operand :attribute-constant 3 3)
     (:operand :on-empty 2 2)
@@ -518,7 +518,7 @@
    `rt::corpus_path(\"REL\")', which the kernel resolves at run time against
    the root the runner is given (XDM_CORPUS_ROOT); any other path is a door.
    So a crate is the same text on every host and answers wherever the
-   corpus is (internal record plan-0050 S5; Rust plan-0043 F6: 40,627 absolute paths into
+   corpus is (internal record of 2026-10-29 S5; Rust plan-0043 F6: 40,627 absolute paths into
    one host's corpus cache).")
 
 (defun path-literal (path)
@@ -548,7 +548,7 @@
   "The engine revision a module's header names, read ONCE by a caller
    printing many (the ratchet's EMIT), or NIL: git's HEAD, asked per
    module. Asked per module, a commit made while an emit ran split one
-   crate across revisions (internal record plan-0050 S5, measured on its own run).")
+   crate across revisions (internal record of 2026-10-29 S5, measured on its own run).")
 
 (defun engine-revision ()
   "*ENGINE-REVISION*, or git's HEAD now."
@@ -558,9 +558,9 @@
   "The text of a module header's `Regenerate' line, bound by a caller that
    writes modules into a crate layout of its own (the ratchet's EMIT: the
    xslt30 shards), or NIL: the COMPILE-STYLESHEET-TO-RUST call that remakes
-   this one crate (REGENERATE-LINE). Until internal record plan-0056 every module named
+   this one crate (REGENERATE-LINE). Until internal record of 2026-10-30 every module named
    rust-xml-vocabularies/corpus/NAME.xsl, the nested layout, wrong for the
-   xslt30 modules in any layout (internal record plan-0050 R4).")
+   xslt30 modules in any layout (internal record of 2026-10-29 R4).")
 
 (defun stylesheet-path-form (path)
   "The Lisp form a header prints for the stylesheet at PATH, with no host's
@@ -580,8 +580,8 @@
 
 (defun regenerate-line (name)
   "The header's `Regenerate' line for module NAME: *REGENERATE*, or the
-   COMPILE-STYLESHEET-TO-RUST call over *STYLESHEET-PATH* (internal record plan-0056,
-   internal record plan-0050 R4)."
+   COMPILE-STYLESHEET-TO-RUST call over *STYLESHEET-PATH* (internal record of 2026-10-30,
+   internal record of 2026-10-29 R4)."
   (or *regenerate*
       (format nil "Regenerate, from the CL project root: sbcl --non-interactive --load ~~/quicklisp/setup.lisp --eval '(load \"tools/compile-stylesheet-rust.lisp\")' --eval '(cl-xml-vocabularies/rust-stylesheet:compile-stylesheet-to-rust ~a :name \"~a\")'"
               (if *stylesheet-path*
@@ -2061,8 +2061,8 @@
 (defun inline-fn-ir-expr (ir)
   "EXPR's arm for (:inline-fn PARAMS RETURN-TYPE BODY [:annotations
    ANNOTATIONS] [:updating T]), the parser's INLINE-FUNCTION: the trailing
-   slots, XQuery's %annotations, were never read (internal record plan-0050 S3) and are a
-   door; so is the XQUF walker's `:updating t' (internal record plan-0362), which no
+   slots, XQuery's %annotations, were never read (internal record of 2026-10-29 S3) and are a
+   door; so is the XQUF walker's `:updating t' (internal record of 2026-11-18), which no
    stylesheet's IR carries."
   (destructuring-bind (params return-type body &key annotations updating) (cdr ir)
     (when annotations (door "an annotated inline function" annotations))
@@ -2272,10 +2272,10 @@
 (defun logical-test (ir)
   "A Rust `bool' for (:and A B) / (:or A B), as the engine's
    EVAL-LOGICAL-IR: left to right, the right operand not evaluated when the
-   left decides, in every mode (decision 1269, internal record plan-0743; XPath 1.0
+   left decides, in every mode (decision of 2026-12-04, internal record of 2026-12-04; XPath 1.0
    compatibility and 4.0 required it, and XPath 3.1 permits it) — Rust's
    own `&&' / `||', whose right operand, an error's `?' with it, is not
-   reached when the left decides. Until internal record plan-0743 the 3.0 test bound both
+   reached when the left decides. Until internal record of 2026-12-04 the 3.0 test bound both
    operands first, the engine's eager law of then."
   (format nil "(~a ~a ~a)" (test-expr (second ir))
           (if (eq (car ir) :and) "&&" "||")
@@ -2568,7 +2568,7 @@
    *ARENA-EXPR*: `g.acc_restrict` in a template, and inside `globals()`
    the local `acc_restrict` the struct is then built from — a global's
    initializer may read a document (accumulator-031: `g.acc_restrict`
-   printed there, where no `g` exists, until internal record plan-0050 S4).")
+   printed there, where no `g` exists, until internal record of 2026-10-29 S4).")
 
 (defun emit-instruction (instr)
   ;; A bare string in a body is literal text (the compiler leaves text
@@ -2604,7 +2604,7 @@
      ;; INHERIT-P, the twelfth field (the engine's, 2026-10-06:
      ;; xsl:inherit-namespaces, XSLT 3.0 §11.1.2, default yes), was not
      ;; read here, so every literal result element was an ARG-COUNT-ERROR
-     ;; and no stylesheet with one printed (internal record plan-0041 S3). Yes is what this
+     ;; and no stylesheet with one printed (internal record of 2026-10-29 S3). Yes is what this
      ;; arm prints; no is a door, as it is on xsl:copy.
      (destructuring-bind (ns local attrs body &optional use-sets lre-prefix lre-namespaces
                              effective-type effective-validation preserve-p lre-base
@@ -2900,7 +2900,7 @@
      ;; (XTTE1535 / XTTE1540) — reached once the census and ratchet could
      ;; load a stylesheet's schema module. The kernel copies untyped, which
      ;; is what STRIPS asks; the rest are doors.
-     ;; STRIPS, the sixth, was taken into an ignored &rest until internal record plan-0050
+     ;; STRIPS, the sixth, was taken into an ignored &rest until internal record of 2026-10-29
      ;; S3; it is named and set aside: the kernel copies untyped, which is
      ;; what STRIPS asks, and an untyped copy is all a port without schema
      ;; awareness makes either way.
@@ -2939,7 +2939,9 @@
            (with-indent
              (line "Ok(items) => rt::sequence(out, &items),")
              (dolist (c catches)
-               (destructuring-bind (tag patterns cbody) (check-consumed :operand c)
+               ;; XSLT-40: the clause declares XSLT 4.0's catch variables too
+               ;; (the engine's `:xslt-40' operand, internal record of 2026-12-07): doors here
+               (destructuring-bind (tag patterns cbody &optional xslt-40) (check-consumed :operand c)
                  (declare (ignore tag))
                  (line "Err(e) if rt::catch_matches(&e, &[~{~a~^, ~}]) => {"
                        (mapcar #'catch-pattern-rust patterns))
@@ -2950,8 +2952,9 @@
                      (let ((*in-scope-vars* (cons code-var *in-scope-vars*))
                            (*catch-door-vars*
                              (mapcar (lambda (l) (cons (var-name (format nil "Q{~a}~a" +err-ns+ l)) l))
-                                     '("description" "value" "module" "line-number"
-                                       "column-number" "additional"))))
+                                     (append '("description" "value" "module" "line-number"
+                                               "column-number" "additional")
+                                             (and xslt-40 '("stack-trace" "map"))))))
                        (emit-body cbody))))
                  (line "}")))
              (line "Err(e) => return Err(e),"))
@@ -3031,7 +3034,7 @@
        ;; a parentless element's base URI: nothing this crate reads
        (declare (ignore element-base))
        ;; INHERIT-NAMESPACES, the eleventh slot (XSLT 3.0 §11.7, default yes; the
-       ;; engine's since 2026-10-05): until internal record plan-0050 S3 not read, and every
+       ;; engine's since 2026-10-05): until internal record of 2026-10-29 S3 not read, and every
        ;; stylesheet with an xsl:element was an ARG-COUNT-ERROR (623 cases,
        ;; Rust plan-0043 F4). Yes is what this arm prints; no is a door, as
        ;; on a literal result element and xsl:copy.
@@ -3100,7 +3103,7 @@
      ;; (:source-document HREF-AVT STREAMABLE VALIDATION TYPE ACCUMULATORS
      ;; ALL-ACCUMULATORS-P BODY ELEMENT-BASE) — the engine's
      ;; COMPILE-XSL-INSTRUCTION, read by position as EXEC-SOURCE-DOCUMENT
-     ;; reads it. BODY was taken as (car (last rest)) until internal record plan-0050 S2, and
+     ;; reads it. BODY was taken as (car (last rest)) until internal record of 2026-10-29 S2, and
      ;; ELEMENT-BASE, appended behind it on 2026-10-06, was printed as the
      ;; body: every source-document module printed an empty body, silently
      ;; (Rust plan-0043 F2).
@@ -3133,7 +3136,7 @@
              ;; not just the principal one (si-lre-904 strips `*' and
              ;; reads its document through xsl:source-document).
              ;; *ARENA-EXPR* / *ACC-RESTRICT-EXPR*, not `g.': in a global's
-             ;; initializer `globals()' has no `g' (accumulator-031, internal record plan-0050 S4)
+             ;; initializer `globals()' has no `g' (accumulator-031, internal record of 2026-10-29 S4)
              (line "let loaded = strip_source(rt::load_document(~a, ~a)?, ~a);"
                    (path-literal (source-document-path (or href "") element-base))
                    *arena-expr* *arena-expr*)
@@ -3269,7 +3272,7 @@
      ;;  FORMAT-AVT NAMESPACES CHARACTER-MAPS PARAMETER-DOCUMENT-BASE). The
      ;; last, the instruction's base URI against which a relative
      ;; parameter-document resolves, went into an ignored &rest until
-     ;; internal record plan-0050 S3; it is named and set aside, since a parameter-document
+     ;; internal record of 2026-10-29 S3; it is named and set aside, since a parameter-document
      ;; in SER is a door (RESULT-DOCUMENT-PARAMS).
      (destructuring-bind (href-avt fmt method body &optional validation type ser format-avt ns cmaps
                                    parameter-document-base)
@@ -3506,7 +3509,7 @@
   ;; alternative (EXPAND-UNION-TEMPLATE), because each alternative takes
   ;; its own default priority. What does arrive is an alternative that
   ;; compiled to a union by distribution — `(a|*)[@id]', `*/(a|b)', one
-  ;; rule (XSLT 3.0 §6.5; internal record plan-0677) — and the union a key's match=, xsl:number's
+  ;; rule (XSLT 3.0 §6.5; internal record of 2026-12-01) — and the union a key's match=, xsl:number's
   ;; count= / from=, or an accumulator rule names — where priority means
   ;; nothing and `any branch' is the whole rule. Each branch prints as its
   ;; own matcher, so a branch the printer cannot carry is refused BY NAME
@@ -3720,9 +3723,11 @@
    its own xsl:attribute instructions, and each DECLARATION of the name in
    the §10.2 merge order the engine's table already holds (increasing
    import precedence, then declaration order) — so a later declaration's
-   attributes override an earlier one's. A cycle is XTSE0720, which the
-   engine raises; the printer refuses one rather than printing functions
-   that recurse for ever."
+   attributes override an earlier one's. A cycle is no static error: the
+   engine raises XSLT 3.0's circularity XTDE0640 when such a set is
+   evaluated, whatever the declared version, and no XTSE0720 (decision
+   2394, internal record of 2026-12-11; the port's route A the same, internal record of 2026-12-11); the printer
+   refuses one rather than printing functions that recurse for ever."
   (let ((table (slot-value compiled 'cl-xml-vocabularies/xslt::attribute-sets)))
     (labels ((decls-of (n) (and (hash-table-p table) (gethash n table)))
              (reaches (from target seen)
@@ -4518,7 +4523,7 @@
   "Refuse, by name, the xsl:sort settings the kernel's sort does not make:
    attribute value templates, any collation but the codepoint one,
    case-order and lang (which select the engine's UCA comparison), and
-   COMPOSITE, the eighth slot (COMPOSITE-SORT-KEYS-P; internal record plan-0050 S3) — an
+   COMPOSITE, the eighth slot (COMPOSITE-SORT-KEYS-P; internal record of 2026-10-29 S3) — an
    XSLT 4.0 key of several items compared item by item, where the
    kernel's key is one item (XTTE1020 beyond it)."
   (when deferred (door "xsl:sort with attribute value templates"))
@@ -4838,7 +4843,7 @@
    SerializationParams::DEFAULT holds (Serialization 3.1's defaults as the
    kernel writes them — escape-uri-attributes and include-content-type yes,
    standalone and media-type absent, the XML method). OUTPUT-CONSTANT names a
-   field only when the stylesheet's value differs from this one (internal record plan-0041
+   field only when the stylesheet's value differs from this one (internal record of 2026-10-29
    S3).")
 
 (defun output-constant (values)
@@ -4847,7 +4852,7 @@
    xsl:output gives them; the result names only those that differ from the
    default, over `..SerializationParams::DEFAULT'.
 
-   WHY THIS SHAPE (internal record plan-0041 S3, Rust plan-0039 Q4). The literal used to name
+   WHY THIS SHAPE (internal record of 2026-10-29 S3, Rust plan-0039 Q4). The literal used to name
    every field, so a field added to the kernel's struct was E0063 in every
    generated module. A struct update names what the stylesheet sets and
    takes the rest from the kernel, so a new field arrives with its default.
@@ -4966,7 +4971,7 @@
     (format *out* "use xdm::tree::{Document, NodeKind, NodeRef, QName};~%~%")
     (format *out* "/// The stylesheet's xsl:output, as far as the kernel's serializer goes.~%")
     ;; Only the fields the stylesheet sets, over the kernel's defaults
-    ;; (OUTPUT-CONSTANT; internal record plan-0041 S3): a field added to the kernel's
+    ;; (OUTPUT-CONSTANT; internal record of 2026-10-29 S3): a field added to the kernel's
     ;; struct takes its default instead of breaking the module (E0063).
     (format *out* "pub const OUTPUT: SerializationParams = ~a;~%~%"
             (output-constant
@@ -5184,8 +5189,8 @@
    its crate directory CRATE — everything of the crate but src/lib.rs, so a
    rename of the kernel's crates (the workspace's prefix, CRATE-PREFIX)
    regenerates them without touching the module, a frozen input of the
-   port (cl internal record plan-0655). The crate is the workspace's, never published
-   (publish = false: decision 1090, R-S3 of cl internal record plan-0648); its own name
+   port (cl internal record of 2026-11-29). The crate is the workspace's, never published
+   (publish = false: decision of 2026-11-29, R-S3 of cl internal record of 2026-11-29); its own name
    stays NAME-stylesheet. Returns CRATE."
   (let ((prefix (crate-prefix crate)))
     (write-text (merge-pathnames "Cargo.toml" crate)

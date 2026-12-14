@@ -102,7 +102,7 @@
   "VALUE written in NODE, then the flags a setvalue sets, \"for recalculate,
    revalidate and refresh\" (XForms 1.1 §10.2), on NODE's model — asked for
    before the write, since a text node given \"\" is eliminated by it and has
-   none after (internal record plan-0736)."
+   none after (internal record of 2026-12-03)."
   (let ((model (node-model fm node)))
     (write-node-value fm node value)
     (apply #'set-flags model '(:recalculate :revalidate :refresh))))
@@ -195,8 +195,8 @@
 (defun root-deleted (root insert)
   "An element cloned beside the root element ROOT: \"the instance root element is
    deleted before the cloned node is inserted at the target location\" (XForms 1.1
-   §10.3), which is beside the node given, and that node stays (decision 1278: it
-   took that node's place, internal record plan-0745 F6). Each is one edit of the layer, told as
+   §10.3), which is beside the node given, and that node stays (decision of 2026-12-04: it
+   took that node's place, internal record of 2026-12-04 F6). Each is one edit of the layer, told as
    such; the answer is INSERT's CHANGE with ROOT among what it took out, so that a
    clone it deleted is no instance data (STANDING-CLONES), and the batch has the
    insert alone, as when the root element is the node given."
@@ -211,7 +211,7 @@
   "Insert a copy of CLONE at its target location (XForms 1.1 §10.3): as a
    sibling of LOCATION before or after it, or into LOCATION as parent; an
    element beside a child of an instance's root node in place of the root
-   element (ROOT-DELETED; internal record plan-0749: it took that child's place), and a
+   element (ROOT-DELETED; internal record of 2026-12-04: it took that child's place), and a
    comment or processing instruction at the root element after it (decision
    1278: it was dropped);
    FOLLOWING, when CLONE is text, the text nodes cloned next, put in with it
@@ -242,7 +242,7 @@
                  ((:comment :processing-instruction)
                   ;; a root node's child too (XML 1.0 §2.8, Misc); at the root
                   ;; element position "is ignored" and the text names no side:
-                  ;; after it, position's default (decision 1278)
+                  ;; after it, position's default (decision of 2026-12-04)
                   (edit (if (and (not (eq location root)) (string= position "before")) :insert-before :insert-after)
                         location)))))
             (sibling-p (edit (if (string= position "before") :insert-before :insert-after) location))
@@ -282,7 +282,7 @@
    is inserted (XForms 1.1 §10.3). Such a node is an element that holds the place
    of the insert, or an attribute of the parent the insert is into, whose value a
    clone of its name replaces. The first run is copied before anything is changed,
-   and what no edit reaches is copied as it is inserted (internal record plan-0745)."
+   and what no edit reaches is copied as it is inserted (internal record of 2026-12-04)."
   (if (null (rest runs))
       runs
       (let ((holders (loop for n = (if sibling-p (nav:parent-node location) location) then (nav:parent-node n)
@@ -300,16 +300,16 @@
    (RUNS-AS-THEY-STAND) and inserted, \"in the order they were cloned\" (XForms
    1.1 §10.3): the CHANGEs, a run of text clones one. After a location
    or into a parent the first goes to its target location and each later one
-   after the one before it (internal record plan-0742: at the one location each stood before
+   after the one before it (internal record of 2026-12-04: at the one location each stood before
    the last, the reverse of XForms 1.1's Appendix B.8); before a location each
    goes there. At the root element each element takes the place of the one before
    it, \"the instance root element is deleted before the cloned node is inserted\"
-   (XForms 1.1 §10.3), so the last stays (internal record plan-0745: the first did), and so
+   (XForms 1.1 §10.3), so the last stays (internal record of 2026-12-04: the first did), and so
    beside a node beside the root element, where the first deleted the root
-   element (internal record plan-0749). No text node stands beside another (XDM 3.1 §6.7.1), so what
+   element (internal record of 2026-12-04). No text node stands beside another (XDM 3.1 §6.7.1), so what
    several clones put off is merged once, after the last of them: merged at
    each, it took a text location away from the clones after the first
-   (internal record plan-0739), or a text clone beyond the text it stands before."
+   (internal record of 2026-12-04), or a text clone beyond the text it stands before."
   (let* ((runs (runs-as-they-stand (text-runs origin) location sibling-p))
          (alone (null (rest (remove :attribute runs :key (lambda (run) (nav:node-type (first run)))))))
          (previous nil)
@@ -327,7 +327,7 @@
                                     (when (eq (dom:change-target change) place)
                                       (setf place (first (dom:change-inserted change))))
                                     ;; the one before it was the root element
-                                    ;; beside a node (ROOT-DELETED, internal record plan-0749)
+                                    ;; beside a node (ROOT-DELETED, internal record of 2026-12-04)
                                     (when (eq (dom:change-target change) previous)
                                       (setf previous (first (dom:change-inserted change)))))))))
     (dom:merge-changed-text
@@ -374,7 +374,7 @@
             (let ((model (node-model fm (first standing))))
               ;; a schema's judgement is made afresh (P5): by an id() in a bind
               ;; that is asked which clones are IDs, and again after their
-              ;; values moved, at revalidate or the next id() (internal record plan-0739)
+              ;; values moved, at revalidate or the next id() (internal record of 2026-12-04)
               (setf (fm-model-schema-stale model) t)
               (make-ids-unique fm standing)
               (apply #'set-flags model +deferred-flags+)
@@ -408,7 +408,7 @@
    Node Set Binding node-set is deleted\"), its CHANGE, one for one, NIL for
    a node given twice. The text on both sides of them is merged once, after
    the last: merged at each, it took a text node still to be deleted into one
-   that stays, or one that stays into one still to be deleted (internal record plan-0736)."
+   that stays, or one that stays into one still to be deleted (internal record of 2026-12-03)."
   (let ((changes (mapcar (lambda (node) (dom:apply-change :delete node :merge nil)) nodes)))
     (dom:merge-changed-text changes)
     changes))
@@ -522,13 +522,13 @@
   "One host operation: THUNK, then the delayed events it queued, then one
    change batch. A fatal XForms exception halts the model: it is marked
    halted on the exception's event, and every later operation is refused,
-   FORM-MODEL-HALTED, before anything runs or is published (decision 495).
+   FORM-MODEL-HALTED, before anything runs or is published (decision of 2026-11-15).
    The halting operation still closes its batch, after the mark: what it
    wrote before the fatal error is published, so the feed announces what
-   the next frame shows (decision 527). It is closed in the handler, at the
+   the next frame shows (decision of 2026-11-15). It is closed in the handler, at the
    signal, before the unwind, so every handler a host established around
    the operation — a HANDLER-BIND's as well as a HANDLER-CASE's — runs with
-   the batch delivered (decision 546). Every host write comes through here,
+   the batch delivered (decision of 2026-11-16). Every host write comes through here,
    initialization included."
   (when (form-model-halted-on fm)
     (error 'form-model-halted :event (form-model-halted-on fm)))

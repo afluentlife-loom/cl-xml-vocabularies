@@ -421,7 +421,7 @@
    top-level forms (CLHS 3.2.3.1), so a (defun f …) inside one is as much a
    definition as one outside it; until 2026-10-02 one in an eval-when could
    be addressed only as the eval-when's ordinal (citation-repair,
-   named-site), and until internal record plan-0378 one in a progn not at all (a census of
+   named-site), and until internal record of 2026-11-18 one in a progn not at all (a census of
    src/, tools/ and test/ found none, so no pointer's answer moved). Only
    NAMED nested records are added, so form(n) ordinals — and
    FORM-POINTERS, one pointer per top-level form, which the literate tangle
@@ -727,7 +727,7 @@
   "The form SCHEME(BODY) identifies among FORMS (from SCAN-FORMS) — the LAST
    one, as the definition in force after the file loads — or NIL. With ALL,
    EVERY form it identifies, in file order: an editor must not take the last
-   of several silently (internal record plan-0377, tools/form-address.lisp), a reader may.
+   of several silently (internal record of 2026-11-18, tools/form-address.lisp), a reader may.
 
    Names compare EXPANDED: a record's qualifiers through its reading
    package's nicknames (%WRITTEN-PACKAGE), the pointer's through BINDINGS —

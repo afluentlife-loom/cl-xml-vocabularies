@@ -1,5 +1,7 @@
 # CRAP-metric scope — which functions are both branchy and untested
 
+<!-- audience: contributor -->
+
 Scoped 2026-08-23; **stages 1 and 2 BUILT the same day** as
 `tools/crap.lisp`, **REVIEWED** (§11), **and stage 3 BUILT** (§12 —
 the ratchet, which turned out not to fit inside the gate), **REVIEWED** (§13),
@@ -49,7 +51,7 @@ Nothing needs inventing below the metric itself. The work is a
 ~250-line `tools/crap.lisp` joining two existing data sources on one
 key, plus the rule table in §2.1.
 
-## 2. Decision 1 — cyclomatic complexity counted at SOURCE level
+## 2. Decision of 2026-11-06 — cyclomatic complexity counted at SOURCE level
 
 CRAP is a change-risk score, and the thing a person changes is the
 source form, not the macroexpansion. So CC is counted over the form
@@ -105,7 +107,7 @@ count EXCEEDS its source count by more than the `case`-expansion
 explanation has a conditional macro the table does not know. That
 check runs on every report and lists the outliers.
 
-## 3. Decision 2 — coverage joined on the top-level-form index
+## 3. Decision of 2026-11-06 — coverage joined on the top-level-form index
 
 `save-coverage` keys every record by source-path, and the last element
 of every path is the TLF index in the file. The per-function figure
@@ -156,7 +158,7 @@ at its TLF, named by its second element; the walker counts whatever
 branches appear in the macro CALL, not in the expansion. Reported
 with the form's operator so a reader can tell them apart.
 
-## 4. Decision 3 — the coverage workload is named in the report
+## 4. Decision of 2026-11-18 — the coverage workload is named in the report
 
 A coverage figure is relative to what was run. The report header
 carries the workload (`run-all` without QT3; `run-all :include-qt3 t`;

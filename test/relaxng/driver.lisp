@@ -65,11 +65,11 @@
    (\"relaxng\" \"test/relaxng/FILE\" RECORDS VALUES), each a passing verdict's id
    or (ID :FAIL CONDITION NIL), CONDITION the raise a failing verdict ended
    in (a schema refused, a crash), and VALUES each other failing verdict's
-   wrong answer, (ID ANSWER RENDERER), for its digest (internal record plan-0658, decision
+   wrong answer, (ID ANSWER RENDERER), for its digest (internal record of 2026-12-01, decision
    1120). The testCases carry no name, so an id is the
    case's ordinal and the verdict's place in it — tc001/incorrect,
    tc002/correct, tc002/valid-1, tc002/invalid-2 — and scope/plan-0101 for
-   the intern table's verdict. The gate passes its own (internal record plan-0195)."
+   the intern table's verdict. The gate passes its own (internal record of 2026-11-11)."
   (let* ((doc (nav:parse-xml (uiop:read-file-string file :external-format :utf-8)))
          (tally (make-hash-table :test 'equal))
          (by-section (make-hash-table :test 'equal))
@@ -124,7 +124,7 @@
                                (note (null r) :invalid sections r (format nil "invalid-~d" i)))))))))))
       ;; Every schema compiled and every instance validated above interned
       ;; its patterns in a table of its own: the global one is the same size
-      ;; after the suite as before it (internal record plan-0101 S3 — VALIDATE's derivatives
+      ;; after the suite as before it (internal record of 2026-11-06 S3 — VALIDATE's derivatives
       ;; went to the global table, 193,364 patterns over a gate).
       (let ((after (hash-table-count rng::*interned*)))
         (note (= after interned-before) :scope '("plan-0101")

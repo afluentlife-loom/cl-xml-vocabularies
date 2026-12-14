@@ -45,7 +45,7 @@
 (defun case-value-rendering (value)
   "VALUE, a case's result (an XDM sequence, or a result document), as the
    text the gate's case register digests a wrong value from (harness
-   CASE-VALUE-DIGEST; internal record plan-0638): the adaptive output method's serialization
+   CASE-VALUE-DIGEST; internal record of 2026-11-29): the adaptive output method's serialization
    (Serialization 3.1 section 10, which writes every kind of item — a
    string quoted, a number as a literal, a node as XML, a map or array as a
    constructor), the case's own parameters and base left out, so the
@@ -96,7 +96,7 @@
 
 (defparameter +engine-unicode-version+ cl-xml-vocabularies/text:+default-unicode-version+
   "The Unicode version the engine answers from when a case asks for none:
-   the seam's default (src/text/unicode-database.lisp). Until 2026-10-22 it
+   the seam's default (src/unicode/unicode-database.lisp). Until 2026-10-22 it
    was the string \"15.0\" — SB-UNICODE's version, from which only case
    mapping still comes — and a unicode-version dependency was satisfied
    only when it named that string exactly, so every one skipped. The
@@ -113,12 +113,12 @@
   '(;; reclass.xsl compares each class against its 3.1/, 5.2/ and 6.0/
     ;; reference results and passes on any one: the newest, the 6.0 its
     ;; catalogue entry names. 120 cases over every code point, about 24 s:
-    ;; in the gate since internal record plan-0224 (David's decision 349), under its own
+    ;; in the gate since internal record of 2026-11-13 (David's decision of 2026-11-09), under its own
     ;; ceiling in *XSLT30-CEILING-SETS*.
     ("regex-classes" "6.0.0")
     ;; 1,460 cases counting matches over the whole code space, each
     ;; 14-47 s before 2026-10-22 (about 11 h for the set); 0.0-57 s, about
-    ;; 80 min on the Intel, since internal record plan-0224's hashed `. = $c'.
+    ;; 80 min on the x86-64 Intel Mac, since internal record of 2026-11-13's hashed `. = $c'.
     ("unicode-90" "9.0.0" :expensive))
   "THE NAMED TABLE for the sets whose version is not one dependency per
    case (U2, 2026-10-22): SET-NAME, the version it runs at, and :EXPENSIVE
@@ -146,7 +146,7 @@
    indicate versions of the XQuery Update Facility … They are given in a
    separate dependency element, as the tokens in a list are alternatives',
    its dependency_meanings.xml): the 44 upd/ sets `XQUF10+' or `XQUF30+',
-   one case `XQUF10' alone (internal record plan-0228 D1). Whether the facility is LOADED
+   one case `XQUF10' alone (internal record of 2026-11-15 D1). Whether the facility is LOADED
    is the `feature XQUpdate' dependency's question, not this one's.")
 
 (defun qt3-spec-token-applies-p (token &optional (language "XP"))
@@ -159,7 +159,7 @@
    text route), QT3-CASE-APPLICABILITY about XQ tokens when a value has no
    XP token at all (2026-10-08; XQ tokens were never read, so an XQ10-only
    case ran as an XQuery case against a 3.1 processor), and about XQUF
-   tokens, which qt4tests gives in a dependency of their own (internal record plan-0228
+   tokens, which qt4tests gives in a dependency of their own (internal record of 2026-11-15
    D1)."
   (let* ((plus (and (plusp (length token))
                     (char= (char token (1- (length token))) #\+)))
@@ -215,10 +215,14 @@
              '("1.0" "1.1"))))
 
 (defun shipped-unicode-version (value)
-  "VALUE (a catalogue's \"5.2\") as the shipped version \"5.2.0\", or NIL
-   when the engine carries no table set for it."
+  "VALUE (a catalogue's \"5.2\") as the version \"5.2.0\" the engine answers
+   it from, the stock one or an installed pack; else NIL, and as a second
+   value why: :UNICODE-PACK-ABSENT for an installable version whose pack is
+   not installed on this host (internal record of 2026-12-08 slice 3: the in-repo sets left, the
+   gate hosts build the packs), :UNICODE-VERSION for one not installable."
   (handler-case (cl-xml-vocabularies/text:canonical-unicode-version value)
-    (cl-xml-vocabularies/text:unicode-version-refused () nil)))
+    (cl-xml-vocabularies/text:unicode-pack-absent () (values nil :unicode-pack-absent))
+    (cl-xml-vocabularies/text:unicode-version-refused () (values nil :unicode-version))))
 
 (defun qt3-case-unicode-version (tc)
   "The Unicode version TC runs under (U2, 2026-10-22): the shipped version
@@ -300,7 +304,7 @@
    or (values VALUE :UNKNOWN) for a type this table does not convert to. Until
    2026-10-28 such a type returned VALUE as parsed, so the assert-eq
    literal xs:gYear('9999') was the integer 9999, which no gYear result
-   equals (QT4 highest-120, lowest-120; internal record plan-0029 S7); PARSE-XPATH-LITERAL
+   equals (QT4 highest-120, lowest-120; internal record of 2026-10-28 S7); PARSE-XPATH-LITERAL
    now leaves it to the evaluator."
   (cond
     ((string= type-name "float")
@@ -432,7 +436,7 @@
   "The route of the case whose assertions CHECK-QT3-ASSERTION is checking:
    :XQUERY inside RUN-ONE-QT3-XQUERY-TEST (the band's route, the XQuery
    reader or the XQueryX translator), NIL — XPath — everywhere else. Read
-   only by QT3-ASSERTION-EXPRESSION-VALUE. internal record plan-0432 (decision 703(a)).")
+   only by QT3-ASSERTION-EXPRESSION-VALUE. internal record of 2026-11-21 (decision of 2026-11-15(a)).")
 
 (defun qt3-assertion-expression-value (text &rest keys)
   "THE ASSERTION'S LANGUAGE: the value of an assertion's expression TEXT
@@ -446,10 +450,10 @@
    (XPST0003) and the case is on the XQuery route (*QT3-ASSERTION-ROUTE*)
    as XQuery: every verdict XPath reaches is kept, an XPath-route case's
    assertion stays XPath's, and any other error is the caller's, as
-   before. Until internal record plan-0432 (decision 703(a)) every assertion was XPath's,
+   before. Until internal record of 2026-11-21 (decision of 2026-11-15(a)) every assertion was XPath's,
    and the five such qt4tests cases were booked as the harness's
    (qt4-assertion-xquery-constructors). The refusal's code is read bare
-   (internal record plan-0568): a failure of the reader is raised here, never taken for a
+   (internal record of 2026-11-26): a failure of the reader is raised here, never taken for a
    refusal that is not XPST0003."
   (handler-case (apply #'xeval:evaluate-xpath text keys)
     (error (e)
@@ -725,7 +729,7 @@
    try-catch-fn-error-1), and `QName(\"\",\"USER9999\")' raised `USER9999'
    for `Q{}USER9999' (fn-parse-json-943) — Q2.
 
-   The rendering lives in the engine since internal record plan-0549 (decision 908), moved
+   The rendering lives in the engine since internal record of 2026-11-25 (decision of 2026-11-25), moved
    token for token as XSLT:ERROR-CODE-NAME, so tools/pul-wire.lisp reads the
    same answer in an image without this package."
   (xslt:error-code-name condition))
@@ -733,15 +737,15 @@
 (defun qt3-raised-code-or (condition fallback)
   "QT3-RAISED-CODE's code for a CONDITION that carries one, one value; for a
    condition that carries none, FALLBACK and T — the MARK its caller writes
-   where its consumer reads the answer (internal record plan-0568, decision 947).
+   where its consumer reads the answer (internal record of 2026-11-26, decision of 2026-11-26).
 
    Whether a condition carries a code is the ENGINE's judgment, read once:
    XSLT:ERROR-CODE-QNAME with FALLBACK NIL, which answers NIL where channel
-   4 would invent err:XTDE0000 / err:XPDY0000 (internal record plan-0563 F2; the engine's
+   4 would invent err:XTDE0000 / err:XPDY0000 (internal record of 2026-11-26 F2; the engine's
    own bounded scrape, channel 3, counts as a code). Both readers are called
    bare, so a failure of either — unbound, a bug — is raised at the call,
    never answered by FALLBACK as though the condition had named nothing:
-   until internal record plan-0568 the tools and tests that read a code with a fallback
+   until internal record of 2026-11-26 the tools and tests that read a code with a fallback
    read it inside IGNORE-ERRORS, and since QT3-RAISED-CODE answers a string
    for every condition, their fallback was reached ONLY by such a failure,
    silently (the record's S1 cells)."
@@ -938,12 +942,12 @@
    declares more than one (only a plain top-level list here — no
    `all-of`/`any-of` case reaches this ledger, per
    `qt3-node-error-satisfaction`'s own zero-count for that shape).
-   All four are the lookup key (internal record plan-0638, decision 1077):
+   All four are the lookup key (internal record of 2026-11-29, decision of 2026-11-29):
    `qt3-code-mismatch-known-p' declares a mismatch only when EXPECTED and
    RAISED are the raise's own, so a declared case whose raised code moves
    again is an undeclared mismatch, red, and its entry stale, until it is
    re-declared. Until then SET and CASE alone were the key and EXPECTED and
-   RAISED informational: a declared case could raise anything (internal record plan-0638
+   RAISED informational: a declared case could raise anything (internal record of 2026-11-29
    S1, plant (e)).
 
    Diagnosing or fixing any remaining entry is future work; this
@@ -956,13 +960,83 @@
    `*qt3-known-code-mismatch-skips*' declares one only when its EXPECTED
    (the codes joined by commas) and its RAISED are this raise's: a raised
    code that moves again is an undeclared mismatch, red, until re-declared
-   (internal record plan-0638, decision 1077; until then the lookup was SET and CASE only,
+   (internal record of 2026-11-29, decision of 2026-11-29; until then the lookup was SET and CASE only,
    and a declared case could raise anything)."
   (find-if (lambda (e) (and (string= (first e) set-file)
                             (string= (second e) case-name)
                             (equal (third e) (format nil "~{~a~^,~}" expected))
                             (equal (fourth e) raised)))
            *qt3-known-code-mismatch-skips*))
+
+(defparameter +qt-accepted-answers+
+  (let ((several "spec:xquery-40#id-kinds-of-errors “Kinds of Errors” (XQuery 3.1 §2.3.1 the same): `If more than one error is present, or if an error condition comes within the scope of more than one error defined in this specification, then any non-empty subset of these errors may be reported.'")
+        (limit "spec:xpath-40#id-kinds-of-errors “Kinds of Errors”: `an implementation may raise a dynamic error for a reason beyond the scope of this specification. For example, limitations may exist on the maximum numbers or sizes of various objects. An error must be raised if such a limitation is exceeded [err:XPDY0130].' The limits are documented in docs/performance.md, `Limits on sequences'")
+        (location "spec:xquery-40#id-try-catch “Try/Catch Expressions”: $err:module is `The URI (or system ID) of the module containing the expression where the error occurred, or the empty sequence if the information is not available', $err:line-number `The line number within the module where the error occurred, or the empty sequence if the information is not available'; this engine carries no source position into a dynamic error"))
+    `(;; T043 (internal record of 2026-12-09 inventory; T086 and Q064 merged into it)
+      ("prod/InstanceofExpr.xml" "instanceof117" :raised "XPST0017" "T043"
+       ,(concatenate 'string several " — s:gYearMonth names no function (XPST0017) and s:restrictedUnion is XPST0051; QT3 and QT4 alike"))
+      ("misc/CombinedErrorCodes.xml" "XPTY0019_3" :raised "XPTY0018" "T043"
+       ,(concatenate 'string several " — the inner step returns a node and a non-node, which XQuery 3.1 §3.3.1.1 makes XPTY0018 (QT3)"))
+      ("misc/CombinedErrorCodes.xml" "XPTY0019_3a" :raised "XPTY0018" "T043"
+       ,(concatenate 'string several " — spec:xpath-40#id-path-operator “Path Operator (/)”: `If the multiple evaluations of E2 return at least one GNode and at least one non-GNode, a type error is raised [err:XPTY0018]' (QT4)"))
+      ;; T028 (T067 and Q058 merged into it): the range materialization limit
+      ;; (SEQ:*MATERIALIZE-LIMIT*, 10,000,000 items) and fn:generate's
+      ;; (+GENERATE-ITEM-LIMIT+, +GENERATE-BYTE-LIMIT+)
+      ,@(loop for (set case) in '(("fn/fold-left.xml" "fold-left-022") ("fn/fold-left.xml" "fold-left-023")
+                                  ("fn/fold-right.xml" "fold-right-022") ("fn/fold-right.xml" "fold-right-023")
+                                  ("fn/drop-while.xml" "drop-while-014")
+                                  ("fn/generate.xml" "generate-02") ("fn/generate.xml" "generate-03")
+                                  ("fn/generate.xml" "generate-13") ("fn/generate.xml" "generate-14")
+                                  ("fn/generate.xml" "generate-15") ("fn/generate.xml" "generate-16"))
+              collect (list set case :raised "XPDY0130" "T028" limit))
+      ;; T038 (Q062): the engine's root collation for UCA lang=se, fallback=yes
+      ("prod/GroupByClause.xml" "group-025" :value
+       "[[\"AORTA\"],[\"AORTÄ\"],[\"Aorta\"],[\"aortA\"],[\"aorta\"],[\"ÄORTA\"],[\"äorta\"]]
+[[\"AORTA\",\"AORTÄ\",\"Aorta\",\"aortA\",\"aorta\",\"ÄORTA\",\"äorta\"]]
+[[\"AORTA\",\"Aorta\",\"aortA\",\"aorta\"],[\"AORTÄ\"],[\"ÄORTA\"],[\"äorta\"]]"
+       "T038"
+       "spec:fn-40#uca-collations “The Unicode Collation Algorithm”: `If the fallback parameter is omitted or takes the value yes, and if the collation URI is well-formed according to the rules in this section, then the implementation must accept the collation URI, and should use the available collation that most closely reflects the user’s intentions' — this engine has the root collation, where ä and a are equal at primary strength, so the second grouping is one group; the case's own note: `because the collation specifies fallback=yes, other results may be acceptable'")
+      ;; T039 (Q063)
+      ("prod/TryCatchExpr.xml" "try-catch-map2" :value "" "T039" ,location)
+      ("prod/TryCatchExpr.xml" "try-catch-map3" :value
+       "<?xml version=\"1.0\" encoding=\"UTF-8\"?><out>#</out>" "T039" ,location)))
+  "W3C QT cases whose expected answer is not this engine's, and whose
+   ENGINE answer the text allows: ACCEPTED ANSWERS, each (SET CASE KIND
+   ANSWER ROW ANCHOR). internal record of 2026-12-10 (decision of 2026-12-09, David: \"Yes, accept
+   them\"; internal record of 2026-12-09, `Allowed alternatives: one rule', adopted by decision of 2026-12-09: `A case passes
+   when its expected answer is one the project records as conforming … A
+   booking is only for an expected answer the project holds does not
+   conform'). Until then each was a booked failure (+ANY-OF-SEVERAL-
+   ERRORS-BOOKINGS+, +QT4-MATERIALIZATION-LIMIT-BOOKINGS+ and the generate
+   and drop-while hand rows, +UCA-TAILORING-FALLBACK-BOOKINGS+,
+   +ERR-LOCATION-NOT-AVAILABLE-BOOKINGS+, *QT3-XQUERY-BAND-BOOKED*).
+
+   The XSLT driver's *XSLT30-MEMBERSHIP-VERDICTS* is the pattern: named,
+   never blanket; each row carries its evidence; the pass is reported apart
+   from a plain one (`+  CASE (accepted answer, ROW)'). And it is EXACT: a
+   case passes only when the engine gives ANSWER — KIND :RAISED, the
+   raised code by its expanded name (QT3-RAISED-CODE); KIND :VALUE, the
+   value's adaptive rendering (CASE-VALUE-RENDERING, the text the case
+   register digests). Any other answer is judged as before, so a moved
+   answer is red. ROW is the internal record of 2026-12-09 inventory row; ANCHOR the text that
+   allows the answer, quoted through spec-queries (internal record of 2026-12-10).")
+
+(defun qt3-accepted-answer-outcome (name verbose marker kind answer)
+  "The verdict for the case being judged when +QT-ACCEPTED-ANSWERS+ accepts
+   its answer: :PASS, else NIL (the caller judges as before). KIND :RAISED
+   with ANSWER the raised code; KIND :VALUE with ANSWER a function of no
+   arguments answering the value's rendering, called only when the case has
+   a :VALUE row. A raise accepted is recorded with its code
+   (NOTE-CASE-PASS-CODE), as a declared code mismatch is."
+  (let ((row (find-if (lambda (e) (and (string= (first e) *qt3-current-set-file*)
+                                       (string= (second e) *qt3-current-case-name*)
+                                       (eq (third e) kind)))
+                      +qt-accepted-answers+)))
+    (when (and row (equal (fourth row) (if (functionp answer) (funcall answer) answer)))
+      (when (eq kind :raised) (note-case-pass-code))
+      (when verbose
+        (format t "  +  ~A~A (accepted answer, ~A)~%" name marker (fifth row)))
+      :pass)))
 
 (defun qt3-raise-path-outcome (name verbose result-elem condition &optional (marker ""))
   "Decide the outcome for a case whose raise SATISFIES its assertion
@@ -990,15 +1064,20 @@
   (multiple-value-bind (expected wildcard) (qt3-collect-error-codes result-elem)
     (if wildcard
         ;; any code passes, so the code is recorded with the pass: a
-        ;; move of it is the case register's to see (internal record plan-0638)
+        ;; move of it is the case register's to see (internal record of 2026-11-29)
         (progn (note-case-pass-code)
                (when verbose (format t "  +  ~A~A (expected error)~%" name marker))
                :pass)
-        (let ((raised (qt3-raised-code condition)))
-          (if (member raised expected :test #'string=)
+        (let* ((raised (qt3-raised-code condition))
+               ;; an accepted answer (+QT-ACCEPTED-ANSWERS+, internal record of 2026-12-10) is a
+               ;; pass, judged before the mismatch ledger sees the raise
+               (accepted (and (not (member raised expected :test #'string=))
+                              (qt3-accepted-answer-outcome name verbose marker :raised raised))))
+          (if (or accepted (member raised expected :test #'string=))
               ;; …and so is one of several codes the catalogue lists
-              (progn (when (rest expected) (note-case-pass-code))
-                     (when verbose (format t "  +  ~A~A (expected error)~%" name marker))
+              (progn (when (and (not accepted) (rest expected)) (note-case-pass-code))
+                     (when (and verbose (not accepted))
+                       (format t "  +  ~A~A (expected error)~%" name marker))
                      :pass)
               (progn
                 (when *qt3-code-mismatch-log*
@@ -1139,7 +1218,7 @@
     ;; compares starting instants under the implicit timezone
     ;; (F&O 3.1 §9.4.11 and its four siblings), and XQuery's group by
     ;; compares keys by deep-equal through the bucket owner XSLT's
-    ;; for-each-group shares (XQuery 3.1 §3.12.7, FN::GROUPING-KEY-BUCKET).
+    ;; for-each-group shares (XQuery 3.1 §3.12.7, FN::GROUPING-KEY-BUCKETS).
     ;; (function-literal-020 — base-uri#1 of the context document — retired
     ;; 2026-10-09, Q2: the environment's document records the file it was
     ;; read from as its base URI, PARSE-ENV-SOURCE)
@@ -1367,7 +1446,7 @@
    that starts refusing correctly should be REMOVED — the
    `qt3-expected-error-ledger` suite in verify-everything.lisp flags
    an entry the run no longer reaches as stale, exactly as
-   guard33 does for SPARQL (its declared failures, since internal record plan-0483, the
+   guard33 does for SPARQL (its declared failures, since internal record of 2026-11-24, the
    bookings of *MANIFEST-UNAPPROVED-CEILINGS*).
 
    ▶ THE FIRST DRAFT OF THIS LIST HAD 436 ENTRIES AND 96 OF THEM WERE
@@ -1451,7 +1530,7 @@
    fn:random-number-generator-record') is the type the query's own
    `instance of' sees. Until 2026-10-08 it was read bare and reached
    CHECK-INSTANCE-OF as an atomic type name, XPST0051: 12 QT4
-   fn/parts-of-dateTime cases skipped `not resolvable' (internal record plan-0003 S1)."
+   fn/parts-of-dateTime cases skipped `not resolvable' (internal record of 2026-10-26 S1)."
   (handler-case
       (let ((ir (xeval::expand-builtin-record-types
                  (parse:parse-xpath (concatenate 'string "() instance of " text))
@@ -1486,9 +1565,9 @@
 
 (defun qt3-in-scope-namespaces (element &optional ignore-prefixes)
   "ELEMENT's in-scope namespaces as assert-xml compares them
-   (ASSERT-XML-IN-SCOPE-NAMESPACES, the XSLT driver's owner since internal record plan-0659):
+   (ASSERT-XML-IN-SCOPE-NAMESPACES, the XSLT driver's owner since internal record of 2026-11-30):
    (PREFIX . URI) strings sorted by prefix; with IGNORE-PREFIXES, the URIs
-   alone, sorted (internal record plan-0638, decision 1093)."
+   alone, sorted (internal record of 2026-11-29, decision of 2026-11-29)."
   (let ((bound (assert-xml-in-scope-namespaces element)))
     (if ignore-prefixes
         (sort (remove-duplicates (mapcar #'cdr bound) :test #'string=) #'string<)
@@ -1497,14 +1576,14 @@
 (defun qt3-namespace-divergence (expected result &optional ignore-prefixes xml-1.1)
   "The first element whose in-scope namespaces differ between EXPECTED and
    RESULT, as a description, or NIL: ASSERT-XML-NAMESPACE-DIVERGENCE, the one
-   comparison both drivers' assert-xml make (internal record plan-0659). QT3
+   comparison both drivers' assert-xml make (internal record of 2026-11-30). QT3
    catalog-schema.xsd, assert-xml: `The assertion is true if the result of
    parsing and canonicalizing the XML given in the body of the assert-xml
    element is the same (byte-for-byte) as the result of canonicalizing the
    XML result of the query', and a canonical form writes each element's
    namespace nodes; the alternative it also allows, fn:deep-equal, compares
-   none. David's decision 1093 (internal record plan-0631 R3, internal record plan-0638) takes the canonical
-   reading. Since internal record plan-0659 each element is compared as an XML 1.0 expected
+   none. David's decision of 2026-11-29 (internal record of 2026-11-29 R3, internal record of 2026-11-29) takes the canonical
+   reading. Since internal record of 2026-11-30 each element is compared as an XML 1.0 expected
    can write it — a prefix only its parent binds read as inherited — unless
    XML-1.1. IGNORE-PREFIXES, the assertion's ignore-prefixes=\"true\",
    compares the URIs alone."
@@ -1870,7 +1949,7 @@
        ;; declaration stripped, the fragment wrapped).
        (let* ((file-ref (qt3-attr element "file"))
               ;; the expected file in its declared encoding
-              ;; (READ-EXPECTED-FILE, internal record plan-0079 S3); one that cannot be read
+              ;; (READ-EXPECTED-FILE, internal record of 2026-11-04 S3); one that cannot be read
               ;; so is a harness error, named, never an expectation
               (xml (if file-ref
                        (handler-case
@@ -1884,7 +1963,7 @@
                              (values :skip (format nil "assert-xml: ~a" c) :assert-unevaluable))))
                        (qt3-text element)))
               ;; read by the XSLT driver's owner, PARSE-EXPECTED-XML: a
-              ;; file declared 1.1 is parsed under 1.1 (internal record plan-0237)
+              ;; file declared 1.1 is parsed under 1.1 (internal record of 2026-11-14)
               (expected (and xml
                              (handler-case (parse-expected-xml xml)
                                (error () nil)))))
@@ -1895,8 +1974,8 @@
                    (got (qt3-result-as-nodes result)))
                (multiple-value-bind (ok divergence) (trees-equal-p want got)
                  ;; …and each element's in-scope namespaces, the canonical
-                 ;; reading (QT3-NAMESPACE-DIVERGENCE; decision 1093)
-                 ;; read as the expected's XML version writes it (internal record plan-0659)
+                 ;; reading (QT3-NAMESPACE-DIVERGENCE; decision of 2026-11-29)
+                 ;; read as the expected's XML version writes it (internal record of 2026-11-30)
                  (let ((ns (and ok (qt3-namespace-divergence
                                     want got (equal (qt3-attr element "ignore-prefixes") "true")
                                     (equal (expected-xml-version xml) "1.1")))))
@@ -2081,7 +2160,7 @@
    in place of its QT3-ENVIRONMENT-SCHEMAS: CONDITION is the refusal, and
    binding the environment's schemas for a case re-signals it
    (ENVIRONMENT-SCHEMA-BINDINGS), so the refusal is the case's result.
-   Until internal record plan-0242 (decision 412) the schema was dropped as one that will
+   Until internal record of 2026-11-14 (decision of 2026-11-14) the schema was dropped as one that will
    not load, and the case ran without it (XQDY0084, `no top-level
    declaration'). A schema that errs any other way is still dropped."
   condition)
@@ -2094,10 +2173,10 @@
    failing source, the violations the validator gave. Binding the
    environment's schemas for a case signals QT3-INVALID-ENVIRONMENT-SOURCE
    (ENVIRONMENT-SCHEMA-BINDINGS), which each case runner records as a FAIL
-   whatever the case expects (internal record plan-0479, decision 773). The catalogue's
+   whatever the case expects (internal record of 2026-11-23, decision of 2026-11-23). The catalogue's
    validationAttr: the source `is to be validated against the schema defined
    for that environment' (catalog-schema.xsd), and a strict assessment that
-   finds it invalid leaves no environment to run the case in. Until internal record plan-0479
+   finds it invalid leaves no environment to run the case in. Until internal record of 2026-11-23
    every validated source was assessed LAX and the violations were dropped,
    an error inside the assessment falling back to the unvalidated parse."
   sources)
@@ -2122,9 +2201,9 @@
    are in scope as given, under whatever scope is already bound. An
    environment whose schema was refused while walked (a
    QT3-ENVIRONMENT-REFUSAL) re-signals that refusal here, as the case's
-   result (internal record plan-0242, decision 412). One whose source failed strict
+   result (internal record of 2026-11-14, decision of 2026-11-14). One whose source failed strict
    validation (a QT3-ENVIRONMENT-INVALID-SOURCE) signals
-   QT3-INVALID-ENVIRONMENT-SOURCE, the case's recorded failure (internal record plan-0479)."
+   QT3-INVALID-ENVIRONMENT-SOURCE, the case's recorded failure (internal record of 2026-11-23)."
   (cond ((qt3-environment-refusal-p schemas)
          (error (qt3-environment-refusal-condition schemas)))
         ((qt3-environment-invalid-source-p schemas)
@@ -2191,7 +2270,7 @@
    environment's static context (QT3-ASSERTION-NAMESPACES makes the same
    point for its namespaces), so `<assert-type>Q{…userDefinedTypes}hatsize'
    names the environment's type. Until 2026-10-08 the assertions ran outside
-   it and such a type was `not resolvable' — a skip (internal record plan-0003 S8, QT4
+   it and such a type was `not resolvable' — a skip (internal record of 2026-10-26 S8, QT4
    choice-type-200, -201, -206)."
   (let ((bindings (gensym "SCHEMA-BINDINGS")))
     `(let* ((,bindings (multiple-value-list (environment-schema-bindings ,schemas)))
@@ -2280,10 +2359,10 @@
    (BYTES-CONSED-EXACTLY around it in EVAL-QT3-TEST-EXPR): the second
    parse and the VALIDATE-IR-TREE walk. RUN-QT3-ALL-IMPLEMENTED reads it
    before and after each set and leaves the difference out of the set's
-   *QT3-CONSING* figure (internal record plan-0178, David's decision 184): the recording
+   *QT3-CONSING* figure (internal record of 2026-11-10, David's decision of 2026-11-10): the recording
    is the harness's cost, not the engine's — 26% of fn/compare.xml and
-   32% of fn/dateTime.xml in gate order at 6be02b4c (internal record plan-0164 S1,
-   internal record plan-0178 S1).")
+   32% of fn/dateTime.xml in gate order at 6be02b4c (internal record of 2026-11-10 S1,
+   internal record of 2026-11-10 S1).")
 
 (defun eval-qt3-test-expr (test-expr &key context-item variables uri-map
                                           base-dir namespaces decimal-formats
@@ -2299,7 +2378,7 @@
   ;; error), so it is not a violation here. Cheap beside evaluation,
   ;; and it puts every QT3 expression under the shape column. Its bytes
   ;; are read exactly into *QT3-IR-SHAPE-BYTES*, which the set's consing
-  ;; figure leaves out (internal record plan-0178).
+  ;; figure leaves out (internal record of 2026-11-10).
   (when (fboundp 'xeval::validate-ir-tree)
     (let ((before (bytes-consed-exactly)))
       (handler-case
@@ -2669,8 +2748,10 @@
    ;; XPST0051 (s:restrictedUnion); the catalogue lists XPST0051 alone and
    ;; we raise XPST0017. XQuery 3.1 §2.3.1 Kinds of Errors: "If more than
    ;; one error is present … then any non-empty subset of these errors
-   ;; may be reported" — conformant either way, so booked, not reordered
-   "instanceof117")
+   ;; may be reported" — conformant either way, so booked, not reordered.
+   ;; UN-BOOKED 2026-12-10 (internal record of 2026-12-10, decision of 2026-12-09): an accepted answer,
+   ;; +QT-ACCEPTED-ANSWERS+ (internal record of 2026-12-09 inventory T043)
+   )
   ;; misc/XMLEdition.xml booked 2026-10-15 (X11, X3) its three xml-version
   ;; 1.1 line endings and XML11-c0-001, each failing through an XQueryX
   ;; conversion made under XML 1.0 rules. EMPTIED 2026-10-21 (David, day6
@@ -2690,8 +2771,10 @@
    ;; processor that streams the inner step into the outer one meets first.
    ;; XQuery 3.1 §2.3.1 Kinds of Errors: `If more than one error is present
    ;; … any non-empty subset of these errors may be reported' — conformant
-   ;; either way, so booked, not reordered (instanceof117's reason)
-   "XPTY0019_3")
+   ;; either way, so booked, not reordered (instanceof117's reason).
+   ;; UN-BOOKED 2026-12-10 (internal record of 2026-12-10, decision of 2026-12-09): an accepted answer,
+   ;; +QT-ACCEPTED-ANSWERS+ (internal record of 2026-12-09 inventory T043)
+   )
   ;; ser/method-html.xml joined 2026-10-16 (Q3R): in no list until then,
   ;; so its passes were judged nowhere. Measured on 8b3f395b + Q3R-0 +
   ;; Q3R-1, band on: 64 run, 64 pass — the 15 stale [xq] conversions read
@@ -2732,11 +2815,11 @@
    ;; no-inherit (XQuery 3.1 §3.9.1.3) is a scope root on the copy
    ;; (XQ::PE-EMIT-COPY, DOM:PB-MARK-COPY-NOT-INHERITING), kept when the
    ;; copy is copied again (DOM::%PB-COPY-INHERITED).
-   ;; K2-CopyNamespacesProlog-1 and -7 booked 2026-11-29 (internal record plan-0638,
-   ;; decision 1093): assert-xml compares in-scope namespaces
+   ;; K2-CopyNamespacesProlog-1 and -7 booked 2026-11-29 (internal record of 2026-11-29,
+   ;; decision of 2026-11-29): assert-xml compares in-scope namespaces
    ;; (QT3-NAMESPACE-DIVERGENCE), and their results' differ — <b> holds
-   ;; p, <c> holds unused, the expected neither (internal record plan-0631 R3).
-   ;; Both un-booked 2026-11-30 (internal record plan-0659): the XQueryX translator reads
+   ;; p, <c> holds unused, the expected neither (internal record of 2026-11-29 R3).
+   ;; Both un-booked 2026-11-30 (internal record of 2026-11-30): the XQueryX translator reads
    ;; elementContent's <xqx:sequenceExpr><xqx:elementConstructor> as the
    ;; enclosed `{<b/>}' it is (the XQueryX 3.1 stylesheet), so b is a copy
    )
@@ -3017,10 +3100,10 @@
    ;; clean since R1 (2026-10-09): -18/-25 a constructed element's in-scope
    ;; namespaces (XQ::CONSTRUCTOR-INHERITED-NAMESPACES); -11/-12 stale
    ;; XQueryX (+READER-CORPUS-CATALOGUE-REVISIONS+).
-   ;; K2-InScopePrefixesFunc-30 booked 2026-11-29 (internal record plan-0638, decision
+   ;; K2-InScopePrefixesFunc-30 booked 2026-11-29 (internal record of 2026-11-29, decision
    ;; 1093): <a>'s in-scope namespaces lacked the default
    ;; http://www.example.com/ the expected declares; un-booked 2026-11-30
-   ;; (internal record plan-0663): it passes on i370 c6d0134a, main since 248278af
+   ;; (internal record of 2026-11-30): it passes on i370 c6d0134a, main since 248278af
    )
   ("fn/lang.xml"
    ;; clean since V (2026-10-09): an absent focus is XPDY0002 before the short form's type check
@@ -3031,7 +3114,7 @@
   ("fn/parse-json.xml"
    ;; fn-parse-json-946 un-booked 2026-10-09 (U2): a node option value is
    ;; atomized by the function conversion rules (F&O 3.1 §1.5,
-   ;; FN::%JSON-STRING-OPTION). Kept booked EMPTY, as fn/ceiling is.
+   ;; FN::%OPTION-STRING since internal record of 2026-12-06). Kept booked EMPTY, as fn/ceiling is.
    )
   ("fn/serialize.xml"
    ;; clean since S1 (2026-10-09): SEPM0018 / SEPM0019 refused by
@@ -3048,6 +3131,9 @@
    ;; namespace="##other"', and F&O 3.1 §17.5.4 raises FOJS0006 for input
    ;; `not valid according to the schema'; the case cites bug 30077's
    ;; later resolution. Which text governs is a design call.
+   ;; internal record of 2026-12-10 (decision of 2026-12-09): the latest text governs — the F&O 4.0 schema
+   ;; still gives mapType only that anyAttribute — so the booking is
+   ;; spec-correct (test/cause-classes.lisp)
    "xml-to-json-065")
   ;; misc/StaticContext static-context-1 passes since T2 (2026-10-08): the
   ;; static phase asks a kind test's TYPE name of the in-scope schema types
@@ -3129,9 +3215,9 @@
    ;; (XSD::INSTANCE-QNAME-NAMESPACE). nscons-043 un-booked 2026-10-09
    ;; (R2): an xs:anyURI prefix expression is XPTY0004
    ;; (XQ::NAME-EXPRESSION-ATOM).
-   ;; nscons-036 booked 2026-11-29 (internal record plan-0638, decision 1093): <inner>'s
+   ;; nscons-036 booked 2026-11-29 (internal record of 2026-11-29, decision of 2026-11-29): <inner>'s
    ;; in-scope namespaces lack the out binding the expected inherits.
-   ;; Un-booked 2026-11-30 (internal record plan-0659): the library builds in its own
+   ;; Un-booked 2026-11-30 (internal record of 2026-11-30): the library builds in its own
    ;; copy-namespaces mode (XQ::MODULE-FORM-WITH-DEFAULT-COPY-NAMESPACES)
    )
   ("prod/CompPIConstructor.xml"
@@ -3192,11 +3278,11 @@
    ;; validate-constraints-3 un-booked 2026-10-14 (H2): xs:keyref is
    ;; enforced (src/xsd/identity-constraints.lisp).
    ;; validate-constraints-4 and cbcl-validateexpr-2 booked 2026-11-29
-   ;; (internal record plan-0638, decision 1093): the validated copy's in-scope namespaces
+   ;; (internal record of 2026-11-29, decision of 2026-11-29): the validated copy's in-scope namespaces
    ;; lack bindings the expected holds (constraints; xsi);
-   ;; cbcl-validateexpr-2 un-booked 2026-11-30 (internal record plan-0663): it passes on
+   ;; cbcl-validateexpr-2 un-booked 2026-11-30 (internal record of 2026-11-30): it passes on
    ;; i370 c6d0134a; validate-constraints-4 un-booked 2026-11-30
-   ;; (internal record plan-0659): its b lacks only its parent's constraints, which an XML
+   ;; (internal record of 2026-11-30): its b lacks only its parent's constraints, which an XML
    ;; 1.0 expected cannot write (ASSERT-XML-NAMESPACE-DIVERGENCE), and the
    ;; specification's tree lacks it too (XQuery 3.1 §3.9.4)
    )
@@ -3205,9 +3291,9 @@
    ;; clean since X3 (2026-10-10): is-idrefs by the typed value for list
    ;; and union types (-32, -33), and attributes a strict wildcard admits
    ;; validated against their global declarations (-30, -31, -34).
-   ;; -30..-34 booked 2026-11-23 by internal record plan-0479 (id/id2.xml validated strict
+   ;; -30..-34 booked 2026-11-23 by internal record of 2026-11-23 (id/id2.xml validated strict
    ;; failed on the validator's ID table) and un-booked the same day by
-   ;; internal record plan-0485 (decision 783): an ID through a union member is in the
+   ;; internal record of 2026-11-23 (decision of 2026-11-23): an ID through a union member is in the
    ;; table (XSD::ID-TABLE-VALUES, XSD 1.1 Part 1 §3.17.5.2)
    )
   ("prod/NameTest.xml"
@@ -3271,8 +3357,8 @@
    one entry per set in SETS order, OUTCOME :pass / :fail / :skip; and,
    second, the cases the sets SKIPPED, every route's (RUN-QT3-TEST-SET's
    fourth value, summed; a set that did not run counts none) — what the
-   sets' records itemise as skipped in the results stream (decision 999,
-   internal record plan-0591)."
+   sets' records itemise as skipped in the results stream (decision of 2026-11-27,
+   internal record of 2026-11-27)."
   (let ((cell (list nil)) (skipped 0))
     (let ((*qt3-run-xquery-band* t)
           (*qt3-band-outcome-log* cell))
@@ -3295,11 +3381,11 @@
    remove' line for each booked case that no longer fails.
    Returns (VALUES PASS FAIL SKIP BOOKED) in CASES: PASS the band cases that
    pass unbooked, BOOKED the booked failures (counted in PASS until
-   2026-11-09; internal record plan-0144, review H2), FAIL the regressions plus the stale
+   2026-11-09; internal record of 2026-11-09, review H2), FAIL the regressions plus the stale
    bookings — a stale booking is red, so a gain is recorded the day it
    happens and cannot be lost unseen. SKIP the cases the sets skipped, as
    their records in the results stream itemise them (QT3-BAND-OUTCOMES'
-   second value; 0 by contract until internal record plan-0591, decision 999, while the
+   second value; 0 by contract until internal record of 2026-11-27, decision of 2026-11-27, while the
    stream itemised 163 at i332)."
   (multiple-value-bind (entries skipped)
       (qt3-band-outcomes (mapcar #'first booked) :verbose verbose)
@@ -3320,7 +3406,7 @@
                       set c (or (cdr (assoc c outcomes :test #'string=)) :unreached)))
             ;; CASES, as every other gate total counts (2026-10-08; until
             ;; then PASS counted sets): a pass unbooked is a PASS, a booked
-            ;; failure is BOOKED (internal record plan-0144; until 2026-11-09 a pass too)
+            ;; failure is BOOKED (internal record of 2026-11-09; until 2026-11-09 a pass too)
             (incf pass (loop for (case . outcome) in outcomes
                              count (and (eq outcome :pass)
                                         (not (member case wanted :test #'string=)))))
@@ -3641,7 +3727,7 @@
    then one or more `<test>', each evaluated over the same sources once the
    one before it has applied its pending updates (XQUF 3.0 §2.5: a query is
    a snapshot). Bound per case by %RUN-QT3-TEST-SET; EVAL-QT3-XQUERY-CASE
-   runs them. Added 2026-10-23 (WSL day12 item 01).")
+   runs them. Added 2026-10-23 (the x86-64 Linux machine day12 item 01).")
 
 (defun eval-qt3-xquery-case (source &key context-item variables uri-map
                                          base-dir namespaces decimal-formats
@@ -3793,7 +3879,7 @@
                                             :namespaces namespaces
                                             :decimal-formats decimal-formats
                                             :schemas schemas)))
-          ;; its value, for a failure's digest (internal record plan-0638)
+          ;; its value, for a failure's digest (internal record of 2026-11-29)
           (note-case-value result #'case-value-rendering)
           (multiple-value-bind (pass desc kind) (with-qt3-environment-schemas (schemas)
                                                   ;; its assertions in its language
@@ -3801,6 +3887,10 @@
                                                   (let ((*qt3-assertion-route* :xquery))
                                                     (check-qt3-assertion result result-elem)))
             (cond
+              ;; an accepted value (+QT-ACCEPTED-ANSWERS+, internal record of 2026-12-10) is a pass
+              ((and (null pass)
+                    (qt3-accepted-answer-outcome name verbose marker :value
+                                                 (lambda () (case-value-rendering result)))))
               ((qt3-expected-error-p kind)
                (qt3-expected-error-outcome name desc result kind verbose marker))
               ((eq kind :assert-type-failure)
@@ -3820,7 +3910,7 @@
       (storage-condition (c)
         (qt3-exhausted-outcome name c marker))
       ;; its environment's source failed strict validation: a FAIL, whatever
-      ;; the case expects (QT3-INVALID-ENVIRONMENT-SOURCE; internal record plan-0479)
+      ;; the case expects (QT3-INVALID-ENVIRONMENT-SOURCE; internal record of 2026-11-23)
       (qt3-invalid-environment-source (e)
         (note-case-reason :environment-source-invalid)
         (format t "  x  ~A~A: ~A~%" name marker e)
@@ -3832,7 +3922,9 @@
         ;; the RAISED code, is `qt3-raise-path-outcome`'s decision.
         (if (qt3-result-admits-error-p result-elem)
             (qt3-raise-path-outcome name verbose result-elem e marker)
-            (progn (format t "  x  ~A~A: signaled ~A~%" name marker e) :fail))))))
+            ;; an accepted raise (+QT-ACCEPTED-ANSWERS+, internal record of 2026-12-10) is a pass
+            (or (qt3-accepted-answer-outcome name verbose marker :raised (qt3-raised-code e))
+                (progn (format t "  x  ~A~A: signaled ~A~%" name marker e) :fail)))))))
 
 (defun run-one-qt3-test-v2 (test-expr result-elem name verbose
                             &key context-item variables uri-map base-dir
@@ -3846,12 +3938,16 @@
                                         :namespaces namespaces
                                         :decimal-formats decimal-formats
                                         :schemas schemas)))
-        ;; its value, for a failure's digest (internal record plan-0638)
+        ;; its value, for a failure's digest (internal record of 2026-11-29)
         (note-case-value result #'case-value-rendering)
         (multiple-value-bind (pass desc kind)
             (with-qt3-environment-schemas (schemas)
               (check-qt3-assertion result result-elem))
           (cond
+            ;; an accepted value (+QT-ACCEPTED-ANSWERS+, internal record of 2026-12-10) is a pass
+            ((and (null pass)
+                  (qt3-accepted-answer-outcome name verbose "" :value
+                                               (lambda () (case-value-rendering result)))))
             ((qt3-expected-error-p kind)
              (qt3-expected-error-outcome name desc result kind verbose))
             ((eq kind :assert-type-failure)
@@ -3890,13 +3986,15 @@
       ;; `qt3-raise-path-outcome`'s decision.
       (if (qt3-result-admits-error-p result-elem)
           (qt3-raise-path-outcome name verbose result-elem e)
-          (progn
-            (format t "  x  ~A: signaled ~A~%" name e)
-            :fail)))
+          ;; an accepted raise (+QT-ACCEPTED-ANSWERS+, internal record of 2026-12-10) is a pass
+          (or (qt3-accepted-answer-outcome name verbose "" :raised (qt3-raised-code e))
+              (progn
+                (format t "  x  ~A: signaled ~A~%" name e)
+                :fail))))
     (storage-condition (e)
       (qt3-exhausted-outcome name e))
     ;; its environment's source failed strict validation: a FAIL, whatever
-    ;; the case expects (QT3-INVALID-ENVIRONMENT-SOURCE; internal record plan-0479)
+    ;; the case expects (QT3-INVALID-ENVIRONMENT-SOURCE; internal record of 2026-11-23)
     (qt3-invalid-environment-source (e)
       (note-case-reason :environment-source-invalid)
       (format t "  x  ~A: ~A~%" name e)
@@ -3905,9 +4003,11 @@
       (note-case-code e)
       (if (qt3-result-admits-error-p result-elem)
           (qt3-raise-path-outcome name verbose result-elem e)
-          (progn
-            (format t "  x  ~A: signaled ~A~%" name e)
-            :fail)))))
+          ;; an accepted raise (+QT-ACCEPTED-ANSWERS+, internal record of 2026-12-10) is a pass
+          (or (qt3-accepted-answer-outcome name verbose "" :raised (qt3-raised-code e))
+              (progn
+                (format t "  x  ~A: signaled ~A~%" name e)
+                :fail))))))
 
 ;;; ===================================================================
 ;;; Run a single test-set file (v2 — uses parser)
@@ -3943,7 +4043,7 @@
    columns, and an unvalidated tree answers DEFAULT-TYPE-ANNOTATION for
    everything (see NAV:TYPE-ANNOTATION's docstring).
 
-   IN THE DECLARED MODE (internal record plan-0479, decision 773). MODE is the source's
+   IN THE DECLARED MODE (internal record of 2026-11-23, decision of 2026-11-23). MODE is the source's
    validation= (QT3-ENVIRONMENT-SPEC reads the catalogue's
    validationAttr). :LAX types what validates and leaves the rest alone,
    which is the mode's whole definition, so its violations are not
@@ -3952,7 +4052,7 @@
    document-level ones, the error it raised, or no schema to assess
    against — is the second value, for the environment to record
    (QT3-ENVIRONMENT-INVALID-SOURCE); the document is still returned.
-   Until internal record plan-0479 every validated source was assessed :LAX whatever it
+   Until internal record of 2026-11-23 every validated source was assessed :LAX whatever it
    declared and nothing was reported; the XSLT driver has honoured the
    declared mode since 2026-09-04 (VALIDATE-SOURCE-DOCUMENT)."
   (when source-file
@@ -4062,7 +4162,11 @@
         (list* uri :items
                (with-qt3-evaluation-context (:uri-map uri-map :base-dir base-dir)
                  (append
-                  (mapcar #'cl-xml-vocabularies/fn::|doc| files)
+                  ;; fn:doc, |com.afluentlife.fn|'s (internal record of 2026-12-12: the name
+                  ;; CL-XML-VOCABULARIES/FN::|doc| names no function; SBCL
+                  ;; never took it, every such collection having no source,
+                  ;; and Clozure CL refused #' of it at once)
+                  (mapcar #'fn:|doc| files)
                   (loop for q in (qt3-children collection "query")
                         append (handler-case
                                    (let ((v (xeval:evaluate-xpath
@@ -4087,7 +4191,7 @@
    only `if the encoding candidate is absent'. Until 2026-10-28 the
    declaration was dropped, so text-plain-iso-8859-1.txt was decoded as
    UTF-8 — FOUT1190 under 3.1 (which QT3 fn-unparsed-text-045 accepts),
-   FOUT1200 under 4.0 (which QT4's -045 does not; internal record plan-0029 S12)."
+   FOUT1200 under 4.0 (which QT4's -045 does not; internal record of 2026-10-28 S12)."
   (if encoding
       (list uri :path path :media-type media-type :charset encoding)
       (cons uri path)))
@@ -4132,7 +4236,7 @@
          ;; taking the whole test-set's other cases with it. A schema
          ;; REFUSED under *STRICT-READINGS* is not that: the refusal is
          ;; kept and is each case's result (QT3-ENVIRONMENT-REFUSAL;
-         ;; internal record plan-0242, decision 412).
+         ;; internal record of 2026-11-14, decision of 2026-11-14).
          ;;
          ;; A <schema role="import"> with NO file names a schema the
          ;; processor ships — the catalogue's json-ns, `Either the test
@@ -4156,7 +4260,7 @@
                               (list (cl-xml-vocabularies/xsd:walk-xsd-pathname path))
                             ;; REFUSED while walked (*STRICT-READINGS*): kept,
                             ;; and the environment's cases answer it
-                            ;; (QT3-ENVIRONMENT-REFUSAL; internal record plan-0242, decision 412)
+                            ;; (QT3-ENVIRONMENT-REFUSAL; internal record of 2026-11-14, decision of 2026-11-14)
                             (nav:skipped-rec-feature-refused (c)
                               (push c refusals)
                               nil)
@@ -4174,7 +4278,7 @@
          ;; them.
          (dom nil)
          ;; the sources that FAILED strict validation, (FILE VIOLATION…)
-         ;; each: the environment's recorded failure (internal record plan-0479)
+         ;; each: the environment's recorded failure (internal record of 2026-11-23)
          (invalid-sources '())
          (var-sources
            (loop for s-elem in (qt3-children env-elem "source")
@@ -4188,7 +4292,7 @@
                  ;; qischema032's unvalidated @type read as an xs:QName, and
                  ;; XQTY0086 refused its copy. IN THE MODE IT DECLARES, strict
                  ;; or lax (PARSE-ENV-SOURCE): every one was assessed lax, and a
-                 ;; strict failure dropped, until internal record plan-0479 (decision 773)
+                 ;; strict failure dropped, until internal record of 2026-11-23 (decision of 2026-11-23)
                  for mode = (cdr (assoc (qt3-attr s-elem "validation")
                                         '(("strict" . :strict) ("lax" . :lax))
                                         :test #'equal))
@@ -4456,11 +4560,11 @@
     ;; feature dependencies; both sets are now gated, FLWORExpr's (2026-10-10)
     ;; with all 28 cases skipped here.
     "staticTyping"
-    ;; XQuery and XPath Full Text (internal record plan-0228 D2, David's decision 378):
+    ;; XQuery and XPath Full Text (internal record of 2026-11-15 D2, David's decision of 2026-11-09):
     ;; qt4tests 69636709 ships 84 ft/ sets (685 cases), each declaring
     ;; `feature fullText' at set level; QT3 shipped none. The engine
     ;; claims no Full Text — the reader has no FTContainsExpr, so all but
-    ;; 23 refuse on syntax (XPST0003, internal record plan-0198 S1) — and a failure booked
+    ;; 23 refuse on syntax (XPST0003, internal record of 2026-11-14 S1) — and a failure booked
     ;; for each would measure an unclaimed specification, not a gap in a
     ;; claimed one. Retire it only with a Full Text implementation.
     "fullText")
@@ -4550,14 +4654,14 @@
   "The engine's default language as a string — what fn:default-language()
    answers when no host has set another, asked of the function itself so the
    harness and the engine cannot disagree. A case naming another is not
-   declined: the harness binds it (QT3-CASE-DEFAULT-LANGUAGE, internal record plan-0154 S2)."
+   declined: the harness binds it (QT3-CASE-DEFAULT-LANGUAGE, internal record of 2026-11-09 S2)."
   (xt:unwrap (fn:|default-language|)))
 
 (defun qt3-default-language-dependency (elem)
   "The value of ELEM's own <dependency type=\"default-language\">, or NIL.
    ELEM is a test-case, or a test-set read ONCE per set: asking a set's
    children per case walks the whole set for every case, which put twelve
-   QT3 sets over their consing ceilings when first written so (internal record plan-0154 S3,
+   QT3 sets over their consing ceilings when first written so (internal record of 2026-11-09 S3,
    prod/CastableExpr.xml 26 -> 46 MB). The children are scanned in place —
    FIND-IF, not QT3-CHILDREN's filtered copy — so the per-case read conses
    nothing (fn/filter.xml was 3.1 MB against a 3.0 ceiling with the copy)."
@@ -4576,7 +4680,7 @@
    binds the dynamic context's component to it for the case
    (FN::*DEFAULT-LANGUAGE*): `the natural language used when creating
    human-readable output', spec:xpath-31#dt-default-language “Default
-   language”, is the host's to supply (internal record plan-0154 S2)."
+   language”, is the host's to supply (internal record of 2026-11-09 S2)."
   (or (qt3-default-language-dependency tc) set-language))
 
 (defparameter +qt3-optional-extension-features+
@@ -4603,7 +4707,7 @@
    satisfied=\"false\" dependency alone (QT3-CASE-APPLICABILITY): the case for a
    processor without the function is this one's, and runs. The satisfied ones
    run too and fail as the booked gap they are, where declining the feature
-   would skip them. Until internal record plan-0748 the image's having the function was taken
+   would skip them. Until internal record of 2026-12-04 the image's having the function was taken
    for granted, and QT4's fn-system-properties-supports-invisible-xml-false was
    skipped as another processor's."
   (let ((name (and (equal type "feature")
@@ -4636,7 +4740,7 @@
     ;; node kinds fn:put stores (XQUF 3.0 §6.1, `the implementation does
     ;; not support fn:put on the given node kind' is FOUP0001), documents
     ;; and elements here; and the revalidation modes (XQUF 3.0 §3.1, §4.1
-    ;; XUST0026), all three since internal record plan-0480 (strict and lax through
+    ;; XUST0026), all three since internal record of 2026-11-23 (strict and lax through
     ;; upd:revalidate), so every revalidation dependency is met and a
     ;; satisfied="false" one is another processor's case
     ;; (:dependency-satisfied); until then skip only, the others
@@ -4652,7 +4756,7 @@
             (and uri (not (cl-xml-vocabularies/eval:function-library uri)))))
      :optional-extension-not-loaded)
     ;; The network is MET: the harness's transport is the network mock
-    ;; (test/network-mock.lisp; internal record plan-0597, decision 1007), deterministic —
+    ;; (test/network-mock.lisp; internal record of 2026-11-27, decision of 2026-11-27), deterministic —
     ;; a per-case table and a refusal by name, nothing fetched. Declined
     ;; here from G2 (2026-10-10) until then, :REMOTE-HTTP-DECLINED: a
     ;; third-party host's availability is not the engine's. A case whose
@@ -4662,7 +4766,7 @@
      nil)
     ;; A default language is never unmet: it is the dynamic context's
     ;; component, which the harness SETS for the case (QT3-CASE-DEFAULT-
-    ;; LANGUAGE, bound in %RUN-QT3-TEST-SET). Until internal record plan-0154 S2
+    ;; LANGUAGE, bound in %RUN-QT3-TEST-SET). Until internal record of 2026-11-09 S2
     ;; (2026-11-09) the engine's was a constant, and default-language-006
     ;; (fr-CA) was declined here as :DEFAULT-LANGUAGE.
     ;; xml-version is not judged here, one dependency at a time: the
@@ -4686,15 +4790,17 @@
     ;; normalization tables move between Unicode versions. Since U2
     ;; (2026-10-22) a SHIPPED version is satisfied, and the case runs at
     ;; it (QT3-CASE-UNICODE-VERSION); only another is not applicable.
-    ((and (equal type "unicode-version") value
-          (not (shipped-unicode-version value)))
-     :unicode-version)
+    ;; Since internal record of 2026-12-08 slice 3 an older version is a pack: where it is not
+    ;; installed the case is not applicable for THAT reason
+    ;; (:UNICODE-PACK-ABSENT), apart from a version not installable at all.
+    ((and (equal type "unicode-version") value)
+     (nth-value 1 (shipped-unicode-version value)))
     ;; A normalization form this engine does not implement.
     ;; F&O §5.4.6 (fn:normalize-unicode) requires NFC and makes
     ;; the rest optional
     ;; (appendix D entries 25/52, declared in
     ;; :FO30-D-NORMALIZATION-FORMS as :nfc-plus-others); we
-    ;; support NFC/NFD/NFKC/NFKD and, since 2026-10-29 (internal record plan-0045
+    ;; support NFC/NFD/NFKC/NFKD and, since 2026-10-29 (internal record of 2026-10-29
     ;; S5, the definition F&O 3.1 §5.4.6 and spec:fn-40#func-normalize-unicode “fn:normalize-unicode”
     ;; (func-normalize-unicode) state identically, an optional form in
     ;; both), FULLY-NORMALIZED,
@@ -4754,18 +4860,32 @@
    :UNICODE-VERSION-CONTRADICTED (QT3-CASE-APPLICABILITY), a defect of the
    suite in test/cause-classes.lisp. QT4 corrected its copies in February 2024
    (Set upper-case mapping of 1011 to 895, and the reverse), and they run and
-   pass there. Until internal record plan-0748 the table had no CORPUS, skipped QT4's as well,
+   pass there. Until internal record of 2026-12-04 the table had no CORPUS, skipped QT4's as well,
    and gave as the reason an engine gap, that case mapping is not versioned
    (sb-unicode, src/text/case-mapping.lisp): true, and not why any case here
    fails.")
 
+(defparameter +qt3-xsd-10-undeclared+
+  '(("qt3" "prod-CastableExpr" "CastableAs653"
+     "expects XML Schema 1.0's canonical decimal form, `12.0', and declares no xsd-version: QT4 declares its copy xsd-version 1.0 and adds CastableAs653a for 1.1, `the canonical decimal representation of 12 has no decimal point'")
+    ("qt3" "prod-CastableExpr" "CastableAs654"
+     "the same of -12: QT4's copy is xsd-version 1.0, and CastableAs654a the 1.1 case"))
+  "Cases that expect XML Schema 1.0's answer without declaring the xsd-version
+   that would skip them in an engine that has 1.1 alone (decision of 2026-11-23):
+   (CORPUS SET-NAME CASE-NAME REASON), read as +QT3-UNICODE-VERSION-
+   CONTRADICTED+ is. Skipped as :XSD-VERSION (QT3-CASE-APPLICABILITY),
+   another processor's case. They passed until internal record of 2026-12-04 only because a cast
+   asked no pattern of a number: spec:fn-40#casting-within-branch “Casting
+   within a branch of the type hierarchy” tests it against the canonical
+   representation, XSD 1.1's.")
+
 (defparameter +qt3-sub-tests-dropped+
   '(("fn-matches" "fn-matches-50" "xsd-version" "1.0" ("p888" "p889" "p890" "p891")
-     "four perl-tests sub-tests assume XML Schema 1.0's hyphen rule (the case's comment: `See bug 30029 - four of the subtests assume XSD 1.0 rules on hyphens'): `([\\d-z]+)' and `([\\d-\\s]+)' expect an error, which XML Schema 1.0 Part 2's regex grammar gives and XML Schema 1.1 Part 2's — F&O 3.1 §5.6.1's, the one this engine implements — does not, reading the hyphen as a literal; measured internal record plan-0422 S1 (decision 687)")
+     "four perl-tests sub-tests assume XML Schema 1.0's hyphen rule (the case's comment: `See bug 30029 - four of the subtests assume XSD 1.0 rules on hyphens'): `([\\d-z]+)' and `([\\d-\\s]+)' expect an error, which XML Schema 1.0 Part 2's regex grammar gives and XML Schema 1.1 Part 2's — F&O 3.1 §5.6.1's, the one this engine implements — does not, reading the hyphen as a literal; measured internal record of 2026-11-22 S1 (decision of 2026-11-15)")
     ("fn-matches" "fn-matches-50a" "xsd-version" "1.0" ("p888" "p889" "p890" "p891")
-     "QT4's fn-matches-50 for 4.0: the same four sub-tests, the same rule; measured internal record plan-0422 S1 (decision 687)"))
+     "QT4's fn-matches-50 for 4.0: the same four sub-tests, the same rule; measured internal record of 2026-11-22 S1 (decision of 2026-11-15)"))
   "Composite cases run WITHOUT the sub-tests that carry a dependency this
-   engine does not meet (decision 687, internal record plan-0422; internal record plan-0410 R2):
+   engine does not meet (decision of 2026-11-15, internal record of 2026-11-22; internal record of 2026-11-20 R2):
    (SET-NAME CASE-NAME TYPE VALUE IDS REASON). The case's dependency TYPE /
    VALUE is answered by the rule rather than skipping the whole case
    (QT3-DEPENDENCIES-NOT-ANSWERED, read by QT3-CASE-APPLICABILITY), and the
@@ -4777,7 +4897,7 @@
    QT3 fn-matches-50 and QT4 fn-matches-50a were skipped whole on
    xsd-version 1.0, and no gate run asked their other 1,637 sub-tests —
    among them QT3 perl-tests p294, p295 and p303, a back-reference to a
-   group that captured nothing (internal record plan-0410's first finding). QT4
+   group that captured nothing (internal record of 2026-11-20's first finding). QT4
    fn-matches-50 (spec `XQ30 XQ31') is not here: under qt4-gate's 4.0 it
    is :OTHER-XQUERY-VERSION before its xsd-version dependency is read.")
 
@@ -4886,15 +5006,22 @@
     (return-from qt3-case-applicability :kept-out))
   ;; …and a case whose expectation is not the Unicode version's it names
   ;; (+QT3-UNICODE-VERSION-CONTRADICTED+): the suite's defect, by corpus,
-  ;; since QT4 corrected its copies (internal record plan-0748)
+  ;; since QT4 corrected its copies (internal record of 2026-12-04)
   (when (find-if (lambda (row) (and (equal (first row) (or *case-corpus* "qt3"))
                                     (equal (second row) (qt3-attr (nav:parent-node tc) "name"))
                                     (equal (third row) (qt3-attr tc "name"))))
                  +qt3-unicode-version-contradicted+)
     (return-from qt3-case-applicability :unicode-version-contradicted))
+  ;; …and one that expects XML Schema 1.0's answer and does not say so
+  ;; (+QT3-XSD-10-UNDECLARED+, internal record of 2026-12-04): another processor's
+  (when (find-if (lambda (row) (and (equal (first row) (or *case-corpus* "qt3"))
+                                    (equal (second row) (qt3-attr (nav:parent-node tc) "name"))
+                                    (equal (third row) (qt3-attr tc "name"))))
+                 +qt3-xsd-10-undeclared+)
+    (return-from qt3-case-applicability :xsd-version))
   ;;
   ;; A DEPENDENCY A DROP RULE ANSWERS is not read (+QT3-SUB-TESTS-DROPPED+,
-  ;; decision 687): the case runs without the sub-tests that carry it.
+  ;; decision of 2026-11-15): the case runs without the sub-tests that carry it.
   (let ((deps (qt3-dependencies-not-answered
                tc
                (let ((own (qt3-children tc "dependency"))
@@ -4914,12 +5041,12 @@
             (value (qt3-attr dep "value")))
         (cond
           ;; The XQuery Update Facility's version (spec="XQUF10+",
-          ;; "XQUF30+", "XQUF10"; internal record plan-0228 D1), a dependency of its own in
+          ;; "XQUF30+", "XQUF10"; internal record of 2026-11-15 D1), a dependency of its own in
           ;; qt4tests: read against +ENGINE-UPDATE-FACILITY-VERSION+, and an
           ;; update case is an XQuery case. Before this arm such a value
           ;; fell to the XQ arm below (it holds `XQ' and no `XP'), no token
           ;; of it read as XQ, and 711 upd/ cases skipped as another XQuery
-          ;; version (internal record plan-0198 S2).
+          ;; version (internal record of 2026-11-14 S2).
           ((and (equal type "spec") value (search "XQUF" value))
            (if (some (lambda (token) (qt3-spec-token-applies-p token "XQUF"))
                      (uiop:split-string value :separator " "))
@@ -4948,7 +5075,7 @@
           ((equal type "spec"))
           ;; remote_http is met by the network mock (QT3-UNMET-DEPENDENCY),
           ;; except for a case retrieving a body no suite ships: skipped by
-          ;; name (NETWORK-MOCK-UNSHIPPED; internal record plan-0597, decision 1008)
+          ;; name (NETWORK-MOCK-UNSHIPPED; internal record of 2026-11-27, decision of 2026-11-27)
           ((and (equal type "feature") (equal value "remote_http")
                 (not (equal (qt3-attr dep "satisfied") "false"))
                 (network-mock-unshipped (qt3-attr tc "name")))
@@ -4968,14 +5095,14 @@
     ;; only an earlier edition satisfies is not
     ("misc/XMLEdition.xml" "XML11-c0-001" :xquery-only)
     ("misc/XMLEdition.xml" "XML10-4ed-Excluded-char-1" :xml-version)
-    ;; an expectation that is not the named Unicode version's (internal record plan-0748)
+    ;; an expectation that is not the named Unicode version's (internal record of 2026-12-04)
     ("fn/lower-case.xml" "fn-lower-case-19" :unicode-version-contradicted)
     ;; satisfied="false", a feature this engine has: not for us
     ("fn/load-xquery-module.xml" "fn-load-xquery-module-905" :dependency-satisfied)
     ("fn/collection.xml" "collection-004" :dependency-satisfied)
     ;; satisfied="false", a form / feature this engine lacks: for us
     ("fn/parse-xml-fragment.xml" "parse-xml-fragment-022" nil)
-    ;; FULLY-NORMALIZED, built 2026-10-29 (internal record plan-0045 S5): the
+    ;; FULLY-NORMALIZED, built 2026-10-29 (internal record of 2026-10-29 S5): the
     ;; satisfied="false" twin is now not for us, the satisfied="true" one is
     ("fn/normalize-unicode.xml" "cbcl-fn-normalize-unicode-001a" :dependency-satisfied)
     ("fn/normalize-unicode.xml" "cbcl-fn-normalize-unicode-001" nil)
@@ -4985,7 +5112,7 @@
     ("prod/OptionDecl.serialization.xml" "Serialization-026a" :dependency-satisfied)
     ("prod/SchemaImport.xml" "substitution-001" :xsd-version)
     ;; a dependency a drop rule answers is not read (+QT3-SUB-TESTS-DROPPED+,
-    ;; decision 687): the composite runs, XQuery-only, without its four
+    ;; decision of 2026-11-15): the composite runs, XQuery-only, without its four
     ;; XSD 1.0 sub-tests; another xsd-version 1.0 case of its set still
     ;; skips (control)
     ("fn/matches.xml" "fn-matches-50" :xquery-only)
@@ -5000,12 +5127,12 @@
     ;; …while an exact XQ31 is ours (control)
     ("app/fo-spec-examples.xml" "fo-test-fn-string-007" :xquery-only)
     ;; a default language other than the engine's: for us, the harness
-    ;; sets it (internal record plan-0154 S2; :DEFAULT-LANGUAGE until then)…
+    ;; sets it (internal record of 2026-11-09 S2; :DEFAULT-LANGUAGE until then)…
     ("fn/default-language.xml" "default-language-006" nil)
     ;; …while one naming it runs (control; 12 gated format-integer cases)
     ("fn/format-integer.xml" "format-integer-016" nil)
     ;; the network, declined by the harness (2026-10-10)
-    ;; its body no suite ships (internal record plan-0597, decision 1008);
+    ;; its body no suite ships (internal record of 2026-11-27, decision of 2026-11-27);
     ;; :remote-http-declined until then
     ("fn/unparsed-text.xml" "fn-unparsed-text-054a" :network-body-unshipped))
   "Named QT3 cases and the QT3-CASE-APPLICABILITY answer each must get —
@@ -5454,11 +5581,11 @@
    The corpus's documents are this harness's own, so it GRANTS the parse
    trust, DOM:*TRUST-EXTERNAL* T, for the set: their external DTD subsets
    and entities read as the catalogue means them. The engine's default is
-   NIL (decision 716, internal record plan-0442); a case's own 4.0 trust-external option
+   NIL (decision of 2026-11-21, internal record of 2026-11-21); a case's own 4.0 trust-external option
    still narrows it.
 
-   The set's http(s) is the network mock (WITH-NETWORK-MOCK; internal record plan-0597,
-   decision 1007): a per-case table, every other remote URI refused by
+   The set's http(s) is the network mock (WITH-NETWORK-MOCK; internal record of 2026-11-27,
+   decision of 2026-11-27): a per-case table, every other remote URI refused by
    name, nothing fetched."
   (with-case-records ("qt3" file-path)
     ;; a case's <sandpit> copy lives until the set ends (CALL-WITH-QT3-SANDPITS)
@@ -5489,13 +5616,13 @@
          (xquery-only-set (qt3-set-xquery-only-p root))
          ;; once per set: its named environments' default collations (K3)
          (set-collations (qt3-set-default-collations root))
-         ;; once per set: its default-language dependency (internal record plan-0154 S3)
+         ;; once per set: its default-language dependency (internal record of 2026-11-09 S3)
          (set-default-language (qt3-default-language-dependency root))
          (run 0) (passed 0) (failed 0) (skipped 0))
     (dolist (tc test-cases)
       (block continue
         ;; a band's selection first, before the case does any work
-        ;; (*CASE-SELECTOR*; internal record plan-0595): not its case, or a route's skip
+        ;; (*CASE-SELECTOR*; internal record of 2026-11-28): not its case, or a route's skip
         (let ((selected (case-selected file-path tc)))
           (cond ((null selected) (return-from continue))
                 ((keywordp selected)
@@ -5505,7 +5632,7 @@
         (let* ((name (qt3-attr tc "name"))
                (*qt3-current-set-file* file-path)
                (*qt3-current-case-name* name)
-               ;; the key the network mock's table is scoped by (internal record plan-0597)
+               ;; the key the network mock's table is scoped by (internal record of 2026-11-27)
                (*network-mock-case* name)
                ;; a multi-step case (QT4 upd/) is judged on its LAST test;
                ;; the ones before it run first (*QT3-UPDATE-STEPS*)
@@ -5534,7 +5661,7 @@
                ;; `./works[1]/employee[1]' (2026-10-23, measured over upd/)
                ;; …and a composite case a drop rule names runs over its
                ;; source without the dropped sub-tests (QT3-CASE-CONTEXT-ITEM,
-               ;; decision 687)
+               ;; decision of 2026-11-15)
                (context-item (qt3-case-context-item
                               tc
                               (or (getf env-spec :context)
@@ -5554,7 +5681,7 @@
                ;; around the query (WITH-QT3-EVALUATION-CONTEXT, K3)
                (*qt3-current-default-collation* (qt3-case-default-collation tc set-collations))
                ;; the dynamic context's default language, when the case
-               ;; names one (QT3-CASE-DEFAULT-LANGUAGE, internal record plan-0154 S2)
+               ;; names one (QT3-CASE-DEFAULT-LANGUAGE, internal record of 2026-11-09 S2)
                (cl-xml-vocabularies/fn::*default-language*
                  (or (qt3-case-default-language tc set-default-language)
                      cl-xml-vocabularies/fn::*default-language*)))
@@ -5581,7 +5708,7 @@
                  ;; …and the version its result is serialized as: a 1.1
                  ;; case's C0 controls are written as references, not
                  ;; refused SERE0006 (K2-Serialization-7, -8). Separate
-                 ;; from the engine's version since internal record plan-0223 (decision
+                 ;; from the engine's version since internal record of 2026-11-14 (decision
                  ;; 345), whose default output version is 1.0.
                  (cl-xml-vocabularies/fn::*default-output-version*
                    (or (qt3-case-xml-version tc) "1.0"))
@@ -5627,7 +5754,10 @@
                   ;; inapplicable case is skipped with its keyword
                   (note-case name (if (eq why :kept-out) :excluded :skipped)
                              :reason why)
-                  (incf skipped)
+                  ;; one whose Unicode pack this host has not built is not
+                  ;; applicable HERE (internal record of 2026-12-08 slice 3): recorded by name
+                  ;; with the reason, counted against no skip ceiling
+                  (unless (eq why :unicode-pack-absent) (incf skipped))
                   (return-from continue))
                 (run-band (qt3-xquery-case-source xqueryx test-expr))
                 (return-from continue))
@@ -5699,7 +5829,7 @@
                       (run-band (qt3-xquery-case-source nil test-expr)))
                      ;; …and no front end asked: the parser refused the text
                      ;; in a set whose band is off. Counted, so RECORDED
-                     ;; (decision 999, internal record plan-0591): until then this was the one
+                     ;; (decision of 2026-11-27, internal record of 2026-11-27): until then this was the one
                      ;; skip with no record, 1,172 of qt3-implemented's 3,823
                      ;; at i332, every one in an XQuery-only set (its spec
                      ;; dependency at set level, which QT3 does not read as a
@@ -6134,7 +6264,7 @@
     "prod/Lookup.xml"
     "prod/UnaryLookup.xml"
     ;; Added 2026-10-04 (David: "promote the 46 clean QT3 sets"): the survey
-    ;; on main d306432b (the M4 Max, run-qt3-survey, its strict un-gated
+    ;; on main d306432b (the Apple M4 Max machine, run-qt3-survey, its strict un-gated
     ;; accounting — an undeclared refusal counts as a FAIL there) printed
     ;; these 46 as CLEAN; each runs at least one case (checked: none is clean
     ;; vacuously). Admission measured by the ratchet report after adding,
@@ -6212,12 +6342,12 @@
     ;; fn/element-with-id.xml, promoted 2026-10-10 (G2: 3/2 -> 5/0 once is-id
     ;; was read from a list or union type's typed value,
     ;; EVAL::%TYPED-VALUE-ID-KIND, and the element door asked it,
-    ;; FN::%ELEMENT-IS-ID-VALUE), LEFT 2026-11-23 (internal record plan-0479, decision 773):
+    ;; FN::%ELEMENT-IS-ID-VALUE), LEFT 2026-11-23 (internal record of 2026-11-23, decision of 2026-11-23):
     ;; its five cases read id/id2.xml, declared validation="strict" and now so
     ;; assessed, and the validator's ID table does not take the ID a union
     ;; member gives (XSD::XS-ID-TYPE-P), which the XDM layer above already
     ;; does — 5/0 -> 0/5, booked in the misc band (+QT3-MISC-BOOKED+);
-    ;; BACK the same day (internal record plan-0485, decision 783): the table takes each
+    ;; BACK the same day (internal record of 2026-11-23, decision of 2026-11-23): the table takes each
     ;; value's ID values by its validating type (XSD::ID-TABLE-VALUES), the
     ;; source is valid, 0/5 -> 5/0, the misc band's move reversed
     "fn/element-with-id.xml"
@@ -6365,9 +6495,9 @@
     ;; (XSLT::%FN-TRANSFORM-CHECK-INVOCATION)
     ("app/Walmsley.xml" "d1e74610"
      "fn:sort: the catalogue's expected fragment ends in a whitespace text node after four elements and the assert-xml fragment rule counts it; four sorted elements cannot produce it — a corpus arbitration not taken (SIGNIFICANT-TOP-LEVEL-CHILDREN)")
-    ;; fn-element-with-id-1..5, booked here 2026-11-23 by internal record plan-0479 (id/id2.xml
+    ;; fn-element-with-id-1..5, booked here 2026-11-23 by internal record of 2026-11-23 (id/id2.xml
     ;; validated strict failed on the validator's ID table), un-booked the
-    ;; same day by internal record plan-0485 (decision 783): the table takes an ID through a
+    ;; same day by internal record of 2026-11-23 (decision of 2026-11-23): the table takes an ID through a
     ;; union member (XSD::ID-TABLE-VALUES), so the set is clean and back in
     ;; *QT3-IMPLEMENTED-SETS*
     )
@@ -6520,7 +6650,7 @@
    PASS FAIL SKIP): PASS the run cases whose outcome is what the tables say,
    FAIL the red findings, SKIP the cases the sets skipped (RUN-QT3-TEST-SET's
    fourth value, summed; a set that did not run counts none) — what their
-   records itemise in the results stream (decision 1009, internal record plan-0595: 137 at
+   records itemise in the results stream (decision of 2026-11-27, internal record of 2026-11-28: 137 at
    its base, uncounted until then)."
   (let ((cell (list nil)) (fail 0) (skipped 0))
     (let ((*qt3-run-xquery-band* nil)
@@ -6611,7 +6741,7 @@
   "Set file → bytes its IR shape recording consed (*QT3-IR-SHAPE-BYTES*)
    in its most recent run in this image, most recent first, pushed by
    RUN-QT3-ALL-IMPLEMENTED beside *QT3-CONSING*, whose figure leaves them
-   out (internal record plan-0178): what a set's figure would carry with the recording
+   out (internal record of 2026-11-10): what a set's figure would carry with the recording
    in, set + this, is kept, so the exclusion can be read back.")
 
 (defvar *qt3-skips* '()
@@ -6623,19 +6753,22 @@
 
 (defun qt3-warm-unicode-tables ()
   "Read the Unicode table sets the QT3 sets ask for (TEXT::UNICODE-DATABASE,
-   each read once from src/text/ucd/ and kept): the default, 15.1.0
-   (2,918,272 B, charged to prod/ContextItemDecl.xml in a QT3-only image),
+   each read once and kept): the default (15.1.0 until internal record of 2026-12-08 slice 3,
+   2,918,272 B, charged to prod/ContextItemDecl.xml in a QT3-only image),
    and 5.2.0, 6.0.0 and 6.2.0, which fn/normalize-unicode.xml's cases name
-   (8,148,512 B). internal record plan-0188 S1, the M5."
+   (8,148,512 B). internal record of 2026-11-11 S1, the Apple M5 Max machine. Each of the three where its pack is
+   installed: where it is not, those cases are not applicable and never
+   read it (internal record of 2026-12-08 slice 3)."
   (cl-xml-vocabularies/text::unicode-database)
   (dolist (version '("5.2.0" "6.0.0" "6.2.0"))
-    (cl-xml-vocabularies/text::unicode-database version)))
+    (handler-case (cl-xml-vocabularies/text::unicode-database version)
+      (cl-xml-vocabularies/text:unicode-pack-absent () nil))))
 
 (defun qt3-warm-rbnf-locales ()
   "Read the CLDR rbnf locales fn/format-integer.xml's spelled-out cases ask
    for (FN::RBNF-RULE-SETS, each file read and parsed once and kept): en,
    de, fr, it, 2,840,592 B charged to that set in a QT3-only image, enough
-   to put it over its row (internal record plan-0188 S1)."
+   to put it over its row (internal record of 2026-11-11 S1)."
   (dolist (locale '("en" "de" "fr" "it"))
     (cl-xml-vocabularies/fn::rbnf-rule-sets locale)))
 
@@ -6648,7 +6781,7 @@
    group with an attribute use and a wildcard, a named group's particles,
    an any wildcard (fn/nilled.xml, 4,451,248 B), a global element reached by
    ref (prod/OrderByClause.xml), an attribute declaration
-   (misc/CombinedErrorCodes.xml). internal record plan-0188 S1. Each construct is here for
+   (misc/CombinedErrorCodes.xml). internal record of 2026-11-11 S1. Each construct is here for
    a site; the schema means nothing else."
   (let ((xsd:*vocabulary-scope* (xsd:make-vocabulary-scope)))
     (xsd:walk-xsd-element
@@ -6696,7 +6829,7 @@
    NAV:%SINK-ATTRIBUTE and NAV:%SINK-COPY, 2,852,208 B charged to
    prod/CompCommentConstructor.xml in a QT3-only image, enough to put it
    over its row; NAV:%SINK-START-ELEMENT, fn/namespace-uri-from-QName.xml's
-   1.3 MB. internal record plan-0188 S1."
+   1.3 MB. internal record of 2026-11-11 S1."
   (let* ((parsed (nav:document-element (nav:parse-xml "<a b='c'><!--d--><e f='g'/></a>")))
          (made (xq::build-detached
                 (lambda ()
@@ -6718,7 +6851,7 @@
    (TEXT::SEAM-CHARSET, each a walk of the code space, kept), negated and
    not — fn/matches.re.xml's 192,416 B in a QT3-only image — and replace
    through a compiled pattern, so HEDDLE:XPATH-REGEX-REPLACE-ALL compiles
-   its discriminating function (app/FunctxFn.xml's 0.8 MB). internal record plan-0188 S1."
+   its discriminating function (app/FunctxFn.xml's 0.8 MB). internal record of 2026-11-11 S1."
   (let ((db (cl-xml-vocabularies/text::unicode-database)))
     (dolist (negated '(nil t))
       (cl-xml-vocabularies/text::seam-charset db :shorthand :w negated)
@@ -6730,7 +6863,7 @@
    each compiles its discriminating function (SB-PCL::INITIAL-DFUN at its
    first call): SEQ:SUBSEQUENCE* and SEQ:REMOVE* (op/to.xml, 2,142,032 B in
    a QT3-only image), SEQ:HEAD (op/intersect.xml), SEQ:FILTER
-   (fn/filter.xml), SEQ:FOLD-LEFT (op/except.xml). internal record plan-0188 S1."
+   (fn/filter.xml), SEQ:FOLD-LEFT (op/except.xml). internal record of 2026-11-11 S1."
   (dolist (s (list (seq::make-xpath-range :start 1 :end 3) (list 1 2 3)))
     (seq:subsequence* s 2 1)
     (seq:head s)
@@ -6746,7 +6879,7 @@
    and PURI:URI (fn/collection.xml, 2,826,464 B in a QT3-only image),
    PURI:MERGE-URIS (fn/substring-before.xml, 1.7 MB), PURI:URN
    (fn/resolve-uri.xml, 1.3 MB), and NAV:ENTITY-BASE-URI (app/FunctxFn.xml,
-   0.7 MB). internal record plan-0188 S1."
+   0.7 MB). internal record of 2026-11-11 S1."
   (fn:|resolve-uri| "b?q#f" "http://example.org/a/")
   (puri:merge-uris "b" "http://example.org/a")
   (puri:parse-uri "urn:example:a")
@@ -6767,12 +6900,12 @@
      loaded on the first collation-sensitive call (~10 MB; fn/contains);
    - the first XEVAL::FN-SEQ-TYPE-IR expansion, the engine's: F&O 4.0's
      built-in record types (BUILTIN-RECORD-ENTRIES) built for whatever type
-     is asked first, 8,382,480 B once an image (internal record plan-0164 S1, ad35c5ef),
+     is asked first, 8,382,480 B once an image (internal record of 2026-11-10 S1, ad35c5ef),
      charged in a QT3-only image to fn/local-name-from-QName.xml (13.1 MB
-     against 4.2 in gate order, where an earlier suite pays it; internal record plan-0178,
-     David's decision 186). Its memo keeps the one type asked;
-   - and the next charges (internal record plan-0188, David's decision 205), each by the
-     mechanism that builds it once, measured on the M5 as a set's QT3-only
+     against 4.2 in gate order, where an earlier suite pays it; internal record of 2026-11-10,
+     David's decision of 2026-11-10). Its memo keeps the one type asked;
+   - and the next charges (internal record of 2026-11-11, David's decision of 2026-11-11), each by the
+     mechanism that builds it once, measured on the Apple M5 Max machine as a set's QT3-only
      figure less its gate-order one: Unicode table sets and CLDR rbnf
      locales read once (QT3-WARM-UNICODE-TABLES, QT3-WARM-RBNF-LOCALES:
      fn/normalize-unicode +8.1 MB, prod/ContextItemDecl, fn/format-integer
@@ -6782,7 +6915,7 @@
      -SINK-DISPATCH, -REGEX-DISPATCH, -SEQUENCE-DISPATCH, -URI-DISPATCH:
      fn/nilled, prod/CompCommentConstructor over its row, fn/collection,
      op/to and eleven smaller). Each touches its mechanism; none runs a
-     set. Left as they were (internal record plan-0188 S2): a PCL cache miss under
+     set. Left as they were (internal record of 2026-11-11 S2): a PCL cache miss under
      fn:deep-equal (prod/GroupByClause, its size varying between images)
      and three charges under 1 MB (FN::DECIMAL-FORMATS-OF,
      HEDDLE::COMPILE-AST-EXTENSION, fn/doc).
@@ -6818,7 +6951,7 @@
                 ;; (test/consing-ceilings.lisp) — same pass, no rerun.
                 ;; Exact, not by closed region (BYTES-CONSED-EXACTLY).
                 ;; Less the harness's IR shape recording, read exactly
-                ;; around it (*QT3-IR-SHAPE-BYTES*, internal record plan-0178).
+                ;; around it (*QT3-IR-SHAPE-BYTES*, internal record of 2026-11-10).
                 (let ((consed (- (bytes-consed-exactly) before))
                       (recording (- *qt3-ir-shape-bytes* recorded)))
                   (push (cons file recording) *qt3-ir-shape-consing*)
@@ -6917,7 +7050,7 @@
                (ee-stale (set-difference ee-declared ee-seen :test #'equal))
                ;; the code-mismatch ledger by (SET CASE EXPECTED RAISED): an
                ;; entry whose raise moved is stale, its case undeclared
-               ;; (internal record plan-0638, decision 1077)
+               ;; (internal record of 2026-11-29, decision of 2026-11-29)
                (cm-seen (remove-duplicates
                          (mapcar (lambda (e) (list (getf e :set) (getf e :case)
                                                    (format nil "~{~a~^,~}" (getf e :expected))

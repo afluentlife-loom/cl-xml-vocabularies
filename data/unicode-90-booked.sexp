@@ -1,17 +1,17 @@
 ;;;; data/unicode-90-booked.sexp — XSLT 3.0 unicode-90's booked failures for
 ;;;; the OCCASIONAL Unicode tier (tools/unicode-tier2.lisp, +CORPUS-BOOKED+'s
 ;;;; unicode-90 row reads this file). The corpus AS WRITTEN at 9.0.0
-;;;; (decision 349): 1,018 of 1,460 cases fail. Booked 2026-11-15 from the
-;;;; orchestrator's whole run on the m4 at i132 73eb33e8 (one 16 GB image,
+;;;; (decision of 2026-11-09): 1,018 of 1,460 cases fail. Booked 2026-11-15 from the
+;;;; orchestrator's whole run on the the Apple M4 Max machine at i132 73eb33e8 (one 16 GB image,
 ;;;; (unicode-tier2::xslt-failures "unicode-90")), with heddle at 68bdea1 —
-;;;; internal record plan-0233's counted repeats (decisions 486, 487). Against the 1,024 booked
-;;;; at e7b64ab2 (internal record plan-0224): six fewer, none new. L-024, LC-024 and Ll-024
-;;;; pass as internal record plan-0233 measured (the repetition counted, no longer refused or
+;;;; internal record of 2026-11-15's counted repeats (decisions of 2026-11-15, 2026-11-15). Against the 1,024 booked
+;;;; at e7b64ab2 (internal record of 2026-11-13): six fewer, none new. L-024, LC-024 and Ll-024
+;;;; pass as internal record of 2026-11-15 measured (the repetition counted, no longer refused or
 ;;;; stack-exhausted); L-022, LC-022 and Ll-022 (fn-matches22, `^\P{…}{N}$`
 ;;;; with N near a million) pass too: :auto used to send that count to
-;;;; :ppcre, whose property lookup ignores the version seam (internal record plan-0232's E1),
-;;;; and now sends it to :native (decision 488). Mechanisms otherwise as
-;;;; internal record plan-0224/s1-mechanisms.txt. Re-book from a new whole run after any
+;;;; :ppcre, whose property lookup ignores the version seam (internal record of 2026-11-15's E1),
+;;;; and now sends it to :native (decision of 2026-11-15). Mechanisms otherwise as
+;;;; internal record of 2026-11-13/s1-mechanisms.txt. Re-book from a new whole run after any
 ;;;; change to a table set, the generator, the version seam or heddle.
 (
       "unicode90-001" "unicode90-002" "unicode90-003" "unicode90-004" "unicode90-005"

@@ -58,12 +58,12 @@
    when there is none: a buffer of another element type, or a displaced one.
    Two type tests where SB-KERNEL:WITH-ARRAY-DATA on a vector of unknown type
    is a call; every buffer a piece document holds (a scaffold's source, the
-   growing buffers) has one (internal record plan-0704)."
+   growing buffers) has one (internal record of 2026-12-02)."
   (cond ((typep buffer 'octets) buffer)
         ((and (typep buffer 'growing-vector)
-              (not (sb-kernel:%array-displaced-p buffer))
-              (typep (sb-kernel:%array-data buffer) 'octets))
-         (the octets (sb-kernel:%array-data buffer)))))
+              (not (host:%array-displaced-p buffer))
+              (typep (host:%array-data buffer) 'octets))
+         (the octets (host:%array-data buffer)))))
 
 (defun %grow-out (out end)
   "OUT, %XML-OUT's buffer, with room for END octets: at least twice what it
@@ -76,13 +76,13 @@
    its simple data vector DATA from AT on; OUT's fill pointer is past them
    already. THE ONE WAY INTO THE BUFFER: every writer below asks once for a
    run and stores it, where each octet was a VECTOR-PUSH-EXTEND, 12% to 18% of
-   a markup-heavy result's serialisation (internal record plan-0704 R1)."
+   a markup-heavy result's serialisation (internal record of 2026-12-02 R1)."
   (declare (type growing-vector out) (type (and fixnum unsigned-byte) n))
   (let* ((at (fill-pointer out)) (end (+ at n)))
     (declare (type (and fixnum unsigned-byte) at end))
     (when (< (array-dimension out 0) end) (%grow-out out end))
     (setf (fill-pointer out) end)
-    (values (the octets (sb-kernel:%array-data out)) at)))
+    (values (the octets (host:%array-data out)) at)))
 
 (defun %copy-octets (from start to at n)
   "FROM's N octets from START on, stored in TO from AT on: a loop for a run
@@ -124,7 +124,7 @@
           (t (store)))))))
 
 (defun %put-utf8 (out string)
-  (%put-octets out (sb-ext:string-to-octets string :external-format :utf-8)))
+  (%put-octets out (cl-xml-vocabularies/text:encode-string string)))
 
 ;;; ------------------------------------------------------------------
 ;;; Escaping
@@ -139,7 +139,7 @@
 ;;; `accesskey=\"&#150;\"'; output-0195a/0195b under html). #x7F and the
 ;;; C0 controls are not written here. A CDATA section cannot hold a
 ;;; reference, so the CDATA writers close it around one
-;;; (%REFERENCE-ONLY-CODE-P; until internal record plan-0193 they wrote the C1 range raw
+;;; (%REFERENCE-ONLY-CODE-P; until internal record of 2026-11-11 they wrote the C1 range raw
 ;;; inside the section, under 1.0 and 1.1 alike).
 
 (defvar *output-xml-version* "1.0"
@@ -150,7 +150,7 @@
    the instance of the data model contains a non-whitespace control
    character in the range #x1 to #x1F, a serialization error [err:SERE0006]
    results'; under 1.1 a character reference (%CONTROL-REFERENCE-TEXT).
-   NIL under the html method, whose `version' is HTML's (internal record plan-0429).")
+   NIL under the html method, whose `version' is HTML's (internal record of 2026-11-23).")
 
 (defun %control-reference-text (code version)
   "The character reference a control CODE is written as under XML VERSION,
@@ -161,7 +161,7 @@
    below HTML5 such a character was already refused SERE0014
    (%HTML4-FORBIDDEN-CODE-P), and from HTML5 on it is written as a
    reference, as the xml method writes one (QT4 serialize-html-008;
-   internal record plan-0429: until then the html method was asked under XML 1.0)."
+   internal record of 2026-11-23: until then the html method was asked under XML 1.0)."
   (when (and version (< code 32) (string/= version "1.1"))
     (error "err:SERE0006 — U+~4,'0X, a control character, cannot be serialized as XML ~A"
            code version))
@@ -197,7 +197,7 @@
    its parser turns into #xA (spec:xml-11#sec-line-ends). The CDATA
    writers ask it (%PUT-CDATA-STRING, the octet sink's %O-CDATA; %PUT-CDATA
    reads the same set from UTF-8 bytes), since a section cannot hold a
-   reference (internal record plan-0193)."
+   reference (internal record of 2026-11-11)."
   (or (%control-code-p code) (<= #x80 code #x9F)))
 
 (defun %comment-forbidden-code-p (code version)
@@ -213,8 +213,8 @@
    instruction likewise: XML 1.1 admits a RestrictedChar only as a
    reference (spec:xml-11#charsets), and neither a comment nor a PI has a
    reference syntax, so where text writes a reference these cannot write
-   the character at all. NEL stays, a Char of both versions (internal record plan-0205,
-   decision 281)."
+   the character at all. NEL stays, a Char of both versions (internal record of 2026-11-12,
+   decision of 2026-11-12)."
   (or (and (< code 32) (/= code 9) (/= code 10) (/= code 13))
       (and (string= version "1.1") (<= #x7F code #x9F) (/= code #x85))))
 
@@ -223,7 +223,7 @@
    (\"comment\", \"processing instruction\"), that %COMMENT-FORBIDDEN-CODE-P
    names under XML VERSION. One refusal for both serializers: PIECE-XML's
    %CHECK-COMMENT-SLICE and the octet sink's %O-REFUSE-COMMENT-CHARACTERS
-   (internal record plan-0205; until then such a character was written literally)."
+   (internal record of 2026-11-12; until then such a character was written literally)."
   (let ((c (find-if (lambda (c) (%comment-forbidden-code-p (char-code c) version)) string)))
     (when c
       (error "err:SERE0006 — U+~4,'0X cannot be written in a ~a under XML ~a: there is no character reference there"
@@ -252,14 +252,14 @@
    of the requested HTML version is less than 5.0.' Asked of every text and
    attribute value by XSLT's %CHECK-HTML-CONTENT, over the tree before the
    character sink writes, and by the octet sink's
-   %O-REFUSE-HTML4-CHARACTERS as each arrives (internal record plan-0205, decision 282)."
+   %O-REFUSE-HTML4-CHARACTERS as each arrives (internal record of 2026-11-12, decision of 2026-11-12)."
   (or (<= #x7F code #x9F)
       (and (< code #x20) (/= code 9) (/= code 10) (/= code 13))))
 
 (defun %piece-holds-pi-p (node)
   "Does NODE's piece document hold a processing instruction, anywhere in it:
    one pass over the kinds column, no node made. XSLT's %CHECK-HTML-CONTENT
-   asks before it walks a tree for SERE0015 (internal record plan-0704 R5)."
+   asks before it walks a tree for SERE0015 (internal record of 2026-12-02 R5)."
   (and (find +kind-pi+ (pd-kinds (pn-document node))) t))
 
 (declaim (inline %ls-triple-p))
@@ -283,12 +283,12 @@
 
 (defparameter +text-escape-octets+ (%escape-octet-table '())
   "The bytes that may start what text content escapes (%ESCAPE-SCAN-P;
-   %ESCAPE-OCTET-TABLE). internal record plan-0676 R10.")
+   %ESCAPE-OCTET-TABLE). internal record of 2026-11-30 R10.")
 
 (defparameter +attribute-escape-octets+
   (%escape-octet-table (list +byte-quot+ +byte-tab+ +byte-lf+))
   "The bytes that may start what an attribute value escapes: text's, and
-   \" TAB LF (%ESCAPE-SCAN-P). internal record plan-0676 R10.")
+   \" TAB LF (%ESCAPE-SCAN-P). internal record of 2026-11-30 R10.")
 
 (declaim (inline %unclean-word-p))
 
@@ -326,7 +326,7 @@
       (when (and (zerop (logand k 7)) (<= (+ k 8) e))
         (let ((w (ash k -3)) (last (ash e -3)))
           (declare (type (and fixnum unsigned-byte) w last))
-          (loop while (and (< w last) (not (%unclean-word-p (sb-kernel:%vector-raw-bits v w))))
+          (loop while (and (< w last) (not (%unclean-word-p (host:%vector-raw-bits v w))))
                 do (incf w))
           (setf k (ash w 3))))
       (when (>= k e) (return nil))
@@ -350,10 +350,10 @@
    which only lead the C1 and LINE SEPARATOR sequences %C1-PAIR-P and
    %LS-TRIPLE-P decide. The scans asked every byte seven to ten compares
    and two helpers on an untyped buffer (7a9f51ec5 added the control
-   test): 30% to 80% of a serialise (internal record plan-0676 R10; escaping by a table a
-   context, as internal record plan-0653's functional description, section 8, has it).
+   test): 30% to 80% of a serialise (internal record of 2026-11-30 R10; escaping by a table a
+   context, as internal record of 2026-11-29's functional description, section 8, has it).
    A slice of 24 octets or more goes by words (%ESCAPE-POSITION): the scan
-   was still 21% of serialising a result that is mostly text (internal record plan-0704 R3).
+   was still 21% of serialising a result that is mostly text (internal record of 2026-12-02 R3).
    A shorter one, most of them, costs less read here."
   (declare (type simple-bit-vector table) (type (and fixnum unsigned-byte) off len))
   (let ((v (%octet-data buffer)) (e (+ off len)))
@@ -377,7 +377,7 @@
    SEPARATOR characters in text nodes MUST be output respectively as
    \"&#xD;\", \"&#x85;\", and \"&#x2028;\", or their equivalents' (NEL is
    %C1-PAIR-P's). Written raw until 2026-10-09 (K1; QT3 Serialization-json-55).
-   Read off +TEXT-ESCAPE-OCTETS+ by %ESCAPE-SCAN-P (internal record plan-0676 R10); the
+   Read off +TEXT-ESCAPE-OCTETS+ by %ESCAPE-SCAN-P (internal record of 2026-11-30 R10); the
    loop below is the answer for a buffer that is not an octet vector."
   (let ((answer (%escape-scan-p buffer off len +text-escape-octets+)))
     (unless (eq answer :generic)
@@ -391,7 +391,7 @@
 
 (defun %attr-dirty-p (buffer off len)
   "Does this slice contain anything an attribute value must escape? Read
-   off +ATTRIBUTE-ESCAPE-OCTETS+ by %ESCAPE-SCAN-P (internal record plan-0676 R10); the
+   off +ATTRIBUTE-ESCAPE-OCTETS+ by %ESCAPE-SCAN-P (internal record of 2026-11-30 R10); the
    loop is the answer for a buffer that is not an octet vector."
   (let ((answer (%escape-scan-p buffer off len +attribute-escape-octets+)))
     (unless (eq answer :generic)
@@ -538,7 +538,7 @@
     (let ((bits (make-array 256 :element-type 'bit :initial-element 0)))
       (maphash (lambda (ch v)
                  (declare (ignore v))
-                 (let ((oct (sb-ext:string-to-octets (string ch) :external-format :utf-8)))
+                 (let ((oct (cl-xml-vocabularies/text:encode-string (string ch))))
                    (setf (sbit bits (aref oct 0)) 1)))
                table)
       bits)))
@@ -588,7 +588,7 @@
     (flet ((flush (end)
              (when (< start end)
                (let ((run (subseq text start end)))
-                 (when form (setf run (sb-unicode:normalize-string run form)))
+                 (when form (setf run (cl-xml-vocabularies/text:owned-normalize run form)))
                  (if escape-p
                      (%put-escaped-string out run attributep repertoire)
                      (%put-text-string out run repertoire))))))
@@ -613,7 +613,7 @@
     (if table
         (%put-mapped out value table t nil t)
         (%put-escaped-string out value t nil))
-    (sb-ext:octets-to-string out :external-format :utf-8)))
+    (cl-xml-vocabularies/text:decode-octets out)))
 
 (defun %put-slice-mapped (out buffer off len table attributep &optional opts)
   "Emit the slice with TABLE's substitutions applied and everything
@@ -621,8 +621,7 @@
    (%PUT-MAPPED), so the normalization form and the encoding's
    repertoire apply to what is NOT mapped. Decodes the slice; called
    only when %MAP-MIGHT-APPLY-P said it might matter."
-  (%put-mapped out (sb-ext:octets-to-string buffer :external-format :utf-8
-                                                   :start off :end (+ off len))
+  (%put-mapped out (cl-xml-vocabularies/text:decode-octets buffer :start off :end (+ off len))
                table attributep opts t))
 
 (defun %put-slice-mapped-text (out buffer off len table &optional opts)
@@ -634,25 +633,24 @@
    output the moment any character map was in force — a second, worse
    bug hiding behind the fix for the first. The same run-wise shape
    (%PUT-MAPPED, ESCAPE-P nil): unmapped runs normalized and judged."
-  (%put-mapped out (sb-ext:octets-to-string buffer :external-format :utf-8
-                                                   :start off :end (+ off len))
+  (%put-mapped out (cl-xml-vocabularies/text:decode-octets buffer :start off :end (+ off len))
                table nil opts nil))
 
 (defun %piece-kind (node)
   "What NAV:NODE-TYPE answers for the piece node NODE, read off its record:
    the writers hold nothing but piece nodes, and asked the generic function
-   three or four times a node (internal record plan-0704 R6)."
+   three or four times a node (internal record of 2026-12-02 R6)."
   (svref #(:document :element :attribute :text :comment :processing-instruction)
          (aref (the octets (%octet-data (pd-kinds (pn-document node)))) (pn-live-index node))))
 
 (defun %piece-children (node)
   "What NAV:CHILD-NODES answers for the piece node NODE, its two link columns
    read through their simple data vectors: a light document's are simple
-   (PD-MAKE-LIGHT), a growing one's have a header (internal record plan-0704 R6)."
+   (PD-MAKE-LIGHT), a growing one's have a header (internal record of 2026-12-02 R6)."
   (flet ((data (column)
-           (if (typep column 'i32simple)
+           (if (typep column 'record-index-simple)
                column
-               (the i32simple (sb-kernel:%array-data (the growing-vector column))))))
+               (the record-index-simple (host:%array-data (the growing-vector column))))))
     (declare (inline data))
     (let* ((doc (pn-document node))
            (next (data (pd-next-siblings doc)))
@@ -667,7 +665,7 @@
    document that holds no type annotation (no column, no tree-wide element
    type) has every element xs:untyped, and *DEFAULT-ATTRIBUTE-MATERIALIZER*
    adds nothing to one; any other goes through the generic function and its
-   :AROUND method (internal record plan-0704 R6)."
+   :AROUND method (internal record of 2026-12-02 R6)."
   (let ((doc (pn-document node)))
     (if (or (pd-type-ids doc) (pd-element-type doc))
         (attributes node)
@@ -713,7 +711,7 @@
         (let ((key (- -1 (aref (pd-name-ids pd) index))))
           (or (gethash key cache)
               (setf (gethash key cache)
-                    (sb-ext:string-to-octets local :external-format :utf-8))))
+                    (cl-xml-vocabularies/text:encode-string local))))
         (%qname-octets pd index cache))))
 
 (defun %qname-octets (pd index cache)
@@ -730,11 +728,10 @@
               (let* ((name (aref (pd-qnames pd) id))
                      (prefix (first name))
                      (local (second name)))
-                (sb-ext:string-to-octets
+                (cl-xml-vocabularies/text:encode-string
                  (if (plusp (length prefix))
                      (concatenate 'string prefix ":" local)
-                     (or local ""))
-                 :external-format :utf-8))))))
+                     (or local ""))))))))
 
 ;;; ------------------------------------------------------------------
 ;;; The walk
@@ -746,7 +743,7 @@
 
 ;; Asked once an attribute by each writer, and by the canonical sort's
 ;; comparator more than once: inline, as the record reads they replaced were
-;; (internal record plan-0746 measured the canonical writer 1.06x with them called).
+;; (internal record of 2026-12-04 measured the canonical writer 1.06x with them called).
 (declaim (inline %attribute-parts %attribute-octets))
 
 (defun %attribute-parts (pd attribute)
@@ -760,7 +757,7 @@
    therefore included in the data model attributes of an element'. Its prefix
    is the one the materializer chose (XSD 1.1 Part 1 §3.4.5.1 Attribute Default
    Value), \"\" for none. Every attribute walker of this file asks this; until
-   internal record plan-0746 each asked PN-INDEX, and a TYPE-ERROR was the answer."
+   internal record of 2026-12-04 each asked PN-INDEX, and a TYPE-ERROR was the answer."
   (if (default-attribute-node-p attribute)
       (values (or (default-attribute-node-prefix attribute) "")
               (default-attribute-node-local attribute)
@@ -773,10 +770,10 @@
    record's are %QNAME-OCTETS' and %RECORD-SLICE's; a DEFAULT-ATTRIBUTE-NODE's,
    no record (%ATTRIBUTE-PARTS), are made from its QUALIFIED-NAME and its value,
    and each escaper of %EMIT-ATTRIBUTES then reads them as it reads a record's
-   (internal record plan-0746)."
+   (internal record of 2026-12-04)."
   (if (default-attribute-node-p attribute)
-      (let ((value (sb-ext:string-to-octets (default-attribute-node-value attribute) :external-format :utf-8)))
-        (values (sb-ext:string-to-octets (qualified-name attribute) :external-format :utf-8)
+      (let ((value (cl-xml-vocabularies/text:encode-string (default-attribute-node-value attribute))))
+        (values (cl-xml-vocabularies/text:encode-string (qualified-name attribute))
                 value 0 (length value)))
       (let ((i (pn-index attribute)))
         (multiple-value-bind (buffer off len) (%record-slice pd i)
@@ -786,7 +783,7 @@
   "Is ATTRIBUTE's name one of the html families' URI attributes
    (escape-uri-attributes)? A record's is looked up once a name
    (%HTML-NAME-CLASS-P); a DEFAULT-ATTRIBUTE-NODE's, no record, by its local
-   name (internal record plan-0746)."
+   name (internal record of 2026-12-04)."
   (if (default-attribute-node-p attribute)
       (%html-uri-attribute-p (default-attribute-node-local attribute))
       (%html-name-class-p :uri-attribute pd (pn-index attribute) cache opts)))
@@ -821,7 +818,7 @@
                       (char= c #\&) (char= c #\<) (char= c #\>) (char= c #\"))))
               uri)
       (%put-utf8 out uri)
-      (let ((octets (sb-ext:string-to-octets uri :external-format :utf-8)))
+      (let ((octets (cl-xml-vocabularies/text:encode-string uri)))
         (if canonical
             (%put-slice-c14n out octets 0 (length octets) t)
             (%put-slice out octets 0 (length octets) t t))))
@@ -848,11 +845,11 @@
    caller owns — in the order every writer of an element's namespace
    declarations writes them: stably SORTED BY PREFIX under STRING<, the
    default namespace (\"\"), or its undeclaration, first. THE ONE
-   ORDERING PREDICATE of the three writers (internal record plan-0400, decision 659): the
+   ORDERING PREDICATE of the three writers (internal record of 2026-11-20, decision of 2026-11-20): the
    pieces sink (%EMIT-SORTED-BINDINGS), the tree sink
    (STP-ELEMENT-DECLARATIONS) and the octet sink
    (%O-WRITE-HELD-DECLARATIONS), so one stylesheet's start tag is one byte
-   string whichever writes it, and SaxonC-HE 12.9's (internal record plan-0393, decisions
+   string whichever writes it, and SaxonC-HE 12.9's (internal record of 2026-11-19, decisions
    656 and 659). Declarations are a set (XDM 3.1 §6.2.3; Namespaces in XML
    1.0 §3: attribute order is not significant), so the order is the
    engine's to choose. Destructive, as SORT is; a list of one is answered
@@ -864,13 +861,13 @@
 (defun %emit-sorted-bindings (out pending)
   "Write PENDING — the (prefix . uri) declarations one start tag needs,
    the last found first — SORTED BY PREFIX, the default namespace (\"\")
-   first: internal record plan-0397, decision 656. The order found is the stylesheet
-   backend's reader order (internal record plan-0393: cxml-stp and the scaffold answer one
+   first: internal record of 2026-11-20, decision of 2026-11-20. The order found is the stylesheet
+   backend's reader order (internal record of 2026-11-19: cxml-stp and the scaffold answer one
    element's declarations in opposite orders), so writing it made one
    stylesheet's bytes depend on what parsed it; sorted, they are a function
    of its text, and are SaxonC-HE 12.9's. The order is
    SORT-DECLARATIONS-BY-PREFIX's, the one the tree and octet sinks write
-   too (internal record plan-0400). One declaration — the common start tag — is written
+   too (internal record of 2026-11-20). One declaration — the common start tag — is written
    with no sort and no copy."
   (dolist (binding (sort-declarations-by-prefix (if (cdr pending) (reverse pending) pending)))
     (%emit-binding out (car binding) (cdr binding))))
@@ -907,7 +904,7 @@
    attribute, is at no break in the tree's inheritance (%SCOPE-BROKEN-P), and is
    not under undeclare-prefixes, which compares the scope
    with each element's own bindings. The key is the name's id above every key
-   %QNAME-OCTETS and %ELEMENT-NAME-OCTETS use (internal record plan-0704 R7)."
+   %QNAME-OCTETS and %ELEMENT-NAME-OCTETS use (internal record of 2026-12-02 R7)."
   (and (not (so-undeclare-prefixes opts))
        (not (%scope-broken-p pd index))
        (null (gethash index (pd-ns-declarations pd)))
@@ -932,7 +929,7 @@
    they are in no namespace, never the default one.
 
    The ORDER is not the order found: the declarations are gathered and
-   written sorted by prefix (%EMIT-SORTED-BINDINGS; internal record plan-0397), then any
+   written sorted by prefix (%EMIT-SORTED-BINDINGS; internal record of 2026-11-20), then any
    undeclarations undeclare-prefixes asks for."
   (let ((extended scope)
         ;; what this start tag declares, gathered and written SORTED BY
@@ -993,7 +990,7 @@
                   (setf (gethash :bindings-memo cache) (cons declared before))))))))
       ;; Each prefixed attribute's binding, and what the TREE gives the
       ;; element that the text does not (%TREE-BINDINGS-UNWRITTEN;
-      ;; internal record plan-0650) — NEED keeps either from being written twice.
+      ;; internal record of 2026-12-02) — NEED keeps either from being written twice.
       (dolist (binding (nconc (%attribute-bindings pd attribute-nodes)
                               (%tree-bindings-unwritten pd index extended opts)))
         (need (car binding) (cdr binding)))
@@ -1009,7 +1006,7 @@
    are persistent, so identity is equality here, as for %EMIT-BINDINGS' memo
    of the recorded declarations. Not noted where the scope holds the default
    namespace undeclared: there the TREE may give an element a default its name
-   does not say (%TREE-BINDINGS-UNWRITTEN). internal record plan-0704 R7."
+   does not say (%TREE-BINDINGS-UNWRITTEN). internal record of 2026-12-02 R7."
   (let ((settled (%settled-bindings-key pd index attribute-nodes opts)))
     (if (and settled (eq scope (gethash settled cache)))
         scope
@@ -1022,7 +1019,7 @@
   "The (prefix . uri) binding each PREFIXED attribute of ATTRIBUTE-NODES
    needs, in order. Unprefixed attributes need nothing: they are in no
    namespace, never the default one. Out of %EMIT-BINDINGS, which the
-   tree's bindings (internal record plan-0650) took past the complexity ratchet."
+   tree's bindings (internal record of 2026-12-02) took past the complexity ratchet."
   (let ((out '()))
     (dolist (attribute attribute-nodes (nreverse out))
       (multiple-value-bind (prefix local uri) (%attribute-parts pd attribute)
@@ -1040,7 +1037,7 @@
   "The in-scope namespaces of the element at INDEX that the TREE gives it
    and the text written so far does not — the declaration decided against
    the element's own in-scope namespaces, not only the inherited
-   serialization context (internal record plan-0650, decision 1092). Serialization 3.1 §5:
+   serialization context (internal record of 2026-12-02, decision of 2026-11-29). Serialization 3.1 §5:
    `The result of serialization MUST be such that the reconstructed tree is
    the same as the result tree', the one namespace difference permitted
    being additional nodes where a prefix was not undeclared (Serialization
@@ -1057,18 +1054,25 @@
    XSLT 3.0 §11.2 and XSLT 3.0 §11.9.1 foresee it for
    inherit-namespaces=\"no\": `This may result
    in namespace undeclarations (such as xmlns=\"\" …) appearing on the child
-   elements'; until internal record plan-0750 none was written and the text gave the child
+   elements'; until internal record of 2026-12-04 none was written and the text gave the child
    what the tree withheld — and under undeclare-prefixes every binding (the
    text undeclares what an element lacks, and a descendant may hold it again).
-   An undeclared default is (\"\" . \"\"). The XML binding is
+   An undeclared default is (\"\" . \"\"), and under undeclare-prefixes an
+   element at such a break that lists none is written so too, which %EMIT-UNDECLARATIONS leaves
+   to this: until internal record of 2026-12-05 the text of an XQuery no-inherit copy without a
+   default had its parent's there, and not in XML 1.0. The XML binding is
    never written (Namespaces in XML 1.0 §3), nor one prefix normalization
    removes (Serialization 3.1 §6, %NORMALIZED-DECLARATION-P)."
   (remove-if
    (lambda (b) (%normalized-declaration-p b opts))
    (cond
      ((so-undeclare-prefixes opts)
-      (remove-if (lambda (b) (or (string= (car b) "xml") (%in-scope-p scope (car b) (cdr b))))
-                 (in-scope-namespace-bindings (piece-node-at pd index))))
+      (let ((own (in-scope-namespace-bindings (piece-node-at pd index))))
+        (nconc (remove-if (lambda (b) (or (string= (car b) "xml") (%in-scope-p scope (car b) (cdr b))))
+                          own)
+               ;; …and the default namespace it has not, XML 1.0's xmlns=""
+               (when (and (%scope-broken-p pd index) (not (assoc "" own :test #'string=)))
+                 (list (cons "" ""))))))
      ((or (%scope-default-undeclared-p scope) (%scope-broken-p pd index))
       (list (cons "" (%tree-default pd index)))))))
 
@@ -1085,7 +1089,7 @@
    ATTRIBUTE-NODES' prefixes need: a default a schema gives in a namespace
    bound to no prefix has one namespace fixup invents, which XSD 1.1 Part 1
    §3.4.5.1 Attribute Default Value adds to the element's [in-scope
-   namespaces] and its piece record does not hold (internal record plan-0746)."
+   namespaces] and its piece record does not hold (internal record of 2026-12-04)."
   (let ((own (append (in-scope-namespace-bindings (piece-node-at pd index))
                      (%attribute-bindings pd attribute-nodes)))
         (seen '()))
@@ -1105,7 +1109,7 @@
                                    (opts (make-ser-opts)))
   (dolist (attribute attribute-nodes)
     ;; a record's octets, or those of an attribute a schema gives by default,
-    ;; which is none (%ATTRIBUTE-OCTETS; internal record plan-0746)
+    ;; which is none (%ATTRIBUTE-OCTETS; internal record of 2026-12-04)
     (multiple-value-bind (name buffer off len) (%attribute-octets pd attribute cache)
       (%put out 32)                     ; space
       (%put-octets out name)
@@ -1113,7 +1117,7 @@
                               (nth-value 1 (%attribute-parts pd attribute))))
              ;; The value first: almost none is its attribute's own name,
              ;; and the name's look-up among the boolean attributes was an
-             ;; eighth of prettyprint's serialisation (internal record plan-0704 R4).
+             ;; eighth of prettyprint's serialisation (internal record of 2026-12-02 R4).
              (minimise (and attr-local
                             (eq method :html)
                             (%slice-equals-ascii-ci buffer off len
@@ -1360,7 +1364,7 @@
 (defun %downcases-to-p (name lower)
   "Is LOWER what STRING-DOWNCASE makes of NAME? Compared character by
    character with CHAR-DOWNCASE, as STRING-DOWNCASE maps them, and no copy
-   made (internal record plan-0676 R5)."
+   made (internal record of 2026-11-30 R5)."
   (let ((name (string name)))
     (and (= (length name) (length lower))
          (loop for k of-type fixnum below (length name)
@@ -1371,7 +1375,7 @@
    simple strings, without the downcased copy: the HTML serialiser's name
    classes asked it of every element and attribute it wrote, several
    classes an element, each a fresh string and a STRING= per entry — 17% of
-   xsltmark-prettyprint's serialise (internal record plan-0676 R5). One loop: an entry of
+   xsltmark-prettyprint's serialise (internal record of 2026-11-30 R5). One loop: an entry of
    another length is passed at once, and one of NAME's length compared
    character by character with CHAR-DOWNCASE, as STRING-DOWNCASE maps them."
   (let* ((name (string name))
@@ -1631,7 +1635,7 @@
    Recommendation', which libxslt reads as escaping every character a URI
    may not hold. NIL, the default, is Serialization 3.1 §7.4.12's `This
    escaping is deliberately confined to non-ASCII characters'; the browser
-   profile (XSLT:+HOST-PROFILES+' :browser, decision 1066) binds it true.
+   profile (XSLT:+HOST-PROFILES+' :browser, decision of 2026-11-29) binds it true.
    Read by %URI-ESCAPE-OCTETS, the two sinks' shared escaper,
    %SLICE-WANTS-URI-ESCAPE-P (the piece serializer's test) and the octet
    sink's %O-ATTRIBUTE-VALUE.")
@@ -1652,11 +1656,10 @@
    in Normalization Form C (HTML 4.01 B.2.1's recipe, and what the
    XSLT30TS catalogue expects: `a%CC%8Ar' for a decomposed å is wrong,
    `%C3%A5r' right — output-0101/0164)."
-  (let* ((nfc (sb-ext:string-to-octets
-               (sb-unicode:normalize-string
-                (sb-ext:octets-to-string buffer :external-format :utf-8 :start off :end (+ off len))
-                :nfc)
-               :external-format :utf-8))
+  (let* ((nfc (cl-xml-vocabularies/text:encode-string
+               (cl-xml-vocabularies/text:owned-normalize
+                (cl-xml-vocabularies/text:decode-octets buffer :start off :end (+ off len))
+                :nfc)))
          (buffer nfc) (off 0) (len (length nfc))
          (out (make-array (* 3 len) :element-type '(unsigned-byte 8) :fill-pointer 0)))
     (loop for i from off below (+ off len)
@@ -1669,7 +1672,7 @@
     (coerce out '(simple-array (unsigned-byte 8) (*)))))
 
 (defvar *suppress-indentation-case-warned*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "NAMES lists (a serialization's suppress-indentation value) already
    warned of, each mapped to the members warned: one
    SUPPRESS-INDENTATION-CASE-READING per serialization and member, not one
@@ -1827,7 +1830,7 @@
    and by options that hold for the whole serialisation, so all five are
    looked up once a name and kept in its CACHE as bits, under the name's id
    above %SETTLED-BINDINGS-KEY's. Searching the lists at every element and
-   attribute was 16% of prettyprint's serialisation (internal record plan-0704 R8)."
+   attribute was 16% of prettyprint's serialisation (internal record of 2026-12-02 R8)."
   (let* ((key (+ (ash 2 40) (aref (pd-name-ids pd) index)))
          (classes (or (gethash key cache)
                       (setf (gethash key cache)
@@ -1974,9 +1977,13 @@
   "What ENCODING can represent, as a predicate on a code point — or NIL
    for the Unicode encodings, which represent everything, so the
    writers pay nothing. US-ASCII and ISO-8859-1 are decided by code
-   point; any other external format SBCL knows is asked directly: a
-   character that encodes to the replacement `?' while not being `?'
-   has no representation there. Memoized per code point."
+   point; any other encoding the meet knows (TEXT:ENCODE-STRING, through
+   babel) is asked directly: a character it refuses to write, with
+   :ERRORP T, has no representation there (internal record of 2026-12-10; it was SBCL's
+   external format, asked whether the character came back as `?').
+   Memoized per code point. An encoding no one knows is
+   TEXT:UNKNOWN-ENCODING, at the first character past ASCII, as SBCL's
+   undefined external format was."
   (let ((name (string-upcase (or encoding "UTF-8"))))
     (cond
       ((and (>= (length name) 3) (string= "UTF" name :end2 3)) nil)
@@ -1985,25 +1992,27 @@
       ((member name '("ISO-8859-1" "ISO8859-1" "LATIN-1" "LATIN1" "L1") :test #'string=)
        (lambda (code) (< code 256)))
       (t
-       (let ((format (list (intern name :keyword) :replacement #\?))
-             (memo (make-hash-table)))
+       (let ((memo (make-hash-table)))
          (lambda (code)
            (multiple-value-bind (known hit) (gethash code memo)
              (if hit
                  known
                  (setf (gethash code memo)
                        (or (< code 128)
-                           (let ((octets (sb-ext:string-to-octets
-                                          (string (code-char code)) :external-format format)))
-                             (not (and (= 1 (length octets))
-                                       (= (aref octets 0) (char-code #\?)))))))))))))))
+                           (let ((char (code-char code)))
+                             (and char
+                                  (handler-case
+                                      (progn (cl-xml-vocabularies/text:encode-string
+                                              (string char) :encoding name :errorp t)
+                                             t)
+                                    (cl-xml-vocabularies/text:octet-encoding-error () nil))))))))))))))
 
 (defun %slice-string (buffer off len &optional opts)
   "The slice decoded — and, when OPTS carries a normalization form, in
    that form, so a reference is decided on the normalized text."
-  (let ((s (sb-ext:octets-to-string buffer :external-format :utf-8 :start off :end (+ off len))))
+  (let ((s (cl-xml-vocabularies/text:decode-octets buffer :start off :end (+ off len))))
     (if (and opts (so-normalization opts))
-        (sb-unicode:normalize-string s (so-normalization opts))
+        (cl-xml-vocabularies/text:owned-normalize s (so-normalization opts))
         s)))
 
 (defun %put-char-reference (out code)
@@ -2069,8 +2078,8 @@
    REPERTOIRE (when non-NIL) cannot represent, split at a literal `]]>'.
    Closed too around a character %REFERENCE-ONLY-CODE-P names, written as
    a reference (or SERE0006: %CONTROL-REFERENCE-TEXT) — raw inside the
-   section until internal record plan-0193 — and around a CR, written `&#13;' (%PUT-CDATA's
-   rule, decision 287; raw inside the section until internal record plan-0205)."
+   section until internal record of 2026-11-11 — and around a CR, written `&#13;' (%PUT-CDATA's
+   rule, decision of 2026-11-12; raw inside the section until internal record of 2026-11-12)."
   (let ((open nil))
     (flet ((open-section () (unless open (%put-latin out "<![CDATA[") (setf open t)))
            (close-section () (when open (%put-latin out "]]>") (setf open nil))))
@@ -2111,14 +2120,14 @@
    new one opened for what follows, as Serialization 3.1 §5.1.5 does for
    a character the encoding cannot hold
    (spec:ser-31#XML_CDATA-SECTION-ELEMENTS; %PUT-CDATA-STRING's rule).
-   Written raw inside the section until internal record plan-0193.
+   Written raw inside the section until internal record of 2026-11-11.
 
-   So too a CR (decision 287, internal record plan-0205): the reader's end-of-line
+   So too a CR (decision of 2026-11-12, internal record of 2026-11-12): the reader's end-of-line
    handling makes one inside a section a LF (XML 1.0 §2.11), and text
    must write it `as \"&#xD;\" ... or their equivalents'
    (spec:ser-31#xml-output) — here `&#13;', as every reference this
    writer makes is decimal. Written raw inside the section until
-   internal record plan-0205.
+   internal record of 2026-11-12.
 
    Explicit index rather than LOOP's own stepper: the split consumes
    three bytes at once, and mutating a LOOP iteration variable is not
@@ -2180,7 +2189,7 @@
                               children))))
         (%put-cdata-string out
                            (if (so-normalization opts)
-                               (sb-unicode:normalize-string s (so-normalization opts))
+                               (cl-xml-vocabularies/text:owned-normalize s (so-normalization opts))
                                s)
                            (so-repertoire opts)))))
 
@@ -2612,7 +2621,7 @@
          ;; output of a string containing a character that cannot be
          ;; represented in the encoding'. %PUT-MAPPED judges each
          ;; replacement and each unmapped run, so the slice's ORIGINAL
-         ;; characters are not judged first (internal record plan-0210, decision 312: they
+         ;; characters are not judged first (internal record of 2026-11-13, decision of 2026-11-12: they
          ;; were, and a map replacing an unencodable character was SERE0008
          ;; here while the octet sink's text method wrote it).
          ((%map-might-apply-p map-lead-bytes buffer off len)
@@ -2773,14 +2782,24 @@
   (when (and byte-order-mark (%bom-encoding-p encoding))
     (%put out #xEF) (%put out #xBB) (%put out #xBF)))
 
-(defun %effective-html-version (method html-version serialization-40)
+(defun %effective-html-version (method html-version serialization-40
+                                &optional version)
   "HTML-VERSION as given, or the default where Serialization 4.0 sets one:
    spec:ser-40#xhtml-output “XHTML Output Method”, `The default value of the html-version serialization parameter for
    this method is 5.0' (Issue 1889: `The default HTML version is now 5') —
    the xhtml method under 4.0's rules with html-version absent is HTML5:
    its DOCTYPE, prefix normalization and void elements follow (QT4
-   Serialization-xhtml-71, -74; the H2 queue, 2026-10-14)."
-  (if (and serialization-40 (eq method :xhtml) (null html-version))
+   Serialization-xhtml-71, -74; the H2 queue, 2026-10-14). And the html
+   method's: spec:ser-40#html-output “HTML Output Method”, `The requested
+   HTML version is the value of the html-version serialization parameter if
+   present; otherwise the value of the version serialization parameter if
+   present; otherwise 5.0' (internal record of 2026-12-04; QT4 Serialization-html-64).
+   VERSION is the version parameter. The octet sink has none: its html-version
+   is the requested version, so absent it is 5.0 there too, and the two
+   serializers write one answer (i414; the sink kept no default until then)."
+  (if (and serialization-40 (null html-version)
+           (or (eq method :xhtml)
+               (and (eq method :html) (null version))))
       "5.0"
       html-version))
 
@@ -2807,18 +2826,24 @@
   "OWED, the DOCTYPE (name kind public system) or NIL: written at once
    when NOW-P (the node serialized IS the element), else held in OPTS
    for %EMIT-RECORD's document loop to write immediately before the
-   first element child."
+   first element child. A newline after it only when indenting:
+   spec:ser-40#HTML_DOCTYPE “HTML Output Method: doctype-system and
+   doctype-public”, `it must be serialized immediately before the first
+   element', and the XML and XHTML methods' sections the same (internal record of 2026-12-04; the
+   octet sink's %O-PLACE-DOCTYPE the same, and the XML declaration's newline is
+   the same rule's)."
   (cond ((null owed))
         (now-p (destructuring-bind (name kind public system) owed
                  (%put-doctype-decl out name kind public system)
-                 (%put out +byte-lf+)))
+                 (when (so-indent opts) (%put out +byte-lf+))))
         (t (setf (so-pending-doctype opts) owed))))
 
 (defun %put-pending-doctype (out opts)
-  "Write and clear the DOCTYPE OPTS owes to the first element."
+  "Write and clear the DOCTYPE OPTS owes to the first element, a newline
+   after it only when indenting (%PLACE-DOCTYPE)."
   (destructuring-bind (name kind public system) (so-pending-doctype opts)
     (%put-doctype-decl out name kind public system)
-    (%put out +byte-lf+)
+    (when (so-indent opts) (%put out +byte-lf+))
     (setf (so-pending-doctype opts) nil)))
 
 (defun %bom-encoding-p (encoding)
@@ -2892,7 +2917,7 @@
    them there.
 
    Serialization 4.0's canonical is PIECE-TO-CANONICAL-XML-OCTETS's."
-  (setf html-version (%effective-html-version method html-version serialization-40))
+  (setf html-version (%effective-html-version method html-version serialization-40 version))
   ;; at *SAFETY* 2, the size contract between the piece builder and here
   (check-serializer-size-contract node)
   (let* ((out (%xml-out))
@@ -3053,12 +3078,12 @@
 (defun %normalization-keyword (form &optional (method :xml))
   "THE ONE DOOR for the normalization-form parameter: FORM (NFC, NFD, NFKC,
    NFKD, fully-normalized, none) under output METHOD as
-   SB-UNICODE:NORMALIZE-STRING's keyword; NIL for none; `[err:SESU0011]'
+   TEXT:OWNED-NORMALIZE's keyword (the owned Unicode, internal record of 2026-12-08); NIL for none; `[err:SESU0011]'
    for a form the serializer does not support. Every path that reads the
    parameter asks here — PIECE-TO-XML-OCTETS, the octet sink, XSLT's
    CHECK-SERIALIZATION-PARAMETERS (xsl:output, xsl:result-document,
    fn:serialize, a query's output declarations), the JSON and CSV writers —
-   so no second list of forms exists (internal record plan-0063).
+   so no second list of forms exists (internal record of 2026-10-30).
 
    fully-normalized is Serialization's, not F&O's: NFC, and then a CHECK
    that %FULLY-NORMALIZED-FORM-P switches on and %REFUSE-COMPOSING-START
@@ -3108,7 +3133,7 @@
     (let* ((end (or (and table (position-if (lambda (c) (gethash c table)) string))
                     (length string)))
            (run (if normalize
-                    (sb-unicode:normalize-string (subseq string 0 end) :nfc)
+                    (cl-xml-vocabularies/text:owned-normalize (subseq string 0 end) :nfc)
                     string)))
       (when (and (plusp (length run))
                  (cl-xml-vocabularies/text:composing-character-p (char-code (char run 0))))
@@ -3161,9 +3186,12 @@
   (%normalization-keyword normalization-form)
   (if utf8-p
       octets
-      (sb-ext:string-to-octets
-       (sb-ext:octets-to-string octets :external-format :utf-8)
-       :external-format (intern (string-upcase encoding) :keyword))))
+      ;; the meet (internal record of 2026-12-10): UTF-16, which Serialization 3.1 requires and
+      ;; SBCL has no external format for, big-endian; a character the
+      ;; encoding cannot write signals (SERE0008's ground), as SBCL's did
+      (cl-xml-vocabularies/text:encode-string
+       (cl-xml-vocabularies/text:decode-octets octets)
+       :encoding encoding :errorp t)))
 
 (defun piece-to-c14n-octets (node &key with-comments)
   "NODE in Canonical XML 1.0 form, as a simple octet vector.
@@ -3200,8 +3228,7 @@
     (coerce out '(simple-array (unsigned-byte 8) (*)))))
 
 (defun piece-to-c14n-string (node &key with-comments)
-  (sb-ext:octets-to-string (piece-to-c14n-octets node :with-comments with-comments)
-                           :external-format :utf-8))
+  (cl-xml-vocabularies/text:decode-octets (piece-to-c14n-octets node :with-comments with-comments)))
 
 (defun %refuse-relative-namespace-uris (document)
   "SERE0024 when any namespace declaration in DOCUMENT binds a relative
@@ -3281,5 +3308,4 @@
    direction and almost certainly not what the caller meant. It is
    accepted rather than filtered because refusing one keyword out of
    nine is a worse surprise than honouring it."
-  (sb-ext:octets-to-string (apply #'piece-to-xml-octets node args)
-                           :external-format :utf-8))
+  (cl-xml-vocabularies/text:decode-octets (apply #'piece-to-xml-octets node args)))

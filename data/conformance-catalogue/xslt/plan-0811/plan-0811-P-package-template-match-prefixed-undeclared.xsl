@@ -1,0 +1,1 @@
+<xsl:package name="urn:main" package-version="1.0.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:p" xmlns:q="urn:q" exclude-result-prefixes="#all" version="3.0"><xsl:mode/><xsl:template match="*[name()=$q:v]"/><xsl:template name="main" visibility="public"><out/></xsl:template></xsl:package>

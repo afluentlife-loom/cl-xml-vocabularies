@@ -350,7 +350,7 @@
   ;; The format-* family accepts $language/$calendar/$place and ignores
   ;; them. That IGNORE is the evidence for three rows, so pin it: if
   ;; someone implements them, these rows are stale.
-  ;; default-language left :CONSTANT for :PARTIAL in internal record plan-0154 S2
+  ;; default-language left :CONSTANT for :PARTIAL in internal record of 2026-11-09 S2
   ;; (2026-11-09): a store a host writes, read by fn:default-language only;
   ;; the format-* family's absent $language is still English
   (check "context-table default-language is :partial (stored, fn:default-language only)"

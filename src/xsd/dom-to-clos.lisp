@@ -224,7 +224,7 @@
          (extension-list nil))
     (closer-mop:finalize-inheritance cls)
     ;; the ATTRIBUTE slots: a document attribute named `content' is never
-    ;; the engine's content slot (internal record plan-0383; it was, by local name, while
+    ;; the engine's content slot (internal record of 2026-11-19; it was, by local name, while
     ;; the engine's slots were named in TARGET-PACKAGE)
     (let ((slots (remove-if (lambda (s)
                               (member (closer-mop:slot-definition-name s)
@@ -297,8 +297,7 @@
 
 #+(or sbcl ccl)
 (defvar *parsed-element-names*
-  #+sbcl (make-hash-table :test 'eq :weakness :key)
-  #+ccl  (make-hash-table :test 'eq :weak :key)
+  (host:make-hash-table* :test 'eq :weakness :key)
   "Maps parsed CLOS instance → its element local-name string.
    Weak-keyed so entries auto-clean as instances are GC'd.")
 

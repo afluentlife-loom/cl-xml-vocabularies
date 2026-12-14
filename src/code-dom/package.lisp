@@ -9,7 +9,8 @@
   (:local-nicknames
     (#:nav   #:cl-xml-vocabularies/dom)
     (#:xeval #:cl-xml-vocabularies/eval)
-    (#:sp    #:cl-xml-vocabularies/source-parse))
+    (#:sp    #:cl-xml-vocabularies/source-parse)
+    (#:host  #:cl-xml-vocabularies/host))
   (:export
    ;; Node classes
    #:code-node

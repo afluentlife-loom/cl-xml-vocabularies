@@ -5,7 +5,6 @@
     <meta name="status" content="partial"/>
     <meta name="opened" content="2026-08-17"/>
     <link rel="about" href="src/dom/piece-xml.lisp"/>
-    <link rel="about" href="src/xslt/serializer"/>
     <link rel="about" href="src/xslt/builder.lisp"/>
   </head>
   <body>
@@ -130,5 +129,13 @@
     when the identity-precise answer via
     <code>sb-introspect:who-calls</code> is 53 and means something
     different. Use cross-reference over the symbol objects here.</p>
+    <h2>The STP result sink retired, 2026-12-06</h2>
+    <p>internal record of 2026-12-06 (decision of 2026-12-06) retired the optional
+    <code>cl-xml-vocabularies/xslt-stp</code> system — the STP result sink
+    and the fxml proxy serialiser chain in <code>src/xslt/serializer/</code>
+    — with <code>:result-sink :tree</code> and the default
+    <code>/xslt</code>'s doors to it. A caller wanting an STP tree copies
+    the piece result out with dom-stp's <code>piece-materialize-stp</code>;
+    dom-stp and the STP oracles stay (decision of 2026-12-06).</p>
   </body>
 </html>

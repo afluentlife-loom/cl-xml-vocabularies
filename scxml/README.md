@@ -3,7 +3,7 @@
 State Chart XML (SCXML) 1.0 (W3C Recommendation, 1 September 2015;
 `specs/scxml-rec20150901.xml`) as a thin facade that answers the
 specification exactly, over a statechart core whose parts are an API of
-their own (decision 893; internal record plan-0545's design, built by internal record plan-0560).
+their own (decision of 2026-11-25; internal record of 2026-11-25's design, built by internal record of 2026-11-26).
 
 ## The systems
 
@@ -26,7 +26,7 @@ their own (decision 893; internal record plan-0545's design, built by internal r
   model, the project's own policy: a form's instance as the session's data
   model, written through the form's write path (`src/form-instance.lisp`).
 - `cl-xml-vocabularies-scxml/machine`: reference-driven machines
-  (internal record plan-0625; David's handover "Reference-Driven State Machines for
+  (internal record of 2026-11-29; David's handover "Reference-Driven State Machines for
   Loom", 2026-11-28), in `src/machine.lisp` with its vocabulary
   `urn:loom:machine` described by `schema/machine.xsd`. A machine's
   configuration c is projected by folding log entries through the
@@ -36,7 +36,7 @@ their own (decision 893; internal record plan-0545's design, built by internal r
   state-legality gate, conflict entries, the deployment gate and
   migrate-by-event. The log is an in-memory fixture that Loom's store
   replaces. An object may hold one machine with `<parallel>` regions or
-  several machines (internal record plan-0634, which compared the two and decided
+  several machines (internal record of 2026-12-02, which compared the two and decided
   nothing): unviable-p reads the machine's completion, setters conflict
   only within one region, and references and signals name the machine by
   `contract` where an object holds several.

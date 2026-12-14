@@ -329,7 +329,7 @@
   "POST /api/save: the body written to the file `doc' names under the write
    root. With CHANGE-LOG, whose pages may include that file, it is told: of what
    another hand had put there since it last read it, then of the save
-   (REFRESH-DOCUMENT; internal record plan-0741)."
+   (REFRESH-DOCUMENT; internal record of 2026-12-04)."
   (let* ((doc (query-param env "doc"))
          (target (and doc (confine-save-path doc)))
          (content (read-request-body env)))
@@ -367,13 +367,14 @@
              (let* ((d (dom:parse-file-with-base-uri path))
                     (r (if xptr
                            (cl-xml-vocabularies/xpointer:resolve-pointer-string xptr d)
-                           (dom:document-element d))))
+                           ;; as the fragment endpoint answers it (internal record of 2026-12-06)
+                           (xinclude:top-level-items d))))
                (if r
                    (json-resp 200 (list (cons "ok" "true")
                                         (cons "content" (json-string (serialize-result r)))))
                    (json-resp 404 (list (cons "ok" "false")
                                         (cons "error" (json-string "xpointer did not resolve"))))))
-           ;; as the fragment endpoint answers it (internal record plan-0741)
+           ;; as the fragment endpoint answers it (internal record of 2026-12-04)
            (no-subresource (c)
              (json-resp 404 (list (cons "ok" "false")
                                   (cons "error" (json-string (princ-to-string c))))))
@@ -421,7 +422,7 @@
   (let ((zip (cl-xml-vocabularies/archive::%open-zip path))
         (out '()))
     (unwind-protect
-         (zip:do-zipfile-entries (name entry zip)
+         (cl-xml-vocabularies/zip-order:do-zip-entries (name entry zip) ; archive order on every host (internal record of 2026-12-14)
            (push (cons name (ignore-errors (zip:zipfile-entry-size entry))) out))
       (zip:close-zipfile zip))
     (nreverse out)))
@@ -540,7 +541,7 @@
    can reach while writes stay confined here.
 
    CHANGE-LOG, an OPEN-CHANGE-LOG's, is told of each save of a document it
-   holds, whatever its own root (internal record plan-0741).
+   holds, whatever its own root (internal record of 2026-12-04).
 
    Binds to loopback (127.0.0.1) by default — a localhost dev tool, not a
    public service; do not expose it on a routable interface."

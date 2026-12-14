@@ -736,12 +736,12 @@
     alternative is a generated subclass with <code>@objc dynamic</code>
     properties per bind. Whether manual KVO on undefined keys behaves
     correctly under Bindings is <strong>not verified</strong>: it needs a
-    build, and builds on the M5 were out of bounds. The generated subclass
+    build, and builds on the Apple M5 Max machine were out of bounds. The generated subclass
     is the safe fallback, and it is also what makes
     <code>keyPathsForValuesAffecting&lt;Key&gt;</code> class methods
     possible. §3.7 compares the two against what Q1 found (2026-10-18), and
     names the one probe that would settle the unverified half. The probe
-    passed, and decision 3 took neither option as written: the adapter
+    passed, and decision of 2026-11-18 took neither option as written: the adapter
     stays one generic class, and each form gets thin subclasses of it,
     registered by Lisp at run time (§3.7, 2026-10-19).</p>
 
@@ -885,7 +885,7 @@
     <code>childrenKeyPath</code> and <code>contentArray</code> settings go.
     No template or archived xib here carries one, and the Interface Builder
     plugin binary does not name them as strings. §7 queued one read of an
-    IB-saved xib with each controller. <strong>Done on the M5</strong>
+    IB-saved xib with each controller. <strong>Done on the Apple M5 Max machine</strong>
     (2026-10-18, Q1): the controllers are <code>objectController</code>,
     <code>arrayController</code> and <code>treeController</code> elements,
     with <code>childrenKeyPath</code> an attribute and
@@ -938,11 +938,11 @@
     </ul>
 
     <h3 id="ib-oracle">3.6 Interface Builder as the oracle (Q1, 2026-10-18)</h3>
-    <p>The Selvedge Development session ran Q1 on the M5 on 2026-10-18, and
+    <p>The Selvedge Development session ran Q1 on the Apple M5 Max machine on 2026-10-18, and
     a second round it called Q2 (the rest of the binding mapping; not F7's
     Q2). Its catalogue is
     <code>selvedge-studio/xcode-storyboard/ib-oracle/README.md</code> in
-    the <code>selvedge</code> checkout on the M5 Mac. It is not in this
+    the <code>selvedge</code> checkout on the Apple M5 Max machine Mac. It is not in this
     repository and not on this machine; this section was written from a
     copy of it and of its <code>emitter-rules.sch</code>, made on
     2026-10-18. The catalogue's sections are cited by their anchors:
@@ -1135,9 +1135,9 @@
     drops. So R10's clip-view clause is <code>ibtool</code>'s, not the
     editor's.</p>
 
-    <h3 id="decision-3">3.7 Decision 3, compared: generic adapter or generated subclass</h3>
+    <h3 id="decision-3">3.7 Decision of 2026-11-18, compared: generic adapter or generated subclass</h3>
     <p>For David (2026-10-18). With Q1 done (§3.6), the AppKit emitter
-    waits on this decision alone (§3.1, §7 decision 3). <strong>A</strong>
+    waits on this decision alone (§3.1, §7 decision of 2026-11-18). <strong>A</strong>
     is one <code>FormKVCAdapter</code> class in the Swift package that
     serves every bind key through KVC's undefined-key path.
     <strong>B</strong> is a Swift class generated per form, with one
@@ -1233,7 +1233,7 @@
     the options, because they bind the emitter and its .xib is the same for
     both. What separates them is one unverified runtime fact for A, against
     a per-form compile and a third artifact to keep in step for B. Take
-    <strong>A</strong> if one probe on the M5 passes before Q8 is written:
+    <strong>A</strong> if one probe on the Apple M5 Max machine passes before Q8 is written:
     the catalogue's four <code>q2/</code> files, unchanged, under
     <code>runtime.sh</code>, with an owner and items that serve
     <code>model</code>, <code>items</code>, <code>roots</code>,
@@ -1848,7 +1848,7 @@
       compile on the same exception, except inside an instance's data,
       which is data.</li>
       <li>It is a source attribute, not the IR: <code>bind/@lens</code> is
-      unchanged, so decision 5's second half (the IR as a published
+      unchanged, so decision of 2026-10-16's second half (the IR as a published
       contract) stays open.</li>
     </ul>
 
@@ -2034,11 +2034,11 @@
       <tr><td>Q1</td><td>Read one IB-saved .xib holding NSObjectController,
           NSArrayController and NSTreeController with childrenKeyPath set
           (§3.3), and record the element vocabulary.</td><td>done
-          (2026-10-18, on the M5 by the Selvedge Development session), with
+          (2026-10-18, on the Apple M5 Max machine by the Selvedge Development session), with
           its second round, which the catalogue calls Q2 (the rest of the
           binding mapping). The catalogue is
           <code>selvedge-studio/xcode-storyboard/ib-oracle/README.md</code>
-          in the M5's <code>selvedge</code> checkout, anchors
+          in the Apple M5 Max machine's <code>selvedge</code> checkout, anchors
           <code>#q1-the-three-controllers-xforms-compiler-row-q1</code> and
           <code>#q2-the-rest-of-the-binding-mapping</code>; the vocabulary,
           the confirmed binding shapes and the emitter's rules R1–R10 are in
@@ -2101,9 +2101,9 @@
       <tr><td>Q6</td><td>Remote model in Lisp: FormModel over code-dom,
           lenses via lossless-edit, the change feed, the undo journal,
           HTTP+SSE.</td><td>engine. Which bind gets which lens is now
-          decided (decision 7: the IR's <code>bind/@lens</code>). The row
-          still waits on decision 1 (the lens's raw span and owned
-          comments) and decision 4 (the journal)</td><td>L</td></tr>
+          decided (decision of 2026-11-04: the IR's <code>bind/@lens</code>). The row
+          still waits on decision of 2026-11-06 (the lens's raw span and owned
+          comments) and decision of 2026-11-14 (the journal)</td><td>L</td></tr>
       <tr><td>Q7</td><td>Swift tree editing, steps 1–6 of §6.4.</td><td>Swift package</td><td>L</td></tr>
       <tr><td>Q8</td><td>AppKit emitter (xib + adapter) and
           RemoteFormModel client (mirror, overlay); the .asd editor
@@ -2114,10 +2114,10 @@
           shapes the runtime confirmed, and the rules R1–R10 the emitter
           must keep, with R1–R5 as a Schematron check to run over its
           output. The compiled form's metadata goes in a sidecar, never in
-          the .xib (R2). Decision 3 is decided (§3.7): the classes File's
+          the .xib (R2). Decision of 2026-11-18 is decided (§3.7): the classes File's
           Owner and the items name are registered by Lisp at run time over
           one generic adapter, and the emitter registers exactly the names
-          it writes (R17). The AppKit emitter now waits only on the M5,
+          it writes (R17). The AppKit emitter now waits only on the Apple M5 Max machine,
           where Xcode 27.1 and the oracle's harness are, to compile,
           re-save and run what it emits. The
           end-to-end .asd editor still needs Q6</td><td>L</td></tr>
@@ -2143,7 +2143,7 @@
       <tr><td>Q12</td><td>The 2.0 profile behind the door.</td><td>all. A
           JSON lens would now be one more value of the author's
           <code>xfc:lens</code>: in <code>$xfc:lenses</code> and the grammar
-          (decision 7)</td><td>L</td></tr>
+          (decision of 2026-11-04)</td><td>L</td></tr>
     </table>
     <p><strong>David's decisions</strong>:</p>
     <ol>

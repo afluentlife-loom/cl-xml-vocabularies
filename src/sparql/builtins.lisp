@@ -83,7 +83,10 @@
   (cond
     ((rdf:literal-p term)
      (cond
-       ((rdf:literal-language term) rdf:+rdf-langString+)
+       ;; RDF 1.2: with a base direction, rdf:dirLangString (sparql12
+       ;; lang-basedir datatype.srj; internal record of 2026-12-08)
+       ((rdf:literal-language term)
+        (if (rdf:literal-direction term) rdf:+rdf-dirLangString+ rdf:+rdf-langString+))
        ((rdf:literal-datatype term))
        (t rdf:+xsd-string+)))
     ;; XPath-typed CL value: derive datatype IRI from xpath-type-of.
@@ -306,6 +309,90 @@
 (defun |com.afluentlife.sparql-fn|::|isBlank| (term)
   (xt:xpath-bool (is-blank-term-p term)))
 
+(defun triple-term-component (value)
+  "VALUE, an argument of TRIPLE, as the RDF term it carries: a term
+   arrives as itself (a variable argument through its term shadow, STR's
+   literal as its struct); a bare string is an IRI when it has a scheme
+   (IS-IRI-TERM-P: this engine's expressions carry an IRI as a string) and
+   otherwise a simple literal; any other value is the literal the
+   projection would make of it (XPATH-RESULT-TO-TERM). NIL — an unbound
+   variable — is a type error (internal record of 2026-12-07)."
+  (cond
+    ((null value)
+     (error 'sparql-type-error :message "TRIPLE: argument unbound"
+                               :argument nil :expected-type "RDF term"))
+    ((or (rdf:literal-p value) (rdf:blank-node-p value) (rdf:triple-p value)) value)
+    ((stringp value) (if (is-iri-term-p value) value (rdf:plain-literal value)))
+    (t (xpath-result-to-term value))))
+
+(defun |com.afluentlife.sparql-fn|::|triple| (s p o)
+  "SPARQL 1.2 TRIPLE(s, p, o): the triple term <<( s p o )>>, and the
+   value an expression's `<<( s p o )>>' is (REWRITE-TRIPLE-TERM-TOKENS).
+   A type error unless S is an IRI or a blank node and P an IRI — RDF 1.2's
+   triple term, as the sparql12 manifests read it (expr-tripleterm-04 binds
+   ?t2 from TRIPLE(?s, ?p, str(?o))); the error leaves BIND's variable
+   unbound (internal record of 2026-12-07)."
+  (let ((s (triple-term-component s))
+        (p (triple-term-component p))
+        (o (triple-term-component o)))
+    (unless (or (and (stringp s) (is-iri-term-p s)) (rdf:blank-node-p s))
+      (error 'sparql-type-error :message "TRIPLE: subject is no IRI or blank node"
+                                :argument s :expected-type "IRI or blank node"))
+    (unless (and (stringp p) (is-iri-term-p p))
+      (error 'sparql-type-error :message "TRIPLE: predicate is no IRI"
+                                :argument p :expected-type "IRI"))
+    (rdf:make-triple :subject s :predicate p :object o)))
+
+(defun triple-term-argument (fn term)
+  "TERM, the argument of the accessor FN, when it is a triple term; a type
+   error otherwise (internal record of 2026-12-07)."
+  (unless (rdf:triple-p term)
+    (error 'sparql-type-error :message (format nil "~A: argument is no triple term" fn)
+                              :argument term :expected-type "triple term"))
+  term)
+
+(defun |com.afluentlife.sparql-fn|::|subject| (term)
+  "SPARQL 1.2 SUBJECT(t): the subject of the triple term T (internal record of 2026-12-07)."
+  (rdf:triple-subject (triple-term-argument "SUBJECT" term)))
+
+(defun |com.afluentlife.sparql-fn|::|predicate| (term)
+  "SPARQL 1.2 PREDICATE(t): the predicate of the triple term T (internal record of 2026-12-07)."
+  (rdf:triple-predicate (triple-term-argument "PREDICATE" term)))
+
+(defun |com.afluentlife.sparql-fn|::|object| (term)
+  "SPARQL 1.2 OBJECT(t): the object of the triple term T, a term — an IRI
+   as its string, a literal as its struct, which the comparison and the
+   projection read as a bound variable's (internal record of 2026-12-07)."
+  (rdf:triple-object (triple-term-argument "OBJECT" term)))
+
+(defun |com.afluentlife.sparql-fn|::|isTriple| (term)
+  "SPARQL 1.2 isTRIPLE(t): true iff T is a triple term (internal record of 2026-12-07)."
+  (xt:xpath-bool (rdf:triple-p term)))
+
+(defun |com.afluentlife.sparql-fn|::|langdir| (term)
+  "SPARQL 1.2 LANGDIR(literal): its base direction, \"ltr\" or \"rtl\", and
+   \"\" for any other literal, a number included; an error, so unbound, for
+   an IRI (sparql12 lang-basedir langdir.srj and langdir-literal.srj;
+   internal record of 2026-12-08). LANG's shape, the direction for the tag."
+  (cond
+    ((rdf:literal-p term) (or (rdf:literal-direction term) ""))
+    ((or (numberp term) (eq term :true) (eq term :false)) "")
+    (t (error 'sparql-type-error
+              :message "LANGDIR: argument is not a literal"
+              :argument term
+              :expected-type "rdf:literal"))))
+
+(defun |com.afluentlife.sparql-fn|::|hasLang| (term)
+  "SPARQL 1.2 hasLANG(t): true iff T is a literal with a language tag,
+   false for anything else, an IRI included — not an error (sparql12
+   lang-basedir haslang.srj: <http://example/> is false; internal record of 2026-12-08)."
+  (xt:xpath-bool (and (rdf:literal-p term) (rdf:literal-language term) t)))
+
+(defun |com.afluentlife.sparql-fn|::|hasLangDir| (term)
+  "SPARQL 1.2 hasLANGDIR(t): true iff T is a literal with a base direction,
+   false for anything else (sparql12 lang-basedir haslangdir.srj; internal record of 2026-12-08)."
+  (xt:xpath-bool (and (rdf:literal-p term) (rdf:literal-direction term) t)))
+
 (defun |com.afluentlife.sparql-fn|::|isNumeric| (term)
   (xt:xpath-bool (numberp (term-numeric-value term))))
 
@@ -406,7 +493,7 @@
      - A CONSTRUCTOR call takes XPath's casting rules (SPARQL §17.5
        imports them), which whitespace-COLLAPSE the lexical form per
        F&O 3.0 §18.2 before mapping it.
-     - A LITERAL is judged by RDF 1.1 Concepts §3.3: its value is
+     - A LITERAL is judged by spec:rdf-concepts#section-Graph-Literal “Literals”: its value is
        given by the datatype's lexical-to-value mapping applied to the
        lexical form AS WRITTEN. There is no whitespace step, so
        `\"  true \"^^xsd:boolean` is ILL-TYPED, and SPARQL 1.1 §17.2 @ill-typed-boolean-literal makes an
@@ -739,7 +826,8 @@
      (let ((lang (rdf:literal-language input-term))
            (dt (rdf:literal-datatype input-term)))
        (cond
-         (lang (rdf:lang-literal lex-result lang))
+         ;; the base direction with the tag (internal record of 2026-12-08)
+         (lang (rdf:lang-literal lex-result lang (rdf:literal-direction input-term)))
          ((and dt (string= dt rdf:+xsd-string+))
           (rdf:typed-literal lex-result dt))
          (dt (rdf:typed-literal lex-result dt))
@@ -804,7 +892,8 @@
         (needle-lang (and (rdf:literal-p needle) (rdf:literal-language needle))))
     (cond
       ((and (null text-lang) (null needle-lang)) t)
-      ((and text-lang needle-lang (string-equal text-lang needle-lang)) t)
+      ;; the same tag and, RDF 1.2, the same base direction (internal record of 2026-12-08)
+      ((and text-lang needle-lang (rdf:same-lang-dir-p text needle)) t)
       ;; Rule 3: TEXT lang-tagged, NEEDLE plain string
       ((and text-lang (null needle-lang)) t)
       (t nil))))
@@ -913,10 +1002,13 @@
                                     (t nil)))
                       args)))
     (cond
-      ;; All same non-nil lang → preserve lang
-      ((and (every #'identity langs)
-            (every (lambda (l) (string-equal l (first langs))) langs))
-       (rdf:lang-literal joined (first langs)))
+      ;; All same non-nil lang, and (RDF 1.2) the same base direction →
+      ;; preserve both: `@en--ltr' with `@en--rtl' or `@en' is a simple
+      ;; literal (sparql12 lang-basedir concat.srj; internal record of 2026-12-08)
+      ((and args                        ; CONCAT() has no tag to keep
+            (every #'identity langs)
+            (every (lambda (a) (rdf:same-lang-dir-p a (first args))) args))
+       (rdf:lang-literal joined (first langs) (rdf:literal-direction (first args))))
       ;; All xsd:string (no lang anywhere) → xsd:string typed literal
       ((and (every (lambda (l) (null l)) langs)
             (every (lambda (d) (and d (string= d rdf:+xsd-string+))) dts))
@@ -952,7 +1044,7 @@
   "The number of blank nodes BNODE has made, in a cons's CAR so that
    NEXT-BNODE-LABEL can advance it with SB-EXT:ATOMIC-INCF: every thread
    advances the one counter, and an INCF of a special let two threads take
-   one label (internal record plan-0523, decision 854).")
+   one label (internal record of 2026-11-24, decision of 2026-11-24).")
 
 (defvar *bnode-row-cache* nil
   "Per-solution-row cache for BNODE(label). The eval-projection-expr /
@@ -964,31 +1056,31 @@
 
    Every other door that evaluates an expression on one solution — BIND,
    FILTER, GROUP BY, HAVING, an aggregate's member, ORDER BY — binds it too,
-   by WITH-SOLUTION-BNODES (internal record plan-0528, decision 863). When NIL (a call no
+   by WITH-SOLUTION-BNODES (internal record of 2026-11-25, decision of 2026-11-24). When NIL (a call no
    door binds), falls back to *bnode-named-cache*, the query's own table
-   (EVALUATE-SPARQL's EVAL-S-SPARQL binds it; internal record plan-0523).")
+   (EVALUATE-SPARQL's EVAL-S-SPARQL binds it; internal record of 2026-11-24).")
 
-(defparameter *bnode-named-cache* (make-hash-table :test 'equal :synchronized t)
+(defparameter *bnode-named-cache* (host:make-hash-table* :test 'equal :synchronized t)
   "Label -> blank node, for BNODE(label) where no door has bound
    *BNODE-ROW-CACHE* (every door that evaluates one solution binds one:
-   WITH-SOLUTION-BNODES, internal record plan-0528). EVAL-S-SPARQL binds it to a fresh table for
+   WITH-SOLUTION-BNODES, internal record of 2026-11-25). EVAL-S-SPARQL binds it to a fresh table for
    each query, so two queries' BNODE(\"x\") are two blank nodes (SPARQL 1.1
    Query, section 17.4.2.9: distinct from the blank nodes made for other
-   query solutions; internal record plan-0523, decision 854). This global value is the
+   query solutions; internal record of 2026-11-24, decision of 2026-11-24). This global value is the
    table only of a call outside any query, which every thread may share,
-   so synchronized (internal record plan-0514).")
+   so synchronized (internal record of 2026-11-24).")
 
 (defun next-bnode-label ()
   "A blank node label no BNODE call has made: \"b\" and the counter, advanced
    atomically (*BNODE-COUNTER*)."
-  (format nil "b~D" (1+ (sb-ext:atomic-incf (car *bnode-counter*)))))
+  (format nil "b~D" (1+ (host:atomic-incf (car *bnode-counter*)))))
 
 (defun named-bnode (key cache)
   "The blank node CACHE holds for KEY, made and stored when it holds none —
    under CACHE's lock, so two threads asking one new KEY get one node, and
    it is the node the table holds (GETHASH then SETF GETHASH outside the
-   lock made two; internal record plan-0523, decision 854)."
-  (sb-ext:with-locked-hash-table (cache)
+   lock made two; internal record of 2026-11-24, decision of 2026-11-24)."
+  (host:with-locked-hash-table (cache)
     (or (gethash key cache)
         (setf (gethash key cache)
               (rdf:make-blank-node :label (next-bnode-label))))))
@@ -1003,10 +1095,10 @@
    (EVAL-BIND, ALGEBRA-EVAL-EXTEND), GROUP BY (GROUP-KEY-BINDING), a group,
    its HAVING and its projection (APPLY-AGGREGATION), an aggregate's member
    (COMPUTE-AGGREGATE), ORDER BY (COMPARE-BY-COMPARATOR) — as
-   PROJECT-SOLUTIONS does for a row (internal record plan-0528, decision 863).
+   PROJECT-SOLUTIONS does for a row (internal record of 2026-11-25, decision of 2026-11-24).
 
-   EACH DOOR ITS OWN TABLE, AND EACH BIND ITS OWN DOOR (decision 875,
-   internal record plan-0535). A BIND extends the solution mapping it is given to a new one
+   EACH DOOR ITS OWN TABLE, AND EACH BIND ITS OWN DOOR (decision of 2026-11-25,
+   internal record of 2026-11-25). A BIND extends the solution mapping it is given to a new one
    (SPARQL 1.1 Query, section 18.5, Extend), so the next BIND evaluates
    another solution mapping in section 17.4.2.9's sense, under a table of
    its own: `BIND(BNODE(\"x\") AS ?a) BIND(BNODE(\"x\") AS ?b)' binds two
@@ -1050,26 +1142,79 @@
      (rdf:typed-literal (term-lexical-form lex-term)
                         (term-lexical-form datatype-term)))))
 
-(defun |com.afluentlife.sparql-fn|::|strlang| (lex-term lang-term)
-  "SPARQL STRLANG (§17.4.2.11): build a lang-tagged literal.
-   Per spec: input arg must be xs:string (plain or typed). Lang-tagged
-   input is an error; typed-with-non-string-datatype is also error."
+(defun %simple-literal-argument (fn term)
+  "TERM's lexical form when it is a simple literal or an xsd:string one —
+   spec:sparql-query#func-strlang (confirms) “STRLANG(simple literal
+   lexicalForm, simple literal langTag)” — or a type error naming FN. TERM
+   reaches here as its term (STRLANG and STRLANGDIR are term-aware
+   builtins): an IRI is a string with a scheme (IS-IRI-TERM-P, as TRIPLE
+   reads it), a number its CL value, and both are refused (sparql12
+   lang-basedir strlang.srj and strlangdir.srj leave STRLANG(123, \"en\")
+   and STRLANG(<http://example/x>, \"en\") unbound; internal record of 2026-12-08)."
   (cond
-    ((and (rdf:literal-p lex-term) (rdf:literal-language lex-term))
-     (error 'sparql-type-error
-            :message "STRLANG: lang-tagged literal not permitted"
-            :argument lex-term
-            :expected-type "xs:string (plain or typed)"))
-    ((and (rdf:literal-p lex-term)
-          (let ((dt (rdf:literal-datatype lex-term)))
-            (and dt (not (string= dt rdf:+xsd-string+)))))
-     (error 'sparql-type-error
-            :message "STRLANG: typed literal with non-xs:string datatype"
-            :argument lex-term
-            :expected-type "xs:string (plain or typed)"))
-    (t
-     (rdf:lang-literal (term-lexical-form lex-term)
-                       (term-lexical-form lang-term)))))
+    ((and (rdf:literal-p term) (null (rdf:literal-language term))
+          (member (rdf:literal-datatype term) (list nil rdf:+xsd-string+) :test #'equal))
+     (rdf:literal-lexical-form term))
+    ((and (stringp term) (not (is-iri-term-p term))) term)
+    (t (error 'sparql-type-error
+              :message (format nil "~A: argument is not a simple literal" fn)
+              :argument term
+              :expected-type "simple literal or xsd:string"))))
+
+(defun %language-tag-argument (fn term)
+  "TERM, a simple literal, as a language tag, or a type error naming FN:
+   empty is refused — spec:sparql-query#func-lang (confirms) “Note that the
+   RDF data model does not include literals with an empty language tag.”
+   (lang-basedir strlang.srj leaves STRLANG(\"abc\", \"\") unbound) — and so
+   is any tag RDF:SPLIT-LANG-DIR, the readers' rule, refuses or reads a
+   direction in (internal record of 2026-12-08)."
+  (let ((tag (%simple-literal-argument fn term)))
+    (multiple-value-bind (language direction)
+        (handler-case (rdf:split-lang-dir tag)
+          (rdf:rdf-error ()
+            (error 'sparql-type-error
+                   :message (format nil "~A: ~S is not a language tag" fn tag)
+                   :argument term :expected-type "language tag")))
+      (when direction
+        (error 'sparql-type-error
+               :message (format nil "~A: ~S is not a language tag" fn tag)
+               :argument term :expected-type "language tag"))
+      language)))
+
+(defun |com.afluentlife.sparql-fn|::|strlang| (lex-term lang-term)
+  "SPARQL STRLANG (§17.4.2.11): build a lang-tagged literal from a simple
+   literal and a language tag. A language-tagged, typed (but xsd:string),
+   numeric or IRI first argument, and an empty or ill-formed tag, are type
+   errors (%SIMPLE-LITERAL-ARGUMENT, %LANGUAGE-TAG-ARGUMENT; until internal record of 2026-12-08
+   a number or an IRI was read as its lexical form and the tag taken as
+   given, \"123\"@en and \"abc\"@\"\")."
+  (when (and (rdf:literal-p lex-term) (rdf:literal-language lex-term))
+    (error 'sparql-type-error
+           :message "STRLANG: lang-tagged literal not permitted"
+           :argument lex-term
+           :expected-type "xs:string (plain or typed)"))
+  (rdf:lang-literal (%simple-literal-argument "STRLANG" lex-term)
+                    (%language-tag-argument "STRLANG" lang-term)))
+
+(defun |com.afluentlife.sparql-fn|::|strlangdir| (lex-term lang-term dir-term)
+  "SPARQL 1.2 STRLANGDIR(lex, lang, dir): the literal LEX@LANG--DIR, as
+   sparql12 lang-basedir strlangdir.srj has it — STRLANG's two arguments,
+   and a direction that is exactly \"ltr\" or \"rtl\": \"LTR\" and \"\" leave
+   the variable unbound, as do an empty tag, 123 and an IRI (internal record of 2026-12-08).
+   Also the value of a query's `\"x\"@en--ltr' (SPARQL-TOKEN->XPATH)."
+  (when (and (rdf:literal-p lex-term) (rdf:literal-language lex-term))
+    (error 'sparql-type-error
+           :message "STRLANGDIR: lang-tagged literal not permitted"
+           :argument lex-term
+           :expected-type "xs:string (plain or typed)"))
+  (let ((lex (%simple-literal-argument "STRLANGDIR" lex-term))
+        (lang (%language-tag-argument "STRLANGDIR" lang-term))
+        (dir (%simple-literal-argument "STRLANGDIR" dir-term)))
+    (unless (member dir '("ltr" "rtl") :test #'string=)
+      (error 'sparql-type-error
+             :message (format nil "STRLANGDIR: ~S is not a base direction" dir)
+             :argument dir-term :expected-type "\"ltr\" or \"rtl\""))
+    (rdf:lang-literal lex lang dir)))
 
 ;;; ─── hashes (ironclad) ────────────────────────────────────────────
 
@@ -1290,6 +1435,24 @@
 (defun |com.afluentlife.sparql-fn|::|struuid| ()
   (uuid-bytes->string (gen-uuid-bytes)))
 
+(defun in-comparisons (term values)
+  "TERM = each of VALUES, the IN operator's way: :FOUND when one comparison
+   is true, :ERROR when none is and one raised a SPARQL type error, NIL when
+   none is and none raised. spec:sparql-query#func-in (confirms) \"Errors in
+   comparisons cause the IN expression to raise an error if the RDF term
+   being tested is not found elsewhere in the list of terms.\" Until
+   internal record of 2026-12-07 the first comparison to raise ended IN, so `2 IN
+   (<http://example/iri>, \"str\", 2.0)', the section's own `true' example,
+   raised; the sparql12 eval-triple-terms basic-9 met it as <<( :s :p 1 )>>
+   = <<( :s :p \"o\" )>>. An argument whose own evaluation raises (`1/0')
+   still raises before IN is called."
+  (let ((error-p nil))
+    (dolist (v values (and error-p :error))
+      (handler-case
+          (when (eq (|com.afluentlife.sparql-fn|::|eq| term v) :true)
+            (return :found))
+        (sparql-type-error () (setf error-p t))))))
+
 ;;; ─── IN / NOT IN ──────────────────────────────────────────────────
 ;;;
 ;;; SPARQL §17.4.1.9 IN: true if the value equals any expression in
@@ -1297,13 +1460,20 @@
 ;;; reusing the eq builtin.
 
 (defun |com.afluentlife.sparql-fn|::|in| (term &rest values)
-  (xt:xpath-bool
-   (some (lambda (v)
-           (eq (|com.afluentlife.sparql-fn|::|eq| term v) :true))
-         values)))
+  "SPARQL IN, by IN-COMPARISONS."
+  (case (in-comparisons term values)
+    (:found :true)
+    (:error (error 'sparql-type-error
+                   :message "IN: no member equal, and a comparison raised"
+                   :argument term :expected-type "comparable member"))
+    (t :false)))
 
 (defun |com.afluentlife.sparql-fn|::|notin| (term &rest values)
-  (xt:xpath-bool
-   (not (some (lambda (v)
-                (eq (|com.afluentlife.sparql-fn|::|eq| term v) :true))
-              values))))
+  "SPARQL NOT IN, by IN-COMPARISONS: spec:sparql-query#func-not-in
+   (confirms) \"NOT IN (...) is equivalent to !(IN (...)).\""
+  (case (in-comparisons term values)
+    (:found :false)
+    (:error (error 'sparql-type-error
+                   :message "NOT IN: no member equal, and a comparison raised"
+                   :argument term :expected-type "comparable member"))
+    (t :true)))

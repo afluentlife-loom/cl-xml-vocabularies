@@ -46,7 +46,7 @@
 
    In an XPath or XQuery host (*FIXED-CURRENT-VALUE-P*), by OUR READING
    of the Editor's Draft of 15 September 2026, which the current drafts
-   do not carry (EVAL::INITIAL-CURRENT-VALUE; internal record plan-0066),
+   do not carry (EVAL::INITIAL-CURRENT-VALUE; internal record of 2026-10-31),
    spec:fn-40@2026-09-15#func-current (cites) “In XPath and XQuery, the current value is the context value with which evaluation of the expression or query was initiated”:
    the value the evaluation was initiated with, which the host put in
    the runtime — never the focus a path or predicate made — and
@@ -141,7 +141,7 @@
    an undeclared default with them, which stops its own ancestor's: the
    copy has what A has and lacks what A lacks. The one A's name makes is
    left out by its prefix, given even when that is \"\" — no :SKIP-PREFIX
-   reads as the default's, and until internal record plan-0750 a prefixed ancestor lost
+   reads as the default's, and until internal record of 2026-12-04 a prefixed ancestor lost
    its default namespace."
   (cl-xml-vocabularies/dom:sink-start-element
    (cl-xml-vocabularies/dom:namespace-uri a)
@@ -158,7 +158,7 @@
      (cl-xml-vocabularies/dom:string-value att))))
 
 (defvar *snapshot-origins*
-  (make-hash-table :test 'eq :weakness :key)
+  (host:make-hash-table* :test 'eq :weakness :key)
   "Copy → origin, for every node a snapshot creates: the spine copies
    and the copied subtree, one-to-one. XSLT 3.0 §18.4 takes the snapshot \"with
    copy-accumulators set to yes\" and gives each ancestor copy \"copies
@@ -205,17 +205,32 @@
         (cl-xml-vocabularies/dom:*construction-strips-annotations* nil))
     (cl-xml-vocabularies/dom:sink-copy node :copy-namespaces t)))
 
-(defun %free-namespace-snapshot (node)
-  "The snapshot of NODE when NODE is a PARENTLESS namespace node — a
-   free-standing namespace node of the same name and value, as
-   xsl:namespace and XQuery's computed constructor make one; it has
-   nowhere in a tree to be copied to — else NIL."
-  (when (and (eq (cl-xml-vocabularies/dom:node-type node) :namespace)
-             (null (cl-xml-vocabularies/dom:parent-node node)))
+(defun %namespace-node-copy (node)
+  "The copy of NODE when NODE is a namespace node — a NEW parentless
+   namespace node of the same name and string value — else NIL. The one
+   owner of that construction for xsl:copy-of, fn:copy-of and fn:snapshot:
+   spec:xslt-30#copy-of (implements) “If the item is an attribute or
+   namespace node, or a text node, a comment, or a processing instruction,
+   the same rules apply as with xsl:copy”, and spec:xslt-30#shallow-copy
+   (implements) “the xsl:copy instruction returns a new node that is a
+   copy of the context node. The new node will have the same node kind,
+   name, and string value as the context node.” Until internal record of 2026-12-08 (decision
+   1746) xsl:copy-of into a sequence and fn:copy-of answered the original
+   namespace node, its parent still its element."
+  (when (eq (cl-xml-vocabularies/dom:node-type node) :namespace)
     (cl-xml-vocabularies/dom:make-namespace-node
      (or (cl-xml-vocabularies/dom:local-name node) "")
      (cl-xml-vocabularies/dom:string-value node)
      nil)))
+
+(defun %free-namespace-snapshot (node)
+  "The snapshot of NODE when NODE is a PARENTLESS namespace node — a
+   free-standing namespace node of the same name and value, as
+   xsl:namespace and XQuery's computed constructor make one; it has
+   nowhere in a tree to be copied to — else NIL. The copy is
+   %NAMESPACE-NODE-COPY's."
+  (when (null (cl-xml-vocabularies/dom:parent-node node))
+    (%namespace-node-copy node)))
 
 (defun %snapshot-detach-unless-document (builder top)
   "Mark BUILDER's tree detached-top when TOP, the snapshotted node's
@@ -359,9 +374,28 @@
    else. The copy → origin pairing (*SNAPSHOT-ORIGINS*) is what makes
    copy-accumulators=yes true here — the accumulator door resolves the
    copy to its origin."
+  ;; A namespace node is never a builder's child, so the copy below would
+  ;; answer the original; XSLT 3.0 §18.3 refuses that (internal record of 2026-12-08, decision
+  ;; 1746). Its copy is %NAMESPACE-NODE-COPY's, paired with its origin.
+  (let ((copy (%namespace-node-copy node)))
+    (when copy
+      (%snapshot-record-origins copy node)
+      (return-from %copy-of-node copy)))
   (let ((builder (cl-xml-vocabularies/dom:make-piece-builder)))
     (let ((cl-xml-vocabularies/dom:*sink* builder))
       (cl-xml-vocabularies/dom:sink-copy node :copy-namespaces t))
+    ;; A ZERO-LENGTH text node gets a record too. The copy above is content,
+    ;; whose rule drops an empty text node, so the builder held nothing and
+    ;; (OR COPY NODE) below answered the source itself — where XSLT 3.0
+    ;; §18.3 fn:copy-of says `Returning the original node, however, is not
+    ;; allowed, except as an optimization when the processor can determine
+    ;; that this is equivalent' (an `is' comparison tells them apart).
+    ;; PB-APPEND-TEXT-NODE is the sequence's rule: an empty xsl:text is `a
+    ;; text node whose string value is the zero-length string' (XSLT 3.0
+    ;; §11.4.2). internal record of 2026-12-06 (decision of 2026-12-06; internal record of 2026-12-05's F2).
+    (when (and (eq (cl-xml-vocabularies/dom:node-type node) :text)
+               (zerop (length (cl-xml-vocabularies/dom:string-value node))))
+      (cl-xml-vocabularies/dom:pb-append-text-node builder ""))
     ;; The copy of anything but a document node is PARENTLESS: "a deep
     ;; copy", with no document above it (XSLT 3.0 §18.3; SaxonJ-HE 13.0:
     ;; `count(copy-of(//e[1])/..)' is 0). The builder's document is marked
@@ -666,38 +700,42 @@
    NIL when no ancestor declares xml:lang."
   (%inherited-xml-attribute node "lang"))
 
-(defun %ascii-string-equal (a b)
-  "ASCII-only case-insensitive string equality. xs:lang values are
-   ASCII per RFC 5646 / BCP 47, and the XML spec calls for
-   case-insensitive comparison without locale dependence."
-  (and a b
-       (= (length a) (length b))
-       (every (lambda (c1 c2)
-                (char= (char-downcase c1) (char-downcase c2)))
-              a b)))
+(defun %lang-caseless-equal (a b)
+  "Are A and B equal by F&O 3.1 §13.4 fn:lang's comparison, `a caseless
+   default match as specified in section 3.13 of [The Unicode Standard]':
+   their full case foldings (CaseFolding.txt, statuses C and F, at the owned
+   Unicode version: TEXT:OWNED-CASEFOLD) are equal. So xml:lang \"ß\" matches
+   \"ss\", σ matches ς and U+212A KELVIN SIGN matches k, and \"İ\" (folding to
+   i + U+0307) does not match \"i\". Until internal record of 2026-12-12 this compared
+   CHAR-DOWNCASE character by character, lengths equal (%ASCII-STRING-EQUAL),
+   which said no to all of the first three; on ASCII, where folding is
+   lowercasing, the two agree."
+  (and a b (string= (text:owned-casefold a) (text:owned-casefold b))))
 
 (defun %lang-hyphen-prefix-p (lang test)
-  "Is TEST a prefix of LANG that ends immediately before a hyphen,
-   ignoring ASCII case? F&O 3.1 §13.4 fn:lang: true when `$testlang is
-   equal to some substring of the string-value of the relevant xml:lang
+  "Is TEST equal, by %LANG-CASELESS-EQUAL, to a prefix of LANG that ends
+   immediately before a hyphen? F&O 3.1 §13.4 fn:lang: true when `$testlang
+   is equal to some substring of the string-value of the relevant xml:lang
    attribute that starts at the start of the string-value and ends
    immediately before a hyphen'. SOME such substring: for
    xml:lang=\"de-DE-1996\" both `de' and `de-DE' match. Until 2026-10-08
    only the prefix before the FIRST hyphen was compared, so
-   lang(\"de-DE\") over \"de-DE-1996\" was false (QT3 fn-lang-24, -25)."
-  (let ((n (length test)))
-    (and (< n (length lang))
-         (char= (char lang n) #\-)
-         (%ascii-string-equal (subseq lang 0 n) test))))
+   lang(\"de-DE\") over \"de-DE-1996\" was false (QT3 fn-lang-24, -25). Each
+   prefix is cut at its hyphen BEFORE it is folded: a folding can change the
+   length (ß is ss), so TEST's length does not say where to cut (internal record of 2026-12-12;
+   xml:lang=\"ss-AT\" matches lang(\"ß\"))."
+  (loop for hyphen = (position #\- lang) then (position #\- lang :start (1+ hyphen))
+        while hyphen
+        thereis (%lang-caseless-equal (subseq lang 0 hyphen) test)))
 
 (defun fn:|lang| (testlang &optional (node (focus-item-required)))
   "fn:lang($testlang as xs:string?, $node as node()?) => xs:boolean
 
-   F&O 3.1 §14.6.1. Returns true iff the language of NODE — as defined by
+   F&O 3.1 §13.4. Returns true iff the language of NODE — as defined by
    the xml:lang attribute on NODE or its nearest ancestor — matches
    TESTLANG either exactly or as a prefix terminated by `-` (per
-   the XML 1.0 §2.12 matching rule). Comparison is ASCII case-
-   insensitive.
+   the XML 1.0 §2.12 matching rule). Comparison is the caseless default
+   match, full case folding (%LANG-CASELESS-EQUAL; internal record of 2026-12-12).
 
    The 1-arg form uses the context node. Returns false when:
    - NODE has no xml:lang in its ancestor chain,
@@ -712,7 +750,7 @@
                      (t (princ-to-string testlang)))))
     (cond
       ((null xml-lang) (xt:xpath-bool nil))
-      ((or (%ascii-string-equal xml-lang test)
+      ((or (%lang-caseless-equal xml-lang test)
            (%lang-hyphen-prefix-p xml-lang test))
        (xt:xpath-bool t))
       (t (xt:xpath-bool nil)))))
@@ -753,7 +791,7 @@
    (or derives from it), as a list of string values — the source
    %ELEMENT-ID-VALUES adds to xml:id/host-language. Each as its typed
    value, which fn:id compares (F&O 3.1 §14.5.1): xs:ID collapses white
-   space. Until internal record plan-0739 it was the string, so an xs:ID attribute
+   space. Until internal record of 2026-12-04 it was the string, so an xs:ID attribute
    ` a ' was not the ID a, as %ELEMENT-IS-ID-VALUE has it of an element."
   (when *attribute-id-kind-fn*
     (loop for attr in (cl-xml-vocabularies/dom:attributes element)
@@ -836,7 +874,7 @@
    is always true for attributes named xml:id.” The is-id judgment
    (%NODE-ID-KIND, the evaluator's *ATTRIBUTE-ID-KIND-FN*) asks it before
    any mark or annotation, so the property is true from the parse on and
-   no observation writes it (internal record plan-0456, decision 732: until then it was
+   no observation writes it (internal record of 2026-11-22, decision of 2026-11-22: until then it was
    false wherever no schema or DTD had marked it, while fn:id found the
    element by the name, %XML-ID-VALUE)."
   (and (eq (cl-xml-vocabularies/dom:node-type node) :attribute)
@@ -852,9 +890,9 @@
    without the evaluator, the mark and the annotation. The one reading of
    the two properties: %ELEMENT-IS-ID-VALUE asks it, and so does
    fn:deep-equal's id-property and idrefs-property, which until 2026-10-08
-   were read and not applied (internal record plan-0003 S4, QT4 deep-equal-40-id-property-001).
+   were read and not applied (internal record of 2026-10-26 S4, QT4 deep-equal-40-id-property-001).
    An attribute named xml:id is :ID first, with or without the evaluator
-   (%XML-ID-ATTRIBUTE-P, internal record plan-0456)."
+   (%XML-ID-ATTRIBUTE-P, internal record of 2026-11-22)."
   (cond ((%xml-id-attribute-p node) :id)
         (*attribute-id-kind-fn* (funcall *attribute-id-kind-fn* node))
         (t (or (cl-xml-vocabularies/dom:node-id-kind node)
@@ -1150,12 +1188,12 @@
    PR 925 functions share, since 2026-10-22."
   (%xslt-name-argument name "fn:key"))
 
-;;; The xsl:key protocol (internal record plan-0747, decision 1276). fn:key, fn:map-for-key
+;;; The xsl:key protocol (internal record of 2026-12-04, decision of 2026-12-04). fn:key, fn:map-for-key
 ;;; and the index they share read xsl:key declarations and the stylesheet that
 ;;; holds them, which the XSLT layer defines and which loads after this one.
 ;;; These generic functions are what this layer asks; the XSLT layer's methods
 ;;; (src/xslt/instructions.lisp, after EVALUATE-KEY-BODY) answer for its
-;;; XSLT-KEY and XSLT-STYLESHEET. Until internal record plan-0747 every question was a
+;;; XSLT-KEY and XSLT-STYLESHEET. Until internal record of 2026-12-04 every question was a
 ;;; FIND-SYMBOL of an XSLT or evaluator name, eleven in BUILD-KEY-INDEX alone.
 (defgeneric key-declaration-name (decl)
   (:documentation "The xsl:key declaration DECL's name, resolved to `Q{uri}local' (XSLT 3.0 §20.2.1)."))
@@ -1189,7 +1227,7 @@
    wrapper encapsulating it is seen. Set by src/eval/eval.lisp when it loads;
    a key value that is a node keys by its atomized value (XSLT 3.0 §20.2.2).
    NIL in an image of this layer alone, where STRINGIFY-KEY-VALUE takes the
-   node's string value. Until internal record plan-0747 looked up by name at each call.")
+   node's string value. Until internal record of 2026-12-04 looked up by name at each call.")
 
 (defun %key-index (name source who &optional top-required top-kinds)
   "(values INDEX NAME DOC-ROOT): the index of the xsl:key named NAME over
@@ -1209,8 +1247,8 @@
    document: two packages may each declare a key `k' over the same document
    with different definitions (use-package-102).
 
-   A SOURCE of more than one item is XPTY0004 before any of that (internal record plan-0326,
-   decision 522): XSLT 3.0 §20.2.2's signature is `$top as node()', so a
+   A SOURCE of more than one item is XPTY0004 before any of that (internal record of 2026-11-16,
+   decision of 2026-11-15): XSLT 3.0 §20.2.2's signature is `$top as node()', so a
    sequence of two nodes fails the function conversion rules on its
    cardinality, as SaxonC-HE 12.9 refuses it (`A sequence of more than one
    item is not allowed as the third argument'). It was XTDE1270 `there is no
@@ -1218,7 +1256,7 @@
    stays for one node whose root is not a document node.
 
    So is the empty sequence where TOP-REQUIRED — fn:key's $top was supplied
-   (internal record plan-0337, decision 544): `node()' admits no empty sequence (XSLT 4.0's
+   (internal record of 2026-11-16, decision of 2026-11-16): `node()' admits no empty sequence (XSLT 4.0's
    fn:key `$top as node() := /' alike), where it answered from the context
    node; fn:map-for-key's `(document-node() | element())? := /' does, and
    its () is the default (`If the argument is omitted or empty, the
@@ -1227,7 +1265,7 @@
    context node'.
 
    And so is one node whose kind is not among TOP-KINDS, when the caller
-   names them (internal record plan-0349, decision 562): fn:map-for-key's `(document-node()
+   names them (internal record of 2026-11-17, decision of 2026-11-17): fn:map-for-key's `(document-node()
    | element())?' admits a document node and an element only, so an
    attribute, a text node, a comment, a processing instruction or a
    namespace node is XPTY0004 by the signature, where it answered the empty
@@ -1286,7 +1324,7 @@
       (error "fn:key called outside an XSLT transform"))
     ;; the key's index, by the one door fn:map-for-key shares (%KEY-INDEX)
     ;; a supplied $top of () is XPTY0004 there, an absent one the context
-    ;; node's tree: the call passes () as an argument (internal record plan-0337)
+    ;; node's tree: the call passes () as an argument (internal record of 2026-11-16)
     (multiple-value-bind (index name) (%key-index name source "fn:key" top-supplied)
       (let ((values (cond
                       ((null value) nil)
@@ -1318,7 +1356,7 @@
                              found)
               found))))))
 
-(defvar *key-index-representatives* (make-hash-table :test 'eq :weakness :key)
+(defvar *key-index-representatives* (host:make-hash-table* :test 'eq :weakness :key)
   "Each key index (BUILD-KEY-INDEX's hash table) to its REPRESENTATIVES:
    index key → one atomic item it was made from, for fn:map-for-key, whose
    map is keyed by atomic items where the index is keyed by their
@@ -1383,7 +1421,7 @@
   (:documentation
    "fn:apply-templates' work, run in CONTEXT, the current transform context
     (*XSLT-CURRENT-CONTEXT*): the XSLT layer, which loads after this one,
-    defines the method for its TRANSFORM-CONTEXT (internal record plan-0747, decision 1276;
+    defines the method for its TRANSFORM-CONTEXT (internal record of 2026-12-04, decision of 2026-12-04;
     until then XSLT::%FN-APPLY-TEMPLATES was looked up by name)."))
 
 (defun fn:|apply-templates| (select &optional options)
@@ -1465,7 +1503,7 @@
       ((or (and num (cl-xml-vocabularies/xnum:nan-p num))
            (and (null num) (cl-xml-vocabularies/xnum:nan-p (xt:unwrap v))))
        (list :nan (gensym)))
-      (num (cons :num (coerce num 'double-float)))
+      (num (cons :num (xn:promote-to-float num 'double-float))) ; internal record of 2026-12-08
       ;; An INSTANT keys by its place on the timeline (a timezone-less
       ;; one under the implicit timezone), per kind — `eq` on dates and
       ;; times. Until 2026-09-18 these fell to PRINC-TO-STRING, so two
@@ -1600,7 +1638,7 @@
    Walks every node in the document; evaluates each xsl:key's USE
    expression on matching nodes and populates the index. Asks the xsl:key
    protocol declared above (KEY-DECLARATION-MATCHES-P, KEY-DECLARATION-VALUE
-   …), which the XSLT layer, loaded after this one, answers: until internal record plan-0747
+   …), which the XSLT layer, loaded after this one, answers: until internal record of 2026-12-04
    it looked eleven XSLT and evaluator names up at call time."
   (unless (%valid-key-name-p name)
     (error "err:XTDE1260 — ~s is not a valid key name, or its prefix is ~
@@ -1702,13 +1740,23 @@
 
    The same shape twice in one function, once per branch, is what let
    it hide: the singleton path and the sequence path each grew their
-   own copy of the test."
+   own copy of the test.
+
+   Anything else is err:XPTY0004 (internal record of 2026-12-08, decision of 2026-12-08; until then an
+   uncoded `is not a URI'): spec:xslt-30#func-document “fn:document”: `If
+   $uri-sequence (after atomizing any nodes) contains an item other than an
+   atomic value of type xs:string, xs:anyURI, or xs:untypedAtomic then a type
+   error is raised [ERR XPTY0004]', and spec:xslt-40#func-document
+   “fn:document” the same with `an atomic item of type'. An xs:untypedAtomic
+   and an xs:anyURI unwrap to their string here, so the strings this admits
+   are exactly those three types' values."
   (let ((v (xt:unwrap u)))
     (cond
       ((stringp v) v)
       ((cl-xml-vocabularies/dom:node-p v)
        (cl-xml-vocabularies/dom:string-value v))
-      (t (error "fn:document: ~S is not a URI" u)))))
+      (t (error "err:XPTY0004 — fn:document: an item of $uri-sequence must be an ~
+                 xs:string, xs:anyURI or xs:untypedAtomic (or a node), not ~S" u)))))
 
 (defun %document-fragment (doc fragment)
   "What FRAGMENT, the fragment identifier of a URI given to fn:document,
@@ -1734,40 +1782,44 @@
              (if (listp found) found (list found))))))
 
 (defun %document-retrieve (u)
-  "The document fn:document retrieves for the URI U, through the SAME
-   execution-scope cache fn:doc reads (*DOCUMENTS-BY-URI*): the same URI
-   is the same document within one execution (F&O 3.1 §9.1.1, XSLT 3.0
-   §20.1). Until 2026-09-25 every call re-parsed, so
-   `document(('doc02.xml', $ea))//body' — $ea also 'doc02.xml' — held
-   TWO trees and the path's de-duplication could not merge them
-   (document-0107/0203: five children where the catalogue counts four;
-   found by the Rust tier's step 39). The key is the file's TRUENAME
-   when it has one: 'doc02.xml' from a string and the absolute URI a
-   node's base resolved it to are one document (document-0203); a URI
-   only a resolver answers keys as written.
+  "The document fn:document retrieves for the URI U, its fragment identifier
+   already removed: FN:|doc|'s own read of it (%DOC-OF). XSLT 3.0 §20.1
+   fn:document: `Any fragment identifier that is present in the URI reference is
+   removed, and the resulting absolute URI is cast to a string and then passed to
+   the docFO30 function defined in [Functions and Operators 3.0]. This returns a
+   document node.' So doc($u) is document($u), and the document is the one fn:doc's
+   policy gives — validated under the stylesheet's imported schemas
+   (*SOURCED-DOCUMENT-VALIDATOR*), preprocessed, its URI recorded. Until internal record of 2026-12-06
+   this function read through a path of its own: the same parse pool, but filed in
+   the execution-scope cache under the file's truename where fn:doc filed it under
+   the URI as written, so a file: URI was two documents, and fn:document's, never
+   handed to the validator, untyped beside fn:doc's typed one (internal record of 2026-12-06 F2).
+   fn:doc now files a local file under its truename (%DOC-IDENTITY-KEY), which is
+   what made 'doc02.xml' from a string and the absolute URI a node's base resolved
+   it to one document here (XSLT30TS document-0203, 2026-09-25).
 
    The EMPTY reference is the static base URI resolved (RFC 3986 §5.2.2:
    an empty reference IS its base) — the stylesheet module itself, the
    ordinary case, unless an xml:base stamped another base on the
    expression (`(:static-base-uri URI ir)', a STRING in the runtime's
    slot where the module base is a pathname): `document('')' under
-   xml:base=\"baseuri023.xml\" is that file (XSLT30TS base-uri-050)."
+   xml:base=\"baseuri023.xml\" is that file (XSLT30TS base-uri-050). The
+   stylesheet module is no document fn:doc retrieves: RESOLVE-AND-PARSE-
+   DOCUMENT answers it, as before."
   (let ((stamped (and *xpath-runtime* (xpath-runtime-xslt-base-uri *xpath-runtime*))))
     (when (and (zerop (length u)) (stringp stamped))
       (return-from %document-retrieve (%document-retrieve stamped))))
   ;; a URI this transformation has written is XTDE1500 (XSLT 3.0 §25.2):
-  ;; internal record plan-0665
+  ;; internal record of 2026-11-30
   (refuse-read-of-written-resource u "fn:document")
-  (let ((key (documents-by-uri-key
-              (or (and (plusp (length u))
-                       (ignore-errors (let ((p (probe-file (%document-path u))))
-                                        (and p (namestring p)))))
-                  u))))
-    (or (and *documents-by-uri* (gethash key *documents-by-uri*))
-        (let ((doc (preprocess-source-document (resolve-and-parse-document u))))
-          (when (and doc *documents-by-uri*)
-            (setf (gethash key *documents-by-uri*) doc))
-          doc))))
+  (if (zerop (length u))
+      (let ((key (documents-by-uri-key u)))
+        (or (and *documents-by-uri* (gethash key *documents-by-uri*))
+            (let ((doc (preprocess-source-document (resolve-and-parse-document u))))
+              (when (and doc *documents-by-uri*)
+                (setf (gethash key *documents-by-uri*) doc))
+              doc)))
+      (%doc-of u)))
 
 (defvar *document-validation-hook* nil
   "Bound by the XSLT transform to (lambda (doc xsd-validation) doc'): DOC as
@@ -1792,7 +1844,7 @@
 
 (defvar *xinclude-hook* nil
   "Installed by the XInclude system (XINCLUDE::EXPAND-FOR-FN-OPTION, the
-   F&O facade over internal record plan-0541's core): (lambda (doc base-uri function) doc')
+   F&O facade over internal record of 2026-11-25's core): (lambda (doc base-uri function) doc')
    — DOC with its xi:include elements expanded, BASE-URI what its hrefs
    resolve against, FUNCTION naming the door in its errors. The xinclude
    option of fn:doc, fn:doc-available, fn:parse-xml and XSLT's fn:document
@@ -1801,7 +1853,7 @@
    and no XInclude processor is available then a dynamic error is raised'
    — NIL without that system, and the option is then err:FODC0013
    (%REFUSE-UNEXPANDED-XINCLUDE); fn:system-properties' supports-xinclude
-   answers whether it is installed (internal record plan-0542, decision 894).")
+   answers whether it is installed (internal record of 2026-11-26, decision of 2026-11-25).")
 
 (defun %document-node-base (node u base-node)
   "The base URI fn:document resolves the reference U against when NODE
@@ -1830,7 +1882,7 @@
    which case the failing URI will not contribute any nodes to the result
    of the document function.' NIL, the default, signals; a host binds it
    true to choose the recovery — the XSLT 3.0 test driver does for a case
-   declaring <ignore_doc_failure/> (internal record plan-0154 S2). Only the retrieval is
+   declaring <ignore_doc_failure/> (internal record of 2026-11-09 S2). Only the retrieval is
    recovered: the fragment identifier's error (XTDE1160) and a relative
    reference with no base (XTDE1162) are the document function's own.")
 
@@ -1842,9 +1894,9 @@
    resolves no URI (libxslt: count(document('', /foo)) is 0 when the
    source has no foo; WPT df-invalid-base). NIL, the default, keeps this
    engine's reading, which drops the empty argument and resolves against
-   the stylesheet's base at every version (internal record plan-0632 S1: 1, where XSLT 3.0
+   the stylesheet's base at every version (internal record of 2026-11-29 S1: 1, where XSLT 3.0
    §20.1's $base-node as node() would make it a type error); the browser
-   profile (XSLT:+HOST-PROFILES+' :browser, decision 1066) binds it
+   profile (XSLT:+HOST-PROFILES+' :browser, decision of 2026-11-29) binds it
    true.")
 
 (defun %document-retrieval (thunk)
@@ -1854,6 +1906,55 @@
       (handler-case (funcall thunk)
         (error () nil))
       (funcall thunk)))
+
+(defun %document-read-without-policy (thunk)
+  "THUNK's reads made with no sourced-document validation: a call of fn:doc,
+   fn:document (or fn:doc-available, fn:parse-xml) that supplied an options map
+   (%WITH-OPTIONS-READ-POLICY). Its xsd-validation option governs validation, and its
+   absence is skip: spec:fn-40#func-doc “fn:doc”, of xsd-validation, `The effect of
+   requesting validation is the same as invoking the doc function without
+   validation, and then applying an XQuery validate expression to the result',
+   `Default: \"skip\"', `skip No XSD validation takes place' — fn:document's table is
+   fn:doc's (spec:xslt-40#func-document “fn:document”, `Default: skip'). So CL's own lax
+   policy under the imported schemas (*SOURCED-DOCUMENT-VALIDATOR*) is not applied, as
+   it is not to an instruction read that asks none (XSLT::%INSTRUCTION-READ-DOCUMENT):
+   filed under a scope of its own and parsed afresh, since that validation annotates the
+   parse it is handed where it stands. Until internal record of 2026-12-06 fn:document never met the
+   validator at all (internal record of 2026-12-06 F2); routed through fn:doc's read, it met it here too,
+   and XSLT40 document-4063 (`{'xsd-validation':'skip'}') counted typed books. Until
+   internal record of 2026-12-07 only fn:document's read was bound here: fn:doc with options kept the lax
+   policy, and fn:document's strip-space 'none' re-read escaped it."
+  (let ((outer *source-document-scope*))
+    (let ((*sourced-document-validator* nil)
+          (*retrieved-documents* (make-hash-table :test 'equal))
+          (*source-document-scope* (lambda () (list :unvalidated (and outer (funcall outer))))))
+      (funcall thunk))))
+
+(defun %options-map-supplied-p (opts)
+  "Whether the call whose options OPTS are (%XML-PARSE-OPTIONS' plist) supplied an options
+   map — any map, the empty one included: OPTS is NIL exactly when it did not (fn:doc's,
+   fn:doc-available's and fn:parse-xml's $options absent or (), fn:document's second argument
+   absent or a node). The one test of decision of 2026-12-07 (internal record of 2026-12-06 question 1, internal record of 2026-12-07):
+   spec:fn-40#func-doc “fn:doc” gives xsd-validation `Default: \"skip\"', and its change note,
+   `An implementation may provide configuration options designed to retain
+   backwards-compatible behavior when no explicit options are supplied', is what keeps the
+   imported schemas' lax policy (decisions of 2026-12-06 and 2026-12-06) for a call with none."
+  (and opts t))
+
+(defun %with-options-read-policy (opts fetch)
+  "FETCH, a document read with the options OPTS, under the validation policy they give
+   it: with an options map supplied (%OPTIONS-MAP-SUPPLIED-P), no sourced-document
+   validation (%DOCUMENT-READ-WITHOUT-POLICY), the option's own xsd-validation alone
+   deciding (internal record of 2026-12-07); with none, the policy in force (*SOURCED-DOCUMENT-VALIDATOR*).
+   Called by FN::%WITH-EXTERNAL-TRUST, the door fn:doc, fn:document, fn:doc-available and
+   fn:parse-xml all pass with their options, so every read the call makes — fn:doc's
+   nested read, strip-space 'none''s re-read (%APPLY-DOC-OPTIONS), an xi:include's — is
+   inside it, and fn:doc($u, $map) and fn:document($u, $map) meet one rule (internal record of 2026-12-07).
+   fn:parse-xml never meets the policy (it does not pass RECORD-DOCUMENT-URI); for
+   fn:doc-available the answer cannot change, lax never failing a read."
+  (if (%options-map-supplied-p opts)
+      (%document-read-without-policy fetch)
+      (funcall fetch)))
 
 (defun %document-item (item base-node option-base opts)
   "The document (or the fragment of it) fn:document answers for one ITEM
@@ -1877,6 +1978,9 @@
          (let ((target (if node-base (xt:unwrap (fn:|resolve-uri| u node-base)) u)))
            (%document-retrieval
             (lambda ()
+              ;; with an options map, read under FN:|DOCUMENT|'s
+              ;; %WITH-EXTERNAL-TRUST, which gives the read its policy
+              ;; (%WITH-OPTIONS-READ-POLICY: none, internal record of 2026-12-07)
               (if opts
                   (%document-with-options (if (getf opts :dtd-validation)
                                               (%with-dtd-validation target "fn:document"
@@ -1894,13 +1998,18 @@
   "fn:document($uri-sequence, $base-node?) => node()*
 
    M7 subset: accept a single URI string (or one cast from a node)
-   and parse it to an STP document. Relative URIs resolve against
-   the runtime's xslt-base-uri. Missing files raise FODC0002.
+   and retrieve it as fn:doc does (%DOCUMENT-RETRIEVE). Relative URIs
+   resolve against the runtime's xslt-base-uri. Missing files raise FODC0002.
 
    Per XSLT 1.0/2.0 §12.1, document('') refers to the principal
    stylesheet module — i.e. the stylesheet's own source document.
    We resolve it via the xpath-runtime's xslt-stylesheet pointer
    (populated at compile time with the parsed stylesheet root)."
+  ;; the second argument's type, at the level in force (internal record of 2026-12-08,
+  ;; decision of 2026-12-07): refused before any URI is read, and before an options
+  ;; map is (a map is a 4.0 region's only: internal record of 2026-12-08, decision of 2026-12-08)
+  (when base-supplied-p
+    (%document-second-argument base))
   (let* ((items (cond ((null uri) nil)
                       ;; an empty base node-set resolves no URI, for a 1.0
                       ;; host (*DOCUMENT-EMPTY-BASE-RESOLVES-NOTHING*)
@@ -1949,7 +2058,7 @@
     ;; 4.0 spec:xslt-40#func-document “fn:document”'s option, `false by default', so an absent one is false
     ;; under 4.0 and a needed external resource is err:FODC0016 — under
     ;; 3.1 fn:doc's err:FODC0002, the resource that cannot be retrieved
-    ;; (EXTERNAL-REFUSAL-CODE; internal record plan-0687)
+    ;; (EXTERNAL-REFUSAL-CODE; internal record of 2026-12-01)
     (let ((docs (%with-external-trust
                  opts "fn:document"
                  (lambda ()
@@ -1982,8 +2091,8 @@
 (defgeneric stylesheet-document (stylesheet)
   (:documentation
    "STYLESHEET's own parsed document, or NIL: the XSLT layer, which loads
-    after this one, defines the method for its XSLT-STYLESHEET (internal record plan-0747,
-    decision 1276; until then its accessor was looked up by name).")
+    after this one, defines the method for its XSLT-STYLESHEET (internal record of 2026-12-04,
+    decision of 2026-12-04; until then its accessor was looked up by name).")
   (:method ((stylesheet t)) nil))
 
 (defun stylesheet-source-document ()
@@ -2051,7 +2160,7 @@
   "The file-system path the non-empty URI names: merged against the
    runtime's xslt-base-uri when it is relative, else read as it stands —
    once DOM:*TRUST-LOCAL-FILES* admits it (REFUSE-UNTRUSTED-FILE: FODC0016
-   otherwise, before the file is probed; internal record plan-0147). Every caller is about
+   otherwise, before the file is probed; internal record of 2026-11-09). Every caller is about
    to touch the path: RESOLVE-AND-PARSE-DOCUMENT, fn:document's cache key,
    dtd-validation's re-parse."
   (refuse-untrusted-file
@@ -2088,10 +2197,10 @@
    when there is none or it declines — the FIRST source
    RESOLVE-AND-PARSE-DOCUMENT reads URI from. One function for that fetch
    and for the dtd-validation door (%DTD-RESOURCE-HOW), so the door asks
-   the resolver what, and when, the fetch asks it: until internal record plan-0642 the door
+   the resolver what, and when, the fetch asks it: until internal record of 2026-12-01 the door
    read an existing file first, and a URI a resolver and a file both
    answered was judged as the file and returned from the resolver
-   (decision 1076). THE DOOR (internal record plan-0390, decision 648): a foreign document
+   (decision of 2026-11-29). THE DOOR (internal record of 2026-11-19, decision of 2026-11-19): a foreign document
    the resolver answers is admitted — one piece copy a document — and the
    caller gets its own nodes back at the exits (ORIGIN-VALUE)."
   (let ((resolver (and *xpath-runtime* (xpath-runtime-document-resolver *xpath-runtime*))))
@@ -2132,7 +2241,7 @@
     ((and *retrieved-documents* (gethash (%doc-cache-key uri) *retrieved-documents*)))
     (t
      ;; the resolver first, asked as the dtd-validation door asks it
-     ;; (%RESOLVER-DOCUMENT, internal record plan-0642)
+     ;; (%RESOLVER-DOCUMENT, internal record of 2026-12-01)
      (let ((from-resolver (%resolver-document uri)))
        (when from-resolver
          (when *retrieved-documents*
@@ -2180,7 +2289,7 @@
    results concatenated (XPath 3.1 §2.4.2 Atomization). The pending items
    are a stack on the heap — an array's members, a carrier's items, pushed
    so they are atomized in order — and only what is neither an array nor
-   a carrier goes to FN:|data| itself: until internal record plan-0605 (decision 1022) the
+   a carrier goes to FN:|data| itself: until internal record of 2026-11-28 (decision of 2026-11-27) the
    arm called FN:|data| a member, a frame a level, and 21,172 nested
    arrays ended the image."
   (let* ((head (list nil)) (tail head)
@@ -2454,11 +2563,11 @@
    of these values was no map(xs:string, xs:anyURI) — map members get no
    function conversion (QT3 analyzeString-028).
 
-   PREFIX is the converted argument (internal record plan-0132 S2): an xs:string under 3.1,
+   PREFIX is the converted argument (internal record of 2026-11-09 S2): an xs:string under 3.1,
    and under 4.0 an xs:NCName or the enum('') string, its declared type
    (xs:NCName | enum(''))? read at the door — so it is unwrapped here."
   ;; below 4.0 a prefix is an xs:string, and one with whitespace at an edge is
-  ;; no prefix in scope: it is answered as the trimmed one is, or "" (internal record plan-0727)
+  ;; no prefix in scope: it is answered as the trimmed one is, or "" (internal record of 2026-12-03)
   (let ((text (and prefix (xt:unwrap prefix))))
     (when (and (stringp text) (string/= text (string-trim '(#\Space #\Tab #\Newline #\Return) text)))
       (cl-xml-vocabularies/dom:note-conformance :prefix-with-whitespace)))
@@ -2900,19 +3009,27 @@
                        (or (cl-xml-vocabularies/dom:namespace-uri b) ""))))))
 
 (defun %path-position (node)
-  "NODE's 1-based position among its preceding %PATH-LIKE-P siblings: the
-   like children before the TAIL NAV:PARENT-IF-CHILD answers (internal record plan-0319,
-   decision 512), and 1 for a node that is no child of its parent. Only
+  "NODE's 1-based position among its preceding %PATH-LIKE-P siblings: 1 +
+   the like siblings NAV:MAP-PRECEDING-SIBLINGS walks back over (internal record of 2026-12-08,
+   decision of 2026-12-08), and 1 for a node that is no child of its parent. Only
    %PATH-INDEX asks it, for an element, a text, a comment or a processing
    instruction, each a child when it has a parent: an attribute, a
    namespace node and a JNode — the item axis's J among them — write no
-   position (%PATH-STEP), so no answer moved. Until then it asked
-   POSITION among the parent's children itself, 0 when absent."
-  (multiple-value-bind (parent children tail) (cl-xml-vocabularies/dom:parent-if-child node)
-    (declare (ignore parent))
-    (1+ (loop for c on children
-              until (eq c tail)
-              count (%path-like-p (car c) node)))))
+   position (%PATH-STEP), so no answer moved. Until internal record of 2026-11-15 it asked
+   POSITION among the parent's children itself, 0 when absent; until
+   internal record of 2026-12-08 it counted the children before the TAIL NAV:PARENT-IF-CHILD
+   answers, the parent's whole child list built for every step of every
+   path (31 µs from the FIRST of 10,000 children, internal record of 2026-12-08/s1-cells.txt).
+   A scaffold element's like siblings are those with its expanded name,
+   counted on the columns (DOM:SLICE-SAME-NAME-COUNT-BEFORE)."
+  (if (and (cl-xml-vocabularies/dom:slice-node-p node)
+           (eq (cl-xml-vocabularies/dom:node-type node) :element))
+      (1+ (cl-xml-vocabularies/dom:slice-same-name-count-before node :siblings t))
+      (let ((k 1))
+        (cl-xml-vocabularies/dom:map-preceding-siblings
+         (lambda (c) (when (%path-like-p c node) (incf k)))
+         node)
+        k)))
 
 (defun %path-options (options)
   "spec:fn-40#func-path “fn:path”'s $options read into a plist (:LEXICAL B
@@ -2925,13 +3042,23 @@
    conventions coerce to the declared type, afl-fl C4 2026-10-12)."
   (let ((map (%options-map options '("origin" "lexical" "namespaces" "indexes") "fn:path")))
     (when map
-      (let ((ns (%option-value map "namespaces"))
+      ;; `namespaces', `Type: map((xs:NCName | enum('')), xs:anyURI)?', converted by the
+      ;; converter every option shares (%OPTION-COERCED): each key coerced to the choice,
+      ;; each value to xs:anyURI, so map{1: 'u'}, map{'1x': 'u'}, map{'p': 1} and two URIs
+      ;; are XPTY0004. Until 2026-12-06 any map was taken and its keys and values printed
+      ;; (internal record of 2026-12-06, decision of 2026-12-06)
+      (let ((ns (let ((v (%option-coerced map "namespaces" "map((xs:NCName | enum('')), xs:anyURI)?"
+                                           "fn:path")))
+                  (if (consp v) (car v) v)))
             (origin (%option-value map "origin")))
         (unless (or (null ns) (xm:xdm-map-p ns))
           (coded-error "err:XPTY0004 — fn:path: the option \"namespaces\" must be a map, not ~s" ns))
         ;; `Type: node()?' — a GNode, so a JNode origin (J5, 2026-10-15)
         (unless (or (null origin) (cl-xml-vocabularies/dom:gnode-p origin))
-          (coded-error "err:XPTY0004 — fn:path: the option \"origin\" must be a node, not ~s" origin))
+          ;; the value by its lexical form (MESSAGE-VALUE, internal record of 2026-11-01's door): until
+          ;; 2026-12-06 a map or a function printed as a Lisp object with its address (internal record of 2026-12-06)
+          (coded-error "err:XPTY0004 — fn:path: the option \"origin\" must be a node, not ~a"
+                       (message-value origin)))
         (list :lexical (%option-boolean map "lexical" "fn:path" nil)
               :indexes (%option-boolean map "indexes" "fn:path" t)
               :namespaces (if ns
@@ -3230,7 +3357,7 @@
    language used when creating human-readable output … if no other language
    is requested'. \"en\" unless the host binds another: the QT3 driver binds
    the one a case's default-language dependency names (default-language-006,
-   fr-CA). A constant until internal record plan-0154 S2 (2026-11-09), when the harness could
+   fr-CA). A constant until internal record of 2026-11-09 S2 (2026-11-09), when the harness could
    only decline such a case. fn:default-language reads it; the format-*
    family's absent $language does not yet (context-table :DEFAULT-LANGUAGE).")
 
@@ -3253,7 +3380,7 @@
    (environment-variable-005/006, fn-available-environment-variables-011),
    rather than writing them into the process environment. Read only by
    trusted code: untrusted code sees no environment at all
-   (DOM:*TRUST-ENVIRONMENT*; decision 519, internal record plan-0324).")
+   (DOM:*TRUST-ENVIRONMENT*; decision of 2026-11-15, internal record of 2026-11-15).")
 
 (defun fn:|environment-variable| (name)
   "fn:environment-variable($name as xs:string) => xs:string?
@@ -3263,7 +3390,7 @@
    variables listed came back as the empty sequence (QT3 fn-available-
    environment-variables-006/007, 2026-10-07). Untrusted code
    (DOM:*TRUST-ENVIRONMENT* NIL) sees none: the empty sequence for every
-   name (decision 519, internal record plan-0324)."
+   name (decision of 2026-11-15, internal record of 2026-11-15)."
   (let ((n (to-xpath-string name)))
     (cond ((not cl-xml-vocabularies/dom:*trust-environment*) nil)
           ((eq *environment-variables* :process) (uiop:getenv n))
@@ -3272,16 +3399,15 @@
 (defun fn:|available-environment-variables| ()
   "fn:available-environment-variables() => xs:string* — the names
    *ENVIRONMENT-VARIABLES* holds — none in untrusted code
-   (DOM:*TRUST-ENVIRONMENT* NIL; decision 519, internal record plan-0324): F&O 4.0's
+   (DOM:*TRUST-ENVIRONMENT* NIL; decision of 2026-11-15, internal record of 2026-11-15): F&O 4.0's
    fn:available-environment-variables, `If access to environment variables
    has been disabled, fn:available-environment-variables always returns the
    empty sequence'."
   (cond ((not cl-xml-vocabularies/dom:*trust-environment*) nil)
         ((eq *environment-variables* :process)
-         #+sbcl (mapcar (lambda (entry)
-                          (subseq entry 0 (or (position #\= entry) (length entry))))
-                        (sb-ext:posix-environ))
-         #-sbcl nil)
+         (mapcar (lambda (entry)
+                   (subseq entry 0 (or (position #\= entry) (length entry))))
+                 (host:posix-environ)))
         (t (mapcar #'car *environment-variables*))))
 
 ;;; ===================================================================
@@ -3308,14 +3434,14 @@
 (defparameter +xsl-system-properties+
   `(("version"                          . "3.0")
     ("vendor"                           . "cl-xml-vocabularies")
-    ;; The project's own URL (decision 722, 2026-11-22: the repository's
+    ;; The project's own URL (decision of 2026-11-21, 2026-11-22: the repository's
     ;; address), read from the primary .asd's :homepage when this is
     ;; loaded: that line is the one place a hosting URL is written
     ;; (tools/home-url-scan.sh), so a move of home is still one edit.
     ("vendor-url"                       . ,(asdf:system-homepage
                                              (asdf:find-system "cl-xml-vocabularies")))
     ("product-name"                     . "cl-xml-vocabularies")
-    ("product-version"                  . "0.1.0")
+    ("product-version"                  . "0.2.0")
     ;; Answered `yes` on 2026-08-14, the day xsl:import-schema started
     ;; LOADING schemas into the XSD registry (schema-aware slice 2 —
     ;; narrative/schema-aware-2026-08). The claim is ahead of the
@@ -3390,7 +3516,7 @@
   "A function of no arguments answering whether xsl:evaluate is enabled
    (XSLT::*DYNAMIC-EVALUATION-ENABLED*, in force where it is called), filled
    by the XSLT layer, which loads after this file; NIL in an engine without
-   it, where xsl:evaluate is not available. Until internal record plan-0747 (decision 1276)
+   it, where xsl:evaluate is not available. Until internal record of 2026-12-04 (decision of 2026-12-04)
    the switch was looked up by name.")
 
 (defun dynamic-evaluation-available-p ()
@@ -3414,7 +3540,7 @@
   "A function of no arguments answering the processor's level, the
    evaluator's EVAL::*XSLT-PROCESSOR-VERSION* in force where it is called
    (:3.0 or :4.0), filled by the evaluator, which loads after this file; NIL
-   without it. Until internal record plan-0747 (decision 1276) looked up by name.")
+   without it. Until internal record of 2026-12-04 (decision of 2026-12-04) looked up by name.")
 
 (defun xsl-system-property-value (local)
   "This processor's answer for the XSLT-namespace system property LOCAL, or
@@ -3430,7 +3556,7 @@
    implementations conforming to the version of XSLT specified by this
    document, this is the string \"4.0\"', and the same of xsl:xpath-version.
    Until 2026-10-08 the table's 3.0 and 3.1 were the answer at every level
-   (internal record plan-0003 S10, XSLT 4.0 system-property-001a, -015a). Reached through
+   (internal record of 2026-10-26 S10, XSLT 4.0 system-property-001a, -015a). Reached through
    *PROCESSOR-VERSION-READER*, as DYNAMIC-EVALUATION-AVAILABLE-P reaches a
    later layer's switch: the evaluator loads after this file and fills it. The one reader of the table
    for a value: FN:SYSTEM-PROPERTY and fn:system-properties' XSLT entries
@@ -3485,7 +3611,7 @@
    COMPILER): the expanded name, and the symbol of the XSLT compiler's
    function that compiles such an element to IR — registered by the XSLT
    system when it loads, as *XSLT-ELEMENT-NAMES* is. One today: EXSLT
-   common's exsl:document (REGISTER-EXSLT-COMMON; decision 1084, internal record plan-0643).
+   common's exsl:document (REGISTER-EXSLT-COMMON; decision of 2026-11-29, internal record of 2026-11-29).
    fn:element-available and the compiler's extension-instruction door both
    ask EXTENSION-ELEMENT-IMPLEMENTATION, so `available' and `compiled as
    implemented' cannot disagree (XSLT 3.0 §24.2, Extension Instructions).")
@@ -3496,7 +3622,7 @@
    as an extension instruction with no implementation — its xsl:fallback,
    or XTDE1450 (XSLT 3.0 §24.2.3, Fallback). NIL by default; the browser
    profile binds it T (CALL-WITH-HOST-PROFILE :browser), since browsers
-   ship exsl:node-set alone of EXSLT (decision 1084, internal record plan-0643).")
+   ship exsl:node-set alone of EXSLT (decision of 2026-11-29, internal record of 2026-11-29).")
 
 (defun extension-element-implementation (uri local)
   "The COMPILER of the implemented extension element {URI}LOCAL
@@ -3587,13 +3713,20 @@
    context reaches here through *STATIC-NAMESPACE-BINDINGS*, which a
    host may not have bound, and system-property('xsl:version') must
    not depend on that."
+  ;; in a stylesheet expression, its element's in-scope namespaces ONLY
+  ;; (NAV:RESOLVE-LEXICAL-QNAME-PREFIX, SCOPED): neither the stylesheet-wide
+  ;; union nor the xsl / fn / xs fallback below, which is for a host with
+  ;; no static context at all (internal record of 2026-12-13)
   (if (and (consp prefix) (eq (car prefix) :uri))
       (second prefix)
-      (or (cl-xml-vocabularies/dom:resolve-name-test-prefix prefix nil)
-          (cond ((equal prefix "xsl") +xsl-namespace-uri+)
-                ((equal prefix "fn")  "http://www.w3.org/2005/xpath-functions")
-                ((member prefix '("xs" "xsd") :test #'equal)
-                 "http://www.w3.org/2001/XMLSchema")))))
+      (multiple-value-bind (uri scoped)
+          (cl-xml-vocabularies/dom:resolve-lexical-qname-prefix prefix)
+        (or uri
+            (and (not scoped)
+                 (cond ((equal prefix "xsl") +xsl-namespace-uri+)
+                       ((equal prefix "fn")  "http://www.w3.org/2005/xpath-functions")
+                       ((member prefix '("xs" "xsd") :test #'equal)
+                        "http://www.w3.org/2001/XMLSchema")))))))
 
 (defun fn:|system-property| (name)
   "fn:system-property($property-name as xs:string) => xs:string
@@ -3615,10 +3748,17 @@
    The override is applied to the TABLE's value rather than replacing
    it: the table entry is the capability claim, which is still what a
    static expression is told, and FN:AVAILABLE-SYSTEM-PROPERTIES must
-   go on listing the property whatever its current value."
+   go on listing the property whatever its current value.
+
+   ONE PROPERTY IS THE ENGINE'S OWN: `Q{urn:cl-xml-vocabularies:readings}profile' answers
+   the readings in force (READING-PROFILE-DESCRIPTION: `default', or the bundle and every
+   setting it departs by) — internal record of 2026-12-09, decision of 2026-12-06. The spec leaves a property outside
+   XSLT's namespace to the implementation."
   (multiple-value-bind (prefix local)
       (%static-qname-parts name "XTDE1390" "fn:system-property")
     (let ((uri (if prefix (%resolve-static-prefix prefix) "")))
+      (when (and (equal uri cl-xml-vocabularies/dom:+readings-namespace+) (equal local "profile"))
+        (return-from fn:|system-property| (cl-xml-vocabularies/dom:reading-profile-description)))
       (if (and (equal uri +xsl-namespace-uri+)
                (equal local "supports-dynamic-evaluation")
                (not (dynamic-evaluation-available-p)))
@@ -3642,16 +3782,20 @@
 
    Every property system-property would answer non-empty for — which
    is the relation the spec states, and the reason both read one
-   table rather than two lists that can disagree."
-  (mapcar (lambda (entry)
-            (make-xpath-qname +xsl-namespace-uri+ (car entry) "xsl"))
-          +xsl-system-properties+))
+   table rather than two lists that can disagree. The engine's own
+   `Q{urn:cl-xml-vocabularies:readings}profile' too, which system-property
+   answers outside the table (internal record of 2026-12-09, decision of 2026-12-09; no W3C case counts
+   or lists the whole sequence)."
+  (append (mapcar (lambda (entry)
+                    (make-xpath-qname +xsl-namespace-uri+ (car entry) "xsl"))
+                  +xsl-system-properties+)
+          (list (make-xpath-qname cl-xml-vocabularies/dom:+readings-namespace+ "profile" "rd"))))
 
 (defvar *xslt-only-functions* nil
   "The evaluator's +XSLT-ONLY-FUNCTIONS+ (XSLT 3.0 appendix G.2 less F&O
    3.1's), filled by the evaluator, which loads after this file. NIL means
    it did not, which %EXCLUDED-FROM-STATIC-CONTEXT-P refuses rather than read
-   as an empty table. Until internal record plan-0747 (decision 1276) looked up by name.")
+   as an empty table. Until internal record of 2026-12-04 (decision of 2026-12-04) looked up by name.")
 
 (defun %excluded-from-static-context-p (uri local)
   "Inside a STATIC EXPRESSION (*IN-STATIC-EXPRESSION*), is the standard
@@ -3705,14 +3849,84 @@
    functions.tentative cells. An extension function's answer (exsl:node-set)
    is unchanged, and a call is unchanged: the switch moves the answer only.
    NIL, the default, answers from the static context at every version; the
-   browser profile (XSLT:+HOST-PROFILES+' :browser, decision 1066) binds it
+   browser profile (XSLT:+HOST-PROFILES+' :browser, decision of 2026-11-29) binds it
    true.")
 
 (defvar *xpath-1.0-compat-reader* nil
   "A function of no arguments answering whether XPath 1.0 compatibility
    mode is in force where it is called (EVAL::*XPATH-1.0-COMPAT*), filled by
    the evaluator, which loads after this file; NIL without it. Until
-   internal record plan-0747 (decision 1276) the variable was looked up by name.")
+   internal record of 2026-12-04 (decision of 2026-12-04) the variable was looked up by name.")
+
+;; FN:|DOCUMENT|'s door for its second argument; here, below the reader it
+;; asks for XPath 1.0 compatibility mode, so the variable is declared where
+;; the function is compiled (internal record of 2026-12-08).
+(defun %document-second-argument (base)
+  "Refuse fn:document's second argument BASE (as the call door hands it: NIL
+   for the empty sequence, one item, or a list of items) when it does not
+   match the parameter's type at the level in force (CK:*LANGUAGE-VERSION*),
+   with err:XPTY0004; otherwise return NIL. FN:|DOCUMENT| calls it only when a
+   second argument was supplied.
+
+   No declared signature reaches this position: the F&O signature index holds
+   no XSLT function, and *FN-ARG-CONVENTIONS* gives it :node, which unwraps a
+   singleton and refuses nothing. Until internal record of 2026-12-08 the function took the first
+   item of a list and ignored anything that was not a node, so `()', a string
+   and two nodes each resolved against the static base (internal record of 2026-12-07 F9; decision
+   1736, matching the port's decision of 2026-12-07).
+
+   At 3.0 the type is node(): spec:xslt-30#func-document “fn:document”: `The
+   XPath rules for function calling ensure that it is a type error if the
+   supplied value of the second argument is anything other than a single
+   node', and spec:xpath-31#id-function-conversion-rules “Function Conversion
+   Rules”: `If, after the above conversions, the resulting value does not
+   match the expected type according to the rules for SequenceType Matching,
+   a type error is raised [err:XPTY0004]'. So an options map is refused at 3.0
+   (internal record of 2026-12-08, decision of 2026-12-08, settling internal record of 2026-12-07's question 2 and decision
+   1803; until then a map was read at every level): the map is fn:doc#2's,
+   and the two arrive together, at 4.0.
+
+   At 4.0 the type is (map(*)|node())?: spec:xslt-40#func-document
+   “fn:document”: `The second argument, if present, may be either a node, or
+   an options map' — so the empty sequence matches, a map is read by fn:doc#2's
+   reader (%XML-PARSE-OPTIONS) under its policy (%WITH-EXTERNAL-TRUST), and a
+   string or two nodes do not (spec:xpath-40#id-eval-static-function-call: `a type error will be
+   raised if the value (after coercion) does not match the required type').
+
+   In XPath 1.0 compatibility mode (*XPATH-1.0-COMPAT-READER*) the value is
+   first replaced by its first item, and that is judged as above (internal record of 2026-12-08,
+   decision of 2026-12-08; until then the mode admitted anything):
+   spec:xslt-30#func-document “fn:document”: `If XPath 1.0 compatibility mode is enabled, then a
+   sequence of nodes may be supplied, and the first node in the sequence will
+   be used', and spec:xpath-31#id-function-conversion-rules “Function
+   Conversion Rules”: `If the expected type calls for a single item or
+   optional single item (examples: ... node(), node()?, ...), then the value V
+   is effectively replaced by V[1]' — so two nodes take the first, and the
+   empty sequence, a string and an integer are still refused at 3.0. node() is
+   neither xs:string nor xs:double, so the mode's string() and number()
+   conversions do not reach it.
+
+   Left as it was: the 1.0 host's empty node-set
+   (*DOCUMENT-EMPTY-BASE-RESOLVES-NOTHING*)."
+  (let* ((all (mapcar #'xt:unwrap (if (listp base) base (list base))))
+         (items (if (and all *xpath-1.0-compat-reader* (funcall *xpath-1.0-compat-reader*))
+                    (list (first all))
+                    all))
+         (at-40 (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0))
+         ;; an options map only in a 4.0 region (internal record of 2026-12-08, decision of 2026-12-08)
+         (fits (every (lambda (item)
+                        (or (cl-xml-vocabularies/dom:node-p item) (and at-40 (xm:xdm-map-p item))))
+                      items)))
+    (unless (or (and (null items) *document-empty-base-resolves-nothing*)
+                (and fits (if at-40 (<= (length items) 1) (= (length items) 1))))
+      (error "err:XPTY0004 — fn:document: the second argument must be ~:[a single node~;~
+              a node, an options map or the empty sequence~], not ~a"
+             at-40
+             (cond ((null items) "the empty sequence")
+                   ((cdr items) (format nil "a sequence of ~D items" (length items)))
+                   ((and (not at-40) (xm:xdm-map-p (first items)))
+                    "an options map (a 4.0 region's only)")
+                   (t "an item that is neither a node nor a map"))))))
 
 (defun %outside-xslt10-set-p (uri local)
   "Under *FUNCTION-AVAILABLE-XSLT10-SET* and XPath 1.0 compatibility mode
@@ -3729,7 +3943,7 @@
   "The evaluator's named-function lookup, (QNAME ARITY) to a function item or
    NIL — EVAL::LOOKUP-NAMED-FUNCTION-AS-ITEM's symbol, the one fn:function-
    lookup asks — filled by the evaluator, which loads after this file; NIL
-   without it, where nothing is available. Until internal record plan-0747 (decision 1276)
+   without it, where nothing is available. Until internal record of 2026-12-04 (decision of 2026-12-04)
    looked up by name.")
 
 (defun fn:|function-available| (name &optional arity)
@@ -3776,7 +3990,7 @@
 
    True for an xsl: element this compiler implements, and for an
    extension element it implements (*EXTENSION-ELEMENTS*: EXSLT common's
-   exsl:document since internal record plan-0643, decision 1084) unless the host withholds
+   exsl:document since internal record of 2026-11-29, decision of 2026-11-29) unless the host withholds
    them. Everything else — every other extension namespace's element — is
    false.
 
@@ -3826,7 +4040,7 @@
 (defvar *schema-type-finder* nil
   "The evaluator's FIND-IN-SCOPE-SCHEMA-TYPE, (URI LOCAL) to the schema type
    an xsl:import-schema put in scope or NIL, filled by the evaluator, which
-   loads after this file; NIL without it. Until internal record plan-0747 (decision 1276)
+   loads after this file; NIL without it. Until internal record of 2026-12-04 (decision of 2026-12-04)
    looked up by name.")
 
 (defun fn:|type-available| (name)

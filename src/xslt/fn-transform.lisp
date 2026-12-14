@@ -67,7 +67,7 @@
    of the call (F&O 3.1 §16.3.2: `resolved against the static base URI of the
    fn:transform function call'), else the working directory."
   (or (cl-xml-vocabularies/fn:static-base-local-path)
-      *default-pathname-defaults*))
+      (host:default-directory)))
 
 (defun %fn-transform-resolve (href)
   "HREF, a stylesheet or package location, as a pathname. A URI the host
@@ -120,22 +120,31 @@
    table), so a node whose base URI is such a URI carries it. Until
    2026-10-21 only stylesheet-location's was read, and the node's became
    a module PATHNAME (QT3 fn-transform-42)."
-  (multiple-value-bind (v present) (%fn-transform-option options "stylesheet-base-uri")
-    (if present
-        (let ((href (%fn-transform-string (if (and (consp v) (null (cdr v))) (car v) v))))
-          (or (%fn-transform-uri-base href) (%fn-transform-resolve href)))
-        (let ((location (%fn-transform-single options "stylesheet-location"))
+  (let ((href (cl-xml-vocabularies/fn::%option-string options "stylesheet-base-uri" "fn:transform")))
+    (if href
+        (or (%fn-transform-uri-base href) (%fn-transform-resolve href))
+        (let ((location (cl-xml-vocabularies/fn::%option-string options "stylesheet-location" "fn:transform"))
               (node (%fn-transform-single options "stylesheet-node")))
-          (cond (location (%fn-transform-uri-base (%fn-transform-string location)))
+          (cond (location (%fn-transform-uri-base location))
                 (node (let ((u (ignore-errors (nav:base-uri node))))
                         (and (stringp u) (%fn-transform-uri-base u)))))))))
 
 (defun %fn-transform-enable-assertions (options)
   "Whether the transformation OPTIONS asks for runs with xsl:assert
-   enabled: its enable-assertions option, `default is false' (the
-   fn:transform option table). Bound as *XSL-ASSERTIONS-ENABLED* around
-   the run (internal record plan-0003 S6)."
-  (let ((v (%fn-transform-option options "enable-assertions")))
+   enabled: its enable-assertions option, `Type: xs:boolean Default: false()'
+   (spec:fn-31#func-transform “16.3.2 fn:transform”'s option table;
+   spec:fn-40#func-transform “18.3 fn:transform”). Bound as
+   *XSL-ASSERTIONS-ENABLED* around the run (internal record of 2026-10-26 S6). The value given is
+   converted to xs:boolean as spec:fn-31#options “1.5 Options” has it, `using
+   the function conversion rules' (spec:fn-40#options “1.7 Options”: the
+   coercion rules, which agree for xs:boolean), through the option converter
+   the 4.0 functions share (%OPTION-COERCED): an xs:untypedAtomic or a node is
+   cast, `true'/`1' enabling and `false'/`0' disabling, any other lexical form
+   FORG0001; an array is its members; a map or a function FOTY0013; a string,
+   a number, (), or more than one item XPTY0004. Until 2026-12-06 every value
+   but true() disabled assertions with no error (internal record of 2026-12-06, decision of 2026-12-05)."
+  (let ((v (cl-xml-vocabularies/fn::%option-coerced options "enable-assertions" "xs:boolean"
+                                                            "fn:transform")))
     (and (member (xt:unwrap (if (and (consp v) (null (cdr v))) (car v) v)) '(:true t)) t)))
 
 (defun %fn-transform-check-options (options)
@@ -155,8 +164,25 @@
       (check key #'xm:xdm-map-p "a map"))
     (check "xslt-version" (lambda (v) (or (integerp v) (cl-xml-vocabularies/xnum:xpath-decimal-p v)))
            "an xs:decimal")
-    (dolist (key '("delivery-format" "base-output-uri" "stylesheet-base-uri"))
-      (check key (lambda (v) (or (stringp v) (cl-xml-vocabularies/types:typed-value-p v))) "an xs:string"))
+    ;; the string options, `Type: xs:string', converted (%OPTION-STRING over the shared
+    ;; converter): a node atomized, an array its members, () XPTY0004, a map FOTY0013.
+    ;; Until 2026-12-06 any atomic value passed and a node or an array was XPTY0004, ()
+    ;; the option absent (internal record of 2026-12-06). The six that name the stylesheet or package are
+    ;; xs:string too, and read as converted (%FN-TRANSFORM-STYLESHEET); until 2026-12-06 they
+    ;; were the first item printed: an array, a number or a map named a file, () `NIL'
+    ;; (internal record of 2026-12-06, decision of 2026-12-06)
+    (dolist (key '("delivery-format" "base-output-uri" "stylesheet-base-uri"
+                   "stylesheet-location" "stylesheet-text" "package-location" "package-text"
+                   "package-name" "package-version"))
+      (cl-xml-vocabularies/fn::%option-string options key "fn:transform"))
+    ;; cache, enable-messages, enable-trace: `Type: xs:boolean' (spec:fn-31#func-transform
+    ;; “16.3.2 fn:transform”, spec:fn-40#func-transform “18.3 fn:transform”), each
+    ;; `Default: Implementation-defined'. This processor acts on none of them, but the
+    ;; value given is converted all the same (spec:fn-31#options “1.5 Options”), so one
+    ;; the conversion refuses is its error, never a silent accept (internal record of 2026-12-06, decisions
+    ;; 1340 and 1326; until 2026-12-06 any value was accepted)
+    (dolist (key '("cache" "enable-messages" "enable-trace"))
+      (cl-xml-vocabularies/fn::%option-coerced options key "xs:boolean" "fn:transform"))
     ;; 4.0 only: an option name the table does not describe
     ;; (+FN-TRANSFORM-OPTIONS-40+); 3.1 ignores it
     (when (eq ck:*language-version* :4.0)
@@ -190,25 +216,27 @@
 
 (defun %fn-transform-principal (parse)
   "The principal stylesheet module PARSE (a function of no arguments)
-   answers — through %PRINCIPAL-MODULE, for stylesheet-location and
-   stylesheet-text. One that does not parse is err:FOXT0003, the XTSE0165
-   it raised by analogy kept as the cause in the message (decision 644,
-   internal record plan-0388). F&O 3.1 §16.3.2 (fn:transform) keeps an XSLT code when the
+   answers — through %PRINCIPAL-MODULE, for stylesheet-location (a file or
+   an archive part), package-location, stylesheet-text and package-text.
+   One that does not parse keeps the XTSE0165 %PRINCIPAL-MODULE raises:
+   fn:transform passes the XSLT code on (internal record of 2026-12-08, decision of 2026-12-07: XTSE0165
+   everywhere). F&O 3.1 §16.3.2 (fn:transform) keeps an XSLT code when the
    XSLT processor reports one —
    spec:fn-31#func-transform (implements) “this function fails with a dynamic error, retaining the XSLT error code” —
-   and names FOXT0003 for the rest:
-   spec:fn-31#func-transform (implements) “fails with a static or dynamic error, and no more specific error code is available”.
-   No XSLT code is defined for a principal module that does not parse
-   (XSLT 3.0 §3.6 leaves the making of a module outside that
-   specification), so the engine's XTSE0165 there is an analogy, not a code
-   to retain. An included or imported module that does not parse keeps
-   XTSE0165 (%PARSE-MODULE): XSLT 3.0 §3.11.1 defines that code for it, and
-   it is retained, as QT3 and QT4 fn-transform-err-9 expect it for an
-   included module that cannot be retrieved. Until internal record plan-0388 both principal
-   doors let the scaffold reader's SCAFFOLD-ERROR through (XTDE0000)."
-  (handler-case (funcall parse)
-    (principal-module-error (c)
-      (error "err:FOXT0003 — fn:transform: the XSLT transformation fails: ~a" c))))
+   and keeps FOXT0003 for an error that has none:
+   spec:fn-31#func-transform (cites) “fails with a static or dynamic error, and no more specific error code is available”.
+   This engine's XSLT processor reports XTSE0165 for a principal module
+   that does not parse, as it does for an included or imported one
+   (%PARSE-MODULE), so it is the code fn:transform raises; QT3 and QT4
+   fn-transform-err-9 expect the same code for an included module that
+   cannot be retrieved, and no W3C case expects FOXT0003 (internal record of 2026-12-08
+   s1-base-bands.txt). From internal record of 2026-11-19 (decision of 2026-11-19) until internal record of 2026-12-08 this
+   door answered FOXT0003 with the XTSE0165 as its cause; until internal record of 2026-11-19
+   both principal doors let the scaffold reader's SCAFFOLD-ERROR through
+   (XTDE0000). The door is kept, named, as the one place the rule lives:
+   every other XSLT static or dynamic error already reached fn:transform's
+   caller with its own code."
+  (funcall parse))
 
 (defun %fn-transform-stylesheet (options)
   "The stylesheet OPTIONS name: (values node compiled). COMPILED is
@@ -224,13 +252,13 @@
            (value (if (and (consp value) (null (cdr value))) (car value) value)))
       (cond
         ((member key '("stylesheet-location" "package-location") :test #'string=)
-         (let* ((href (%fn-transform-string value))
+         (let* ((href (cl-xml-vocabularies/fn::%option-string options key "fn:transform"))
                 (key (cl-xml-vocabularies/fn::%override-key href))
                 (mirrored (and key (cl-xml-vocabularies/fn::uri-override key))))
            (if (and (not mirrored) (archive-module-reference-p href))
                ;; a PART of a zip archive, through the handler registered for
                ;; its scheme, which reads it under the caller's trust
-               ;; (internal record plan-0388): until then the href merged onto the static base
+               ;; (internal record of 2026-11-19): until then the href merged onto the static base
                ;; as a path, FOXT0002 `no stylesheet at …/archive:/…'
                (values (or (%fn-transform-principal
                             (lambda ()
@@ -242,7 +270,7 @@
                  ;; the code's own reference, read under the CALLER's trust (spec:fn-40#func-transform
                  ;; “fn:transform”: `If the stylesheet to be executed is retrieved as an external
                  ;; resource, this is subject to the trust level'): the read cell's door,
-                 ;; unless the host mirrored it (DOM:*TRUST-LOCAL-FILES*; internal record plan-0147)
+                 ;; unless the host mirrored it (DOM:*TRUST-LOCAL-FILES*; internal record of 2026-11-09)
                  (unless mirrored
                    (cl-xml-vocabularies/fn::refuse-untrusted-file path "fn:transform"))
                  (unless (probe-file path)
@@ -252,16 +280,16 @@
         ((member key '("stylesheet-node" "package-node") :test #'string=)
          (values value nil))
         ((member key '("stylesheet-text" "package-text") :test #'string=)
-         (let ((text (%fn-transform-string value)))
+         (let ((text (cl-xml-vocabularies/fn::%option-string options key "fn:transform")))
            ;; the nested compile's text asked for before it is parsed, against
-           ;; the outer evaluation's ledger (internal record plan-0470, internal record plan-0459 R5)
+           ;; the outer evaluation's ledger (internal record of 2026-11-22, internal record of 2026-11-22 R5)
            (cl-xml-vocabularies/dom:meter-ask (* 4 (length text)) "fn:transform")
            (values (%fn-transform-principal (lambda () (parse-stylesheet-text text)))
                    nil)))
         (t                                ; package-name
-         (let* ((name (%fn-transform-string value))
-                (version (let ((v (%fn-transform-option options "package-version")))
-                           (if v (%fn-transform-string v) "*")))
+         (let* ((name (cl-xml-vocabularies/fn::%option-string options key "fn:transform"))
+                (version (or (cl-xml-vocabularies/fn::%option-string options "package-version" "fn:transform")
+                             "*"))
                 (compiled (find-package-in-library name version)))
            (unless compiled
              (error "err:FOXT0002 — fn:transform: no package ~s at version ~s is available"
@@ -279,7 +307,7 @@
    attempts to locate an XSLT processor that implements the requested XSLT
    version. If a processor that implements the requested XSLT version is
    available, then it is used.' This engine's 4.0 processor is its 4.0
-   level: since decision 1078 (internal record plan-0639) the 3.0 level processes a
+   level: since decision of 2026-11-29 (internal record of 2026-12-01) the 3.0 level processes a
    version=\"4.0\" stylesheet forwards compatibly, so QT4 fn-transform-401
    and -402 (xslt-version 4.0, `() otherwise 10') ask for this. STYLESHEET-
    NODE is %FN-TRANSFORM-STYLESHEET's node (NIL for a package-name, whose
@@ -316,7 +344,7 @@
       (xm:do-map (k v map)
         (unless (cl-xml-vocabularies/fn:xpath-qname-p (xt:unwrap k))
           ;; each code in its control string, so CODED-ERROR makes the
-          ;; condition of its kind (internal record plan-0640): XPTY0004 a type error
+          ;; condition of its kind (internal record of 2026-12-01): XPTY0004 a type error
           (if (eq ck:*language-version* :4.0)
               (coded-error "err:XPTY0004 — fn:transform: parameter name ~s is not an xs:QName"
                            (xt:unwrap k))
@@ -484,7 +512,7 @@
    marked (FN::MARK-UNTRUSTED-FUNCTION-ITEMS), in raw delivery's sequences
    and inside maps and arrays, so a function the untrusted stylesheet
    returns runs at the strictest trust whenever the caller — or the
-   post-process function — invokes it (decision 77b, internal record plan-0161). SECONDARY's
+   post-process function — invokes it (decision of 2026-11-09, internal record of 2026-11-09). SECONDARY's
    values are replaced in place."
   (if trusted
       (values result secondary function-result)
@@ -502,13 +530,14 @@
   ;; the stylesheet it compiles and runs is an XSLT host again, whatever
   ;; host called fn:transform (*XSLT-FUNCTIONS-VISIBLE*), its `for' XPath's
   ;; for expression again, not a query's FLWOR (*FOR-EXPRESSION-NAME*,
-  ;; decision 860), with XSLT's rule
+  ;; decision of 2026-11-24), with XSLT's rule
   ;; for fn:current (FN::*FIXED-CURRENT-VALUE-P*) and none of an XPath or
   ;; XQuery caller's current value (2026-10-15). Its compile is made at
-  ;; run time, so the static argument check is silent in it (internal record plan-0087
-  ;; S4): F&O makes a static error of the transformation FOXT0003, a code
-  ;; this engine raises only for a principal module that does not parse
-  ;; (%FN-TRANSFORM-PRINCIPAL, internal record plan-0388), and the reading that refuses nothing keeps
+  ;; run time, so the static argument check is silent in it (internal record of 2026-11-05
+  ;; S4): F&O makes a static error of the transformation FOXT0003 only when
+  ;; no XSLT code is reported, and this engine reports one for every static
+  ;; error it raises — a principal module that does not parse included
+  ;; (%FN-TRANSFORM-PRINCIPAL, internal record of 2026-12-08) — and the reading that refuses nothing keeps
   ;; a certain type error the transformation's own dynamic one
   "fn:transform($options as map(*)) as map(*) — F&O 3.1 §16.3.2
    @func-transform. See the file header."
@@ -518,13 +547,12 @@
     (%fn-transform-check-options options)
     (%fn-transform-check-requested-properties options)
     (multiple-value-bind (stylesheet-node compiled) (%fn-transform-stylesheet options)
-      (let* ((format (let ((f (%fn-transform-option options "delivery-format")))
-                       (if f (%fn-transform-string f) "document")))
-             (base-output-uri (let ((b (%fn-transform-option options "base-output-uri")))
-                                (and b (%fn-transform-string b))))
+      (let* ((format (or (cl-xml-vocabularies/fn::%option-string options "delivery-format" "fn:transform")
+                         "document"))
+             (base-output-uri (cl-xml-vocabularies/fn::%option-string options "base-output-uri" "fn:transform"))
              (raw (string= format "raw"))
              ;; the 4.0 trusted option, read under the CALLER's version
-             ;; (FN::NESTED-CODE-TRUSTED-P; internal record plan-0147): the stylesheet above
+             ;; (FN::NESTED-CODE-TRUSTED-P; internal record of 2026-11-09): the stylesheet above
              ;; was retrieved under the caller's trust, what it then reaches
              ;; under this one
              (trusted (cl-xml-vocabularies/fn::nested-code-trusted-p options "fn:transform")))
@@ -537,12 +565,12 @@
             ;; the inner xsl:result-document XTDE1480 (transform-009).
             (let ((*temporary-output-state* nil)
                   ;; the processor the requested XSLT version locates
-                  ;; (F&O 4.0's fn:transform; internal record plan-0639)
+                  ;; (F&O 4.0's fn:transform; internal record of 2026-12-01)
                   (xeval::*xslt-processor-version*
                     (%fn-transform-processor-version options stylesheet-node))
                   ;; xsl:assert asserts only when the options ask
                   (*xsl-assertions-enabled* (%fn-transform-enable-assertions options))
-                  ;; untrusted, no xsl:evaluate either (internal record plan-0147)
+                  ;; untrusted, no xsl:evaluate either (internal record of 2026-11-09)
                   (*dynamic-evaluation-enabled* (and trusted *dynamic-evaluation-enabled*))
                   (cl-xml-vocabularies/fn:*xpath-runtime*
                     (if caller-current-fixed-p
@@ -553,10 +581,15 @@
                         cl-xml-vocabularies/fn:*xpath-runtime*)))
               ;; the nested transformation at the trust the option gives it:
               ;; untrusted, every trust cell NIL (DOM:CALL-WITH-NESTED-CODE-TRUST)
+              ;; …in the caller's try/catch context: what its globals' errors
+              ;; are marked with becomes the call's (CALL-AS-NESTED-TRANSFORMATION,
+              ;; internal record of 2026-12-06)
               (cl-xml-vocabularies/dom:call-with-nested-code-trust
                trusted
                (lambda ()
-                 (apply #'transform stylesheet-node
+                (call-as-nested-transformation
+                 (lambda ()
+                  (apply #'transform stylesheet-node
                         (%fn-transform-global-context-item options)
                         :compiled-stylesheet compiled
                         :base-uri (%fn-transform-stylesheet-base options)
@@ -569,7 +602,7 @@
                         :finish (cond (raw :sequence)
                                       ((string= format "serialized") :raw)
                                       (t :document))
-                        ;; THE STYLESHEET'S VERSION, not the caller's (internal record plan-0090
+                        ;; THE STYLESHEET'S VERSION, not the caller's (internal record of 2026-11-06
                         ;; S6; David, 2026-10-14: the XSLT 4.0 gate is the
                         ;; stylesheet's version). TRANSFORM binds the version it
                         ;; compiles and runs under from CK:LANGUAGE-VERSION-FOR,
@@ -581,10 +614,10 @@
                         ;; The options above are read under the caller's version,
                         ;; their arguments evaluated before TRANSFORM binds it.
                         :language-version :3.1
-                        (%fn-transform-invocation options)))))
+                        (%fn-transform-invocation options)))))))
           ;; what UNTRUSTED nested code hands back, its function items
           ;; marked so the caller cannot run them later at its own trust
-          ;; (decision 77b, internal record plan-0161)
+          ;; (decision of 2026-11-09, internal record of 2026-11-09)
           (multiple-value-setq (result secondary function-result)
             (%fn-transform-mark-results trusted result secondary function-result))
           ;; raw delivery of call-function invocation is the function's

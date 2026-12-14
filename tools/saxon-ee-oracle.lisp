@@ -49,7 +49,7 @@
 
 ;; The command-line invocation (CALL-SAXON, TRANSFORM-OPTIONS,
 ;; QUERY-OPTIONS, READ-OUTPUT) is tools/saxon-java.lisp's, shared with the
-;; Saxon-HE for Java arm since internal record plan-0402; this oracle passes its own java,
+;; Saxon-HE for Java arm since internal record of 2026-11-20; this oracle passes its own java,
 ;; classpath and `-t'.
 (unless (find-package "SAXON-JAVA")
   (load (merge-pathnames "tools/saxon-java.lisp"
@@ -214,7 +214,7 @@
    error text is still in there. Does NOT itself check
    EE-AVAILABLE-P — callers should, so an unavailable oracle reads as
    \"skip arbitration\", not a wall of per-case failures."
-  ;; The arguments and the run are SAXON-JAVA's (internal record plan-0402): its
+  ;; The arguments and the run are SAXON-JAVA's (internal record of 2026-11-20): its
   ;; TRANSFORM-OPTIONS says what each one is for.
   (uiop:with-temporary-file (:pathname out :type "xml")
     (multiple-value-bind (result diagnostic stderr)

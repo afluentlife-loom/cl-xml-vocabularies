@@ -77,10 +77,10 @@
    the level at which the namespace hazard above is visible.
 
    Through the SYSTEM's serialiser (SERIALIZE-TO-STRING, the engine's own)
-   since internal record plan-0541: the facade answers an engine document, and fxml's sink
+   since internal record of 2026-11-25: the facade answers an engine document, and fxml's sink
    is no longer in the system. Every expected string below was measured
    through fxml's sink at 94914347 and is answered byte for byte through
-   the engine's (internal record plan-0541 s1-base-outputs.sexp)."
+   the engine's (internal record of 2026-11-25 s1-base-outputs.sexp)."
   (let* ((raw (funcall (find-symbol "SERIALIZE-TO-STRING" "CL-XML-VOCABULARIES/XINCLUDE")
                        document))
          (end (search "?>" raw)))
@@ -125,8 +125,8 @@
      (:text ,(format nil "<host ~A>raw &lt;text&gt; &amp; stuff</host>" +xi+)))
     ;; Mutual recursion escapes structural loop detection (the two
     ;; includes are never the same node). Measured when the 128-expansion
-    ;; backstop stopped it; since internal record plan-0541 the inclusion chain names it
-    ;; (XINCLUDE-LOOP, K3 below), and since internal record plan-0557 the backstop bounds
+    ;; backstop stopped it; since internal record of 2026-11-25 the inclusion chain names it
+    ;; (XINCLUDE-LOOP, K3 below), and since internal record of 2026-11-26 the backstop bounds
     ;; the chain's depth only. A FATAL error, and it must stay fatal: if
     ;; xi:fallback recovery ever widens to catch it, an include loop
     ;; becomes a silently rendered fallback.
@@ -226,7 +226,7 @@
     ("xi:include inside xi:fallback resolves" "host-fallback-nested.xml"
      (:text ,(format nil "<host ~A><wrap><frag xml:base=\"frag.xml\"><a xml:id=\"A1\">alpha</a>~
                           <b xml:id=\"B1\">beta</b></frag></wrap></host>" +xi+)))
-    ;; ── Repaired against XInclude 1.0 on the engine core (internal record plan-0541) ──
+    ;; ── Repaired against XInclude 1.0 on the engine core (internal record of 2026-11-25) ──
     ;;
     ;; K1, XInclude 1.0 §4.1: an href resolves against the base URI of ITS
     ;; xi:include, so sub/inner.xml's `leaf.xml' is sub/leaf.xml. Resolved
@@ -331,7 +331,7 @@
                   (funcall (find-symbol "REWRITE-TO-HTMX-FILE"
                                         "CL-XML-VOCABULARIES/XINCLUDE")
                            (fixture "host-fallback.xml")))))
-        ;; xmlns="" since internal record plan-0541 (K5): the fallback's <oops> is in NO
+        ;; xmlns="" since internal record of 2026-11-25 (K5): the fallback's <oops> is in NO
         ;; namespace, and the stub declares XHTML the default. fxml wrote
         ;; it bare, which re-reads as an XHTML element; the engine's
         ;; builder keeps it where it was.
@@ -407,7 +407,7 @@
                      "signalled ~A: ~A" (type-of c) c)))
   1)
 
-;;; ── The core, driven directly (internal record plan-0541, decision 893)
+;;; ── The core, driven directly (internal record of 2026-11-25, decision of 2026-11-25)
 ;;;
 ;;; The facade is a thin composition over core.lisp's generics, and these
 ;;; pins hold that the core is usable on its own terms: a policy that is
@@ -491,12 +491,12 @@
                                     (namestring (fixture "frag.xml")))))
                 (xi-call "RESOLVE-FILE" (fixture "host-remote-mirror.xml"))))))))
 
-;;; ── The limit bounds the inclusion chain's depth, not the count (internal record plan-0557)
+;;; ── The limit bounds the inclusion chain's depth, not the count (internal record of 2026-11-26)
 ;;;
 ;;; XInclude 1.0 §4.2.7 names a loop by the inclusion chain, and sets no
 ;;; limit. *INCLUDE-LOOP-LIMIT* counted every expansion of a document until
-;;; internal record plan-0557, so any document of more than 128 xi:include elements was
-;;; refused (internal record plan-0518 F4); now it bounds the chain's depth alone.
+;;; internal record of 2026-11-26, so any document of more than 128 xi:include elements was
+;;; refused (internal record of 2026-11-25 F4); now it bounds the chain's depth alone.
 
 (defun with-limit (limit thunk)
   "THUNK's value with /xinclude's *INCLUDE-LOOP-LIMIT* bound to LIMIT."
@@ -572,7 +572,7 @@
                                       (xi-call "PARSE-DOCUMENT" (fixture "loop-a.xml")))))))))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))

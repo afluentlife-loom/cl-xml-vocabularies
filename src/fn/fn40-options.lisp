@@ -31,7 +31,7 @@
      -4043), with strip-space's own values all / none; issue 2684 is in no
      tracked draft.
    - `case-first', `case-level', `max-variable' were aliases of fn:collation's
-     caseFirst, caseLevel and maxVariable (X45a) until internal record plan-0429: the
+     caseFirst, caseLevel and maxVariable (X45a) until internal record of 2026-11-23: the
      tracked draft exempts fn:collation from the undescribed-key refusal,
      every string key written into the URI as given (QT4 fn-collation-802
      `case-first is passed through unchanged'), so fn:collation no longer
@@ -68,7 +68,7 @@
    implementation', as +CORPUS-OPTION-ALIASES+ recognizes the corpus's
    case-first for fn:collation. Each is warned of
    (DOM:DROPPED-OPTION-KEY-READING) and refused under DOM:*STRICT-READINGS*.
-   internal record plan-0337, decision 542: fn:build-uri's `unc-path' — spec:fn-40#func-build-uri
+   internal record of 2026-11-16, decision of 2026-11-16: fn:build-uri's `unc-path' — spec:fn-40#func-build-uri
    “fn:build-uri”, draft of 11 November 2026: `The unc-path option was
    dropped.' — which QT4 fn-build-uri-020 and -023 still pass to
    fn:build-uri along with fn:parse-uri, whose option it still is.")
@@ -94,7 +94,7 @@
    corpus keys of +CORPUS-OPTION-ALIASES+, each read as its draft key with
    a warning (X44a), and the keys +RECOGNIZED-DROPPED-OPTIONS+ lists for
    TABLE (the function's table name, as %OPTIONS-MAP-40 has it), left in
-   the map with no effect and a warning (internal record plan-0337) — both refused under
+   the map with no effect and a warning (internal record of 2026-11-16) — both refused under
    DOM:*STRICT-READINGS*. (3.1 ignored an unknown option: `previously it
    was ignored'.)"
   (let ((options (if (and (consp options) (null (cdr options))) (car options) options)))
@@ -112,7 +112,7 @@
               ;; (a): a corpus key this implementation recognizes (X44a)
               (let ((draft (%corpus-option-alias name described)))
                 (cond (draft (push (list key draft value) aliased))
-                      ;; (a): a dropped key, recognized with no effect (internal record plan-0337)
+                      ;; (a): a dropped key, recognized with no effect (internal record of 2026-11-16)
                       ((%recognized-dropped-option-p name table) (push name dropped))
                       (t (coded-error "err:XPTY0004 — ~a: the option ~s is not one the specification describes (~{~a~^, ~})"
                                 function key described)))))))
@@ -194,6 +194,36 @@
        (let ((v (xm:map-lookup options name)))
          (if (and (consp v) (null (cdr v))) (car v) v))))
 
+(defvar *option-value-converter* nil
+  "The evaluator's EVAL::CONVERT-OPTION-VALUE, (VALUE DECLARED &optional FUNCTION OPTION) to
+   VALUE converted to DECLARED, an option's required type as F&O 4.0 writes it, by the
+   coercion rules, FUNCTION and OPTION naming the call in a refusal's message: its
+   symbol, filled by the evaluator, which loads after this layer; NIL without it, when the
+   value passes unconverted (internal record of 2026-12-05).")
+
+(defun %option-coerced (options name declared &optional function)
+  "Option NAME of the map OPTIONS (as %OPTIONS-MAP returns it) converted to DECLARED, its
+   required type as the function's options table writes it (\"xs:boolean\",
+   \"(xs:boolean | xs:string)*\"): (values VALUE PRESENT-P), VALUE an item, a list of
+   items or NIL, PRESENT-P whether the map has the key at all. spec:fn-40#options
+   “Options”: `For each named option, the function specification defines a required type
+   for the option value. The value that is actually supplied in the map is converted to
+   this required type using the coercion rules' — so an option given as the empty
+   sequence is converted too, and is XPTY0004 where the type has no occurrence indicator;
+   only an option the map does not give is absent. The conversion is the evaluator's
+   (*OPTION-VALUE-CONVERTER*), the one a declared parameter gets. FUNCTION, the caller's
+   name (\"fn:path\"), is used only in the message of a refusal, which then names the
+   function, the option, DECLARED and the value supplied by its lexical form, with the
+   converter's own code (internal record of 2026-12-06, decision of 2026-12-06: from internal record of 2026-12-06 to then the message was
+   the bare conversion's)."
+  (if (and options (xm:map-has-key-p options name))
+      (let ((v (xm:map-lookup options name)))
+        (values (if *option-value-converter*
+                    (funcall *option-value-converter* v declared function name)
+                    v)
+                t))
+      (values nil nil)))
+
 (defun %option-atomized (options name)
   "Option NAME's value as %OPTION-VALUE gives it, atomized when it is a
    node: (values VALUE UNTYPED-P), UNTYPED-P true when VALUE is a node's
@@ -205,7 +235,7 @@
    2026-10-17 (afl-fa FA4a) a node was XPTY0004 here. A schema-validated
    node is atomized by its string value too: the typed value is not
    consulted (no corpus case supplies one). An xs:untypedAtomic ITEM is
-   untyped too, and cast the same way: until internal record plan-0316 only a node's was,
+   untyped too, and cast the same way: until internal record of 2026-11-15 only a node's was,
    so `'trusted': xs:untypedAtomic('true')' was XPTY0004 (QT4
    fn-load-xquery-module-541)."
   (let ((v (%option-value options name)))
@@ -216,40 +246,40 @@
           (t (values v nil)))))
 
 (defun %option-boolean (options name function default)
-  "Option NAME of the map OPTIONS as a Lisp boolean — DEFAULT when absent.
-   spec:fn-40#options “Options”, the option parameter conventions: the value `is converted
-   to the required type using the coercion rules', and here the declared
-   type is xs:boolean, which no other atomic value is coerced to: anything
-   but true() / false() is err:XPTY0004 (afl-fl C4, 2026-10-12)."
-  (multiple-value-bind (v untyped) (%option-atomized options name)
-    (cond ((null v) default)
-          ;; a node's xs:untypedAtomic, cast to xs:boolean (its lexical
-          ;; space: `true', `false', `1', `0'); any other lexical form is
-          ;; FORG0001, the cast's error (afl-fa FA4a, 2026-10-17)
-          (untyped
-           (let ((s (string-trim '(#\Space #\Tab #\Newline #\Return) v)))
-             (cond ((member s '("true" "1") :test #'string=) t)
-                   ((member s '("false" "0") :test #'string=) nil)
-                   (t (error "err:FORG0001 — ~a: the option ~s: ~s is not an xs:boolean"
-                             function name s)))))
-          ((eq v :true) t)
-          ((eq v :false) nil)
-          (t (coded-error "err:XPTY0004 — ~a: the option ~s must be an xs:boolean, not ~s"
-                    function name v)))))
+  "Option NAME of the map OPTIONS as a Lisp boolean — DEFAULT when the map does not give
+   it. spec:fn-40#options “1.7 Options”: the value `is converted to this required type
+   using the coercion rules', here xs:boolean, by the converter every option shares
+   (%OPTION-COERCED): a node or an xs:untypedAtomic is cast (`true'/`1', `false'/`0',
+   else FORG0001), an array is its members, a map or a function FOTY0013 (atomization), any
+   other value, (), or more than one item XPTY0004. An option given as () is converted
+   too: it is not the option absent. FUNCTION, the caller's name, is named in a refusal's
+   message (internal record of 2026-12-06, decision of 2026-12-06). Until 2026-12-06 this
+   was a reading of its own, wrong at [true()] and [[true()]] (XPTY0004), () (DEFAULT),
+   and a map or a function (XPTY0004) (internal record of 2026-12-06, decision of 2026-12-05; internal record of 2026-12-05's R1)."
+  (multiple-value-bind (v present) (%option-coerced options name "xs:boolean" function)
+    (if present
+        (and (member (xt:unwrap (if (and (consp v) (null (cdr v))) (car v) v)) '(:true t)) t)
+        default)))
 
-(defun %option-string (options name function &optional members)
-  "Option NAME of the map OPTIONS as a string, NIL when absent. Its
-   declared type is xs:string or xs:anyURI (a string-like atomic value;
-   anything else is err:XPTY0004, spec:fn-40#options “Options”), or — when MEMBERS is given
-   — an enum(…) of them: XPath 4.0's EnumerationType matches only a string
-   equal to a member, so any other value fails the type, err:XPTY0004
-   (afl-fl C4, 2026-10-12)."
-  (let* ((v (%option-atomized options name))
-         (s (and v (xt:unwrap v))))
-    (cond ((null v) nil)
-          ((not (stringp s))
-           (coded-error "err:XPTY0004 — ~a: the option ~s must be a string, not ~s" function name v))
-          ((and members (not (member s members :test #'string=)))
-           (coded-error "err:XPTY0004 — ~a: the option ~s must be one of ~{~s~^, ~}, not ~s"
-                  function name members s))
-          (t s))))
+(defun %option-string (options name function &optional members declared)
+  "Option NAME of the map OPTIONS as a string, NIL when the map does not give it (or, where
+   DECLARED allows it, gives the empty sequence). Its required type is DECLARED as the
+   function's options table writes it (\"xs:string?\", \"xs:anyURI\"), else the enumeration
+   of MEMBERS when they are given, else xs:string; the value is converted to it
+   (spec:fn-40#options “1.7 Options”: `using the coercion rules') by the converter every
+   option shares (%OPTION-COERCED): a node or an xs:untypedAtomic cast, an xs:anyURI promoted
+   (and, for an enumeration, cast to xs:string; spec:xpath-40#id-coercion-rules “3.4 Coercion
+   Rules”), an array its members, a map or a function FOTY0013, a value outside an
+   enumeration, any other type, () where the type has no occurrence indicator, or two items
+   XPTY0004. FUNCTION, the caller's name, is named in a refusal's message (internal record of 2026-12-06,
+   decision of 2026-12-06). Until 2026-12-06
+   this was a reading of its own: an array XPTY0004 where it converts, () absent, a map or
+   a function XPTY0004 (internal record of 2026-12-06, decision of 2026-12-05)."
+  (multiple-value-bind (v present)
+      (%option-coerced options name
+                       (or declared
+                           (if members (format nil "enum(~{'~a'~^, ~})" members) "xs:string"))
+                       function)
+    (when present
+      (let ((s (xt:unwrap (if (and (consp v) (null (cdr v))) (car v) v))))
+        (and (stringp s) s)))))

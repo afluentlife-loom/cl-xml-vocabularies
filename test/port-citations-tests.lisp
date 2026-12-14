@@ -1,5 +1,5 @@
 ;;;; test/port-citations-tests.lisp — a port's citations judged by the engine's
-;;;; own judge (internal record plan-0716, decision 1226; label port-citations), over a planted
+;;;; own judge (internal record of 2026-12-03, decision of 2026-12-02; label port-citations), over a planted
 ;;;; port: a checkout of a few lines of Rust, Swift and Markdown in which each
 ;;;; kind of citation, right and wrong, stands on a line this file names. The
 ;;;; ports themselves are not here; each runs the same tool from its own

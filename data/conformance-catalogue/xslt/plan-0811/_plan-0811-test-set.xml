@@ -1,0 +1,756 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0811">
+  <description>internal record of 2026-12-06's text-derived cells (51 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0811-Z2-copy-of-zero-arg-zero-length-text" ccx:spec-anchor="spec:xslt-30#func-copy-of spec:xslt-30#copy-of spec:xslt-30#xsl-text">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-Z2-copy-of-zero-arg-zero-length-text (internal record of 2026-12-06 line 6); expected as its cells give it: VALUE &lt;r count=&quot;1&quot; same=&quot;false&quot; parent=&quot;0&quot;/&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-Z2-copy-of-zero-arg-zero-length-text.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r count="1" same="false" parent="0"/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-Z3-copy-of-two-zero-length-texts" ccx:spec-anchor="spec:xslt-30#func-copy-of spec:xslt-30#copy-of spec:xslt-30#xsl-text">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-Z3-copy-of-two-zero-length-texts (internal record of 2026-12-06 line 7); expected as its cells give it: VALUE &lt;r count=&quot;2&quot; same=&quot;false&quot; distinct=&quot;true&quot;/&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-Z3-copy-of-two-zero-length-texts.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r count="2" same="false" distinct="true"/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-Z4-control-copy-of-nonempty-text" ccx:spec-anchor="spec:xslt-30#func-copy-of spec:xslt-30#copy-of spec:xslt-30#xsl-text">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-Z4-control-copy-of-nonempty-text (internal record of 2026-12-06 line 8); expected as its cells give it: VALUE &lt;r count=&quot;1&quot; same=&quot;false&quot; len=&quot;1&quot;/&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-Z4-control-copy-of-nonempty-text.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r count="1" same="false" len="1"/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-Z5-xsl-copy-of-zero-length-text" ccx:spec-anchor="spec:xslt-30#copy-of">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-Z5-xsl-copy-of-zero-length-text (internal record of 2026-12-06 line 9); expected as its cells give it: VALUE &lt;r count=&quot;1&quot; same=&quot;false&quot;/&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-Z5-xsl-copy-of-zero-length-text.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<r count="1" same="false"/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-C-function-declared-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-C-function-declared-hidden (internal record of 2026-12-06 line 10); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f6cb2de33ed8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-C-function-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-C-template-declared-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-C-template-declared-hidden (internal record of 2026-12-06 line 11); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-dd2ef50aedd4.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-C-template-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-C-variable-declared-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-C-variable-declared-hidden (internal record of 2026-12-06 line 12); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-d9102d290a7d.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-C-variable-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-C-attribute-set-declared-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-C-attribute-set-declared-hidden (internal record of 2026-12-06 line 13); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-9b3e69e7026a.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-C-attribute-set-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-V-stylesheet-function-declared-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-V-stylesheet-function-declared-hidden (internal record of 2026-12-06 line 14); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-V-stylesheet-function-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-V-stylesheet-template-declared-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-V-stylesheet-template-declared-hidden (internal record of 2026-12-06 line 15); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-V-stylesheet-template-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-V-stylesheet-variable-declared-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-V-stylesheet-variable-declared-hidden (internal record of 2026-12-06 line 16); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-V-stylesheet-variable-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-V-stylesheet-attribute-set-declared-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-V-stylesheet-attribute-set-declared-hidden (internal record of 2026-12-06 line 17); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-V-stylesheet-attribute-set-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-V-expose-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-V-expose-hidden (internal record of 2026-12-06 line 18); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f82bb593d03b.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-V-expose-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-V-control-mode-declared-hidden" ccx:spec-anchor="spec:xslt-30#declaring-modes">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-V-control-mode-declared-hidden (internal record of 2026-12-06 line 19); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-d17e16813920.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-V-control-mode-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-V-control-accept-hidden" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-V-control-accept-hidden (internal record of 2026-12-06 line 20); expected as its cells give it: VALUE &lt;out&gt;G1&lt;/out&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-d4198d36af48.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-V-control-accept-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>G1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-V-control-function-declared-private" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-V-control-function-declared-private (internal record of 2026-12-06 line 21); expected as its cells give it: VALUE &lt;out&gt;G1&lt;/out&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-e5c688915edf.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-V-control-function-declared-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>G1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-V-control-expose-private" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-V-control-expose-private (internal record of 2026-12-06 line 22); expected as its cells give it: VALUE &lt;out&gt;G1&lt;/out&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-707791066174.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-V-control-expose-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>G1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-V-control-stylesheet-function-declared-final" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-V-control-stylesheet-function-declared-final (internal record of 2026-12-06 line 23); expected as its cells give it: VALUE &lt;out&gt;G1&lt;/out&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-V-control-stylesheet-function-declared-final.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>G1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-N-o-bad-version-lexical" ccx:spec-anchor="spec:xslt-30#serialization spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-N-o-bad-version-lexical (internal record of 2026-12-06 line 24); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-N-o-bad-version-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-N-o-empty-version" ccx:spec-anchor="spec:xslt-30#serialization spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-N-o-empty-version (internal record of 2026-12-06 line 25); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-N-o-empty-version.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-N-r-bad-version-lexical" ccx:spec-anchor="spec:xslt-30#creating-result-trees spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-N-r-bad-version-lexical (internal record of 2026-12-06 line 26); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-N-r-bad-version-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-N-r-empty-version" ccx:spec-anchor="spec:xslt-30#creating-result-trees spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-N-r-empty-version (internal record of 2026-12-06 line 27); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-N-r-empty-version.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-N-a-bad-version-lexical" ccx:spec-anchor="spec:xslt-30#creating-result-trees spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-N-a-bad-version-lexical (internal record of 2026-12-06 line 28); expected as its cells give it: XTDE0030</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-N-a-bad-version-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-N-a-empty-version" ccx:spec-anchor="spec:xslt-30#creating-result-trees spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-N-a-empty-version (internal record of 2026-12-06 line 29); expected as its cells give it: XTDE0030</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-N-a-empty-version.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-N-control-o-version-1.0" ccx:spec-anchor="spec:xslt-30#serialization spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-N-control-o-version-1.0 (internal record of 2026-12-06 line 30); expected as its cells give it: VALUE &lt;doc/&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-N-control-o-version-1.0.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<doc/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-N-control-r-version-1.0" ccx:spec-anchor="spec:xslt-30#creating-result-trees spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-N-control-r-version-1.0 (internal record of 2026-12-06 line 31); expected as its cells give it: VALUE &lt;doc/&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-N-control-r-version-1.0.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<doc/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-N-control-a-version-1.0" ccx:spec-anchor="spec:xslt-30#creating-result-trees spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-N-control-a-version-1.0 (internal record of 2026-12-06 line 32); expected as its cells give it: VALUE &lt;doc/&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-N-control-a-version-1.0.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<doc/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-N-control-o-version-unsupported" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-N-control-o-version-unsupported (internal record of 2026-12-06 line 33); expected as its cells give it: SESU0013</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-N-control-o-version-unsupported.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SESU0013"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-N-control-a-version-unsupported" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-N-control-a-version-unsupported (internal record of 2026-12-06 line 34); expected as its cells give it: SESU0013</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-N-control-a-version-unsupported.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SESU0013"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-stylesheet-template-match-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-stylesheet-template-match-prefixed-undeclared (internal record of 2026-12-06 line 35); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-stylesheet-template-match-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-stylesheet-key-match-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-stylesheet-key-match-prefixed-undeclared (internal record of 2026-12-06 line 36); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-stylesheet-key-match-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-stylesheet-accumulator-rule-match-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-stylesheet-accumulator-rule-match-prefixed-undeclared (internal record of 2026-12-06 line 37); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-stylesheet-accumulator-rule-match-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-stylesheet-key-use-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-stylesheet-key-use-prefixed-undeclared (internal record of 2026-12-06 line 38); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-stylesheet-key-use-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-stylesheet-accumulator-initial-value-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-stylesheet-accumulator-initial-value-prefixed-undeclared (internal record of 2026-12-06 line 39); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-stylesheet-accumulator-initial-value-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-stylesheet-accumulator-rule-select-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-stylesheet-accumulator-rule-select-prefixed-undeclared (internal record of 2026-12-06 line 40); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-stylesheet-accumulator-rule-select-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-package-template-match-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-package-template-match-prefixed-undeclared (internal record of 2026-12-06 line 41); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-P-package-template-match-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-package-key-match-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-package-key-match-prefixed-undeclared (internal record of 2026-12-06 line 42); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-P-package-key-match-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-package-accumulator-rule-match-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-package-accumulator-rule-match-prefixed-undeclared (internal record of 2026-12-06 line 43); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-P-package-accumulator-rule-match-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-package-key-use-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-package-key-use-prefixed-undeclared (internal record of 2026-12-06 line 44); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-P-package-key-use-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-package-accumulator-initial-value-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-package-accumulator-initial-value-prefixed-undeclared (internal record of 2026-12-06 line 45); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-P-package-accumulator-initial-value-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-package-accumulator-rule-select-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-package-accumulator-rule-select-prefixed-undeclared (internal record of 2026-12-06 line 46); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-P-package-accumulator-rule-select-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-used-package-template-match-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-used-package-template-match-prefixed-undeclared (internal record of 2026-12-06 line 47); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-8060fde38af2.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-P-used-package-template-match-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-template-match-used-private-global" ccx:spec-anchor="spec:xslt-30#visibility spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-template-match-used-private-global (internal record of 2026-12-06 line 48); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-feb6827e1919.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-P-template-match-used-private-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-control-template-match-unprefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-control-template-match-unprefixed-undeclared (internal record of 2026-12-06 line 49); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-control-template-match-unprefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-control-template-match-prefixed-declared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-control-template-match-prefixed-declared (internal record of 2026-12-06 line 50); expected as its cells give it: VALUE &lt;out/&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-control-template-match-prefixed-declared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-control-key-use-prefixed-declared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-control-key-use-prefixed-declared (internal record of 2026-12-06 line 51); expected as its cells give it: VALUE &lt;out/&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-control-key-use-prefixed-declared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-control-template-match-used-public-global" ccx:spec-anchor="spec:xslt-30#visibility spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-control-template-match-used-public-global (internal record of 2026-12-06 line 52); expected as its cells give it: VALUE &lt;out/&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-326f4fe0e2f9.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0811-P-control-template-match-used-public-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-control-accumulator-rule-select-value" ccx:spec-anchor="spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-control-accumulator-rule-select-value (internal record of 2026-12-06 line 53); expected as its cells give it: VALUE &lt;out/&gt;</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-control-accumulator-rule-select-value.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-outside-template-match-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-outside-template-match-prefix-unbound (internal record of 2026-12-06 line 54); expected as its cells give it: XPST0081</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-outside-template-match-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-outside-template-body-prefix-unbound" ccx:spec-anchor="spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-outside-template-body-prefix-unbound (internal record of 2026-12-06 line 55); expected as its cells give it: XPST0081</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-outside-template-body-prefix-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0811-P-control-template-body-prefixed-undeclared" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xpath-31#id-errors">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0811-P-control-template-body-prefixed-undeclared (internal record of 2026-12-06 line 56); expected as its cells give it: XPST0008</description>
+    <created by="plan-0811" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0811-P-control-template-body-prefixed-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+</test-set>

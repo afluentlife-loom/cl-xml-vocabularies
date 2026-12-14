@@ -47,7 +47,17 @@
    from ~/.cache, whose *LOAD-TRUENAME* names the cache, not the checkout.")
 
 (defun %sh (command &key (error t))
-  "Run COMMAND under /bin/sh; return its stdout. Signal on failure unless ERROR is NIL."
+  "Run COMMAND under /bin/sh; return its stdout. Signal on failure unless ERROR is NIL.
+   SBCL's run-program on SBCL; UIOP's on another Lisp (internal record of 2026-12-12: /xpath-eval
+   loads this file for the tzdata cache, so Clozure CL reads it too)."
+  #-sbcl
+  (multiple-value-bind (out err code)
+      (uiop:run-program (list "/bin/sh" "-c" command)
+                        :output :string :error-output :string :ignore-error-status t)
+    (when (and error (not (zerop code)))
+      (error "corpus-cache: `~a' failed (~a): ~a" command code err))
+    (string-right-trim '(#\Newline) out))
+  #+sbcl
   (let* ((out (make-string-output-stream))
          (err (make-string-output-stream))
          (p (sb-ext:run-program "/bin/sh" (list "-c" command)
@@ -76,7 +86,8 @@
       (error "corpus-cache: no corpus ~s in data/corpora.sexp" name)))
 
 (defun cache-root ()
-  (let ((xdg (sb-ext:posix-getenv "XDG_CACHE_HOME")))
+  (let ((xdg #+sbcl (sb-ext:posix-getenv "XDG_CACHE_HOME")
+             #-sbcl (uiop:getenv "XDG_CACHE_HOME")))
     (merge-pathnames "cl-xml-vocabularies/corpora/"
                      (if (and xdg (plusp (length xdg)))
                          (pathname (concatenate 'string (string-right-trim "/" xdg) "/"))
@@ -112,8 +123,8 @@
    filled, else NIL. A truename because DIRECTORY answers truenames: a
    caller that keys DIRECTORY's answers by ENOUGH-NAMESTRING against a root
    spelled through a link (a private XDG_CACHE_HOME with the corpora linked
-   in) strips no prefix and finds no file under its listed name (internal record plan-0448,
-   194 xqueryx-tests checks; internal record plan-0463), so every caller of CORPUS-ROOT
+   in) strips no prefix and finds no file under its listed name (internal record of 2026-11-22,
+   194 xqueryx-tests checks; internal record of 2026-11-23), so every caller of CORPUS-ROOT
    reads a linked cache as the real one."
   (let ((dir (cache-dir (entry name))))
     (and (marker-digest dir) (probe-file dir))))
@@ -138,11 +149,17 @@
   "A local git checkout at the corpus's legacy path that has COMMIT, or NIL."
   (let ((dir (merge-pathnames (concatenate 'string (getf e :path) "/") *project-root*)))
     (and (probe-file (merge-pathnames ".git/" dir))
+         #+sbcl
          (zerop (sb-ext:process-exit-code
                  (sb-ext:run-program "/bin/sh"
                                      (list "-c" (format nil "git -C ~a cat-file -e ~a^{commit} 2>/dev/null"
                                                         (%q dir) (getf e :commit)))
                                      :search nil)))
+         #-sbcl
+         (zerop (nth-value 2 (uiop:run-program
+                              (list "/bin/sh" "-c" (format nil "git -C ~a cat-file -e ~a^{commit} 2>/dev/null"
+                                                           (%q dir) (getf e :commit)))
+                              :ignore-error-status t)))
          dir)))
 
 (defun %tarball-url (e)
@@ -172,7 +189,10 @@
     (when (marker-digest final)
       (format stream "~&  ~(~a~): cached~%" name)
       (return-from fill-corpus final))
-    (let* ((tmp (merge-pathnames (format nil ".tmp-~(~a~)-~a/" name (sb-unix:unix-getpid)) (cache-root)))
+    (let* ((tmp (merge-pathnames (format nil ".tmp-~(~a~)-~a/" name
+                                         #+sbcl (sb-unix:unix-getpid)
+                                         #+ccl (ccl::getpid)
+                                         #-(or sbcl ccl) (random most-positive-fixnum (make-random-state t))) (cache-root)))
            (clone (and (member source '(:auto :git)) (not (getf e :url)) (%local-clone-with e)))
            (how (cond (clone :git) ((getf e :url) :url) (t :tarball))))
       (when (and (eq source :git) (not clone))
@@ -213,7 +233,7 @@
                                 :files files :source how) o)))
                ;; renamed BEFORE it is made read-only: macOS refuses to
                ;; rename a directory the caller cannot write ("Permission
-               ;; denied", measured 2026-10-15 on the Intel host)
+               ;; denied", measured 2026-10-15 on the x86-64 Intel Mac host)
                (%sh (format nil "mv ~a ~a && chmod -R a-w ~a"
                             (%q (string-right-trim "/" (namestring tmp)))
                             (%q (string-right-trim "/" (namestring final)))

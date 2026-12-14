@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0924">
+  <description>internal record of 2026-12-08's text-derived cells (10 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0924-docarg-compat-empty" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell empty (internal record of 2026-12-08; s1-cells.txt, s2-cells.txt); the empty sequence as the second argument, version 1.0 stylesheet: XSLT 3.0 func-document: If XPath 1.0 compatibility mode is enabled, then a sequence of nodes may be supplied, and the first node in the sequence will be used; XPath 3.1 id-function-conversion-rules: If the expected type calls for a single item or optional single item (examples: ... node(), node()?, ...), then the value V is effectively replaced by V[1]; cl=meets</description>
+    <created by="plan-0924" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0924-docarg-compat-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0924-docarg-compat-string" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell string (internal record of 2026-12-08; s1-cells.txt, s2-cells.txt); a string as the second argument, version 1.0 stylesheet: XSLT 3.0 func-document: If XPath 1.0 compatibility mode is enabled, then a sequence of nodes may be supplied, and the first node in the sequence will be used; XPath 3.1 id-function-conversion-rules: If the expected type calls for a single item or optional single item (examples: ... node(), node()?, ...), then the value V is effectively replaced by V[1]; cl=meets</description>
+    <created by="plan-0924" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0924-docarg-compat-string.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0924-docarg-compat-integer" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell integer (internal record of 2026-12-08; s1-cells.txt, s2-cells.txt); an integer as the second argument, version 1.0 stylesheet: XSLT 3.0 func-document: If XPath 1.0 compatibility mode is enabled, then a sequence of nodes may be supplied, and the first node in the sequence will be used; XPath 3.1 id-function-conversion-rules: If the expected type calls for a single item or optional single item (examples: ... node(), node()?, ...), then the value V is effectively replaced by V[1]; cl=meets</description>
+    <created by="plan-0924" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0924-docarg-compat-integer.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0924-docarg-compat-region-empty" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell region-empty (internal record of 2026-12-08; s1-cells.txt, s2-cells.txt); the empty sequence as the second argument, a version 1.0 region of a 3.0 stylesheet: XSLT 3.0 func-document: If XPath 1.0 compatibility mode is enabled, then a sequence of nodes may be supplied, and the first node in the sequence will be used; XPath 3.1 id-function-conversion-rules: If the expected type calls for a single item or optional single item (examples: ... node(), node()?, ...), then the value V is effectively replaced by V[1]; cl=meets</description>
+    <created by="plan-0924" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0924-docarg-compat-region-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0924-docarg-compat-region-string" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell region-string (internal record of 2026-12-08; s1-cells.txt, s2-cells.txt); a string as the second argument, a version 1.0 region of a 3.0 stylesheet: XSLT 3.0 func-document: If XPath 1.0 compatibility mode is enabled, then a sequence of nodes may be supplied, and the first node in the sequence will be used; XPath 3.1 id-function-conversion-rules: If the expected type calls for a single item or optional single item (examples: ... node(), node()?, ...), then the value V is effectively replaced by V[1]; cl=meets</description>
+    <created by="plan-0924" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0924-docarg-compat-region-string.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0924-docarg-compat-control-two" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell control-two (internal record of 2026-12-08; s1-cells.txt, s2-cells.txt); the control: two nodes, the first used, version 1.0 stylesheet: XSLT 3.0 func-document: If XPath 1.0 compatibility mode is enabled, then a sequence of nodes may be supplied, and the first node in the sequence will be used; XPath 3.1 id-function-conversion-rules: If the expected type calls for a single item or optional single item (examples: ... node(), node()?, ...), then the value V is effectively replaced by V[1]; cl=meets</description>
+    <created by="plan-0924" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0924-docarg-compat-control-two.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0924-docarg-compat-control-node" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell control-node (internal record of 2026-12-08; s1-cells.txt, s2-cells.txt); the control: one node, version 1.0 stylesheet: XSLT 3.0 func-document: If XPath 1.0 compatibility mode is enabled, then a sequence of nodes may be supplied, and the first node in the sequence will be used; XPath 3.1 id-function-conversion-rules: If the expected type calls for a single item or optional single item (examples: ... node(), node()?, ...), then the value V is effectively replaced by V[1]; cl=meets</description>
+    <created by="plan-0924" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0924-docarg-compat-control-node.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0924-docuri-compat-integer" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's pin integer (test/engine-gaps.lisp TEST-PLAN-0924-DOCUMENT-COMPAT-URI-ITEM; s4-falsify.txt); an integer in $uri-sequence, version 1.0 stylesheet: XSLT 3.0 func-document: If $uri-sequence (after atomizing any nodes) contains an item other than an atomic value of type xs:string, xs:anyURI, or xs:untypedAtomic then a type error is raised [ERR XPTY0004]; the compatibility-mode conversions (XPath 3.1 id-function-conversion-rules) do not reach item()*; cl=meets</description>
+    <created by="plan-0924" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0924-docuri-compat-integer.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0924-docuri-compat-boolean" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's pin boolean (test/engine-gaps.lisp TEST-PLAN-0924-DOCUMENT-COMPAT-URI-ITEM; s4-falsify.txt); a boolean in $uri-sequence, version 1.0 stylesheet: XSLT 3.0 func-document: If $uri-sequence (after atomizing any nodes) contains an item other than an atomic value of type xs:string, xs:anyURI, or xs:untypedAtomic then a type error is raised [ERR XPTY0004]; the compatibility-mode conversions (XPath 3.1 id-function-conversion-rules) do not reach item()*; cl=meets</description>
+    <created by="plan-0924" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0924-docuri-compat-boolean.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0924-docuri-compat-region-integer" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's pin region-integer (test/engine-gaps.lisp TEST-PLAN-0924-DOCUMENT-COMPAT-URI-ITEM; s4-falsify.txt); an integer in $uri-sequence, a version 1.0 region of a 3.0 stylesheet: XSLT 3.0 func-document: If $uri-sequence (after atomizing any nodes) contains an item other than an atomic value of type xs:string, xs:anyURI, or xs:untypedAtomic then a type error is raised [ERR XPTY0004]; the compatibility-mode conversions (XPath 3.1 id-function-conversion-rules) do not reach item()*; cl=meets</description>
+    <created by="plan-0924" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0924-docuri-compat-region-integer.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+</test-set>

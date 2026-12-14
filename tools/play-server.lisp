@@ -1,4 +1,4 @@
-;;;; tools/play-server.lisp — a WARM IMAGE for a play worktree (internal record plan-0255):
+;;;; tools/play-server.lisp — a WARM IMAGE for a play worktree (internal record of 2026-11-15):
 ;;;; the server loop a pinned image runs, and the client that talks to it.
 ;;;; Started, used and torn down only through tools/play-worktree.sh (serve,
 ;;;; eval, load, restart, stop, status), which pins the image to its worktree

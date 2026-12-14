@@ -1,7 +1,7 @@
 ;;;; tools/name-lookups.lisp — every run-time name lookup, resolved after load.
 ;;;; Each NAME LOOKUP in src/ and in the contrib systems the gate loads, found
 ;;;; by the code DOM and RESOLVED in the image after the gate's full load
-;;;; (internal record plan-0747, decision 1277).
+;;;; (internal record of 2026-12-04, decision of 2026-12-04).
 ;;;;
 ;;;; WHY. A function or symbol reached by name at run time fails only at run
 ;;;; time: `(funcall (find-symbol "X" "PKG") …)' is an undefined-function
@@ -628,15 +628,28 @@
 
 (defparameter *optional-targets*
   '(;; xslt-stp's RESULT-BUILDER-P and MAKE-STP-BUILDER were looked up here
-    ;; until internal record plan-0747 S3 retired both (STP-RESULT-BUILDER-P, *STP-BUILDER-MAKER*)
-    ;; /reader's READ-TYPED too, until internal record plan-0747 S3 found /reader loads before
+    ;; until internal record of 2026-12-04 S3 retired both (STP-RESULT-BUILDER-P, *STP-BUILDER-MAKER*)
+    ;; /reader's READ-TYPED too, until internal record of 2026-12-04 S3 found /reader loads before
     ;; /fn and called it directly
     ("SB-MD5" "MD5SUM-SEQUENCE" "sb-md5"
-     "SBCL's md5 contrib, REQUIREd by a text fragment's md5 check when one asks, and by nothing else."))
+     "SBCL's md5 contrib, REQUIREd by a text fragment's md5 check when one asks, and by nothing else.")
+    ;; internal record of 2026-12-08: SBCL 2.6.11 moved the weak vector from SB-EXT to SB-INT;
+    ;; the facade looks in each home, and one of the two is absent on any SBCL
+    ("SB-INT" "MAKE-WEAK-VECTOR" (:home "SB-EXT")
+     "SB-INT's from SBCL 2.6.11; before it SB-EXT's (src/host/facade.lisp, MOVED IN THE WINDOW).")
+    ("SB-EXT" "MAKE-WEAK-VECTOR" (:home "SB-INT")
+     "SB-EXT's to SBCL 2.6.10; from 2.6.11 SB-INT's (src/host/facade.lisp, MOVED IN THE WINDOW).")
+    ("SB-INT" "WEAK-VECTOR-P" (:home "SB-EXT")
+     "SB-INT's from SBCL 2.6.11; before it SB-EXT's (src/host/facade.lisp, MOVED IN THE WINDOW).")
+    ("SB-EXT" "WEAK-VECTOR-P" (:home "SB-INT")
+     "SB-EXT's to SBCL 2.6.10; from 2.6.11 SB-INT's (src/host/facade.lisp, MOVED IN THE WINDOW)."))
   "Literal lookups whose target lives in an OPTIONAL system: (PACKAGE NAME
    SYSTEM REASON), SYSTEM an ASDF system or an SBCL module. Checked as any
-   other when SYSTEM is loaded; listed, not failed, when it is not. An entry
-   matching no site is stale (CHECK).")
+   other when SYSTEM is loaded; listed, not failed, when it is not. SYSTEM
+   (:HOME PKG) instead names the other package a name SBCL moved inside the
+   support window has lived in (internal record of 2026-12-08): absent here, it passes as
+   :OTHER-HOME when PKG has it, of its kind. An entry matching no site is
+   stale (CHECK).")
 
 (defparameter *data-lookups*
   '(;; --- the reader's and the query's own names (code-dom) -------------
@@ -645,9 +658,11 @@
     ("src/code-dom/edit.lisp" "default-symbol" :name-to-symbol
      "An unqualified token's name looked up in each package the default package uses, as READ would find it.")
     ("src/code-dom/edit.lisp" "token-symbol" :name-to-symbol
-     "A token's name looked up in the package READ would read it in, interning nothing (internal record plan-0380).")
+     "A token's name looked up in the package READ would read it in, interning nothing (internal record of 2026-11-19).")
     ("src/code-dom/edit.lisp" "cl-qualified-name-matches-p" :name-to-symbol
-     "A code query's PKG::SYM name test: the symbol looked up in the package the query names (internal record plan-0365).")
+     "A code query's PKG::SYM name test: the symbol looked up in the package the query names (internal record of 2026-11-18).")
+    ("src/text/octets.lisp" "canonical-encoding" :name-to-symbol
+     "An encoding's name, upper-cased, looked up as a keyword to ask babel whether it names one of its encodings, interning nothing; absent, the name is UNKNOWN-ENCODING (the octets meet, internal record of 2026-12-10).")
     ("src/docrecord/index.lisp" "resolve-definition" :name-to-symbol
      "A definition a document cites, looked up by its name in its package to say whether it is defined.")
     ;; --- declared name tables, each entry resolved here ---------------
@@ -659,6 +674,9 @@
      :table "CL-XML-VOCABULARIES/TEXT::+HEDDLE-UNICODE-ENCAPSULATIONS+" :entry :car-name :package "HEDDLE" :kind :function)
     ("src/dom/mutation.lisp" "%pd-slot-accessor" :accessor-by-name
      "A piece document's PD- reader chosen by its slot's name: a closed dispatch over the record's own slots.")
+    ;; --- load-order lookups (the census's :layer-hook) -----------------
+    ("src/dom/reading-profiles.lisp" "%static-error-p" :layer-hook
+     "Two condition classes by name, each (NAME PACKAGE) of a literal list the form's LOOP destructures — XPATH-STATIC-ERROR in CL-XML-VOCABULARIES/EVAL, XSLT-COMPILATION-ERROR in CL-XML-VOCABULARIES/XSLT — whose systems load after /dom; absent (a system not loaded), the condition is not that static error (internal record of 2026-12-09, decision of 2026-12-09; classed by internal record of 2026-12-09).")
     ;; --- names are symbols: schema vocabularies ----------------------
     ("src/types/registry.lisp" "populate-type-symbols" :name-to-symbol
      "Each built-in atomic type's name looked up in the xs: namespace's registered home.")
@@ -788,7 +806,9 @@
 (defun resolve (site &key (optional *optional-targets*) (data *data-lookups*))
   "SITE (a CENSUS plist) after the load: (values STATUS DETAIL). Passing:
    :RESOLVED, :OPTIONAL-UNLOADED (its target's optional system is not
-   loaded), :CLASSED (data; DETAIL its class), :FILE-NOT-LOADED (no loaded
+   loaded), :OTHER-HOME (a name SBCL moved inside the support window,
+   absent from this home and present in the other its entry names),
+   :CLASSED (data; DETAIL its class), :FILE-NOT-LOADED (no loaded
    system compiles its file), :NOT-READ-HERE (under a #+ / #- this image
    rejects). Failing: :PACKAGE-ABSENT, :SYMBOL-ABSENT, :WRONG-KIND,
    :UNCLASSIFIED (data no table classes), :TABLE-ENTRY-ABSENT (an entry of
@@ -810,6 +830,15 @@
                                  ((not (kind-ok-p symbol (getf site :kind))) :wrong-kind)))
                   (entry (and failure (optional-entry site name optional))))
              (cond ((null failure))
+                   ;; a name SBCL moved inside the support window (internal record of 2026-12-08):
+                   ;; absent here, present in the other home the entry names
+                   ((and entry (consp (third entry)) (eq (first (third entry)) :home))
+                    (let ((other (find-package (second (third entry)))))
+                      (if (and other (find-symbol name other) (kind-ok-p (find-symbol name other) (getf site :kind)))
+                          (return (values :other-home (format nil "~a in ~a here" name (second (third entry)))))
+                          (return (values failure (format nil "~a in neither ~a nor ~a, wanted ~(~a~)"
+                                                          name (getf site :package) (second (third entry))
+                                                          (getf site :kind)))))))
                    ((and entry (not (system-loaded-p (third entry))))
                     (return (values :optional-unloaded (third entry))))
                    (t (return (values failure (format nil "~a in ~a, wanted ~(~a~)"
@@ -822,7 +851,7 @@
                    (t (values :classed class)))))))))
 
 (defparameter +passing+
-  '(:resolved :optional-unloaded :classed :file-not-loaded :not-read-here)
+  '(:resolved :optional-unloaded :other-home :classed :file-not-loaded :not-read-here)
   "The RESOLVE statuses that pass.")
 
 (defun report (&key (sites (census)) (stream *standard-output*))

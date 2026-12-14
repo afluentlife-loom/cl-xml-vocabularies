@@ -1,5 +1,7 @@
 # The symbol conversion — scope
 
+<!-- audience: contributor -->
+
 *Rung 3 of names-as-symbols, the part every phase deferred. Scoped
 2026-08-22 after the meta review; not built.* Companion to
 [naming-substrate-spec.md](naming-substrate-spec.md) (the rules) and

@@ -55,7 +55,7 @@
 ;;; ── Octets
 
 (defun %octets (string)
-  (sb-ext:string-to-octets string :external-format :utf-8))
+  (cl-xml-vocabularies/text:encode-string string))
 
 (defun %out ()
   (make-array 1024 :element-type '(unsigned-byte 8) :adjustable t
@@ -233,8 +233,8 @@
 ; vector of N strings (or NIL)
 
 (defun %decode-utf8 (octets start end what)
-  (handler-case (sb-ext:octets-to-string octets :start start :end end
-                                                :external-format :utf-8)
+  (handler-case (cl-xml-vocabularies/text:decode-octets octets :start start :end end
+                                                               :errorp t)
     (error () (%refuse "bad-utf8" "~a at octet ~d" what start))))
 
 (defun %decode-tables (octets)
@@ -357,8 +357,8 @@
    asked; NIL for the document node and elements."
   (unless (member (aref (cp-kinds cp) i) '(9 1))
     (let ((at (+ (car (cp-content cp)) (aref (cp-offsets cp) i))))
-      (sb-ext:octets-to-string (cp-octets cp) :start at :end (+ at (aref (cp-lengths cp) i))
-                                              :external-format :utf-8))))
+      (cl-xml-vocabularies/text:decode-octets (cp-octets cp) :start at :end (+ at (aref (cp-lengths cp) i))
+                                                             :errorp t))))
 
 (defun %check-names (cp)
   "Name presence by kind, first-use order, no duplicate or unused entry (section 5)."

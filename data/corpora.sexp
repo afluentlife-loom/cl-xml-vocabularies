@@ -67,7 +67,7 @@
  (:name :qt4tests
   :path "test/qt4tests"
   :upstream "https://github.com/qt4cg/qt4tests"
-  :commit "696367099f248f0c66727f6b50a6e66fcf64bd6d"   ; 2026-11-13 (internal record plan-0228, decision 378; was c459fa05, 2026-08-19)
+  :commit "696367099f248f0c66727f6b50a6e66fcf64bd6d"   ; 2026-11-13 (internal record of 2026-11-15, decision of 2026-11-09; was c459fa05, 2026-08-19)
   :required t   ; 2026-10-15 (DQ6): qt4-gate and the xqueryx-tests 4.0-gate cells read it
   :files 4744
   :digest "ece8442a3d7c1adc92cf0d0b06e74ec17e7b881cbafcff7e4522222b5daab918"
@@ -118,7 +118,7 @@
   :digest "dfdba0620db6cb7171b0b85c65344091028cf49eeae307df66755c08607df2a7"
   :fill ())
 
- ;; The W3C XML Conformance Test Suite (WSL X11 queue, 2026-10-15): XML 1.0
+ ;; The W3C XML Conformance Test Suite (the x86-64 Linux machine X11 queue, 2026-10-15): XML 1.0
  ;; 2e-5e, XML 1.1 1e-2e, Namespaces in XML 1.0 1e-3e and 1.1 1e-2e. Published
  ;; as a dated release file, not a repository, so it is a :URL corpus — its
  ;; SHA-256 is checked before it is unpacked (tools/corpus-cache.lisp), and
@@ -171,7 +171,7 @@
   :digest "e7e62b3f3f9368496342d13b77c3ba452b3195bae1c2e7f4e2d53217dd78cd9f"
   :fill ())
 
- ;; The W3C XML Schema test suite (WSL K-F queue KF3, 2026-10-20): its
+ ;; The W3C XML Schema test suite (the x86-64 Linux machine K-F queue KF3, 2026-10-20): its
  ;; identity-constraint instance tests (ibmMeta identityConstraint and
  ;; xpathDefaultNSonKeyKeyRefUnique, msMeta IdentityConstraint_w3c, sunMeta
  ;; IdConstrDefs, 268 cases) are the corpus of tools/ic-stream-differential.lisp,

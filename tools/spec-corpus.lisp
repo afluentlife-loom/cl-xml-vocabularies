@@ -50,7 +50,7 @@
 ;;;; HTML-compatibility, not the requirement. A byte-exact gate would
 ;;;; therefore go red for a non-defect. Compare the data model.
 
-;; SPEC-COPIES (tools/spec-copies.lisp, internal record plan-0683): a document whose copy this
+;; SPEC-COPIES (tools/spec-copies.lisp, internal record of 2026-12-01): a document whose copy this
 ;; tree lacks is a skip naming it
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "SPEC-COPIES")
@@ -83,7 +83,7 @@
     ;; only after being verified against the retrieved file.
     "functions-and-operators-40" "serialization-40"
     "xpath-40" "xpath-datamodel-40" "xquery-40" "xslt-40"
-    ;; XSLT Streaming 4.0 (2026-10-17, WSL X41a): XSLT 4.0's streamability
+    ;; XSLT Streaming 4.0 (2026-10-17, the x86-64 Linux machine X41a): XSLT 4.0's streamability
     ;; rules, moved out of the XSLT document; the same QT4 CG shape.
     ;; Predicted +9 checks (+10 where its retrieval is present).
     "xslt-streaming-40")
@@ -210,7 +210,7 @@
                       ;; XTTY0570]' whose code the draft's error list does
                       ;; not define (docs/xslt-40-draft-errata.md item 7)
                       "err-XTTY0570"
-                      ;; the draft of 11 November 2026 (internal record plan-0306 S2): two
+                      ;; the draft of 11 November 2026 (internal record of 2026-11-15 S2): two
                       ;; new Security paragraphs, `If function evaluation is
                       ;; sandboxed then a dynamic error is raised [see ERR
                       ;; XTDC0016]', whose code the draft's error list does
@@ -468,7 +468,7 @@
   (or *retrieved-dir* (merge-pathnames "retrieved/" (spec-dir))))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -512,7 +512,7 @@
    route-agreement check SKIPPED with the remedy, rather than six
    `differ at char N' failures that indicted the transform for a cache.
 
-   THE TRACKED HTML SECOND (internal record plan-0077): a current draft's retrieval is
+   THE TRACKED HTML SECOND (internal record of 2026-11-01): a current draft's retrieval is
    committed as specs/drafts/SPEC-YYYYMMDD.html, so when the cache is
    absent or stale, the tracked file whose bytes ARE the header's retrieval
    is the live route's source. Chosen by that hash, never by its date, so a
@@ -609,7 +609,7 @@
                  (format t "~&  ~:[FAIL~;pass~]  ~A ~A — ~A~%" ok spec name detail))))
       (let ((xsl-path (merge-pathnames "to-semantic-xhtml.xsl" dir)))
         ;; the semantic stylesheet and each source asked of the one predicate,
-        ;; and named in the skip (SPEC-COPIES, internal record plan-0683)
+        ;; and named in the skip (SPEC-COPIES, internal record of 2026-12-01)
         (unless (and transform (spec-copies:copy-present-p "to-semantic-xhtml.xsl"))
           (format t "~&  [spec-corpus: ~:[engine XSLT unavailable~;~:*~A~] — skipped]~%"
                   (and transform (spec-copies:absent-reason "to-semantic-xhtml.xsl")))

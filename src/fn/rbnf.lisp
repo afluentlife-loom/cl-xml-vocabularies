@@ -43,7 +43,7 @@
    Untrusted nested code (CALL-WITH-NESTED-CODE-TRUST) binds it NIL, and the
    parse then raised EXTERNAL-RESOURCE-UNTRUSTED — a SERIOUS-CONDITION no
    door or xsl:try catches — for format-integer(1, 'w', 'de') (measured,
-   internal record plan-0161 S1)."
+   internal record of 2026-11-09 S1)."
   (and (probe-file pathname)
        (let ((cl-xml-vocabularies/dom:*trust-external* t))
          (cl-xml-vocabularies/dom:document-element
@@ -110,11 +110,11 @@
           (progn (push (nreverse current) groups) (setf current '()))
           (push tok current)))))
 
-(defvar *plural-rules* (make-hash-table :test 'equal :synchronized t)
+(defvar *plural-rules* (host:make-hash-table* :test 'equal :synchronized t)
   "(type . locale) → ((category . tokens) …), from CLDR's plural data,
    TYPE \"cardinal\" (plurals.xml) or \"ordinal\" (ordinals.xml).
    Synchronized because evaluations on several threads load it at once
-   (internal record plan-0507).")
+   (internal record of 2026-11-24).")
 
 (defun %load-plural-rules (type)
   "Read TYPE's plural rules into *PLURAL-RULES*, once."
@@ -326,17 +326,17 @@
                          :negative negative
                          :private-p (equal (%cldr-attribute node "access") "private"))))
 
-(defvar *rbnf-locales* (make-hash-table :test 'equal :synchronized t)
+(defvar *rbnf-locales* (host:make-hash-table* :test 'equal :synchronized t)
   "Locale (\"de\", \"de_CH\") → its rule sets by name (an EQUAL hash
    table), or :NONE where CLDR has no rbnf file for it. The names in
    CLDR's document order are under the same locale in
    *RBNF-RULE-SET-ORDER*. Synchronized because evaluations on several
-   threads fill it at once (internal record plan-0507).")
+   threads fill it at once (internal record of 2026-11-24).")
 
-(defvar *rbnf-rule-set-order* (make-hash-table :test 'equal :synchronized t)
+(defvar *rbnf-rule-set-order* (host:make-hash-table* :test 'equal :synchronized t)
   "Locale → its rule-set names in CLDR's document order: what breaks a
    tie between two sets a Saxon `-x-' code names alike (RBNF-CODE-SET).
-   Synchronized as *RBNF-LOCALES* is (internal record plan-0507).")
+   Synchronized as *RBNF-LOCALES* is (internal record of 2026-11-24).")
 
 (defun rbnf-rule-sets (locale)
   "LOCALE's rule sets by name (all groupings; private ones included), or
@@ -508,11 +508,19 @@
   "The CLDR locale RBNF data exists for that LANG (an xs:language —
    `de-CH', `pt_PT', `DE') falls back to — the tag, then its language —
    or NIL; and, as the second value, the code of a Saxon-style private-use
-   subtag, `ru-x-som' → \"som\" (RBNF-CODE-SET), or NIL. A LANG holding a
-   `/' or a `..' is NIL at once: the tag becomes a path under data/cldr/rbnf/,
-   and such a lang would lead out of it, so it names no shipped data,
-   whatever the trust (decision 78, internal record plan-0161)."
-  (when (or (find #\/ lang) (search ".." lang))
+   subtag, `ru-x-som' → \"som\" (RBNF-CODE-SET), or NIL. A LANG that is no
+   language tag — any character but an ASCII letter or digit, `-' or `_' —
+   is NIL at once, before it becomes a file name: the tag becomes a path
+   under data/cldr/rbnf/, where a `/' or a `..' would lead out of it
+   (decision of 2026-11-10, internal record of 2026-11-09) and a `*' or `?' is a wildcard some Lisps
+   refuse to probe (CCL; internal record of 2026-12-12). F&O 3.1 §4.6.1: $lang `should be
+   ... a value that would be valid for the xml:lang attribute', and one
+   that `is invalid, or is not a language supported by the implementation'
+   is formatted in the default language, which NIL gives the caller."
+  (unless (every (lambda (c)
+                   (or (char<= #\a c #\z) (char<= #\A c #\Z) (char<= #\0 c #\9)
+                       (char= c #\-) (char= c #\_)))
+                 lang)
     (return-from rbnf-locale (values nil nil)))
   (let* ((subtags (uiop:split-string (substitute #\_ #\- lang) :separator '(#\_)))
          (x (position "x" subtags :test #'string-equal))

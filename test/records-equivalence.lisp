@@ -100,7 +100,7 @@
        (c "NAME= is inline in release, notinline in dev"
           (eq (sb-int:info :function :inlinep (getf k :cmp))
               (if (equal (getf k :suffix) "R") 'inline 'notinline)))
-       ;; internal record plan-0418: a caller may read a record by slot NAME — the Rust
+       ;; internal record of 2026-11-21: a caller may read a record by slot NAME — the Rust
        ;; stylesheet printer reads the compiled XSLT-STYLESHEET so — which a
        ;; release struct answers; a dev record's one slot is its table
        (c "slot-value reads a declared slot" (eql 1 (slot-value (funcall make :x 1) 'x)))
@@ -132,8 +132,8 @@
       (list
        (cons "redefine with a changed slot set: no error" (lambda () (eq t redefined)))
        (cons "old instance reads the new slot's default" (lambda () (eql 3 (funcall 'rd-c old))))
-       (cons "…and by SLOT-VALUE of its name (internal record plan-0418)" (lambda () (eql 3 (slot-value old 'c))))
-       (cons "a removed slot's name no longer answers SLOT-VALUE (internal record plan-0418)"
+       (cons "…and by SLOT-VALUE of its name (internal record of 2026-11-21)" (lambda () (eql 3 (slot-value old 'c))))
+       (cons "a removed slot's name no longer answers SLOT-VALUE (internal record of 2026-11-21)"
              (lambda () (handler-case (progn (slot-value old 'b) nil) (error () t))))
        (cons "removed slot's reader is retired" (lambda () (not (fboundp 'rd-b))))
        (cons "old record= new" (lambda () (record= old (funcall 'make-rd :a 10))))

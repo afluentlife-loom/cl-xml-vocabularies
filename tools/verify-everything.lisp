@@ -43,10 +43,27 @@
 ;;;;
 ;;;; Skips QT3 by default (slow) — pass :include-qt3 t for the full
 ;;;; conformance sweep when wall-clock time isn't critical.
+;;;;
+;;;; FALSIFICATION ARMS: $ARMS (internal record of 2026-12-07, decision of 2026-12-07). A file loaded
+;;;; before RUN-ALL — `--load arm.lisp' — is REPLACED by RUN-ALL's own
+;;;; umbrella load (SETTLE-UMBRELLA-LOAD recompiles and reloads what the
+;;;; file redefined; internal record of 2026-12-07's question 5), so an arm never reached the
+;;;; suites. Set the environment variable ARMS to one or more files,
+;;;; separated by spaces, each absolute or relative to the project root:
+;;;;   ARMS="internal record docs/investigations/plan-N/instruments/arm.lisp" sbcl ... \
+;;;;        --eval '(cl-xml-vocabularies/verify:run-all ...)'
+;;;; RUN-ALL loads them (CL:LOAD, in order) AFTER the umbrella and the test
+;;;; system load and before the first suite, and prints `ARMS: loaded PATH'
+;;;; for each (`ARMS: none' when unset), so the log says the run was armed.
+;;;; A file that is missing or fails to load REFUSES the run (`ARMS:
+;;;; REFUSED'), never a green run without its arm. Reach: every suite run
+;;;; IN THIS IMAGE sees the arm; a suite run in a child image (%CHILD-
+;;;; COMMAND) does not, and a suite whose own file redefines what the arm
+;;;; redefined (LOAD-SUITE of a later test system) replaces it again.
 
 (defpackage #:cl-xml-vocabularies/verify
   (:use #:cl)
-  ;; internal record plan-0425 (decision 692): this file's (load F) is LOAD below, CL:LOAD
+  ;; internal record of 2026-11-21 (decision of 2026-11-15): this file's (load F) is LOAD below, CL:LOAD
   ;; that notes an error escaping it, so a guarded load says what it swallowed
   (:shadow #:load)
   (:export #:run-all))
@@ -54,7 +71,7 @@
 (in-package #:cl-xml-vocabularies/verify)
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023). This file is
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28). This file is
 ;; LOADed before RUN-ALL loads the test system, so the helper comes from the
 ;; harness's text here; CL:LOAD, not this package's LOAD.
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
@@ -70,6 +87,52 @@
     (error (c)
       (format t "~&  [skip ~A — load failed: ~A]~%" system-name c)
       nil)))
+
+(defun load-arms (&key (arms (uiop:getenv "ARMS")) (stream *standard-output*))
+  "Load the falsification arms $ARMS names (space-separated files, absolute
+   or relative to the project root), in order, with CL:LOAD; print
+   `ARMS: none' or `ARMS: loaded PATH' for each. RUN-ALL calls this after
+   the umbrella and the test system load, so an arm's redefinitions survive
+   into the suites (an arm loaded before RUN-ALL is replaced by that load:
+   internal record of 2026-12-07's question 5, internal record of 2026-12-07). T when the run may go on; NIL, after
+   `ARMS: REFUSED ...', when an arm is missing or fails to load — never a
+   green run without its arm."
+  (let ((paths (remove "" (uiop:split-string (or arms "") :separator '(#\Space #\Tab))
+                       :test #'string=))
+        (root (asdf:system-source-directory :cl-xml-vocabularies)))
+    (when (null paths)
+      (format stream "~&ARMS: none~%")
+      (return-from load-arms t))
+    (dolist (p paths t)
+      (let ((path (merge-pathnames p root)))
+        (unless (probe-file path)
+          (format stream "~&ARMS: REFUSED — no file ~A~%" (namestring path))
+          (return-from load-arms nil))
+        (handler-case (cl:load path)
+          (error (e)
+            (format stream "~&ARMS: REFUSED — ~A failed to load: ~A~%" (namestring path) e)
+            (return-from load-arms nil)))
+        (format stream "~&ARMS: loaded ~A~%" (namestring (truename path)))))))
+
+(defun call-restoring-extensions (thunk)
+  "Call THUNK (a suite entry's LOAD-SUITE), then put EVAL::*LOADED-EXTENSIONS*'
+   global value back as it was before: a system that depends on an optional
+   extension's system turns that extension ON as it loads, and this image's
+   other suites measure the core (+QT4-OPTIONAL-EXTENSIONS+, decision of 2026-11-12).
+   For an entry whose suite runs in a CHILD, where its own load turns the
+   extension on again. Until internal record of 2026-12-07 (decision of 2026-12-07) the statechart entry's
+   load left the XQuery Update Facility on for every suite after it —
+   spec-rule-conformance among them, where function-lookup of fn:put#2
+   answered 1 (internal record of 2026-12-07's question 5). Names no system, so an entry's
+   separation guard sees its one LOAD-SUITE where it was."
+  (let* ((sym (and (find-package "CL-XML-VOCABULARIES/EVAL")
+                   (find-symbol "*LOADED-EXTENSIONS*" "CL-XML-VOCABULARIES/EVAL")))
+         (before (and sym (boundp sym) (symbol-value sym))))
+    (multiple-value-prog1 (funcall thunk)
+      (let ((sym (and (find-package "CL-XML-VOCABULARIES/EVAL")
+                      (find-symbol "*LOADED-EXTENSIONS*" "CL-XML-VOCABULARIES/EVAL"))))
+        (when (and sym (boundp sym))
+          (setf (symbol-value sym) before))))))
 
 (defparameter +minimum-qt3-heap-mb+ 3072
   "Smallest dynamic-space-size RUN-ALL will accept for :INCLUDE-QT3.
@@ -320,7 +383,7 @@
 
 (defvar *gate-case-register* '()
   "This gate's rows for the case register (test/case-register.lisp;
-   internal record plan-0638, decision 1077): every record its suites wrote that is not a
+   internal record of 2026-11-29, decision of 2026-11-29): every record its suites wrote that is not a
    plain pass — any other outcome, or a pass recorded with its code — as
    (SUITE CORPUS SET CASE OUTCOME CODE DIGEST REASON), strings or NIL, each
    as the results stream writes it. Filled by %FLUSH-PENDING-CASES, so only
@@ -342,11 +405,11 @@
    and the queue costs it one cons where the classing and the XML would
    cost it their whole allocation. With them, the set's failing cases'
    values (the harness's *CASE-VALUES*, bound inside the extent this is
-   called in), digested at the flush too (internal record plan-0638). A runner that takes
+   called in), digested at the flush too (internal record of 2026-11-29). A runner that takes
    the observer as an ARGUMENT (%SUITE-CASE-OBSERVER: the DAWG, Schematron
    and RELAX NG drivers, which load without the harness) hands its failing
    cases' values itself, WRONG-VALUES, in *CASE-VALUES*' shape, (NAME VALUE RENDERER)
-   each (internal record plan-0658, decision 1120)."
+   each (internal record of 2026-12-01, decision of 2026-11-29)."
   (push (list corpus set records
               (if wrong-values-p
                   wrong-values
@@ -355,7 +418,9 @@
                     (and s (boundp s) (symbol-value s)))))
         *pending-cases*))
 
-(defparameter +suites-without-case-outcomes+ '("xqueryx-tests" "partial-validation-differential")
+(defparameter +suites-without-case-outcomes+ '("xqueryx-tests" "partial-validation-differential"
+                                               "validation-differentials" "qt4-extension-pins"
+                                               "capability-conformance")
   "The suites whose corpus-driver records are NOT this gate's case outcomes:
    RESULTS-SUITE-START attaches no case observer for them, so their records
    reach neither the stream's <cases> nor *GATE-CASE-ROWS* (the lower
@@ -364,11 +429,27 @@
    (Q3R-1's ser/method-html.xml under *STRICT-READINGS*), to prove the driver
    FAILS, skips or books them. Classed by a set path no booking can name,
    each was an unbooked gap: 13 causes, 15 cases of i24h's 143 / 259 were
-   pins' deliberate outcomes (internal record plan-0029 S2, 2026-10-28). Every corpus case
+   pins' deliberate outcomes (internal record of 2026-10-28 S2, 2026-10-28). Every corpus case
    those cells run is also run by its corpus suite; a pin that needs the
    records binds *CASE-OBSERVER* itself. partial-validation-differential
-   (internal record plan-0146) runs XSLT and QT3 sets their own suites already ran, a second
-   time under a validation hook: their outcomes are those suites'.")
+   (internal record of 2026-11-09) runs XSLT and QT3 sets their own suites already ran, a second
+   time under a validation hook: their outcomes are those suites'.
+   validation-differentials (internal record of 2026-12-07) for the same reason: its two XSD
+   children run every XSLT 3.0 and QT3 set the XSD validation reaches again
+   (tools/xsd-frames-differential.lisp's %RUN-XSLT, %RUN-QT3) to compare the
+   validator's readings. Its children never wrote <cases> (in a child since
+   it joined the gate, with no observer); since internal record of 2026-12-07 a child carries its
+   sets back whenever its parent has an observer, so it is named here to keep
+   them out. qt4-extension-pins (internal record of 2026-12-07) for xqueryx-tests' own reason:
+   it runs, in a child, a dozen of that suite's pins, whose sets are
+   temporary files and corpus sets under a pinned reading — measured, 59
+   register findings (fn/transform.xml, upd/*.xml, tmp*.xml) when it was not
+   named here. capability-conformance (internal record of 2026-12-07): its child holds the test
+   system for the drivers' ledgers and runs no corpus set — internal record of 2026-12-07's
+   sweep measured no set collected — so it has no case outcomes, and naming
+   it here changes no output. Every child suite whose image holds the
+   harness is registered or named here, or discipline-guards'
+   TEST-GUARD-CHILD-SUITE-CASE-RECORDS is red.")
 
 (defun %attach-check-observer (fn &key (cases t))
   "Point test/harness.lisp's *CHECK-OBSERVER* at FN (or NIL), and its
@@ -388,9 +469,9 @@
 (defun %suite-case-observer ()
   "RESULTS-CASE-OBSERVER while a results stream is open, else NIL: what
    RUN-ALL hands the runners that take the case-observer protocol as an
-   ARGUMENT — xsd-test, xsd-migration-test, relaxng-spectest (internal record plan-0195,
-   decision 243), sparql-manifest-ceilings, schematron-conformance and
-   schematron-2025 (internal record plan-0658, decision 1120, with their failing cases'
+   ARGUMENT — xsd-test, xsd-migration-test, relaxng-spectest (internal record of 2026-11-11,
+   decision of 2026-11-11), sparql-manifest-ceilings, schematron-conformance and
+   schematron-2025 (internal record of 2026-12-01, decision of 2026-11-29, with their failing cases'
    values: RESULTS-CASE-OBSERVER's fourth argument). test/harness.lisp's *CASE-OBSERVER* cannot reach them:
    xsd-test's system depends on cl-xml-vocabularies/xsd alone, and in a gate
    both XSD suites run before the test system is loaded. Their records are
@@ -417,10 +498,10 @@
    whose value the set kept carries its digest (the harness's
    CASE-VALUE-DIGEST, taken here, outside the set), and every record that is
    not a plain pass is kept for the case register under LABEL, the suite's
-   (*GATE-CASE-REGISTER*; internal record plan-0638). Returns how many of
+   (*GATE-CASE-REGISTER*; internal record of 2026-11-29). Returns how many of
    the records written itemise a SKIP — outcome skipped, refused or excluded,
    the cases a QT or XSLT driver counts as skipped (RESULTS-SUITE-END keeps
-   it beside the suite's skip; internal record plan-0591, decision 999)."
+   it beside the suite's skip; internal record of 2026-11-27, decision of 2026-11-27)."
   (let ((pending (reverse *pending-cases*))
         (classify (and (find-package "CL-XML-VOCABULARIES/TEST")
                        (find-symbol "CLASSIFY-RECORDS" "CL-XML-VOCABULARIES/TEST")))
@@ -438,7 +519,7 @@
                                (mapcar (lambda (v) (cons (first v) (funcall digest (second v) (third v))))
                                        values))
             ;; a record whose code is the CONDITION its case ended in (a
-            ;; driver whose suite names no codes, its raises; internal record plan-0658):
+            ;; driver whose suite names no codes, its raises; internal record of 2026-12-01):
             ;; its code as the harness's CASE-RAISE-CODE names it, here,
             ;; outside the set
             for coded = (if (and raise-code (fboundp raise-code)
@@ -464,7 +545,11 @@
                                 classed))
             do (%gate-results "CASES" corpus set classed)
                (dolist (r classed)
-                 (when (and (consp r) (member (second r) '(:skipped :refused :excluded)))
+                 ;; a case whose Unicode pack this host has not built is
+                 ;; itemised but not a counted skip (internal record of 2026-12-08 slice 3):
+                 ;; the drivers count it apart, as not applicable here
+                 (when (and (consp r) (member (second r) '(:skipped :refused :excluded))
+                            (not (equal (princ-to-string (sixth r)) "unicode-pack-absent")))
                    (incf itemised))
                  (if (stringp r)
                      (push (list nil *gate-started* "gate" nil corpus set r "pass" nil nil nil nil)
@@ -477,7 +562,7 @@
                                      (and class (string-downcase (string class)))
                                      (and cause (princ-to-string cause)))
                                *gate-case-rows*)
-                         ;; the case register's row (internal record plan-0638)
+                         ;; the case register's row (internal record of 2026-11-29)
                          (unless (and (eq outcome :pass) (null code))
                            (push (list label corpus (text set 400) (text name 400)
                                        (string-downcase (string outcome)) (text code 200)
@@ -487,7 +572,7 @@
 
 (defun entry-booked (counts)
   "The booked failures a summary entry's COUNTS (pass fail [skip [(:booked
-   N)]]) carries, or NIL when its runner books none (%BOOKED; internal record plan-0144)."
+   N)]]) carries, or NIL when its runner books none (%BOOKED; internal record of 2026-11-09)."
   (let ((b (fourth counts)))
     (and (consp b) (eq (first b) :booked) (second b))))
 
@@ -496,7 +581,7 @@
    first, as (LABEL SKIP ITEMISED): SKIP the suite's result's skip (NIL when
    its runner returns none), ITEMISED the records its <cases> wrote with
    outcome skipped, refused or excluded (%FLUSH-PENDING-CASES). Read by the
-   qt-skips-itemised suite (SKIP-ITEMISATION-VERDICT; internal record plan-0591, decision
+   qt-skips-itemised suite (SKIP-ITEMISATION-VERDICT; internal record of 2026-11-27, decision
    999); RUN-ALL's stream opening empties it.")
 
 (defun results-suite-end (result seconds error &optional label)
@@ -505,7 +590,7 @@
    the suite's, keys its row of *SUITE-SKIP-ITEMISATION*."
   (when (zerop (decf *results-suite-depth*))
     (let ((itemised (%flush-pending-cases label)))
-      ;; the suite's skip beside what its stream itemised (decision 999)
+      ;; the suite's skip beside what its stream itemised (decision of 2026-11-27)
       (when (and label (%gate-results "RESULTS-ENABLED-P"))
         (push (list label (let ((s (nth 2 result))) (and (integerp s) s)) itemised)
               *suite-skip-itemisation*)))
@@ -518,9 +603,9 @@
 (defparameter +skip-itemised-suites+
   '("qt3-implemented" "qt3-xquery-band-booked" "qt3-misc-band" "qt4-gate" "qt4-31-band")
   "The suites whose result's skip must equal the skips their results stream
-   itemises, case by case (decision 999, internal record plan-0591): the QT runners' —
-   qt3-misc-band since decision 1009 and qt4-31-band since decision 1003
-   (internal record plan-0595). All run in qt-skips-itemised's own block and shard, so one
+   itemises, case by case (decision of 2026-11-27, internal record of 2026-11-27): the QT runners' —
+   qt3-misc-band since decision of 2026-11-27 and qt4-31-band since decision of 2026-11-27
+   (internal record of 2026-11-28). All run in qt-skips-itemised's own block and shard, so one
    that did not end in the stream is red. Judged by SKIP-ITEMISATION-VERDICT,
    the qt-skips-itemised suite.")
 
@@ -530,22 +615,22 @@
    in this stream: they run in other shards (xslt30, xslt40) than
    qt-skips-itemised's, so a sharded gate's qt3 image never holds them, and
    in a whole gate they end before it. xslt30-conformance since decision
-   1009, the XSLT 4.0 version bands since decision 1004 (internal record plan-0595), the
-   XSLT 1.0 band, in the xslt30 shard, since decision 1065 (internal record plan-0632).")
+   1009, the XSLT 4.0 version bands since decision of 2026-11-27 (internal record of 2026-11-28), the
+   XSLT 1.0 band, in the xslt30 shard, since decision of 2026-11-29 (internal record of 2026-11-29).")
 
 (defun skip-itemisation-verdict (&key (rows *suite-skip-itemisation*)
                                       (suites +skip-itemised-suites+)
                                       (elsewhere +skip-itemised-elsewhere+)
                                       (stream *standard-output*)
                                       (open (%gate-results "RESULTS-ENABLED-P")))
-  "The qt-skips-itemised suite (decision 999, internal record plan-0591): for each of SUITES,
+  "The qt-skips-itemised suite (decision of 2026-11-27, internal record of 2026-11-27): for each of SUITES,
    its result's skip against the records its <cases> itemised with outcome
    skipped, refused or excluded (ROWS, *SUITE-SKIP-ITEMISATION*'s shape).
    (VALUES PASS FAIL SKIP): a PASS per suite whose counts agree; a FAIL per
    suite whose counts differ, whose result carries no skip, or which did not
    end in this stream — each printed. Each of ELSEWHERE is judged the same
    way when it ended in this stream, and said and not judged when it did
-   not (another shard's; internal record plan-0595, decision 1009). With no results stream
+   not (another shard's; internal record of 2026-11-28, decision of 2026-11-27). With no results stream
    OPEN nothing is itemised and nothing can be compared: (values 0 0 1),
    said so, neither a pass nor a fail."
   (unless open
@@ -575,7 +660,7 @@
    *GATE-CASE-REGISTER* rows, and the suites that ended in its results
    stream (*SUITE-SKIP-ITEMISATION*'s labels), judged by
    test/case-register.lisp's RUN-CASE-REGISTER against the tracked register
-   (internal record plan-0638, decision 1077). (values PASS FAIL SKIP)."
+   (internal record of 2026-11-29, decision of 2026-11-29). (values PASS FAIL SKIP)."
   (let ((runner (find-symbol "RUN-CASE-REGISTER" "CL-XML-VOCABULARIES/TEST"))
         (xslt30-suites (symbol-value (find-symbol "+CASE-REGISTER-XSLT30-SUITES+"
                                                   "CL-XML-VOCABULARIES/TEST"))))
@@ -590,7 +675,7 @@
   "The cases this gate's QT3 suites ran, as a hash table on (SET . CASE) of
    every corpus qt3 row of ROWS (*GATE-CASE-ROWS*' shape) with outcome pass
    or fail — what qt4-31-band judges its candidates against, so that a QT3
-   twin its list does not name is red (decision 1036, internal record plan-0614). NIL when no
+   twin its list does not name is red (decision of 2026-11-28, internal record of 2026-11-29). NIL when no
    results stream is OPEN: no rows were kept, and nothing can be judged."
   (when open
     (let ((run (make-hash-table :test #'equal)))
@@ -663,7 +748,7 @@
 (defvar *land-time-labels* nil
   "NIL under a :SHARD (the shard's labels govern, the land shard's included).
    For a whole BLOCKING gate, RUN-ALL binds it to the LAND-TIME labels
-   (tools/gate-shards.lisp LAND-TIME-LABELS; internal record plan-0376, decision 625): the
+   (tools/gate-shards.lisp LAND-TIME-LABELS; internal record of 2026-11-18, decision of 2026-11-18): the
    process-artefact suites, run once at landing by tools/land-shard.sh.
    RUN-SUITE-FN skips each WITHOUT calling its runner, answering (LABEL
    :LAND-TIME), so the roster still sees it present; RUN-ALL drops those
@@ -674,7 +759,7 @@
    first, each (TEXT FILE): the condition's type and text on one line, and
    the file the LOAD was given. :OFF outside RUN-ALL. Kept by LOAD (this
    package's, through %NOTE-SWALLOWED), read by REPORT-UNREPORTED
-   (internal record plan-0425, decision 692; internal record plan-0404's R3). RUN-ALL's guarded loads — 125
+   (internal record of 2026-11-21, decision of 2026-11-15; internal record of 2026-11-20's R3). RUN-ALL's guarded loads — 125
    of the one shape (handler-case (load F) (error () nil)) — swallow what
    they catch, and a label whose load signalled then reports nothing; this
    is how the line that fails it says what was swallowed. Observed, never
@@ -687,7 +772,7 @@
 
 (defun %note-swallowed (condition file)
   "Keep CONDITION, an error about to escape a LOAD of FILE, in *SWALLOWED*
-   while RUN-ALL runs (internal record plan-0425, decision 692)."
+   while RUN-ALL runs (internal record of 2026-11-21, decision of 2026-11-15)."
   (when (and (listp *swallowed*) (< (length *swallowed*) +swallowed-cap+))
     (push (list (let ((text (or (ignore-errors
                                  (format nil "~(~s~): ~a" (type-of condition)
@@ -702,9 +787,9 @@
    (%NOTE-SWALLOWED) and then let go on, unhandled, to whatever guards the
    call. The package shadows CL:LOAD with this, so each of RUN-ALL's 125
    (handler-case (load F) (error () nil)) and 4 (ignore-errors (load F))
-   reaches it unchanged (internal record plan-0425, decision 692). It sees only what
+   reaches it unchanged (internal record of 2026-11-21, decision of 2026-11-15). It sees only what
    escapes: an error a handler inside the load handles — ASDF's and the
-   compiler's own probing, 5,000 of them in one cold image at internal record plan-0425 S2,
+   compiler's own probing, 5,000 of them in one cold image at internal record of 2026-11-21 S2,
    seen by a *BREAK-ON-SIGNALS* observer tried first — is handled before
    this handler, the outermost inside the load, is asked."
   (handler-bind ((error (lambda (condition) (%note-swallowed condition file))))
@@ -716,11 +801,17 @@
     ("CL-XML-VOCABULARIES/SPEC-PROSE" "*STRIPPED-CACHE*"
      "the specs' stripped text (tools/spec-prose.lisp STRIPPED-TEXT): 67 MB after spec-queries alone")
     ("CODE-DOCUMENT" "*DOCUMENTS*"
-     "the projected source files (tools/code-document.lisp): 19 MB after code-document alone"))
+     "the projected source files (tools/code-document.lisp): 19 MB after code-document alone")
+    ("SPEC-LINKS" "*DOCUMENTS*"
+     "the raw spec copies a quote is checked against (tools/spec-links.lisp DOCUMENT): with *TEXTS* and *IDS*, 165 MB after decisions-register alone, past this list's other tables (i419, 2026-12-06)")
+    ("SPEC-LINKS" "*TEXTS*"
+     "the string-values read from those copies (tools/spec-links.lisp TEXTS): counted with *DOCUMENTS*")
+    ("SPEC-LINKS" "*IDS*"
+     "the id index of those copies (tools/spec-links.lisp UNIQUE-ID): counted with *DOCUMENTS*"))
   "Tool memo tables that live for ONE suite: SUITE-BOUNDARY empties each after
    every outermost suite, so what a suite parsed dies with it. Each entry is
    (PACKAGE SYMBOL WHY), WHY the figure that put it here — measured by
-   internal record plan-0101 S1 in a cold image per suite, a full GC after it. A suite reads
+   internal record of 2026-11-06 S1 in a cold image per suite, a full GC after it. A suite reads
    these through a memo that is right within the suite and was never meant
    to outlive it; across suites it cost the gate 946 MB retained at
    xslt40-gate's start (2026-11-06), whose heap the i59 gate exhausted. A
@@ -745,7 +836,7 @@
 
 (defun %watched-suite-call (label fn)
   "FN's values as a list, FN called inside the harness's reload watch
-   (CALL-WATCHING-RELOADS, test/harness.lisp; internal record plan-0599, decision 1012)
+   (CALL-WATCHING-RELOADS, test/harness.lisp; internal record of 2026-11-27, decision of 2026-11-27)
    when the harness is loaded, else bare. A run that loaded again a system
    loaded when it began is red: one failed check, `XR1 (LABEL) the run
    loaded no system it had loaded before it began', its value the systems'
@@ -784,7 +875,7 @@
         ;; of a runner run through here is its suite's business
         (outermost (zerop *results-suite-depth*)))
     ;; the reload census: a system loaded again by RUN-ALL's own loads
-    ;; since the last suite (internal record plan-0214, decision 320)
+    ;; since the last suite (internal record of 2026-11-13, decision of 2026-11-12)
     (when outermost
       (handler-case (note-system-reloads (format nil "before ~a" label))
         (error (e) (format t "~&  [~A: reload census failed — ~A]~%" label e))))
@@ -800,14 +891,14 @@
                                internal-time-units-per-second)))
                (push (cons label seconds) *suite-times*)
                (results-suite-end result seconds error label))
-             ;; internal record plan-0101: the suite's scoped caches emptied, and what it
+             ;; internal record of 2026-11-06: the suite's scoped caches emptied, and what it
              ;; left behind printed — on both exits, a dying suite's tables
              ;; being no less retained
              (when outermost
                (suite-boundary label))))
       (handler-case
           ;; an outermost suite runs inside the reload watch: red when it
-          ;; loaded again a system it had loaded (internal record plan-0599, decision 1012)
+          ;; loaded again a system it had loaded (internal record of 2026-11-27, decision of 2026-11-27)
           (let ((result (if outermost
                             (%watched-suite-call label fn)
                             (multiple-value-list (funcall fn)))))
@@ -815,8 +906,8 @@
             (cons label result))
         (error (c)
           (record '(0 1) c)
-          ;; The condition WHOLE, its lines folded into this one (internal record plan-0300,
-          ;; decision 449). It was cut to 80 characters, and on this
+          ;; The condition WHOLE, its lines folded into this one (internal record of 2026-11-15,
+          ;; decision of 2026-11-14). It was cut to 80 characters, and on this
           ;; Intel's temporary path that cut fell inside cxv-PID: `Can't
           ;; create directory …/T/cxv-7457]' read as the process directory
           ;; refusing a subdirectory, when the message went on to name the
@@ -826,7 +917,7 @@
                   (substitute #\Space #\Newline (princ-to-string c)))
           (list label 0 1 nil))))))
 
-;;; A CHILD'S EXIT (internal record plan-0248). SBCL 2.6.9's PROCESS-WAIT sleeps in
+;;; A CHILD'S EXIT (internal record of 2026-11-15). SBCL 2.6.9's PROCESS-WAIT sleeps in
 ;;; SERVE-ALL-EVENTS until SBCL's SIGCHLD handler reaps the child and wakes
 ;;; it, and looks for itself only every 10 s. SaxonC's MAKE-PROCESSOR (its
 ;;; GraalVM isolate) sets SIGCHLD to SIG_DFL, so after saxon-differential —
@@ -836,7 +927,7 @@
 ;;; handler back: at every outermost suite's boundary (SUITE-BOUNDARY), and
 ;;; before every child the one owner starts (CALL-WITH-CHILD-FASL-SCRATCH).
 ;;; And every form that makes a Saxon processor puts it back itself, right
-;;; after MAKE-PROCESSOR (decision 492, internal record plan-0312: SAXON-AVAILABLE-P in
+;;; after MAKE-PROCESSOR (decision of 2026-11-15, internal record of 2026-11-16: SAXON-AVAILABLE-P in
 ;;; tools/saxon-differential.lisp, SAXON-READY-P in saxon-real-workload and
 ;;; xt-speedo), so a child in the same suite is quick and the boundary finds
 ;;; nothing to restore; test/gate-results-tests.lisp's SAXON-PROCESSOR-CELLS.
@@ -848,8 +939,8 @@
    The buffer is 256 bytes, larger than every struct sigaction this runs
    against: Darwin's is 16, glibc's on x86-64 152 (its 128-byte sa_mask).
    It was 64 until 2026-12-01, so on Linux sigaction(2) wrote 88 bytes
-   past it and every WSL image faulted at its first suite boundary
-   (internal record plan-0658 R1, decision 1169)."
+   past it and every the x86-64 Linux machine image faulted at its first suite boundary
+   (internal record of 2026-12-01 R1, decision of 2026-12-01)."
   (sb-alien:with-alien ((action (array (sb-alien:unsigned 8) 256)))
     (sb-alien:alien-funcall
      (sb-alien:extern-alien "sigaction" (function sb-alien:int sb-alien:int
@@ -866,13 +957,13 @@
     (sb-sys:enable-interrupt sb-unix:sigchld #'sb-unix::sigchld-handler)
     (and (/= before (%sigchld-disposition)) before)))
 
-;;; A CHILD'S FASLS (decision 355, internal record plan-0225). Every SBCL the gate starts
+;;; A CHILD'S FASLS (decision of 2026-11-09, internal record of 2026-11-14). Every SBCL the gate starts
 ;;; compiles into a scratch FASL translation of its own, made here and only
 ;;; here: CALL-WITH-CHILD-FASL-SCRATCH. A child that shared the parent's
 ;;; cache wrote where the parent had loaded from whenever it found a FASL
 ;;; stale or forced a load — guard 49's forced heddle reloaded 19 systems in
-;;; every gate (internal record plan-0214) — and four children of a cold gate wrote 162
-;;; FASLs there (internal record plan-0225 S1). test/gate-results-tests.lisp's
+;;; every gate (internal record of 2026-11-13) — and four children of a cold gate wrote 162
+;;; FASLs there (internal record of 2026-11-14 S1). test/gate-results-tests.lisp's
 ;;; CHILD-SCRATCH-CELLS hold every launcher in tools/ and test/ to it.
 (defun %child-fasl-roots ()
   "The source directories of every system this image has loaded (its
@@ -899,8 +990,8 @@
 (defun %clone-tree (from to)
   "Clone the directory tree FROM to TO (which must not exist yet) in THIS
    process by clonefile(2) — APFS shares the blocks, and every file keeps
-   its write date, as `cp -c -R -p' — with no launch (decision 491,
-   internal record plan-0312). NIL, and nothing left at TO, where the system has no
+   its write date, as `cp -c -R -p' — with no launch (decision of 2026-11-15,
+   internal record of 2026-11-16). NIL, and nothing left at TO, where the system has no
    clonefile (it is looked up at run time, so no undefined alien on Linux)
    or the clone fails (a file system without clones, another volume)."
   (let ((address (sb-sys:find-foreign-symbol-address "clonefile")))
@@ -924,8 +1015,8 @@
    translates it to here, copied — an APFS clone made in this process
    (%CLONE-TREE), and every root no clone could seed copied by ONE launch
    for them all (cp -c, a plain copy where the file system has none), so a
-   child costs at most one launch to seed, not one per root (decision 491,
-   internal record plan-0312) — write dates kept, so the child judges each FASL as this
+   child costs at most one launch to seed, not one per root (decision of 2026-11-15,
+   internal record of 2026-11-16) — write dates kept, so the child judges each FASL as this
    image does and starts warm. A directory ASDF does not
    translate (compiled in place) is not copied. COLD names directories whose
    FASLs are left out: the child compiles them cold, into the scratch
@@ -984,14 +1075,14 @@
         (remove-if (lambda (v) (eql 0 (search "ASDF_OUTPUT_TRANSLATIONS=" v))) environment)))
 
 (defun call-with-child-fasl-scratch (function &key cold)
-  "THE ONE OWNER of a child SBCL's FASL translation (decision 355,
-   internal record plan-0225): call FUNCTION with the environment the child is to run in and
+  "THE ONE OWNER of a child SBCL's FASL translation (decision of 2026-11-09,
+   internal record of 2026-11-14): call FUNCTION with the environment the child is to run in and
    the scratch directory its FASLs go to (CHILD-FASL-SCRATCH, COLD as there;
    CHILD-FASL-ENVIRONMENT), the scratch removed after, on either exit. Every
    place in tools/ and test/ that starts an SBCL runs it inside this, with
    that environment — never in the parent's, whose FASL cache the parent
    loaded from. SBCL's SIGCHLD handler is put back first
-   (RESTORE-SIGCHLD-HANDLER, internal record plan-0248): the scratch's seeding and the child
+   (RESTORE-SIGCHLD-HANDLER, internal record of 2026-11-15): the scratch's seeding and the child
    each wait on a process, and a suite may have made a Saxon processor
    since its last boundary."
   (restore-sigchld-handler)
@@ -999,7 +1090,7 @@
     (unwind-protect (funcall function (child-fasl-environment scratch) scratch)
       (ignore-errors (uiop:delete-directory-tree scratch :validate t)))))
 
-(defun %child-command (test-file package systems &key (entry "RUN") args prelude)
+(defun %child-command (test-file package systems &key (entry "RUN") args prelude case-sets)
   "The argv of a CHILD SBCL that runs (ENTRY ARGS…) of PACKAGE, exported by
    TEST-FILE, and prints its values as one `CHILD-RESULT (…)' line — the
    one shape RUN-SUITE-IN-CHILD and RUN-SUITE-IN-CHILD-RETRYING read back.
@@ -1009,11 +1100,16 @@
    included); the parent's dynamic-space size; Quicklisp; SYSTEMS loaded
    quietly. ARGS are literal (keywords, numbers, strings, lists of them).
    PRELUDE, a form as a string, runs just before ENTRY — the seam the
-   runtime-crash falsifications inject a death through. The argv only: its
+   runtime-crash falsifications inject a death through. CASE-SETS true (its
+   runner's parent has a case observer, %PARENT-CASE-OBSERVER-P): ENTRY runs
+   inside the harness's CALL-COLLECTING-CASE-SETS when the child has the
+   harness, and its answer carries the sets its suite collected
+   (%CHILD-CASE-SETS; internal record of 2026-12-07); NIL, the form is the base's, byte for
+   byte. The argv only: its
    two runners start it inside CALL-WITH-CHILD-FASL-SCRATCH, with that
-   environment (decision 355, internal record plan-0225).
+   environment (decision of 2026-11-09, internal record of 2026-11-14).
 
-   THE CHILD'S OWN PEAK (decision 289, internal record plan-0207): a thread in the child
+   THE CHILD'S OWN PEAK (decision of 2026-11-12, internal record of 2026-11-12): a thread in the child
    reads its SB-KERNEL:DYNAMIC-USAGE every %CHILD-PEAK-INTERVAL seconds
    from its first form to its result — its systems' load and ENTRY — and
    the child prints the largest as `CHILD-PEAK BYTES HEAP-BYTES' just
@@ -1022,10 +1118,19 @@
          (ql (or (probe-file (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
                  (and (find-package "QUICKLISP") (find-symbol "*QUICKLISP-HOME*" "QUICKLISP")
                       (probe-file (merge-pathnames "setup.lisp" (symbol-value (find-symbol "*QUICKLISP-HOME*" "QUICKLISP")))))))
-         (form (let ((*package* (find-package "KEYWORD")))
-                 (format nil "(progn (asdf:initialize-source-registry '(:source-registry (:directory ~s) :inherit-configuration)) (let* ((peak (sb-kernel:dynamic-usage)) (stop nil) (sampler (sb-thread:make-thread (lambda () (loop until stop do (setf peak (max peak (sb-kernel:dynamic-usage))) (sleep ~a))) :name \"child peak sampler\"))) (let ((*standard-output* (make-broadcast-stream)) (*error-output* (make-broadcast-stream))) (ql:quickload '~s :silent t)) (load ~s) ~@[~a ~](let ((values (multiple-value-list (apply (find-symbol ~s ~s) '~s))) (*print-pretty* nil)) (setf stop t) (sb-thread:join-thread sampler :default nil) (format t \"~~&CHILD-PEAK ~~d ~~d~~%\" (max peak (sb-kernel:dynamic-usage)) (sb-ext:dynamic-space-size)) (format t \"~~&CHILD-RESULT ~~s~~%\" values))))"
+         (form (let* ((*package* (find-package "KEYWORD"))
+                      (call (format nil "(multiple-value-list (apply (find-symbol ~s ~s) '~s))"
+                                    entry package args))
+                      ;; with CASE-SETS, ENTRY inside the harness's collector
+                      ;; when the child has the harness (internal record of 2026-12-07)
+                      (values-form (if case-sets
+                                       (format nil "(let ((collect (and (find-package ~s) (find-symbol ~s ~s)))) (if (and collect (fboundp collect)) (funcall collect (lambda () ~a)) ~a))"
+                                               "CL-XML-VOCABULARIES/TEST" "CALL-COLLECTING-CASE-SETS"
+                                               "CL-XML-VOCABULARIES/TEST" call call)
+                                       call)))
+                 (format nil "(progn (asdf:initialize-source-registry '(:source-registry (:directory ~s) :inherit-configuration)) (let* ((peak (sb-kernel:dynamic-usage)) (stop nil) (sampler (sb-thread:make-thread (lambda () (loop until stop do (setf peak (max peak (sb-kernel:dynamic-usage))) (sleep ~a))) :name \"child peak sampler\"))) (let ((*standard-output* (make-broadcast-stream)) (*error-output* (make-broadcast-stream))) (ql:quickload '~s :silent t)) (load ~s) ~@[~a ~](let ((values ~a) (*print-pretty* nil)) (setf stop t) (sb-thread:join-thread sampler :default nil) (format t \"~~&CHILD-PEAK ~~d ~~d~~%\" (max peak (sb-kernel:dynamic-usage)) (sb-ext:dynamic-space-size)) (format t \"~~&CHILD-RESULT ~~s~~%\" values))))"
                          root (%child-peak-interval) systems (namestring (merge-pathnames test-file root)) prelude
-                         entry package args))))
+                         values-form))))
     (list* (namestring sb-ext:*runtime-pathname*)
            "--noinform"
            "--dynamic-space-size" (princ-to-string (round (sb-ext:dynamic-space-size) (* 1024 1024)))
@@ -1037,11 +1142,81 @@
   "The values a child printed as its last `CHILD-RESULT (…)' line among
    LINES, read back with *READ-EVAL* off, or NIL when it printed none. Read
    in CL-USER, where the child printed it: under KEYWORD, which uses no
-   package, a printed NIL read back as :NIL (WSL day9 item 00)."
+   package, a printed NIL read back as :NIL (the x86-64 Linux machine day9 item 00)."
   (let ((result (find-if (lambda (l) (eql 0 (search "CHILD-RESULT " l))) lines :from-end t)))
     (and result
          (let ((*read-eval* nil) (*package* (find-package "CL-USER")))
            (read-from-string result t nil :start (length "CHILD-RESULT "))))))
+
+(defun %child-plist-answer (result)
+  "The plist a child's entry answered, when RESULT (the values it printed,
+   read back) is exactly ONE proper plist with integer :PASS and :FAIL — the
+   shape code-dom-transform's RUN answers, (:PASS P :FAIL F [:SKIP S]
+   [:FAILURES ((NAME DETAIL)…)]) — else NIL. Until internal record of 2026-12-07 (decision
+   1568; internal record of 2026-12-06 question 5) RUN-SUITE-IN-CHILD-RETRYING read such an
+   answer as a death: its first value is not an integer."
+  (let ((answer (and (consp result) (null (rest result)) (first result))))
+    (and (consp answer)
+         (null (cdr (last answer)))
+         (evenp (length answer))
+         (integerp (getf answer :pass))
+         (integerp (getf answer :fail))
+         answer)))
+
+(defun %child-counts (result)
+  "RESULT as the counts the gate reads: a plist answer (%CHILD-PLIST-ANSWER)
+   becomes (PASS FAIL SKIP), SKIP NIL when it names none — the three values
+   the gate image's runner for that suite returns, so its summary line reads
+   the same in a child (internal record of 2026-12-07); any other RESULT is itself."
+  (let ((answer (%child-plist-answer result)))
+    (if answer
+        (list (getf answer :pass) (getf answer :fail) (getf answer :skip))
+        result)))
+
+(defun %parent-case-observer-p ()
+  "True when this image's harness has a case observer (test/harness.lisp's
+   *CASE-OBSERVER*, attached by RESULTS-SUITE-START unless the suite is one
+   of +SUITES-WITHOUT-CASE-OUTCOMES+): a child the runners start then
+   collects its suite's case sets for it (%CHILD-COMMAND's CASE-SETS;
+   internal record of 2026-12-07). NIL without the harness or a results stream: the child's
+   form is the base's."
+  (let ((s (and (find-package "CL-XML-VOCABULARIES/TEST")
+                (find-symbol "*CASE-OBSERVER*" "CL-XML-VOCABULARIES/TEST"))))
+    (and s (boundp s) (symbol-value s) t)))
+
+(defun %child-case-sets (result)
+  "(values RESULT' SETS) of a child's RESULT (the values it printed, read
+   back): when RESULT is ONE plist carrying :CASE-SETS (the harness's
+   CALL-COLLECTING-CASE-SETS), SETS are those sets and RESULT' the answer
+   without them — the plist's :VALUES when the entry answered plain values,
+   else the entry's own plist in a list — so each runner reads RESULT' as it
+   read the base's; any other RESULT is itself, with no sets (internal record of 2026-12-07)."
+  (let ((answer (and (consp result) (null (rest result)) (first result))))
+    (if (and (consp answer)
+             (null (cdr (last answer)))
+             (evenp (length answer))
+             (getf answer :case-sets))
+        (let ((rest (loop for (k v) on answer by #'cddr
+                          unless (eq k :case-sets) append (list k v))))
+          (values (if (and (= 2 (length rest)) (eq (first rest) :values))
+                      (second rest)
+                      (list rest))
+                  (getf answer :case-sets)))
+        (values result nil))))
+
+(defun %replay-child-case-sets (sets)
+  "Hand each of a child's case SETS (%CHILD-CASE-SETS) to this image's case
+   observer through the harness's REPLAY-CASE-SET — WITH-CASE-RECORDS itself,
+   with the set's failing values as *CASE-VALUES* — so the open suite queues
+   them exactly as when its suite ran here (internal record of 2026-12-07). Answers how many
+   sets were replayed."
+  (let ((replay (and sets
+                     (find-package "CL-XML-VOCABULARIES/TEST")
+                     (find-symbol "REPLAY-CASE-SET" "CL-XML-VOCABULARIES/TEST"))))
+    (if (and replay (fboundp replay))
+        (progn (dolist (s sets) (apply replay s))
+               (length sets))
+        0)))
 
 (defun %relay-child-lines (lines)
   "Relay a child's own lines into the gate log (compiler chatter and the
@@ -1083,8 +1258,8 @@
         directory)))
 
 (defun call-with-process-temporary-directory (thunk)
-  "Call THUNK with the temporary directory this process's own (decision 157,
-   internal record plan-0165): <temporary directory>/cxv-<pid>/, made first and removed
+  "Call THUNK with the temporary directory this process's own (decision of 2026-11-10,
+   internal record of 2026-11-10): <temporary directory>/cxv-<pid>/, made first and removed
    after, on either exit. Every suite writes its fixtures under
    UIOP:TEMPORARY-DIRECTORY, many under constant names, and two images
    running one suite at once overwrote and deleted each other's (m4-in
@@ -1118,7 +1293,7 @@
   "Where the gate leaves evidence: the directory of its results file when
    one is open (tools/play-worktree.sh's per-worktree state directory,
    beside gate.log), else the temporary directory every process shares —
-   not this process's own, which is removed when the run ends (internal record plan-0165)."
+   not this process's own, which is removed when the run ends (internal record of 2026-11-10)."
   (let* ((package (find-package "GATE-RESULTS"))
          (file (and package (funcall (find-symbol "RESULTS-FILE" package)))))
     (if file
@@ -1175,18 +1350,22 @@
    ratchet's five (PASS FAIL REASON RAW-PASS RAW-FAIL) arrive whole, so
    %PERF-RATCHET-SUITE can judge a child's run exactly as an in-process one."
   (multiple-value-bind (out err code)
-      ;; its FASLs in a scratch of its own (decision 355, internal record plan-0225)
+      ;; its FASLs in a scratch of its own (decision of 2026-11-09, internal record of 2026-11-14)
       (call-with-child-fasl-scratch
        (lambda (environment scratch)
          (declare (ignore scratch))
-         (uiop:run-program (%child-command test-file package systems)
+         (uiop:run-program (%child-command test-file package systems
+                                           :case-sets (%parent-case-observer-p))
                            :output :string :error-output :output :ignore-error-status t
                            :environment environment)))
     (declare (ignore err))
     (let* ((lines (uiop:split-string out :separator (string #\Newline)))
-           (result (%child-result lines)))
+           (answer (%child-result lines))
+           (result (%child-case-sets answer)))
       (%relay-child-lines lines)
       (note-child-peak nil lines :default-name test-file)
+      ;; the child's case sets, to this image's observer (internal record of 2026-12-07)
+      (%replay-child-case-sets (nth-value 1 (%child-case-sets answer)))
       (if result
           (values-list result)
           (progn (format t "~&  [~a: the child SBCL exited ~a without a result]~%" test-file code)
@@ -1197,8 +1376,8 @@
   "RUN-SUITE-IN-CHILD for a suite whose CHILD MAY DIE OF THE RUNTIME, not of
    its own failure — (values PASS FAIL) of (ENTRY ARGS…) in a fresh child.
 
-   Made for streaming-memory (WSL day9 item 00, 2026-10-22): gate m10i
-   (the M4 Max, SBCL 2.6.9) died with no TOTAL line on `fatal error
+   Made for streaming-memory (the x86-64 Linux machine day9 item 00, 2026-10-22): gate m10i
+   (the Apple M4 Max machine, SBCL 2.6.9) died with no TOTAL line on `fatal error
    encountered in SBCL … misuse of mprotect() on dynamic space', in the
    suite's 100 MB run, about one run in nine — the suite now runs in a
    child, so the runtime's death is the CHILD'S, and is reported here:
@@ -1213,16 +1392,23 @@
    reason. Never a silent pass, never a dead gate.
 
    PRELUDES: the falsification seam, one form string per attempt, run in
-   that attempt's child before ENTRY (%CHILD-COMMAND's PRELUDE)."
+   that attempt's child before ENTRY (%CHILD-COMMAND's PRELUDE).
+
+   ENTRY may answer integer counts (PASS FAIL …) or ONE plist (:PASS P
+   :FAIL F [:SKIP S] [:FAILURES …]), read as (P F S) with each failure
+   printed (%CHILD-COUNTS; internal record of 2026-12-07, decision of 2026-12-07: code-dom-transform's
+   RUN, which internal record of 2026-12-06 found read here as a death)."
   (let ((dir (or log-directory (gate-state-directory)))
-        (deaths '()))
+        (deaths '())
+        (case-sets (%parent-case-observer-p)))
     (ensure-directories-exist dir)
     (loop for attempt from 1 to 2
           for log = (merge-pathnames (format nil "~a-~a-attempt~d.log" label (gate-run-id) attempt) dir)
           do (let* ((argv (%child-command test-file package systems :entry entry :args args
-                                                                    :prelude (nth (1- attempt) preludes)))
+                                                                    :prelude (nth (1- attempt) preludes)
+                                                                    :case-sets case-sets))
                     ;; each attempt's FASLs in a scratch of its own (decision
-                    ;; 355, internal record plan-0225)
+                    ;; 355, internal record of 2026-11-14)
                     (process (call-with-child-fasl-scratch
                               (lambda (environment scratch)
                                 (declare (ignore scratch))
@@ -1231,11 +1417,21 @@
                                                     :error :output :environment environment))))
                     (status (list (sb-ext:process-status process) (sb-ext:process-exit-code process)))
                     (lines (uiop:split-string (uiop:read-file-string log) :separator (string #\Newline)))
-                    (result (ignore-errors (%child-result lines))))
+                    (raw (ignore-errors (%child-result lines)))
+                    ;; the answer without the case sets it carries (internal record of 2026-12-07)
+                    (answer (%child-case-sets raw))
+                    (result (%child-counts answer)))
                (sb-ext:process-close process)
                (when (and result (integerp (first result)) (integerp (second result)))
                  (%relay-child-lines lines)
+                 ;; a plist answer's failures, as the gate image's runner
+                 ;; for such a suite prints them (internal record of 2026-12-07)
+                 (dolist (f (getf (%child-plist-answer answer) :failures))
+                   (format t "~&  [~A FAIL] ~A ~S~%" label (first f) (second f)))
                  (note-child-peak label lines)
+                 ;; the passing attempt's case sets, to this image's
+                 ;; observer (internal record of 2026-12-07); a dead attempt answered none
+                 (%replay-child-case-sets (nth-value 1 (%child-case-sets raw)))
                  (ignore-errors (delete-file log))
                  (dolist (d (reverse deaths))
                    (format t "~&  RUNTIME-CRASH-RETRIED: ~a's child died on attempt ~d (~a); attempt ~d passed — log ~a~%"
@@ -1289,7 +1485,7 @@
 (defun validation-differentials-suite (&key log-directory)
   "The validation-differentials suite's gate-facing (values PASS FAIL): the
    streamed validators' corpus differentials (test/validation-differentials.lisp;
-   internal record plan-0044 S4) — the DTD tap against DTD-VALIDATE over xmlconf with the held
+   internal record of 2026-10-29 S4) — the DTD tap against DTD-VALIDATE over xmlconf with the held
    copy in every failure mode and at *safety* 3, the XSD frames and the XSD
    stream against VALIDATE-INSTANCE-REFERENCE, identity constraints over
    events against the tree code — each in a FRESH CHILD through
@@ -1297,7 +1493,7 @@
    test vocabularies, so two readings cannot share an image."
   (let ((pass 0) (fail 0))
     (loop for (label entry args systems) in
-          '(("validation-differentials-dtd" "DTD" () ("cl-xml-vocabularies/impl" "cl-xml-vocabularies/xslt-stp"))
+          '(("validation-differentials-dtd" "DTD" () ("cl-xml-vocabularies/impl" "cl-xml-vocabularies/dom-stp"))
             ("validation-differentials-xsd-frames" "XSD" (:frames)
              ("cl-xml-vocabularies/xquery" "cl-xml-vocabularies/test" "cl-xml-vocabularies/xsd-test"))
             ("validation-differentials-xsd-stream" "XSD" (:stream)
@@ -1354,7 +1550,7 @@
   "THUNK — a suite whose runner returns (values PASS FAIL SKIP BOOKED) —
    with BOOKED tagged for the summary: (values PASS FAIL SKIP (:booked N)).
    Only a tagged fourth value is read as booked failures (ENTRY-BOOKED), so
-   no other runner's extra values can be (internal record plan-0144, review H2: qt4-gate,
+   no other runner's extra values can be (internal record of 2026-11-09, review H2: qt4-gate,
    xslt40-gate and qt3-xquery-band-booked, whose booked failures were
    counted in PASS)."
   (multiple-value-bind (pass fail skip booked) (funcall thunk)
@@ -1363,7 +1559,7 @@
 (defun summarise-suite (entry)
   "ENTRY is (LABEL pass fail [skip [(:booked N)]]). Print a one-line
    summary; (values pass fail skip booked). BOOKED, the failures a booking
-   accounts for, is its own column beside pass (internal record plan-0144, review H2)."
+   accounts for, is its own column beside pass (internal record of 2026-11-09, review H2)."
   (destructuring-bind (label &rest counts) entry
     (let ((pass (or (first counts) 0))
           (fail (or (second counts) 0))
@@ -1381,7 +1577,7 @@
     (funcall (find-symbol "SHARD-LABELS" "CL-XML-VOCABULARIES/GATE-SHARDS") root shard)))
 
 (defun %land-time-labels ()
-  "The labels a blocking gate leaves to landing (internal record plan-0376, decision 625),
+  "The labels a blocking gate leaves to landing (internal record of 2026-11-18, decision of 2026-11-18),
    from tools/gate-shards.lisp and data/gate-shards.sexp in the tree being
    gated."
   (let ((root (asdf:system-source-directory :cl-xml-vocabularies)))
@@ -1391,7 +1587,7 @@
 (defun %keep-gate-entries (results)
   "RESULTS without the entries of the labels *LAND-TIME-LABELS* names — the
    (LABEL :LAND-TIME) answers and any fallback pushed without RUN-SUITE-FN —
-   so no land-time count reaches a blocking gate's TOTAL (internal record plan-0376)."
+   so no land-time count reaches a blocking gate's TOTAL (internal record of 2026-11-18)."
   (remove-if (lambda (e) (member (car e) *land-time-labels* :test #'string=)) results))
 
 (defparameter +peak-sample-seconds+ 0.25
@@ -1423,13 +1619,13 @@
    the gate's peak, which until 2026-10-17 (afl-fa FA0) the gate could not
    name — the trend 58% → 73% over four landings had to be re-measured
    suite by suite to find it. SUITE-PEAK is the largest reading since SUITE
-   was entered (internal record plan-0101): the peak of the suite running now, which
+   was entered (internal record of 2026-11-06): the peak of the suite running now, which
    NOTE-SUITE-RETAINED prints beside what the suite left behind.
    CHILD-PEAK is the largest peak a child SBCL of the suite running now
    reported of ITS OWN heap (NOTE-CHILD-PEAK), or NIL when the suite ran
    no child: for a suite that runs in a child the parent's SUITE-PEAK is
-   the gate image's, not the suite's (internal record plan-0194; decision 289,
-   internal record plan-0207)."
+   the gate image's, not the suite's (internal record of 2026-11-11; decision of 2026-11-12,
+   internal record of 2026-11-12)."
   (thread nil)
   (child-peak nil)
   (peak 0 :type unsigned-byte)
@@ -1479,9 +1675,9 @@
    Returns the bytes, or NIL when the child printed no such line (it died
    first): then nothing is printed or kept.
 
-   WHY (decision 289, internal record plan-0207). The gate's per-suite peak is the parent
+   WHY (decision of 2026-11-12, internal record of 2026-11-12). The gate's per-suite peak is the parent
    image's: for a suite run in a child it measured the gate's heap while
-   it waited (internal record plan-0194: clos-navigator `peak 1200 MB', its child 298-403
+   it waited (internal record of 2026-11-11: clos-navigator `peak 1200 MB', its child 298-403
    MB), and no line read the child's."
   (let* ((line (find-if (lambda (l) (eql 0 (search "CHILD-PEAK " l))) lines :from-end t))
          (figures (and line
@@ -1585,6 +1781,31 @@
   (when suite
     (format stream "  PEAK SUITE: ~A~%" suite)))
 
+(defun settle-after-collection ()
+  "Run, on this thread and now, the post-collection work RUN-ALL's own full
+   GCs queue (SB-KERNEL:RUN-PENDING-FINALIZERS), so none of it lands in the
+   next suite's byte readings. Called once after each full GC RUN-ALL makes
+   itself: the seeding GC before the first suite and NOTE-SUITE-RETAINED's
+   after every suite. Answers the seconds it took.
+
+   WHY (internal record of 2026-12-06, decision of 2026-12-06). SB-EXT:GET-BYTES-CONSED is
+   process-global, and SBCL 2.6.9 hands a collection's after-work to its
+   finalizer thread; on x86-64 that includes SB-VM::IMMOBILE-CODE-DEALLOC-1
+   for every code object in immobile space that died since the last full GC
+   (about 500 bytes consed each). Left to that thread it conses inside
+   whatever is measured next: internal record of 2026-12-06 found the XSLT 3.0 `accept' set,
+   first after xslt30-conformance's boundary, reading 23.4 MB with 11,901
+   deallocations (~5.7 MB) in it against 17.7 MB of its own. Drained here
+   the boundary hands the next suite a settled heap, the one TEST-side
+   SETTLE-HEAP gives a pin (test/harness.lisp), for every label at once.
+   The arm64 Macs have no immobile space and queue little; the call is the
+   same there. What a pin's OWN full GC queues is still the pin's to drain
+   (SETTLE-HEAP)."
+  (let ((start (get-internal-real-time)))
+    (sb-kernel:run-pending-finalizers)
+    (/ (float (- (get-internal-real-time) start))
+       internal-time-units-per-second)))
+
 (defun note-suite-retained (label &key (stream *standard-output*) (sampler *peak-sampler*))
   "After the suite LABEL: a full GC, then the line
 
@@ -1595,21 +1816,23 @@
    the two included), and the largest dynamic usage SAMPLER read while the
    suite ran (its SUITE-PEAK; no peak clause without a sampler). Returns
    (values RETAINED GROWTH) in bytes and pushes the reading on
-   *SUITE-RETAINED*.
+   *SUITE-RETAINED*. After RETAINED is read, the work the GC queued is run
+   here (SETTLE-AFTER-COLLECTION, internal record of 2026-12-06), so the next suite's byte
+   readings are its own.
 
-   WHY (internal record plan-0101, 2026-11-06). The i59 gate exhausted its 3,072 MB heap in
+   WHY (internal record of 2026-11-06, 2026-11-06). The i59 gate exhausted its 3,072 MB heap in
    xslt40-gate, and the PEAK line could only say where. What the suites
    before it LEFT BEHIND — 946 MB at its start, 805 MB of it grown inside
    the suites, most of that their memo tables — took a driver around every
    suite to see, because a suite run alone never carries the others'
    tables. With this line the gate log answers it in one read.
 
-   A SUITE THAT RAN A CHILD SBCL (decision 289, internal record plan-0207): its peak is
+   A SUITE THAT RAN A CHILD SBCL (decision of 2026-11-12, internal record of 2026-11-12): its peak is
    the child's own, the largest NOTE-CHILD-PEAK gave SAMPLER, and the
    clause says so, the gate image's figure after it and named as that —
    `peak 279 MB in its child, 1274 MB in the gate image' — since the
    parent's SUITE-PEAK while it waited is the gate image's heap, not the
-   suite's (internal record plan-0194: 1200 MB against the child's 298-403 MB), while a
+   suite's (internal record of 2026-11-11: 1200 MB against the child's 298-403 MB), while a
    suite that runs children for some cells only (gate-results') does its
    other work in the gate image."
   (sb-ext:gc :full t)
@@ -1619,6 +1842,9 @@
          (child (and sampler (peak-sampler-child-peak sampler)))
          (image (and sampler (max retained (peak-sampler-suite-peak sampler))))
          (peak (or child image)))
+    ;; RETAINED read first; then the GC's queued after-work run on this
+    ;; thread, so the next suite's first readings carry none of it (internal record of 2026-12-06)
+    (settle-after-collection)
     (push (list label retained growth peak) *suite-retained*)
     (format stream "~&  RETAINED: ~A ~D MB after a full GC (~@D MB since the last suite~@[; peak ~D MB in it~]~@[; peak ~D MB in its child~]~@[, ~D MB in the gate image~])~%"
             label (round retained 1048576) (round growth 1048576)
@@ -1630,7 +1856,7 @@
                                     (peak-suite (and *peak-sampler* (peak-sampler-peak-suite *peak-sampler*))))
   "The TOP suites by what they left behind (the RETAINED lines' growth,
    NOTE-SUITE-RETAINED), largest first, under the cost profile — the
-   question internal record plan-0101 needed a driver for, answered in the log's summary:
+   question internal record of 2026-11-06 needed a driver for, answered in the log's summary:
 
      ---- retained growth (946 MB retained at xslt40-gate's start) ----
       citation-targets      +285 MB
@@ -1654,9 +1880,9 @@
             do (format stream "  ~36@< ~A~> ~@D MB~%" label (round growth 1048576))))))
 
 (defvar *system-load-census* nil
-  "THE RELOAD CENSUS (internal record plan-0214, decision 320). NIL outside RUN-ALL, which
+  "THE RELOAD CENSUS (internal record of 2026-11-13, decision of 2026-11-12). NIL outside RUN-ALL, which
    binds it to :START; from its first suite, SYSTEM-LOAD-TIMES' table as of
-   the last outermost suite's start or end. Every gate until internal record plan-0214
+   the last outermost suite's start or end. Every gate until internal record of 2026-11-13
    reloaded 19 core systems mid-gate (heddle … impl, sparql-dawg): guard
    49's cold child forced heddle's recompile into the FASL cache this image
    had loaded it from, and the next LOAD-SYSTEM reaching heddle found every
@@ -1714,7 +1940,7 @@
       reloaded)))
 
 (defun system-reloads-suite (&key (reloads *system-reloads*) (stream *standard-output*))
-  "The suite system-reloads (internal record plan-0214, decision 320): (values 1 0) when no
+  "The suite system-reloads (internal record of 2026-11-13, decision of 2026-11-12): (values 1 0) when no
    system loaded in this gate image was loaded again from RUN-ALL's first
    suite on; else (values 0 N), N the reloads, each named with where it
    happened. Its cause is never the reloaded system: something made ASDF
@@ -1728,12 +1954,39 @@
               do (format stream "~&    ~a ~a~%" name where))
         (values 0 (length reloads)))))
 
+(defun optional-extensions-off-suite (&key (stream *standard-output*))
+  "The suite optional-extensions-off (internal record of 2026-12-07, decision of 2026-12-07): (values N 0) when
+   every optional extension EVAL::+OPTIONAL-EXTENSIONS+ names is OFF in this gate
+   image after its last suite — EVAL::EXTENSION-LOADED-P false for each, N their
+   number — else (values ON-COUNT-OFF ON-COUNT), each extension left on named. The
+   gate image measures the core (decision of 2026-11-12): an extension is on only inside the
+   extent that asks for it (CALL-WITH-QT4-CORPUS, CALL-WITH-OPTIONAL-EXTENSIONS,
+   the qt4-extension-pins child). A suite entry whose system DEPENDS on an
+   extension's system turns it on as it loads; internal record of 2026-12-07 found the statechart
+   entry's load leaving the XQuery Update Facility on for the 172 suites after it
+   (CALL-RESTORING-EXTENSIONS puts it back). Asked LAST, beside system-reloads,
+   because only a check after the last suite sees every entry: xqueryx-tests'
+   cell (TEST-PLAN-0214-QT4-EXTENSIONS-ABSENT) runs 35th and a discipline guard
+   at its own place in the order, so neither can see a load later than itself.
+   An extension the image cannot name (EVAL not loaded) is a failure, not a pass."
+  (let* ((pkg (find-package "CL-XML-VOCABULARIES/EVAL"))
+         (table (and pkg (find-symbol "+OPTIONAL-EXTENSIONS+" pkg)))
+         (loaded-p (and pkg (find-symbol "EXTENSION-LOADED-P" pkg))))
+    (if (not (and table (boundp table) loaded-p (fboundp loaded-p)))
+        (progn (format stream "~&  optional-extensions-off: EVAL's +OPTIONAL-EXTENSIONS+ or EXTENSION-LOADED-P is not in this image~%")
+               (values 0 1))
+        (let ((on (loop for (key) in (symbol-value table)
+                        when (funcall loaded-p key) collect key)))
+          (format stream "~&  optional-extensions-off: ~d optional extension~:p, ~:[none left on~;on after the last suite: ~:*~{~s~^, ~}~]~%"
+                  (length (symbol-value table)) on)
+          (values (- (length (symbol-value table)) (length on)) (length on))))))
+
 (defun %plan-reloads (plan loaded)
   "The systems whose LOAD-OP PLAN performed (ASDF:OPERATE's second value: the
    actions it planned, i.e. found needed) and that LOADED (a SYSTEM-LOAD-TIMES
    table taken before) held already: the session's reloads, sorted. Read
    from the plan, not from the load times: a reload with no compile can
-   leave a system's recorded LOAD-OP time as it was (internal record plan-0225 S2), which
+   leave a system's recorded LOAD-OP time as it was (internal record of 2026-11-14 S2), which
    SYSTEM-LOAD-TIMES then cannot tell from no reload."
   (sort (remove-duplicates
          (loop for (o . c) in (ignore-errors (asdf::plan-actions plan))
@@ -1749,7 +2002,7 @@
    XML engine'), before RUN-ALL's first suite, and then a SECOND time, in
    its own ASDF session — and again while the session before reloaded a
    system already loaded (%PLAN-RELOADS), at most LIMIT sessions in all
-   (decision 353, internal record plan-0225; internal record plan-0214 Q1). Returns each session's
+   (decision of 2026-11-09, internal record of 2026-11-14; internal record of 2026-11-13 Q1). Returns each session's
    (SECONDS RELOADED).
 
    A COLD cache can leave a dependency's FASLs judged out of date by the
@@ -1759,11 +2012,11 @@
    next session reaching serapeum/iter recompiles iter.lisp and reloads
    every loaded system above it, recompiling unlocked.lisp again as it goes;
    the systems that session does not plan reload at the first later session
-   that reaches them. Measured at the base with the race forced (internal record plan-0225
+   that reaches them. Measured at the base with the race forced (internal record of 2026-11-14
    S1): two waves, the first at CHECK-CORPORA's load, the second at the
    umbrella's load for reader-migration-test, after the reload census's
    first reading — system-reloads RED on dom, sequences and text. Unforced,
-   the race came in four cold images of six (internal record plan-0225 S2), and one of them
+   the race came in four cold images of six (internal record of 2026-11-14 S2), and one of them
    recompiled iter.lisp in a second wave too, so a fixed two sessions can
    leave a wave for the suites. Here the waves come before the census, until
    a session reloads nothing. With a warm cache the second session is a
@@ -1793,8 +2046,8 @@
 
 (defun preflight-sbcl-dependence (&key (stream *standard-output*))
   "Ask, before anything loads, whether every SBCL name the trees use
-   resolves in this SBCL (tools/sbcl-dependence.lisp's PREFLIGHT, internal record plan-0706,
-   decision 1205): prints `SBCL-DEPENDENCE:' with the running version, and
+   resolves in this SBCL (tools/sbcl-dependence.lisp's PREFLIGHT, internal record of 2026-12-02,
+   decision of 2026-12-02): prints `SBCL-DEPENDENCE:' with the running version, and
    one line for each census name that does not resolve, with the files that
    read it — the files whose load fails next, and the suites behind them
    (i389). A report, never a refusal: the dependency-pins label fails on
@@ -1815,8 +2068,8 @@
   "What RUN-SUITE-FN does after an outermost suite: the suite-scoped caches
    emptied (CLEAR-SUITE-SCOPED-CACHES), then the RETAINED line
    (NOTE-SUITE-RETAINED), then the reload census (NOTE-SYSTEM-RELOADS,
-   internal record plan-0214). First, SBCL's SIGCHLD handler put back if the suite replaced
-   it (RESTORE-SIGCHLD-HANDLER, internal record plan-0248), and the suite named: `SIGCHLD:
+   internal record of 2026-11-13). First, SBCL's SIGCHLD handler put back if the suite replaced
+   it (RESTORE-SIGCHLD-HANDLER, internal record of 2026-11-15), and the suite named: `SIGCHLD:
    LABEL left …'. Never raises: a failure here is printed, and the suite's
    own result stands."
   (handler-case
@@ -1837,7 +2090,7 @@
    integration (`Merge … into the iNN integration', the subject the
    integrations write, all naming REV's iNN) stepped over. REV itself when
    it is no such merge — a queue branch, a play tree, main between
-   integrations (internal record plan-0144, review H11)."
+   integrations (internal record of 2026-11-09, review H11)."
   (let ((lines (ignore-errors
                 (uiop:run-program (list "git" "-C" (namestring root) "log" "--first-parent"
                                         "--format=%H %s" "-n" "200" rev)
@@ -1863,7 +2116,7 @@
    (INTEGRATION-BASE), and say STALE when the complement is older: a proper
    ancestor of the base, or no ancestor of it at all. LOWER-LIMIT joins
    this gate's outcomes with the complement's, so an old complement holds
-   cases the engine may since have moved (internal record plan-0144, review H11: i69a
+   cases the engine may since have moved (internal record of 2026-11-09, review H11: i69a
    joined b6cd82e5, twelve days old). Returns :CURRENT, :STALE or NIL (no
    complement, or git could not say). An advisory line, never a red."
   (let* ((head (and (probe-file complement)
@@ -1927,7 +2180,7 @@
               ;; …and beside it the figure with the optional extensions in
               ;; scope: their sets' cases, and the decided-scope causes under
               ;; optional-extension/ counted back as gaps (WITH-EXTENSIONS-
-              ;; AS-GAPS, intel-ex E4; one figure for WSL day12's sets and
+              ;; AS-GAPS, intel-ex E4; one figure for the x86-64 Linux machine day12's sets and
               ;; intel-ex's causes, 2026-10-23)
               (multiple-value-bind (all-causes all-cases)
                   (funcall limit-fn
@@ -1936,7 +2189,7 @@
                 (format stream "  LOWER-LIMIT-WITH-EXTENSIONS: gap causes ~D, cases ~D (the optional extensions' cases too)~%"
                         all-causes all-cases))
               ;; …and the complement's commit, STALE when older than this
-              ;; integration's base (internal record plan-0144, review H11)
+              ;; integration's base (internal record of 2026-11-09, review H11)
               (when complement-rows
                 (report-complement-age complement :stream stream))
               (values causes cases))))
@@ -1951,7 +2204,7 @@
    summary's four COUNTS (hits allowed declared violations); :NO-PCRE, the
    scan's exit 4 and its `SKIP' line — this git cannot search with -P, which
    says nothing about the tree; :FAILED, anything else — a missing scan,
-   exit 3, output without its summary. internal record plan-0088 S9 (internal record plan-0086 Q6): until
+   exit 3, output without its summary. internal record of 2026-11-05 S9 (internal record of 2026-11-05 Q6): until
    then a git without PCRE was one failure, like any other refusal."
   (let ((scan (merge-pathnames "tools/home-url-scan.sh" root)))
     (if (not (probe-file scan))
@@ -1983,14 +2236,14 @@
    pass.
 
    A host whose git has no PCRE cannot run the scan: one SKIP, its reason
-   printed, not a failure (internal record plan-0088 S9, internal record plan-0086 Q6; the Intel's Apple
+   printed, not a failure (internal record of 2026-11-05 S9, internal record of 2026-11-05 Q6; the x86-64 Intel Mac's Apple
    git). Any other refusal is still a failure. Both are asked every run of
    two stub gits (%HOME-URL-SCAN's GIT), so the detection is tested without
    changing this host's git: one that refuses -P as an Apple git does must
    read :NO-PCRE, one that fails otherwise :FAILED; each a pass, or a
    failure naming what it read.
 
-   Then the publication pins (%SNAPSHOT-PINS, internal record plan-0449): the snapshot
+   Then the publication pins (%SNAPSHOT-PINS, internal record of 2026-11-22): the snapshot
    builder's refusals and its NOT_PUBLISHED, over a synthetic repository."
   (let ((passed 0) (failed 0) (skipped 0)
         (stubs (merge-pathnames (format nil "home-url-stubs-~d-~d/" (get-universal-time) (random 1000000))
@@ -2032,13 +2285,14 @@ echo 'fatal: unable to read index file' >&2; exit 128
     (values passed failed skipped)))
 
 (defun %snapshot-pins (root)
-  "The publication pins (internal record plan-0449, internal record plan-0461; decisions 721, 722 and 739),
+  "The publication pins (internal record of 2026-11-22, internal record of 2026-11-22; decisions of 2026-11-21, 2026-11-21 and 2026-11-22),
    in the home-url suite beside the scan they lean on. (values PASSED
    FAILED SKIPPED). Text: NOT_PUBLISHED in tools/public-snapshot.sh names
-   docs/saxon-ee-answers/, internal record docs/investigations/, internal record docs/rules.md, internal record docs/view/,
-   experiments/ and specs/ (decision 1164, internal record plan-0673: a planted spec copy,
+   docs/saxon-ee-answers/, internal record docs/investigations/, docs/decisions/ (the
+   decisions register, decision of 2026-12-06), internal record docs/rules.md, internal record docs/view/,
+   experiments/ and specs/ (decision of 2026-11-30, internal record of 2026-12-01: a planted spec copy,
    top level and a draft, is dropped like the others); the dependents table is not tracked; the vendor-url
-   system property is the primary .asd's :homepage (decision 739's other
+   system property is the primary .asd's :homepage (decision of 2026-11-22's other
    pin, the XF2 booking's placeholder host, is in that system's own suite:
    the gate reaches it through one entry). Then the builder itself, over
    a synthetic repository in a temporary directory, its scan's git a stub
@@ -2047,7 +2301,7 @@ echo 'fatal: unable to read index file' >&2; exit 128
    and the agent file; with SNAPSHOT_PERL naming no perl, it refuses with
    exit 5 and the SKIPPED line, building nothing; with a foreign host URL
    committed, exit 4. A host without perl skips the first. Nothing is
-   pushed: the builder configures no remote. internal record plan-0661 (decision 1124):
+   pushed: the builder configures no remote. internal record of 2026-11-30 (decision of 2026-11-29):
    the builder takes the private pattern list as its third argument — the
    pins' own, in the scratch directory, naming nothing real — and refuses
    (exit 2) without one or with one inside the source tree; a Markdown and
@@ -2058,7 +2312,15 @@ echo 'fatal: unable to read index file' >&2; exit 128
    refused, exit 6, its kind named and a private value never shown; an
    allowlist clears a generic hit and one naming a private kind is refused.
    The synthetic record is plan-9001, which no real record is, so the real
-   snapshot's rewrite leaves these pins as they are."
+   snapshot's rewrite leaves these pins as they are. internal record of 2026-12-14 (decision
+   2486): the register is held by default (REGISTER, its own switch beside
+   NOT_PUBLISHED); over a planted register with one synthetic row (9001,
+   which no real row is) and a page linking it: held, docs/decisions/ is
+   dropped and the link reads as the row's date, an HTML anchor to the row
+   refuses (exit 8), and a page added under docs/decisions/ refuses (exit
+   2); with SNAPSHOT_REGISTER=published the register ships and the link is
+   mapped to a published commit holding the row, or refused (exit 8) when
+   none does; any other value is a usage refusal (exit 2)."
   (let* ((passed 0) (failed 0) (skipped 0)
          (builder (merge-pathnames "tools/public-snapshot.sh" root))
          (scratch (merge-pathnames (format nil "snapshot-pins-~d-~d/" (get-universal-time) (random 1000000))
@@ -2067,8 +2329,11 @@ echo 'fatal: unable to read index file' >&2; exit 128
          (stub (merge-pathnames "no-pcre-git" scratch))
          (private (merge-pathnames "private-patterns.txt" scratch))
          (pinned '("docs/saxon-ee-answers/a.answer.txt" "docs/investigations/plan-9001.xml"
+                   ;; decision of 2026-12-06 (internal record of 2026-12-06): the decisions register's private
+                   ;; page; the register itself publishes (decision of 2026-12-08, internal record of 2026-12-08)
+                   "docs/decisions/register.md"
                    "docs/rules.md" "docs/view/index.md" "experiments/lab.lisp" "CLAUDE.md"
-                   ;; decision 1164 (internal record plan-0673): a spec copy, top level and
+                   ;; decision of 2026-11-30 (internal record of 2026-12-01): a spec copy, top level and
                    ;; a draft, never reaches a snapshot
                    "specs/planted-rec.xml" "specs/drafts/planted-draft.xml")))
     (labels ((cell (ok fmt &rest args)
@@ -2099,17 +2364,30 @@ echo 'fatal: unable to read index file' >&2; exit 128
           (unwind-protect
                (let ((text (uiop:read-file-string builder))
                      (no-pcre (format nil "HOME_URL_GIT=~a" (namestring stub))))
-                 (dolist (glob '("docs/saxon-ee-answers/*" "docs/investigations/*" "docs/rules.md" "docs/view/*"
-                                 "experiments/*" "specs/*"))
+                 (dolist (glob '("docs/saxon-ee-answers/*" "docs/investigations/*"
+                                 ;; the register's private pages and stylesheets only; the
+                                 ;; register, its grammar and its render publish (decision of 2026-12-08)
+                                 "docs/decisions/register.md" "docs/decisions/*.xsl"
+                                 "docs/decisions/queue.md" "docs/decisions/defaults.md"
+                                 "docs/rules.md" "docs/view/*" "experiments/*" "specs/*"))
                    (cell (search (format nil "~%~a" glob) text) "NOT_PUBLISHED does not name ~a" glob))
+                 (cell (notany (lambda (end) (search (format nil "~%docs/decisions/*~a" end) text))
+                               (list #\Newline #\'))
+                       "NOT_PUBLISHED names docs/decisions/*: the register would not publish (decision of 2026-12-08)")
+                 ;; decision of 2026-12-14 (internal record of 2026-12-14): the register is HELD by
+                 ;; default, under its own switch, until David has reviewed
+                 ;; its render; releasing it changes this cell (one edit)
+                 (cell (and (search (format nil "~%REGISTER=${SNAPSHOT_REGISTER:-held}~%") text)
+                            (search (format nil "~%REGISTER_HELD='docs/decisions/*'~%") text))
+                       "the builder does not hold the register by default (REGISTER held, REGISTER_HELD docs/decisions/*; decision of 2026-12-14)")
                  (cell (string= "" (run nil "git" "-C" (namestring root) "ls-files" "--"
                                         "data/dependents-smoke.sexp" "data/local/"))
-                       "the dependents table is tracked; it is a local file (decision 722)")
+                       "the dependents table is tracked; it is a local file (decision of 2026-11-21)")
                  (let ((props (find-symbol "+XSL-SYSTEM-PROPERTIES+" "CL-XML-VOCABULARIES/FN")))
                    (if (and props (boundp props))
                        (cell (equal (cdr (assoc "vendor-url" (symbol-value props) :test #'equal))
                                     (asdf:system-homepage (asdf:find-system "cl-xml-vocabularies")))
-                             "vendor-url is not the primary .asd's :homepage (decision 722)")
+                             "vendor-url is not the primary .asd's :homepage (decision of 2026-11-21)")
                        (incf skipped)))
                  (dolist (rel (list* "cl-xml-vocabularies.asd" "README.md" "docs/kept.md" pinned))
                    (put rel (if (string= rel "cl-xml-vocabularies.asd")
@@ -2121,7 +2399,7 @@ exec git \"$@\"
 ")
                  (run nil "chmod" "+x" (namestring stub))
                  ;; the pins' own private list, outside the source tree:
-                 ;; names nothing real (internal record plan-0661)
+                 ;; names nothing real (internal record of 2026-11-30)
                  (put private (format nil "client~C\\bzzplantclient\\b~%host~C\\bzzplanthost\\b~%person~Czz-planted-person@example\\.invalid~%"
                                       #\Tab #\Tab #\Tab))
                  (run nil "git" "init" "-q" (namestring src))
@@ -2139,7 +2417,7 @@ exec git \"$@\"
                    (cell (and (eql code 5) (search "HOST-URL SCAN SKIPPED" out)
                               (not (probe-file (merge-pathnames "pub/noperl.git/" scratch))))
                          "no PCRE and no perl: exit ~a, not 5 with nothing built:~%~a" code out))
-                 ;; internal record plan-0661: the private list is an argument, never a
+                 ;; internal record of 2026-11-30: the private list is an argument, never a
                  ;; default, and never a file inside the source tree
                  (multiple-value-bind (out code)
                      (run (list no-pcre) "sh" (namestring builder) "nopriv" (namestring src))
@@ -2172,7 +2450,7 @@ exec git \"$@\"
                                       (string= (uiop:read-file-string (merge-pathnames "src/cites.lisp" src)) lisp))
                                  "the citations: exit ~a, not a build rewriting the two prose citations (and only them), the source untouched:~%~a"
                                  code out)))
-                       ;; decision 1153 (internal record plan-0673): SNAPSHOT_ADD adds a
+                       ;; decision of 2026-11-30 (internal record of 2026-12-01): SNAPSHOT_ADD adds a
                        ;; file the tip lacks, says so in the output and the
                        ;; commit's message, and never replaces one it has
                        (let ((licence (merge-pathnames "added-licence.txt" scratch))
@@ -2191,6 +2469,65 @@ exec git \"$@\"
                            (cell (and (eql code 2) (search "REFUSING" out)
                                       (not (probe-file (merge-pathnames "pub/replace.git/" scratch))))
                                  "an added path the tip has: exit ~a, not 2 with nothing built:~%~a" code out)))
+                       ;; decision of 2026-12-14 (internal record of 2026-12-14): the register both ways. Held
+                       ;; (the default), docs/decisions/ is dropped and a linked
+                       ;; number is written as its row's date; an HTML anchor to
+                       ;; the register, which the rewrite leaves, refuses (8); an
+                       ;; added page under docs/decisions/ refuses (2). Published,
+                       ;; the register ships and the link is mapped to a published
+                       ;; commit holding the row, or refused (8) when none does.
+                       (let* ((reg (format nil "<register xmlns=\"urn:cl-xml-vocabularies:decisions\">~%  <row n=\"9001\" date=\"2026-01-02\">~%    <question>q9001</question>~%  </row>~%</register>~%"))
+                              (pubreg (merge-pathnames "pubreg.git" scratch))
+                              (page (merge-pathnames "added-page.md" scratch))
+                              (sha (progn (put "docs/decisions/register.xml" reg)
+                                          (git "add" "-A")
+                                          (git "commit" "-q" "-m" "register")
+                                          (string-trim '(#\Newline) (git "rev-parse" "HEAD"))))
+                              (uri (format nil "rev:cl-xml-vocabularies@~a/docs/decisions/register.xml#xmlns(d=urn:cl-xml-vocabularies:decisions)xpointer(/d:register/d:row[@n='~d'])" sha 9001)))
+                         (put "docs/linked.md" (format nil "As [decision 9001](~a) says.~%" uri))
+                         (put page (format nil "# 9001~%"))
+                         (git "add" "-A")
+                         (git "commit" "-q" "-m" "linked")
+                         (run nil "git" "clone" "-q" "--bare" (namestring src) (namestring pubreg))
+                         (multiple-value-bind (out code) (build "held" (list no-pcre))
+                           (cell (and (eql code 0) (search "the decisions register is held" out)
+                                      (search (format nil "dropped: docs/decisions/register.xml~%") out)
+                                      (not (eql 0 (nth-value 1 (published "held" "docs/decisions/register.xml"))))
+                                      (string= (published "held" "docs/linked.md") (format nil "As decision of 2026-01-02 says.~%")))
+                                 "the register held: exit ~a, not a build without docs/decisions/ and the link written as its row's date:~%~a" code out))
+                         (multiple-value-bind (out code)
+                             (build "held-add" (list no-pcre (format nil "SNAPSHOT_ADD=docs/decisions/9001.md=~a" (namestring page))))
+                           (cell (and (eql code 2) (search "REFUSING" out)
+                                      (not (probe-file (merge-pathnames "pub/held-add.git/" scratch))))
+                                 "the register held, a page added under docs/decisions/: exit ~a, not 2 with nothing built:~%~a" code out))
+                         (multiple-value-bind (out code)
+                             (build "published" (list no-pcre "SNAPSHOT_REGISTER=published"
+                                                      (format nil "SNAPSHOT_REV_REPOS=~a" (namestring pubreg))))
+                           (cell (and (eql code 0)
+                                      (string= (published "published" "docs/decisions/register.xml") reg)
+                                      ;; the newest published commit holding the row: the clone's HEAD
+                                      (search (format nil "[decision 9001](rev:pubreg@~a/docs/decisions/register.xml#"
+                                                      (string-trim '(#\Newline) (git "rev-parse" "HEAD")))
+                                              (published "published" "docs/linked.md")))
+                                 "the register published: exit ~a, not a build carrying it with the link mapped to the published commit:~%~a" code out))
+                         (multiple-value-bind (out code)
+                             (build "unmapped" (list no-pcre "SNAPSHOT_REGISTER=published"
+                                                     (format nil "SNAPSHOT_REV_REPOS=~a" (namestring (merge-pathnames "none.git" scratch)))))
+                           (cell (and (eql code 8) (search "UNMAPPABLE docs/linked.md: decision 9001" out)
+                                      (not (probe-file (merge-pathnames "pub/unmapped.git/" scratch))))
+                                 "the register published, no published commit holding the row: exit ~a, not 8 naming the link:~%~a" code out))
+                         (multiple-value-bind (out code) (build "badswitch" (list no-pcre "SNAPSHOT_REGISTER=maybe"))
+                           (cell (and (eql code 2) (search "SNAPSHOT_REGISTER is held or published" out))
+                                 "SNAPSHOT_REGISTER neither held nor published: exit ~a, not 2 (usage):~%~a" code out))
+                         (put "docs/anchor.xhtml" (format nil "<p>As <a href=\"~a\">decision 9001</a> says.</p>~%" uri))
+                         (git "add" "-A")
+                         (git "commit" "-q" "-m" "anchor")
+                         (multiple-value-bind (out code) (build "anchor" (list no-pcre))
+                           (cell (and (eql code 8) (search "HELD docs/anchor.xhtml: decision 9001" out)
+                                      (not (probe-file (merge-pathnames "pub/anchor.git/" scratch))))
+                                 "the register held, an HTML anchor to it: exit ~a, not 8 naming it:~%~a" code out))
+                         (git "rm" "-q" "docs/decisions/register.xml" "docs/linked.md" "docs/anchor.xhtml")
+                         (git "commit" "-q" "-m" "unplanted"))
                        ;; the hygiene scan: each kind planted alone is
                        ;; refused, a private one shown as a count only (every
                        ;; planted text assembled here, so this file holds none)
@@ -2232,7 +2569,7 @@ exec git \"$@\"
                                  "an allowlist naming a private kind: exit ~a, not 6 (the scan refuses it):~%~a" code out))
                          (git "rm" "-q" "zz/lan.lisp")
                          (git "commit" "-q" "-m" "unplanted")))
-                     (incf skipped 11))
+                     (incf skipped 17))
                  (put "zz/url.txt" (format nil "https://~a/~a~%" "github.com" "planted-org"))
                  (git "add" "-A")
                  (git "commit" "-q" "-m" "planted")
@@ -2246,7 +2583,7 @@ exec git \"$@\"
   "THUNK — a corpus suite's body — with the certain argument type errors its
    cases raise at the engine's static check harvested under CORPUS
    (tools/static-arg-probe.lisp CALL-HARVESTING), for the
-   static-argument-differential suite after the last corpus suite (internal record plan-0090
+   static-argument-differential suite after the last corpus suite (internal record of 2026-11-06
    S2: it replaced a classifier-only pass that parsed every case again,
    about 290 s). THUNK alone when the probe is not loaded."
   (let ((harvest (and (find-package "STATIC-ARG-PROBE")
@@ -2259,7 +2596,7 @@ exec git \"$@\"
   "A differential tool's (values DISAGREEMENTS CONTROL-DISAGREEMENTS) as a
    suite's counts: two cells, `no disagreement' and `the control disagrees'
    (a comparison whose control agrees cannot see what it is for), each a
-   pass or a fail, and every disagreement one more fail (internal record plan-0146)."
+   pass or a fail, and every disagreement one more fail (internal record of 2026-11-09)."
   (let ((agrees (eql disagreements 0))
         (sees (and (integerp control) (plusp control))))
     (format stream "~&  ~a: ~d disagreement~:p, control ~d~:[ — the CONTROL AGREES: the comparison cannot see a difference~;~]~%"
@@ -2270,20 +2607,20 @@ exec git \"$@\"
 (defun partial-validation-differential-suite (&key log-directory)
   "The partial-validation-differential suite's gate-facing (values PASS
    FAIL): XSD:PARTIAL-VALIDATE against the tree validators
-   (tools/partial-validation-differential.lisp; internal record plan-0146), judged by
+   (tools/partial-validation-differential.lisp; internal record of 2026-11-09), judged by
    %DIFFERENTIAL-VERDICT, its RUN in a FRESH CHILD through
    RUN-SUITE-IN-CHILD-RETRYING (VALIDATION-DIFFERENTIALS:PARTIAL). RUN
    re-runs RUN-XSD-TESTS, and its fixtures redefine test vocabularies whose
    URIs cl-xml-xmlns keeps after the package is deleted: gate i74a, in the
    image that had run xsd-test, was refused `namespace
    \"http://example.com/test/dsv-basic\" already finds package NIL'
-   (internal record plan-0146 S4). A child that died answers no :JUDGED, and its (0 1)
+   (internal record of 2026-11-09 S4). A child that died answers no :JUDGED, and its (0 1)
    stands."
   (multiple-value-bind (disagreements control judged)
       (run-suite-in-child-retrying "partial-validation-differential" "test/validation-differentials.lisp"
                                    "VALIDATION-DIFFERENTIALS"
                                    '("cl-xml-vocabularies/xquery" "cl-xml-vocabularies/test"
-                                     "cl-xml-vocabularies/xsd-test" "cl-xml-vocabularies/xslt-stp")
+                                     "cl-xml-vocabularies/xsd-test" "cl-xml-vocabularies/dom-stp")
                                    :entry "PARTIAL" :log-directory log-directory)
     (if (eq judged :judged)
         (%differential-verdict "partial-validation-differential" disagreements control)
@@ -2293,7 +2630,7 @@ exec git \"$@\"
   "The most consing and skip advisories (CL-XML-VOCABULARIES/TEST
    *ADVISORIES*: a set under half its consing ceiling, under its skip
    ceiling) a run may leave outstanding before suite advisory-cap is red
-   (internal record plan-0144, review G8, David's decision 25: the exact-count ledgers'
+   (internal record of 2026-11-09, review G8, David's decision of 2026-11-09: the exact-count ledgers'
    drained lines are red; consing and skips stay advisory, with a cap).
    Chosen from gate i69a's 54 tighten/DRAINED lines: 3 were docstring-records
    DRAINED and the rest of the non-consing ones crap's cc TIGHTEN / gone
@@ -2302,25 +2639,25 @@ exec git \"$@\"
    xslt30 and 7 qt3 consing, 7 qt4 and 6 xslt40 tighten-skip. The cap is the
    count the gate already carries, so no NEW advisory can join without one
    being booked away. A CEILING THAT ONLY FALLS: lower it in the commit that
-   books advisories away. Lowered 44 -> 29 by internal record plan-0145 (2026-11-09): the
+   books advisories away. Lowered 44 -> 29 by internal record of 2026-11-09 (2026-11-09): the
    function and normalize-unicode consing ceilings re-booked (2) and the 4.0
    skip ceilings booked as measured (13), leaving i71a's 22 xslt30 and 7
    qt3 consing advisories. Lowered 29 -> 2 by integration i75 (2026-11-10):
    gate i75a carried 32: 22 xslt30 and 7 qt3 consing advisories, and three
-   skip ceilings that internal record plan-0154 S2 drained. All 32 were re-booked, plus
+   skip ceilings that internal record of 2026-11-09 S2 drained. All 32 were re-booked, plus
    construct-node, from a gate-order reading of the repaired tree
    (xquery-tests through advisory-cap in one image). Every consing row
    re-booked read within 10% of gate i75a's figure. That reading still
    carries 2, fn/collection and prod/ContextItemDecl: there a one-time cost
    that the full gate charges to them (4.9 and 7.3 MB) is paid earlier (2.4
    and 1.3 MB), so they are not booked from it. The cap is the count that
-   reading carries. Kept at 2 by internal record plan-0178 (2026-11-10, David's decision
+   reading carries. Kept at 2 by internal record of 2026-11-10 (2026-11-10, David's decision
    184): with the IR-shape recording out of every set's figure, the
    repaired tree's gate-order reading carried 12 (7 xslt30, 5 qt3 consing);
    every row it printed lower was re-booked (fn/nilled.xml excepted, which
    xqueryx-tests' EL5 pins), and a second gate-order image carries 2, the
    same two, still not booked from gate order, so the cap does not fall.
-   Lowered 2 -> 0 (2026-11-11, David's decision 264): internal record plan-0188 warmed the
+   Lowered 2 -> 0 (2026-11-11, David's decision of 2026-11-11): internal record of 2026-11-11 warmed the
    one-time costs, so full gates i81a, i81b and i82a read those two as gate
    order does (2.4 and 1.3 MB); both rows are booked from them (4 and 2
    MB), and no advisory is left outstanding.")
@@ -2345,14 +2682,14 @@ exec git \"$@\"
           (t (values 1 0)))))
 
 (defun %asked-labels (shard-labels roster options pseudo)
-  "The labels a run must report (internal record plan-0425, decision 692). ROSTER is
+  "The labels a run must report (internal record of 2026-11-21, decision of 2026-11-15). ROSTER is
    GATE-ROSTER:READ-ROSTER's entries, (NAME . KEY), an entry expected only
    when KEY is NIL or true in OPTIONS (RUN-ALL's keys as a plist); PSEUDO
    the roster's pseudo-suites (crap-load, suite-roster), never asked for.
    SHARD-LABELS NIL, a full run: every expected roster entry. Otherwise the
    shard's labels less the pseudo-suites and those the roster expects only
    under a key OPTIONS lacks; a shard label on no roster entry IS asked
-   for. Measured at internal record plan-0425 S1: each real shard's unreported labels are
+   for. Measured at internal record of 2026-11-21 S1: each real shard's unreported labels are
    exactly its conditional entries and crap-load, so a check against the
    bare label list would fail 21 labels of normal shards."
   (flet ((expected-p (key) (or (null key) (getf options key)))
@@ -2388,9 +2725,9 @@ exec git \"$@\"
    then the EXPECTED-SUITES total: how many labels were asked for, how many
    reported, how many did not. Returns the entries RUN-ALL pushes: (LABEL 0 1
    NIL) for each missing label, a failure of its own — under a SHARD
-   (internal record plan-0425, decision 692; internal record plan-0404's R3: a shard whose guarded load
+   (internal record of 2026-11-21, decision of 2026-11-15; internal record of 2026-11-20's R3: a shard whose guarded load
    swallowed spec-rule-conformance's error read TOTAL 0 / 0, GREEN) and, since
-   internal record plan-0747 (decision 1277), in a whole gate too, where until then the suite
+   internal record of 2026-12-04 (decision of 2026-12-04), in a whole gate too, where until then the suite
    roster's one MISSING failure stood for them all and a label the roster
    lacked was asked for by nothing."
   (let ((missing (remove-if (lambda (label) (assoc label results :test #'string=)) asked))
@@ -2413,7 +2750,7 @@ exec git \"$@\"
    more, on a line naming the file and the error. Such a suite ran on what the
    load left: definitions from before the error, or from an earlier load of
    the file in this image; at the base a census whose reload failed after a
-   first load ran green on the first load's CHECK (internal record plan-0747 S1, decision
+   first load ran green on the first load's CHECK (internal record of 2026-12-04 S1, decision
    1277). An entry not counted in integers (:LAND-TIME, :NOT-THIS-SHARD) is
    left as it is."
   (let ((swallowed (if (listp swallowed) swallowed '())))
@@ -2468,15 +2805,15 @@ exec git \"$@\"
    left out of the summary, and the suite roster is NOT run (it judges the
    UNION, in GATE-SHARDS:MERGE-RESULTS). A shard's GREEN is one part of a
    verdict, never the verdict. Without SHARD — a BLOCKING gate — the
-   :LAND-TIME suites (the process artefacts; internal record plan-0376, decision 625) are
+   :LAND-TIME suites (the process artefacts; internal record of 2026-11-18, decision of 2026-11-18) are
    skipped unrun and left out of TOTAL; :SHARD :LAND.PROCESS runs exactly
    them, once, at landing (tools/land-shard.sh).
 
    Every suite runs in this process's own temporary directory
-   (CALL-WITH-PROCESS-TEMPORARY-DIRECTORY; decision 157, internal record plan-0165), so two
+   (CALL-WITH-PROCESS-TEMPORARY-DIRECTORY; decision of 2026-11-10, internal record of 2026-11-10), so two
    images gating at once cannot meet in a fixture."
   ;; What the guarded loads swallow, kept from here to the summary (LOAD;
-  ;; internal record plan-0425, decision 692), for the line that fails a label nobody
+  ;; internal record of 2026-11-21, decision of 2026-11-15), for the line that fails a label nobody
   ;; reported (REPORT-UNREPORTED, below)
   (when (eq *swallowed* :off)
     (return-from run-all
@@ -2504,20 +2841,24 @@ exec git \"$@\"
                   :shard shard)))))
   (when (and include-qt3 (check-heap-for-qt3))
     (return-from run-all (values 0 1 0)))
-  ;; SBCL's names before anything loads (internal record plan-0706): an upgrade that
+  ;; SBCL's names before anything loads (internal record of 2026-12-02): an upgrade that
   ;; dropped one is named here, with the files that read it, ahead of the
   ;; load failures and the missing suites it causes (i389)
   (preflight-sbcl-dependence)
   ;; The umbrella in a second ASDF session (and more while one reloads)
   ;; before anything else loads, so a cold cache's cascade comes here,
-  ;; before the reload census's first reading (decision 353, internal record plan-0225;
+  ;; before the reload census's first reading (decision of 2026-11-09, internal record of 2026-11-14;
   ;; SETTLE-UMBRELLA-LOAD)
   (settle-umbrella-load)
   ;; The harness before the first label, so its reload watch
   ;; (CALL-WATCHING-RELOADS) is there for every label RUN-SUITE-FN runs —
-  ;; the reader and XSD labels ran before the test system loaded (internal record plan-0599,
-  ;; decision 1012)
+  ;; the reader and XSD labels ran before the test system loaded (internal record of 2026-11-27,
+  ;; decision of 2026-11-27)
   (load-suite :cl-xml-vocabularies/test)
+  ;; Falsification arms ($ARMS) after both loads, so they survive into the
+  ;; suites; a missing or failing arm refuses the run (internal record of 2026-12-07, LOAD-ARMS)
+  (unless (load-arms)
+    (return-from run-all (values 0 1 0)))
   ;; Corpora before suites: both refusals exist to fail in one second
   ;; rather than forty minutes, and this one has to precede LOAD-SUITE
   ;; because the numbers it protects are produced by the suites
@@ -2527,7 +2868,7 @@ exec git \"$@\"
   ;; The gate's own memory: sampled from before the first suite loads to
   ;; the summary, printed as PEAK beside TOTAL (afl-fd FD2, 2026-10-16).
   (start-peak-sampler)
-  ;; this run's advisories only (advisory-cap, internal record plan-0144): an image that
+  ;; this run's advisories only (advisory-cap, internal record of 2026-11-09): an image that
   ;; ran a gate before starts from none
   (let ((sym (and (find-package "CL-XML-VOCABULARIES/TEST")
                   (find-symbol "*ADVISORIES*" "CL-XML-VOCABULARIES/TEST"))))
@@ -2542,13 +2883,17 @@ exec git \"$@\"
   (let ((results '())
         (*suite-times* nil)
         ;; seeded with the image's own retained figure, so the first
-        ;; suite's RETAINED growth counts from here (internal record plan-0101)
-        (*suite-retained* (list (list nil (progn (sb-ext:gc :full t) (sb-kernel:dynamic-usage)) 0 nil)))
+        ;; suite's RETAINED growth counts from here (internal record of 2026-11-06); the GC's
+        ;; queued work run here, not in the first suite's readings (internal record of 2026-12-06)
+        (*suite-retained* (list (list nil (progn (sb-ext:gc :full t)
+                                                  (prog1 (sb-kernel:dynamic-usage)
+                                                    (settle-after-collection)))
+                                      0 nil)))
         (*shard-labels* (and shard (%shard-labels shard)))
         ;; a blocking gate leaves the process-artefact suites to landing
-        ;; (internal record plan-0376, decision 625)
+        ;; (internal record of 2026-11-18, decision of 2026-11-18)
         (*land-time-labels* (and (not shard) (%land-time-labels)))
-        ;; the reload census from the first suite on (internal record plan-0214, decision 320)
+        ;; the reload census from the first suite on (internal record of 2026-11-13, decision of 2026-11-12)
         (*system-load-census* :start)
         (*system-reloads* '())
         (total-pass 0) (total-fail 0) (total-skip 0) (total-booked 0))
@@ -2597,7 +2942,7 @@ exec git \"$@\"
     (when (load-suite :cl-xml-vocabularies/test)
       (push (run-suite-fn "coercion-tests"
               (lambda ()
-                ;; internal record plan-0144 (review G1): the harness's own counters, and a
+                ;; internal record of 2026-11-09 (review G1): the harness's own counters, and a
                 ;; runner error is RED. Until then this booked
                 ;; (- 55 failures) after swallowing the runner's error, so a
                 ;; runner dead at cell 25 of 57 read `pass 55, fail 0'.
@@ -2633,7 +2978,7 @@ exec git \"$@\"
                 results))))
     ;; ---- An unreadable expected file counts against the gate ----
     ;;
-    ;; Added 2026-11-05 (internal record plan-0084 S3; David on internal record plan-0079 Q3): every
+    ;; Added 2026-11-05 (internal record of 2026-11-05 S3; David on internal record of 2026-11-04 Q3): every
     ;; expected-result file the XSLT 3.0 and QT3 drivers read, read as they
     ;; read it (READ-EXPECTED-FILE, its declared encoding). The drivers'
     ;; harness :SKIP stays each case's verdict; this counts them against
@@ -3055,8 +3400,8 @@ exec git \"$@\"
                     (multiple-value-bind (p f s) (funcall runner)
                       (values p f (or s 0)))))
                 results))))
-    ;; ---- the contrib clos-navigator: a label of its own (internal record plan-0194) ----
-    ;; David's decision 240, 2026-11-11: its pins (plans 0181, 0190) ran
+    ;; ---- the contrib clos-navigator: a label of its own (internal record of 2026-11-11) ----
+    ;; David's decision of 2026-11-11, 2026-11-11: its pins (plans 0181, 0190) ran
     ;; inside xqueryx-tests, which loaded cl-xml-vocabularies/clos-navigator
     ;; (lwcells and its closure) into the gate image for them. Here IN A
     ;; CHILD SBCL whose only system is the clos-navigator's: under a shard
@@ -3066,11 +3411,11 @@ exec git \"$@\"
                                        (asdf:system-source-directory :cl-xml-vocabularies)))
       (push (run-suite-fn "clos-navigator"
               (lambda () (run-suite-in-child "test/clos-navigator-tests.lisp" "CLOS-NAVIGATOR-TESTS"
-                                             ;; its name since internal record plan-0723 (decision 1238)
+                                             ;; its name since internal record of 2026-12-03 (decision of 2026-12-03)
                                              '("cl-xml-vocabularies-contrib/clos-navigator"))))
             results))
-    ;; ---- names as symbols over every navigator backend (internal record plan-0370) ----
-    ;; David's decision 629, 2026-11-18: every name a backend answers is a
+    ;; ---- names as symbols over every navigator backend (internal record of 2026-11-18) ----
+    ;; David's decision of 2026-11-18, 2026-11-18: every name a backend answers is a
     ;; symbol homed in a registered namespace package. Each backend the
     ;; protocol's methods name builds one document; each name accessor is
     ;; asked of each named node; the violations are BOOKED, two-sided, so a
@@ -3083,14 +3428,14 @@ exec git \"$@\"
               (lambda ()
                 (%booked
                  (lambda ()
-                   ;; xpath-stream for the matcher cells' stream fold (internal record plan-0385)
+                   ;; xpath-stream for the matcher cells' stream fold (internal record of 2026-11-19)
                    (run-suite-in-child "test/navigator-name-symbols.lisp" "NAVIGATOR-NAME-SYMBOLS"
                                        '("cl-xml-vocabularies/impl" "cl-xml-vocabularies/dom-stp"
                                          "cl-xml-vocabularies/dom-fxml" "cl-xml-vocabularies/dom-cxml"
                                          "cl-xml-vocabularies/dom-html5" "cl-xml-vocabularies/code-dom"
                                          "cl-xml-vocabularies/ooxml" "cl-xml-vocabularies/xpath-stream"))))))
             results))
-    ;; ---- foreign trees at the door (internal record plan-0382, decision 636) ----
+    ;; ---- foreign trees at the door (internal record of 2026-11-19, decision of 2026-11-19) ----
     ;; A cxml-stp, FXML, cxml or cl-html5-parser document handed in at each
     ;; door, the nodes the evaluator holds asked whether the engine owns
     ;; them: admitted at the API's context item and variables, XSLT's source
@@ -3110,8 +3455,8 @@ exec git \"$@\"
                                          "cl-xml-vocabularies/dom-cxml" "cl-xml-vocabularies/dom-html5"
                                          "cl-xml-vocabularies/ooxml" "cl-xml-vocabularies/xpointer"))))))
             results))
-    ;; ---- the QT4 extensions' pins: a label of their own (internal record plan-0214) ----
-    ;; David's decision 321, 2026-11-13: DQ6's QT4 corpus and the dozen pins
+    ;; ---- the QT4 extensions' pins: a label of their own (internal record of 2026-11-13) ----
+    ;; David's decision of 2026-11-12, 2026-11-13: DQ6's QT4 corpus and the dozen pins
     ;; that load xquery-update, expath-binary or expath-file ran inside
     ;; xqueryx-tests and left the three in every gate image. Here IN A CHILD
     ;; SBCL holding the test system, as clos-navigator's above; xqueryx-tests'
@@ -3122,12 +3467,12 @@ exec git \"$@\"
               (lambda () (run-suite-in-child "test/qt4-extension-pins.lisp" "QT4-EXTENSION-PINS"
                                              '("cl-xml-vocabularies/test"))))
             results))
-    ;; ---- the dependents smoke shard (internal record plan-0372, decision 618) ----
+    ;; ---- the dependents smoke shard (internal record of 2026-11-19, decision of 2026-11-18) ----
     ;; Every project in local-projects whose .asd names an engine system,
     ;; one cold smoke task each, EACH IN A CHILD SBCL of its own (no
     ;; dependent loads into this image); reds booked by project and cause,
     ;; two-sided, in data/local/dependents-smoke.sexp (local and untracked
-    ;; since decision 722: absent, the label says so and skips its census).
+    ;; since decision of 2026-11-21: absent, the label says so and skips its census).
     (let ((ds (merge-pathnames "tools/dependents-smoke.lisp"
                                (asdf:system-source-directory :cl-xml-vocabularies))))
       (when (probe-file ds)
@@ -3156,18 +3501,26 @@ exec git \"$@\"
                 results))
         (push (list "xforms" 0 1 nil) results))
     ;; ---- SCXML: THE ONE ENTRY (a system of its own, as XForms is) ----
-    ;; internal record plan-0560 (decisions 923, 924): SCXML 1.0 as a facade over a
+    ;; internal record of 2026-11-26 (decisions of 2026-11-25, 2026-11-25): SCXML 1.0 as a facade over a
     ;; statechart core, in this repository under its own directory,
     ;; separable later. The gate reaches it only here — one suite, which
     ;; loads the SCXML test system and runs its suites, the separation
     ;; rule's guard among them (its README). Nothing else in this file names
     ;; it, and the guard checks that. A load failure is a failing suite.
-    (if (load-suite :cl-xml-vocabularies-scxml/test)
-        (let ((runner (find-symbol "RUN-SCXML-TESTS" "CL-XML-VOCABULARIES-SCXML/TEST")))
-          (push (if runner
-                    (run-suite-fn "scxml" (lambda () (funcall runner)))
-                    (list "scxml" 0 1 nil))
-                results))
+    ;; Its RUN-SCXML-TESTS runs in a CHILD (internal record of 2026-12-07, decision of 2026-12-07): in
+    ;; this image it retained +109 MB (the x86-64 Linux machine); the load here stays, the
+    ;; entry's check that the system loads and the one LOAD-SUITE rule 3
+    ;; counts. Its load turns the XQuery Update Facility on (the system
+    ;; depends on cl-xml-vocabularies/xquery-update), and the suite runs in
+    ;; the child, so the key is put back for the suites after it
+    ;; (CALL-RESTORING-EXTENSIONS; internal record of 2026-12-07, decision of 2026-12-07).
+    (if (call-restoring-extensions (lambda () (load-suite :cl-xml-vocabularies-scxml/test)))
+        (push (run-suite-fn "scxml"
+                (lambda ()
+                  (run-suite-in-child-retrying "scxml" "scxml/test/run.lisp" "CL-XML-VOCABULARIES-SCXML/TEST"
+                                               '("cl-xml-vocabularies-scxml/test")
+                                               :entry "RUN-SCXML-TESTS")))
+              results)
         (push (list "scxml" 0 1 nil) results))
     ;; ---- XSLT vocabulary ↔ compiler conformance (drift-guard) ----
     (let ((cf (merge-pathnames "tools/xslt-vocab-conformance.lisp"
@@ -3229,9 +3582,9 @@ exec git \"$@\"
                         (unless pass (format t "~&~A~%" report))
                         (if pass (values 1 0) (values 0 1)))))
                   results)))))
-    ;; ---- The static check of built-in arguments (internal record plan-0087 S5) ----
+    ;; ---- The static check of built-in arguments (internal record of 2026-11-05 S5) ----
     ;;
-    ;; Errors at parse (David, 2026-10-19; internal record plan-0086 Q1): the engine raises
+    ;; Errors at parse (David, 2026-10-19; internal record of 2026-11-05 Q1): the engine raises
     ;; a built-in's argument that is CERTAINLY a type error at its two
     ;; static-analysis doors (XE:STATIC-CHECK-BUILTIN-ARGUMENTS). Two
     ;; suites from tools/static-arg-probe.lisp. static-argument-controls:
@@ -3239,7 +3592,7 @@ exec git \"$@\"
     ;; and the controls red under both blindings, so they cannot pass
     ;; one-sidedly. Loaded here, ahead of the corpus suites, which it
     ;; harvests (%HARVESTING): static-argument-differential runs after the
-    ;; last of them, below the QT3 block (internal record plan-0090 S2).
+    ;; last of them, below the QT3 block (internal record of 2026-11-06 S2).
     (when (load-suite :cl-xml-vocabularies/test)
       (let ((sp (merge-pathnames "tools/static-arg-probe.lisp"
                                  (asdf:system-source-directory :cl-xml-vocabularies))))
@@ -3322,7 +3675,7 @@ exec git \"$@\"
             (push (run-suite-fn "fn40"
                     (lambda ()
                       ;; SKIPPED: the sub-checks that reached an absent
-                      ;; spec copy, each named in REPORT (internal record plan-0683)
+                      ;; spec copy, each named in REPORT (internal record of 2026-12-01)
                       (multiple-value-bind (pass report skipped) (funcall checker)
                         (when (or (not pass) (plusp (or skipped 0))) (format t "~&~A~%" report))
                         (if pass (values 1 0 (or skipped 0)) (values 0 1 (or skipped 0))))))
@@ -3409,9 +3762,9 @@ exec git \"$@\"
                         (unless pass (format t "~&~A~%" report))
                         (if pass (values 1 0) (values 0 1)))))
                   results)))))
-    ;; ---- the engine host's isolation test (internal record plan-0384, decision 640) ----
+    ;; ---- the engine host's isolation test (internal record of 2026-11-19, decision of 2026-11-19) ----
     ;;
-    ;; internal record plan-0371's concurrency pin extended: every eval-time special the
+    ;; internal record of 2026-11-18's concurrency pin extended: every eval-time special the
     ;; specials census finds written to its global value is written by one
     ;; host request (tools/engine-host.lisp) and read by an overlapping one
     ;; on another thread, through XPath, XQuery and XSLT, and must answer as
@@ -3423,7 +3776,7 @@ exec git \"$@\"
       (when (probe-file (merge-pathnames "tools/engine-host-isolation.lisp" root))
         (push (run-suite-fn "engine-host-isolation"
                 (lambda ()
-                  (dolist (s '("cl-xml-vocabularies/xquery" "cl-xml-vocabularies/xslt-stp"))
+                  (dolist (s '("cl-xml-vocabularies/xquery"))
                     (load-without-reload:load-without-reload s))
                   (unless (find-package "SPECIALS-CENSUS")
                     (load (merge-pathnames "tools/specials-census.lisp" root)))
@@ -3439,9 +3792,9 @@ exec git \"$@\"
                            (if pass (values 1 0) (values 0 1)))
                       (setf (symbol-value state) saved)))))
               results)))
-    ;; ---- the engine host's 200-request run, pinned (internal record plan-0391, decision 649) ----
+    ;; ---- the engine host's 200-request run, pinned (internal record of 2026-11-19, decision of 2026-11-19) ----
     ;;
-    ;; internal record plan-0384 R3: the 200 were rebuilt from directory listings (every
+    ;; internal record of 2026-11-19 R3: the 200 were rebuilt from directory listings (every
     ;; eighth src/**/*.lisp ...), so a new source file moved them and a
     ;; before/after across commits compared different requests. The driver
     ;; (tools/engine-host-requests.lisp) now reads data/engine-host-requests.sexp;
@@ -3454,7 +3807,7 @@ exec git \"$@\"
                 (lambda ()
                   (load ehr)
                   ;; SKIPPED: its spec targets and twin when the copies
-                  ;; are absent (internal record plan-0683); a third value only then
+                  ;; are absent (internal record of 2026-12-01); a third value only then
                   (multiple-value-bind (pass report skipped) (funcall (find-symbol "CHECK" "ENGINE-HOST-REQUESTS"))
                     (format t "~&~A~%" report)
                     (let ((p (if pass 1 0)))
@@ -3556,9 +3909,22 @@ exec git \"$@\"
                         (error () nil))))
         (when ceilings
           ;; every case that is not a plain pass, recorded for the case
-          ;; register with its code and wrong value (internal record plan-0658, decision 1120)
+          ;; register with its code and wrong value (internal record of 2026-12-01, decision of 2026-11-29)
           (push (run-suite-fn "sparql-manifest-ceilings"
                   (lambda () (funcall ceilings :verbose t :case-observer (%suite-case-observer))))
+                results)))
+      ;; ---- The RDF 1.2 parser suites, per-leaf ceilings (internal record of 2026-12-08) ----
+      ;;
+      ;; rdf12 Turtle syntax / eval, N-Triples syntax and TriG syntax, and
+      ;; the rdf11 TriG manifest, each held to its max non-passes
+      ;; (RDF-SUITE's *RDF12-SUITE-CEILINGS*); the rdf11 suites above stay
+      ;; one label each. Until internal record of 2026-12-08 the RDF 1.2 leaves ran in no gate
+      ;; label, only in internal record of 2026-12-07's instrument.
+      (let ((rdf12 (and (find-package "CL-XML-VOCABULARIES/RDF-SUITE")
+                        (let ((sym (find-symbol "RUN-RDF12-CEILINGS" "CL-XML-VOCABULARIES/RDF-SUITE")))
+                          (and sym (fboundp sym) sym)))))
+        (when rdf12
+          (push (run-suite-fn "rdf12-parser-ceilings" (lambda () (funcall rdf12 :verbose t)))
                 results)))
       (dolist (entry suite-fns)
         (push (run-suite-fn (car entry)
@@ -3597,7 +3963,7 @@ exec git \"$@\"
                            (find-symbol "RUN" "NCNAME-PRODUCTION"))))
           (when runner
             (push (run-suite-fn "ncname-production"
-                    ;; skips third only when a spec copy is absent (internal record plan-0683)
+                    ;; skips third only when a spec copy is absent (internal record of 2026-12-01)
                     (lambda () (multiple-value-bind (p f s) (funcall runner)
                                  (if s (values p f s) (values p f)))))
                   results)))))
@@ -3641,7 +4007,7 @@ exec git \"$@\"
                     (lambda () (multiple-value-bind (p f) (funcall runner) (values p f))))
                   results)))))
     ;; ---- the W3C XML Conformance Test Suite, its failures booked ----
-    ;; (test/xmlconf-ceilings.lisp; internal record plan-0145, review H10): the README's XML
+    ;; (test/xmlconf-ceilings.lisp; internal record of 2026-11-09, review H10): the README's XML
     ;; 1.0 and 1.1 figures, held. About a second. Loaded inside the suite: a
     ;; file that does not load is a red suite, never a vanished one.
     (let ((xc (merge-pathnames "test/xmlconf-ceilings.lisp"
@@ -3684,14 +4050,14 @@ exec git \"$@\"
                     (lambda () (multiple-value-bind (p f) (funcall runner) (values p f))))
                   results)))))
 
-    ;; ---- dependency pins (internal record plan-0451, decision 724) ----
+    ;; ---- dependency pins (internal record of 2026-11-22, decision of 2026-11-21) ----
     ;;
     ;; The unpublished dependencies (cl-xml-xmlns, heddle) at the commits
     ;; data/dependency-pins.sexp names: each read where ASDF resolves it and
     ;; refused by name, with both commits, when it is another. A dependency
     ;; with no git metadata (the remote mirror) is judged by the commit
     ;; tools/remote-gate.sh sync recorded beside it, .dependency-head
-    ;; (internal record plan-0464, decision 742); with none recorded, a named skip.
+    ;; (internal record of 2026-11-22, decision of 2026-11-22); with none recorded, a named skip.
     (let ((pf (merge-pathnames "test/dependency-pins.lisp"
                                (asdf:system-source-directory :cl-xml-vocabularies))))
       (when (probe-file pf)
@@ -3710,9 +4076,9 @@ exec git \"$@\"
     ;; either, so this runs a child SBCL over the SAME source tree into
     ;; a scratch FASL cache, then compiles each system alone, then LOADs
     ;; every tools/ file this gate LOADs, each in a fork of the cold child
-    ;; (internal record plan-0131). Not ~10 s, as this said when it was nine systems: 238 s
+    ;; (internal record of 2026-11-09). Not ~10 s, as this said when it was nine systems: 238 s
     ;; of a 3,938 s gate measured (review, 2026-11-09), the tools/ half
-    ;; ~45 s more (internal record plan-0131 S2). Found by verifying a staged state in
+    ;; ~45 s more (internal record of 2026-11-09 S2). Found by verifying a staged state in
     ;; a local clone (31bd40e); sixteen instances were waiting.
     (let ((cf (merge-pathnames "tools/cold-compile-guard.lisp"
                                (asdf:system-source-directory :cl-xml-vocabularies))))
@@ -3726,6 +4092,91 @@ exec git \"$@\"
                       (multiple-value-bind (p f) (funcall runner :verbose nil)
                         (values p f))))
                   results)))))
+
+    ;; ---- the wide build compiles (internal record of 2026-12-08, decision of 2026-12-08) ----
+    ;; tools/wide-compile.lisp: a child SBCL builds cl-xml-vocabularies/dom
+    ;; COLD from a scratch copy of this tree whose RECORD-INDEX is
+    ;; (signed-byte 64), failing on any full WARNING; then internal record of 2026-12-08's
+    ;; counterfactual (one site I32SIMPLE) planted in the copy must be
+    ;; refused, the WARNING named. A site that spells I32SIMPLE for a record
+    ;; index is green everywhere else. 17 s cold on the Apple M5 Max machine (internal record of 2026-12-08 S1).
+    (let ((wf (merge-pathnames "tools/wide-compile.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file wf)
+        (push (run-suite-fn "wide-compile"
+                (lambda ()
+                  (load wf)
+                  (funcall (find-symbol "RUN" "WIDE-COMPILE"))))
+              results)))
+
+    ;; ---- the owned Unicode tables (internal record of 2026-12-08, decisions of 2026-12-08, 2026-12-08, 2026-12-08) ----
+    ;; test/owned-unicode-tests.lisp: the generator (tools/ucd-tables.lisp, internal record of 2026-12-08)
+    ;; against its manifest, a planted one-byte change refused by name, and
+    ;; regeneration byte-identical; the cells reading the untracked UCD
+    ;; sources skip where they are not cached.
+    (let ((of (merge-pathnames "test/owned-unicode-tests.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file of)
+        (push (run-suite-fn "owned-unicode"
+                (lambda ()
+                  (load of)
+                  (funcall (find-symbol "RUN" "OWNED-UNICODE-TESTS"))))
+              results)))
+
+    ;; ---- the host layer's hash tables (internal record of 2026-12-11, decision of 2026-12-11) ----
+    ;; test/host-hash-tables-tests.lisp: host:make-hash-table*'s weak keys,
+    ;; every weakness kind, a bogus kind refused, four threads on one
+    ;; synchronized table. It needs the host layer alone, so CCL runs the same
+    ;; file (internal record of 2026-12-11 instruments/cells.lisp).
+    (let ((hf (merge-pathnames "test/host-hash-tables-tests.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file hf)
+        (push (run-suite-fn "host-hash-tables"
+                (lambda ()
+                  (load hf)
+                  (funcall (find-symbol "RUN" "HOST-HASH-TABLES-TESTS"))))
+              results)))
+
+    ;; ---- DOM + XPath on Clozure CL (internal record of 2026-12-12; decisions 2365, 2433) ----
+    ;; test/ccl-smoke.lisp: a cold CCL child loads /xpath from this image's
+    ;; own source registry and evaluates test/ccl-smoke-cells.lisp; each
+    ;; cell's value is compared with this image's, so the oracle is this
+    ;; run's SBCL. Its two census cells (a possibly-NIL LOAD-TIME-VALUE, an
+    ;; SBCL-only character name) run on every host. A host with no CCL
+    ;; ($CCL unset, none where the project keeps it) skips the load and the
+    ;; cells BY NAME; a host that names one ($CCL) or has one is required.
+    (let ((cf (merge-pathnames "test/ccl-smoke.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file cf)
+        (push (run-suite-fn "ccl-smoke"
+                (lambda ()
+                  (load cf)
+                  (funcall (find-symbol "RUN" "CCL-SMOKE-TESTS"))))
+              results)))
+
+    ;; ---- the W3C QT3 subset on Clozure CL (internal record of 2026-12-12; decision of 2026-12-12) ----
+    ;; test/ccl-qt3.lisp: a cold CCL child (a 16 MB thread stack) loads
+    ;; cl-xml-vocabularies/test from this image's own source registry and runs
+    ;; test/ccl-qt3-sets.lisp's QT3 sets through the gate's driver; this image
+    ;; runs the same sets, and each case's outcome and code are compared, so the
+    ;; oracle is this run's SBCL. ccl-smoke's absence rule: a host with no CCL
+    ;; skips it BY NAME; a host that names one ($CCL) or has one requires it.
+    (let ((cf (merge-pathnames "test/ccl-qt3.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file cf)
+        (push (run-suite-fn "ccl-qt3"
+                (lambda ()
+                  (load cf)
+                  (funcall (find-symbol "RUN" "CCL-QT3-TESTS"))))
+              results)
+        ;; ---- the rest of the implemented QT3 list on Clozure CL (internal record of 2026-12-12) ----
+        ;; the same comparison of every implemented set ccl-qt3 does not run, a
+        ;; label of its own for its minutes; the same absence rule
+        (push (run-suite-fn "ccl-qt3-full"
+                (lambda ()
+                  (load cf)
+                  (funcall (find-symbol "RUN-FULL" "CCL-QT3-TESTS"))))
+              results)))
 
     ;; ---- navigator conformance (representation drift-guard) ----
     ;;
@@ -3844,7 +4295,7 @@ exec git \"$@\"
             (push (run-suite-fn "spec-rule-conformance"
                     (lambda ()
                       ;; a third value only when a cited spec copy is
-                      ;; absent: its skips (internal record plan-0683)
+                      ;; absent: its skips (internal record of 2026-12-01)
                       (multiple-value-bind (p f s) (funcall runner :verbose nil)
                         (if s (values p f s) (values p f)))))
                   results)))))
@@ -3949,7 +4400,7 @@ exec git \"$@\"
                   results)))))
     ;; ---- does an anchor citation still mean the same section? ----
     ;;
-    ;; tools/spec-continuity.lisp (internal record plan-0078): tier 1, the same anchor with
+    ;; tools/spec-continuity.lisp (internal record of 2026-11-04): tier 1, the same anchor with
     ;; the same verbatim title, settles a citation unread; tier 2 compares a
     ;; retitled or gone anchor's own text between revisions, and a section
     ;; continues as its mutual strict nearest neighbour. CHECK runs the pins
@@ -3965,6 +4416,26 @@ exec git \"$@\"
                             (find-symbol "CHECK" "SPEC-CONTINUITY"))))
           (when checker
             (push (run-suite-fn "spec-continuity"
+                    (lambda ()
+                      (multiple-value-bind (p f s) (funcall checker :verbose nil)
+                        (values p f s))))
+                  results)))))
+    ;; ---- is every tracked document's semantic form the one committed? ----
+    ;;
+    ;; tools/semantic-forms.lisp (internal record of 2026-12-08, decision of 2026-12-08): the
+    ;; byte-identical regression over the form every spec reader queries.
+    ;; Each tracked document's semantic form (SPEC-QUERIES::SEMANTIC-TEXT)
+    ;; against its SHA-256 row in data/semantic-forms.sexp; a form changes
+    ;; only where a commit rewrites its row through WRITE-TABLE :EXPECTED,
+    ;; which refuses any other change.
+    (let ((sf (merge-pathnames "tools/semantic-forms.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file sf)
+        (handler-case (load sf) (error () nil))
+        (let ((checker (and (find-package "SEMANTIC-FORMS")
+                            (find-symbol "CHECK" "SEMANTIC-FORMS"))))
+          (when checker
+            (push (run-suite-fn "semantic-forms"
                     (lambda ()
                       (multiple-value-bind (p f s) (funcall checker :verbose nil)
                         (values p f s))))
@@ -4069,7 +4540,13 @@ exec git \"$@\"
     ;; battery query answers as the reference engine does
     ;; (narrative code-dom-lazy-descendants-2026-10).
     (dolist (suite '(("code-dom-lossless" "test/code-dom-lossless-tests.lisp" "CODE-DOM-LOSSLESS-TESTS")
-                     ("code-dom-transform" "test/code-dom-transform-tests.lisp" "CODE-DOM-TRANSFORM-TESTS")
+                     ;; in a CHILD with these systems (internal record of 2026-12-07, decision
+                     ;; 1568): in this image it retained +321 to +335 MB
+                     ;; (the x86-64 Linux machine); its RUN's plist answer is read as counts
+                     ;; (%CHILD-COUNTS)
+                     ("code-dom-transform" "test/code-dom-transform-tests.lisp" "CODE-DOM-TRANSFORM-TESTS"
+                      ("cl-xml-vocabularies/xslt" "cl-xml-vocabularies/code-dom"
+                       "cl-xml-vocabularies/source-parse" "cl-xml-vocabularies/records"))
                      ("code-dom-lazy" "test/code-dom-lazy-tests.lisp" "CODE-DOM-LAZY-TESTS")
                      ;; test/code-dom-owners-tests.lisp: the code DOM's
                      ;; owners against rev-uri's form scanner and the
@@ -4089,20 +4566,26 @@ exec git \"$@\"
                      ;; 2026-10-09-code-dom-editing); needs the
                      ;; lossless-edit system, loaded above
                      ("lossless-edit" "test/lossless-edit-tests.lisp" "LOSSLESS-EDIT-TESTS")))
-      (destructuring-bind (label rel package) suite
-        (let* ((file (merge-pathnames rel (asdf:system-source-directory :cl-xml-vocabularies)))
-               (load-error (handler-case (progn (load file) nil) (error (e) (princ-to-string e))))
-               (runner (and (find-package package) (find-symbol "RUN" package))))
-          (push (run-suite-fn label
-                  (lambda ()
-                    (if (null runner)
-                        (progn (format t "~&  [~A FAIL] did not load: ~A~%" label load-error)
-                               (values 0 1 nil))
-                        (let ((r (funcall runner)))
-                          (dolist (f (getf r :failures))
-                            (format t "~&  [~A FAIL] ~A ~S~%" label (first f) (second f)))
-                          (values (getf r :pass) (getf r :fail) (getf r :skip))))))
-                results))))
+      (destructuring-bind (label rel package &optional child-systems) suite
+        (if child-systems
+            ;; nothing of the suite loaded here: its file, its RUN and the
+            ;; failures it prints are the child's
+            (push (run-suite-fn label
+                    (lambda () (run-suite-in-child-retrying label rel package child-systems)))
+                  results)
+            (let* ((file (merge-pathnames rel (asdf:system-source-directory :cl-xml-vocabularies)))
+                   (load-error (handler-case (progn (load file) nil) (error (e) (princ-to-string e))))
+                   (runner (and (find-package package) (find-symbol "RUN" package))))
+              (push (run-suite-fn label
+                      (lambda ()
+                        (if (null runner)
+                            (progn (format t "~&  [~A FAIL] did not load: ~A~%" label load-error)
+                                   (values 0 1 nil))
+                            (let ((r (funcall runner)))
+                              (dolist (f (getf r :failures))
+                                (format t "~&  [~A FAIL] ~A ~S~%" label (first f) (second f)))
+                              (values (getf r :pass) (getf r :fail) (getf r :skip))))))
+                    results)))))
     ;; ---- the XLink 1.1 conformance suite ----
     ;;
     ;; test/xlink-test/ is a catalogue any XLink implementation can run
@@ -4151,7 +4634,7 @@ exec git \"$@\"
                   results)))))
     ;; ---- investigation records: pre-registration proved from git ----
     ;;
-    ;; Added 2026-10-24 (internal record plan-0001 S4, internal record docs/investigations/): every record
+    ;; Added 2026-10-24 (internal record of 2026-10-24 S4, internal record docs/investigations/): every record
     ;; validates against investigation.rnc; a record opened as a record
     ;; has each result first appear in a commit LATER than its hypothesis's
     ;; registration; a closed record has a result for every hypothesis; a
@@ -4167,7 +4650,7 @@ exec git \"$@\"
                   (load ic)
                   (funcall (find-symbol "CHECK" "INVESTIGATION-CHECK"))))
               results)))
-    ;; ---- commit reasons: every commit names why (internal record plan-0001 S5) ----
+    ;; ---- commit reasons: every commit names why (internal record of 2026-10-24 S5) ----
     ;;
     ;; Added 2026-10-25: a commit's `Reason: KIND REF' trailers, KIND from
     ;; the record vocabulary; a record reference must resolve. Unattributed
@@ -4185,7 +4668,7 @@ exec git \"$@\"
               results)))
     ;; ---- edit records: git notes on the commits that hold the edits ----
     ;;
-    ;; Added 2026-10-25 (internal record plan-0001 S6a): the notes under refs/notes/edits
+    ;; Added 2026-10-25 (internal record of 2026-10-24 S6a): the notes under refs/notes/edits
     ;; on the last 100 commits validate (internal record docs/investigations/edits.rnc),
     ;; name their own commit, claim only files the commit changed, and
     ;; carry reasons that resolve. Self-tests the post-commit hook in
@@ -4200,8 +4683,8 @@ exec git \"$@\"
               results)))
     ;; ---- the falsification helper proves itself ----
     ;;
-    ;; Added 2026-11-17 (internal record plan-0350, decision 561): tools/falsify.lisp holds
-    ;; a repair removed in the image past every later load (internal record plan-0330 R2:
+    ;; Added 2026-11-17 (internal record of 2026-11-17, decision of 2026-11-16): tools/falsify.lisp holds
+    ;; a repair removed in the image past every later load (internal record of 2026-11-16 R2:
     ;; the corpus warm-up's ASDF rebuild undid a removal). Its self-test, in
     ;; a scratch ASDF system: a removal holds; a plain LOAD undoes it and is
     ;; named; ENSURE mends it, counted; a measurement whose warm-up reloads
@@ -4214,9 +4697,21 @@ exec git \"$@\"
                   (load fh)
                   (funcall (find-symbol "CHECK" "FALSIFY"))))
               results)))
+    ;; ---- the land shard's ledger base (internal record of 2026-12-08, decision of 2026-12-08) ----
+    ;; tools/land-fix.lisp CHECK: a branch's CC-ledger row booked from a
+    ;; before-value other than main's is refused (pure cells, then a planted
+    ;; branch in a throwaway repository). Reads git only.
+    (let ((lf (merge-pathnames "tools/land-fix.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file lf)
+        (push (run-suite-fn "land-fix"
+                (lambda ()
+                  (load lf)
+                  (funcall (find-symbol "CHECK" "LAND-FIX"))))
+              results)))
     ;; ---- the name grammar: new names REPORTED, never failed ----
     ;;
-    ;; Added 2026-11-21 (internal record plan-0412, decisions 675 and 676): data/name-grammar.sexp
+    ;; Added 2026-11-21 (internal record of 2026-11-21, decisions of 2026-11-20 and 2026-11-20): data/name-grammar.sexp
     ;; is the declared grammar of src/'s names, a read-only ability for
     ;; instruments; tools/name-grammar.lisp parses every name a src/ form
     ;; defines by it against a frozen base (data/name-grammar-base.sexp), in
@@ -4237,9 +4732,30 @@ exec git \"$@\"
                       (funcall (find-symbol "CHECK" "NAME-GRAMMAR"))
                       (values 0 1))))
               results)))
+    ;; ---- the promise check: every promise read again at landing, REPORTED ----
+    ;;
+    ;; Added 2026-12-13 (decision of 2026-12-13): tools/perception/promise-check.lisp
+    ;; reads each promise decided.xml makes on a mapped door against the code
+    ;; and the boundary at the last landing (the merge base with main), and
+    ;; says kept or at risk, naming the cause — the code or the boundary. It
+    ;; reports and never refuses (decision of 2026-12-13: only a decision withdraws a
+    ;; promise); tools/land-shard.sh passes its PROMISE lines on. It fails only
+    ;; on itself: its cells, the documents, a src/ tree it cannot see.
+    (let ((pc (merge-pathnames "tools/perception/promise-check.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file pc)
+        (push (run-suite-fn "promise-check"
+                (lambda ()
+                  (if (handler-case (progn (load pc) t)
+                        (error (e)
+                          (format t "~&  tools/perception/promise-check.lisp failed to load: ~A~%" e)
+                          nil))
+                      (funcall (find-symbol "CHECK" "PROMISE-CHECK"))
+                      (values 0 1))))
+              results)))
     ;; ---- the layered view: the agents' bootstrap, generated (W) ----
     ;;
-    ;; Added 2026-11-10 (internal record plan-0170, decision 142): CLAUDE.md (the L0) and
+    ;; Added 2026-11-10 (internal record of 2026-11-10, decision of 2026-11-10): CLAUDE.md (the L0) and
     ;; internal record docs/view/ are generated by tools/layered-view.lisp from the tree;
     ;; this regenerates them with the committed load state and is red on any
     ;; byte that differs (a stale page, L0 or hook message), on the tree's
@@ -4256,7 +4772,38 @@ exec git \"$@\"
                   (load lv)
                   (funcall (find-symbol "CHECK" "LAYERED-VIEW"))))
               results)))
-    ;; ---- the authority controller's gated classes (internal record plan-0376, decision 627) ----
+    ;; ---- the audience lint: the published pages' internal identifiers ----
+    ;;
+    ;; Added 2026-12-08 (internal record of 2026-12-08, decision of 2026-12-06; internal record of 2026-12-06 design b):
+    ;; tools/audience-lint.pl counts, per published page, the internal
+    ;; identifiers in prose (record ids, decision numbers, host, worker,
+    ;; agent and branch names, unpublished paths, the maintainer's name);
+    ;; red when a page's count grows past data/audience-ledger.tsv, which only
+    ;; falls. The lint proves itself on a scratch tree first. Reads files only.
+    (let ((al (merge-pathnames "tools/audience-lint.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file al)
+        (push (run-suite-fn "audience-lint"
+                (lambda ()
+                  (load al)
+                  (funcall (find-symbol "CHECK" "AUDIENCE-LINT"))))
+              results)))
+    ;; ---- the generated pages: each committed page is its writer's render ----
+    ;;
+    ;; internal record of 2026-12-08 (decision of 2026-12-08; docs/contributing/writing-standard.md rule
+    ;; 8): data/generated-pages.sexp names each generated page, its writer
+    ;; and its inputs; tools/generated-pages.lisp renders each one again and
+    ;; compares, so a page edited by hand is red by name. It proves itself
+    ;; on a scratch tree first. Writes nothing.
+    (let ((gp (merge-pathnames "tools/generated-pages.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file gp)
+        (push (run-suite-fn "generated-pages"
+                (lambda ()
+                  (load gp)
+                  (funcall (find-symbol "CHECK" "GENERATED-PAGES"))))
+              results)))
+    ;; ---- the authority controller's gated classes (internal record of 2026-11-18, decision of 2026-11-18) ----
     ;;
     ;; data/authority-gated-classes.sexp, the rule in internal record docs/rules.md that names
     ;; it, and the controller (cl-authority-controller, read only) agree; the
@@ -4289,7 +4836,7 @@ exec git \"$@\"
                             (find-symbol "CHECK" "SPEC-LICENCE-CHECK"))))
           (when checker
             (push (run-suite-fn "spec-licence"
-                    ;; skips third only when a spec copy is absent (internal record plan-0683)
+                    ;; skips third only when a spec copy is absent (internal record of 2026-12-01)
                     (lambda () (multiple-value-bind (p f s) (funcall checker)
                                  (if s (values p f s) (values p f)))))
                   results)))))
@@ -4356,7 +4903,7 @@ exec git \"$@\"
           (handler-case (load driver) (error () nil))
           (let ((runner (and (find-package "SCHEMATRON-CONFORMANCE") (find-symbol "RUN" "SCHEMATRON-CONFORMANCE"))))
             (when runner
-              ;; each case's record for the case register (internal record plan-0658)
+              ;; each case's record for the case register (internal record of 2026-12-01)
               (push (run-suite-fn "schematron-conformance"
                       (lambda () (multiple-value-bind (p f)
                                      (funcall runner :case-observer (%suite-case-observer))
@@ -4445,7 +4992,7 @@ exec git \"$@\"
                                                  "cl-xml-vocabularies/xlink" "cl-xml-vocabularies/impl"
                                                  ;; capability rows: the spec-key registry (2026-10-04)
                                                  "cl-xml-vocabularies/spec-cohesion"
-                                                 ;; a path into an absent spec copy (internal record plan-0683)
+                                                 ;; a path into an absent spec copy (internal record of 2026-12-01)
                                                  "cl-xml-vocabularies/spec-copies"))))
               results)))
     ;; ---- the COMPLETE reltable: derived rows, on demand ----
@@ -4575,7 +5122,7 @@ exec git \"$@\"
     ;; files, 379 citations, on the IMAGE's state. Hand cells (the hard
     ;; ones first), then every tracked file's spans cover its text. Parity
     ;; with the CL reader runs cold: tools/source-parse-parity.lisp.
-    ;; Since internal record plan-0728 (decision 1251) each file must read to its end, a
+    ;; Since internal record of 2026-12-03 (decision of 2026-12-03) each file must read to its end, a
     ;; closer too many included, and the pre-commit hook's read check
     ;; (tools/read-check.lisp), which asks the same judgment of the index,
     ;; is run on planted files in a throwaway repository.
@@ -4618,7 +5165,7 @@ exec git \"$@\"
               (push (run-suite-fn "citation-document"
                       (lambda () (multiple-value-bind (p f) (funcall checker) (values p f))))
                     results))))))
-    ;; ---- the literate code server (internal record plan-0674, decision 1151) ----
+    ;; ---- the literate code server (internal record of 2026-11-30, decision of 2026-11-30) ----
     ;;
     ;; test/literate-server-tests.lisp over a fixture tree: a form moved in
     ;; its file keeps its address and its page; the file and form views; the
@@ -4637,11 +5184,11 @@ exec git \"$@\"
                               (find-symbol "CHECK" "LITERATE-SERVER-TESTS"))))
             (when checker
               (push (run-suite-fn "literate-server"
-                      ;; skips third only when a spec copy is absent (internal record plan-0683)
+                      ;; skips third only when a spec copy is absent (internal record of 2026-12-01)
                       (lambda () (multiple-value-bind (p f s) (funcall checker)
                                    (if s (values p f s) (values p f)))))
                     results))))))
-    ;; ---- live-includes: change told through XInclude (internal record plan-0734) ----
+    ;; ---- live-includes: change told through XInclude (internal record of 2026-12-04) ----
     ;;
     ;; Which includes an edit touches, by cells and by an oracle that
     ;; serialises every fragment again after every change set of a seeded
@@ -4656,7 +5203,7 @@ exec git \"$@\"
                   (lambda ()
                     (load (merge-pathnames "test/live-includes-corpus.lisp" root))
                     (load (merge-pathnames "test/live-includes-tests.lisp" root))
-                    ;; another editor's edits of a live document (internal record plan-0741)
+                    ;; another editor's edits of a live document (internal record of 2026-12-04)
                     (load (merge-pathnames "test/live-includes-editors.lisp" root))
                     (funcall (find-symbol "RUN" "LIVE-INCLUDES-EDITORS"))))
                 results))))
@@ -4890,11 +5437,11 @@ exec git \"$@\"
                   results)))))
     ;; ---- spec-links: the public link and the durable key agree ----
     ;;
-    ;; internal record plan-0708 (decision 1207): data/spec-links.sexp holds, per verified
+    ;; internal record of 2026-12-02 (decision of 2026-12-02): data/spec-links.sexp holds, per verified
     ;; quote, a durable key (copy digest, XPath, quote hash) and a public
     ;; link (canonical URL, #id, text directive); every row is re-judged
     ;; against the tracked copy and the citations. A row whose copy this
-    ;; tree lacks skips by copy name (internal record plan-0683).
+    ;; tree lacks skips by copy name (internal record of 2026-12-01).
     (let ((sl (merge-pathnames "test/spec-links-tests.lisp"
                                (asdf:system-source-directory :cl-xml-vocabularies))))
       (when (probe-file sl)
@@ -4909,9 +5456,112 @@ exec git \"$@\"
                       (multiple-value-bind (p f s) (funcall checker :verbose nil)
                         (values p f s))))
                   results)))))
+    ;; ---- spec-geometry: the spec geometry's read part and hand rows ----
+    ;;
+    ;; internal record of 2026-12-07 (decision of 2026-12-07): tools/spec-geometry.lisp derives the
+    ;; specifications' terms, error codes and uses from the eleven tracked
+    ;; copies on demand (B1, internal record of 2026-12-07 S1's figures its cells, pinned to the
+    ;; copies' digests: a moved copy is a report, not red), and
+    ;; data/spec-geometry.sexp holds the 18 layerings (B2), each anchor's
+    ;; quote held to its copy by spec-links' durable key and named when it
+    ;; moves. A copy this tree lacks skips by name (internal record of 2026-12-01).
+    (let ((sg (merge-pathnames "test/spec-geometry-tests.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file sg)
+        (handler-case (load-without-reload:load-without-reload "cl-xml-vocabularies/spec-cohesion")
+          (error () nil))
+        (handler-case (load sg) (error () nil))
+        (let ((checker (and (find-package "SPEC-GEOMETRY-TESTS")
+                            (find-symbol "CHECK" "SPEC-GEOMETRY-TESTS"))))
+          (when checker
+            (push (run-suite-fn "spec-geometry"
+                    (lambda ()
+                      (multiple-value-bind (p f s) (funcall checker :verbose nil)
+                        (values p f s))))
+                  results)))))
+    ;; ---- spec-test-edges: the spec section -> test case edge ----
+    ;;
+    ;; internal record of 2026-12-05 (decision of 2026-12-05): tools/spec-test-edges.lisp links a section
+    ;; to the test cases that test it, from three sources kept apart — the
+    ;; error codes a case expects (data/spec-test-edges/error-codes.sexp,
+    ;; re-derived here), the public conformance catalogue's anchors, and a
+    ;; hand table of test sets (data/spec-test-edges/test-sets.sexp). Red
+    ;; when a section is renamed under an edge or a code moves; a suite whose
+    ;; corpus this tree lacks skips by name.
+    (let ((ste (merge-pathnames "test/spec-test-edges-tests.lisp"
+                                (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file ste)
+        (handler-case (load ste) (error () nil))
+        (let ((checker (and (find-package "SPEC-TEST-EDGES-TESTS")
+                            (find-symbol "CHECK" "SPEC-TEST-EDGES-TESTS"))))
+          (when checker
+            (push (run-suite-fn "spec-test-edges"
+                    (lambda ()
+                      (multiple-value-bind (p f s) (funcall checker :verbose nil)
+                        (values p f s))))
+                  results)))))
+    ;; ---- sbcl-architecture: the SBCL guide's pages against its anchors ----
+    ;;
+    ;; internal record of 2026-12-06 (decision of 2026-12-06): docs/sbcl-architecture/ explains SBCL 2.6.9's
+    ;; internals, every claim anchored to a quoted line range of SBCL's source
+    ;; (data/sbcl-architecture-anchors.sexp, tools/sbcl-anchors.lisp). The gate
+    ;; holds no SBCL source: the quotes are checked against a tree by hand
+    ;; (SBCL-ANCHORS:CHECK-TREE), and here the pages and the table are held
+    ;; to each other, and part 6 to data/sbcl-dependence.sexp's internal names.
+    (let ((sa (merge-pathnames "test/sbcl-architecture-tests.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file sa)
+        (handler-case (load sa) (error () nil))
+        (let ((checker (and (find-package "SBCL-ARCHITECTURE-TESTS")
+                            (find-symbol "CHECK" "SBCL-ARCHITECTURE-TESTS"))))
+          (when checker
+            (push (run-suite-fn "sbcl-architecture"
+                    (lambda ()
+                      (multiple-value-bind (p f s) (funcall checker :verbose nil)
+                        (values p f s))))
+                  results)))))
+    ;; ---- decisions-register: the register, its reasons, its pages ----
+    ;;
+    ;; internal record of 2026-12-06 (decisions of 2026-12-06, 2026-12-06, 2026-12-06): docs/decisions/register.xml,
+    ;; one row per question put to David, private; the label holds it to its
+    ;; grammar, every decision a Reason trailer names to a row, every quote
+    ;; of a spec-reading entry to its copy (as spec-links' rows), and the
+    ;; public page docs/where-the-specifications-leave-a-choice.md and the
+    ;; private page to their renders. A tree without the register skips.
+    (let ((dr (merge-pathnames "test/decisions-register-tests.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file dr)
+        (handler-case (load dr) (error () nil))
+        (let ((checker (and (find-package "DECISIONS-REGISTER-TESTS")
+                            (find-symbol "CHECK" "DECISIONS-REGISTER-TESTS"))))
+          (when checker
+            (push (run-suite-fn "decisions-register"
+                    (lambda ()
+                      (multiple-value-bind (p f s) (funcall checker :verbose nil)
+                        (values p f s))))
+                  results)))))
+    ;; ---- register-render: the register's public render ----
+    ;;
+    ;; internal record of 2026-12-08 (decision of 2026-12-08): the render's cells (internal record of 2026-12-08; decisions
+    ;; 1916, 1921, 1922, 2069), a label of their own beside the register's:
+    ;; private rows withheld and the hard check, the pages, reversal pairs,
+    ;; stepping-off points, roles, made: markers and doors, each over a
+    ;; planted register. Writes only to scratch directories.
+    (let ((rr (merge-pathnames "test/register-render-tests.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file rr)
+        (handler-case (load rr) (error () nil))
+        (let ((checker (and (find-package "REGISTER-RENDER-TESTS")
+                            (find-symbol "CHECK" "REGISTER-RENDER-TESTS"))))
+          (when checker
+            (push (run-suite-fn "register-render"
+                    (lambda ()
+                      (multiple-value-bind (p f) (funcall checker :verbose nil)
+                        (values p f))))
+                  results)))))
     ;; ---- port-citations: a port's citations, by the same judge ----
     ;;
-    ;; internal record plan-0716 (decision 1226): tools/port-citations.lisp reads a Rust or
+    ;; internal record of 2026-12-03 (decision of 2026-12-02): tools/port-citations.lisp reads a Rust or
     ;; Swift port's sources as text and judges what they cite with
     ;; citation-targets' judge; each port runs it from its own
     ;; tools/citations.sh, and here it is held on a planted port.
@@ -4940,7 +5590,7 @@ exec git \"$@\"
                            (find-symbol "RUN-XSLT30-GATE" "CL-XML-VOCABULARIES/TEST"))))
           (when (and runner (fboundp runner))
             ;; …with its skip, the cases its stream itemises (decision
-            ;; 1009, internal record plan-0595: 7 at its base, uncounted until then)
+            ;; 1009, internal record of 2026-11-28: 7 at its base, uncounted until then)
             (push (run-suite-fn "xslt30-conformance"
                     (lambda ()
                       (%harvesting "xslt30"
@@ -4979,7 +5629,7 @@ exec git \"$@\"
         ;; 2026-10-09: eight passes became skips under a fail-0 gate).
         (let ((sc (merge-pathnames "test/skip-ceilings.lisp"
                                    (asdf:system-source-directory :cl-xml-vocabularies))))
-          ;; Loaded INSIDE the suite (internal record plan-0144, review G3): a file that
+          ;; Loaded INSIDE the suite (internal record of 2026-11-09, review G3): a file that
           ;; does not load, or a runner it no longer defines, is a red
           ;; suite. Until 2026-11-09 the load's error was swallowed and the
           ;; suite simply did not appear, and the roster did not list it.
@@ -4992,7 +5642,7 @@ exec git \"$@\"
         ;; The case register, for the two XSLT 3.0 suites above: each
         ;; record that is not a plain pass against its registered outcome,
         ;; code, wrong-value digest and reason (test/case-register.lisp;
-        ;; internal record plan-0638, decision 1077). Here, in the xslt30 block, because a
+        ;; internal record of 2026-11-29, decision of 2026-11-29). Here, in the xslt30 block, because a
         ;; sharded gate runs that block in an image of its own; every other
         ;; suite's records are `case-register''s, after cause-classes
         (push (run-suite-fn "case-register-xslt30"
@@ -5012,7 +5662,7 @@ exec git \"$@\"
                 (push (run-suite-fn "xslt30-ir-shape-conformance"
                         (lambda () (funcall shape)))
                       results)))))
-        ;; …and its XSLT 1.0 band (internal record plan-0632, David's decision 1065): the
+        ;; …and its XSLT 1.0 band (internal record of 2026-11-29, David's decision of 2026-11-29): the
         ;; spec=XSLT10 cases the gate skips, run at 3.0 under XSLT 3.0
         ;; §3.9's backwards-compatible processing and booked as the
         ;; version bands are (test/gate-40.lisp). LAST in the block: the
@@ -5024,6 +5674,28 @@ exec git \"$@\"
                                          (asdf:system-source-directory :cl-xml-vocabularies)))
                   (%booked (find-symbol "RUN-XSLT30-10-BAND" "CL-XML-VOCABULARIES/TEST"))))
               results))))
+    ;; ---- the W3C XSLT 3.0 suite on Clozure CL (decision of 2026-12-12) ----
+    ;; test/ccl-xslt30.lisp: ccl-qt3's machinery with test/ccl-xslt30-sets.lisp's
+    ;; sets. ccl-xslt30 compares the gate's green XSLT list in a cold CCL child
+    ;; with this image's run of it; ccl-xslt30-full the rest of the catalog, its
+    ;; SBCL side a cold SBCL child of its own heap (the whole suite needs more
+    ;; than the gate's), only when $CCL_XSLT30_FULL is set (about 32 minutes of
+    ;; CCL), else skipped by name. ccl-smoke's absence rule.
+    ;; After the XSLT 3.0 block, so this image's run of the sets cannot reach
+    ;; that block's consing, skip and IR-shape recordings.
+    (let ((cf (merge-pathnames "test/ccl-xslt30.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file cf)
+        (push (run-suite-fn "ccl-xslt30"
+                (lambda ()
+                  (load cf)
+                  (funcall (find-symbol "RUN" "CCL-XSLT30-TESTS"))))
+              results)
+        (push (run-suite-fn "ccl-xslt30-full"
+                (lambda ()
+                  (load cf)
+                  (funcall (find-symbol "RUN-FULL" "CCL-XSLT30-TESTS"))))
+              results)))
     ;; ---- XSLT 4.0 (:INCLUDE-QT3; DQ6 2026-10-15, folded in 2026-10-16) ----
     ;; The xslt40-test corpus under each stylesheet's own version, every
     ;; set judged against its measured booking (test/gate-40.lisp,
@@ -5043,7 +5715,7 @@ exec git \"$@\"
                 (%booked (lambda ()
                            (%harvesting "xslt40" (find-symbol "RUN-XSLT40-GATE" "CL-XML-VOCABULARIES/TEST"))))))
             results)
-      ;; …and its version bands (internal record plan-0595, David's decision 1004), each
+      ;; …and its version bands (internal record of 2026-11-28, David's decision of 2026-11-27), each
       ;; booked as the gate books its sets (test/gate-40.lisp): its 3.0-only
       ;; cases at XSLT 3.0, and regex-syntax-xslt20 under the XPath 2.0
       ;; regex dialect its own declaration names. Not harvested: the
@@ -5059,6 +5731,31 @@ exec git \"$@\"
                 (load (merge-pathnames "test/gate-40.lisp"
                                        (asdf:system-source-directory :cl-xml-vocabularies)))
                 (%booked (find-symbol "RUN-XSLT40-REGEX20-BAND" "CL-XML-VOCABULARIES/TEST"))))
+            results)
+      ;; …and the public conformance catalogue (internal record of 2026-12-06, decisions
+      ;; 1383-1385): the census plans' text-derived cells as W3C-format
+      ;; cases (data/conformance-catalogue/), through the XSLT 3.0 driver and
+      ;; the QT driver at 3.1 and 4.0, every failure booked with its reason
+      ;; (test/conformance-catalogue.sexp). Not harvested; it writes no case
+      ;; records (its own *CASE-OBSERVER* NIL)
+      (push (run-suite-fn "conformance-catalogue"
+              (lambda ()
+                (let ((root (asdf:system-source-directory :cl-xml-vocabularies)))
+                  (load (merge-pathnames "test/gate-40.lisp" root))
+                  (load (merge-pathnames "test/conformance-catalogue-tests.lisp" root)))
+                (%booked (find-symbol "RUN-CONFORMANCE-CATALOGUE" "CL-XML-VOCABULARIES/TEST"))))
+            results)
+      ;; …and the export of its QT half the ports read (internal record of 2026-12-06, decisions
+      ;; 1383 and 1464): tools/emit-qt3-cases.lisp's EXPORT-CATALOGUE-CASES,
+      ;; every case with the catalogue's own answer, held to its pin
+      ;; (test/conformance-catalogue-export.sexp), which the Swift port's copy
+      ;; is pinned to
+      (push (run-suite-fn "conformance-catalogue-export"
+              (lambda ()
+                (let ((root (asdf:system-source-directory :cl-xml-vocabularies)))
+                  (load (merge-pathnames "test/gate-40.lisp" root))
+                  (load (merge-pathnames "test/conformance-catalogue-tests.lisp" root)))
+                (funcall (find-symbol "RUN-CONFORMANCE-CATALOGUE-EXPORT" "CL-XML-VOCABULARIES/TEST"))))
             results))
     ;; ---- Accumulator parity: one fold tap, two drivers (afl-sw SW2) ----
     ;; David's parity check on both machineries (docs/backlog/streamed-
@@ -5097,31 +5794,34 @@ exec git \"$@\"
                   (load vsd)
                   (funcall (find-symbol "CHECK" "VALIDATED-STREAM-DIFFERENTIAL"))))
               results)))
-    ;; ---- The schema-compiled pass against the frames (internal record plan-0682) ----
+    ;; ---- The schema-compiled pass against the frames (internal record of 2026-12-01) ----
     ;; The default validation of a scaffold document (src/xsd/schema-compiled.lisp)
     ;; held to the frames alone over every schema-bearing corpus pair on the host:
     ;; verdict, annotation column, white-space marks and typed value, with a
     ;; control that must see a broken pass and floors on the pairs judged and
-    ;; answered (tools/schema-compiled-differential.lisp; internal record plan-0672's differential,
-    ;; decision 1166).
+    ;; answered (tools/schema-compiled-differential.lisp; internal record of 2026-11-30's differential,
+    ;; decision of 2026-11-30).
     (let ((scd (merge-pathnames "tools/schema-compiled-differential.lisp"
                                 (asdf:system-source-directory :cl-xml-vocabularies))))
+      ;; in a CHILD (internal record of 2026-12-07, decision of 2026-12-07): in this image it retained
+      ;; +209 to +332 MB (the x86-64 Linux machine), the last of it to the gate's end
       (when (probe-file scd)
         (push (run-suite-fn "schema-compiled-differential"
                 (lambda ()
-                  (load (merge-pathnames "tools/corpus-cache.lisp"
-                                         (asdf:system-source-directory :cl-xml-vocabularies)))
-                  (load scd)
-                  (funcall (find-symbol "CHECK" "SCHEMA-COMPILED-DIFFERENTIAL"))))
+                  (run-suite-in-child-retrying "schema-compiled-differential"
+                                               "tools/schema-compiled-differential.lisp"
+                                               "SCHEMA-COMPILED-DIFFERENTIAL"
+                                               '("cl-xml-vocabularies/impl" "cl-xml-vocabularies/corpora")
+                                               :entry "CHECK")))
               results)))
-    ;; ---- The streamed validators' corpus differentials (internal record plan-0044 S4) ----
+    ;; ---- The streamed validators' corpus differentials (internal record of 2026-10-29 S4) ----
     ;; Steps D, X and K's own oracles over their corpora: the DTD tap against
     ;; DTD-VALIDATE over xmlconf (and the held copy in every failure mode, at
     ;; *safety* 3 too), the XSD frames and stream against the reference walk,
     ;; identity constraints over events against the tree code — each with its
     ;; control and a floor (test/validation-differentials.lisp). Until
     ;; 2026-10-29 none ran here, and a broken XSD stream (221 disagreements)
-    ;; passed every pin and FV. Four fresh children: 53 s on the Intel MBP.
+    ;; passed every pin and FV. Four fresh children: 53 s on the x86-64 Intel Mac MBP.
     (when (probe-file (merge-pathnames "test/validation-differentials.lisp"
                                        (asdf:system-source-directory :cl-xml-vocabularies)))
       (push (run-suite-fn "validation-differentials" #'validation-differentials-suite) results))
@@ -5132,7 +5832,7 @@ exec git \"$@\"
     ;; between the sizes, with a tree-route control that must grow
     ;; (tools/streaming-memory.lisp GATE; XSLT 3.0 §19.10). 339 s in the
     ;; day8 gate image at 322ed696, 133 s in a child (2026-10-22).
-    ;; In a FRESH CHILD SBCL (WSL day9 item 00): the gate's image no longer
+    ;; In a FRESH CHILD SBCL (the x86-64 Linux machine day9 item 00): the gate's image no longer
     ;; streams 100 MB documents itself, its heap is not in the baseline, and
     ;; a runtime death in the run (m10i: `misuse of mprotect()', about one
     ;; run in nine) is the child's — retried once, reported, never the
@@ -5500,7 +6200,7 @@ exec git \"$@\"
     ;; above: they decide WHEN a cast refuses (lexical-space
     ;; membership), this one decides WHICH CODE it raises once it has.
     ;; Both halves of the "FORG0001 pair" in
-    ;; docs/tractability-datasheet.md are closed only with this one
+    ;; docs/history/tractability-datasheet.md are closed only with this one
     ;; running. It carries the corpus leg the QT3 driver cannot: the
     ;; driver SKIPS a case whose mismatch is declared in
     ;; *qt3-known-code-mismatch-skips*, so a declared cell is invisible
@@ -5549,7 +6249,7 @@ exec git \"$@\"
     ;; question: that one decides which code a FAILING cast owes, this
     ;; one decides which integer a SUCCEEDING one produces when more
     ;; than one decimal names the same double. Gated because the answer
-    ;; is user-visible across the whole integer family. Since internal record plan-0023
+    ;; is user-visible across the whole integer family. Since internal record of 2026-10-28
     ;; (2026-10-28) it is the exact value, which QT4 xs-double-006/-007
     ;; and xs-float-005/-006 also pin; this suite holds the boundary and
     ;; the derived types they do not.
@@ -5924,7 +6624,7 @@ exec git \"$@\"
                                  (values 0 1 0))))))
                       results))))))
     ;; ---- The SVG path parser the port carries ↔ its generator (drift-guard) ----
-    ;; internal record plan-0244 (decision 429): internal record plan-0239's regeneration check — is every
+    ;; internal record of 2026-11-14 (decision of 2026-11-14): internal record of 2026-11-14's regeneration check — is every
     ;; file tools/svg-path-grammar.lisp generates into the port's
     ;; crates/svg-syntax/ (path_grammar.rs, the example and oracle cells)
     ;; byte-for-byte what a run makes now? — held where the port is held,
@@ -6006,7 +6706,7 @@ exec git \"$@\"
                   results)))))
     ;; ---- the code graph's evaluation roots and door edges ----
     ;;
-    ;; internal record plan-0524 (decision 856): every evaluation entry the systems define
+    ;; internal record of 2026-11-25 (decision of 2026-11-24): every evaluation entry the systems define
     ;; is a root (CG:*EVALUATION-ENTRIES*), SPARQL's builtins a function
     ;; library home, and a dependency's call into the project — an
     ;; encapsulation, a hook it holds — an edge (the heddle doors), so a
@@ -6024,7 +6724,7 @@ exec git \"$@\"
                   results)))))
     ;; ---- what a reader is shown: the scorecard and the matrix ----
     ;;
-    ;; internal record plan-0647 (decision 1089): docs/release-scorecard.md is rendered from
+    ;; internal record of 2026-11-29 (decision of 2026-11-29): docs/release-scorecard.md is rendered from
     ;; data/release-scorecard.sexp (one gate's results stream, summarised),
     ;; docs/compatibility-matrix.md from docs/declined-features.md and the
     ;; booking files, and the generator refuses a stream that does not add
@@ -6204,7 +6904,7 @@ exec git \"$@\"
             (let ((sc (merge-pathnames "test/skip-ceilings.lisp"
                                        (asdf:system-source-directory :cl-xml-vocabularies))))
               ;; loaded inside the suite, as xslt30-skip-ceilings is
-              ;; (internal record plan-0144): a load failure is a red suite
+              ;; (internal record of 2026-11-09): a load failure is a red suite
               (when (probe-file sc)
                 (push (run-suite-fn "qt3-skip-ceilings"
                         (lambda ()
@@ -6292,12 +6992,12 @@ exec git \"$@\"
                         (%booked (lambda ()
                                    (%harvesting "qt4" (find-symbol "RUN-QT4-GATE" "CL-XML-VOCABULARIES/TEST"))))))
                     results)
-              ;; …and its 3.1 band (internal record plan-0595, David's decision 1003): QT4's
+              ;; …and its 3.1 band (internal record of 2026-11-28, David's decision of 2026-11-27): QT4's
               ;; 3.1-only cases at the engine's 3.1, booked as qt4-gate books
               ;; its sets (test/qt4-31-band.sexp); the ones QT3's bands run
               ;; skipped as a route, so none is counted twice — and a twin
               ;; the list does not name is red, judged against the QT3
-              ;; suites' rows above (QT3-RUN-CASES; decision 1036). Before
+              ;; suites' rows above (QT3-RUN-CASES; decision of 2026-11-28). Before
               ;; qt-skips-itemised, which judges its skip
               (push (run-suite-fn "qt4-31-band"
                       (lambda ()
@@ -6307,8 +7007,8 @@ exec git \"$@\"
                                    (funcall (find-symbol "RUN-QT4-31-BAND" "CL-XML-VOCABULARIES/TEST")
                                             :qt3-run (qt3-run-cases))))))
                     results)
-              ;; Every skip the QT runners count, itemised (decision 999,
-              ;; internal record plan-0591): each of qt3-implemented, qt3-xquery-band-booked
+              ;; Every skip the QT runners count, itemised (decision of 2026-11-27,
+              ;; internal record of 2026-11-27): each of qt3-implemented, qt3-xquery-band-booked
               ;; and qt4-gate's result skip against the <case> records its
               ;; stream wrote as skipped, refused or excluded — here, after
               ;; the last of the three
@@ -6316,7 +7016,7 @@ exec git \"$@\"
                     results)
               ;; …and what those skips decline, per corpus: the tracked table
               ;; docs/declined-features.md against this gate's rows, every
-              ;; corpus it ran (tools/declined-features.lisp; internal record plan-0591 (c)).
+              ;; corpus it ran (tools/declined-features.lisp; internal record of 2026-11-27 (c)).
               ;; Loaded inside the suite: a load failure is a red suite
               (push (run-suite-fn "declined-features"
                       (lambda ()
@@ -6334,9 +7034,9 @@ exec git \"$@\"
               (let ((pins (find-symbol "RUN-QT3-APPLICABILITY-PINS" "CL-XML-VOCABULARIES/TEST")))
                 (when (and pins (fboundp pins))
                   (push (run-suite-fn "qt3-applicability-pins" pins) results))))))))
-    ;; ---- The static check's certain errors, harvested (internal record plan-0090 S2) ----
+    ;; ---- The static check's certain errors, harvested (internal record of 2026-11-06 S2) ----
     ;;
-    ;; internal record plan-0087 S5's differential, without a pass of its own: the corpus
+    ;; internal record of 2026-11-05 S5's differential, without a pass of its own: the corpus
     ;; suites above (xslt30-conformance, xslt30-ceilings, xslt40-gate,
     ;; qt3-implemented, qt4-gate) ran under %HARVESTING, so every certain
     ;; error the engine's check raised in a case's own expression is in the
@@ -6345,8 +7045,8 @@ exec git \"$@\"
     ;; data/gate-shards.sexp's qt3 block beside cause-classes, which judges
     ;; that block's records the same way. A tracked row whose corpus or set
     ;; did not run in this image (no :include-qt3, a shard without the
-    ;; corpus) is SKIPPED, counted by corpus, never lost. Until internal record plan-0090 S2
-    ;; it re-parsed the four corpora: ~290 s on the Intel.
+    ;; corpus) is SKIPPED, counted by corpus, never lost. Until internal record of 2026-11-06 S2
+    ;; it re-parsed the four corpora: ~290 s on the x86-64 Intel Mac.
     (let ((differential (and (find-package "STATIC-ARG-PROBE")
                              (find-symbol "CHECK-DIFFERENTIAL" "STATIC-ARG-PROBE"))))
       (when differential
@@ -6398,8 +7098,8 @@ exec git \"$@\"
     ;; HERE, after every corpus suite but the XSLT 3.0 two (their own
     ;; `case-register-xslt30', in their block): each record a suite wrote
     ;; that is not a plain pass, against its registered outcome, code,
-    ;; wrong-value digest and reason (test/case-register.lisp; internal record plan-0638,
-    ;; decision 1077). A booking names which cases fail and a ceiling how
+    ;; wrong-value digest and reason (test/case-register.lisp; internal record of 2026-11-29,
+    ;; decision of 2026-11-29). A booking names which cases fail and a ceiling how
     ;; many skip; this is what registers HOW.
     (push (run-suite-fn "case-register" (lambda () (%case-register-verdict :xslt30 nil)))
           results)
@@ -6456,7 +7156,7 @@ exec git \"$@\"
                       (multiple-value-bind (p f) (funcall ratchet)
                         (values p f))))
                   results)))
-        ;; The ledger's EMITTER holds its fixpoint (internal record plan-0174, decision
+        ;; The ledger's EMITTER holds its fixpoint (internal record of 2026-11-10, decision
         ;; 167): emitted twice into a temp copy, each equal to the
         ;; committed ledger outside its provenance. Its own suite, not a
         ;; check inside the ratchet: the ratchet's count is its rows (81
@@ -6472,7 +7172,7 @@ exec git \"$@\"
                         (values p f))))
                   results)))))
     ;; ---- the form partial-validation differentials (:INCLUDE-QT3) ----
-    ;; internal record plan-0146 (review G6, David's decision 33): XSD:PARTIAL-VALIDATE
+    ;; internal record of 2026-11-09 (review G6, David's decision of 2026-11-09): XSD:PARTIAL-VALIDATE
     ;; against the tree validators over the corpora
     ;; (tools/partial-validation-differential.lisp, P3) and XSD:REJUDGE after
     ;; seeded edits against PARTIAL-VALIDATE afresh
@@ -6480,7 +7180,7 @@ exec git \"$@\"
     ;; that must disagree. Measured cold 2026-11-09: 3.4 s and 0.3 s. On the
     ;; QT3 tier because the first re-runs QT3 sets; after every corpus suite
     ;; and its ceilings, so nothing it runs again is recorded twice. The
-    ;; first in a CHILD (internal record plan-0146 S4): it re-runs xsd-test's fixtures,
+    ;; first in a CHILD (internal record of 2026-11-09 S4): it re-runs xsd-test's fixtures,
     ;; which cannot define their vocabularies twice in one image.
     (when include-qt3
       (let ((root (asdf:system-source-directory :cl-xml-vocabularies)))
@@ -6496,15 +7196,15 @@ exec git \"$@\"
                         (funcall (find-symbol "RUN" "PARTIAL-REJUDGE-DIFFERENTIAL"))
                       (%differential-verdict "partial-rejudge-differential" disagreements control))))
                 results))))
-    ;; ---- the advisory cap (internal record plan-0144, review G8; +ADVISORY-CAP+) ----
-    ;; ---- Every run-time name lookup resolves (internal record plan-0747, decision 1277) ----
+    ;; ---- the advisory cap (internal record of 2026-11-09, review G8; +ADVISORY-CAP+) ----
+    ;; ---- Every run-time name lookup resolves (internal record of 2026-12-04, decision of 2026-12-04) ----
     ;; tools/name-lookups.lisp: every find-symbol, intern, symbol-function …
     ;; of src/ and of the contrib systems the gate loads, found by the code
     ;; DOM and resolved in the image the gate has loaded by now — late, so
     ;; it is the gate's: a file no loaded system compiles is listed, not
     ;; resolved, and a target in an optional system is checked when that
     ;; system is loaded. It loads no system itself: loading the gate's others
-    ;; here reloaded sixteen loaded ones (XR1, internal record plan-0747 S2). The file is
+    ;; here reloaded sixteen loaded ones (XR1, internal record of 2026-12-04 S2). The file is
     ;; loaded INSIDE the runner: a load that fails is this suite's failure,
     ;; never its absence.
     (let ((nl (merge-pathnames "tools/name-lookups.lisp"
@@ -6550,7 +7250,13 @@ exec git \"$@\"
                                    (mapcar #'car (funcall (find-symbol "READ-ROSTER" "CL-XML-VOCABULARIES/GATE-ROSTER") root))
                                    :test #'string=))))
               results)))
-    ;; ---- the reload census (internal record plan-0214, decision 320) ----
+    ;; ---- no optional extension left on (internal record of 2026-12-07, decision of 2026-12-07) ----
+    ;; After the last suite that can load one: every key of
+    ;; EVAL::+OPTIONAL-EXTENSIONS+ off (OPTIONAL-EXTENSIONS-OFF-SUITE), so
+    ;; the next dependency edge like scxml -> xquery-update is caught
+    ;; wherever its entry sits in this order.
+    (push (run-suite-fn "optional-extensions-off" #'optional-extensions-off-suite) results)
+    ;; ---- the reload census (internal record of 2026-11-13, decision of 2026-11-12) ----
     ;; Red when any system this image had loaded was loaded again from the
     ;; first suite on (NOTE-SYSTEM-RELOADS at every outermost suite's start
     ;; and end): last but the roster, so every suite before it is counted.
@@ -6568,8 +7274,8 @@ exec git \"$@\"
                 (progn (format t "~&  suite-roster: tools/gate-roster.lisp did not load~%")
                        (list "suite-roster" 0 1 nil))))
           results)
-    ;; ---- A label asked for and not reported FAILS (internal record plan-0425) ----
-    ;; internal record plan-0404's R3 (decision 692): a guarded load swallowed
+    ;; ---- A label asked for and not reported FAILS (internal record of 2026-11-21) ----
+    ;; internal record of 2026-11-20's R3 (decision of 2026-11-15): a guarded load swallowed
     ;; spec-rule-conformance's error, nothing pushed its label, and the shard
     ;; — which runs no roster — read TOTAL 0 / 0, GREEN. A shard is asked for
     ;; its labels the roster expects under this run's keys (%ASKED-LABELS);
@@ -6593,7 +7299,7 @@ exec git \"$@\"
       (unless roster
         (format t "~&  [unreported labels: ~a did not read — every shard label asked for]~%" gr))
       ;; ---- A suite that ran on a failed load of its own file FAILS ----
-      ;; (internal record plan-0747, decision 1277): its CHECK was there from before the
+      ;; (internal record of 2026-12-04, decision of 2026-12-04): its CHECK was there from before the
       ;; error or from an earlier load, so it neither failed nor went
       ;; missing. Asked BEFORE the missing labels' rows are pushed: those
       ;; did not run, and their row is their one failure.
@@ -6608,7 +7314,7 @@ exec git \"$@\"
       (setf results (remove-if-not (lambda (e) (member (car e) *shard-labels* :test #'string=))
                                    results))
       (setf results (remove :not-this-shard results :key #'second)))
-    ;; ---- A blocking gate counts no land-time suite (internal record plan-0376) ----
+    ;; ---- A blocking gate counts no land-time suite (internal record of 2026-11-18) ----
     (when *land-time-labels*
       (setf results (%keep-gate-entries results))
       (format t "~&  LAND-TIME: ~D process-artefact suites left to landing, unrun and ~
@@ -6623,7 +7329,7 @@ exec git \"$@\"
     (report-cost-profile)
     (report-retained-growth)
     (format t "~%========================================~%")
-    ;; BOOKED apart from pass (internal record plan-0144, review H2): the failures a booking
+    ;; BOOKED apart from pass (internal record of 2026-11-09, review H2): the failures a booking
     ;; accounts for. pass + booked is what TOTAL's pass was until 2026-11-09;
     ;; the ledger's pass column keeps that sum (tools/play-worktree.sh).
     (format t "  TOTAL: pass ~D, fail ~D~@[, skip ~D~]~@[, booked ~D~]~%"

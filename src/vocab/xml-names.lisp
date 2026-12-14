@@ -87,6 +87,19 @@
 (defun %code-in-ranges-p (code ranges)
   (loop for r in ranges thereis (<= (car r) code (cdr r))))
 
+(defun %bmp-bits (&rest range-lists)
+  "One bit per BMP code point, 1 where a range of RANGE-LISTS holds it: the
+   ranges above as a table (internal record of 2026-12-12), built once at load time from the very
+   same transcription, so the productions keep one source. Above the BMP the
+   predicates still walk the ranges (%CODE-IN-RANGES-P): one range reaches
+   there, and a supplementary character is rare in a name. internal record of 2026-12-11 measured
+   the walk at about 44 ns per character on SBCL and a table at 3-4."
+  (let ((bits (make-array #x10000 :element-type 'bit :initial-element 0)))
+    (dolist (ranges range-lists bits)
+      (loop for (lo . hi) in ranges
+            when (< lo #x10000)
+              do (fill bits 1 :start lo :end (1+ (min hi #xFFFF)))))))
+
 ;;; ===================================================================
 ;;; The predicates
 ;;; ===================================================================
@@ -112,8 +125,14 @@
    not: SBCL's ALPHA-CHAR-P is Unicode-aware, a CJK ideograph passes
    both predicates, and the first cell written on that guess PASSED
    against the unfixed code. Pick the discriminators by enumerating
-   the predicates, never by reasoning about them."
-  (%code-in-ranges-p (char-code ch) +name-start-ranges+))
+   the predicates, never by reasoning about them.
+
+   Answered in the BMP from a bit table of the same ranges (%BMP-BITS,
+   internal record of 2026-12-12), equal to the walk at every code point."
+  (let ((code (char-code ch)))
+    (if (< code #x10000)
+        (= 1 (sbit (the simple-bit-vector (load-time-value (%bmp-bits +name-start-ranges+) t)) code))
+        (%code-in-ranges-p code +name-start-ranges+))))
 
 (defun name-char-p (ch)
   "T iff CH is an XML 1.0 §2.3 [4a] NameChar. See NAME-START-CHAR-P.
@@ -123,8 +142,12 @@
    names explicitly — and over-accepts the same three as the start
    predicate."
   (let ((code (char-code ch)))
-    (or (%code-in-ranges-p code +name-start-ranges+)
-        (%code-in-ranges-p code +name-extra-ranges+))))
+    (if (< code #x10000)
+        (= 1 (sbit (the simple-bit-vector
+                        (load-time-value (%bmp-bits +name-start-ranges+ +name-extra-ranges+) t))
+                   code))
+        (or (%code-in-ranges-p code +name-start-ranges+)
+            (%code-in-ranges-p code +name-extra-ranges+)))))
 
 (defun ncname-start-char-p (ch)
   "T iff CH may start an NCName.

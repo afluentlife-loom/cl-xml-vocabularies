@@ -391,7 +391,7 @@
 
 (defparameter +xqx-predeclared-namespaces+
   (cl-xml-vocabularies/dom:standard-namespaces :xquery)
-  "The :xquery rows of DOM's one table of standard namespaces (internal record plan-0084
+  "The :xquery rows of DOM's one table of standard namespaces (internal record of 2026-11-05
    S6): xml, xs, xsi, fn, math, map, array, err, local.
 
    The namespaces §2.1.1 PREDEFINES in every module's statically known
@@ -466,7 +466,7 @@
 ;;; The table of what each accessor this file implements consults — one
 ;;; row per component, for the cross-check against Phase 1's contributors —
 ;;; is +ACCESSOR-IMPLEMENTED-SITES+ in test/context-accessors-test.lisp,
-;;; beside the cell that reads it (decision 885, internal record plan-0530): a new accessor
+;;; beside the cell that reads it (decision of 2026-11-25, internal record of 2026-11-25): a new accessor
 ;;; here adds its row there.
 (defun %prolog-namespaces (root)
   "Prefix→URI from every prolog declaration site, plus moduleDecl.

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0891">
+  <description>internal record of 2026-12-08's text-derived cells (9 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0891-x-try-attr" ccx:spec-anchor="spec:xslt-30#result-tree-construction spec:xslt-30#try-catch">
+    <description>internal record of 2026-12-08's x cell X-try-attr (internal record of 2026-12-08, its 3.0 stylesheet; s1-cl-cells.txt); an xsl:attribute first in the principal result inside xsl:try: the try's body evaluates without error, and §8.3 says a serialization error while serializing the principal result is treated as occurring after the transformation has finished and cannot be caught, so SENR0001 (XSLT 3.0 §2.3.6.1 (Note): sequence normalization of the raw result raises a serialization error if any item in it is an attribute node), not the catch's &lt;caught/&gt;; cl=departs</description>
+    <created by="plan-0891" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0891-x-try-attr.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0891-x-function-attr" ccx:spec-anchor="spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-08's x cell X-function-attr (internal record of 2026-12-08, its 3.0 stylesheet; s1-cl-cells.txt); an attribute returned by a stylesheet function, first in the principal result: XSLT 3.0 §2.3.6.1 (Note): sequence normalization of the raw result raises a serialization error if any item in it is an attribute node; cl=meets</description>
+    <created by="plan-0891" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0891-x-function-attr.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0891-x-copy-of-ns" ccx:spec-anchor="spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-08's x cell X-copy-of-ns (internal record of 2026-12-08, its 3.0 stylesheet; s1-cl-cells.txt); a copied namespace node first in the principal result: XSLT 3.0 §2.3.6.1 (Note): sequence normalization of the raw result raises a serialization error if any item in it is a namespace node; cl=meets</description>
+    <created by="plan-0891" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0891-x-copy-of-ns.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0891-x-sequence-ns" ccx:spec-anchor="spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-08's x cell X-sequence-ns (internal record of 2026-12-08, its 3.0 stylesheet; s1-cl-cells.txt); a namespace node sequenced (not copied) first in the principal result: XSLT 3.0 §2.3.6.1 (Note): sequence normalization of the raw result raises a serialization error if any item in it is a namespace node; cl=meets</description>
+    <created by="plan-0891" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0891-x-sequence-ns.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0891-x-document-copy-then-attr" ccx:spec-anchor="spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-08's x cell X-document-copy-then-attr (internal record of 2026-12-08, its 3.0 stylesheet; s1-cl-cells.txt); a document node's copy (its content in place, an element) then an attribute, in the principal result: XSLT 3.0 §2.3.6.1 (Note): sequence normalization of the raw result raises a serialization error if any item in it is an attribute node; cl=meets</description>
+    <created by="plan-0891" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0891-x-document-copy-then-attr.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0891-x-copy-of-attr" ccx:spec-anchor="spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-08's x cell X-copy-of-attr (internal record of 2026-12-08, its 3.0 stylesheet; s1-cl-cells.txt); a copied attribute first in the principal result: XSLT 3.0 result-tree-construction: sequence normalization of the raw result raises a serialization error if any item in the raw result is an attribute node; cl=meets</description>
+    <created by="plan-0891" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0891-x-copy-of-attr.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0891-x-sequence-attr" ccx:spec-anchor="spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-08's x cell X-sequence-attr (internal record of 2026-12-08, its 3.0 stylesheet; s1-cl-cells.txt); an attribute sequenced (not copied, so still its element's) first in the principal result: XSLT 3.0 result-tree-construction: sequence normalization of the raw result raises a serialization error if any item in the raw result is an attribute node; cl=meets</description>
+    <created by="plan-0891" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0891-x-sequence-attr.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0891-x-for-each-attr-after-element" ccx:spec-anchor="spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-08's x cell X-for-each-attr-after-element (internal record of 2026-12-08, its 3.0 stylesheet; s1-cl-cells.txt); an element then, from xsl:for-each, an attribute in the principal result: XSLT 3.0 result-tree-construction: sequence normalization of the raw result raises a serialization error if any item in the raw result is an attribute node; cl=meets</description>
+    <created by="plan-0891" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0891-x-for-each-attr-after-element.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0891-x-ns-after-element" ccx:spec-anchor="spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-08's x cell X-ns-after-element (internal record of 2026-12-08, its 3.0 stylesheet; s1-cl-cells.txt); an element then a namespace node in the principal result: XSLT 3.0 result-tree-construction: sequence normalization of the raw result raises a serialization error if any item in the raw result is a namespace node; cl=meets</description>
+    <created by="plan-0891" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0891-x-ns-after-element.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+</test-set>

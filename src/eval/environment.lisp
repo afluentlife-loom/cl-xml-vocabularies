@@ -40,8 +40,8 @@
            (fmt (first args))
            (rest-args (rest args)))
        ;; the class of the code's KIND (CODE-CONDITION-CLASS): until
-       ;; internal record plan-0640 every code not static was XPATH-DYNAMIC-ERROR here,
-       ;; XPTY0004 the type error included (internal record plan-0622 F5)
+       ;; internal record of 2026-12-01 every code not static was XPATH-DYNAMIC-ERROR here,
+       ;; XPTY0004 the type error included (internal record of 2026-11-29 F5)
        (error (code-condition-class code)
               :code code
               :format-control (concatenate 'string "[" (symbol-name code) "] " fmt)
@@ -109,7 +109,7 @@
    The S in XTSE is `static`, exactly as in XPST — the rule already
    covered the case, it had simply never been told the prefix.
 
-   The families are ERROR-CODE-KIND's :STATIC since internal record plan-0640, which
+   The families are ERROR-CODE-KIND's :STATIC since internal record of 2026-12-01, which
    decides the type and dynamic kinds beside them (src/vocab/error-kind.lisp)."
   (eq (error-code-kind code) :static))
 
@@ -124,7 +124,7 @@
    The condition is of the code's kind (CODE-CONDITION-CLASS): an
    XPATH-TYPE-ERROR for a type code, the name's case; a static code given
    here (XPST0005, XPST0081 from the static typing checks) is an
-   XPATH-STATIC-ERROR, as EVAL-ERROR makes it (internal record plan-0640)."
+   XPATH-STATIC-ERROR, as EVAL-ERROR makes it (internal record of 2026-12-01)."
   (error (code-condition-class code)
          :code code
          :format-control (concatenate 'string "[" code "] " fmt)
@@ -137,7 +137,7 @@
    XPATH-DYNAMIC-ERROR. The one map from a kind to a class: EVAL-ERROR,
    XPATH-TYPE-ERROR and CODED-ERROR (the coded raise below src/eval) all
    ask it, so a code's class is the same whichever door raises it
-   (internal record plan-0640, decision 1082)."
+   (internal record of 2026-12-01, decision of 2026-11-29)."
   (ecase (error-code-kind code)
     (:static 'xpath-static-error)
     (:type 'xpath-type-error)
@@ -145,7 +145,7 @@
 
 ;; A bare coded raise below this layer (ERROR-KIND:CODED-ERROR, which loads
 ;; first) asks the class of its code through *CODE-CONDITION-CLASS-FINDER*,
-;; filled here (internal record plan-0747, decision 1276; until then looked up by name).
+;; filled here (internal record of 2026-12-04, decision of 2026-12-04; until then looked up by name).
 (setf cl-xml-vocabularies/error-kind::*code-condition-class-finder* 'code-condition-class)
 
 ;;; ===================================================================
@@ -155,9 +155,9 @@
 (defparameter +default-namespace-packages+
   ;; the four standard function namespaces by their URIs (DOM:STANDARD-
   ;; NAMESPACES's :functions rows), the homes found through the registry when
-  ;; a call is resolved (FUNCTION-NAMESPACE-PACKAGE): internal record plan-0395 (decision
+  ;; a call is resolved (FUNCTION-NAMESPACE-PACKAGE): internal record of 2026-11-20 (decision
   ;; 652). Until then the homes' NAMES, derived from the registry at load
-  ;; (internal record plan-0383), which a home renamed after load no longer answered
+  ;; (internal record of 2026-11-19), which a home renamed after load no longer answered
   (let ((rows (nav:standard-namespaces :functions)))
     (append rows (list (cons nil (cdr (assoc "fn" rows :test #'equal))))))  ; default function namespace
   "Prefix → function namespace URI for function resolution, as every
@@ -186,7 +186,7 @@
   ;; alist of (prefix-string . namespace-URI-string), or (prefix . PACKAGE)
   ;; for an implementation package that is no namespace's home (SPARQL's
   ;; builtins); ENV-RESOLVE-FUNCTION reaches either through
-  ;; FUNCTION-NAMESPACE-PACKAGE, the registry for a URI (internal record plan-0395)
+  ;; FUNCTION-NAMESPACE-PACKAGE, the registry for a URI (internal record of 2026-11-20)
   (namespace-packages +default-namespace-packages+ :type list)
   ;; In-scope namespaces of the STATIC context: prefix → URI, for
   ;; resolving name tests (`foo:bar`, `foo:*`). Distinct from
@@ -221,7 +221,7 @@
    variable binding and once per item on the predicate path.
 
    %BIND-ENVIRONMENT is the positional constructor, inline, for those
-   per-item paths (internal record plan-0685 R5, R6): %MAKE-ENVIRONMENT's keyword door is
+   per-item paths (internal record of 2026-12-01 R5, R6): %MAKE-ENVIRONMENT's keyword door is
    a full call that parses its keywords, and was about 290 instructions of
    ENV-BIND-VARIABLE's call (micro-subscripting 0.931x A/B)."
   ;; Variable bindings: alist of (name-string . value)
@@ -256,7 +256,7 @@
   (define-static-accessors namespace-packages namespace-bindings
                           implicit-timezone max-range-size))
 
-(defvar *interned-variables-last* (sb-ext:make-weak-pointer nil)
+(defvar *interned-variables-last* (host:make-weak-pointer nil)
   "The last variable alist %INTERNED-VARIABLES found to hold symbols alone,
    held weakly: a later walk stops when it reaches it. Replaced whole by
    any thread; a stale one only makes a walk longer, since every alist
@@ -280,15 +280,15 @@
    (*INTERNED-VARIABLES-LAST*): the alist of a template's scope is asked
    again at every evaluation and dispatch in it, and the walk of every
    binding in scope was 5,283 instructions a call on XT-Speedo
-   xsltmark-reverser, a quarter of its transform (internal record plan-0685 R4, 0.750x
+   xsltmark-reverser, a quarter of its transform (internal record of 2026-12-01 R4, 0.750x
    A/B)."
-  (let ((last (sb-ext:weak-pointer-value *interned-variables-last*)))
+  (let ((last (host:weak-pointer-value *interned-variables-last*)))
     (if (loop for tail on variables
               until (eq tail last)
               always (and (consp (car tail)) (symbolp (car (car tail)))))
         (progn
           (unless (or (null variables) (eq variables last))
-            (setf *interned-variables-last* (sb-ext:make-weak-pointer variables)))
+            (setf *interned-variables-last* (host:make-weak-pointer variables)))
           variables)
         (loop for (name . value) in variables
               collect (cons (name-symbol name) value)))))
@@ -485,7 +485,7 @@
    variables' values admitted (NAV:ADMIT-VALUE): a foreign node — cxml-stp,
    FXML, cxml, cl-html5-parser — replaced by the node standing for it in the
    piece copy of its tree, so every node the evaluator holds is the
-   engine's and its NAME a stored symbol (internal record plan-0382). ENV itself, not a
+   engine's and its NAME a stored symbol (internal record of 2026-11-19). ENV itself, not a
    copy, when nothing in it was foreign — what every environment the engine
    builds itself is."
   (let* ((item (environment-context-item env))
@@ -535,7 +535,7 @@
    namespaces — fn, math, map, array: DOM:STANDARD-NAMESPACES's :functions
    rows — as the registry has it (CL-XML-XMLNS), else NIL. For
    `Q{uri}local(...)': a URI-qualified name names the namespace, not a
-   prefix. Until internal record plan-0383 (decision 639; internal record plan-0370 R4) a table of package
+   prefix. Until internal record of 2026-11-19 (decision of 2026-11-19; internal record of 2026-11-18 R4) a table of package
    NAMES beside the registry, +FUNCTION-NAMESPACE-URI-PACKAGES+, said the
    same correspondence a second time, because the homes are named
    com.afluentlife.PREFIX and no direction is derivable from another by
@@ -593,7 +593,7 @@
    registers. A word that is only a name — a step `insert', a variable
    `$delete' — never meets this table: no parse fails at it.
 
-   One table since intel-sf S3 (2026-10-24): the integration of WSL day12
+   One table since intel-sf S3 (2026-10-24): the integration of the x86-64 Linux machine day12
    and intel-ex (1332e40e) met with two — this one in eval.lisp, keyed by
    words, and +OPTIONAL-FUNCTION-LIBRARIES+, keyed by namespace — each read
    by its own refusal hint. +OPTIONAL-FUNCTION-LIBRARIES+ is now derived
@@ -618,7 +618,7 @@
    (:URI U :PACKAGE NAME :SIGNATURES ROWS :CONVENTIONS ALIST :SYSTEM S),
    newest first. The extension half of the correspondence the registry
    carries for the four built-in namespaces (FUNCTION-NAMESPACE-HOME; a
-   table of names until internal record plan-0383): ENV-RESOLVE-FUNCTION asks FUNCTION-NAMESPACE-PACKAGE,
+   table of names until internal record of 2026-11-19): ENV-RESOLVE-FUNCTION asks FUNCTION-NAMESPACE-PACKAGE,
    which reads both, and the signature index takes each library's ROWS
    (BUILD-FN-SIGNATURE-INDEX), so a registered function is in the static
    context exactly as a built-in is — one door, not a second one. Written by
@@ -636,7 +636,7 @@
    built-in namespace's home's (FUNCTION-NAMESPACE-HOME, the registry),
    else a registered library's (*FUNCTION-LIBRARIES*), else NIL. A NAME,
    for a reader that prints one (tools/emit-swift.lisp); resolution asks
-   FUNCTION-NAMESPACE-PACKAGE, which answers the package (internal record plan-0395)."
+   FUNCTION-NAMESPACE-PACKAGE, which answers the package (internal record of 2026-11-20)."
   (let ((home (function-namespace-home uri)))
     (if home
         (package-name home)
@@ -650,7 +650,7 @@
    (*FUNCTION-LIBRARIES*); for a PACKAGE — an implementation package that is
    no namespace's home, SPARQL's builtins — that package; else NIL.
    ENV-RESOLVE-FUNCTION's one door from a prefix's or a name's namespace to
-   its home. Until internal record plan-0395 (decision 652; internal record plan-0383 R2) the table held the
+   its home. Until internal record of 2026-11-20 (decision of 2026-11-19; internal record of 2026-11-19 R2) the table held the
    homes' NAMES and the door was FIND-PACKAGE, so a home renamed after load —
    a generated name — answered no prefixed call while the URI-qualified one
    still resolved."
@@ -666,8 +666,8 @@
    signature tables' PREFIX column spells — fn, math, map, array, the
    conventional prefixes of DOM:STANDARD-NAMESPACES's :functions rows — as
    the registry has it, else NIL. That column is neither a prefix a
-   stylesheet binds nor a namespace URI. Until internal record plan-0383 (decision 639;
-   internal record plan-0370 R4) a third table of package NAMES,
+   stylesheet binds nor a namespace URI. Until internal record of 2026-11-19 (decision of 2026-11-19;
+   internal record of 2026-11-18 R4) a third table of package NAMES,
    +FN-SIGNATURE-PREFIX-PACKAGES+, said it beside the registry."
   (let ((uri (cdr (assoc prefix (nav:standard-namespaces :functions) :test #'equal))))
     (and uri (cl-xml-xmlns:find-namespace-package uri))))
@@ -800,8 +800,8 @@
    equivalence (replacing the function-identity comparison of issue 520)',
    Issue 2802 PR 2805; David 2026-10-21). The first three this engine
    implemented and has since retired: fn:jposition's definition went in
-   internal record plan-0180 (David's decision 200), fn:csv-to-arrays' and
-   fn:subsequence-where's in internal record plan-0182 (decision 229) — each absent from
+   internal record of 2026-11-11 (David's decision of 2026-11-10), fn:csv-to-arrays' and
+   fn:subsequence-where's in internal record of 2026-11-11 (decision of 2026-11-11) — each absent from
    the tracked draft and from the public editor's draft of 10 November
    2026, no caller reached it, and the fn vocabulary no longer declares
    it; fn:function-identity it never built. No definition stays behind
@@ -820,8 +820,8 @@
    (no caller) before removing the definition, its conventions row and its
    vocabulary export; keep this row, the XPST0017 guard and the bookings;
    make every citation honest. Also LIST the specials each removed form
-   mentions and run the specials census CHECK (impl + xquery + xslt-stp),
-   since a removed form can leave a special unread (David's decision 246,
+   mentions and run the specials census CHECK (impl + xquery),
+   since a removed form can leave a special unread (David's decision of 2026-11-11,
    2026-11-11).")
 
 (defun fn-retired-symbol-p (sym)
@@ -851,7 +851,7 @@
 
 ;; The function library, which loads before this layer, reads the table for
 ;; XSLT 3.0 §9.7's static-context function set through *XSLT-ONLY-FUNCTIONS*,
-;; filled here (internal record plan-0747, decision 1276; until then looked up by name).
+;; filled here (internal record of 2026-12-04, decision of 2026-12-04; until then looked up by name).
 (setf cl-xml-vocabularies/fn::*xslt-only-functions* +xslt-only-functions+)
 
 (defvar *xslt-functions-visible* t
@@ -874,7 +874,7 @@
    a plain one to XPath's (:for …) IR — and back to `a for expression' by the
    hosts that are XPath again inside a query, EVALUATE-XPATH and fn:transform
    (the two that re-bind *XSLT-FUNCTIONS-VISIBLE*). One name for one
-   construct (internal record plan-0525, decision 860).")
+   construct (internal record of 2026-11-24, decision of 2026-11-24).")
 
 (defun xslt-only-symbol-p (sym)
   "Is SYM, a resolved function symbol, one of +XSLT-ONLY-FUNCTIONS+ in
@@ -927,8 +927,8 @@
    is 4.0 only under :4.0: under :3.0 this is an XSLT 3.0 processor, and it
    processes that stylesheet forwards compatibly, as spec:xslt-30#forwards
    “Forwards Compatible Processing” requires of one — XSLT 4.0's elements
-   and attributes unknown, XPath 3.1, F&O 3.1 (decision 1078, internal record plan-0639;
-   XSLT::XSLT-40-COMPILE-P reads this). Until internal record plan-0639 it was 4.0 either
+   and attributes unknown, XPath 3.1, F&O 3.1 (decision of 2026-11-29, internal record of 2026-12-01;
+   XSLT::XSLT-40-COMPILE-P reads this). Until internal record of 2026-12-01 it was 4.0 either
    way (CK:*LANGUAGE-VERSION*). David, 2026-10-17: `follow the
    draft but the user should receive logging / messages that 4.0 function
    were used in spite of the set version … follow the Saxon convention of
@@ -945,7 +945,7 @@
 (defun xslt-processor-version-in-force ()
   "*XSLT-PROCESSOR-VERSION* where this is called. The function library, which
    loads before this layer, reads it for system-property('xsl:version')
-   through FN::*PROCESSOR-VERSION-READER*, filled below (internal record plan-0747, decision
+   through FN::*PROCESSOR-VERSION-READER*, filled below (internal record of 2026-12-04, decision
    1276; until then it looked the variable up by name)."
   *xslt-processor-version*)
 
@@ -953,22 +953,58 @@
 
 (defvar *xslt-40-function-use-hook* nil
   "Called with the function's symbol each time *XSLT-PROCESSOR-VERSION*
-   :4.0 is what admits an F&O 4.0 function to a lower-version stylesheet.
-   Bound by the XSLT layer, which knows the stylesheet's version and module
-   and signals XSLT:XSLT-40-FUNCTION-PORTABILITY-WARNING, once per function
-   per compiled stylesheet.")
+   :4.0 admits an F&O 4.0 function in an XSLT host — whatever the language
+   in force, which under reading D is 4.0 for a lower-version region too
+   (internal record of 2026-12-11). Bound by the XSLT layer, which knows the region's declared
+   version and the stylesheet's module, and signals
+   XSLT:XSLT-40-FUNCTION-PORTABILITY-WARNING where that version is below
+   4.0, once per function per compiled stylesheet.")
 
 (defun %xslt-processor-admits-40-function-p (sym)
   "Does the XSLT processor's level admit the F&O 4.0 function SYM to a
    stylesheet whose own version does not — *XSLT-PROCESSOR-VERSION* :4.0,
    in an XSLT host? When it does, the use is reported
    (*XSLT-40-FUNCTION-USE-HOOK*). Asked only for a symbol FN-40-ONLY-
-   SYMBOL-P names, so the hot path never reaches it."
+   SYMBOL-P names, so the hot path never reaches it — and asked before the
+   language (ENV-RESOLVE-FUNCTION), so the hook hears of the use under
+   every reading of switch 1 and judges the region's version itself
+   (internal record of 2026-12-11)."
   (and *xslt-functions-visible*
        (eq *xslt-processor-version* :4.0)
        (progn (when *xslt-40-function-use-hook*
                 (funcall *xslt-40-function-use-hook* sym))
               t)))
+
+(defun function-prefix-namespace (prefix env)
+  "The namespace a function name's PREFIX (a string) names in ENV: its
+   in-scope BINDING when it has one — the environment's own bindings (an
+   XQuery prolog's `declare namespace', an API caller's), else the
+   expression's statically known namespaces (NAV:*STATIC-NAMESPACE-BINDINGS*:
+   an XSLT element's in-scope declarations, an xsl:evaluate target's) — and
+   only for a prefix neither binds, the environment's package table, whose
+   rows are the predeclared function prefixes (+DEFAULT-NAMESPACE-PACKAGES+:
+   fn, math, map, array). A binding to \"\" names NIL: XQuery 3.1 §4.13
+   Namespace Declaration, `If the URILiteral part of a namespace declaration
+   is a zero-length string, any existing namespace binding for the given
+   prefix is removed from the statically known namespaces' (the same rule as
+   STATIC-PREFIX-BOUND-P, whose order of the two binding sources this keeps).
+
+   THE ONE OWNER of the question (internal record of 2026-12-06, decision of 2026-12-06): ENV-RESOLVE-
+   FUNCTION and FN-CALL-LOCAL-NAME ask it. Until then the package table was
+   asked FIRST, so a prefix SPELLED fn, math, map or array named the standard
+   namespace whatever it was bound to — `declare namespace fn = \"urn:x\";
+   fn:abs(-1)' ran F&O's abs where XPST0017 is due (XQuery 3.1 §4.13: the
+   predeclared prefixes `may be overridden by namespace declarations in a
+   Prolog or by namespace declaration attributes on constructed elements';
+   XSLT 3.0 §5.3.1 Initializing the Static Context: `The statically known
+   namespaces are the namespace declarations that are in scope for the
+   containing element'), and the environment's bindings were never asked."
+  (let ((binding (or (assoc prefix (environment-namespace-bindings env) :test #'equal)
+                     (assoc prefix nav:*static-namespace-bindings* :test #'equal))))
+    (if binding
+        (let ((uri (cdr binding)))
+          (and (stringp uri) (plusp (length uri)) uri))
+        (cdr (assoc prefix (environment-namespace-packages env) :test #'equal)))))
 
 (defun env-resolve-function (env prefix local-name)
   "Resolve a function name to a CL symbol via namespace packages.
@@ -978,26 +1014,27 @@
    prefix slot so the IR shape does not have to change."
   ;; Every arm answers a namespace URI (or an implementation package), and
   ;; FUNCTION-NAMESPACE-PACKAGE finds its home through the registry, so a
-  ;; home may take any name (internal record plan-0395, decision 652)
+  ;; home may take any name (internal record of 2026-11-20, decision of 2026-11-19)
   (let* ((target (cond
                    ;; …and a registered library's namespace beside the
                    ;; four built-in ones (FUNCTION-NAMESPACE-PACKAGE,
                    ;; E1 2026-10-23), in both URI arms
                    ((and (consp prefix) (eq (car prefix) :uri))
                     (second prefix))
+                   ;; A PREFIX names what its in-scope binding names, and
+                   ;; the package table answers only a prefix nothing
+                   ;; binds (FUNCTION-PREFIX-NAMESPACE, internal record of 2026-12-06): a
+                   ;; prefix the static context binds to one of the
+                   ;; standard function namespaces under another name —
+                   ;; `xmlns:xfn="…/xpath-functions"' and `xfn:tokenize(…)'
+                   ;; (XSLT30TS evaluate-004, 2026-09-07) — and `fn' bound
+                   ;; to another namespace alike
+                   ((and (stringp prefix) (plusp (length prefix)))
+                    (function-prefix-namespace prefix env))
                    ;; (the XQuery context table anchors on the next
                    ;; line's text; keep it on a line of its own)
                    ((assoc prefix (environment-namespace-packages env) :test #'equal)
                     (cdr (assoc prefix (environment-namespace-packages env)
-                                :test #'equal)))
-                   ;; A prefix the expression's static context binds to
-                   ;; one of the standard function namespaces under
-                   ;; another name — `xmlns:xfn="…/xpath-functions"' and
-                   ;; `xfn:tokenize(…)' (XSLT30TS evaluate-004,
-                   ;; 2026-09-07). The in-scope bindings are the ones the
-                   ;; :in-scope-namespaces stamp rebinds for its subtree.
-                   ((and (stringp prefix) (plusp (length prefix)))
-                    (cdr (assoc prefix nav:*static-namespace-bindings*
                                 :test #'equal)))))
          (pkg (when target (function-namespace-package target)))
          (sym (when pkg (find-symbol local-name pkg))))
@@ -1028,16 +1065,32 @@
     ;; …and the processor's own level (*XSLT-PROCESSOR-VERSION*): an XSLT
     ;; processor switched to 4.0 gives a lower-version stylesheet F&O 4.0's
     ;; functions, each use reported (%XSLT-PROCESSOR-ADMITS-40-FUNCTION-P).
+    ;; The level is asked BEFORE the language: under reading D (decision
+    ;; 2395) a version 3.0 region's language is 4.0 at the 4.0 level, and
+    ;; asked first the language admitted the function without the report;
+    ;; the XSLT layer's hook decides whether the region is below 4.0
+    ;; (internal record of 2026-12-11, as internal record of 2026-12-11 round 2 did for the catch variables)
     (and sym (fboundp sym)
          ;; …and THE DRAFT GATE: a function the tracked draft dropped is in
          ;; no static context, under any version (FN-RETIRED-SYMBOL-P)
          (not (fn-retired-symbol-p sym))
-         (or (eq ck:*language-version* :4.0)
-             (not (fn-40-only-symbol-p sym))
-             (%xslt-processor-admits-40-function-p sym))
+         (or (not (fn-40-only-symbol-p sym))
+             (%xslt-processor-admits-40-function-p sym)
+             (eq ck:*language-version* :4.0))
          (or *xslt-functions-visible*
              (not (xslt-only-symbol-p sym))
              (fn-40-absorbed-symbol-p sym))
+         ;; …and THE STATIC-EXPRESSION GATE: inside a static expression
+         ;; (FN::*IN-STATIC-EXPRESSION*) the XSLT-defined functions are
+         ;; only XSLT 3.0 §9.7 Static Expressions' five, so a call, a named
+         ;; reference and fn:function-lookup all miss the others
+         ;; (FN::%EXCLUDED-FROM-STATIC-CONTEXT-P, the table function-available
+         ;; already answered by; internal record of 2026-12-06 (e): until then only
+         ;; fn:current-output-uri refused itself)
+         (not (and cl-xml-vocabularies/fn::*in-static-expression*
+                   (xslt-only-symbol-p sym)
+                   (cl-xml-vocabularies/fn::%excluded-from-static-context-p
+                    "http://www.w3.org/2005/xpath-functions" (symbol-name sym))))
          sym)))
 
 

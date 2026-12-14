@@ -286,11 +286,11 @@
     :carriers (list (make-context-carrier
                      :struct-slot "xslt-stylesheet-imported-schemas"
                      "src/xslt/instructions.lisp"
-                     "(xslt-stylesheet-imported-schemas compiled)))"
+                     "(t (xslt-stylesheet-imported-schemas compiled))))"
                      :note "read by VALIDATION-SCHEMAS — the unnamed
                             schema role's; a named role's comes from
                             its SCHEMA-ROLE-SCOPE (spec:xslt-40#multiple-schemas “Multiple Schemas”,
-                            internal record plan-0048) — which VALIDATE-CONSTRUCTED-
+                            internal record of 2026-10-29) — which VALIDATE-CONSTRUCTED-
                             NODE-OR-FAIL hands to xsd:validate-instance"))
     :note "PARTIAL, and the asymmetry is with its own ATTRIBUTE
            sibling, not with types. xsd:FIND-ATTRIBUTE-DECLARATION
@@ -373,12 +373,12 @@
                      "(dolist (entry *fn-signatures* table)"
                      :note "the SIGNATURE half: declared spec-text
                             sequence types, read via
-                            ENSURE-FN-SIGNATURE-CACHE. Since internal record plan-0087
+                            ENSURE-FN-SIGNATURE-CACHE. Since internal record of 2026-11-05
                             S3 its rows are derived from F&O 3.1's
                             table (EVAL::INSTALL-DERIVED-FN-SIGNATURES)
                             but for XSLT's own two, and a typed function
                             test reads the derived tables first
-                            (EVAL::%BUILTIN-ITEM-SIGNATURE, internal record plan-0085
+                            (EVAL::%BUILTIN-ITEM-SIGNATURE, internal record of 2026-11-05
                             S3), reaching these rows only for an fn
                             name neither F&O table declares")
                     (make-context-carrier
@@ -394,7 +394,7 @@
            (QName, arity) to a SIGNATURE — types and annotations, not
            just callability. The signature half lives in
            *fn-signatures* (src/fn/signatures.lisp; derived from F&O
-           3.1's table since internal record plan-0087 S3, the 4.0 rows read from
+           3.1's table since internal record of 2026-11-05 S3, the 4.0 rows read from
            F&O 4.0's), and user-declared functions' types are not
            entered at all. The first draft cited only the name-resolution
            carriers, which are the NAMED-FUNCTIONS (§2.1.2) story —
@@ -821,7 +821,7 @@
                      :note "read by fn:default-language; \"en\" unless a
                             host binds another (the QT3 driver binds a
                             case's default-language dependency)"))
-    :note "PARTIAL since internal record plan-0154 S2 (2026-11-09), a CONSTANT before:
+    :note "PARTIAL since internal record of 2026-11-09 S2 (2026-11-09), a CONSTANT before:
            the store exists and a host may write it, but only
            fn:default-language reads it. The format-* family's absent
            $language still means English (%FORMAT-DT-ENTRY,
@@ -869,7 +869,7 @@
                      :note "read by %RESOLVER-DOCUMENT, consulted FIRST
                             by RESOLVE-AND-PARSE-DOCUMENT and, in the
                             same order, by the dtd-validation door
-                            (internal record plan-0642); NIL means fall through to the
+                            (internal record of 2026-12-01); NIL means fall through to the
                             filesystem resolver")
                     (make-context-carrier
                      :special "*uri-resource-overrides*"
@@ -912,7 +912,7 @@
                      :note "read by fn:collection for a URI whose scheme
                             has a handler — the handler's answer as it
                             stands when it maps a collection (its FOUND,
-                            internal record plan-0597 R6); an unmapped URI is FODC0002"))
+                            internal record of 2026-11-27 R6); an unmapped URI is FODC0002"))
     :oracle-status :arbitrable
     :note "The corpus has ~5 <collection> environments and the driver
            parsed none — a tenth environment child kind that Phase 0's
@@ -977,7 +977,7 @@
                             the set (the QT3 driver binds QTTEST,
                             QTTEST2, QTTESTEMPTY); untrusted code
                             (DOM:*TRUST-ENVIRONMENT* NIL) sees none
-                            (decision 519, internal record plan-0324)")
+                            (decision of 2026-11-15, internal record of 2026-11-15)")
                     (make-context-carrier
                      :ambient-os "uiop:getenv"
                      "src/fn/context.lisp"

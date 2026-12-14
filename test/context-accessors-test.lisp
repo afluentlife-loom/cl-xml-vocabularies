@@ -147,7 +147,7 @@
   "component → that accessor's declared element-site list — one row
    per component src/xquery/context-accessors.lisp implements an accessor
    for. Moved here from that file, the cell below its only reader (decision
-   885, internal record plan-0530).
+   885, internal record of 2026-11-25).
 
    THE GENERALISED CROSS-CHECK (Fable review of the namespaces bug).
    Phase 1's table lists each component's :contributors from the spec;

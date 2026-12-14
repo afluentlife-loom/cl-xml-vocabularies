@@ -1,0 +1,1 @@
+<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:mode streamable='no'/><xsl:mode name='c' streamable='no' on-no-match='deep-copy'/><xsl:template match='/'><xsl:variable name='t'><xsl:apply-templates select='.' mode='c'/></xsl:variable><xsl:value-of select="count(id('x2', $t)), count(element-with-id('x2', $t))"/></xsl:template></xsl:stylesheet>

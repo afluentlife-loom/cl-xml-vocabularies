@@ -2,7 +2,7 @@
 ;;;; records (internal record docs/investigations/*.xml, urn:cl-xml-vocabularies:investigation):
 ;;;; one page per record and an index, written to build/investigations/,
 ;;;; which is untracked. The records are the source; the view is generated
-;;;; on demand and never committed (internal record plan-0001 step S3, 2026-10-24).
+;;;; on demand and never committed (internal record of 2026-10-24 step S3, 2026-10-24).
 ;;;;
 ;;;;   (load "tools/investigation-view.lisp")
 ;;;;   (investigation-view:render)          ; => the index's pathname
@@ -12,7 +12,7 @@
 
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a
-  ;; system loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+  ;; system loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 
@@ -65,7 +65,7 @@
   path)
 
 (defun record-edits-file (id out)
-  "Write OUT/edits-ID.xml: every edit record (refs/notes/edits, internal record plan-0001
+  "Write OUT/edits-ID.xml: every edit record (refs/notes/edits, internal record of 2026-10-24
    S6a) whose reason names record ID (its REF is ID or begins ID#), each
    carrying its commit. Returns the path, or NIL when there are none."
   (let* ((repo (root))

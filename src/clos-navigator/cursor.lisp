@@ -138,7 +138,7 @@
     etc.)."))
 
 (defmethod navigator-content-slot ((class xsd:xsd-complex-class))
-  ;; the engine's slot, named in the XSD package (internal record plan-0383): the class
+  ;; the engine's slot, named in the XSD package (internal record of 2026-11-19): the class
   ;; name's package holds the vocabulary's `content', an element or an
   ;; attribute, which this answered while the slot was named there
   (let ((content-sym 'xsd:content))
@@ -160,7 +160,7 @@
   ;; layer. For the current install-classes implementation, attribute
   ;; slots are everything that isn't 'content / 'simple-content /
   ;; 'extension-attrs.
-  ;; (the XSD package's symbols since internal record plan-0383: an attribute `content' is
+  ;; (the XSD package's symbols since internal record of 2026-11-19: an attribute `content' is
   ;; an attribute slot, no longer taken for the content slot)
   (loop for slot in (closer-mop:class-slots class)
         for name = (closer-mop:slot-definition-name slot)

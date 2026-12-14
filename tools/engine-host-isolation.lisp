@@ -1,11 +1,11 @@
 ;;;; tools/engine-host-isolation.lisp — THE ENGINE HOST'S CONCURRENCY TEST,
-;;;; EXTENDED TO THE ENGINE'S GLOBALLY WRITTEN STATE (internal record plan-0384, decision
-;;;; 640). internal record plan-0371's pin ran pairs of real requests on two threads and
+;;;; EXTENDED TO THE ENGINE'S GLOBALLY WRITTEN STATE (internal record of 2026-11-19, decision
+;;;; 640). internal record of 2026-11-18's pin ran pairs of real requests on two threads and
 ;;;; found them SAME as serially; that says nothing about a special no
 ;;;; request of the pair happened to write and read. This test makes every
 ;;;; such special written by one request and read by an overlapping one.
 ;;;;
-;;;; THE PROBE. An optional extension's function, Q{urn:internal record plan-0384:probe}w()
+;;;; THE PROBE. An optional extension's function, Q{urn:internal record of 2026-11-19:probe}w()
 ;;;; and r(), on EVAL:*EXTENSION-FUNCTION-PROVIDERS*. For one special S and
 ;;;; one door (XPath, XQuery, XSLT), request A — ENGINE-HOST:XML-QUERY on a
 ;;;; thread of its own — calls w(), which writes S inside A's extent the way
@@ -22,7 +22,7 @@
 ;;;; as surely as a seen fresh one. THE PINS beside the cells hold what a
 ;;;; shared special is shared FOR, so binding one fresh goes red there.
 ;;;;
-;;;; Usage (an image with cl-xml-vocabularies/impl, /xquery and /xslt-stp;
+;;;; Usage (an image with cl-xml-vocabularies/impl and /xquery;
 ;;;; tools/engine-host.lisp and tools/specials-census.lisp loaded first):
 ;;;;   (engine-host-isolation:check)  => (values PASS REPORT)
 
@@ -207,8 +207,6 @@
 (defparameter *pins*
   '((:caller-owned-message-sink
      "a caller's xsl:message sink holds the message its transform wrote")
-    (:caller-owned-provenance
-     "a caller's *RESULT-PROVENANCE* table maps the result its transform built")
     (:compile-to-run
      "a 4.0 function's optional parameter, filed by the compile, is known to a later prepared transform")
     (:object-keyed-output-spec
@@ -229,25 +227,16 @@
                                 "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' version='3.0'><xsl:output method='text'/><xsl:template match='/'><xsl:message>pin</xsl:message><xsl:value-of select='1'/></xsl:template></xsl:stylesheet>"
                                 :telemetry nil :tag "isolation-pin"))
        (values (= 1 (length sink)) (format nil "~d message(s) in the caller's sink" (length sink)))))
-    (:caller-owned-provenance
-     (let ((table (make-hash-table :test 'eq)))
-       ;; provenance is noted on the STP sink only (NOTE-PROVENANCE), as
-       ;; the XSLT 3.0 driver runs it: :RESULT-SINK :TREE
-       (let ((cl-xml-vocabularies/xslt::*result-provenance* table))
-         (cl-xml-vocabularies/xslt::transform
-          (cl-xml-vocabularies/dom:parse-xml
-           "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' version='3.0'><xsl:template match='/'><out><xsl:value-of select='1'/></out></xsl:template></xsl:stylesheet>")
-          (cl-xml-vocabularies/dom:parse-xml "<a/>")
-          :result-sink :tree))
-       (values (plusp (hash-table-count table)) (format nil "~d result node(s) with provenance" (hash-table-count table)))))
+    ;; :CALLER-OWNED-PROVENANCE stood here until internal record of 2026-12-07 (decision
+    ;; 1596(a)): the special it pinned, *RESULT-PROVENANCE*, is retired.
     (:compile-to-run
-     (let* (;; a 4.0 function is the 4.0 processor level's (decision 1078,
-            ;; internal record plan-0639: at 3.0 a version 4.0 stylesheet is forwards
+     (let* (;; a 4.0 function is the 4.0 processor level's (decision of 2026-11-29,
+            ;; internal record of 2026-12-01: at 3.0 a version 4.0 stylesheet is forwards
             ;; compatible, required="no" an attribute it ignores)
             (cl-xml-vocabularies/eval::*xslt-processor-version* :4.0)
             (compiled (cl-xml-vocabularies/xslt:compile-stylesheet
                        (cl-xml-vocabularies/dom:parse-xml
-                        "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:f='urn:internal record plan-0384:f' version='4.0'><xsl:output method='text'/><xsl:function name='f:add' as='xs:integer'><xsl:param name='a' as='xs:integer'/><xsl:param name='b' as='xs:integer' required='no' select='2'/><xsl:sequence select='$a + $b'/></xsl:function><xsl:template match='/'><xsl:value-of select='f:add(1)'/></xsl:template></xsl:stylesheet>")))
+                        "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:f='urn:internal record of 2026-11-19:f' version='4.0'><xsl:output method='text'/><xsl:function name='f:add' as='xs:integer'><xsl:param name='a' as='xs:integer'/><xsl:param name='b' as='xs:integer' required='no' select='2'/><xsl:sequence select='$a + $b'/></xsl:function><xsl:template match='/'><xsl:value-of select='f:add(1)'/></xsl:template></xsl:stylesheet>")))
             (source (cl-xml-vocabularies/dom:parse-xml "<a/>"))
             (text (handler-case
                       (multiple-value-bind (result c) (cl-xml-vocabularies/xslt:transform-prepared compiled source :finish :raw)

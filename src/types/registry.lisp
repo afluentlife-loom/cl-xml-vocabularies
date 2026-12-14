@@ -67,7 +67,11 @@
         ((xn:xpath-decimal-p value) (xn:xpath-decimal-value value))
         (t value)))
 
-;; Register unwrapper with xnum so nan-p/infinite-p/finite-p see through typed-values
+;; Register unwrapper with xnum so nan-p/infinite-p/finite-p see through typed-values.
+;; The FUNCTION OBJECT, deliberately, unlike the other hooks installed with a named
+;; function: every numeric test calls through it, and by its symbol
+;; perf-ratchet's rows read up to 1.2% more instructions (0.6% on their geometric
+;; mean). Declared so in discipline-guards' guard41 (+HOOKS-HELD-AS-OBJECTS+).
 (setf xn:*typed-value-unwrapper* #'unwrap)
 
 ;;; ===================================================================
@@ -187,7 +191,7 @@
        paths trim BEFORE this function, and `xs:boolean('  true ')`
        is :TRUE there.
      - Schema validation collapses — so xsi:nil trims locally in /dom.
-     - RDF's ill-typed judgment (RDF 1.1 Concepts §3.3) has NO such
+     - RDF's ill-typed judgment (spec:rdf-concepts#section-Graph-Literal “Literals”) has NO such
        step: a Turtle literal's lexical form is judged raw, so
        `\"  true \"^^xsd:boolean` is ILL-TYPED and SPARQL §17.2 @surrounding-space-is-ill-typed drops
        the row. Four of this function's five callers are that case.
@@ -305,7 +309,7 @@
    XPath 3.1 §2.4.3 @rule-6 rule 6, *in all other cases, fn:boolean raises a
    type error [err:FORG0006]*. The code leads the MESSAGE, and CODED-ERROR
    makes the condition a type error carrying it in its slot as well
-   (src/vocab/error-kind.lisp; a plain SIMPLE-ERROR until internal record plan-0640, as
+   (src/vocab/error-kind.lisp; a plain SIMPLE-ERROR until internal record of 2026-12-01, as
    src/fn/sequences.lisp's FORG0006 raises were)."
   (coded-error "err:FORG0006 — no effective boolean value is defined for ~
           ~A. XPath 3.1 §2.4.3 permits the empty sequence (false), a ~
@@ -609,7 +613,7 @@
     ;; rows, and fn:atomic-type-annotation, which finds the built-in by
     ;; this spelling, found none. spec:fn-40#func-type-of “fn:type-of”
     ;; (F&O 4.0): `return the string "xs:local" where local is the
-    ;; local part of the name of T'. internal record plan-0363 (decision 601, internal record plan-0356
+    ;; local part of the name of T'. internal record of 2026-11-18 (decision of 2026-11-18, internal record of 2026-11-18
     ;; R4) counted them: no built-in name is downcased now.
     (:NORMALIZEDSTRING . "normalizedString")
     (:NMTOKEN . "NMTOKEN")
@@ -905,7 +909,7 @@
              (let ((f (find-symbol "FIND-NAMESPACE-PACKAGE" reg)))
                (and f (fboundp f)
                     (funcall f "http://www.w3.org/2001/XMLSchema"))))
-        ;; NECESSARY (internal record plan-0383): the load-order fallback, for an image without the registry
+        ;; NECESSARY (internal record of 2026-11-19): the load-order fallback, for an image without the registry
         (find-package "com.afluentlife.xs"))))
 
 (defun populate-type-symbols ()

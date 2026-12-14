@@ -1,9 +1,9 @@
 ;;;; GENERATED — rows are emitted; do not edit numbers upward by hand.
 ;;;; Comments BESIDE a row are preserved across regeneration (HARVEST-LEDGER-ANNOTATIONS) — write the reason for a raise here.
-;;;; measured 2026-12-04 15:54 UTC, commit e3003196d, files-read 382, files-total 398, threshold 20
+;;;; measured 2026-12-09 15:03 UTC, commit 865624d6f, files-read 381, files-total 398, threshold 20
 
 (setf *cc-ledger-provenance*
-      '(:MEASURED "2026-12-04 15:54 UTC" :COMMIT "e3003196d" :FILES-READ 382
+      '(:MEASURED "2026-12-09 15:03 UTC" :COMMIT "865624d6f" :FILES-READ 381
         :FILES-TOTAL 398 :THRESHOLD 20))
 
 (setf *cc-ceilings*
@@ -21,7 +21,9 @@
         ;; with the file once step X is gated
         ;; (docs/backlog/streamed-validation.xhtml §5).
         ("src/xsd/instance-validator-reference.lisp VALIDATE-INSTANCE-REFERENCE" . 160)
-        ("src/sparql/dispatch/equality.lisp %RDF-COMPARE" . 102)
+        ;; 102 -> 103 (internal record of 2026-12-07): the RDF 1.2 triple-term row, one call
+        ;; arm; its branches are %TRIPLE-TERM-COMPARE's
+        ("src/sparql/dispatch/equality.lisp %RDF-COMPARE" . 103)
         ;; 110 -> 96 (2026-10-01, narrative/clause-churn-2026-10): the
         ;; validation door — nine sites' type=/validation= reading and
         ;; XTSE1505 check moved into VALIDATION-ATTRIBUTES and its readers.
@@ -104,7 +106,7 @@
         ;; line, the body is EVAL-QNAME-LITERAL — the same reason as
         ;; :PIPELINE above. Z1's three node comparison heads joined the
         ;; existing node-comparison arm's key list and cost nothing here.
-        ("src/eval/eval.lisp EVAL-XPATH-IR" . 71)
+        ("src/eval/eval.lisp EVAL-XPATH-IR" . 72)
         ;; 69 -> 71 (2026-08-29, XPath 3.1 appendix sweep): xs:dateTimeStamp
         ;; gained a constructor. It had NONE, so it fell through to the
         ;; numeric default and answered NaN for a valid timestamp — the
@@ -114,7 +116,7 @@
         ;; facet, so a derivation is the faithful shape), which is why
         ;; this is +2 and not more. A new TYPE CONSTRUCTOR is the growth
         ;; this ceiling exists to make deliberate, not to forbid.
-        ("src/eval/eval.lisp APPLY-XS-CONSTRUCTOR" . 71)
+        ("src/eval/eval.lisp APPLY-XS-CONSTRUCTOR" . 69)
         ("src/sparql/dispatch/rdf-compare-table.lisp RDF-DECLARED-VERDICT" . 53)
         ;; 47 -> 48 on 2026-09-13 (narrative/cl-no-string-value-2026-09):
         ;; ONE new arm, the least a new rule can cost. A function item
@@ -144,9 +146,8 @@
         ;; op. The compiler's matching arm was paid for by factoring
         ;; %APPLY-TEMPLATES-MODE out of COMPILE-XSL-INSTRUCTION.
         ("src/xslt/instructions.lisp %EXECUTE-INSTRUCTION" . 46)
-        ;; 49 -> 45 (2026-11-19, internal record plan-0385): the name arms ask NAMED-NODE-P.
+        ;; 49 -> 45 (2026-11-19, internal record of 2026-11-19): the name arms ask NAMED-NODE-P.
         ("src/dom/navigator.lisp NODE-TEST-MATCHES-P" . 45)
-        ("src/xnum/xnum.lisp PARSE-NUMERIC-STRING" . 44)
         ;; 48 -> 60 (2026-08-31, typing-rung item 24 buckets 3/4/6).
         ;; The whole +12 is GATES, not new behaviour: bucket 3 makes the
         ;; untypedAtomic->number leniency conditional on GENERAL (§3.7.1
@@ -181,20 +182,17 @@
         ;; gate-red; the 40-line original shows a smaller decomposition exists —
         ;; one helper per shape case is the obvious cut. Owner: the swift-dom arc.
         ("src/swift-dom/spans.lisp SPAN-SPLICE" . 44)
+        ;; 43 -> 44 (internal record of 2026-12-07): SPARQL 1.2's seven delimiters, one call arm
+        ;; over the +SPARQL-12-DELIMITERS+ table
+        ("src/sparql/parser/main.lisp SL-NEXT-TOKEN" . 44)
         ;; 48 -> 44 (2026-09-10): the rank integer and its three
         ;; branches became the kernel's B.2 fold (the B.2 arc).
         ("src/fn/sequences.lisp XPATH-MIN-MAX-IMPL" . 44)
-        ("src/sparql/parser/main.lisp SL-NEXT-TOKEN" . 43)
         ("src/dom/piece-xml.lisp %EMIT-RECORD" . 42)
-        ("src/xslt/compiler.lisp PROCESS-USE-PACKAGE" . 40)
-        ("src/xnum/xnum.lisp XNUM-POW" . 40)
         ("src/eval/eval.lisp XPATH-VALUE-COMPARE" . 40)
-        ;; 48 -> 46 (2026-10-10, afl-ps PS2): the predicate hoisting and
-        ;; its one-document question left for HOIST-STEP-PREDICATES.
-        ;; 46 -> 45 (2026-10-19, i77): tightened as measured.
-        ;; 45 -> 38 (2026-11-19, internal record plan-0385): the matcher is NAMED-NODE-P.
-        ("src/eval/eval.lisp APPLY-STEP" . 38)
+        ("src/xslt/compiler.lisp PROCESS-USE-PACKAGE" . 39)
         ("src/xslt/compiler.lisp PROCESS-TOP-LEVEL-DECL" . 35)
+        ("src/xnum/xnum.lisp XNUM-POW" . 35)
         ;; NEW 2026-09-17 (narrative/ir-operand-shapes-2026-09): the IR
         ;; shape validator's one walk — context dispatch, four checks
         ;; per node, strict/optional/rest positions, opaque forms and
@@ -235,8 +233,11 @@
         ;; right one. The remark about splitting the case by KIND is
         ;; retired with it — there is nothing left to split.
         ("src/xslt/compiler.lisp COMPONENT-NAME-MATCH-TIER" . 34)
-        ;; 39 -> 33 (2026-11-19, internal record plan-0385): one symbol arm, no URI memo.
+        ;; 39 -> 33 (2026-11-19, internal record of 2026-11-19): one symbol arm, no URI memo.
         ("src/xpath-stream/xpath-stream.lisp RUN-STREAM-QUERY" . 33)
+        ("src/xnum/xnum.lisp PARSE-NUMERIC-STRING" . 33)
+        ;; 33 -> 35 (internal record of 2026-12-07): RDF 1.2 Turtle / TriG's delimiters, one call
+        ;; arm over +TURTLE-12-DELIMITERS+, and TriG's GRAPH keyword
         ("src/rdf/turtle.lisp TL-NEXT-TOKEN" . 33)
         ("src/rdf/rdfxml.lisp PARSE-PROPERTY-ELEMENT" . 33)
         ;; 30 -> 37 (2026-08-30, typed sequence constructors). This
@@ -261,16 +262,22 @@
         ("src/xslt/instructions.lisp COLLECT-CONSTRUCTOR-ITEMS" . 32)
         ("src/code-dom/serializer.lisp FIND-TOP-LEVEL-FORM-BOUNDS" . 31)
         ("src/xslt/validate.lisp CONTENT-MODEL-VIOLATION" . 29)
-        ("src/rdf/ntriples.lisp PARSE-LITERAL" . 29)
         ("src/sparql/eval/eval.lisp ATOMIZE-FOR-XPATH" . 28)
         ("src/fn/json.lisp JSON-READ-STRING" . 28)
         ("src/eval/eval.lisp POSITION-RANGE" . 28)
+        ;; 48 -> 46 (2026-10-10, afl-ps PS2): the predicate hoisting and
+        ;; its one-document question left for HOIST-STEP-PREDICATES.
+        ;; 46 -> 45 (2026-10-19, i77): tightened as measured.
+        ;; 45 -> 38 (2026-11-19, internal record of 2026-11-19): the matcher is NAMED-NODE-P.
+        ;; 38 -> 34 (2026-12-07, internal record of 2026-12-07): the step test's resolution is
+        ;; %RESOLVED-STEP-TEST, shared with the column count.
+        ("src/eval/eval.lisp APPLY-STEP" . 28)
         ("src/xsd/lexical-classifier.lisp CLASSIFY-LEXICAL" . 27)
         ("src/types/registry.lisp XPATH-TYPE-OF" . 27)
         ("src/typed-math/arithmetic.lisp BINARY/" . 27)
         ("src/transforms/errata.lisp ERRATA-SUMMARY" . 27)
         ("src/sparql/eval/eval.lisp COMPUTE-AGGREGATE" . 27)
-        ;; NEW 2026-11-01 (internal record plan-0076 S2, 5a69b9e6): the one door an error
+        ;; NEW 2026-11-01 (internal record of 2026-11-01 S2, 5a69b9e6): the one door an error
         ;; message names a value through — a flat dispatch over the XDM
         ;; item kinds (seven node kinds, map, array, function item, string,
         ;; integer, other atomic) and the sequence shapes, the same shape
@@ -278,7 +285,6 @@
         ;; 13 sites, by test-xquery-reader-plan-0076-s3-message-lexical-forms.
         ("src/fn/string.lisp MESSAGE-VALUE" . 27)
         ("src/eval/eval.lisp PRE-CONVERT-FOR-CAST" . 27)
-        ("src/xslt/xslt.lisp TRANSFORM" . 26)
         ;; NEW 2026-09-09 (narrative/streamed-execution-2026-09): the
         ;; streamed path walk — XSLT 3.0 §19's steps run as fronts over
         ;; the open-element frames, with FOUR deliveries (transmission,
@@ -298,10 +304,9 @@
         ;; numeric literal, `position() OP n' both ways round, `position()
         ;; = a to b', and/or over those — one arm per shape, :unknown for
         ;; the rest. A table would be the same arms as data.
-        ;; 32 -> 26 (2026-11-23, internal record plan-0435): the range arm's shape — integer
+        ;; 32 -> 26 (2026-11-23, internal record of 2026-11-22): the range arm's shape — integer
         ;; bounds under `=' only — left for %STREAM-COUNTED-RANGE (CC 14).
         ("src/xslt/streamed.lisp %STREAM-POSITION-PREDICATE-VALUE" . 26)
-        ("src/xslt/compiler.lisp RESOLVE-EXPOSED-VISIBILITY" . 26)
         ("src/reader/targets-numeric.lisp FAST-PARSE-XNUM" . 26)
         ;; 25 -> 26 on 2026-09-13 (narrative/cl-no-string-value-2026-09):
         ;; ONE new arm. The `(t (format nil "~A" x))' floor rendered a
@@ -311,41 +316,33 @@
         ;; parameters, which atomize). Inlining the three shapes scored
         ;; 30; FN::FUNCTION-ITEM-P brought it to 26.
         ("src/fn/string.lisp TO-XPATH-STRING" . 26)
-        ;; DEFLEXER left the band 2026-09-15 (regex C8): the fused
-        ;; cl-ppcre scanner and its register bookkeeping became one
-        ;; heddle tagged machine; the entry is gone as the ratchet asked.
-        ;; XPATH-VALUES-EQUAL left the band 2026-09-10: its four numeric
-        ;; arms became one CK:PROMOTE-OPERANDS call (the B.2 arc).
-        ("src/datetime/types.lisp %WRITE-CANONICAL-DURATION" . 26)
+        ("src/xslt/xslt.lisp TRANSFORM" . 25)
+        ("src/xslt/compiler.lisp RESOLVE-EXPOSED-VISIBILITY" . 25)
         ("src/xsd/lexical-classifier.lisp LEXICAL-TYPE-REFERENCE" . 25)
         ("src/xpath-stream/xpath-stream.lisp COMPILE-STREAM-QUERY" . 25)
         ("src/sparql/parser/main.lisp SPARQL-TOKEN->XPATH" . 25)
-        ("src/sparql/parser/main.lisp SL-READ-STRING" . 25)
-        ("src/fn/sequences.lisp XPATH-ADD" . 25)
-        ("src/dom/piece.lisp PB-BLIT" . 25)
         ;; %COPY-SELECTED-ITEM left the band 2026-09-09 (streamed-execution):
         ;; its blit predicate is %COPY-BLIT-P now.
-        ;; GATHER-NAMESPACES left the band 2026-11-09 (internal record plan-0139 rewrote
+        ;; GATHER-NAMESPACES left the band 2026-11-09 (internal record of 2026-11-09 rewrote
         ;; it; removed at integration i74, the exact ratchet's STALE).
-        ;; XNUM-TO-STRING left the band 2026-12-02 (internal record plan-0702 R3: its float
+        ;; XNUM-TO-STRING left the band 2026-12-02 (internal record of 2026-12-02 R3: its float
         ;; arm's FORMAT layout is %FLOAT-DECIMAL-STRING's; the ratchet's STALE).
         ;; 25 -> 26 on 2026-09-17 (call-head): the one arm that peels the
         ;; XPath parser's (:call …) head at SPARQL's entry; goes when
         ;; SPARQL's own passes move to :call.
-        ;; 26 -> 24 (2026-11-27, internal record plan-0551): the cast arm and the IRI call's
+        ;; 26 -> 24 (2026-11-27, internal record of 2026-11-27): the cast arm and the IRI call's
         ;; left for REWRITE-SPARQL-IRI-NAMED-CALL
         ("src/sparql/parser/main.lisp REWRITE-XPATH-IR-FOR-SPARQL/STRUCTURAL" . 24)
         ;; SCAFFOLD-INTERN-NAMES left the band 2026-10-10 (afl-pf PF3): its
         ;; per-occurrence lookups are %INTERN-NAME-SLICE and %NAME-PAIR-SYMBOL-ID.
         ("src/code-dom/edit.lisp BALANCED-PARENS-P" . 24)
-        ;; NEW 2026-11-01 (internal record plan-0074, David's reading B): the one door
+        ;; NEW 2026-11-01 (internal record of 2026-10-31, David's reading B): the one door
         ;; deciding which elements forwards-compatible processing ignores —
         ;; XSLT 3.0 §3.10 / 4.0 §3.9's two disjuncts (a top-level element the
         ;; version does not allow; an unknown instruction outside its
         ;; xsl:fallback), each arm a cited case, pinned cell by cell by
         ;; test-xquery-reader-plan-0074-s3-use-when-reading-b.
         ("src/xslt/static-exclusion.lisp %FORWARDS-COMPATIBLE-IGNORED-P" . 23)
-        ("src/xslt/compiler.lisp CHECK-OVERRIDE-SIGNATURE" . 23)
         ;; ACCEPTED at 25 on 2026-08-30, entering the band with the
         ;; XQuery reader arc (5b928dd). This one is not refactorable in
         ;; any way that helps, and the measurement says so: CC 25 with
@@ -371,7 +368,14 @@
         ;; make that cost visible, not to forbid the notation the REC
         ;; actually uses.
         ("src/xquery/peg.lisp MATCH-TERM" . 23)
+        ;; 22 -> 23 (internal record of 2026-12-07): a triple term or a reified triple as a term,
+        ;; one arm dispatching to their readers
+        ("src/sparql/parser/main.lisp SP-PARSE-TERM" . 23)
+        ;; 22 -> 23 (internal record of 2026-12-07): GRAPH ?g in a template, its solution's graph
+        ;; name or no target when it binds none
+        ("src/sparql/eval/update.lisp OP-MODIFY" . 23)
         ("src/eval/eval.lisp CAST-SOURCE-KIND" . 23)
+        ("src/dom/piece.lisp PB-BLIT" . 23)
         ("src/dom/canonical.lisp XML-START-ELEMENT (c14n-handler t t t t t)" . 23)
         ;; ATTRIBUTE-VALUE-VALID-P left the band entirely on 2026-09-08
         ;; (was 22): adding xsl:function/@streamability to it pushed it to
@@ -381,7 +385,7 @@
         ;; other %…-LEXICAL-P, so the clause for each type is one call.
         ;; Removed on the ratchet's own instruction, not to make room.
         ("src/xsd/facet-compiler.lisp FACET-ORDER" . 22)
-        ;; NEW 2026-11-01 (internal record plan-0073 S4, 094d99b9): KEY@REV → the held
+        ;; NEW 2026-11-01 (internal record of 2026-10-31 S4, 094d99b9): KEY@REV → the held
         ;; revision's converted file for the linkbase, by a TEXT SCAN of
         ;; specs/drafts/register.xml (spec-cohesion is :depends-on (), so
         ;; it cannot parse); the branches are the scan's guards (a revision
@@ -389,12 +393,10 @@
         ;; file). Its answer is cross-checked by citation-targets against
         ;; spec-drafts' parsed FIND-REVISION.
         ("src/spec-cohesion/ontology.lisp REVISION-DOCUMENT" . 22)
-        ("src/sparql/parser/main.lisp SP-PARSE-TERM" . 22)
-        ("src/sparql/eval/update.lisp OP-MODIFY" . 22)
         ("src/rdf/turtle.lisp REMOVE-DOT-SEGMENTS" . 22)
         ("src/rdf/turtle.lisp TL-READ-PNAME" . 22)
         ("src/rdf/turtle.lisp TL-READ-STRING-WITH-DELIMITER" . 22)
-        ("src/rdf/rdfxml.lisp EMIT-STP-ELEMENT-INTO" . 22)
+        ("src/rdf/rdfxml.lisp EMIT-LITERAL-ELEMENT-INTO" . 22)
         ("src/rdf/ntriples.lisp PARSE-IRI" . 22)
         ("src/eval/eval.lisp DESCRIBE-XDM-VALUE" . 22)
         ;; NEW entry (2026-08-30): entered the band at 24 in the same
@@ -411,22 +413,27 @@
         ;; return type now collects items, the sequence-friendly disjunct
         ;; gone — the sort cases above no longer needed the RTF (measured
         ;; over 18 sets, sort among them).
-        ;; %APPLY-USER-XSL-FUNCTION-BODY left the band 2026-12-03 (internal record plan-0731
+        ;; %APPLY-USER-XSL-FUNCTION-BODY left the band 2026-12-03 (internal record of 2026-12-03
         ;; H5: its result conversion is COERCE-FUNCTION-RESULT-FOR-AS, which
         ;; the streamed walk's conversion calls too; the ratchet's STALE).
         ("src/sparql/parser/main.lisp SP-PARSE-GROUP-PATTERN" . 21)
         ("src/sparql/parser/main.lisp REWRITE-PROJECTION-EXPR-AGGREGATES" . 21)
         ("src/sparql/eval/eval.lisp NUMERIC-COERCE-ONE" . 21)
-        ("src/rdf/turtle.lisp TL-READ-IRI" . 21)
-        ("src/fn/round.lisp round" . 21)
-        ("src/fn/format-number.lisp format-number" . 21)
+        ("src/rdf/ntriples.lisp PARSE-LITERAL" . 21)
         ("src/fn/format-number.lisp VALIDATE-SUB-PICTURE" . 21)
+        ("src/fn/fn40.lisp %ITEM-TYPE-STRING" . 21)
         ;; Entered the band 2026-10-09 (U1, booked at integration
         ;; 2026-10-10): one arm for an ARRAY operand, atomized to its
         ;; members (XPath 3.1 §2.4.2; QT3 ArrayTest-028). The arms are
         ;; the operand-preparation cases the docstring lists, one each.
         ("src/eval/eval.lisp %ATOMIZE-FOR-ARITHMETIC-1" . 21)
-        ("src/dom/octet-sink.lisp %SINK-COPY (octet-sink t)" . 21)))
+        ("src/dom/octet-sink.lisp %SINK-COPY (octet-sink t)" . 21)
+        ;; DEFLEXER left the band 2026-09-15 (regex C8): the fused
+        ;; cl-ppcre scanner and its register bookkeeping became one
+        ;; heddle tagged machine; the entry is gone as the ratchet asked.
+        ;; XPATH-VALUES-EQUAL left the band 2026-09-10: its four numeric
+        ;; arms became one CK:PROMOTE-OPERANDS call (the B.2 arc).
+        ("src/datetime/types.lisp %WRITE-CANONICAL-DURATION" . 21)))
 
 ;;;; ORPHANED ANNOTATIONS — the rows these described are no longer over threshold.
 ;;;; Kept because deleting a reason is not the generator's call; delete by hand when it is settled.

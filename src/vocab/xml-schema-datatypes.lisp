@@ -93,6 +93,6 @@
 ;;; package map so reading-package local-nicknames pick it up.
 (cl-xml-xmlns:register-namespace
   "http://www.w3.org/2001/XMLSchema"
-  ;; NECESSARY (internal record plan-0383): this file's own DEFINE-XML-VOCABULARY above names its home
+  ;; NECESSARY (internal record of 2026-11-19): this file's own DEFINE-XML-VOCABULARY above names its home
   (find-package "com.afluentlife.xs")
   :prefix "xsd")

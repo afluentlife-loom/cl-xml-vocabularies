@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- xforms/substrate/scene-substrate.xsl — the DEFAULT SCENE SUBSTRATE of an
-     SVG-hosted form (internal record plan-0251; David, 2026-11-14: "compiler splits it").
+     SVG-hosted form (internal record of 2026-11-14; David, 2026-11-14: "compiler splits it").
 
      The other half of ui.xsl's split. The IR gets the bound host attributes
      (host bindings); this pass writes everything static — the SVG elements,
@@ -17,7 +17,7 @@
          AVT carries s:host="hN" instead of the bound attributes (ui.xsl's
          xfc:host-key, the IR host binding that supplies them);
        - a pointing-device sensor (s:TouchSensor, s:PlaneSensor,
-         s:CylinderSensor; internal record plan-0572) is copied with its fields;
+         s:CylinderSensor; internal record of 2026-11-26) is copied with its fields;
        - a keyed XForms element is a <s:slot key="KEY"/> where it stands; its
          own content, if it holds SVG, is its own fragment;
        - any other XForms element (the model, actions, support elements) is
@@ -83,7 +83,7 @@
     </xsl:copy>
   </xsl:template>
 
-  <!-- a pointing-device sensor (ISO/IEC 19775-1:2023 clause 20; internal record plan-0572):
+  <!-- a pointing-device sensor (ISO/IEC 19775-1:2023 clause 20; internal record of 2026-11-26):
        static, copied with its s: fields as written -->
   <xsl:template match="s:TouchSensor | s:PlaneSensor | s:CylinderSensor" mode="xfc:substrate">
     <xsl:copy copy-namespaces="no">

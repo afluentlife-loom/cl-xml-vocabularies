@@ -1,4 +1,4 @@
-;;;; xforms/test/xsc2-scene-host.lisp — XSC2 (internal record plan-0251, 2026-11-14): an
+;;;; xforms/test/xsc2-scene-host.lisp — XSC2 (internal record of 2026-11-14, 2026-11-14): an
 ;;;; SVG-hosted form split along XE2 (David: "compiler splits it") — bound host
 ;;;; attributes into the IR as host bindings with their reads, static markup
 ;;;; into the default scene substrate — and the authored scene rendered from
@@ -72,9 +72,9 @@
           (xf:compile-form (xsc1-parse source)) substrate-text)))
 
 (defun test-xquery-reader-xsc2-scene-host ()
-  "XSC2 (internal record plan-0251): the split, the recomposition, the authored scene, an
+  "XSC2 (internal record of 2026-11-14): the split, the recomposition, the authored scene, an
    integrator's substrate."
-  (format t "~%--- XSC2: SVG-hosted forms, split and rendered (internal record plan-0251) ---~%")
+  (format t "~%--- XSC2: SVG-hosted forms, split and rendered (internal record of 2026-11-14) ---~%")
   (destructuring-bind (fm producer ir substrate-text) (xsc2-run)
     ;; H1: the compiler's half
     (check "xsc2 H1: the node graph's 8 AVTs are 8 avt elements on 4 host bindings"

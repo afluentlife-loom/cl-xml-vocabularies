@@ -534,7 +534,7 @@
      :spec "xpath-rec31" :command "(xquery-grammar:generate :grammar :xpath-31)"))
   "The grammars GENERATE writes from a REC's appendix A.1, each through the
    same stylesheet and this file: the XQuery 3.1 REC's (grammar-31, the
-   reader's) and the XPath 3.1 REC's (grammar-xpath-31, internal record plan-0031 S2,
+   reader's) and the XPath 3.1 REC's (grammar-xpath-31, internal record of 2026-10-28 S2,
    2026-10-28). SUFFIX names the registrations the generated file calls:
    empty for grammar-31, so its forms fill the reader's own tables;
    -xpath-31 for XPath, whose tables are its own (peg.lisp).")
@@ -655,7 +655,7 @@
      :delta "the XPath mode's 4.0 grammar is grammar-xpath-31~%;;;; with the adopted productions replaced."))
   "The grammars GENERATE-40 writes from a 4.0 draft's appendix A.1, each
    through tools/xquery-grammar-40.xsl and this file: the XQuery 4.0 draft's
-   (grammar-40) and the XPath 4.0 draft's (grammar-xpath-40, internal record plan-0035 S5,
+   (grammar-40) and the XPath 4.0 draft's (grammar-xpath-40, internal record of 2026-10-28 S5,
    2026-10-28). SUFFIX names the forms the generated file calls; each fills
    tables of its own (peg.lisp). The Editor's Draft's date is not here: the
    artefact carries it as the draft states it (ARTEFACT-DRAFT-DATE).")
@@ -663,7 +663,7 @@
 (defun artefact-draft-date ()
   "The date of the Editor's Draft the open 4.0 artefact was extracted from,
    `13 October 2026': its root's @draft, which tools/xquery-grammar-40.xsl
-   reads off the draft's own `w3c-doctype' heading. Until internal record plan-0037 S0
+   reads off the draft's own `w3c-doctype' heading. Until internal record of 2026-10-29 S0
    (2026-10-29) the date was a literal in +GRAMMARS-40+, and grammar-40's
    header named the draft of 15 September after the artefact had been
    re-extracted from the draft of 13 October. An artefact without it is
@@ -681,10 +681,10 @@
    A.3.2), which tools/xquery-grammar-40.xsl copies as markup — a literal
    terminal's own <code> as <lit>, a nonterminal's link as <nt> — so,
    unlike READ-TERMINALS over the 3.1 REC's prose list, nothing is
-   tokenized here (internal record plan-0361, decision 590). An artefact with no terminal
+   tokenized here (internal record of 2026-11-18, decision of 2026-11-17). An artefact with no terminal
    classes, or with either class empty, is refused: the reader would
    delimit the generation's keywords by another generation's list, which
-   is how `$a butwith $b' was read until internal record plan-0361."
+   is how `$a butwith $b' was read until internal record of 2026-11-18."
   (loop for kind in '("delimiting" "non-delimiting")
         for rows = (xq (format nil "string-join(for $x in //terminals[@kind='~a']/* return
                                     if ($x/self::lit) then concat('L~c', string($x))
@@ -703,12 +703,12 @@
   "Write src/xquery/grammar-40.lisp (GRAMMAR :XQUERY-40, the default): the
    XQuery 4.0 draft's appendix A.1 (specs/xquery-40.xml) as one
    DEFINE-PRODUCTION-40 form per production, in the draft's order; or
-   src/xquery/grammar-xpath-40.lisp (:XPATH-40, internal record plan-0035 S5): the XPath 4.0
+   src/xquery/grammar-xpath-40.lisp (:XPATH-40, internal record of 2026-10-28 S5): the XPath 4.0
    draft's, as DEFINE-PRODUCTION-XPATH-40 forms (+GRAMMARS-40+).
 
    The 4.0 artefact carries the productions, A.4's reserved function
    names, A.1.2's unreserved-name keywords and A.3.2's terminal classes
-   (READ-TERMINALS-40, internal record plan-0361) and nothing else
+   (READ-TERMINALS-40, internal record of 2026-11-18) and nothing else
    (tools/xquery-grammar-40.xsl says why), so this reads those and asserts
    the same invariants GRAMMAR does over the productions: every unlinked
    name is a production, no reference is undefined.
@@ -761,7 +761,7 @@
           (format s ";;; A.3.2 Terminal Delimitation's two terminal classes, copied. The~%")
           (format s ";;; draft states the separation rule between adjacent terminals over~%")
           (format s ";;; exactly these two lists; NON-DELIMITING-LITERAL-P reads them under~%")
-          (format s ";;; 4.0 (peg.lisp; internal record plan-0361).~%")
+          (format s ";;; 4.0 (peg.lisp; internal record of 2026-11-18).~%")
           (format s "(register-terminal-classes~a~%" suffix)
           (dolist (class terminals)
             (format s "  (~S~{~%   ~S~})~%" (car class) (cdr class)))
@@ -779,7 +779,7 @@
         path))))
 
 ;;; ---------------------------------------------------------------
-;;; the XSLT pattern grammars (internal record plan-0041 S1, 2026-10-29)
+;;; the XSLT pattern grammars (internal record of 2026-10-29 S1, 2026-10-29)
 ;;;
 ;;; XSLT 3.0 §5.5.2's Pattern30 and the XSLT 4.0 draft's appendix E,
 ;;; extracted by tools/xslt-pattern-grammar.xsl (tools/xquery-grammar.sh
@@ -860,7 +860,7 @@
    does not define, an XPath name the XPath grammar does not), :UNREACHABLE
    from the goal, and :LEFT-RECURSIVE (an XPath name a terminal here: XPath's
    productions never refer back to a pattern's; :UNMEASURED if the walk
-   exhausts the stack, as it does on the 4.0 XQuery artefacts, internal record plan-0035 R3)."
+   exhausts the stack, as it does on the 4.0 XQuery artefacts, internal record of 2026-10-28 R3)."
   (destructuring-bind (&key artefact xpath-artefact goal &allow-other-keys)
       (or (cdr (assoc which +pattern-grammars+))
           (error "xquery-grammar: no pattern grammar ~s (~{~s~^, ~})" which (mapcar #'car +pattern-grammars+)))
@@ -954,7 +954,7 @@
         (format s ";;;; the copied prose states (~a): a name suffixed with P restricts~%"
                 (or (getf g :rule) "no block states it, so none is read"))
         (format s ";;;; the XPath production without the suffix. Nothing here was written~%")
-        (format s ";;;; by reading the specification (internal record plan-0041 S1).~%")
+        (format s ";;;; by reading the specification (internal record of 2026-10-29 S1).~%")
         (format s "~%(in-package #:cl-xml-vocabularies/xquery)~%~%")
         (format s ";;; The specification's own prose for the pattern grammar, copied.~%")
         (format s "(register-grammar-prose~a~%" suffix)

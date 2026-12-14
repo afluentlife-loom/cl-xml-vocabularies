@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2010/09/qt-fots-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0993">
+  <description>internal record of 2026-12-09's text-derived cells (20 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0993-40-xq-group-by-RD" ccx:spec-anchor="spec:xquery-40#id-group-by">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-group-by RD: XQuery 4.0 4.13.8 equivalent grouping keys by fn:deep-equal, `now transitive'; every tuple its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>xquery version &quot;4.0&quot;; string-join(for $x in (xs:decimal('1.00000005960464477539062500001'), 1.0000000596046448e0) let $k := $x group by $k return '[' || count($x) || ']', '')</test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xp-distinct-values-RD" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-distinct-values RD: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XP40+"/>
+    <test>string-join(distinct-values((xs:decimal('1.00000005960464477539062500001'), 1.0000000596046448e0)) ! (if (. instance of xs:float) then 'F' else if (. instance of xs:double) then 'D' else 'R'), ' ')</test>
+    <result>
+      <assert-string-value>R D</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xq-group-by-DR" ccx:spec-anchor="spec:xquery-40#id-group-by">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-group-by DR: XQuery 4.0 4.13.8 equivalent grouping keys by fn:deep-equal, `now transitive'; every tuple its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>xquery version &quot;4.0&quot;; string-join(for $x in (1.0000000596046448e0, xs:decimal('1.00000005960464477539062500001')) let $k := $x group by $k return '[' || count($x) || ']', '')</test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xp-distinct-values-DR" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-distinct-values DR: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XP40+"/>
+    <test>string-join(distinct-values((1.0000000596046448e0, xs:decimal('1.00000005960464477539062500001'))) ! (if (. instance of xs:float) then 'F' else if (. instance of xs:double) then 'D' else 'R'), ' ')</test>
+    <result>
+      <assert-string-value>D R</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xq-group-by-RF" ccx:spec-anchor="spec:xquery-40#id-group-by">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-group-by RF: XQuery 4.0 4.13.8 equivalent grouping keys by fn:deep-equal, `now transitive'; every tuple its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>xquery version &quot;4.0&quot;; string-join(for $x in (xs:decimal('1.00000005960464477539062500001'), xs:float('1.0000001')) let $k := $x group by $k return '[' || count($x) || ']', '')</test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xp-distinct-values-RF" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-distinct-values RF: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XP40+"/>
+    <test>string-join(distinct-values((xs:decimal('1.00000005960464477539062500001'), xs:float('1.0000001'))) ! (if (. instance of xs:float) then 'F' else if (. instance of xs:double) then 'D' else 'R'), ' ')</test>
+    <result>
+      <assert-string-value>R F</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xq-group-by-FR" ccx:spec-anchor="spec:xquery-40#id-group-by">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-group-by FR: XQuery 4.0 4.13.8 equivalent grouping keys by fn:deep-equal, `now transitive'; every tuple its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>xquery version &quot;4.0&quot;; string-join(for $x in (xs:float('1.0000001'), xs:decimal('1.00000005960464477539062500001')) let $k := $x group by $k return '[' || count($x) || ']', '')</test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xp-distinct-values-FR" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-distinct-values FR: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XP40+"/>
+    <test>string-join(distinct-values((xs:float('1.0000001'), xs:decimal('1.00000005960464477539062500001'))) ! (if (. instance of xs:float) then 'F' else if (. instance of xs:double) then 'D' else 'R'), ' ')</test>
+    <result>
+      <assert-string-value>F R</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xq-group-by-RDF" ccx:spec-anchor="spec:xquery-40#id-group-by">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-group-by RDF: XQuery 4.0 4.13.8 equivalent grouping keys by fn:deep-equal, `now transitive'; every tuple its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>xquery version &quot;4.0&quot;; string-join(for $x in (xs:decimal('1.00000005960464477539062500001'), 1.0000000596046448e0, xs:float('1.0000001')) let $k := $x group by $k return '[' || count($x) || ']', '')</test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xp-distinct-values-RDF" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-distinct-values RDF: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XP40+"/>
+    <test>string-join(distinct-values((xs:decimal('1.00000005960464477539062500001'), 1.0000000596046448e0, xs:float('1.0000001'))) ! (if (. instance of xs:float) then 'F' else if (. instance of xs:double) then 'D' else 'R'), ' ')</test>
+    <result>
+      <assert-string-value>R D F</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xq-group-by-RFD" ccx:spec-anchor="spec:xquery-40#id-group-by">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-group-by RFD: XQuery 4.0 4.13.8 equivalent grouping keys by fn:deep-equal, `now transitive'; every tuple its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>xquery version &quot;4.0&quot;; string-join(for $x in (xs:decimal('1.00000005960464477539062500001'), xs:float('1.0000001'), 1.0000000596046448e0) let $k := $x group by $k return '[' || count($x) || ']', '')</test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xp-distinct-values-RFD" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-distinct-values RFD: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XP40+"/>
+    <test>string-join(distinct-values((xs:decimal('1.00000005960464477539062500001'), xs:float('1.0000001'), 1.0000000596046448e0)) ! (if (. instance of xs:float) then 'F' else if (. instance of xs:double) then 'D' else 'R'), ' ')</test>
+    <result>
+      <assert-string-value>R F D</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xq-group-by-DRF" ccx:spec-anchor="spec:xquery-40#id-group-by">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-group-by DRF: XQuery 4.0 4.13.8 equivalent grouping keys by fn:deep-equal, `now transitive'; every tuple its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>xquery version &quot;4.0&quot;; string-join(for $x in (1.0000000596046448e0, xs:decimal('1.00000005960464477539062500001'), xs:float('1.0000001')) let $k := $x group by $k return '[' || count($x) || ']', '')</test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xp-distinct-values-DRF" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-distinct-values DRF: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XP40+"/>
+    <test>string-join(distinct-values((1.0000000596046448e0, xs:decimal('1.00000005960464477539062500001'), xs:float('1.0000001'))) ! (if (. instance of xs:float) then 'F' else if (. instance of xs:double) then 'D' else 'R'), ' ')</test>
+    <result>
+      <assert-string-value>D R F</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xq-group-by-DFR" ccx:spec-anchor="spec:xquery-40#id-group-by">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-group-by DFR: XQuery 4.0 4.13.8 equivalent grouping keys by fn:deep-equal, `now transitive'; every tuple its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>xquery version &quot;4.0&quot;; string-join(for $x in (1.0000000596046448e0, xs:float('1.0000001'), xs:decimal('1.00000005960464477539062500001')) let $k := $x group by $k return '[' || count($x) || ']', '')</test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xp-distinct-values-DFR" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-distinct-values DFR: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XP40+"/>
+    <test>string-join(distinct-values((1.0000000596046448e0, xs:float('1.0000001'), xs:decimal('1.00000005960464477539062500001'))) ! (if (. instance of xs:float) then 'F' else if (. instance of xs:double) then 'D' else 'R'), ' ')</test>
+    <result>
+      <assert-string-value>D F R</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xq-group-by-FRD" ccx:spec-anchor="spec:xquery-40#id-group-by">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-group-by FRD: XQuery 4.0 4.13.8 equivalent grouping keys by fn:deep-equal, `now transitive'; every tuple its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>xquery version &quot;4.0&quot;; string-join(for $x in (xs:float('1.0000001'), xs:decimal('1.00000005960464477539062500001'), 1.0000000596046448e0) let $k := $x group by $k return '[' || count($x) || ']', '')</test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xp-distinct-values-FRD" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-distinct-values FRD: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XP40+"/>
+    <test>string-join(distinct-values((xs:float('1.0000001'), xs:decimal('1.00000005960464477539062500001'), 1.0000000596046448e0)) ! (if (. instance of xs:float) then 'F' else if (. instance of xs:double) then 'D' else 'R'), ' ')</test>
+    <result>
+      <assert-string-value>F R D</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xq-group-by-FDR" ccx:spec-anchor="spec:xquery-40#id-group-by">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-group-by FDR: XQuery 4.0 4.13.8 equivalent grouping keys by fn:deep-equal, `now transitive'; every tuple its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>xquery version &quot;4.0&quot;; string-join(for $x in (xs:float('1.0000001'), 1.0000000596046448e0, xs:decimal('1.00000005960464477539062500001')) let $k := $x group by $k return '[' || count($x) || ']', '')</test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xp-distinct-values-FDR" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xq-distinct-values FDR: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependency type="spec" value="XP40+"/>
+    <test>string-join(distinct-values((xs:float('1.0000001'), 1.0000000596046448e0, xs:decimal('1.00000005960464477539062500001'))) ! (if (. instance of xs:float) then 'F' else if (. instance of xs:double) then 'D' else 'R'), ' ')</test>
+    <result>
+      <assert-string-value>F D R</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

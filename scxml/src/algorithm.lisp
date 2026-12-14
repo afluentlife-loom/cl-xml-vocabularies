@@ -12,7 +12,7 @@
 ;;;; executeTransitionContent runs the optimal transition set in the order
 ;;;; selection found it; SCXML 1.0 §3.13 says the content runs "in document
 ;;;; order" (IRP assertion 405), and where they differ the prose governs
-;;;; (internal record plan-0545 F5). They differ only when a transition of an ancestor is
+;;;; (internal record of 2026-11-25 F5). They differ only when a transition of an ancestor is
 ;;;; written after a descendant's and both are targetless, so the W3C suite
 ;;;; cannot tell them apart; the census chart K3 c and the golden trace can.
 ;;;; The order is TRANSITION-CONTENT-ORDER's, and only there.

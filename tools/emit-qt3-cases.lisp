@@ -34,7 +34,7 @@
 ;;;; its reason ("unsupported"), never left out, so the denominator a
 ;;;; consumer counts against is the universe and not what translated.
 ;;;;
-;;;; VERSION 3 (internal record plan-0021, 2026-10-28; internal record plan-0018's Q1-Q5) adds to a
+;;;; VERSION 3 (internal record of 2026-10-28, 2026-10-28; internal record of 2026-10-27's Q1-Q5) adds to a
 ;;;; case its "dependencies" (the xml-version and unicode-version the CL
 ;;;; driver chose) and its "reads" (what each literal URI it passes to a
 ;;;; reading function names: a file, a directory's files, or none), with
@@ -44,7 +44,7 @@
 ;;;; :VERSION 2 writes the version-2 shape for a reader that knows no
 ;;;; more (+FORMAT-VERSION+ says why).
 ;;;;
-;;;; VERSION 4 (internal record plan-0027, 2026-10-28; the ports' front ends) is
+;;;; VERSION 4 (internal record of 2026-10-28, 2026-10-28; the ports' front ends) is
 ;;;; ADDITIVE: EXPORT-ALL writes the three XPath files exactly as version 3
 ;;;; did, labelled 3, and beside them qt3-xquery-cases.json, the cases the
 ;;;; CL engine passes in its XQuery band with the XQuery READER's IR, and
@@ -52,7 +52,7 @@
 ;;;; A version-3 reader refuses any other version at the header, so the
 ;;;; XQuery rows are a file of their own (+EXPORT-VERSION+).
 ;;;;
-;;;; THE CASE'S STATIC CONTEXT (internal record plan-0220, David's decisions 334, 344;
+;;;; THE CASE'S STATIC CONTEXT (internal record of 2026-11-14, David's decisions of 2026-11-09, 2026-11-09;
 ;;;; version 3 kept, the members added to rows that need them): the
 ;;;; dependencies carry the default language the driver binds (the case's
 ;;;; or its set's), and a case of an XQuery-only set carries the prefixes
@@ -78,6 +78,7 @@
   (:export #:export-sets #:export-cases #:export-all #:universe-verdicts
            #:export-xquery-cases #:xquery-verdicts
            #:export-qt4-oracle #:export-qt4-universe #:emit-generated-tables
+           #:export-catalogue-cases
            #:*sets* #:*regex-sets* #:*output-file*))
 
 (in-package #:cl-xml-vocabularies/qt3-export)
@@ -130,12 +131,12 @@
    whose IR carries RESOLVED names (a prefix arrives with its URI, a
    variable as `local' or `Q{uri}local') and whose cases name an
    environment. A reader that sees no version is reading 1.
-   3 (internal record plan-0021, 2026-10-28) is 2 with two more keys on a case,
+   3 (internal record of 2026-10-28, 2026-10-28) is 2 with two more keys on a case,
    \"dependencies\" and \"reads\". A key added is not backward compatible
    for every version-2 reader: the Rust one decodes a case's keys as a
-   closed set and refused the 65 cases that carried them (internal record plan-0021 H4).
+   closed set and refused the 65 cases that carried them (internal record of 2026-10-28 H4).
    EXPORT-CASES :VERSION 2 still writes version 2 for such a reader,
-   without those two keys. What else internal record plan-0021 changed crosses in both:
+   without those two keys. What else internal record of 2026-10-28 changed crosses in both:
    \"normalize-space\" inside an expectation and \"name\" for
    element(p:n), which version-2 readers already tolerate, an infinite
    literal as an expression every reader evaluates, and more documents.")
@@ -266,8 +267,8 @@
    A symbol's URI is EQNAME:NAME-URI's, the registered namespace of its
    package: the XQuery reader resolves `$fn:x' at parse, into the fn:
    vocabulary's package, whose NAME is com.afluentlife.fn and not the
-   namespace (internal record plan-0027 S1: 11 universe cases spell a variable so). The
-   package name was written until internal record plan-0027 S3; no XPath row met it."
+   namespace (internal record of 2026-10-28 S1: 11 universe cases spell a variable so). The
+   package name was written until internal record of 2026-10-28 S3; no XPath row met it."
   (json-string
    (cond ((and (symbolp name) name)
           (let ((uri (cl-xml-vocabularies/eqname:name-uri name)))
@@ -312,7 +313,7 @@
           ;; it comes first, the TYPE after a name. The parser writes
           ;; element(p:n) as (:QNAME "p" "n") — not in a list, as it
           ;; writes element(n) — and this clause named every such part
-          ;; "type" until internal record plan-0021 S2 (internal record plan-0018 Q3): element(j:map)
+          ;; "type" until internal record of 2026-10-28 S2 (internal record of 2026-10-27 Q3): element(j:map)
           ;; read as a type to a consumer that reads "type" as one, and
           ;; element(p:n, xs:string) carried "type" twice.
           ((and (consp part) (eq (first part) :qname))
@@ -375,9 +376,9 @@
    entries of maps, (:BINDING V E :OVER O [:VALUE V2] [:TYPE T]
    [:VALUE-TYPE T2]) (PARSER:FOR-BINDING-40), keeps what it is over beside
    \"a\": \"over\" (members, keys, values or entries), the key's \"value\"
-   variable sent as V is, and each declared type. Until internal record plan-0366
-   (decision 606) the wire held V and E alone, so a port read `for member
-   $m in E' as `for $m in E' (internal record plan-0360's group O). Any other binding — a
+   variable sent as V is, and each declared type. Until internal record of 2026-11-18
+   (decision of 2026-11-18) the wire held V and E alone, so a port read `for member
+   $m in E' as `for $m in E' (internal record of 2026-11-18's group O). Any other binding — a
    typed plain one among them — is written as before, byte for byte."
   (let ((opts (cdddr ir)))
     (if (getf opts :over)
@@ -437,8 +438,8 @@
     ;; 125 nines E10^56 — is read as the double it rounds to, the engine's
     ;; :+INF (XPath 3.1 §3.1.1 lets it be that or FOAR0002). JSON has no
     ;; infinity, and JSON-DOUBLE's (FLOAT :+INF 1D0) was the Lisp
-    ;; TYPE-ERROR these three cases were exported under (internal record plan-0018 Q5,
-    ;; internal record plan-0021 S1). Written as xs:double("INF"): the same double, as
+    ;; TYPE-ERROR these three cases were exported under (internal record of 2026-10-27 Q5,
+    ;; internal record of 2026-10-28 S1). Written as xs:double("INF"): the same double, as
     ;; an expression every version-2 reader already evaluates.
     ((and (consp ir) (eq (first ir) :number) (member (second ir) '(:+inf :-inf)))
      (ir->json `(:call (:qfunc "xs" "double")
@@ -500,7 +501,7 @@
                                (ir->json (car entry)) (ir->json (cdr entry))))
                      (rest ir))))
 
-    ;; Two shapes only the XQuery READER's IR holds (internal record plan-0027 S3), which
+    ;; Two shapes only the XQuery READER's IR holds (internal record of 2026-10-28 S3), which
     ;; no XPath row meets: a variable's NAME bare in a FLWOR clause or a
     ;; window's variable list, sent as the one resolved string a :binding
     ;; sends (VARIABLE-NAME-JSON); and a dotted pair — a direct
@@ -555,7 +556,7 @@
          ((consp head)
           (format nil "[~{~a~^,~}]" (mapcar #'ir->json ir)))
          ;; …and a list headed by a NAME, the reader's group-by key
-         ;; `(key :collation uri)' (internal record plan-0027 S3): an array, its name first
+         ;; `(key :collation uri)' (internal record of 2026-10-28 S3): an array, its name first
          ((and head (symbolp head) (not (keywordp head)))
           (format nil "[~{~a~^,~}]" (mapcar #'ir->json ir)))
 
@@ -600,8 +601,8 @@
     (when (and (consp ir) (eq (first ir) :instance-of))
       (ir->json (third ir)))))
 
-;;; THE ORACLE FILE (internal record plan-0035 S1). The ports' XPath parity is held to the
-;;; IR the export carries. Until internal record plan-0035 that was src/parser's alone; the
+;;; THE ORACLE FILE (internal record of 2026-10-28 S1). The ports' XPath parity is held to the
+;;; IR the export carries. Until internal record of 2026-10-28 that was src/parser's alone; the
 ;;; reader's XPath mode (XQ::PARSE-XPATH-31, the peg interpreter over
 ;;; grammar-xpath-31, generated from the XPath 3.1 REC) reads the same
 ;;; expressions, and qt3-xpath-oracle.json carries its IR beside
@@ -626,7 +627,7 @@
 (defvar *xpath-mode-reader* 'xq::parse-xpath-31
   "The reader's XPath mode XPATH-MODE-IR-JSON reads by: XQ::PARSE-XPATH-31
    for qt3-xpath-oracle.json, XQ::PARSE-XPATH-40 while the 4.0 oracle file
-   is gathered (EXPORT-QT4-ORACLE, internal record plan-0037 S6).")
+   is gathered (EXPORT-QT4-ORACLE, internal record of 2026-10-29 S6).")
 
 (defun xpath-mode-ir-json (text)
   "TEXT read by the reader's XPath mode (*XPATH-MODE-READER*,
@@ -634,12 +635,12 @@
    translated in the case's static context, as EXPRESSION-IR-JSON
    translates src/parser's IR. A text the XPath mode refuses is the static
    error it raised, by the code the QT3 driver reads off a condition
-   (QT3-RAISED-CODE-OR, the reader bare: internal record plan-0568), XPST0003 when it names
+   (QT3-RAISED-CODE-OR, the reader bare: internal record of 2026-11-26), XPST0003 when it names
    none, the node then marked \"fallback\":true; NIL when the IR does
    not translate. The XPath mode is given the case's statically known
    namespaces (*STATIC-NAMESPACES*, the table the wire resolves names by),
    so a prefixed variable is the expanded Q{uri}local in its IR as on the
-   wire (internal record plan-0035 S4)."
+   wire (internal record of 2026-10-28 S4)."
   (let ((ir (handler-case (funcall *xpath-mode-reader* text :namespaces *static-namespaces*)
               (error (c)
                 (return-from xpath-mode-ir-json
@@ -706,7 +707,7 @@
       ((string= tag "assert-serialization-error")
        (format nil "{\"kind\":\"serialization-error\",\"value\":~a}"
                (json-string (or (cl-xml-vocabularies/test::qt3-attr element "code") ""))))
-      ;; serialization-matches (internal record plan-0027 S3; 314 XQuery cases, no XPath
+      ;; serialization-matches (internal record of 2026-10-28 S3; 314 XQuery cases, no XPath
       ;; one): the pattern, its edge white space trimmed, and fn:matches'
       ;; flags, as the CL driver reads them; the result is serialized under
       ;; the query's own output declarations, its row's
@@ -728,7 +729,7 @@
        ;; driver reads it ("true" or "1", trimmed). The driver normalizes
        ;; the RESULT too, so the flag crosses with the expectation
        ;; ("normalize-space": true, written only when asked): until
-       ;; internal record plan-0021 S2 (internal record plan-0018 Q1) a consumer compared a result
+       ;; internal record of 2026-10-28 S2 (internal record of 2026-10-27 Q1) a consumer compared a result
        ;; with insignificant white space against the normalized text.
        (let* ((raw (cl-xml-vocabularies/test::qt3-text element))
               (normalize (let ((ns (cl-xml-vocabularies/test::qt3-attr element "normalize-space")))
@@ -1051,7 +1052,7 @@
                          (values (fn-local (second form)) (cddr form))
                          (values (fn-local (first form)) (rest form)))
                    ;; ARGS a list: a dotted binding (PREFIX . URI), as
-                   ;; (:PROLOG-NAMESPACES …) carries (internal record plan-0088 S3), is no call
+                   ;; (:PROLOG-NAMESPACES …) carries (internal record of 2026-11-05 S3), is no call
                    (let ((arg (and (consp args) (first args))))
                      (when (and name (member name +reading-functions+ :test #'string=)
                                 (consp arg) (eq (first arg) :literal) (stringp (second arg)))
@@ -1130,7 +1131,7 @@
    tell a file the corpus lacks (fn-doc-3's FODC0002) from one the export
    left out. Also registered, without an entry: the files the system
    identifiers in its string literals name (parse-xml-010's external
-   entity). internal record plan-0021 S3, internal record plan-0018 Q2."
+   entity). internal record of 2026-10-28 S3, internal record of 2026-10-27 Q2."
   (let ((mapped (and def (not (eq def :unresolved))
                      (loop for kind in '("source" "resource" "collection")
                            append (loop for e in (qt::qt3-children def kind)
@@ -1172,8 +1173,8 @@
    choose how the case runs rather than whether it runs — as a JSON
    object, or NIL when TC applies none (the key is then left out, and the
    defaults hold: XML 1.0, the engine's Unicode version, the engine's
-   default language). Three such types (internal record plan-0021 S2, internal record plan-0018 Q4;
-   internal record plan-0220), each written as the value the driver chose:
+   default language). Three such types (internal record of 2026-10-28 S2, internal record of 2026-10-27 Q4;
+   internal record of 2026-11-14), each written as the value the driver chose:
      - xml-version, QT3-CASE-XML-VERSION: \"1.0\" or \"1.1\", the
        character rules of literals, character references and
        fn:codepoints-to-string (K-CodepointToStringFunc-8a's 1.1 against
@@ -1183,10 +1184,10 @@
        default-language dependency, else its SET's — SET-LANGUAGE,
        QT3-DEFAULT-LANGUAGE-DEPENDENCY of the test-set, read once per set by
        the caller as the driver reads it — which the driver binds as the
-       dynamic context's default language (FN::*DEFAULT-LANGUAGE*, internal record plan-0154
-       S2/S3). Until internal record plan-0220 (David's decision 334) it was not carried,
+       dynamic context's default language (FN::*DEFAULT-LANGUAGE*, internal record of 2026-11-09
+       S2/S3). Until internal record of 2026-11-14 (David's decision of 2026-11-09) it was not carried,
        and default-language-006 crossed with no word of its fr-CA
-       (internal record plan-0215 R2).
+       (internal record of 2026-11-13 R2).
    Every other type only gates (QT3-CASE-APPLICABILITY): a case of the
    universe already met it. The route a spec dependency chooses is
    the XPath route for every exported case, and XPath 1.0 compatibility
@@ -1222,9 +1223,9 @@
    beyond XPath's (xsi, local; under 4.0 output and xq too), which the
    route binds because the case is an XQuery query. The IR is already
    RESOLVED in that context; the pairs let a port reading the TEXT read it
-   in the same one. Until internal record plan-0220 (David's decision 344) they were not
+   in the same one. Until internal record of 2026-11-14 (David's decision of 2026-11-09) they were not
    carried, and K-FunctionProlog-63's `local:myFunction(1)' read from
-   text was XPST0081 where the route reads XPST0017 (internal record plan-0213). The other
+   text was XPST0081 where the route reads XPST0017 (internal record of 2026-11-13). The other
    per-case static context the driver binds already crosses: the
    environment (its namespaces, decimal formats, collections, static base
    URI), \"base\", \"xpath10\", \"default-collation\" and the dependencies."
@@ -1253,7 +1254,7 @@
    verdict crossing like any other.
    CL, a string, is written after the expectation as \"cl\": the CL
    engine's XPath-route verdict on a case OUTSIDE the universe (EXPORT-CASES
-   :OUTSIDE; internal record plan-0374, decision 620), so a port judging it against the W3C
+   :OUTSIDE; internal record of 2026-11-18, decision of 2026-11-18), so a port judging it against the W3C
    expectation reads three answers — the expectation, CL's, its own. A
    universe case passes NIL and is written as before, byte for byte. No
    frozen Saxon answer exists in the QT3 or qt4tests corpus, so no case
@@ -1343,7 +1344,7 @@
   (and json (eql 0 (search "{\"h\":\"static-error\"" json))))
 
 (defun write-oracle (output entries environments)
-  "Write qt3-xpath-oracle.json to OUTPUT (internal record plan-0035 S1): for each universe
+  "Write qt3-xpath-oracle.json to OUTPUT (internal record of 2026-10-28 S1): for each universe
    case of ENTRIES (CASE-JSON's, in the order written) the XPath mode's IR
    of its body and of its assertion operands, for each environment of
    ENVIRONMENTS the XPath mode's IR of its selects and queries, and the
@@ -1384,7 +1385,7 @@
         (with-open-file (out output :direction :output :if-exists :supersede
                                     :if-does-not-exist :create :external-format :utf-8)
           ;; every member after the first on a line of its own: THE HEADER
-          ;; LAYOUT RULE, tools/export-manifest.lisp (internal record plan-0067 S3)
+          ;; LAYOUT RULE, tools/export-manifest.lisp (internal record of 2026-10-31 S3)
           (format out "{\"format\":\"qt3-xpath-oracle\",~%\"version\":4,~%\"grammar\":\"xpath-31\",~%\"start\":\"XPath\",~%")
           (format out "\"parity\":{\"against\":\"qt3-universe.json\",\"cases\":~d,\"cases-same\":~d,\"refused-both-codes-differ\":~d,\"operands\":~d,\"operands-same\":~d,\"selects\":~d,\"selects-same\":~d,\"differ\":[~{~a~^,~}]},~%"
                   cases cases-same codes-differ operands operands-same selects selects-same
@@ -1402,9 +1403,9 @@
           :operands operands :operands-same operands-same
           :selects selects :selects-same selects-same :differ (reverse differ))))
 
-;;; THE 4.0 ORACLE FILE (internal record plan-0037 S6). The ports' XPath 4.0 parity is held
+;;; THE 4.0 ORACLE FILE (internal record of 2026-10-29 S6). The ports' XPath 4.0 parity is held
 ;;; to the generated XPath 4.0 grammar's reading (David, 2026-10-29, on
-;;; internal record plan-0035's questions). The export carries no QT4 universe, so this file
+;;; internal record of 2026-10-28's questions). The export carries no QT4 universe, so this file
 ;;; carries both IRs of each case body itself: the XPath 4.0 mode's
 ;;; (XQ::PARSE-XPATH-40) and src/parser's under :4.0, with the expression,
 ;;; a "same" flag and a parity line, in qt3-xpath-oracle.json's shape.
@@ -1413,7 +1414,7 @@
   "TEXT read by src/parser (PARSER:PARSE-XPATH, the generation in force)
    and translated in the case's static context, as CASE-JSON translates a
    universe body — but a refusal is its static error by the code it
-   raised (QT3-RAISED-CODE-OR, the reader bare: internal record plan-0568), as
+   raised (QT3-RAISED-CODE-OR, the reader bare: internal record of 2026-11-26), as
    XPATH-MODE-IR-JSON writes the XPath mode's — XPST0003 marked
    \"fallback\":true for a refusal naming none — so two refusals compare
    by code. NIL when the IR does not translate."
@@ -1452,17 +1453,17 @@
           (list set-name (qt::qt3-attr tc "name")
                 (and def (not (eq def :unresolved)) env-id)
                 text parser xpath (reverse (car *oracle-sink*))
-                ;; the static context the body was read in (internal record plan-0054 S6,
+                ;; the static context the body was read in (internal record of 2026-10-30 S6,
                 ;; Swift plan-0046 Q5): the environment's namespaces, the
                 ;; empty prefix its default element namespace, and whether
                 ;; the set is XQuery-only (XQuery's predeclared prefixes)
                 namespaces xquery-only))))))
 
 (defun export-qt4-oracle (output &key (verbose t) sets)
-  "Write qt4-xpath-oracle.json to OUTPUT (internal record plan-0037 S6): every qt4tests
+  "Write qt4-xpath-oracle.json to OUTPUT (internal record of 2026-10-29 S6): every qt4tests
    case the QT3 driver, pointed at QT4 (CALL-WITH-QT4-CORPUS), finds
-   applicable with one test — the XPath-route bodies internal record plan-0035 S5 and
-   internal record plan-0037 measured — its expression, the XPath 4.0 mode's IR (\"ir\"),
+   applicable with one test — the XPath-route bodies internal record of 2026-10-28 S5 and
+   internal record of 2026-10-29 measured — its expression, the XPath 4.0 mode's IR (\"ir\"),
    src/parser's under :4.0 (\"parser\"), \"same\" when the two JSON texts
    are one (a refusal is its static error by code), and its assertion
    operands read by the XPath 4.0 mode; per environment its selects; the
@@ -1533,7 +1534,7 @@
           (with-open-file (out output :direction :output :if-exists :supersede
                                       :if-does-not-exist :create :external-format :utf-8)
             ;; every member after the first on a line of its own: THE HEADER
-            ;; LAYOUT RULE, tools/export-manifest.lisp (internal record plan-0067 S3)
+            ;; LAYOUT RULE, tools/export-manifest.lisp (internal record of 2026-10-31 S3)
             (format out "{\"format\":\"qt4-xpath-oracle\",~%\"version\":4,~%\"grammar\":\"xpath-40\",~%\"start\":\"XPath\",~%")
             (format out "\"corpus\":{\"name\":\"qt4tests\",\"upstream\":~a,\"commit\":~a,\"digest\":~a},~%"
                     (json-string (getf corpus :upstream)) (json-string (getf corpus :commit))
@@ -1570,7 +1571,7 @@
           parity))))
 
 (defun export-qt4-universe (output &key (verbose t) sets outside)
-  "Write qt4-universe.json to OUTPUT (internal record plan-0054 S6; Swift plan-0046 Q6):
+  "Write qt4-universe.json to OUTPUT (internal record of 2026-10-30 S6; Swift plan-0046 Q6):
    the qt4tests universe a port's 4.0 evaluation is measured against —
    every applicable qt4tests case the CL engine passes on the XPath route
    that needs no schema, EXPORT-CASES' rules and shape (version 3,
@@ -1580,7 +1581,7 @@
    byte for byte (fb194c25…, 30,298 cases; measured here, the script
    itself reconstructed from its QUESTIONS 6). SETS, as QT4-CATALOG-SETS
    names them, narrows it, for a pin. OUTSIDE writes the applicable cases
-   CL does not pass instead (EXPORT-CASES :OUTSIDE; internal record plan-0374, decision
+   CL does not pass instead (EXPORT-CASES :OUTSIDE; internal record of 2026-11-18, decision
    620), subset \"qt4-outside-universe\". Returns (VALUES written read)."
   (unless (find-symbol "CALL-WITH-QT4-CORPUS" "CL-XML-VOCABULARIES/TEST")
     (load (asdf:system-relative-pathname :cl-xml-vocabularies "test/gate-40.lisp")))
@@ -1592,7 +1593,7 @@
 
 (defparameter +excluded-cases+
   '(("fn/transform" "fn-transform-27"
-     "Its verdict is decided by the clock, not by the engine: it compares the current-dateTime() two fn:transform compilations read into a static variable (`Slow the transform down a bit to ensure the times are different', the corpus's 2021 note) and expects false, so a run passes it only when the clock moved between them. Rust plan-0049 F1: 22,503 cases on one machine's first run, 22,502 on its second and on another machine's. Out of the universe by name, in every run (internal record plan-0054 S5); the same body in qt4tests."))
+     "Its verdict is decided by the clock, not by the engine: it compares the current-dateTime() two fn:transform compilations read into a static variable (`Slow the transform down a bit to ensure the times are different', the corpus's 2021 note) and expects false, so a run passes it only when the clock moved between them. Rust plan-0049 F1: 22,503 cases on one machine's first run, 22,502 on its second and on another machine's. Out of the universe by name, in every run (internal record of 2026-10-30 S5); the same body in qt4tests."))
   "(SET NAME REASON) for each case kept out of an exported universe BY NAME,
    whatever its verdict, because its membership would otherwise depend on
    the run (Rust plan-0049 P3a, R-C3; the orchestrator chose exclusion over
@@ -1613,11 +1614,11 @@
    other, QTTESTEMPTY empty) — read from that constant, the one owner, so
    the export cannot say other than what the cases were run with. A
    constant of the run, not of a case, so it crosses once per file, as the
-   version-3 header's \"environment-variables\" (internal record plan-0231, decision 375;
-   additive, decision 373) and since internal record plan-0307 (decision 475) the version-4
+   version-3 header's \"environment-variables\" (internal record of 2026-11-14, decision of 2026-11-09;
+   additive, decision of 2026-11-09) and since internal record of 2026-11-15 (decision of 2026-11-14) the version-4
    XQuery file's too, both by WRITE-ENVIRONMENT-VARIABLES-MEMBER: a port
    running environment-variable-005..007 from the export reads them there
-   (internal record plan-0220 Q3)."
+   (internal record of 2026-11-14 Q3)."
   (format nil "{~{~a~^,~}}"
           (loop for (name . value) in qt::+qt3-environment-variables+
                 collect (format nil "~a:~a" (json-string name) (json-string value)))))
@@ -1626,15 +1627,15 @@
   "Write the header member \"environment-variables\" — ENVIRONMENT-VARIABLES-JSON,
    the driver's constant — to OUT as a line of its own ending in `,' (THE
    HEADER LAYOUT RULE, tools/export-manifest.lisp). THE ONE WRITER of it:
-   EXPORT-CASES' version-3 header (internal record plan-0231, decision 375) and
-   EXPORT-XQUERY-CASES' version-4 header (internal record plan-0307, decision 475), so the
+   EXPORT-CASES' version-3 header (internal record of 2026-11-14, decision of 2026-11-09) and
+   EXPORT-XQUERY-CASES' version-4 header (internal record of 2026-11-15, decision of 2026-11-14), so the
    XQuery file says what the XPath files say. Additive in both (decision
    373): a reader that knows no more passes it by."
   (format out "\"environment-variables\":~a,~%" (environment-variables-json)))
 
 (defun outside-verdict (verdict)
   "CL's XPath-route VERDICT on a case outside the universe, as the \"cl\"
-   member writes it (internal record plan-0374, decision 620): \"fail\" or \"skip\", the
+   member writes it (internal record of 2026-11-18, decision of 2026-11-18): \"fail\" or \"skip\", the
    driver's word for any other."
   (case verdict
     (:fail "fail")
@@ -1662,10 +1663,10 @@
 
    ORACLE, a pathname, also writes there the oracle file, the XPath
    mode's IR of the same cases with its parity line (WRITE-ORACLE,
-   internal record plan-0035 S1); OUTPUT is written as without it.
+   internal record of 2026-10-28 S1); OUTPUT is written as without it.
 
-   OUTSIDE true writes the other side of the same line (internal record plan-0374,
-   decision 620): every applicable case, not excluded by name and needing
+   OUTSIDE true writes the other side of the same line (internal record of 2026-11-18,
+   decision of 2026-11-18): every applicable case, not excluded by name and needing
    no schema, that the CL engine judges on the XPath route and does NOT
    pass — the cases a port was never shown — each with CL's verdict as
    \"cl\" (OUTSIDE-VERDICT), so a port can be right where CL is wrong. The
@@ -1699,7 +1700,7 @@
                  (root (cl-xml-vocabularies/dom:document-element (qt::parse-qt3-file set-file)))
                  (xquery-only (qt::qt3-set-xquery-only-p root))
                  (set-collations (qt::qt3-set-default-collations root))
-                 ;; once per set, as the driver reads it (internal record plan-0154 S3)
+                 ;; once per set, as the driver reads it (internal record of 2026-11-09 S3)
                  (set-language (qt::qt3-default-language-dependency root)))
             (dolist (tc (qt::qt3-children root "test-case"))
               (incf seen)
@@ -1731,21 +1732,21 @@
     (with-open-file (out output :direction :output :if-exists :supersede
                                 :if-does-not-exist :create :external-format :utf-8)
       ;; every member after the first on a line of its own: THE HEADER
-      ;; LAYOUT RULE, tools/export-manifest.lisp (internal record plan-0067 S3)
+      ;; LAYOUT RULE, tools/export-manifest.lisp (internal record of 2026-10-31 S3)
       (format out "{\"format\":\"qt3-ir-cases\",~%\"version\":~d,~%\"subset\":~a,~%\"corpus\":~a,~%"
               *format-version* (json-string subset)
               (json-string (car (last (pathname-directory qt::*qt3-base-path*)))))
       (format out "\"virtual-root\":~a,~%" (json-string +virtual-root+))
-      ;; additive (internal record plan-0054 S5): the cases out by name, each with its
+      ;; additive (internal record of 2026-10-30 S5): the cases out by name, each with its
       ;; reason; version 2's header as it was, for a reader that knows no more
       (when (>= *format-version* 3)
         (format out "\"excluded\":[~{~a~^,~}],~%"
                 (loop for (set name reason) in (reverse excluded)
                       collect (format nil "{\"set\":~a,\"name\":~a,\"reason\":~a}"
                                       (json-string set) (json-string name) (json-string reason))))
-        ;; additive (internal record plan-0231, decision 375): the run's environment
+        ;; additive (internal record of 2026-11-14, decision of 2026-11-09): the run's environment
         ;; variables, the driver's own constant (ENVIRONMENT-VARIABLES-JSON),
-        ;; by its one writer (internal record plan-0307)
+        ;; by its one writer (internal record of 2026-11-15)
         (write-environment-variables-member out))
       (format out "\"documents\":{~%")
       (let ((first t))
@@ -1801,7 +1802,7 @@
   (export-cases :sets sets :output output :subset "hand" :verbose verbose :version version))
 
 ;;; ===================================================================
-;;; The XQuery cases (version 4, internal record plan-0027 S3)
+;;; The XQuery cases (version 4, internal record of 2026-10-28 S3)
 ;;; ===================================================================
 ;;;
 ;;; The ports parse XQuery once they have the reader (docs/backlog/
@@ -1810,10 +1811,10 @@
 ;;; port's generated parser. They go into a file of their own,
 ;;; qt3-xquery-cases.json, and leave the XPath files as version 3 wrote
 ;;; them, because a version-3 reader refuses any other version at the
-;;; header (Rust's Export::parse, internal record plan-0027 H4).
+;;; header (Rust's Export::parse, internal record of 2026-10-28 H4).
 
 (defparameter +export-version+ 4
-  "The version EXPORT-ALL writes by default. 4 (internal record plan-0027, 2026-10-28) is
+  "The version EXPORT-ALL writes by default. 4 (internal record of 2026-10-28, 2026-10-28) is
    3's three XPath files, unchanged and still labelled 3, and beside them
    qt3-xquery-cases.json (labelled 4) and the grammar the reader reads,
    xquery-grammar-31.json and xquery-grammar-40.json
@@ -1851,19 +1852,19 @@
    VALUE INNER), outermost first (XQ::MODULE-EXPRESSION-STAMP). Their
    values are settings, not IR, so a row carries them once as \"settings\"
    and the IR without them (PEEL-STAMPS). :REVALIDATION, XQUF 3.0 §3.1's
-   revalidation mode, joined with internal record plan-0480: a row whose module declares
+   revalidation mode, joined with internal record of 2026-11-23: a row whose module declares
    one carries it as the setting \"revalidation\".")
 
 (defparameter +carried-stamp-heads+ '(:prolog-namespaces)
   "Stamps a module's IR wears whose value a row already carries in a member
    of its own, so PEEL-STAMPS takes them off and records nothing: since
-   internal record plan-0088 S3, (:PROLOG-NAMESPACES BINDINGS IR) (XQ::PROLOG-NAMESPACES-STAMP),
+   internal record of 2026-11-05 S3, (:PROLOG-NAMESPACES BINDINGS IR) (XQ::PROLOG-NAMESPACES-STAMP),
    whose bindings are the row's \"namespaces\". Unpeeled, it hid the
    (:MAIN-MODULE …) inside it from MODULE-JSON-FIELDS, which wrote the whole
    module through IR->JSON: a declared variable without its value, a
    declared function as an fn: call, the row without its \"prolog\",
    \"settings\", \"externals\" and \"reads\" (Rust plan-0093, Swift plan-0094;
-   internal record plan-0096 S1). Every head the reader's stamp producers write is in this
+   internal record of 2026-11-06 S1). Every head the reader's stamp producers write is in this
    list or in +STAMP-HEADS+, or is :LANGUAGE-VERSION, which
    MODULE-JSON-FIELDS takes off first (TEST-PLAN-0096-STAMP-HEADS).")
 
@@ -1999,8 +2000,8 @@
    (:MODULE :prefix :uri :prolog DECLS) for a library, or the body alone
    when the prolog declares nothing. The members: \"language\", \"settings\"
    (every stamp, module-wide and per-expression, once — a library's, which
-   has no body, the stamps its declarations carry, written since internal record plan-0548,
-   decision 907, so a consumer knows its static context: until then a
+   has no body, the stamps its declarations carry, written since internal record of 2026-11-25,
+   decision of 2026-11-25, so a consumer knows its static context: until then a
    library's settings were peeled and written nowhere), \"library\" (its
    prefix and URI), \"prolog\" (DECLARATION-JSON each) and \"externals\" —
    the names of the external variables and whether the context item is
@@ -2031,7 +2032,7 @@
                                    collect (json-string ".")))))
           ;; a library's settings are the stamps its declarations carry,
           ;; the plist DECLARED-EXPRESSION-JSON held each of them to
-          ;; (internal record plan-0548, decision 907); none when no declaration carries an
+          ;; (internal record of 2026-11-25, decision of 2026-11-25); none when no declaration carries an
           ;; expression
           (when (and library (not (eq (car *module-settings*) :unset)))
             (setf settings (car *module-settings*)))
@@ -2067,7 +2068,7 @@
    array, or NIL when it has none: per module its target namespace, its
    file (a document of the export, read as bytes) and the reader's IR of
    it (MODULE-JSON-FIELDS), or \"refused\" with the code the reader raised
-   (QT3-RAISED-CODE-OR, the reader bare: internal record plan-0568) — for a refusal naming
+   (QT3-RAISED-CODE-OR, the reader bare: internal record of 2026-11-26) — for a refusal naming
    none (a module file the corpus lacks), the condition's type, marked
    \"fallback\":true."
   (let ((dir (directory-namestring (qt::qt3-path set-file))))
@@ -2115,7 +2116,29 @@
                       (and features (format nil "\"features\":~a"
                                             (format nil "[~{~a~^,~}]" (mapcar #'json-string features))))))))
 
-(defun xquery-case-json (tc root set-file environments &key set-collations set-language)
+(defun parameter-document-ref (ir static-base)
+  "The file the output:parameter-document of a main module's IR names,
+   registered in *DOCUMENTS* by its path under the corpus, as its JSON
+   string, or NIL when the module declares none (or names an absolute
+   URI, or a file the corpus lacks). XQuery 3.1 §2.2.4 Serialization:
+   the value `is treated as a URI literal' and `the value is a location
+   hint'; the processor reads it where the result is serialized
+   (XQ::SERIALIZE-QUERY-RESULT, PARAMETER-DOCUMENT-PARAMETERS). The hint
+   is resolved against STATIC-BASE, the query's own file
+   (QT3-QUERY-STATIC-BASE), as a port's loader resolves a module hint
+   against the row's \"base\", so the document is where that loader
+   already reads: the export's \"documents\" (internal record of 2026-12-07, decision of 2026-12-07;
+   until then the Rust port carried the seven files as a supplement,
+   its internal record of 2026-12-06 F1)."
+  (let ((hint (cdr (assoc "parameter-document"
+                          (cl-xml-vocabularies/xquery::query-serialization-parameters ir)
+                          :test #'equal))))
+    (and (stringp hint) (plusp (length hint))
+         (not (cl-xml-vocabularies/fn::parse-uri-scheme hint))
+         (let ((ref (document-ref hint (directory-namestring static-base))))
+           (and (string/= ref "null") ref)))))
+
+(defun xquery-case-json (tc root set-file environments &key set-collations set-language parameter-documents)
   "One case of the XQuery universe as JSON, in CASE-JSON's row shape —
    name, set, expr, env, base, xpath10, default-collation, dependencies,
    reads, ir, expect, unsupported — with what an XQuery case needs beside
@@ -2130,9 +2153,11 @@
    with a code the case expects is written as that static error, the
    front end's verdict crossing as XPST0003 does for an XPath case; one it
    refuses otherwise has null IR and \"unsupported\" \"reader: CODE\". The
-   code is QT3-RAISED-CODE-OR's, the reader bare (internal record plan-0568): a refusal
+   code is QT3-RAISED-CODE-OR's, the reader bare (internal record of 2026-11-26): a refusal
    naming no code is the code \"\", and the row (or the static-error node)
-   says so with \"fallback\":true."
+   says so with \"fallback\":true. With PARAMETER-DOCUMENTS, the file the
+   query's output:parameter-document names joins the export's documents
+   (PARAMETER-DOCUMENT-REF; internal record of 2026-12-07), the row itself unchanged."
   (let* ((name (qt::qt3-attr tc "name"))
          (set-name (subseq set-file 0 (- (length set-file) 4)))
          (qt::*qt3-current-set-file* set-file)
@@ -2142,7 +2167,7 @@
          (result-elem (qt::qt3-child tc "result"))
          (unsupported nil)
          ;; the reader's refusal named no code: its "reader: " reason is
-         ;; QT3-RAISED-CODE-OR's fallback, marked (internal record plan-0568)
+         ;; QT3-RAISED-CODE-OR's fallback, marked (internal record of 2026-11-26)
          (reader-fallback nil))
     (multiple-value-bind (def base-dir env-id) (environment-of tc root set-file)
       (let* ((namespaces (and (not (eq def :unresolved)) (environment-namespaces def)))
@@ -2175,7 +2200,7 @@
                                                (type-of form))))))
                        nil)
                      (error (c)
-                       ;; the reader bare (internal record plan-0568): its failure raised; a
+                       ;; the reader bare (internal record of 2026-11-26): its failure raised; a
                        ;; refusal naming no code the fallback "", marked
                        (multiple-value-bind (code fallback) (qt::qt3-raised-code-or c "")
                          (multiple-value-bind (codes wildcard) (and result-elem (qt::qt3-collect-error-codes result-elem))
@@ -2193,9 +2218,10 @@
                                 nil)))))))
                (*static-namespaces* (reader-namespaces module-namespaces environment-namespaces))
                (expect (and result-elem (case-expectation result-elem)))
-               (base (virtual-uri (qt::qt3-query-static-base
-                                   (and test-elem (qt::qt3-attr test-elem "file"))
-                                   set-file)))
+               (static-base (qt::qt3-query-static-base
+                             (and test-elem (qt::qt3-attr test-elem "file"))
+                             set-file))
+               (base (virtual-uri static-base))
                (reads (and reader-ir
                            (handler-case
                                (literal-reads-json
@@ -2208,8 +2234,13 @@
                              (error () nil))))
                ;; bare: a module's refusal is its own (CASE-MODULES-JSON); a
                ;; failure that leaves it ends the export, never a `modules:
-               ;; TYPE' reason (internal record plan-0582, decision 972)
+               ;; TYPE' reason (internal record of 2026-11-27, decision of 2026-11-26)
                (modules (case-modules-json tc set-file)))
+          ;; the file its output:parameter-document names, among the
+          ;; documents (internal record of 2026-12-07): only when the caller asks — both exports
+          ;; do since internal record of 2026-12-07 (decision of 2026-12-07)
+          (when (and parameter-documents reader-ir)
+            (parameter-document-ref reader-ir static-base))
           (unless expect
             (setf unsupported
                   (or unsupported
@@ -2236,16 +2267,20 @@
                   (and unsupported (json-string unsupported))
                   reader-fallback))))))
 
-(defun export-xquery-cases (&key sets (output "qt3-xquery-cases.json") (verbose t))
+(defun export-xquery-cases (&key sets (output "qt3-xquery-cases.json") (verbose t)
+                                 (parameter-documents t))
   "Write the QT3 XQUERY universe of SETS (the band's sets, XQUERY-BAND-SETS,
    when NIL) to OUTPUT, version 5 (version 4's rows, and `\"fallback\":true'
-   beside a code that is a tool's fallback, internal record plan-0568; decision 971,
-   internal record plan-0536): every case the CL driver passes in its
+   beside a code that is a tool's fallback, internal record of 2026-11-26; decision of 2026-11-26,
+   internal record of 2026-11-27): every case the CL driver passes in its
    XQuery band (XQUERY-VERDICTS) that needs no schema (NEEDS-SCHEMA-P),
    each with the reader's IR (XQUERY-CASE-JSON), in EXPORT-CASES' layout —
    {format, version, subset, corpus, virtual-root, grammars,
-   environment-variables (internal record plan-0307, decision 475), documents, environments,
-   cases} — so one decoder reads both files. The band's cases and the XPath
+   environment-variables (internal record of 2026-11-15, decision of 2026-11-14), documents, environments,
+   cases} — so one decoder reads both files. Since internal record of 2026-12-07 (decision
+   1575) the documents hold, beside the files the rows read, each file a
+   case's output:parameter-document names (PARAMETER-DOCUMENT-REF);
+   PARAMETER-DOCUMENTS NIL leaves them out, the file as before it. The band's cases and the XPath
    universe's are disjoint: the band runs a case only when the XPath route
    does not (an XQuery-only case, or one the XPath parser refuses).
 
@@ -2268,7 +2303,7 @@
           (let* ((verdicts (xquery-verdicts set-file))
                  (root (cl-xml-vocabularies/dom:document-element (qt::parse-qt3-file set-file)))
                  (set-collations (qt::qt3-set-default-collations root))
-                 ;; once per set, as the driver reads it (internal record plan-0154 S3)
+                 ;; once per set, as the driver reads it (internal record of 2026-11-09 S3)
                  (set-language (qt::qt3-default-language-dependency root)))
             (dolist (tc (qt::qt3-children root "test-case"))
               (incf seen)
@@ -2280,7 +2315,8 @@
                   (t
                    (let ((json (xquery-case-json tc root set-file environments
                                                  :set-collations set-collations
-                                                 :set-language set-language)))
+                                                 :set-language set-language
+                                                 :parameter-documents parameter-documents)))
                      (when (search "\"unsupported\":" json) (incf unsupported))
                      (push json entries)
                      (incf written)))))))))
@@ -2288,14 +2324,14 @@
     (with-open-file (out output :direction :output :if-exists :supersede
                                 :if-does-not-exist :create :external-format :utf-8)
       ;; every member after the first on a line of its own: THE HEADER
-      ;; LAYOUT RULE, tools/export-manifest.lisp (internal record plan-0067 S3)
-      ;; version 5 since internal record plan-0536 (decision 971): version 4's rows, and
-      ;; `"fallback":true' beside a code that is a tool's fallback (internal record plan-0568)
+      ;; LAYOUT RULE, tools/export-manifest.lisp (internal record of 2026-10-31 S3)
+      ;; version 5 since internal record of 2026-11-27 (decision of 2026-11-26): version 4's rows, and
+      ;; `"fallback":true' beside a code that is a tool's fallback (internal record of 2026-11-26)
       (format out "{\"format\":\"qt3-xquery-cases\",~%\"version\":5,~%\"subset\":\"xquery\",~%\"corpus\":~a,~%"
               (json-string (car (last (pathname-directory qt::*qt3-base-path*)))))
       (format out "\"virtual-root\":~a,~%\"grammars\":[\"xquery-grammar-31.json\",\"xquery-grammar-40.json\"],~%"
               (json-string +virtual-root+))
-      ;; additive (internal record plan-0307, decision 475): the run's environment
+      ;; additive (internal record of 2026-11-15, decision of 2026-11-14): the run's environment
       ;; variables, as the version-3 files carry them, by the same writer
       (write-environment-variables-member out)
       (format out "\"documents\":{~%")
@@ -2329,7 +2365,7 @@
 
 (defun emit-generated-tables (dir)
   "Write the generated tables the ports compile into DIR/generated/
-   (internal record plan-0054 S4; Rust plan-0049 P2): tools/emit-rust.lisp's EMIT-ALL into
+   (internal record of 2026-10-30 S4; Rust plan-0049 P2): tools/emit-rust.lisp's EMIT-ALL into
    generated/rust/ and tools/emit-swift.lisp's into generated/swift/
    (XDMGenerated/, XDM/, XPath/, its three targets). Answers the files
    written, as EXPORT-ALL's manifest rows (PATH KIND EMITTER VERSION).
@@ -2349,12 +2385,12 @@
                   "tools/emit-swift.lisp"))))
 
 ;;; ===================================================================
-;;; The update cases with their pending update lists (internal record plan-0443,
-;;; decision 717(a); internal record plan-0433 R1): every upd/ row of the qt4 catalogue
+;;; The update cases with their pending update lists (internal record of 2026-11-21,
+;;; decision of 2026-11-21(a); internal record of 2026-11-21 R1): every upd/ row of the qt4 catalogue
 ;;; and every XQUF pin cell, each with the lists the engine applied
 ;;; (`updates', tools/pul-wire.lisp's form, version 2) and the trees after
 ;;; each (`after'), so a port is judged as a RECEIVER of each list and as
-;;; an EVALUATOR of each query, each half alone (internal record plan-0433 F1 (b)).
+;;; an EVALUATOR of each query, each half alone (internal record of 2026-11-21 F1 (b)).
 ;;; ===================================================================
 
 (defparameter +xquf-pins+
@@ -2365,9 +2401,9 @@
     "TEST-PLAN-0362-XQUF-FLAG-AND-LIBRARIES" "TEST-PLAN-0373-XQUF-REPLACE-THEN-DELETE"
     "TEST-PLAN-0367-UPDATING-SET-BY-NAME" "TEST-PLAN-0432-PUT-PARAMS" "TEST-PLAN-0440-APPLY-ATOMIC")
   "The XQUF pins whose cells the update export carries, in the
-   cl-xml-vocabularies/test package: the fifteen internal record plan-0432 S1 counted
-   (internal record plan-0432 (s1-pins.txt)), internal record plan-0432's own and
-   internal record plan-0440's — every pin that evaluates XQuery Update.")
+   cl-xml-vocabularies/test package: the fifteen internal record of 2026-11-21 S1 counted
+   (internal record of 2026-11-21), internal record of 2026-11-21's own and
+   internal record of 2026-11-21's — every pin that evaluates XQuery Update.")
 
 (defun pul-wire (name &rest args)
   "Call NAME of tools/pul-wire.lisp with ARGS, the tool loaded on first
@@ -2383,7 +2419,7 @@
    corpus written under +VIRTUAL-ROOT+, the temporary directory as {tmp}/
    (a pin writes its fixtures there, XQUF G1's schema among them), and a
    directory a pin made for itself under /tmp with a name of its own
-   choosing (internal record plan-0362's, internal record plan-0367's: cxvp362…) as {tmp}/{dir}/."
+   choosing (internal record of 2026-11-18's, internal record of 2026-11-18's: cxvp362…) as {tmp}/{dir}/."
   (flet ((swap (text from to)
            (loop for i = (search from text)
                  while i
@@ -2406,7 +2442,7 @@
    way, and NIL for one the driver VALIDATED (@validation strict or lax):
    the receiver parses a named source itself from the export's document,
    which no parse makes typed, so a validated source's base carries its
-   typed tree instead (pul-wire's BASE-JSON), as internal record plan-0443 S2 found the
+   typed tree instead (pul-wire's BASE-JSON), as internal record of 2026-11-21 S2 found the
    28 rows of upd/RevalidationDeclarationSkip.xml need."
   (let ((def (and tc (environment-of tc root set-file))))
     (when (and def (not (eq def :unresolved)))
@@ -2469,18 +2505,18 @@
 
 (defun xquf-xqueryx-json (text)
   "The canonical XQueryX of TEXT, a query of the update export, as a JSON
-   value (internal record plan-0496, decision 808): the document EMIT-XQUERYX writes from
+   value (internal record of 2026-11-23, decision of 2026-11-23): the document EMIT-XQUERYX writes from
    the reader's IR and its prolog namespaces (XQ:PARSE-XQUERY's two
    values), as a string — the update forms as XQUF 3.0 Appendix E spells
    them, the facility loaded — or {\"no-standard-spelling\": REASON} for a
    form XQUF 3.0 Appendix E.1 cannot spell (XQUERYX-NO-STANDARD-SPELLING:
    transform with whose modify is no single update expression, `invoke
-   updating' over no named function reference of its arity; internal record plan-0501,
-   decision 815), REASON what the schema holds where the form needs more —
+   updating' over no named function reference of its arity; internal record of 2026-11-24,
+   decision of 2026-11-23), REASON what the schema holds where the form needs more —
    a port compares such a row by its text — or {\"refused\": REASON}:
    `emit: HEAD' for a form the emitter has no emitter for (an XQuery 4.0
    head, …), `reader: CODE' for a text the reader refuses (QT3-RAISED-CODE-OR,
-   the reader bare: internal record plan-0568 — for a refusal naming no code its type, and
+   the reader bare: internal record of 2026-11-26 — for a refusal naming no code its type, and
    \"fallback\":true in the object). The text still
    drives execution; this is its expected parse."
   (flet ((refused (reason) (format nil "{\"refused\":~a}" (json-string reason))))
@@ -2494,7 +2530,7 @@
               (refused (format nil "emit: ~(~s~)" (cl-xml-vocabularies/xqueryx:xqueryx-emit-unsupported-head c))))
             ;; the emitter's own defect, never the reader's
             (error (c) (refused (format nil "emit-error: ~(~a~)" (type-of c))))))
-      ;; the reader bare (internal record plan-0568): its failure raised; a refusal naming
+      ;; the reader bare (internal record of 2026-11-26): its failure raised; a refusal naming
       ;; no code its type, the object marked "fallback":true
       (error (c)
         (multiple-value-bind (code fallback) (qt::qt3-raised-code-or c (type-of c))
@@ -2504,26 +2540,26 @@
 (defun xquf-export-now ()
   "The current dateTime every query of the update export sees, in place of
    the clock: 2026-01-01T12:34:56Z, the instant the Rust stylesheet ratchet
-   and engine-gaps' pin already fix (internal record plan-0665, decision 1149). XQuery 3.1
+   and engine-gaps' pin already fix (internal record of 2026-11-30, decision of 2026-11-30). XQuery 3.1
    §2.1.2: `Current dateTime. This information represents an
    implementation-dependent point in time during the processing of a
    query, and includes an explicit timezone' — so one fixed for the whole
    export is a conforming choice, and fn-put-101's `<test
-   it='{current-date()}'/>' stores the same date whatever the day (internal record plan-0664
+   it='{current-date()}'/>' stores the same date whatever the day (internal record of 2026-11-30
    F2: the file's bytes changed at 00:00 UTC). Its timezone is the implicit
    one the export runs under, UTC (*DEFAULT-IMPLICIT-TIMEZONE-MINUTES*)."
   (cl-xml-vocabularies/datetime::%make-datetime :year 2026 :month 1 :day 1 :hours 12 :minutes 34
                                                 :seconds 56 :timezone 0))
 
 (defun export-xquf-cases (&key sets (pins +xquf-pins+) (output "qt4-xquf-cases.json") (verbose t))
-  "Write the update cases to OUTPUT (internal record plan-0443, decision 717(a)): EVERY
+  "Write the update cases to OUTPUT (internal record of 2026-11-21, decision of 2026-11-21(a)): EVERY
    test case of SETS (the qt4 catalogue's upd/ sets when NIL) as a row of
    the XQuery form (XQUERY-CASE-JSON's members, the qt4 driver's
    `verdict', a multi-step case's earlier queries as `steps'), and every
    cell of PINS (+XQUF-PINS+: each outermost XQ:EVALUATE-XQUERY call a pin
    makes) as a row {pin, cell, query, error} — and `scraped' true after
    `error' when that is pul-wire's scrape of a condition carrying no code,
-   as an `after' then carries it (internal record plan-0563); each row with `updates' and
+   as an `after' then carries it (internal record of 2026-11-26); each row with `updates' and
    `after' (XQUF-LISTS-MEMBERS) taken through the qt4 driver's own mutable
    sources (XQUF-SET-CAPTURES) or the pin's own evaluation (pul-wire's
    CAPTURE-CELLS). A case the XQuery band does not reach (inapplicable,
@@ -2533,21 +2569,21 @@
    environments, cases, pin-cells}, each member after the first on a line
    of its own — format \"xquf-cases\", version 4, the lists in pul-wire's
    version 2, the `pul-format' xquf-pul version 3. VERSION 4 with XQUF-PUL
-   3 (internal record plan-0536, decision 946) declares the `scraped' mark (internal record plan-0563): an
+   3 (internal record of 2026-11-27, decision of 2026-11-26) declares the `scraped' mark (internal record of 2026-11-26): an
    AFTER's `error', and a pin cell row's, that is pul-wire's scrape of a
    condition carrying no code — a message, never a code — marked
    `\"scraped\":true'; the lists themselves are version 2's, byte for byte,
-   and still say so. VERSION 3 (internal record plan-0548, decisions 906 and 907) adds to every
+   and still say so. VERSION 3 (internal record of 2026-11-25, decisions of 2026-11-25 and 2026-11-25) adds to every
    row whose main module declares no revalidation mode `revalidation' skip
    in its `settings' — the default its main module now carries in its own
    static context (XQUF 3.0 §5.6), written with the facility on — and to
    each library module of a row's `modules' its own `settings', the stamps
    its declarations carry (MODULE-JSON-FIELDS); a row's lists and every
-   other member as version 2 wrote them. VERSION 2 (internal record plan-0496, decision 808) adds to every case row
+   other member as version 2 wrote them. VERSION 2 (internal record of 2026-11-23, decision of 2026-11-23) adds to every case row
    `xqueryx', the canonical XQueryX of its `expr', and beside `steps' a
    `steps-xqueryx' of the same length, each a document's text,
    {\"no-standard-spelling\": REASON} for a form XQUF 3.0 Appendix E.1
-   cannot spell (internal record plan-0501: a port compares that text by its text), or
+   cannot spell (internal record of 2026-11-24: a port compares that text by its text), or
    {\"refused\": REASON} (XQUF-XQUERYX-JSON); version 1 had neither. The
    text still drives execution; the XQueryX is the expected parse. A pin
    cell row has neither. Answers two plists of counts, the cases' and the pin cells':
@@ -2555,16 +2591,16 @@
    :REASONS ((REASON . N) …); and the lists applied outside every pin cell.
    Every query runs at one current dateTime and in one implicit timezone
    (XQUF-EXPORT-NOW, UTC; XQuery 3.1 §2.1.2), so the file is the same bytes
-   on any day: until internal record plan-0665 (decision 1149) fn-put-101's stored
-   current-date() moved it at 00:00 UTC (internal record plan-0664 F2)."
+   on any day: until internal record of 2026-11-30 (decision of 2026-11-30) fn-put-101's stored
+   current-date() moved it at 00:00 UTC (internal record of 2026-11-30 F2)."
   (unless (find-symbol "CALL-WITH-QT4-CORPUS" "CL-XML-VOCABULARIES/TEST")
     (load (asdf:system-relative-pathname :cl-xml-vocabularies "test/gate-40.lisp")))
   (pul-wire :json-text :null)
   (let ((*documents* (make-hash-table :test #'equal))
         (*format-version* 4)
         ;; ONE INSTANT AND ONE TIMEZONE for every query the export runs, the
-        ;; case rows' and the pin cells' (XQuery 3.1 §2.1.2; internal record plan-0665,
-        ;; decision 1149): whatever a caller or the clock would give
+        ;; case rows' and the pin cells' (XQuery 3.1 §2.1.2; internal record of 2026-11-30,
+        ;; decision of 2026-11-30): whatever a caller or the clock would give
         (cl-xml-vocabularies/fn::*fixed-current-datetime* (xquf-export-now))
         (cl-xml-vocabularies/fn:*default-implicit-timezone-minutes* 0)
         (environments (make-hash-table :test #'equal))
@@ -2598,7 +2634,7 @@
                               (capture (gethash name captures))
                               ;; bare, as EXPORT-XQUERY-CASES calls it: a failure
                               ;; that leaves it (a reader's) ends the export, never
-                              ;; a `row: TYPE' row (internal record plan-0582, decision 972)
+                              ;; a `row: TYPE' row (internal record of 2026-11-27, decision of 2026-11-26)
                               (row (xquery-case-json tc root set-file environments
                                                      :set-collations set-collations
                                                      :set-language set-language))
@@ -2607,7 +2643,7 @@
                                            collect (string-trim '(#\Space #\Tab #\Newline #\Return)
                                                                 (or (qt::qt3-test-query test) ""))))
                               (steps (mapcar #'json-string (butlast texts)))
-                              ;; internal record plan-0496: each text's canonical XQueryX, read
+                              ;; internal record of 2026-11-23: each text's canonical XQueryX, read
                               ;; under the case's XML version as its `ir' is
                               (xqueryx (let ((cl-xml-vocabularies/fn::*xml-character-version*
                                                (or (qt::qt3-case-xml-version tc) "1.0")))
@@ -2639,7 +2675,7 @@
                   do (multiple-value-bind (members refused) (rewritten (lambda () (xquf-lists-members (getf cell :lists))))
                        (tally pin-counts (getf cell :lists) refused)
                        ;; `scraped': the cell's error is pul-wire's scrape of
-                       ;; a condition carrying no code (internal record plan-0563)
+                       ;; a condition carrying no code (internal record of 2026-11-26)
                        (push (format nil "{\"pin\":~a,\"cell\":~d,\"query\":~a,\"error\":~a~:[~;,\"scraped\":true~]~a}"
                                      (json-string (string-downcase name)) i
                                      (json-string (xquf-virtual-text (princ-to-string (getf cell :query))))
@@ -2652,10 +2688,10 @@
     (ensure-directories-exist output)
     (with-open-file (out output :direction :output :if-exists :supersede
                                 :if-does-not-exist :create :external-format :utf-8)
-      ;; THE HEADER LAYOUT RULE, tools/export-manifest.lisp (internal record plan-0067 S3)
-      ;; version 2 since internal record plan-0496: a row's `xqueryx' and `steps-xqueryx';
-      ;; 3 since internal record plan-0548: a row's and a library's own settings; 4 and
-      ;; pul-format 3 since internal record plan-0536 (decision 946): an AFTER's `scraped'
+      ;; THE HEADER LAYOUT RULE, tools/export-manifest.lisp (internal record of 2026-10-31 S3)
+      ;; version 2 since internal record of 2026-11-23: a row's `xqueryx' and `steps-xqueryx';
+      ;; 3 since internal record of 2026-11-25: a row's and a library's own settings; 4 and
+      ;; pul-format 3 since internal record of 2026-11-27 (decision of 2026-11-26): an AFTER's `scraped'
       (format out "{\"format\":\"xquf-cases\",~%\"version\":4,~%\"subset\":\"xquf\",~%")
       (format out "\"pul-format\":{\"format\":\"xquf-pul\",\"version\":3},~%\"corpus\":~a,~%\"virtual-root\":~a,~%"
               (json-string (or corpus "")) (json-string +virtual-root+))
@@ -2708,7 +2744,7 @@
    evaluation had in scope. NIL for a pin cell, a case not found, or an
    environment with none. The export carries no schema (ENVIRONMENT-JSON
    lists <schema> as `unmodelled'): a receiver holds its schemas as it
-   parses its sources, itself (internal record plan-0508)."
+   parses its sources, itself (internal record of 2026-11-24)."
   (let ((set (pul-wire :jget row "set"))
         (name (pul-wire :jget row "name")))
     (when (and (stringp set) (stringp name))
@@ -2734,7 +2770,7 @@
    (XQUF 3.0 §5.6). The row's `settings' revalidation is its MAIN module's, a
    statement for no list: revalidate-valtrans-ins-003's main module
    declares skip and its library module, whose copy modify made the row's
-   one list, strict (decision 852, internal record plan-0521; internal record plan-0500 F4). ROW is the
+   one list, strict (decision of 2026-11-24, internal record of 2026-11-24; internal record of 2026-11-24 F4). ROW is the
    row the lists are read from."
   (declare (ignore row))
   (mapcar (lambda (u) (pul-wire :jget u "revalidation")) updates))
@@ -2747,14 +2783,14 @@
    receiver's own bases — a source parsed fresh from the file's document,
    its state carried from list to list, a carried tree rebuilt, a row with
    a list in strict or lax revalidated against its environment's schemas
-   (XQUF-ROW-SCHEMAS; internal record plan-0508), each list handed the mode the export
-   states for it (XQUF-LIST-MODES; internal record plan-0521) — give the
+   (XQUF-ROW-SCHEMAS; internal record of 2026-11-24), each list handed the mode the export
+   states for it (XQUF-LIST-MODES; internal record of 2026-11-24) — give the
    engine's AFTER for every list (its error, its trees, its stored texts).
    Answers a plist: :ROWS read, :EXPORTED (rows with lists), :LISTS,
    :SAME, :DIFFERING (lists), :RE-ENCODE-FAILED (rows), :DIFFERS, the first
    differing ((ROW-NAME . LIST-INDEX) GOT WANT) …, newest last; :EXCLUDED,
    every list whose AFTER is a `fault' ((ROW-NAME . LIST-INDEX) FAULT) —
-   neither same nor differing, named (internal record plan-0456, internal record plan-0444 R4)."
+   neither same nor differing, named (internal record of 2026-11-22, internal record of 2026-11-22 R4)."
   (let* ((text (uiop:read-file-string path :external-format :utf-8))
          (form (pul-wire :read-json text))
          (documents (pul-wire :jget form "documents"))
@@ -2785,7 +2821,7 @@
                                   (base64-octets (pul-wire :jget document "base64")))))))
                        (loop for verdict in (handler-case
                                                 ;; a row with a list in strict or lax: the schemas
-                                                ;; its host holds, under their scope (internal record plan-0508)
+                                                ;; its host holds, under their scope (internal record of 2026-11-24)
                                                 (multiple-value-bind (schemas scope)
                                                     (and (notevery (lambda (u) (equal (pul-wire :jget u "revalidation") "skip"))
                                                                    (rest updates))
@@ -2795,7 +2831,7 @@
                                                     (pul-wire :receive-updates (rest updates) (rest after) #'source-root
                                                               :schemas schemas
                                                               ;; each list handed the mode the export
-                                                              ;; states for it (internal record plan-0521)
+                                                              ;; states for it (internal record of 2026-11-24)
                                                               :modes (xquf-list-modes row (rest updates)))))
                                               ;; a receiver that cannot even start (a base it cannot
                                               ;; rebuild, a source it cannot parse): every list differs
@@ -2834,13 +2870,13 @@
     counts))
 
 (defun revalidate-owed-file (handover output &key (verbose t))
-  "The CL half of the Rust receiver's handover (internal record plan-0522, decision 853).
+  "The CL half of the Rust receiver's handover (internal record of 2026-11-24, decision of 2026-11-24).
    HANDOVER is a file of one JSON object a line, as the port's ratchet
    writes it ($PUL_OWED_OUT): a row's `set' and `name', a `list' index and
    the list's `owed' form (`xquf-owed'). Each is revalidated by pul-wire's
    REVALIDATE-OWED under the schemas the CL host holds for its row and
    their scope (XQUF-ROW-SCHEMAS), as CHECK-XQUF-EXPORT receives a strict or
-   lax list (internal record plan-0508), and written to OUTPUT a line each, its `owed'
+   lax list (internal record of 2026-11-24), and written to OUTPUT a line each, its `owed'
    replaced by the `answer' (the ratchet's $PUL_REVALIDATED). Answers a
    plist: :LISTS read, :TREES (answered with trees), :ERRORS ((CODE .
    COUNT) …), :RAISED, each list REVALIDATE-OWED refused (LABEL MESSAGE),
@@ -2885,6 +2921,176 @@
             do (format t "  REFUSED ~a: ~a~%" label message)))
     counts))
 
+;;; ===================================================================
+;;; The public conformance catalogue's QT half (internal record of 2026-12-06; decisions
+;;; 1383, 1464)
+;;; ===================================================================
+;;;
+;;; data/conformance-catalogue/qt/ (internal record of 2026-12-06) holds the census plans'
+;;; text-derived cells in qt4tests' catalogue format. Its answers are the
+;;; TEXT's, not the engine's, so this export keeps EVERY case — the universes
+;;; above keep only the cases CL passes — and writes no CL verdict: a port
+;;; judges each case by the catalogue's own result, with a booking of its own.
+
+(defparameter +catalogue-virtual-root+ "file:///conformance-catalogue/qt/"
+  "The catalogue export's virtual root: what +VIRTUAL-ROOT+ is for the QT3
+   corpus, for the catalogue's qt/ directory.")
+
+(defparameter +catalogue-40-specs+ '("XQ40" "XQ40+" "XP40" "XP40+")
+  "The spec dependency values that make a catalogue case a 4.0 one.")
+
+(defun catalogue-case-version (tc set-root)
+  "\"4.0\" when every spec dependency value TC declares — else its set's,
+   SET-ROOT — is a 4.0 one (+CATALOGUE-40-SPECS+), else \"3.1\": the pass of
+   the label conformance-catalogue that runs it (CONFORMANCE-CATALOGUE-QT-OUTCOMES:
+   an XQ31 case runs at 3.1, an XQ40+ case at 4.0). Read from the case's
+   declaration, not from the engine's applicability, so a case whose feature
+   the engine lacks is still exported, in its version."
+  (flet ((specs (element)
+           (loop for d in (qt::qt3-children element "dependency")
+                 when (equal (qt::qt3-attr d "type") "spec")
+                   append (remove "" (uiop:split-string (qt::qt3-attr d "value") :separator " ")
+                                  :test #'string=))))
+    (let ((values (or (specs tc) (specs set-root))))
+      (if (and values (every (lambda (v) (member v +catalogue-40-specs+ :test #'string=)) values))
+          "4.0"
+          "3.1"))))
+
+(defun catalogue-digest (root)
+  "The catalogue directory ROOT's digest: the SHA-256 of its files' `SHA256
+   PATH' lines (shasum's), sorted by path, PATH relative to ROOT — the tree
+   digest the Swift port's frozen rows use (FrozenExportTests.treeDigest).
+   (VALUES hex file-count)."
+  (let* ((true (truename root))
+         (digest-file (find-symbol "DIGEST-FILE" "IRONCLAD"))
+         (digest-sequence (find-symbol "DIGEST-SEQUENCE" "IRONCLAD"))
+         (hex (find-symbol "BYTE-ARRAY-TO-HEX-STRING" "IRONCLAD"))
+         (rows (sort (loop for p in (directory (merge-pathnames "**/*.*" true))
+                           unless (uiop:directory-pathname-p p)
+                             collect (cons (enough-namestring p true)
+                                           (funcall hex (funcall digest-file :sha256 p))))
+                     #'string< :key #'car))
+         (text (format nil "~{~a~}" (loop for (path . sha) in rows
+                                          collect (format nil "~a  ~a~%" sha path)))))
+    (values (funcall hex (funcall digest-sequence :sha256
+                                  (sb-ext:string-to-octets text :external-format :utf-8)))
+            (length rows))))
+
+(defun export-catalogue-cases (output &key (root "data/conformance-catalogue/qt/") (verbose t)
+                                           (parameter-documents t))
+  "Write qt-catalogue-cases.json to OUTPUT (internal record of 2026-12-06; decisions of 2026-12-05, 2026-12-06):
+   EVERY case of the public conformance catalogue's QT half (ROOT, relative to
+   the project, qt4tests' catalogue format; internal record of 2026-12-06), each with the
+   catalogue's own expected result, so a port judges it by the TEXT's answer
+   with a booking of its own. The rows are qt3-xquery-cases.json's
+   (XQUERY-CASE-JSON, version 5: the expression, environment, dependencies,
+   \"spec\" and \"features\" — the Update Facility's XQUpdate among them —
+   modules, the reader's IR and the expectation by ASSERTION->JSON), each with
+   \"language-version\", \"3.1\" or \"4.0\" (CATALOGUE-CASE-VERSION), and read
+   with the switches the label conformance-catalogue runs that version with
+   (CALL-WITH-CONFORMANCE-CATALOGUE-QT: at 3.1 the XQuery band on and the
+   Update Facility on, at 4.0 CALL-WITH-QT4-CORPUS's). No row carries a CL
+   verdict, and ccx:spec-anchor is not read. Cases are written in the
+   catalogue's order, each exactly once.
+   The header: format \"qt-catalogue-cases\" version 1, \"row-version\" 5,
+   \"corpus\" conformance-catalogue-qt-DIGEST12 and \"catalogue\" {root, files,
+   digest} (CATALOGUE-DIGEST: the bytes the cases were read from, so a pin
+   holds the catalogue whatever commit carries it), \"update-facility\" true,
+   \"versions\" (the count at each), the run's environment variables, then
+   documents, environments and cases, THE HEADER LAYOUT RULE's layout.
+   PARITY: every test-case of the catalogue is written once, or this errors.
+   PARAMETER-DOCUMENTS (default true since internal record of 2026-12-07, decision of 2026-12-07): the file
+   a case's output:parameter-document names is among the documents, keyed by
+   its path, as EXPORT-XQUERY-CASES carries them (internal record of 2026-12-07); NIL writes the
+   export as it was before, the documents member without them.
+   Returns (VALUES written read)."
+  (unless (find-symbol "CALL-WITH-CONFORMANCE-CATALOGUE-QT" "CL-XML-VOCABULARIES/TEST")
+    (let ((r (asdf:system-source-directory :cl-xml-vocabularies)))
+      (load (merge-pathnames "test/gate-40.lisp" r))
+      (load (merge-pathnames "test/conformance-catalogue-tests.lisp" r))))
+  (let* ((call (find-symbol "CALL-WITH-CONFORMANCE-CATALOGUE-QT" "CL-XML-VOCABULARIES/TEST"))
+         (sets-of (find-symbol "QT4-CATALOG-SETS" "CL-XML-VOCABULARIES/TEST"))
+         (dir (uiop:ensure-directory-pathname (asdf:system-relative-pathname :cl-xml-vocabularies root)))
+         (*documents* (make-hash-table :test #'equal))
+         (*format-version* 4)
+         (+virtual-root+ +catalogue-virtual-root+)
+         (environments (make-hash-table :test #'equal))
+         (rows (make-hash-table :test #'equal))
+         (order '())
+         (versions (list (cons "3.1" 0) (cons "4.0" 0)))
+         (unsupported 0))
+    (multiple-value-bind (digest files) (catalogue-digest dir)
+      ;; each pass reads every case and writes those of its version, in the
+      ;; static context that version's run gives it
+      (dolist (pass '((31 . "3.1") (40 . "4.0")))
+        (funcall call (car pass)
+                 (lambda ()
+                   (dolist (set-file (funcall sets-of))
+                     (let* ((set-root (cl-xml-vocabularies/dom:document-element (qt::parse-qt3-file set-file)))
+                            (set-collations (qt::qt3-set-default-collations set-root))
+                            (set-language (qt::qt3-default-language-dependency set-root)))
+                       (dolist (tc (qt::qt3-children set-root "test-case"))
+                         (let ((key (cons set-file (qt::qt3-attr tc "name")))
+                               (version (catalogue-case-version tc set-root)))
+                           (when (string= (cdr pass) "3.1")
+                             (push key order))
+                           (when (string= version (cdr pass))
+                             (when (gethash key rows)
+                               (error "qt3-export: catalogue case ~a/~a twice" (car key) (cdr key)))
+                             (let ((json (xquery-case-json tc set-root set-file environments
+                                                           :set-collations set-collations
+                                                           :set-language set-language
+                                                           :parameter-documents parameter-documents)))
+                               (when (search "\"unsupported\":" json) (incf unsupported))
+                               (incf (cdr (assoc version versions :test #'string=)))
+                               (setf (gethash key rows)
+                                     (format nil "~a,\"language-version\":~a}"
+                                             (subseq json 0 (1- (length json)))
+                                             (json-string version))))))))))
+                 :root dir))
+      (setf order (nreverse order))
+      ;; PARITY: every case read is written, once
+      (let ((missing (remove-if (lambda (k) (gethash k rows)) order)))
+        (when (or missing (/= (length order) (hash-table-count rows)))
+          (error "qt3-export parity failure (catalogue): read ~a test-cases, wrote ~a~@[; not written: ~{~a~^, ~}~]"
+                 (length order) (hash-table-count rows)
+                 (mapcar (lambda (k) (format nil "~a/~a" (car k) (cdr k))) (subseq missing 0 (min 10 (length missing)))))))
+      (ensure-directories-exist output)
+      (with-open-file (out output :direction :output :if-exists :supersede
+                                  :if-does-not-exist :create :external-format :utf-8)
+        ;; every member after the first on a line of its own: THE HEADER
+        ;; LAYOUT RULE, tools/export-manifest.lisp (internal record of 2026-10-31 S3)
+        (format out "{\"format\":\"qt-catalogue-cases\",~%\"version\":1,~%\"row-version\":5,~%\"subset\":\"conformance-catalogue\",~%")
+        (format out "\"corpus\":~a,~%" (json-string (format nil "conformance-catalogue-qt-~a" (subseq digest 0 12))))
+        (format out "\"catalogue\":{\"root\":~a,\"files\":~d,\"digest\":~a},~%"
+                (json-string root) files (json-string digest))
+        (format out "\"virtual-root\":~a,~%\"grammars\":[\"xquery-grammar-31.json\",\"xquery-grammar-40.json\"],~%"
+                (json-string +virtual-root+))
+        (format out "\"update-facility\":true,~%")
+        (format out "\"versions\":{~{~a~^,~}},~%"
+                (loop for (v . n) in versions collect (format nil "~a:~d" (json-string v) n)))
+        (write-environment-variables-member out)
+        (format out "\"documents\":{~%")
+        (let ((first t))
+          (dolist (rel (sort (loop for k being the hash-keys of *documents* collect k) #'string<))
+            (format out "~:[,~%~;~]~a:{\"base64\":\"~a\"}" first (json-string rel)
+                    (base64-file (gethash rel *documents*)))
+            (setf first nil)))
+        (format out "},~%\"environments\":{~%")
+        (let ((first t))
+          (dolist (id (sort (loop for k being the hash-keys of environments collect k) #'string<))
+            (format out "~:[,~%~;~]~a:~a" first (json-string id) (gethash id environments))
+            (setf first nil)))
+        (format out "},~%\"cases\":[~%~{~a~^,~%~}~%]}~%"
+                (mapcar (lambda (k) (gethash k rows)) order)))
+      (when verbose
+        (format t "~&exported ~a catalogue case~:P (~{~a~^, ~}; ~a with a named unsupported part) to ~a~%"
+                (length order) (loop for (v . n) in versions collect (format nil "~a at ~a" n v))
+                unsupported (file-namestring output))
+        (format t "  catalogue ~a: ~a file~:P, digest ~a; ~a environment~:P, ~a document~:P~%"
+                root files digest (hash-table-count environments) (hash-table-count *documents*)))
+      (values (hash-table-count rows) (length order)))))
+
 (defun export-all (directory &key (verbose t) (version +export-version+) (tables t))
   "The files the ports read, into DIRECTORY (Swift's
    Tests/XPathTests/Resources/): qt3-universe.json, every catalogue set;
@@ -2894,41 +3100,45 @@
    version 3 writes them, and beside them qt3-xquery-cases.json
    (EXPORT-XQUERY-CASES) and the reader's grammar,
    xquery-grammar-31.json and xquery-grammar-40.json
-   (tools/emit-xquery-grammar.lisp) — and, since internal record plan-0031 S2, the XPath
+   (tools/emit-xquery-grammar.lisp) — and, since internal record of 2026-10-28 S2, the XPath
    3.1 REC's grammar, xquery-grammar-xpath-31.json, for a port's XPath
    mode; qt3-xquery-cases.json's \"grammars\" still names the two it is
-   read by. Since internal record plan-0035 S1, also qt3-xpath-oracle.json: the universe
+   read by. Since internal record of 2026-10-28 S1, also qt3-xpath-oracle.json: the universe
    read by that XPath mode, with its parity against qt3-universe.json
-   (WRITE-ORACLE); the other files are written as before. Since internal record plan-0037
+   (WRITE-ORACLE); the other files are written as before. Since internal record of 2026-10-29
    S6, also qt4-xpath-oracle.json: the qt4tests corpus's XPath-route case
    bodies read by the XPath 4.0 mode and by src/parser under 4.0, with
    their parity (EXPORT-QT4-ORACLE). VERSION 3 or 2 writes the three XPath
    files of that version and nothing else, for a reader that knows no more.
 
-   Since internal record plan-0054 S6, also qt4-universe.json (EXPORT-QT4-UNIVERSE), the
+   Since internal record of 2026-10-30 S6, also qt4-universe.json (EXPORT-QT4-UNIVERSE), the
    qt4tests universe the ports measure 4.0 against (Swift plan-0046 Q6).
-   Since internal record plan-0374 (decision 620), also qt3-outside-universe.json and
+   Since internal record of 2026-11-18 (decision of 2026-11-18), also qt3-outside-universe.json and
    qt4-outside-universe.json: every applicable case of each corpus that CL
    does NOT pass, each with CL's verdict (EXPORT-CASES :OUTSIDE), so a port
    judges the cases it was never shown; the universes written as before.
-   Since internal record plan-0443 (decision 717(a)), also qt4-xquf-cases.json
+   Since internal record of 2026-11-21 (decision of 2026-11-21(a)), also qt4-xquf-cases.json
    (EXPORT-XQUF-CASES): every upd/ row of the qt4 catalogue and every XQUF
    pin cell, each with the pending update lists the engine applied and
    the trees after each (tools/pul-wire.lisp's form, version 2), written
    after the other corpus files and changing none of them.
-   Since internal record plan-0489 (decision 790), also xquery-update-grammar.json and
+   Since internal record of 2026-11-23 (decision of 2026-11-23), also xquery-update-grammar.json and
    xquery-update-categories.json beside the grammars (EMIT-XQUF in
    tools/emit-xquery-grammar.lisp): the update facility's grammar delta
    and its category walker as data, kind \"grammar\".
-   Since internal record plan-0054 S4 (Rust plan-0049 P1, P2), VERSION 4 also writes, FIRST,
+   Since internal record of 2026-12-06 (decisions of 2026-12-05, 2026-12-06), also qt-catalogue-cases.json
+   (EXPORT-CATALOGUE-CASES): every case of the public conformance
+   catalogue's QT half with the catalogue's own expected result, written
+   after the update cases and changing no other file.
+   Since internal record of 2026-10-30 S4 (Rust plan-0049 P1, P2), VERSION 4 also writes, FIRST,
    before any case runs, the generated tables under generated/
    (EMIT-GENERATED-TABLES; TABLES NIL leaves them out), and LAST
    export-manifest.json (tools/export-manifest.lisp): every file this call
    wrote — and no other — with its SHA-256, size, kind, engine revision and
-   emitter. Since internal record plan-0067 S3 every JSON file it writes, the manifest
+   emitter. Since internal record of 2026-10-31 S3 every JSON file it writes, the manifest
    included, follows THE HEADER LAYOUT RULE (tools/export-manifest.lisp:
    every top-level member after the first begins a line of its own), and
-   EXPORT-ALL errors on a file that does not. Since internal record plan-0096 S2b, VERSION 4
+   EXPORT-ALL errors on a file that does not. Since internal record of 2026-11-06 S2b, VERSION 4
    also copies specs/functions-and-operators-40.xml, the F&O 4.0 draft the
    engine's 4.0 signatures are derived from, into DIR/specs/ byte for byte,
    kind \"spec\"; the generated tables carry CL's F&O 4.0 signature index
@@ -2958,23 +3168,26 @@
         (export-xquery-cases :output (wrote "qt3-xquery-cases.json" "export") :verbose verbose)
         (export-qt4-oracle (wrote "qt4-xpath-oracle.json" "export") :verbose verbose)
         (export-qt4-universe (wrote "qt4-universe.json" "export") :verbose verbose)
-        ;; the other side of each universe's line (internal record plan-0374, decision 620):
+        ;; the other side of each universe's line (internal record of 2026-11-18, decision of 2026-11-18):
         ;; every applicable case CL does not pass, with CL's verdict
         (export-cases :output (wrote "qt3-outside-universe.json" "export") :verbose verbose
                       :subset "outside-universe" :outside t)
         (export-qt4-universe (wrote "qt4-outside-universe.json" "export") :verbose verbose
                              :outside t)
-        ;; the update cases with the lists the engine applied (internal record plan-0443,
-        ;; decision 717(a)): every upd/ row and XQUF pin cell — after the
+        ;; the update cases with the lists the engine applied (internal record of 2026-11-21,
+        ;; decision of 2026-11-21(a)): every upd/ row and XQUF pin cell — after the
         ;; other corpus files, since the pins it runs write their fixtures
         (export-xquf-cases :output (wrote "qt4-xquf-cases.json" "export") :verbose verbose)
+        ;; the public conformance catalogue's QT half, every case with the
+        ;; catalogue's own answer (internal record of 2026-12-06, decisions of 2026-12-05 and 2026-12-06)
+        (export-catalogue-cases (wrote "qt-catalogue-cases.json" "export") :verbose verbose)
         (unless (let ((p (find-package "CL-XML-VOCABULARIES/XQUERY-GRAMMAR-JSON")))
                   (and p (fboundp (find-symbol "EMIT-ALL" p))))
           (load (asdf:system-relative-pathname :cl-xml-vocabularies "tools/emit-xquery-grammar.lisp")))
         (dolist (path (funcall (find-symbol "EMIT-ALL" "CL-XML-VOCABULARIES/XQUERY-GRAMMAR-JSON") dir))
           (push (list path "grammar" "tools/emit-xquery-grammar.lisp" nil) written))
         ;; the update facility's grammar delta and category table beside
-        ;; them (internal record plan-0489, decision 790): the ports generate their update
+        ;; them (internal record of 2026-11-23, decision of 2026-11-23): the ports generate their update
         ;; readers and walkers from these as their readers from the above
         (dolist (path (funcall (find-symbol "EMIT-XQUF" "CL-XML-VOCABULARIES/XQUERY-GRAMMAR-JSON") dir))
           (push (list path "grammar" "tools/emit-xquery-grammar.lisp" nil) written))
@@ -2983,7 +3196,7 @@
         ;; (Swift's Sources/XPath/FunctionSignatures40.generated.swift,
         ;; tools/fo40-signatures.py) holds it to the manifest's row by path,
         ;; and a draft adopted here is red in the port at its next re-pin
-        ;; (Swift plan-0094 S2, plan-0082 Q2; internal record plan-0096 S2b). Not JSON, so
+        ;; (Swift plan-0094 S2, plan-0082 Q2; internal record of 2026-11-06 S2b). Not JSON, so
         ;; its emitter version is stated here.
         (let ((spec (asdf:system-relative-pathname :cl-xml-vocabularies
                                                    "specs/functions-and-operators-40.xml"))
@@ -2994,7 +3207,7 @@
         (unless (let ((p (find-package "CL-XML-VOCABULARIES/EXPORT-MANIFEST")))
                   (and p (fboundp (find-symbol "WRITE-EXPORT-MANIFEST" p))))
           (load (asdf:system-relative-pathname :cl-xml-vocabularies "tools/export-manifest.lisp")))
-        ;; THE HEADER LAYOUT RULE (tools/export-manifest.lisp, internal record plan-0067 S3):
+        ;; THE HEADER LAYOUT RULE (tools/export-manifest.lisp, internal record of 2026-10-31 S3):
         ;; every JSON file written, judged before the manifest vouches for it,
         ;; and the manifest after it is written
         (flet ((judge (path)

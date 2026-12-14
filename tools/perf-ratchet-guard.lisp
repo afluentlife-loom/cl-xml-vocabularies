@@ -105,44 +105,47 @@
    constructed: each row is one real gate or standalone run.")
 
 (defparameter +standalone+
-  '(("var-for" 1.6280) ("var-let-for" 2.7854) ("format-number" 2.4874)
-    ("fn-string" 2.5308) ("fn-strings" 5.8541) ("fn-numeric" 2.4878)
+  '(("var-for" 1.5896) ("var-let-for" 2.7024) ("format-number" 2.4874)
+    ("fn-string" 2.2479) ("fn-strings" 5.8541) ("fn-numeric" 2.4878)
     ("xslt-vars" 2.6901) ("xslt-params" 4.7605) ("as-items" 0.4062)
-    ("as-calls" 1.3548) ("scan-tags" 1.4063))
+    ("as-calls" 1.2242) ("scan-tags" 1.2072))
   "The TOP standalone :INSTRUCTIONS ratio of each row over ten fresh
    images (impl and xslt loaded, nothing run), M4 Max at cf912ba3,
    2026-10-15 (afl-sw S1). Re-recorded with the switch of method; the
    wall-clock figures this table held (var-for 1.872, 2026-09-01) were on
    the other scale. The first six rows were re-recorded 2026-11-10 at
-   5e729c79, the same way, with their baselines (decision 117); var-for,
+   5e729c79, the same way, with their baselines (decision of 2026-11-10); var-for,
    var-let-for, xslt-vars and xslt-params 2026-11-27 at 17ac39fd (decision
-   998, internal record plan-0593); format-number, fn-string, fn-strings and fn-numeric
-   2026-11-28 at 64120a48, the top of thirteen fresh images (decision 1024,
-   internal record plan-0607); var-for, var-let-for, format-number, fn-string, as-items
+   998, internal record of 2026-11-27); format-number, fn-string, fn-strings and fn-numeric
+   2026-11-28 at 64120a48, the top of thirteen fresh images (decision of 2026-11-28,
+   internal record of 2026-11-28); var-for, var-let-for, format-number, fn-string, as-items
    and as-calls 2026-12-01 at 8aad0219 (play/i381), the top of thirteen
-   fresh images (decision 1167); fn-strings, fn-numeric and scan-tags
-   2026-12-01 at d6cc38bf (play/i383), the same way (decision 1168). Every
+   fresh images (decision of 2026-11-30); fn-strings, fn-numeric and scan-tags
+   2026-12-01 at d6cc38bf (play/i383), the same way (decision of 2026-12-01);
+   var-for, var-let-for, fn-string, as-calls and scan-tags 2026-12-05 at
+   d55aaae76 (play/i415), the same way (decision of 2026-12-01). Every
    ceiling must keep the full *HEADROOM* over its
    row's figure here: the baseline is the top over every image STATE,
    which is at least the top over fresh images.")
 
 (defparameter +worst-in-gate+
-  '(("var-for" 1.6368) ("var-let-for" 2.7927) ("format-number" 2.5189)
-    ("fn-string" 2.5299) ("fn-strings" 5.8773) ("fn-numeric" 2.5008)
+  '(("var-for" 1.5977) ("var-let-for" 2.7095) ("format-number" 2.5189)
+    ("fn-string" 2.2543) ("fn-strings" 5.8773) ("fn-numeric" 2.5008)
     ("xslt-vars" 2.6964) ("xslt-params" 4.7729) ("as-items" 0.4096)
-    ("as-calls" 1.3582) ("scan-tags" 1.4116))
+    ("as-calls" 1.2303) ("scan-tags" 1.2096))
   "The worst :INSTRUCTIONS ratio of each row in an image that had RUN
    SUITES first — the gate's situation — over seven readings in three
    such states (two suites; two suites plus 1.5 GB live; the whole afl
    shard), M4 Max at cf912ba3, 2026-10-15 (afl-sw S1); the first six rows
-   re-recorded the same way at 5e729c79, 2026-11-10 (decision 117), and
+   re-recorded the same way at 5e729c79, 2026-11-10 (decision of 2026-11-10), and
    var-for, var-let-for, xslt-vars and xslt-params at 17ac39fd, 2026-11-27
-   (decision 998, internal record plan-0593), and format-number, fn-string, fn-strings and
-   fn-numeric at 64120a48, 2026-11-28 (decision 1024, internal record plan-0607), and
+   (decision of 2026-11-27, internal record of 2026-11-27), and format-number, fn-string, fn-strings and
+   fn-numeric at 64120a48, 2026-11-28 (decision of 2026-11-28, internal record of 2026-11-28), and
    var-for, var-let-for, format-number, fn-string, as-items and as-calls
-   at 8aad0219 (play/i381), 2026-12-01 (decision 1167), and fn-strings,
+   at 8aad0219 (play/i381), 2026-12-01 (decision of 2026-11-30), and fn-strings,
    fn-numeric and scan-tags at d6cc38bf (play/i383), 2026-12-01 (decision
-   1168). A
+   1168), and var-for, var-let-for, fn-string, as-calls and scan-tags at
+   d55aaae76 (play/i415), 2026-12-05 (decision of 2026-12-01). A
    ceiling below one of these is a ceiling that will flap.
 
    WHY A SECOND TABLE. Under :INSTRUCTIONS a fresh image repeats to
@@ -161,35 +164,38 @@
 
 (defparameter +heterogeneous-cores+
   '(;; row            P-core  E-core  demotion-tolerant-with-current-ceiling
-    ("var-for"          1.6277  1.6365  t)
-    ("var-let-for"      2.7849  2.7851  t)
+    ("var-for"          1.5891  1.5977  t)
+    ("var-let-for"      2.7019  2.7024  t)
     ("format-number"    2.4818  2.4918  t)
-    ("fn-string"        2.5205  2.5371  t)
+    ("fn-string"        2.2436  2.2523  t)
     ("fn-strings"       5.8526  5.8638  t)
     ("fn-numeric"       2.4872  2.4895  t)
     ("xslt-vars"        2.6894  2.6928  t)
     ("xslt-params"      4.7589  4.7705  t)
     ("as-items"         0.4033  0.4036  t)
-    ("as-calls"         1.3505  1.3534  t)
-    ("scan-tags"        1.4057  1.4065  t))
+    ("as-calls"         1.2239  1.2256  t)
+    ("scan-tags"        1.2026  1.2036  t))
   "Every row's :INSTRUCTIONS ratio on the performance and the efficiency
    cores of the Apple M4 Max (12 P / 4 E), re-measured 2026-10-15 (afl-sw
    S2) with the switch of method: P is the median of the ten fresh S1
    images, E the WORSE of two fresh images under `taskpolicy -b' (which
    %CORE-CLASS-DEMOTED-P reported as demoted, both times). The first six
-   rows re-measured the same way at 5e729c79, 2026-11-10 (decision 117);
+   rows re-measured the same way at 5e729c79, 2026-11-10 (decision of 2026-11-10);
    var-for, var-let-for, xslt-vars and xslt-params at 17ac39fd, 2026-11-27
-   (decision 998, internal record plan-0593), E from two images that put themselves in the
+   (decision of 2026-11-27, internal record of 2026-11-27), E from two images that put themselves in the
    background state (setpriority PRIO_DARWIN_BG, what `taskpolicy -b' sets);
    format-number, fn-string, fn-strings and fn-numeric the same way at
-   64120a48, 2026-11-28 (decision 1024, internal record plan-0607); var-for, var-let-for,
+   64120a48, 2026-11-28 (decision of 2026-11-28, internal record of 2026-11-28); var-for, var-let-for,
    format-number, fn-string, as-items and as-calls the same way at
-   8aad0219 (play/i381), 2026-12-01 (decision 1167): P the median of ten
+   8aad0219 (play/i381), 2026-12-01 (decision of 2026-11-30): P the median of ten
    fresh images, E the worse of two background-state images, both
    reported demoted; fn-strings, fn-numeric and scan-tags the same way at
-   d6cc38bf (play/i383), 2026-12-01 (decision 1168); var-for, xslt-vars
-   and xslt-params at e00782838 (play/i384), 2026-12-01 (decision 1181,
-   the standing rule), in all three tables.
+   d6cc38bf (play/i383), 2026-12-01 (decision of 2026-12-01); var-for, xslt-vars
+   and xslt-params at e00782838 (play/i384), 2026-12-01 (decision of 2026-12-01,
+   the standing rule), in all three tables; var-for, var-let-for,
+   fn-string, as-calls and scan-tags at d55aaae76 (play/i415), 2026-12-05
+   (decision of 2026-12-01), P the median of ten fresh images, E the worse of two
+   background-state images.
 
    UNDER INSTRUCTIONS EVERY ROW TOLERATES A DEMOTION. E reads -0.22% to
    +0.73% from P — inside the image-state band *HEADROOM* is sized for —
@@ -213,7 +219,7 @@
    (an uncalibrated chip, a degraded run, a demotion): RUN calibrates and
    measures every row before that reason zeroes the verdict, so on the full
    tables each such cell paid a whole run — three of them, about 3.4 runs
-   with the rest, 442.7 s of gate i69a (internal record plan-0146, review G5). One row is
+   with the rest, 442.7 s of gate i69a (internal record of 2026-11-09, review G5). One row is
    still a row: it is measured, can qualify for `tighten' advice (the
    degraded cell's *TIGHTEN-SLACK* 1.5 makes it), and is counted in the raw
    pair, so each cell's claim is asked of the same code."
@@ -265,7 +271,7 @@
       ;; *HOST-FACTORS* is DATA, so it is checked like the baseline table:
       ;; one reference host, a factor for every case on every other host,
       ;; no factor for a case that does not exist, and every factor inside
-      ;; the band a MEASUREMENT lands in (0.8-1.3; the M4 Max read
+      ;; the band a MEASUREMENT lands in (0.8-1.3; the Apple M4 Max machine read
       ;; 1.04-1.12). A factor of 2 is somebody widening a ceiling.
       (let* ((table (symbol-value (find-symbol "*HOST-FACTORS*" "PERF-RATCHET")))
              (names (mapcar #'first
@@ -302,7 +308,7 @@
                         (funcall (find-symbol "HOST-REFUSAL" "PERF-RATCHET"))))
                (r (progv (list chip) (list "No Such Chip")
                     (let ((*standard-output* out))
-                      ;; one synthetic row, not every table (internal record plan-0146)
+                      ;; one synthetic row, not every table (internal record of 2026-11-09)
                       (%on-one-synthetic-row
                        (lambda ()
                          (multiple-value-list (funcall (find-symbol "RUN" "PERF-RATCHET") :verbose nil)))))))
@@ -414,7 +420,7 @@
                                 (find-symbol "*TIGHTEN-SLACK*" "PERF-RATCHET"))
                           (list 0 1.5)
                      (let ((*standard-output* out))
-                       ;; one synthetic row, not every table (internal record plan-0146):
+                       ;; one synthetic row, not every table (internal record of 2026-11-09):
                        ;; under *TIGHTEN-SLACK* 1.5 it qualifies for the
                        ;; advice, so the suppression is still asked
                        (%on-one-synthetic-row
@@ -458,7 +464,7 @@
             (let* ((out (make-string-output-stream))
                    (r (progv (list assume) (list t)
                         (let ((*standard-output* out))
-                          ;; one synthetic row, not every table (internal record plan-0146)
+                          ;; one synthetic row, not every table (internal record of 2026-11-09)
                           (%on-one-synthetic-row
                            (lambda () (multiple-value-list (funcall runner :verbose nil)))))))
                    (text (get-output-stream-string out)))
@@ -691,13 +697,13 @@
                ;; 300,000), must fail; as committed it must pass. Measured:
                ;; +5% reads 2.2500 against 2.2180, where the wall-clock
                ;; method at its old 15% ceiling (2.6536 on this host) passed
-               ;; +5% at 2.2889. internal record plan-0158 made var-for cheaper and +5% read
+               ;; +5% at 2.2889. internal record of 2026-11-09 made var-for cheaper and +5% read
                ;; GREEN under 2.2180 (m5-cc); re-recorded 2026-11-10
-               ;; (decision 117), +5% reads 2.1836 against 2.1635 in a fresh
+               ;; (decision of 2026-11-10), +5% reads 2.1836 against 2.1635 in a fresh
                ;; image, and the old row restored reds this cell again.
-               ;; internal record plan-0576's repair made var-for 4.5% cheaper and +5% read
+               ;; internal record of 2026-11-26's repair made var-for 4.5% cheaper and +5% read
                ;; GREEN under 2.1635 (i341); re-recorded 2026-11-27 (decision
-               ;; 998, internal record plan-0593), +5% reads 2.1165 against 2.0864 on the M4
+               ;; 998, internal record of 2026-11-27), +5% reads 2.1165 against 2.0864 on the Apple M4 Max machine
                ;; Max.
                ;; A 2% step is reported as DRIFT, not RED —
                ;; see *HEADROOM* for why that is this instrument's floor in

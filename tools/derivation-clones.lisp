@@ -173,7 +173,7 @@
    COLLECT. Until 2026-10-18 THEREIS counted only beside a bare RETURN, so
    fn:key's `(remove-if-not (lambda (n) (loop for a = n then (parent-node
    a) while a thereis (eq a top))) …)' read as a FIXPOINT and DC:GATE
-   counted it a second ROOT (WSL's finding, 6eb05cdc)."
+   counted it a second ROOT (the x86-64 Linux machine's finding, 6eb05cdc)."
   (some (lambda (fbody)
           (some (lambda (form)
                   (and (consp form) (sf:stok-p (car form))
@@ -290,12 +290,12 @@
    fn:document('') path (the stylesheet document, §12.1). A consumer
    outside this set fails the gate for human review.
 
-   Reviewed 2026-12-01 (i384): copy-xpath-runtime, since internal record plan-0685 R7
+   Reviewed 2026-12-01 (i384): copy-xpath-runtime, since internal record of 2026-12-01 R7
    a slot-by-slot copier, reads the source-document slot only to COPY it
    into the new runtime — the same value the runtime already carried, never
    a global default served for an absent argument; not a provenance leak.
 
-   Reviewed 2026-12-02 (i387): refill-xpath-runtime, since internal record plan-0700 R1
+   Reviewed 2026-12-02 (i387): refill-xpath-runtime, since internal record of 2026-12-02 R1
    the dispatch loop's refill of the one runtime it owns, reads the
    source-document slot only to set it into that runtime slot by slot, as
    copy-xpath-runtime copies it — never a default for an absent argument;

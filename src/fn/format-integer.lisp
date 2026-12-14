@@ -32,22 +32,25 @@
       (if negative-p (concatenate 'string "-" s) s))))
 
 (defun %fmt-int-roman (n upper-p)
-  "Render N (positive) as Roman numerals. Returns \"\" for N<=0."
-  (when (zerop n) (return-from %fmt-int-roman "0"))
-  (let ((negative-p (minusp n))
-        (n (abs n))
-        (pairs '((1000 . "M") (900 . "CM") (500 . "D") (400 . "CD")
-                 (100  . "C") (90  . "XC") (50  . "L") (40  . "XL")
-                 (10   . "X") (9   . "IX") (5   . "V") (4   . "IV")
-                 (1    . "I")))
-        (out (make-string-output-stream)))
-    (when negative-p (write-char #\- out))
-    (dolist (p pairs)
-      (loop while (>= n (car p)) do
-        (write-string (cdr p) out)
-        (decf n (car p))))
-    (let ((s (get-output-stream-string out)))
-      (if upper-p s (string-downcase s)))))
+  "N in roman numerals when 1 <= N <= 3999, else NIL: the caller then formats
+   N as the token 1 would. F&O 3.1 §4.6.1 (and XSLT 3.0 §12.4, in the same
+   words): a sequence may have `implementation-defined lower and upper
+   bounds', the upper `not less than 1000', and `Numbers that fall outside
+   this range must be formatted using the format token 1'; its roman
+   expansion is `indicative but not prescriptive'. 3999 (MMMCMXCIX) is the
+   largest number standard roman numerals write — there is no symbol above
+   M — and is xsl:number's bound (ROMAN-NUMERAL), so the engine gives one
+   answer at both doors. Until internal record of 2026-12-12 this wrote any N, 4000 as MMMM."
+  (when (<= 1 n 3999)
+    (let ((out (make-string-output-stream)))
+      (loop for (value . numeral) in '((1000 . "M") (900 . "CM") (500 . "D") (400 . "CD")
+                                       (100 . "C") (90 . "XC") (50 . "L") (40 . "XL")
+                                       (10 . "X") (9 . "IX") (5 . "V") (4 . "IV") (1 . "I"))
+            do (loop while (>= n value)
+                     do (write-string numeral out)
+                        (decf n value)))
+      (let ((s (get-output-stream-string out)))
+        (if upper-p s (string-downcase s))))))
 
 (defun %fmt-int-decimal (n min-width)
   "Render N in base-10 zero-padded to MIN-WIDTH. Negative numbers get
@@ -271,12 +274,13 @@ VARIANT is :ordinal, :cardinal or NIL; DETAIL the parenthesised string."
       (%fodf1310 picture "the format modifier must match ^([co](\\(.+\\))?)?[at]?$"))
     (values variant detail)))
 
-(defun %nd-p (c) (eq (sb-unicode:general-category c) :Nd))
+(defun %nd-p (c) (string= (text:general-category (char-code c)) "Nd"))
 
 (defun %grouping-sign-p (c)
   "`a ·character· whose Unicode category is other than Nd, Nl, No, Lu, Ll,
 Lt, Lm or Lo'."
-  (not (member (sb-unicode:general-category c) '(:Nd :Nl :No :Lu :Ll :Lt :Lm :Lo))))
+  (not (member (text:general-category (char-code c)) '("Nd" "Nl" "No" "Lu" "Ll" "Lt" "Lm" "Lo")
+               :test #'string=)))
 
 (defun %mandatory-digit-sign-p (c radix)
   "Is C a mandatory-digit-sign? With no RADIX, `a character in Unicode
@@ -435,8 +439,9 @@ modifier still adds N's own suffix (QT4 format-integer-40-017: 21 with
       ((find-if #'%nd-p token) (decimal (%fmt-digit-pattern n picture token)))
       ((string= token "a") (%fmt-int-alpha n nil))
       ((string= token "A") (%fmt-int-alpha n t))
-      ((string= token "i") (%fmt-int-roman n nil))
-      ((string= token "I") (%fmt-int-roman n t))
+      ;; outside 1-3999 %FMT-INT-ROMAN is NIL, and N falls through to the token 1
+      ((and (string= token "i") (%fmt-int-roman n nil)))
+      ((and (string= token "I") (%fmt-int-roman n t)))
       ;; Word pictures: w lower, W upper, Ww title-case; `;o` for
       ;; ordinal words (first / Twenty-First / ...). $language selects the
       ;; words (INT-WORDS-IN-LANGUAGE); the detail string is the variant.

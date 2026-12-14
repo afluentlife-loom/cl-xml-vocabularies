@@ -16,7 +16,7 @@
 (push (uiop:getcwd) asdf:*central-registry*)
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))

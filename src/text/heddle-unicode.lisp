@@ -32,25 +32,25 @@
 ;;;;                      (HEDDLE-CONTEXT-CHARSETS, wrapped as
 ;;;;                      CHAR-PROPERTY-TEST is). Without it \w answered
 ;;;;                      from 15.1.0 and \b beside it from cl-unicode's
-;;;;                      13.0: 5,901 code points (internal record plan-0423, internal record plan-0467);
+;;;;                      13.0: 5,901 code points (internal record of 2026-11-22, internal record of 2026-11-22);
 ;;;;   *CASE-FOLD-PROVIDER* (special) the fold table the i flag compares
 ;;;;                      characters by, its case-variants
 ;;;;                      (spec:fn-40#flags “Flags”) — set here to hand
 ;;;;                      heddle the run's version's simple case folding
 ;;;;                      (CaseFolding.txt, C and S, in each table set;
-;;;;                      SEAM-CASE-FOLDS, decisions 748 and 821), with
+;;;;                      SEAM-CASE-FOLDS, decisions of 2026-11-22 and 2026-11-23), with
 ;;;;                      the rows where it and the spec's case-variant
-;;;;                      disagree (+CASE-VARIANT-FOLDS+, decision 834;
+;;;;                      disagree (+CASE-VARIANT-FOLDS+, decision of 2026-11-24;
 ;;;;                      U+03D1 / U+03F4, which no fold can part, named
-;;;;                      there; internal record plan-0509). heddle
+;;;;                      there; internal record of 2026-11-25). heddle
 ;;;;                      builds a warm literal's or range's preimages from
 ;;;;                      the table it is handed and keeps them per table,
 ;;;;                      so neither CASE-FOLD-CHAR nor %FOLD-TABLE is
-;;;;                      wrapped (internal record plan-0468 wrapped both; internal record plan-0503).
+;;;;                      wrapped (internal record of 2026-11-23 wrapped both; internal record of 2026-11-24).
 ;;;;                      Without it the i flag answered cl-unicode 13.0's
 ;;;;                      lowercase mapping at every version: the 40 case
 ;;;;                      pairs 14.0 added unmatched at 15.1.0, Georgian
-;;;;                      Mtavruli matched at 9.0.0 (internal record plan-0468).
+;;;;                      Mtavruli matched at 9.0.0 (internal record of 2026-11-23).
 ;;;;
 ;;;; A node records the database it was compiled under, so its charset —
 ;;;; built later, when the regex warms — is that version's, whatever the run
@@ -62,15 +62,15 @@
 ;;;; around a schema load.
 ;;;;
 ;;;; The better door is a provider in heddle itself, as the fifth door now
-;;;; is (heddle's *CASE-FOLD-PROVIDER*, decision 821); when heddle has one
+;;;; is (heddle's *CASE-FOLD-PROVIDER*, decision of 2026-11-23); when heddle has one
 ;;;; for properties too this file becomes that provider and the wraps go.
 ;;;;
 ;;;; LEFT TO HEDDLE, and so still at cl-unicode's version: the :ppcre
 ;;;; backend's matching (cl-ppcre-unicode resolves
 ;;;; its \p; its names are validated here all the same). No :auto route
-;;;; reaches :ppcre since decision 488 sent a count past the NFA state limit
+;;;; reaches :ppcre since decision of 2026-11-15 sent a count past the NFA state limit
 ;;;; to :native, at any version: only a caller naming :ppcre gets cl-ppcre's
-;;;; categories (internal record plan-0310, closing internal record plan-0232's E1; guard 18,
+;;;; categories (internal record of 2026-11-16, closing internal record of 2026-11-15's E1; guard 18,
 ;;;; TEST-GUARD-AUTO-ROUTING-UNICODE-VERSIONS).
 
 (in-package #:cl-xml-vocabularies/text)
@@ -80,7 +80,7 @@
    (INSTALL-HEDDLE-UNICODE). NIL restores heddle's own cl-unicode answers —
    what a falsification of the seam's pins does.")
 
-(defvar *node-databases* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *node-databases* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "A heddle property or shorthand node -> the UNICODE-DATABASE its test was
    built from, so its charset is built from the same one.")
 
@@ -113,7 +113,7 @@
   (let ((p (category-predicate "P" db)) (z (category-predicate "Z" db)) (c (category-predicate "C" db)))
     (lambda (char) (not (or (funcall p char) (funcall z char) (funcall c char))))))
 
-(defvar *seam-charsets* (make-hash-table :test 'equal :synchronized t)
+(defvar *seam-charsets* (host:make-hash-table* :test 'equal :synchronized t)
   "(version kind name negated) -> heddle charset, built once: a category's
    ranges cost a walk of the code space.")
 
@@ -177,7 +177,7 @@
         (if negated-p (complement p) p))
       (funcall original name negated-p)))
 
-(defvar *word-predicates* (make-hash-table :test 'equal :synchronized t)
+(defvar *word-predicates* (host:make-hash-table* :test 'equal :synchronized t)
   "Unicode version -> XSD-WORD-PREDICATE under it: the fourth door's \\w,
    built once per version.")
 
@@ -205,7 +205,7 @@
   "The Unicode version heddle's context caches in place were built under,
    or NIL once they are dropped (INSTALL-HEDDLE-UNICODE).")
 
-(defvar *context-caches* (make-hash-table :test 'equal :synchronized t)
+(defvar *context-caches* (host:make-hash-table* :test 'equal :synchronized t)
   "Unicode version -> heddle's context charsets as built under it, set
    aside when another version's are put in place.")
 
@@ -243,29 +243,29 @@
   "(CODE FOLDED VERSIONS): the rows the i flag's fold table takes beside a
    version's simple case folding, where that folding and the spec's
    case-variant (spec:fn-40#flags “Flags”) (`fn:lower-case(C1) eq fn:lower-case(C2) or fn:upper-case(C1)
-   eq fn:upper-case(C2)', by the full mappings) disagree — decision 834,
-   internal record plan-0503's census. VERSIONS is :ALL or the shipped versions the row is
+   eq fn:upper-case(C2)', by the full mappings) disagree — decision of 2026-11-24,
+   internal record of 2026-11-24's census. VERSIONS is :ALL or the shipped versions the row is
    for. U+03D1 / U+03F4 is not here: each is a case-variant of U+0398 and
    U+03B8 and neither of the other, a relation no fold (an equivalence)
    carries, and the folding's one class for the four is wrong in the fewest
    pairs, one; so is 3.1.0's U+0130 / U+0131, in the class this table makes
-   (internal record plan-0509).
+   (internal record of 2026-11-25).
 
-   The engine's reading there, by decision 882: the four stay in ONE class,
+   The engine's reading there, by decision of 2026-11-25: the four stay in ONE class,
    since heddle compares under the i flag by a fold, an equivalence, and of
    every class a fold can make of them that one answers wrongly in the
-   fewest pairs. Measured, not argued: internal record plan-0509's PARTITION lines
-   (internal record plan-0509/s1-cells.txt, s2-cells.txt) try all 15 partitions of each
+   fewest pairs. Measured, not argued: internal record of 2026-11-25's PARTITION lines
+   (internal record of 2026-11-25/s1-cells.txt, s2-cells.txt) try all 15 partitions of each
    four-member cluster at every shipped version — the fewest pairs any
    partition answers wrongly is 1, by {U+0398 U+03B8 U+03D1 U+03F4} at every
    version (U+03D1 / U+03F4 the wrong pair) and by {U+0049 U+0069 U+0130
    U+0131} at 3.1.0 (U+0130 / U+0131), and this table's classes are wrong in
    exactly that one pair and in no pair elsewhere.")
 
-(defvar *case-variant-tables* (make-hash-table :test 'equal :synchronized t)
+(defvar *case-variant-tables* (host:make-hash-table* :test 'equal :synchronized t)
   "Unicode version -> its fold table with +CASE-VARIANT-FOLDS+ applied, built
    once, so the table heddle keeps a version's preimages under (EQ,
-   internal record plan-0503) is the same object at every call.")
+   internal record of 2026-11-24) is the same object at every call.")
 
 (defun case-variant-folds (version)
   "The i flag's fold table under VERSION: its simple case folding
@@ -293,11 +293,11 @@
    heddle the run's version's simple case folding (CaseFolding.txt, C and
    S; *UNICODE-VERSION* read at call time), code -> folded code, where
    heddle's own fold is cl-unicode 13.0's lowercase mapping, which has no
-   fold for the case pairs 14.0 added (internal record plan-0423, internal record plan-0468) — with the
+   fold for the case pairs 14.0 added (internal record of 2026-11-22, internal record of 2026-11-23) — with the
    rows where that folding and the spec's case-variant disagree
-   (CASE-VARIANT-FOLDS, decision 834). heddle keeps a table's preimages per
-   table, so a warm literal or range reads the run's version's (internal record plan-0503,
-   decision 821)."
+   (CASE-VARIANT-FOLDS, decision of 2026-11-24). heddle keeps a table's preimages per
+   table, so a warm literal or range reads the run's version's (internal record of 2026-11-24,
+   decision of 2026-11-23)."
   (let ((last *last-case-folds*) (version *unicode-version*))
     (if (eq (car last) version)
         (cdr last)
@@ -305,7 +305,7 @@
           (setf *last-case-folds* (cons version h))
           h))))
 
-(defvar *version-regex-caches* (make-hash-table :test 'equal :synchronized t)
+(defvar *version-regex-caches* (host:make-hash-table* :test 'equal :synchronized t)
   "Unicode version -> the heddle compile cache used under it; the default
    version keeps heddle's own.")
 
@@ -318,12 +318,18 @@
    A BINDING at the engine's compile door (COMPILE-PATTERN), not a wrap of
    heddle's function: wrapping COMPILE-XPATH-REGEX hid its lambda list from
    HEDDLE-ACCEPTS-KEY-P, which asks it whether heddle takes :captures and
-   :comments, and eleven RX2/RY1 pins went red (2026-10-22)."
+   :comments, and eleven RX2/RY1 pins went red (2026-10-22).
+
+   The run's database is asked for FIRST, outside heddle: heddle's parser
+   reads any error from a property lookup as `no such Unicode property'
+   (FORX0002), so a version whose pack is absent or refused (CXUP0001,
+   CXUP0002; decision of 2026-12-09) is refused here, with its own code."
+  (unicode-database)
   (if (string= *unicode-version* +default-unicode-version+)
       (funcall thunk)
       (let ((cache (or (gethash *unicode-version* *version-regex-caches*)
                        (setf (gethash *unicode-version* *version-regex-caches*)
-                             (make-hash-table :test 'equal :synchronized t)))))
+                             (host:make-hash-table* :test 'equal :synchronized t)))))
         (progv (list (find-symbol "*REGEX-CACHE*" "HEDDLE")) (list cache)
           (funcall thunk)))))
 
@@ -332,7 +338,7 @@
    pattern memo (FN::*COMPILE-PATTERN-MEMO*), filled by the library, which
    loads after this file; NIL before it has. INSTALL-HEDDLE-UNICODE calls
    it, since each memoised pattern holds the answers of the side that built
-   it. Until internal record plan-0747 (decision 1276) the memo was looked up by name.")
+   it. Until internal record of 2026-12-04 (decision of 2026-12-04) the memo was looked up by name.")
 
 (defparameter +heddle-unicode-encapsulations+
   '(("CHAR-PROPERTY-TEST" . heddle-property-test)
@@ -346,9 +352,9 @@
    answers of the side that built it."
   (loop for (name . wrapper) in +heddle-unicode-encapsulations+
         for fn = (find-symbol name "HEDDLE")
-        do (when (sb-int:encapsulated-p fn 'unicode-database)
-             (sb-int:unencapsulate fn 'unicode-database))
-           (sb-int:encapsulate fn 'unicode-database
+        do (when (host:encapsulated-p fn 'unicode-database)
+             (host:unencapsulate fn 'unicode-database))
+           (host:encapsulate fn 'unicode-database
                                (let ((w (symbol-function wrapper)))
                                  (lambda (original &rest args) (apply w original args)))))
   (setf *heddle-unicode-installed* (and on t))
@@ -364,7 +370,7 @@
   (heddle:clear-regex-cache)
   (clrhash *version-regex-caches*)
   ;; fn's memo, when fn is loaded (it loads after this file and fills
-  ;; *PATTERN-MEMO-CLEARER*; internal record plan-0747, until then looked up by name)
+  ;; *PATTERN-MEMO-CLEARER*; internal record of 2026-12-04, until then looked up by name)
   (when *pattern-memo-clearer* (funcall *pattern-memo-clearer*))
   on)
 

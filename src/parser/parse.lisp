@@ -265,12 +265,12 @@
    (EVAL::IR-FIRST-UNRESOLVED-NAME first), the planner, type checking, the
    evaluator's dispatch — recurses a level a nesting, and a text the
    grammar reads FLAT nests its IR one level a link (`1 + 1 + …', a call
-   in a call: internal record plan-0559 F3's shape), so until internal record plan-0596 a 100,000-link
+   in a call: internal record of 2026-11-25 F3's shape), so until internal record of 2026-11-27 a 100,000-link
    chain ended the image in static analysis before any evaluation. 512
-   because the deepest walker measured takes ~250 bytes a level (internal record plan-0596
+   because the deepest walker measured takes ~250 bytes a level (internal record of 2026-11-27
    S1, x86-64), so the limit is half of DOM:*RECURSION-STACK-RESERVE*: a
    body evaluated at the reserve's edge still fits; and the deepest of
-   QT3's and QT4's texts nests its IR 129 (internal record plan-0559 F3).")
+   QT3's and QT4's texts nests its IR 129 (internal record of 2026-11-25 F3).")
 
 (defun ir-nesting-depth (ir &optional (cap most-positive-fixnum))
   "How deep IR nests: IR read as a tree whose nodes are its lists and
@@ -309,7 +309,7 @@
    XPath 3.1 §3.11.1.1 (Map Constructors) writes `KEY : VALUE'? A scan of
    the text, string literals skipped: a `:=' at the top brace level of a
    `map {' … `}'. Asked only of a text the grammar has refused, to name the
-   construct in its XPST0003 (internal record plan-0729 item 3)."
+   construct in its XPST0003 (internal record of 2026-12-03 item 3)."
   (let ((n (length expr)) (i 0))
     (loop
       (let ((m (search "map" expr :start2 i)))
@@ -346,7 +346,7 @@
              ;; everything except its name.
              ;; …naming the XSLT 3.0 drafts' `map{ k := v }' when the
              ;; text writes it: the code is the grammar's, the message the
-             ;; implementation's to add (XPath 3.1 §2.3.2; internal record plan-0729 item 3)
+             ;; implementation's to add (XPath 3.1 §2.3.2; internal record of 2026-12-03 item 3)
              (error 'xpath-parse-error
                     :format-control "[XPST0003] XPath parse error: ~@[~A: ~]~A in: ~A"
                     :format-arguments
@@ -367,7 +367,7 @@
                   (make-xpath2-fixup-lexer (xpath2-lexer rest))
                   *xpath2-parser*)))
         ;; the IR's nesting, a named limit, before any walker recurses
-        ;; over it (+IR-NESTING-LIMIT+; internal record plan-0596)
+        ;; over it (+IR-NESTING-LIMIT+; internal record of 2026-11-27)
         (when (ir-nesting-past-limit-p ir)
           (error 'xpath-parse-error
                  :format-control "[XPST0003] ir-nesting: the expression's IR nests deeper than +IR-NESTING-LIMIT+ (~:d levels), an implementation limit, in: ~a…"

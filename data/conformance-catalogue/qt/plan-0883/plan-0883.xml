@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2010/09/qt-fots-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0883">
+  <description>internal record of 2026-12-07's text-derived cells (2 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0883-H8-serialized-top-attr" ccx:spec-anchor="spec:fn-31#func-transform spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-07's h2 cell H8-serialized-top-attr (internal record of 2026-12-07 H2-CELLS, its 3.0 form; internal record of 2026-12-07 s8-cells.txt, internal record of 2026-12-08 s1-cl-cells.txt); fn:transform with delivery-format serialized, the stylesheet's principal result an attribute: XSLT 3.0 result-tree-construction: sequence normalization of the raw result raises a serialization error if any item in the raw result is an attribute node; F&amp;O 3.1 func-transform: the XSLT error code is used if available, FOXT0003 the fallback when no XSLT error code is returned; cl=meets</description>
+    <created by="plan-0883" on="2026-12-07"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="fn-transform-XSLT"/>
+    <test>let $r := transform(map{'stylesheet-text': &quot;&lt;xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' exclude-result-prefixes='#all'&gt;&lt;xsl:template name='main'&gt;&lt;xsl:attribute name='a' select=&quot;&quot;'1'&quot;&quot;/&gt;&lt;/xsl:template&gt;&lt;/xsl:stylesheet&gt;&quot;, 'initial-template': QName('','main'), 'delivery-format': 'serialized'})?output return string($r)</test>
+    <result>
+      <any-of><assert-serialization-error code="SENR0001"/><error code="FOXT0003"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0883-H8-serialized-top-ns" ccx:spec-anchor="spec:fn-31#func-transform spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-07's h2 cell H8-serialized-top-ns (internal record of 2026-12-07 H2-CELLS, its 3.0 form; internal record of 2026-12-07 s8-cells.txt, internal record of 2026-12-08 s1-cl-cells.txt); fn:transform with delivery-format serialized, the stylesheet's principal result a namespace node: XSLT 3.0 result-tree-construction: sequence normalization of the raw result raises a serialization error if any item in the raw result is a namespace node; F&amp;O 3.1 func-transform: the XSLT error code is used if available, FOXT0003 the fallback when no XSLT error code is returned; cl=meets</description>
+    <created by="plan-0883" on="2026-12-07"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="fn-transform-XSLT"/>
+    <test>let $r := transform(map{'stylesheet-text': &quot;&lt;xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' exclude-result-prefixes='#all'&gt;&lt;xsl:template name='main'&gt;&lt;xsl:namespace name='p' select=&quot;&quot;'urn:p'&quot;&quot;/&gt;&lt;/xsl:template&gt;&lt;/xsl:stylesheet&gt;&quot;, 'initial-template': QName('','main'), 'delivery-format': 'serialized'})?output return string($r)</test>
+    <result>
+      <any-of><assert-serialization-error code="SENR0001"/><error code="FOXT0003"/></any-of>
+    </result>
+  </test-case>
+</test-set>

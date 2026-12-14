@@ -431,6 +431,14 @@
     (:no-ownership :l5-leading) (:unprojected :l1-bytes) (:empty-scan :l0-floor))
   "Each known-bad projection and the cell it must turn red.")
 
+(defun alignable-texts (text)
+  "The source text of each parse node CD::ALIGNABLE-CHILDREN answers for
+   TEXT's first form: the direct cell of internal record of 2026-12-08 (decision of 2026-12-08). On SBCL
+   2.6.11 the LOOP it was written with lost a dotted tail (internal record of 2026-12-08's REPORT)."
+  (let ((pn (first (sp:source-forms (sp:parse-source text)))))
+    (mapcar (lambda (c) (subseq text (sp:node-start c) (sp:node-end c)))
+            (cd::alignable-children pn))))
+
 (defun run ()
   "One check per cell over all of src/ — green means passes > 0 and no
    failure, so an empty cell is a failure — then one per falsification.
@@ -452,6 +460,9 @@
                        (if c (list :pass (cell-pass c) :fail (cell-fail c) :e.g. (cell-examples c)) :absent)))))
         (let ((errs (gethash :check-errors cells)))
           (check "no file errored" (null errs) (and errs (cell-examples errs)))))
+      (let ((got (alignable-texts "(:a . (b \"x\" :c \"y\"))")))
+        (check "alignable-children splices the dotted tail of (:a . (b \"x\" :c \"y\"))"
+               (equal got '(":a" "b" "\"x\"" ":c" "\"y\"")) (list :got got)))
       (dolist (m +falsifications+)
         (destructuring-bind (mutant cell) m
           (let ((c (case mutant

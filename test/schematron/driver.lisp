@@ -75,7 +75,7 @@
 (defun run-case (tc work)
   "(values OUTCOME DETAIL CONDITION) for one testcase: OUTCOME :pass or
    :fail, CONDITION the raise a failing schema's compilation or validation
-   ended in, NIL when it ended in a verdict (internal record plan-0658: the case register
+   ended in, NIL when it ended in a verdict (internal record of 2026-12-01: the case register
    books its code)."
   (let* ((id (attr tc "id"))
          (dir (uiop:ensure-directory-pathname (merge-pathnames id work)))
@@ -120,7 +120,7 @@
   "(values PASS FAIL) over every testcase under DIR; a case of
    *CONTRADICTIONS* or *DEFECTS* is reported apart, counted in neither.
 
-   CASE-OBSERVER, when given (the gate's, internal record plan-0658, decision 1120), is told
+   CASE-OBSERVER, when given (the gate's, internal record of 2026-12-01, decision of 2026-11-29), is told
    the run's records once, at the end, as relaxng-spectest's are:
    (\"schematron\" \"test/schematron/DIR\" RECORDS VALUES), a passing case's
    id, any other (ID :FAIL CONDITION REASON) — CONDITION the raise it ended

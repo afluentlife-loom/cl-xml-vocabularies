@@ -1,0 +1,912 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0776">
+  <description>internal record of 2026-12-05's text-derived cells (64 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0776-d-at-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-at-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §3.5.3 Named Components in Packages; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-at-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>a</m><m>b</m><m>c</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-at-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-at-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §3.5.3 Named Components in Packages; cl=meets at the head e40c98056 (identical case also cell k-template-caller-local)</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-at-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>a</m><m>b</m><m>c</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-at-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-at-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-at-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-nm-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-nm-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §3.5.3 Named Components in Packages; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-nm-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>a</m><m>b</m><m>c</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-nm-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-nm-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §3.5.3 Named Components in Packages; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-nm-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>a</m><m>b</m><m>c</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-nm-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-nm-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-nm-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-ai-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-ai-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §3.5.3 Named Components in Packages; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-ai-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>a</m><m>b</m><m>c</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-ai-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-ai-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §3.5.3 Named Components in Packages; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-ai-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>a</m><m>b</m><m>c</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-ai-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-ai-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-ai-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-bi-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-bi-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §3.5.3 Named Components in Packages; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-bi-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>a</m><m>b</m><m>c</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-bi-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-bi-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §3.5.3 Named Components in Packages; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-bi-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>a</m><m>b</m><m>c</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-bi-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-bi-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-bi-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-fe-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-fe-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §3.5.3 Named Components in Packages; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-fe-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>a</m><m>b</m><m>c</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-fe-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-fe-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §3.5.3 Named Components in Packages; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-fe-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>a</m><m>b</m><m>c</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-fe-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-fe-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-fe-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-st-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-st-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §3.5.3 Named Components in Packages; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-st-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>a</m><m>b</m><m>c</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-st-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#named-components">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-st-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §3.5.3 Named Components in Packages; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-st-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>a</m><m>b</m><m>c</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-st-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-st-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-st-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-kmatch-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#xsl-key">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-kmatch-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §20.2.1 The xsl:key Declaration; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-kmatch-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>3 0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-kmatch-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#xsl-key">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-kmatch-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §20.2.1 The xsl:key Declaration; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-kmatch-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>3 0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-kmatch-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-kmatch-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-kmatch-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-kuse-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#xsl-key">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-kuse-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §20.2.1 The xsl:key Declaration; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-kuse-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>3 0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-kuse-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#xsl-key">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-kuse-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §20.2.1 The xsl:key Declaration; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-kuse-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>3 0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-kuse-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-kuse-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-kuse-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-amatch-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-amatch-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-amatch-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>3</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-amatch-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-amatch-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-amatch-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>3</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-amatch-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-amatch-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-amatch-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-aselect-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-aselect-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-aselect-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>ppp</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-aselect-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-aselect-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-aselect-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>ppp</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-aselect-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-aselect-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-aselect-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-ainit-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-ainit-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-ainit-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>pxxx</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-ainit-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-ainit-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-ainit-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>pxxx</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-ainit-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-ainit-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-ainit-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-samatch-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-samatch-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-samatch-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><a>0</a><a>1</a><a>2</a><a>2</a><a>3</a></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-samatch-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-samatch-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-samatch-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><a>0</a><a>1</a><a>2</a><a>2</a><a>3</a></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-samatch-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-samatch-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-samatch-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-saselect-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-saselect-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-saselect-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><a/><a>p</a><a>pp</a><a>pp</a><a>ppp</a></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-saselect-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-saselect-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-saselect-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><a/><a>p</a><a>pp</a><a>pp</a><a>ppp</a></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-saselect-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-saselect-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-saselect-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-sainit-global" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-sainit-global (a global $v='p' only); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-sainit-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><a>p</a><a>px</a><a>pxx</a><a>pxx</a><a>pxxx</a></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-sainit-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-sainit-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-sainit-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><a>p</a><a>px</a><a>pxx</a><a>pxx</a><a>pxxx</a></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-sainit-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-sainit-noglobal (the caller's local $v='h', no global $v); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-sainit-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-at-unused-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-at-unused-noglobal (the caller's local $v='h', no global $v; the declaration never evaluated); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-at-unused-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-kmatch-unused-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-kmatch-unused-noglobal (the caller's local $v='h', no global $v; the declaration never evaluated); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-kmatch-unused-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-kuse-unused-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-kuse-unused-noglobal (the caller's local $v='h', no global $v; the declaration never evaluated); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-kuse-unused-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-amatch-unused-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-amatch-unused-noglobal (the caller's local $v='h', no global $v; the declaration never evaluated); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-amatch-unused-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-aselect-unused-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-aselect-unused-noglobal (the caller's local $v='h', no global $v; the declaration never evaluated); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-aselect-unused-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-ainit-unused-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-ainit-unused-noglobal (the caller's local $v='h', no global $v; the declaration never evaluated); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-ainit-unused-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-kbody-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#xsl-key">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-kbody-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §20.2.1 The xsl:key Declaration; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-kbody-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>3 0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-kbody-unused-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-kbody-unused-noglobal (the caller's local $v='h', no global $v; the declaration never evaluated); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-kbody-unused-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-abody-local" ccx:spec-anchor="spec:xslt-30#scope-of-variables spec:xslt-30#static-context spec:xslt-30#accumulator-declaration">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-abody-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; XSLT 3.0 §18.2.1 Declaring an Accumulator; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-abody-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>ppp</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-d-abody-unused-noglobal" ccx:spec-anchor="spec:xpath-31#ERRXPST0008 spec:xslt-30#scope-of-variables spec:xslt-30#static-context">
+    <description>internal record of 2026-12-05 s2-cells.txt cell d-abody-unused-noglobal (the caller's local $v='h', no global $v; the declaration never evaluated); expected from the text: XPath 3.1 XPST0008 (static error: variable name not defined in the static context); XSLT 3.0 §9.9 Scope of Variables; XSLT 3.0 §5.3.1 Initializing the Static Context; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-d-abody-unused-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-c-fegs-global" ccx:spec-anchor="spec:xslt-30#pattern-semantics spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-05 s2-cells.txt cell c-fegs-global (a global $v='p' only); expected from the text: XSLT 3.0 §5.5.3 The Meaning of a Pattern; XSLT 3.0 §9.9 Scope of Variables; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-c-fegs-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-c-fegs-local" ccx:spec-anchor="spec:xslt-30#pattern-semantics spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-05 s2-cells.txt cell c-fegs-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §5.5.3 The Meaning of a Pattern; XSLT 3.0 §9.9 Scope of Variables; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-c-fegs-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1ab</g><g>2c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-c-fegs-noglobal" ccx:spec-anchor="spec:xslt-30#pattern-semantics spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-05 s2-cells.txt cell c-fegs-noglobal (the caller's local $v='h', no global $v); expected from the text: XSLT 3.0 §5.5.3 The Meaning of a Pattern; XSLT 3.0 §9.9 Scope of Variables; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-c-fegs-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1ab</g><g>2c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-c-fege-global" ccx:spec-anchor="spec:xslt-30#pattern-semantics spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-05 s2-cells.txt cell c-fege-global (a global $v='p' only); expected from the text: XSLT 3.0 §5.5.3 The Meaning of a Pattern; XSLT 3.0 §9.9 Scope of Variables; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-c-fege-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1a</g><g>b</g><g>2c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-c-fege-local" ccx:spec-anchor="spec:xslt-30#pattern-semantics spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-05 s2-cells.txt cell c-fege-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §5.5.3 The Meaning of a Pattern; XSLT 3.0 §9.9 Scope of Variables; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-c-fege-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>ab2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-c-fege-noglobal" ccx:spec-anchor="spec:xslt-30#pattern-semantics spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-05 s2-cells.txt cell c-fege-noglobal (the caller's local $v='h', no global $v); expected from the text: XSLT 3.0 §5.5.3 The Meaning of a Pattern; XSLT 3.0 §9.9 Scope of Variables; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-c-fege-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>ab2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-c-ncount-global" ccx:spec-anchor="spec:xslt-30#pattern-semantics spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-05 s2-cells.txt cell c-ncount-global (a global $v='p' only); expected from the text: XSLT 3.0 §5.5.3 The Meaning of a Pattern; XSLT 3.0 §9.9 Scope of Variables; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-c-ncount-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><n>3</n></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-c-ncount-local" ccx:spec-anchor="spec:xslt-30#pattern-semantics spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-05 s2-cells.txt cell c-ncount-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §5.5.3 The Meaning of a Pattern; XSLT 3.0 §9.9 Scope of Variables; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-c-ncount-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><n>2</n></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-c-ncount-noglobal" ccx:spec-anchor="spec:xslt-30#pattern-semantics spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-05 s2-cells.txt cell c-ncount-noglobal (the caller's local $v='h', no global $v); expected from the text: XSLT 3.0 §5.5.3 The Meaning of a Pattern; XSLT 3.0 §9.9 Scope of Variables; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-c-ncount-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><n>2</n></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-c-nfrom-global" ccx:spec-anchor="spec:xslt-30#pattern-semantics spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-05 s2-cells.txt cell c-nfrom-global (a global $v='p' only); expected from the text: XSLT 3.0 §5.5.3 The Meaning of a Pattern; XSLT 3.0 §9.9 Scope of Variables; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-c-nfrom-global.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><n>1</n></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-c-nfrom-local" ccx:spec-anchor="spec:xslt-30#pattern-semantics spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-05 s2-cells.txt cell c-nfrom-local (a global $v='p' and the caller's local $v='h'); expected from the text: XSLT 3.0 §5.5.3 The Meaning of a Pattern; XSLT 3.0 §9.9 Scope of Variables; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-c-nfrom-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><n>2</n></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0776-c-nfrom-noglobal" ccx:spec-anchor="spec:xslt-30#pattern-semantics spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-05 s2-cells.txt cell c-nfrom-noglobal (the caller's local $v='h', no global $v); expected from the text: XSLT 3.0 §5.5.3 The Meaning of a Pattern; XSLT 3.0 §9.9 Scope of Variables; cl=meets at the head e40c98056</description>
+    <created by="plan-0776" on="2026-12-05"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0776-c-nfrom-noglobal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><n>2</n></out>]]></assert-xml>
+    </result>
+  </test-case>
+</test-set>

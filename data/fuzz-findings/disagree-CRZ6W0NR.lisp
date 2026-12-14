@@ -5,7 +5,7 @@
 ;;;; version, not across one — so the IR below, not the
 ;;;; seed, is what REPLAY-LEDGER replays.
 ;;;; Held per backend 2.6.9: java (Saxon-HE for Java HE 13.0) replays agree; the one expectation disagree stays for every backend without a row.
-;;;; internal record plan-0407, decision 670(a): this backend answers the entry otherwise than the SaxonC-HE 12.9 binding (internal record plan-0402 s2-fuzz-arms.txt); the row is its own answer.
+;;;; internal record of 2026-11-21, decision of 2026-11-20(a): this backend answers the entry otherwise than the SaxonC-HE 12.9 binding (internal record of 2026-11-20 s2-fuzz-arms.txt); the row is its own answer.
 
 (:BACKEND-EXPECTED
  ((:BACKEND :JAVA :VERSION "Saxon-HE for Java HE 13.0" :CLASS :AGREE))

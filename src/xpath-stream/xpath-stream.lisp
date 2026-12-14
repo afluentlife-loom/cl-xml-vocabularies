@@ -55,10 +55,10 @@
   ;; SYM/URI are set on a :start-element event ONLY (nothing in the
   ;; fold reads them off an :end-element). SYM is the element's NAME,
   ;; the expanded name's symbol, and the ONE thing RUN-STREAM-QUERY's
-  ;; matcher compares (internal record plan-0385): a tree source reads the node's stored
+  ;; matcher compares (internal record of 2026-11-19): a tree source reads the node's stored
   ;; NAME (DOM:NODE-NAME-SYMBOL), the scanner source the scan's own
   ;; %EVENT-SYMBOL, one INTERN per distinct name (3.4% on a 4.8 MB drain,
-  ;; internal record plan-0385 S1; backlog_scan_performance CLOSED-2 had measured an
+  ;; internal record of 2026-11-19 S1; backlog_scan_performance CLOSED-2 had measured an
   ;; INTERN per element), START-EVENT the symbol of the URI and name it is
   ;; given. URI is the namespace URI ("" for none, NIL when unknown to the
   ;; source); an event with no URI and no symbol satisfies no name test
@@ -130,7 +130,7 @@
                                        (cons (dom:local-name a)
                                              (dom:string-value a)))
                                      (dom:attributes n))
-                             ;; the stored NAME (internal record plan-0385; until then
+                             ;; the stored NAME (internal record of 2026-11-19; until then
                              ;; NODE-NAME-SYMBOL-IF-SUNK, NIL but on a
                              ;; slice or a piece)
                              (dom:node-name-symbol n)
@@ -776,9 +776,7 @@
         (setf (capture-text c) out))))
 
 (defun bytes->string (vector start end)
-  (sb-ext:octets-to-string
-   (coerce (subseq vector start end) '(simple-array (unsigned-byte 8) (*)))
-   :external-format :utf-8))
+  (cl-xml-vocabularies/text:decode-octets vector :start start :end end :errorp t))
 
 (defun capture-append (c ev)
   (let ((tx (xevent-text ev)))
@@ -907,10 +905,10 @@
                 tree evaluator agree on every query form: a wildcard
                 (:any) unconditionally; a NAME by EQ of the step's
                 precomputed symbol on the event's (XEVENT-SYM) — the one
-                name matcher's comparison (NAV:NAMED-NODE-P, internal record plan-0385).
+                name matcher's comparison (NAV:NAMED-NODE-P, internal record of 2026-11-19).
                 Every source hands the symbol: a tree source the node's
                 stored NAME, the scanner its own; an event with none
-                matches no name. Until internal record plan-0385 an event without one
+                matches no name. Until internal record of 2026-11-19 an event without one
                 took local STRING= and a last-URI-object memo."
                (let ((sname (sstep-name step)))
                  (or (eq sname :any)

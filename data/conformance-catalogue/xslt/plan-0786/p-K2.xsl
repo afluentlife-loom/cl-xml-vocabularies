@@ -1,0 +1,1 @@
+<xsl:package name="urn:p" package-version="1.0.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:p" xmlns:s="urn:s" version="3.0"><xsl:key name="p:k" match="*" use="name()"/><xsl:function name="p:kf" visibility="public"><xsl:sequence select="count(key('p:k', 'a', parse-xml('&lt;a/&gt;')))"/></xsl:function></xsl:package>

@@ -1,5 +1,7 @@
 # Naming truth table — second cut: the full name architecture across units
 
+<!-- audience: contributor -->
+
 **Status: SCOPED 2026-08-22, not built.** Extends
 `test/naming/truth-table.lisp` (first cut, commit 2f2296a: 184 cells,
 one stylesheet module, 14 positions) with the axis the spec table

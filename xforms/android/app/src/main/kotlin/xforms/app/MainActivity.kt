@@ -1,4 +1,4 @@
-// The app around a generated form (internal record plan-0008 C3): one activity showing the
+// The app around a generated form (internal record of 2026-10-26 C3): one activity showing the
 // view compose.xsl wrote, its store fed by a selvedge-remote server (the
 // emulator reaches the host's as ws://10.0.2.2:7360/, the default; an intent
 // extra "url" names another). The form's view and the name it is served

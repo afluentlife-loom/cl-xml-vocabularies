@@ -58,7 +58,7 @@
 ;;;; count. A skip that could be a check is a different fact from one that
 ;;;; cannot, and the only actionable half is invisible in a total.
 ;;;;
-;;;; A MOVING DRAFT IS CITED BY ANCHOR (internal record plan-0077, David 2026-11-01). This
+;;;; A MOVING DRAFT IS CITED BY ANCHOR (internal record of 2026-11-01, David 2026-11-01). This
 ;;;; oracle sees a number its document LACKS, never one that resolves to
 ;;;; another section: the 28 October 2026 adoption moved 115 citations so,
 ;;;; with 0 checks red. A section number of a QT4 draft is therefore no
@@ -68,7 +68,7 @@
 ;;;; The anchor is the identity, with its title checked; a generated (dNeN)
 ;;;; anchor is refused, since every build renumbers those.
 
-;; SPEC-COPIES (tools/spec-copies.lisp, internal record plan-0683): a citation whose document
+;; SPEC-COPIES (tools/spec-copies.lisp, internal record of 2026-12-01): a citation whose document
 ;; is a spec copy this tree lacks is unjudged, the copy named
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "SPEC-COPIES")
@@ -97,7 +97,7 @@
    resolved. Each entry was DELETED on being repaired rather than left to
    describe work already done.
 
-   From internal record plan-0176 to internal record plan-0179 (both 2026-11-10) it carried :APPENDICES,
+   From internal record of 2026-11-10 to internal record of 2026-11-10 (both 2026-11-10) it carried :APPENDICES,
    not a spec key: every appendix citation of every spec, unjudged because
    no section table derived appendices. tools/spec-sections.xsl derives
    them now, and the entry is deleted with the abstention.
@@ -421,8 +421,8 @@
 
 (defparameter *draft-revisions*
   ;; the Editor's Drafts of 11 November 2026, retrieved 2026-11-15 and
-  ;; adopted by internal record plan-0306 S2; the review queue read through ADOPTION-REPORT
-  ;; and the quotation scan (internal record plan-0306/s2-adoption.txt)
+  ;; adopted by internal record of 2026-11-15 S2; the review queue read through ADOPTION-REPORT
+  ;; and the quotation scan (internal record of 2026-11-15/s2-adoption.txt)
   '((:xpath-40     . "e8a347c4a52aea28")
     (:xquery-40    . "d1b2a7d3167b8dab")
     (:xslt-40      . "af1cb204d83293c2")
@@ -517,7 +517,7 @@
               collect (list key expected (tracked-draft-revision key)
                             (sort (remove-duplicates
                                    ;; a citation that NAMES its revision
-                                   ;; (spec:KEY@REV#…, internal record plan-0073) is not
+                                   ;; (spec:KEY@REV#…, internal record of 2026-10-31) is not
                                    ;; in the queue: the draft moving does
                                    ;; not move what it read
                                    (loop for e in edges
@@ -530,10 +530,10 @@
 (defun date-revision-p (rev)
   "Is REV, the text after `@' in spec:KEY@REV#…, a revision's DATE, the
    draft's own (YYYY-MM-DD)? A citation names a revision by its date only
-   (David, 2026-11-04, internal record plan-0073 Q3): `citations use the date form only.
+   (David, 2026-11-04, internal record of 2026-10-31 Q3): `citations use the date form only.
    The SHA16 form stays for resolving and verifying files' — KEY@SHA16 is
    spec-queries' and the register's, never a citation's identity, so one
-   revision has one name in the corpus (internal record plan-0080 S5)."
+   revision has one name in the corpus (internal record of 2026-11-04 S5)."
   (and (= (length rev) 10)
        (every (lambda (i) (if (member i '(4 7)) (char= (char rev i) #\-) (digit-char-p (char rev i))))
               '(0 1 2 3 4 5 6 7 8 9))))
@@ -545,7 +545,7 @@
    revision by something other than its date, DATE-REVISION-P), :ghost (its anchor is not in the
    document), :mismatch (its title is not in the text the anchor marks) or
    :resolved; KEY the document judged against — the edge's key, or
-   :|KEY@REV| for spec:KEY@REV#… (internal record plan-0073), which spec-queries resolves
+   :|KEY@REV| for spec:KEY@REV#… (internal record of 2026-10-31), which spec-queries resolves
    through specs/drafts/register.xml to THAT revision's file.
 
    Factored out of GHOST-COUNTS (2026-10-31) so that the corpus and the
@@ -555,7 +555,7 @@
    or a :ghost (the anchor gone) of a moving draft routes to
    spec-continuity's CONTINUITY from the previous revision, and only its
    :changed and :no-successor reach a person (tools/spec-drafts.lisp,
-   ADOPTING A NEWER DRAFT; internal record plan-0078)."
+   ADOPTING A NEWER DRAFT; internal record of 2026-11-04)."
   (let ((skey (sym "EDGE-SPEC-KEY" "CL-XML-VOCABULARIES/SPEC-COHESION"))
         (sid (sym "EDGE-SPEC-ID" "CL-XML-VOCABULARIES/SPEC-COHESION"))
         (etitle (sym "EDGE-TITLE" "CL-XML-VOCABULARIES/SPEC-COHESION"))
@@ -571,7 +571,7 @@
       (flet ((verdict (v) (return-from judge-fragment (values v key fragment))))
         (when (or (null pointer) (not engine)) (verdict :abstain))
         ;; the document, its held revision or the register is a spec copy
-        ;; this tree lacks (SPEC-COPIES, internal record plan-0683): :absent, the copy
+        ;; this tree lacks (SPEC-COPIES, internal record of 2026-12-01): :absent, the copy
         ;; fourth — never a ghost, an unknown revision or a pass
         (let ((copy (spec-copies:call-skipping-absent
                      (lambda () (and docpath (ignore-errors (funcall docpath key))) nil)
@@ -585,7 +585,7 @@
           (verdict :unknown-revision))
         ;; …and a HELD revision named by anything but its date — its SHA16,
         ;; which resolves — is refused as a citation (DATE-REVISION-P,
-        ;; internal record plan-0080 S5): the date is the citation's one name for it
+        ;; internal record of 2026-11-04 S5): the date is the citation's one name for it
         (when (and rev (not (date-revision-p rev)))
           (verdict :undated-revision))
         (let ((text (ignore-errors (funcall pointer key fragment)))
@@ -604,7 +604,7 @@
    say), :ghost (the document has no such section) or :resolved; KEY is
    EDGE-SPEC-KEY's, SECTION the number as cited.
 
-   Factored out of GHOST-COUNTS (internal record plan-0716, decision 1226) as JUDGE-FRAGMENT
+   Factored out of GHOST-COUNTS (internal record of 2026-12-03, decision of 2026-12-02) as JUDGE-FRAGMENT
    was, so that the corpus and the ports' sources (tools/port-citations.lisp)
    are judged by one function."
   (let* ((key (funcall (sym "EDGE-SPEC-KEY" "CL-XML-VOCABULARIES/SPEC-COHESION") edge))
@@ -612,9 +612,9 @@
          (derived (symbol-value (sym "*DERIVED-SECTION-TITLES*" "CL-XML-VOCABULARIES/SPEC-COHESION"))))
     (values (cond ((null key) :undeclared)
                   ((null (cdr (assoc key derived))) :untabled)
-                  ;; an APPENDIX number (read since internal record plan-0176) is judged
+                  ;; an APPENDIX number (read since internal record of 2026-11-10) is judged
                   ;; like any other: the derived table has had appendix
-                  ;; rows since internal record plan-0179
+                  ;; rows since internal record of 2026-11-10
                   ((funcall (sym "SECTION-ENTRY" "CL-XML-VOCABULARIES/SPEC-COHESION") section key) :resolved)
                   (t :ghost))
             key section)))
@@ -625,13 +625,13 @@
    Returns (values GHOSTS CHECKED RESOLVED ABSTAIN MISMATCHES UNKNOWN
    UNDATED ABSENT), ABSENT mapping a judged key to (COPY . COUNT) for the
    fragment citations whose document is a spec copy this tree lacks
-   (internal record plan-0683), UNDATED listing, as UNKNOWN does, each citation that names a
-   held revision by its SHA16 rather than its date (internal record plan-0080 S5), and where
+   (internal record of 2026-12-01), UNDATED listing, as UNKNOWN does, each citation that names a
+   held revision by its SHA16 rather than its date (internal record of 2026-11-04 S5), and where
    GHOSTS is a hash table, ABSTAIN maps a spec key to how many of its
    citations could not be judged, MISMATCHES lists the fragment
    citations whose TITLE is not in the text their fragment resolves to,
    and UNKNOWN lists (KEY REVISION FRAGMENT FILE LINE) for each fragment
-   citation naming a revision (spec:KEY@REV#…, internal record plan-0073) that the
+   citation naming a revision (spec:KEY@REV#…, internal record of 2026-10-31) that the
    register of held revisions does not hold. A revisioned citation that
    the register DOES hold is judged, anchor and title, against that
    revision's file, and its ghost or mismatch carries the key KEY@REV.
@@ -685,18 +685,18 @@
           (:spec-fragment
            ;; JUDGE-FRAGMENT: a revisioned citation (spec:KEY@REV#…) is
            ;; judged against THAT revision's file, and its ghost and its
-           ;; mismatch carry the key KEY@REV (internal record plan-0073)
+           ;; mismatch carry the key KEY@REV (internal record of 2026-10-31)
            (multiple-value-bind (verdict key fragment copy) (judge-fragment e)
              (ecase verdict
                (:abstain (incf (gethash (funcall skey e) abstain 0)))
-               ;; its document a spec copy this tree lacks (internal record plan-0683):
+               ;; its document a spec copy this tree lacks (internal record of 2026-12-01):
                ;; unjudged, counted under the key it would be judged as
                (:absent (let ((row (gethash key absent)))
                           (setf (gethash key absent) (cons copy (1+ (if row (cdr row) 0))))))
                (:unknown-revision
                 (push (list (funcall skey e) (funcall erev e) fragment (funcall efile e) (funcall eline e))
                       unknown))
-               ;; a held revision named by its SHA16 (internal record plan-0080 S5)
+               ;; a held revision named by its SHA16 (internal record of 2026-11-04 S5)
                (:undated-revision
                 (push (list (funcall skey e) (funcall erev e) fragment (funcall efile e) (funcall eline e))
                       undated))
@@ -721,11 +721,11 @@
        (list "revision-empty-refused" (line "fn-40@" "func-current") "" :unknown-revision)
        (list "revision-title-held" (line "xquery-40@2026-09-15" "eval_context" xq-current) "2026-09-15" :resolved)
        (list "revision-title-absent-current" (line "xquery-40" "eval_context" xq-current) nil :mismatch)
-       ;; internal record plan-0080 S5: the same held revision, named by its retrieval's
+       ;; internal record of 2026-11-04 S5: the same held revision, named by its retrieval's
        ;; SHA-256 prefix — it resolves, and a citation of it is refused
        (list "revision-sha16-refused" (line "fn-40@edfe2336af163f04" "func-current" fn-current)
              "edfe2336af163f04" :undated-revision))))
-  "The KEY@REV contract (internal record plan-0073), as (NAME LINE REVISION VERDICT): each
+  "The KEY@REV contract (internal record of 2026-10-31), as (NAME LINE REVISION VERDICT): each
    LINE, alone in a planted file, gives ONE :spec-fragment edge whose
    EDGE-REVISION is REVISION, and JUDGE-FRAGMENT gives it VERDICT. A held
    revision is ACCEPTED and judged against its own file (fn:current's rule,
@@ -735,7 +735,7 @@
    sentence is found at xquery-40@2026-09-15#eval_context and is not in the
    current draft's eval_context, which exists. A held revision named by its
    SHA16 (fn-40@edfe2336af163f04 is fn-40@2026-09-15) is REFUSED as a
-   citation, :undated-revision (internal record plan-0080 S5), while CHECK's
+   citation, :undated-revision (internal record of 2026-11-04 S5), while CHECK's
    revision-sha16-resolves row holds that spec-queries still resolves it.")
 
 (defun revision-pins ()
@@ -762,7 +762,7 @@
                            (judged (and edge (multiple-value-list (judge-fragment edge))))
                            (verdict (first judged)))
                       ;; a pin whose document is a spec copy this tree lacks
-                      ;; is :SKIP, its copy named (internal record plan-0683)
+                      ;; is :SKIP, its copy named (internal record of 2026-12-01)
                       (list (if (eq verdict :absent)
                                 :skip
                                 (and (= 1 (length edges)) (equal got revision) (eq verdict want)))
@@ -777,31 +777,31 @@
     "docs/fo-40-draft-errata.md"
     "SECURITY.md" "docs/xpath40-delta-ledger.md" "docs/backlog/streamed-validation.xhtml")
   "The living documents outside src/, tools/ and test/ whose citations of a
-   moving draft are anchors (internal record plan-0077 S3), held to it by
+   moving draft are anchors (internal record of 2026-11-01 S3), held to it by
    MOVING-SECTION-CITATIONS. Not the investigation records, whose § numbers
    are measurements of their day, nor a generated file, whose citations
-   are its source's. SECURITY.md since internal record plan-0174 (decision 165): its
-   xsl:evaluate citation went by number until internal record plan-0167, and nothing could
-   red on it. docs/xpath40-delta-ledger.md since internal record plan-0176 (decision 178):
-   internal record plan-0174 re-cited its two moving-draft citations by anchor, and
+   are its source's. SECURITY.md since internal record of 2026-11-10 (decision of 2026-11-10): its
+   xsl:evaluate citation went by number until internal record of 2026-11-10, and nothing could
+   red on it. docs/xpath40-delta-ledger.md since internal record of 2026-11-10 (decision of 2026-11-10):
+   internal record of 2026-11-10 re-cited its two moving-draft citations by anchor, and
    nothing else in it reds. Each document here is also held to
-   AMBIGUOUS-CITATIONS (decision 176): its first run found 14 F&O 4.0
+   AMBIGUOUS-CITATIONS (decision of 2026-11-10): its first run found 14 F&O 4.0
    section numbers in the two backlog pages, unseen since they joined
-   because XHTML writes the name `F&amp;O'. Since internal record plan-0179 (decision 197)
+   because XHTML writes the name `F&amp;O'. Since internal record of 2026-11-10 (decision of 2026-11-10)
    an .xhtml page is read with its XML references decoded, so that name is
    F&O 4.0's, and two more wrapped ones in jnodes.xhtml red as moving.
-   docs/backlog/streamed-validation.xhtml since internal record plan-0179 (decision 198):
+   docs/backlog/streamed-validation.xhtml since internal record of 2026-11-10 (decision of 2026-11-10):
    its one F&O 4.0 number, fn:doc's, re-cited by anchor first.
-   docs/fo-40-draft-errata.md since internal record plan-0326 (decision 523), from its
+   docs/fo-40-draft-errata.md since internal record of 2026-11-16 (decision of 2026-11-15), from its
    first item: the F&O 4.0 draft defects' own list, cited by anchor as the
    XSLT 4.0 list is.")
 
 (defparameter *moving-section-ledger*
-  ;; empty since internal record plan-0083 S4 (2026-11-05): the last pair, F&O 4.0's
+  ;; empty since internal record of 2026-11-05 S4 (2026-11-05): the last pair, F&O 4.0's
   ;; sort-by and sort-with numbers, now cites #func-sort-by and
-  ;; #func-sort-with (David, internal record plan-0078 Q2)
+  ;; #func-sort-with (David, internal record of 2026-11-04 Q2)
   '()
-  "The section-number citations of a moving draft that internal record plan-0077 S3 could
+  "The section-number citations of a moving draft that internal record of 2026-11-01 S3 could
    not re-cite by anchor without guessing, as (FILE KEY SECTION WHY), one
    line per site. THE RATCHET'S FLOOR: MOVING-SECTION-CITATIONS may find
    these and nothing else, and a line that no longer describes a citation
@@ -813,7 +813,7 @@
 (defun generated-id-p (fragment)
   "Is FRAGMENT a generated id, `d' digits `e' digits (d3e1234)? A QT4
    draft's build numbers its unnamed elements so, and renumbers them in
-   every build: measured 2026-11-01 (internal record plan-0077 S2), of the ids lost from 13
+   every build: measured 2026-11-01 (internal record of 2026-11-01 S2), of the ids lost from 13
    to 28 October 2026, 158 of 159 in XSLT 4.0, 56 of 62 in XPath 4.0 and 5
    of 5 in F&O 4.0 were such ids. An anchor citation of one is a section
    number by another name."
@@ -844,7 +844,7 @@
 
 (defun moving-section-citations (&optional (edges (anchor-guard-edges)))
   "(FILE KEY SECTION LINE) for each SECTION-NUMBER citation of a moving
-   draft (a key of *DRAFT-REVISIONS*) among EDGES. internal record plan-0077 (David,
+   draft (a key of *DRAFT-REVISIONS*) among EDGES. internal record of 2026-11-01 (David,
    2026-11-01): such a citation is re-cited by anchor, spec:KEY#ANCHOR
    with its title, or spec:KEY@REV#ANCHOR for a revision held. A number
    names whatever section the next draft puts there, and nothing reds when
@@ -898,7 +898,7 @@
   "(FILE SECTION LINE) for each section citation in the file at PATH (REL
    its project-relative name) that names NO spec — EXTRACT-FROM-FILE's
    :SPEC-SECTION edge with EDGE-SPEC-KEY NIL — and has a bare `4.0' in its
-   declaration window (VERSION-4.0-BEFORE-P). internal record plan-0176 (David, decision
+   declaration window (VERSION-4.0-BEFORE-P). internal record of 2026-11-10 (David, decision
    176): such a citation is NOT attributed to a draft — which of seven it
    meant is not on the line, and guessing would make a citation the text
    does not — but where anchors are required it is ambiguous. NIL when
@@ -910,7 +910,7 @@
         (sid (sym "EDGE-SPEC-ID" "CL-XML-VOCABULARIES/SPEC-COHESION"))
         (eline (sym "EDGE-LINE" "CL-XML-VOCABULARIES/SPEC-COHESION")))
     (when (and extract refs (probe-file path))
-      ;; each line as EXTRACT-FROM-FILE read it — decoded in an .xhtml (internal record plan-0179)
+      ;; each line as EXTRACT-FROM-FILE read it — decoded in an .xhtml (internal record of 2026-11-10)
       (let ((lines (coerce (mapcar (funcall (sym "LINE-DECODER" "CL-XML-VOCABULARIES/SPEC-COHESION") path)
                                    (uiop:read-file-lines path :external-format :utf-8))
                            'vector)))
@@ -934,7 +934,7 @@
 (defun planted-edges (extract line type)
   "EXTRACT's edges of LINE alone in a temporary file of TYPE (\"xhtml\",
    \"lisp\"): the file's type is what decides whether its XML references are
-   decoded (internal record plan-0179)."
+   decoded (internal record of 2026-11-10)."
   (let ((path (uiop:tmpize-pathname
                (merge-pathnames (format nil "anchor-pin.~A" type) (uiop:temporary-directory)))))
     (unwind-protect
@@ -951,9 +951,9 @@
    (XPath 3.1) and an anchor citation are not. A fragment citation of a
    generated id is REFUSED. An appendix number after each draft's name is
    FOUND, one after no name unread; a number beside a bare 4.0 is
-   AMBIGUOUS, beside a named draft or 14.0 not (internal record plan-0176). A draft's
+   AMBIGUOUS, beside a named draft or 14.0 not (internal record of 2026-11-10). A draft's
    name escaped as an .xhtml page writes it is FOUND, the same text in a
-   .lisp file not (internal record plan-0179). Each line is built here, not written out,
+   .lisp file not (internal record of 2026-11-10). Each line is built here, not written out,
    since tools/ is scanned. NIL when spec-cohesion is absent."
   (let ((extract (sym "EXTRACT-FROM-FILE" "CL-XML-VOCABULARIES/SPEC-COHESION"))
         (docs (let ((s (sym "*DECLARED-DOCUMENTS*" "CL-XML-VOCABULARIES/SPEC-COHESION")))
@@ -1001,7 +1001,7 @@
                 (got (generated-anchor-citations (edges-of line))))
            (list (list (= 1 (length got)) "anchor-guard-generated-id-refused"
                        (format nil "~S — ~D refused" (subseq line 3) (length got)))))
-         ;; internal record plan-0176, decision 177: an APPENDIX number after each draft's
+         ;; internal record of 2026-11-10, decision of 2026-11-10: an APPENDIX number after each draft's
          ;; name is found; one after no name is not read
          (loop for (key . nil) in *draft-revisions*
                for name = (car (rassoc key docs))
@@ -1015,7 +1015,7 @@
                 (got (edges-of line)))
            (list (list (null got) "anchor-guard-bare-appendix-unread"
                        (format nil "~S — ~D edge(s) (want 0)" (subseq line 3) (length got)))))
-         ;; internal record plan-0176, decision 176: a number beside a bare 4.0 is
+         ;; internal record of 2026-11-10, decision of 2026-11-10: a number beside a bare 4.0 is
          ;; ambiguous and found by no draft; named, or 14.0, it is not
          (loop for (name line want) in
                (list (list "anchor-guard-bare-4.0-ambiguous" (format nil "4.0 renumbers it ~A20.4" sec) 1)
@@ -1027,7 +1027,7 @@
                                         (null (moving-section-citations (edges-of line)))))
                                name
                                (format nil "~S — ~D ambiguous (want ~D)" line (length got) want))))
-         ;; internal record plan-0179, decision 197: an .xhtml page's escaped name is the
+         ;; internal record of 2026-11-10, decision of 2026-11-10: an .xhtml page's escaped name is the
          ;; draft's, by entity or by character reference; in a .lisp file
          ;; the same text is what is written and names no draft
          (loop for (name line type want) in
@@ -1038,6 +1038,56 @@
                          (list (= want (length got)) name
                                (format nil "~S in .~A — ~D found (want ~D)" line type (length got) want)))))))))
 
+(defun fragment-end-pins ()
+  "Where a fragment citation's FRAGMENT ends, on planted lines, as a list of
+   (OK NAME DETAIL) (internal record of 2026-12-08, decision of 2026-12-06). FIND-FRAGMENT-REFS drops a
+   trailing colon as it drops a trailing dot: `#ID:' then a quotation reads
+   the fragment ID and no title (the quotation is the sentence's), and the
+   citation, extracted from a file, RESOLVES to that anchor. A colon inside
+   a fragment, or at its start as in RELAX NG's `:pattern' anchors (the only
+   tracked anchors holding one, internal record of 2026-12-08 s0-base.txt), is kept. Each line
+   is built here, not written out, since tools/ is scanned. OK is :SKIP for
+   the resolving cell when the engine or the document is absent; NIL when
+   spec-cohesion is absent."
+  (let ((refs (sym "FIND-FRAGMENT-REFS" "CL-XML-VOCABULARIES/SPEC-COHESION"))
+        (extract (sym "EXTRACT-FROM-FILE" "CL-XML-VOCABULARIES/SPEC-COHESION"))
+        (kind (sym "EDGE-KIND" "CL-XML-VOCABULARIES/SPEC-COHESION"))
+        (lq (code-char #x201C)) (rq (code-char #x201D)))
+    (when (and refs extract kind)
+      (append
+       (loop for (name line fragment) in
+             (list (list "fragment-end-trailing-colon-dropped"
+                         (format nil ";; ~A:xslt-30#err-XTSE0010: ~Cquoted~C" "spec" lq rq)
+                         "err-XTSE0010")
+                   (list "fragment-end-trailing-dot-dropped"
+                         (format nil ";; see ~A:xslt-30#err-XTSE0010." "spec")
+                         "err-XTSE0010")
+                   (list "fragment-end-inner-colon-kept"
+                         (format nil ";; ~A:xslt-30#a:b here" "spec")
+                         "a:b")
+                   (list "fragment-end-leading-colon-kept"
+                         (format nil ";; ~A:relaxng#:pattern here" "spec")
+                         ":pattern"))
+             collect (let* ((got (funcall refs line))
+                            (ref (first got)))
+                       (list (and (= 1 (length got))
+                                  (equal (getf ref :fragment) fragment)
+                                  (null (getf ref :title)))
+                             name
+                             (format nil "~S — ~D ref(s), fragment ~S title ~S (want ~S, no title)"
+                                     (subseq line 3) (length got) (getf ref :fragment)
+                                     (getf ref :title) fragment))))
+       (let* ((line (format nil ";; ~A:xslt-30#err-XTSE0010: ~Cquoted~C" "spec" lq rq))
+              (edges (remove :spec-fragment (planted-edges extract line "lisp")
+                             :key kind :test-not #'eq))
+              (verdict (and (= 1 (length edges)) (judge-fragment (first edges)))))
+         (list (list (case verdict
+                       ((:abstain :absent) :skip)
+                       (t (eq verdict :resolved)))
+                     "fragment-end-trailing-colon-resolves"
+                     (format nil "~S — ~D fragment edge(s), verdict ~(~A~) (want resolved)"
+                             (subseq line 3) (length edges) verdict))))))))
+
 (defparameter *xml-names-11-citing-files*
   '(("src/dom/scaffold.lisp" 6)
     ("src/dom/piece.lisp" 1)
@@ -1045,12 +1095,12 @@
     ("docs/xml-conformance.md" 1))
   "Every LIVING file holding a § citation spelled `XML Names 1.1', with its
    floor: the count measured when the pin was widened from
-   src/dom/scaffold.lisp to them (internal record plan-0237, decision 390;
-   internal record plan-0237/s1-names.txt). Living: tracked under src/, test/, tools/ or
+   src/dom/scaffold.lisp to them (internal record of 2026-11-14, decision of 2026-11-13;
+   internal record of 2026-11-14/s1-names.txt). Living: tracked under src/, test/, tools/ or
    docs/, and not a dated record under internal record docs/investigations/. Each reads as
    :XML-NAMES-11 only through that row of *DECLARED-DOCUMENTS*; without it
    all fifteen fall to Namespaces 1.0's sections of the same numbers and
-   titles, and nothing but these pins reds (internal record plan-0201 F3, which saw six).")
+   titles, and nothing but these pins reds (internal record of 2026-11-14 F3, which saw six).")
 
 (defun xml-names-11-citations (rel)
   "(LINE ID KEY) for each § citation of the file REL spelled `XML Names
@@ -1114,15 +1164,15 @@
 
 (defun containing-name-pins ()
   "The citation's document, pinned, as a list of (OK NAME DETAIL). Decision
-   271 (internal record plan-0201), widened by decision 390 (internal record plan-0237): every citation
+   271 (internal record of 2026-11-14), widened by decision of 2026-11-13 (internal record of 2026-11-14): every citation
    spelled `XML Names 1.1' (XML-NAMES-11-CITATIONS) in each living file of
    *XML-NAMES-11-CITING-FILES* reads as :XML-NAMES-11, at least the file's
    floor of them — one pin a file — and no other living file holds one
    (LIVING-XML-NAMES-11-FILES). Only the `XML Names 1.1' row keeps them
    there: without it they read as Namespaces 1.0's sections of the same
-   numbers and the same titles, and nothing else reds (internal record plan-0191 F3;
-   internal record plan-0201 pinned scaffold.lisp's six, and nine more moved unseen).
-   Decision 270: a declared form CONTAINING the nearest one and ending
+   numbers and the same titles, and nothing else reds (internal record of 2026-11-11 F3;
+   internal record of 2026-11-14 pinned scaffold.lisp's six, and nine more moved unseen).
+   Decision of 2026-11-12: a declared form CONTAINING the nearest one and ending
    where it ends wins — planted lines of the document's own title,
    Canonical XML 1.1 and XPath 2.0 F&O read as their own key, and the inner
    form alone as its own. Each line is built here, not written out, since
@@ -1133,7 +1183,7 @@
         (sec (string (code-char #xA7))))
     (when (and extract kind skey)
       (append
-       ;; one pin a living file (internal record plan-0237, decision 390)
+       ;; one pin a living file (internal record of 2026-11-14, decision of 2026-11-13)
        (loop for (rel floor) in *xml-names-11-citing-files*
              collect (let* ((sites (xml-names-11-citations rel))
                             (off (remove :xml-names-11 sites :key #'third)))
@@ -1168,6 +1218,170 @@
                             (keys (mapcar skey got)))
                        (list (equal keys (list want)) name
                              (format nil "~S — ~{~(~A~)~^, ~} (want ~(~A~))" text keys want))))))))
+
+;;; ---- THE HEADING BESIDE THE NUMBER (internal record of 2026-12-06, decision of 2026-12-05) ----
+;;;
+;;; A section number that RESOLVES can still be the wrong section: `XSLT
+;;; 3.0 §6.4' is a section, Conflict Resolution for Template Rules, and
+;;; seven forms cited it for try/catch (internal record of 2026-12-05 F5). JUDGE-SECTION
+;;; cannot see that; the words a citation gives beside its number can. A
+;;; citation NAMES a heading when the words after its number begin with a
+;;; title-case word (`§8.3 Try/Catch'); one that does must name its own
+;;; number's heading, from the derived table. Measured at 43db2010a: of
+;;; 6164 resolved section citations, 543 name a heading by this rule.
+
+(defun heading-norm (s)
+  "S down-cased, a typographic single quote as ASCII, backslashes (a
+   docstring's escapes) dropped, runs of white space one space, trimmed."
+  (let ((out (make-string-output-stream)) (space nil))
+    (loop for c across s
+          do (case c
+               ((#\\) nil)
+               ((#\RIGHT_SINGLE_QUOTATION_MARK #\LEFT_SINGLE_QUOTATION_MARK)
+                (write-char #\' out) (setf space nil))
+               ((#\Space #\Tab #\Newline #\Return) (setf space t))
+               (t (when space (write-char #\Space out) (setf space nil))
+                  (write-char (char-downcase c) out))))
+    (string-trim " " (get-output-stream-string out))))
+
+(defun heading-continuation (line)
+  "LINE without its comment prefix or a docstring's opening quote: what a
+   heading wrapped onto it continues with. NIL is the empty string."
+  (string-left-trim '(#\; #\# #\* #\Space #\Tab #\") (or line "")))
+
+(defun words-after-number (line id)
+  "For each place LINE cites ID (\"§8.3\", never inside \"§8.3.1\"), the
+   text after it, leading spaces trimmed."
+  (loop with n = (length id)
+        for start = (search id line) then (search id line :start2 (1+ start))
+        while start
+        for end = (+ start n)
+        unless (and (< end (length line))
+                    (or (digit-char-p (char line end))
+                        (and (char= (char line end) #\.)
+                             (< (1+ end) (length line))
+                             (digit-char-p (char line (1+ end))))))
+          collect (string-left-trim " " (subseq line end))))
+
+(defun names-heading-p (words)
+  "WORDS begin with a title-case word: an upper-case letter, then a lower-case one."
+  (and (>= (length words) 2)
+       (upper-case-p (char words 0))
+       (lower-case-p (char words 1))))
+
+(defun heading-matches-p (title words)
+  "WORDS begin with TITLE, or with TITLE cut before its first parenthesis
+   (`Simple map operator' for `Simple map operator (!)')."
+  (let ((w (heading-norm words))
+        (cut (position #\( title)))
+    (or (eql 0 (search (heading-norm title) w))
+        (and cut (plusp cut)
+             (eql 0 (search (heading-norm (subseq title 0 cut)) w))))))
+
+(defun heading-mismatches (edges line-of)
+  "Each resolved section citation among EDGES whose words name a heading
+   other than its number's, as (FILE LINE KEY SECTION TITLE WORDS), once a
+   (file, line, document, number). LINE-OF answers a FILE and LINE's
+   text, or NIL. The words are the line's after the number (the next
+   line's when the line ends there), judged joined to the next line's,
+   since a heading wraps."
+  (let ((kind (sym "EDGE-KIND" "CL-XML-VOCABULARIES/SPEC-COHESION"))
+        (efile (sym "EDGE-FILE" "CL-XML-VOCABULARIES/SPEC-COHESION"))
+        (eline (sym "EDGE-LINE" "CL-XML-VOCABULARIES/SPEC-COHESION"))
+        (entry (sym "SECTION-ENTRY" "CL-XML-VOCABULARIES/SPEC-COHESION"))
+        (seen (make-hash-table :test 'equal))
+        (bad '()))
+    (dolist (e edges (nreverse bad))
+      (when (eq (funcall kind e) :spec-section)
+        (multiple-value-bind (verdict key section) (judge-section e)
+          (let* ((file (funcall efile e)) (ln (funcall eline e))
+                 (at (list file ln key section)))
+            (when (and (eq verdict :resolved) (not (gethash at seen)))
+              (setf (gethash at seen) t)
+              (let ((line (funcall line-of file ln))
+                    (next (heading-continuation (funcall line-of file (1+ ln))))
+                    (title (getf (funcall entry section key) :title)))
+                (when (and line title)
+                  (dolist (words (words-after-number line section))
+                    (let ((named (if (string= words "") next words)))
+                      (when (and (names-heading-p named)
+                                 (not (heading-matches-p
+                                       title (if (string= words "") next
+                                                 (format nil "~a ~a" words next)))))
+                        (push (list file ln key section title named) bad)))))))))))))
+
+(defun corpus-line-reader ()
+  "A LINE-OF for HEADING-MISMATCHES over the tree's files, each read once."
+  (let ((root (asdf:system-source-directory :cl-xml-vocabularies))
+        (files (make-hash-table :test 'equal)))
+    (lambda (file ln)
+      (let ((lines (or (gethash file files)
+                       (setf (gethash file files)
+                             (coerce (or (ignore-errors
+                                          (uiop:read-file-lines (merge-pathnames file root)))
+                                         '())
+                                     'vector)))))
+        (and (<= 1 ln (length lines)) (aref lines (1- ln)))))))
+
+(defun heading-pins ()
+  "The heading judgment on planted lines, as a list of (OK NAME DETAIL):
+   internal record of 2026-12-05's miscitation, try/catch by XSLT 3.0's Conflict Resolution
+   number with the try/catch heading beside it, is FOUND; the right
+   number with that heading, the wrong number with no heading beside it
+   (a slug), a heading wrapped onto the next line, and a heading cut
+   before its parenthesis are not. Each line is built here, not written
+   out, since tools/ is scanned. NIL when spec-cohesion is absent."
+  (let ((extract (sym "EXTRACT-FROM-FILE" "CL-XML-VOCABULARIES/SPEC-COHESION"))
+        (sec (string (code-char #xA7))))
+    (when extract
+      (loop for (name lines want) in
+            (list (list "heading-miscitation-found" (list (format nil ";; XSLT 3.0 ~A6.4 Try/Catch" sec)) 1)
+                  (list "heading-right-number-passes" (list (format nil ";; XSLT 3.0 ~A8.3 Try/Catch" sec)) 0)
+                  (list "heading-unnamed-unjudged" (list (format nil ";; XSLT 3.0 ~A6.4 @try-catch" sec)) 0)
+                  (list "heading-wrapped-passes"
+                        (list (format nil ";; XSLT 3.0 ~A8.3.1 Recovery of" sec) ";; Result Trees, at item granularity")
+                        0)
+                  (list "heading-parenthesis-cut-passes"
+                        (list (format nil ";; XPath 3.1 ~A3.15 Simple map operator applies E1" sec))
+                        0))
+            collect (let* ((text (format nil "~{~A~%~}" lines))
+                           (got (heading-mismatches
+                                 (planted-edges extract (string-right-trim '(#\Newline) text) "lisp")
+                                 (lambda (file ln)
+                                   (declare (ignore file))
+                                   (nth (1- ln) lines)))))
+                      (list (= want (length got)) name
+                            (format nil "~S — ~D mismatch(es) (want ~D)"
+                                    (subseq (first lines) 3) (length got) want)))))))
+
+(defparameter *heading-ledger*
+  '(("src/dom/scaffold.lisp" :xml-10 "§2.2" 1)
+    ("src/dom/scaffold.lisp" :xml-10 "§2.3" 2)
+    ("src/dom/scaffold.lisp" :xml-10 "§3.2.2" 1)
+    ("src/dom/scaffold.lisp" :xml-10 "§3.3" 1)
+    ("src/dom/scaffold.lisp" :xml-10 "§4.3.3" 1)
+    ("src/dom/stream-source.lisp" :xml-10 "§2" 2)
+    ("src/eval/eval.lisp" :fn-31 "§19.1" 1)
+    ("src/eval/eval.lisp" :xslt-30 "§14.2.1" 1)
+    ("src/parser/grammar.lisp" :xpath-31 "§3.11.3.1" 1)
+    ("src/sparql/eval/eval.lisp" :sparql-query "§18.1.7" 2)
+    ("src/sparql/eval/eval.lisp" :sparql-query "§18.2.2.6" 1)
+    ("src/xsd/identity-constraints.lisp" :xsd-11-1 "§3.11.4" 1)
+    ("src/xsd/instance-validator.lisp" :xsd-11 "§4.3.13.3" 1)
+    ("src/xslt/patterns.lisp" :xslt-30 "§5.5.3" 1)
+    ("src/xslt/streamed.lisp" :xslt-30 "§19.8.9.14" 1)
+    ("src/xslt/streamed.lisp" :xslt-30 "§19.8.9.15" 1)
+    ("src/xslt/validate.lisp" :xml-10 "§2.3" 2))
+  "The section citations that name a heading other than their number's, as
+   (FILE KEY SECTION CEILING), at internal record of 2026-12-06 (2026-12-06): 28 sites. THE
+   RATCHET'S FLOOR, as *LEDGER*'s: a site outside it is red, a row whose
+   sites grew is red, a row with no site left is red until deleted. Most
+   name a production or a rule after the number (`Char ::=', `Validation
+   Rule:', `ZeroLengthPath:'), which this judgment cannot tell from a
+   heading; some cite a wrong section (XSLT 3.0's Media Type number for
+   Reserved Namespaces in compiler.lisp; XPath 3.1's Element, Attribute
+   and Schema Attribute Test numbers for FunctionTest, MapTest and
+   ArrayTest in grammar.lisp), to be drained by reading each site.")
 
 (defun report (&optional (stream *standard-output*))
   "Print the CURRENT ghost pairs in *LEDGER* form. The remediation this
@@ -1210,7 +1424,7 @@
     (let ((pass 0) (fail 0) (skip 0) (drained 0))
       (flet ((note (ok name detail)
                ;; OK :SKIP — the cell reads a spec copy this tree lacks,
-               ;; named in DETAIL (internal record plan-0683): neither passed nor failed
+               ;; named in DETAIL (internal record of 2026-12-01): neither passed nor failed
                (cond ((eq ok :skip)
                       (incf skip)
                       (format t "~&  skip  citation-targets ~A — ~A~%" name detail))
@@ -1234,7 +1448,7 @@
                           (let ((s (third (first mismatches)))) (subseq s 0 (min 60 (length s)))))
                   "every fragment citation's title occurs in the text its fragment resolves to"))
         ;; 1c. every revision a citation names is one the register holds
-        ;; (internal record plan-0073): spec:KEY@REV#… with a REV nobody can resolve is
+        ;; (internal record of 2026-10-31): spec:KEY@REV#… with a REV nobody can resolve is
         ;; REFUSED here — until 2026-10-31 the extractor dropped it unseen
         (note (null unknown) "revisions-held"
               (if unknown
@@ -1242,8 +1456,8 @@
                     (format nil "~D fragment citation(s) name a revision specs/drafts/register.xml does not hold — first ~(~A~)@~A#~A at ~A:~D"
                             (length unknown) key rev fragment file line))
                   "every revisioned fragment citation names a revision the register holds"))
-        ;; 1c'. …and names it by its DATE (internal record plan-0080 S5; David, 2026-11-04,
-        ;; internal record plan-0073 Q3): spec:KEY@<sha16>#… resolves, and is refused here
+        ;; 1c'. …and names it by its DATE (internal record of 2026-11-04 S5; David, 2026-11-04,
+        ;; internal record of 2026-10-31 Q3): spec:KEY@<sha16>#… resolves, and is refused here
         (note (null undated) "revisions-dated"
               (if undated
                   (destructuring-bind (key rev fragment file line) (first undated)
@@ -1255,7 +1469,7 @@
           (destructuring-bind (ok name detail) pin
             (note ok name detail)))
         ;; 1d'. the SHA16 form still RESOLVES, through spec-queries and the
-        ;; register, to the file its date names (internal record plan-0080 S5: `The SHA16
+        ;; register, to the file its date names (internal record of 2026-11-04 S5: `The SHA16
         ;; form stays for resolving and verifying files')
         (let* ((docpath (sym "DOCUMENT-PATH" "SPEC-QUERIES"))
                (lacking nil)
@@ -1269,7 +1483,7 @@
               (note :skip "revision-sha16-resolves" (spec-copies:absent-reason lacking))
               (note (and by-sha (equal by-sha by-date)) "revision-sha16-resolves"
                     (format nil "fn-40@edfe2336af163f04 -> ~A, fn-40@2026-09-15 -> ~A" by-sha by-date))))
-        ;; 1e. A MOVING DRAFT IS CITED BY ANCHOR (internal record plan-0077): a
+        ;; 1e. A MOVING DRAFT IS CITED BY ANCHOR (internal record of 2026-11-01): a
         ;; section-number citation of one reds unless *MOVING-SECTION-LEDGER*
         ;; names its site, and a ledger line naming no citation reds too;
         ;; a generated (dNeN) anchor is refused; and the planted lines
@@ -1290,7 +1504,7 @@
                     (format nil "~D section-number citation(s) of a moving draft, each ledgered (ceiling ~D)"
                             (length found) (length *moving-section-ledger*))))
           ;; 1e'. …and a number beside a bare `4.0' names no draft at all
-          ;; (internal record plan-0176, decision 176): in an anchor-cited document, ambiguous
+          ;; (internal record of 2026-11-10, decision of 2026-11-10): in an anchor-cited document, ambiguous
           (let ((ambiguous (ambiguous-citations)))
             (note (and edges (null ambiguous)) "moving-sections-unambiguous"
                   (if ambiguous
@@ -1318,15 +1532,52 @@
           (dolist (pin (anchor-guard-pins))
             (destructuring-bind (ok name detail) pin
               (note ok name detail))))
-        ;; 1f. the citation's document pinned (internal record plan-0201, decisions 270,
+        ;; 1e''. where a fragment ends (internal record of 2026-12-08, decision of 2026-12-06): a trailing
+        ;; colon or dot is the sentence's; an inner or leading colon is kept
+        (dolist (pin (fragment-end-pins))
+          (destructuring-bind (ok name detail) pin
+            (note ok name detail)))
+        ;; 1f. the citation's document pinned (internal record of 2026-11-14, decisions of 2026-11-12,
         ;; 271, 390): every living file's XML Names 1.1 citations read as
-        ;; :xml-names-11 (internal record plan-0237), and a containing declared form wins
+        ;; :xml-names-11 (internal record of 2026-11-14), and a containing declared form wins
         ;; over the one inside it
         (dolist (pin (containing-name-pins))
           (destructuring-bind (ok name detail) pin
             (note ok name detail)))
+        ;; 1g. a citation that names a heading beside its number names
+        ;; that number's (internal record of 2026-12-06, decision of 2026-12-05): none outside
+        ;; *HEADING-LEDGER*, no row grown or drained, and the planted lines
+        (let* ((bad (heading-mismatches
+                     (funcall (sym "BUILD-INDEX" "CL-XML-VOCABULARIES/SPEC-COHESION"))
+                     (corpus-line-reader)))
+               (outside (remove-if (lambda (b)
+                                     (find-if (lambda (r) (and (string= (first r) (first b))
+                                                               (eq (second r) (third b))
+                                                               (string= (third r) (fourth b))))
+                                              *heading-ledger*))
+                                   bad)))
+          (note (null outside) "section-headings-match"
+                (if outside
+                    (destructuring-bind (file ln key section title words) (first outside)
+                      (format nil "~D section citation(s) name a heading other than their number's, none ledgered — first ~(~A~) ~A at ~A:~D gives ~S, its heading is ~S"
+                              (length outside) key section file ln
+                              (subseq words 0 (min 60 (length words))) title))
+                    (format nil "~D heading mismatch(es), each ledgered (~D row(s))"
+                            (length bad) (length *heading-ledger*))))
+          (dolist (r *heading-ledger*)
+            (destructuring-bind (file key section ceiling) r
+              (let ((n (count-if (lambda (b) (and (string= (first b) file) (eq (third b) key)
+                                                  (string= (fourth b) section)))
+                                 bad)))
+                (note (<= 1 n ceiling) (format nil "heading ~(~A~) ~A ~A" key section file)
+                      (if (zerop n)
+                          (format nil "0 sites, ceiling ~D — delete the line" ceiling)
+                          (format nil "~D site(s), ceiling ~D" n ceiling)))))))
+        (dolist (pin (heading-pins))
+          (destructuring-bind (ok name detail) pin
+            (note ok name detail)))
         ;; 2. no pair may GROW; a drained pair is RED until its line is cut
-        ;; (internal record plan-0144, review G8: the ledger counts exactly, and a line left
+        ;; (internal record of 2026-11-09, review G8: the ledger counts exactly, and a line left
         ;; behind is a ceiling a returning ghost passes under — gate-40's
         ;; :stale rule; it printed and passed until 2026-11-09)
         (dolist (row *ledger*)
@@ -1334,7 +1585,7 @@
             (let ((now (gethash (cons key id) ghosts 0)))
               (cond
                 ;; its document a spec copy this tree lacks: unjudged
-                ;; (internal record plan-0683), neither drained nor within its ceiling
+                ;; (internal record of 2026-12-01), neither drained nor within its ceiling
                 ((gethash key absent)
                  (note :skip (format nil "~A ~A" key id)
                        (spec-copies:absent-reason (car (gethash key absent)))))
@@ -1395,7 +1646,7 @@
                      (format t "~&  [citation-targets: ~A ~D citation(s) unjudged — ~A]~%"
                              key n (or fixable "no tracked document for this spec"))))
                  abstain)
-        ;; 4b. citations into a spec copy this tree lacks (internal record plan-0683):
+        ;; 4b. citations into a spec copy this tree lacks (internal record of 2026-12-01):
         ;;     one skip a judged key, the copy named
         (maphash (lambda (key row)
                    (incf skip)

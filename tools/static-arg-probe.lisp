@@ -1,6 +1,6 @@
 ;;;; tools/static-arg-probe.lisp — what static checking of built-in
 ;;;; argument types WOULD change, measured without changing the engine
-;;;; (internal record plan-0086, David's decision of 2026-11-05 on internal record plan-0080 Q2).
+;;;; (internal record of 2026-11-05, David's decision of 2026-11-05 on internal record of 2026-11-04 Q2).
 ;;;;
 ;;;;   (load "tools/static-arg-probe.lisp")
 ;;;;   (static-arg-probe:write-quotations DIR)  ; S1: the spec's sentences, verbatim
@@ -9,16 +9,16 @@
 ;;;;   (static-arg-probe:install :raise)        ; S3: raise XPTY0004 at the door on :error
 ;;;;   (static-arg-probe:uninstall)
 ;;;;
-;;;; SINCE internal record plan-0087 S4 THE CLASSIFIER IS THE ENGINE'S. The judgment this
+;;;; SINCE internal record of 2026-11-05 S4 THE CLASSIFIER IS THE ENGINE'S. The judgment this
 ;;;; file measured was promoted into src/eval/static-type.lisp
 ;;;; (XE:STATIC-ARGUMENT-CLASS, XE:STATIC-ARGUMENT-EVENTS), and the engine
 ;;;; raises a certain error at its two doors itself
 ;;;; (XE:STATIC-CHECK-BUILTIN-ARGUMENTS). What stays here is the
 ;;;; instrument: the controls, the per-case recording at the doors, and the
-;;;; two gate suites (internal record plan-0087 S5) —
+;;;; two gate suites (internal record of 2026-11-05 S5) —
 ;;;;   (static-arg-probe:check-controls)       ; the 54 controls, the raise controls, both blindings
 ;;;;   (static-arg-probe:check-differential)   ; the certain errors the gate's corpus suites
-;;;;                                           ; raised (CALL-HARVESTING, internal record plan-0090 S2) against
+;;;;                                           ; raised (CALL-HARVESTING, internal record of 2026-11-06 S2) against
 ;;;;                                           ; test/static-argument-certain-errors.tsv
 ;;;; Installed, the probe ENCAPSULATES, in its own image only, the engine's
 ;;;; check (which then records instead of raising) and the doors around it;
@@ -53,9 +53,9 @@
   (:export #:classify-argument #:call-events #:*events* #:write-quotations #:*quotation-keys* #:*controls*
            #:run-controls #:install #:uninstall #:write-set #:*blind*
            #:run-raise-controls #:write-control-tables
-           ;; internal record plan-0087 S5: the two gate suites and their instruments; the
+           ;; internal record of 2026-11-05 S5: the two gate suites and their instruments; the
            ;; differential harvested from the gate's corpus suites since
-           ;; internal record plan-0090 S2
+           ;; internal record of 2026-11-06 S2
            #:check-controls #:check-differential #:call-harvesting #:*harvest*
            #:harvested-rows #:write-differential-table #:*differential-table*
            #:call-with-blinding))
@@ -152,7 +152,7 @@
                          :direction :output :if-exists :supersede
                          :external-format :utf-8)
       (format out "<?xml version=\"1.0\" encoding=\"utf-8\"?>~%")
-      (format out "<!-- internal record plan-0086 S1: question 1's sentences, each the whole block of its section that contains its key, quoted by spec-queries (section-blocks, section-heading) from the tracked documents. Written by tools/static-arg-probe.lisp WRITE-QUOTATIONS; never edited by hand. -->~%")
+      (format out "<!-- internal record of 2026-11-05 S1: question 1's sentences, each the whole block of its section that contains its key, quoted by spec-queries (section-blocks, section-heading) from the tracked documents. Written by tools/static-arg-probe.lisp WRITE-QUOTATIONS; never edited by hand. -->~%")
       (format out "<quotations>~%")
       (loop for (document id key) in *quotation-keys*
             do (let* ((blocks (remove-if-not (lambda (b) (search key b))
@@ -212,7 +212,7 @@
     ("bad-empty-or-string-to-double" :3.1 :xpath "substring('abc', tokenize('a b'))" "substring" 2 :error
      "empty fails the cardinality, any string fails the type: every value fails")
     ("bad-collection-options-string" :4.0 :xpath "collection('a', 'b')" "collection" 2 :error
-     "internal record plan-0080's case: a string where map(*)? is required")
+     "internal record of 2026-11-04's case: a string where map(*)? is required")
     ("bad-filter-arity-two" :3.1 :xpath "filter((1, 2), function($a, $b) { true() })" "filter" 2 :error
      "3.1 function coercion: a different arity is a type error")
     ("bad-filter-arity-three" :4.0 :xpath "filter((1, 2), function($a, $b, $c) { true() })" "filter" 2 :error
@@ -259,10 +259,10 @@
     ("unknown-partial-application" :4.0 :xpath "filter(('a', 'b'), starts-with(?, 'a'))" "filter" 2 :unknown
      "the same, wrapped to 4.0's two-argument predicate")
     ;; ADDED in S3: K-NormalizeUnicodeFunc-13 — error() delivers no item.
-    ;; CHANGED in internal record plan-0087 S1: the measured limit was the engine's
+    ;; CHANGED in internal record of 2026-11-05 S1: the measured limit was the engine's
     ;; inference, fixed there (none is no item), so the class is the text's
     ("fine-error-member" :3.1 :xpath "string-length(('a', error()))" "string-length" 1 :fine
-     "error() has type none, so the sequence is one string (internal record plan-0087 S1; internal record plan-0086 had :unknown, the probe abstaining)")
+     "error() has type none, so the sequence is one string (internal record of 2026-11-05 S1; internal record of 2026-11-05 had :unknown, the probe abstaining)")
     ;; ADDED in S3: the raise run's 17 QT4 movers — 4.0 binds an empty
     ;; argument at a defaulted parameter to its default before the check
     ("fine-empty-binds-default" :4.0 :xpath "string-join((1, 2), ())" "string-join" 2 :fine
@@ -301,7 +301,7 @@
     ("good-xslt-abs" :3.1 :xslt "<xsl:value-of select=\"abs(1)\"/>" "abs" 1 :fine "an xs:integer is an xs:numeric")
     ("unknown-xslt-context" :3.1 :xslt "<xsl:value-of select=\"upper-case(.)\"/>" "upper-case" 1 :unknown
      "the context item may be a string"))
-  "The controls, written by hand before the classifier (internal record plan-0086 S1), in
+  "The controls, written by hand before the classifier (internal record of 2026-11-05 S1), in
    both directions: a classifier answering one class for everything fails
    some. Each names the argument it judges and the class the specification
    gives it, with the reason in one line. Two are measured limits rather
@@ -312,7 +312,7 @@
    the hand was not; each says so.")
 
 (defvar *blind* nil
-  "The falsification switch (internal record plan-0086 S2, internal record plan-0087 S6): NIL, the engine's
+  "The falsification switch (internal record of 2026-11-05 S2, internal record of 2026-11-05 S6): NIL, the engine's
    judgments as they are; :inference, its inference answers nothing (every
    XE:STATIC-TYPE-OF :unknown), so nothing can be decided from types;
    :disjoint, every item is disjoint from every required item type
@@ -346,7 +346,7 @@
 (defun classify-argument (arg required version)
   "The class of argument expression ARG against the declared sequence type
    REQUIRED under VERSION: (values CLASS CODE WHY INFERRED). The ENGINE's
-   judgment since internal record plan-0087 S4 (XE:STATIC-ARGUMENT-CLASS, promoted from
+   judgment since internal record of 2026-11-05 S4 (XE:STATIC-ARGUMENT-CLASS, promoted from
    this file): the probe holds no classifier of its own, so what the gate
    suites measure is what the doors raise."
   (xe:static-argument-class arg required version))
@@ -358,7 +358,7 @@
 
 (defun call-events (ir env &key (door :xpath))
   "Every argument of every built-in call in IR, classified by the engine
-   (XE:STATIC-ARGUMENT-EVENTS, internal record plan-0087 S4), each event a plist with the
+   (XE:STATIC-ARGUMENT-EVENTS, internal record of 2026-11-05 S4), each event a plist with the
    DOOR it was seen at and the *ROLE* of the expression added; the second
    value counts what was skipped. A classifier fault is one :probe-error
    event, never the case's."
@@ -374,8 +374,8 @@
   "NIL (not installed: the engine as it is, raising a certain error at its
    doors), :record (the engine's check classifies at its doors and records,
    raising nothing), or :raise (records, then the engine raises as it would
-   uninstalled). The :classify mode, internal record plan-0087's classifier-only corpus
-   pass, is gone since internal record plan-0090 S2: the gate's own corpus suites are
+   uninstalled). The :classify mode, internal record of 2026-11-05's classifier-only corpus
+   pass, is gone since internal record of 2026-11-06 S2: the gate's own corpus suites are
    harvested instead (CALL-HARVESTING).")
 
 (defvar *events* '()
@@ -485,7 +485,7 @@
     ("CHECK-QT3-ASSERTION-ELEMENT" "CL-XML-VOCABULARIES/TEST" %wrap-assertion)
     ("CHECK-ASSERTION" "CL-XML-VOCABULARIES/TEST" %wrap-assertion))
   "(NAME PACKAGE WRAPPER): each function the probe encapsulates, and how.
-   The engine's own check, which records instead of raising (internal record plan-0087 S4:
+   The engine's own check, which records instead of raising (internal record of 2026-11-05 S4:
    the classifier is the engine's, at the engine's two doors); the two
    doors, which name themselves and measure the compile; the parse and
    evaluate entries that measure the compile the doors analyse; the
@@ -619,15 +619,15 @@
     ("raise-none-fine" :3.1 :xpath "abs(1)" nil)
     ("raise-none-unknown" :3.1 :xpath "let $x := 'a' return string-length($x)" nil))
   "(ID VERSION HOST EXPRESSION RAISES): with the probe recording nothing
-   may raise the check's error; with the engine as it is (internal record plan-0087 S4)
-   exactly the RAISES ones must fail with it at their door — internal record plan-0080 Q2's
+   may raise the check's error; with the engine as it is (internal record of 2026-11-05 S4)
+   exactly the RAISES ones must fail with it at their door — internal record of 2026-11-04 Q2's
    own expression among them, which the engine answered normally until
    S4.")
 
 (defun %probe-raised-p (version host expression)
   "Did running EXPRESSION raise the static argument check's own error (the
-   engine's, internal record plan-0087 S4: its last sentence, XE::+STATIC-ARGUMENT-ERROR-
-   TAIL+, since internal record plan-0090 S3)? The engine's
+   engine's, internal record of 2026-11-05 S4: its last sentence, XE::+STATIC-ARGUMENT-ERROR-
+   TAIL+, since internal record of 2026-11-06 S3)? The engine's
    dynamic answer, value or error, is not the check's."
   (let ((*role* :query))
     (handler-case
@@ -676,7 +676,7 @@
         (raise (multiple-value-list (run-raise-controls :stream (make-broadcast-stream)))))
     (with-open-file (out (merge-pathnames "controls.tsv" directory)
                          :direction :output :if-exists :supersede :external-format :utf-8)
-      (format out "# internal record plan-0086 S2: the hand-written controls (tools/static-arg-probe.lisp *CONTROLS*) through the real doors, as the probe is and under the two blindings; then the raise controls. Written by WRITE-CONTROL-TABLES.~%")
+      (format out "# internal record of 2026-11-05 S2: the hand-written controls (tools/static-arg-probe.lisp *CONTROLS*) through the real doors, as the probe is and under the two blindings; then the raise controls. Written by WRITE-CONTROL-TABLES.~%")
       (format out "id	version	host	expected	got	blind-inference	blind-disjoint~%")
       (loop for row in (third (first runs))
             for bi in (third (second runs))
@@ -696,7 +696,7 @@
             (list (list (first raise) (second raise))))))
 
 (defvar *harvest* (make-hash-table :test 'equal)
-  "The certain-error rows harvested in this image (internal record plan-0090 S2): CORPUS (a
+  "The certain-error rows harvested in this image (internal record of 2026-11-06 S2): CORPUS (a
    string, the tracked table's first column) to (SETS ROWS) — SETS a hash
    table of every set of the corpus a harvested suite RAN, ROWS each
    (CORPUS SET CASE FN#ARITY POSITION CODE) a case's own expression raised
@@ -733,7 +733,7 @@
   (if (or xe:*static-argument-check-suppressed* xe:*xpath-1.0-compat* (null *harvest-corpus*))
       (funcall f ir env)
       (multiple-value-bind (errors classified)
-          ;; :ERRORS-ONLY, as the engine's check asks (internal record plan-0164 S2): no
+          ;; :ERRORS-ONLY, as the engine's check asks (internal record of 2026-11-10 S2): no
           ;; event built, no type printed, for an argument that is no error
           (handler-case (values (xe:static-argument-events ir env :errors-only t)
                                 t)
@@ -790,11 +790,11 @@
 (defun call-harvesting (corpus thunk)
   "THUNK's values, the certain errors its corpus cases raise at the
    engine's check harvested into *HARVEST* under CORPUS (\"qt4\", \"qt3\",
-   \"xslt40\", \"xslt30\") with every set it runs (internal record plan-0090 S2). The gate
+   \"xslt40\", \"xslt30\") with every set it runs (internal record of 2026-11-06 S2). The gate
    wraps its corpus suites in this (tools/verify-everything.lisp's
    %HARVESTING), so the comparison against the tracked table parses nothing
-   of its own: internal record plan-0087's classifier-only pass parsed every case again,
-   about 290 s on the Intel. The hooks (+HARVEST-HOOKS+) are installed for
+   of its own: internal record of 2026-11-05's classifier-only pass parsed every case again,
+   about 290 s on the x86-64 Intel Mac. The hooks (+HARVEST-HOOKS+) are installed for
    THUNK only and removed however it exits; what stays in the image is the
    rows, a few hundred short lists. The engine raises as it would
    uninstalled, so no verdict, record or cost of the suite changes but the
@@ -817,7 +817,7 @@
   "The tracked table of the corpus differential, relative to the system's
    root: one row per certain argument type error the engine's check raises
    in a case's own expression while the gate's corpus suites run (since
-   internal record plan-0090 S2; a classifier-only pass over the corpora before),
+   internal record of 2026-11-06 S2; a classifier-only pass over the corpora before),
    (CORPUS SET CASE FN#ARITY POSITION CODE), tab-separated, sorted; comment
    lines begin with #. Written by WRITE-DIFFERENTIAL-TABLE from a harvest,
    never by hand: a row that moves is a decision, recorded by
@@ -847,7 +847,7 @@
   (let ((rows (harvested-rows)))
     (with-open-file (out (asdf:system-relative-pathname :cl-xml-vocabularies table)
                          :direction :output :if-exists :supersede :external-format :utf-8)
-      (format out "# internal record plan-0090 S2 (internal record plan-0087 S5's table, harvested): every certain argument type error of a built-in that the engine's static check raises in a case's own expression while the gate's corpus suites run (tools/static-arg-probe.lisp CALL-HARVESTING). Written by WRITE-DIFFERENTIAL-TABLE; the static-argument-differential suite goes red on a row new or lost.~%")
+      (format out "# internal record of 2026-11-06 S2 (internal record of 2026-11-05 S5's table, harvested): every certain argument type error of a built-in that the engine's static check raises in a case's own expression while the gate's corpus suites run (tools/static-arg-probe.lisp CALL-HARVESTING). Written by WRITE-DIFFERENTIAL-TABLE; the static-argument-differential suite goes red on a row new or lost.~%")
       (format out "# ~{~a~^; ~}~%"
               (loop for c in '("qt4" "qt3" "xslt40" "xslt30")
                     for entry = (gethash c *harvest*)
@@ -858,8 +858,8 @@
     (length rows)))
 
 (defun check-differential (&key verbose (table *differential-table*) (stream *standard-output*))
-  "The corpus differential, a gate suite (internal record plan-0087 S5; harvested since
-   internal record plan-0090 S2): the certain-error rows the gate's corpus suites raised in
+  "The corpus differential, a gate suite (internal record of 2026-11-05 S5; harvested since
+   internal record of 2026-11-06 S2): the certain-error rows the gate's corpus suites raised in
    this image (*HARVEST*, CALL-HARVESTING) against TABLE's. With the check
    live the corpus ledgers already catch a VERDICT that moves; this catches
    the judgment moving under them — a case that gains a certain error (a new
@@ -913,7 +913,7 @@
         (values pass (+ (length new) (length lost)) skip)))))
 
 (defun check-controls (&key verbose (stream *standard-output*))
-  "The 54 controls as a gate suite (internal record plan-0087 S5): every control's class
+  "The 54 controls as a gate suite (internal record of 2026-11-05 S5): every control's class
    through the real doors is its expected one; the raise controls raise the
    engine's static error exactly where they say, and nothing while the
    probe records; and the controls cannot pass one-sidedly — blinded either

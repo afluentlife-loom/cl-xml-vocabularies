@@ -1,5 +1,5 @@
-;;;; tools/host-gaps.lisp — the engine host's gap log as PLAN SEEDS (internal record plan-0371,
-;;;; decision 617: real use becomes a source of work).
+;;;; tools/host-gaps.lisp — the engine host's gap log as PLAN SEEDS (internal record of 2026-11-18,
+;;;; decision of 2026-11-18: real use becomes a source of work).
 ;;;;
 ;;;;   sbcl --script tools/host-gaps.lisp [REQUESTS.JSONL]
 ;;;;

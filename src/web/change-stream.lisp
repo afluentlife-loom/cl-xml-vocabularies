@@ -1,5 +1,5 @@
 ;;;; change-stream.lisp — a CHANGE-LOG told to a page: server-sent events
-;;;; (internal record plan-0734, decision 1259).
+;;;; (internal record of 2026-12-04, decision of 2026-12-03).
 ;;;;
 ;;;; THE FORMAT is the WHATWG HTML Living Standard's, its section `Server-sent
 ;;;; events' (https://html.spec.whatwg.org/multipage/server-sent-events.html):
@@ -38,7 +38,7 @@
 ;;;; href and xpointer, what the stub asked for; without `changes' it must be
 ;;;; fetched again, whatever `records' said (TOUCHED-RECORDS). `changes' are
 ;;;; EDIT-RECORDs, applied in order; one with "merge":false leaves the text
-;;;; under its parent unmerged, and a later `merge-text' merges it (internal record plan-0741).
+;;;; under its parent unmerged, and a later `merge-text' merges it (internal record of 2026-12-04).
 
 (in-package #:cl-xml-vocabularies/web)
 
@@ -99,14 +99,16 @@
   "As STREAM-SINCE, when there is something to say; else LOG's next set is
    waited for, and a comment line answered after *STREAM-HEARTBEAT* seconds of
    none. NIL once LOG is closed."
-  (sb-thread:with-mutex ((log-lock log))
+  (host:with-mutex ((log-lock log))
     (loop
       (cond ((log-closed-p log) (return nil))
             ((not (eql since (log-revision log)))
              (return (stream-since log assembly since records-p)))
-            ;; on a time-out the lock may not be held: nothing more is read
-            ((not (sb-thread:condition-wait (log-changed log) (log-lock log)
-                                            :timeout *stream-heartbeat*))
+            ;; a time-out answers the heartbeat; HOST:CONDITION-WAIT holds the
+            ;; lock again on every host, a time-out included (POSIX's
+            ;; pthread_cond_timedwait; host-differences condition-wait-timeout-mutex)
+            ((not (host:condition-wait (log-changed log) (log-lock log)
+                                       :timeout *stream-heartbeat*))
              (return (values (format nil ":~%~%") since)))))))
 
 (defun change-stream-response (log assembly since records-p)
@@ -135,7 +137,7 @@
    lock; or the refusal: 400 with no NAME or a document that cannot be read, 403
    for one that is no file under the root. No reply names a path of this
    server's."
-  (sb-thread:with-mutex ((log-lock log))
+  (host:with-mutex ((log-lock log))
     (if (null name)
         '(400 (:content-type "text/plain") ("missing 'assembly' query parameter"))
         (handler-case
@@ -164,7 +166,7 @@
    a Live-Revision header: read under LOG's lock, so no edit is in the text and
    not in the revision, and a client that applies edits applies none twice. Not
    to be cached: the stub that asks again asks because it changed."
-  (sb-thread:with-mutex ((log-lock log))
+  (host:with-mutex ((log-lock log))
     (let ((*document-root* (log-root log))
           (*fragment-cache-control* nil))
       (destructuring-bind (status headers body) (handle-fragment-request (getf env :query-string))

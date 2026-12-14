@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- tools/literate-server/map-html.xsl — the DITA map (map.xsl) as a page
-     (internal record plan-0674): every system with its modules and files; with $system,
+     (internal record of 2026-11-30): every system with its modules and files; with $system,
      that one system's modules, files and forms, and its row of the
      relationship table (what it depends on). The map is the source; this is
      one rendering of it. -->

@@ -76,15 +76,15 @@
     target.</p>
 
     <h2>The browser: an embassy, and a Lisp-tradition engine in the page</h2>
-    <p>Added 2026-11-29 (decision 1104), from a conversation about the
+    <p>Added 2026-11-29 (decision of 2026-11-29), from a conversation about the
     CL–Rust bridge. These are backlog items, not plans; they are picked up
-    once the polyfill (internal record plan-0635) shows what is needed.</p>
+    once the polyfill (internal record of 2026-12-01) shows what is needed.</p>
     <ul>
       <li><strong>A browser embassy.</strong> A page already has
       three parties: JavaScript, which owns the DOM; route A's WebAssembly
       module, which owns its linear memory; and any other module. The
       cross-language embassy of plan-0654 (a shared region's state machine on
-      the internal record plan-0625 machine layer, a runtime legality gate on one side,
+      the internal record of 2026-11-29 machine layer, a runtime legality gate on one side,
       typestate on the other) has browser counterparts to build on: linear
       memory viewed from JavaScript as typed arrays without copying;
       Transferable ArrayBuffers, whose transfer to a worker detaches the

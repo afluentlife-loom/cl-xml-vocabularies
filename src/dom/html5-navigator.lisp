@@ -74,7 +74,7 @@
 (defparameter +html5-xlink-ns+ "http://www.w3.org/1999/xlink")
 (defparameter +html5-xmlns-ns+ "http://www.w3.org/2000/xmlns/")
 
-(defvar *html5-attribute-cache* (make-hash-table :test 'eq :weakness :key)
+(defvar *html5-attribute-cache* (host:make-hash-table* :test 'eq :weakness :key)
   "Element → its list of HTML5-ATTRIBUTE nodes, built on first request.
    Weak on the element so a discarded document does not pin its
    attributes; EQ so the same element always answers the same nodes.")
@@ -213,7 +213,7 @@
   (%html5-scope n))
 
 (defmethod namespace-uri-for-prefix ((n html5-parser::element) prefix)
-  ;; The contract's raw answer over the scope alist (internal record plan-0181): the
+  ;; The contract's raw answer over the scope alist (internal record of 2026-11-11): the
   ;; nearest binding — %HTML5-SCOPE always carries "" — else xml and
   ;; xmlns by definition. Until then xml by its own line and NIL for
   ;; xmlns and for NIL, the default prefix.

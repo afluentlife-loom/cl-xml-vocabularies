@@ -1,5 +1,5 @@
 ;;;; tools/engine-host-mcp.lisp — the engine host's MCP stdio server
-;;;; (internal record plan-0371): newline-delimited JSON-RPC 2.0 on stdin and stdout, two
+;;;; (internal record of 2026-11-18): newline-delimited JSON-RPC 2.0 on stdin and stdout, two
 ;;;; tools, xml-query and xml-query-mark-wrong, each FORWARDED to the play
 ;;;; worktree's pinned warm image (tools/engine-host.sh start NAME) over its
 ;;;; unix socket, in tools/play-server.lisp's protocol. It evaluates nothing

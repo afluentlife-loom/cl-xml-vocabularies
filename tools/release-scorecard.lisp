@@ -1,5 +1,5 @@
 ;;;; tools/release-scorecard.lisp — what a reader is shown about the engine,
-;;;; read from records and never written by hand (internal record plan-0647, decision 1089):
+;;;; read from records and never written by hand (internal record of 2026-11-29, decision of 2026-11-29):
 ;;;;
 ;;;;   THE SCORECARD, docs/release-scorecard.md: one gate's results stream
 ;;;;   (tools/gate-results.lisp; grammar tools/gate-results/gate-results.rnc)
@@ -283,6 +283,21 @@
         (destructuring-bind (corpus &key cases pass fail not-run declined) c
           (format o "| ~a | ~a | ~a | ~a | ~a | ~a |~%"
                   corpus (%n cases) (%n pass) (%n fail) (%n not-run) (%n declined))))
+      ;; internal record of 2026-12-06 (decisions 1383-1385): the project's own catalogue beside
+      ;; the W3C corpora, from its suite's <result>
+      (format o "~%## The project's conformance catalogue~%~%~
+                 Beside the W3C corpora: the cases the census plans derived from the~%~
+                 specification text that the W3C suites do not test, in their formats~%~
+                 (data/conformance-catalogue/; docs/conformance-beyond-the-w3c-suites.md has~%~
+                 them by section), run by the suite conformance-catalogue. Its pass counts its~%~
+                 cases and three checks of its own (the catalogue is its regeneration, every~%~
+                 booked case has its reason, the documentation page is its render).~%~%~
+                 | suite | pass | fail | skip | booked |~%|---|---:|---:|---:|---:|~%")
+      (let ((s (assoc "conformance-catalogue" suites :test #'equal)))
+        (if s
+            (format o "| conformance-catalogue | ~a | ~a | ~a | ~a |~%"
+                    (%n (nth 1 s)) (%n (nth 2 s)) (%n (nth 3 s)) (%n (nth 4 s)))
+            (format o "| conformance-catalogue | not in this stream | | | |~%")))
       (format o "~%## The corpora's suites~%~%~
                  The gate labels that run each upstream suite, with their own counts.~%~%")
       (format o "| corpus | suite | pass | fail | skip | booked |~%|---|---|---:|---:|---:|---:|~%")

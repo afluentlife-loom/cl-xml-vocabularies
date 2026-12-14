@@ -1,15 +1,17 @@
 ;;;; builder.lisp — XSLT result-tree construction: XSLT 3.0 §5.7.1, constructing
 ;;;; complex content (an undeclared § here is XSLT 3.0's).
 ;;;;
-;;;; XSLT builds a NEW tree, not a modification of the source. We use
-;;;; cxml-stp as the substrate (mutable, supports namespaces, serializes
-;;;; cleanly). A BUILDER encapsulates the insertion point: you call
-;;;; WITH-ELEMENT / APPEND-TEXT / APPEND-ATTRIBUTE and the builder
+;;;; XSLT builds a NEW tree, not a modification of the source. The
+;;;; substrate is the piece table (src/dom/piece.lisp: MAKE-BUILDER is a
+;;;; piece builder since 2026-08-18); cxml-stp is a result sink only when
+;;;; the optional xslt-stp system is loaded and a caller asks for
+;;;; `:result-sink :tree'. A BUILDER encapsulates the insertion point: you
+;;;; call WITH-ELEMENT / APPEND-TEXT / APPEND-ATTRIBUTE and the builder
 ;;;; wires nodes into the current parent.
 ;;;;
-;;;; The builder is navigator-polymorphic: the tree it produces is STP,
-;;;; and the STP navigator (src/dom/stp-navigator.lisp) makes XPath
-;;;; queries over in-progress result fragments work.
+;;;; The builder is navigator-polymorphic: the piece document it produces
+;;;; is read through the navigator generics, so XPath queries over
+;;;; in-progress result fragments work.
 
 (in-package #:cl-xml-vocabularies/xslt)
 
@@ -115,8 +117,9 @@
    TRANSFORM returns when FINISH is not :raw. The piece builder answers
    its DOCUMENT piece-node: since 2026-08-19 there is no `_xsl-result`
    wrapper to promote and nothing to materialise, so `:document` and
-   `:raw` coincide for it. The STP result-builder (xslt-stp, optional)
-   answers its stp:document through the old wrapper promotion.")
+   `:raw` coincide for it. Until internal record of 2026-12-06 the STP result-builder
+   (xslt-stp, optional, retired) answered its stp:document through the old
+   wrapper promotion.")
   (:method ((sink nav:piece-builder))
     (nav:piece-builder-root sink))
   ;; A caller-supplied sink — an octet sink, a tee — IS its own result:
@@ -128,38 +131,35 @@
   ;; moment that knows the document is complete.
   (:method ((sink nav:octet-sink)) (nav:octet-sink-finish sink)))
 
-(defvar *stp-builder-maker* nil
-  "The constructor of the cxml-stp result builder, or NIL: filled by the
-   optional xslt-stp system's stp-sink.lisp when it loads (MAKE-STP-BUILDER),
-   which this file loads before and so cannot name. MAKE-STP-BUILDER-OR-REFUSE
-   calls it. Until internal record plan-0747 (decision 1276) the door looked the constructor
-   up by name at every call.")
-
-(defgeneric stp-result-builder-p (builder)
-  (:documentation
-   "Is BUILDER the cxml-stp result builder? The optional xslt-stp system's
-    stp-sink.lisp, loaded after this file, adds the method that answers true
-    for its RESULT-BUILDER; without it nothing is. xsl:result-document asks it
-    of the principal's builder: a secondary result, and an href-less one
-    validated apart, is built on STP only for an STP principal (internal record plan-0730,
-    internal record plan-0738). Until internal record plan-0747 (decision 1276) both asked RESULT-BUILDER-P,
-    looked up by name.")
-  (:method ((builder t)) nil))
-
-(defun make-stp-builder-or-refuse ()
-  "The `:result-sink :tree` request: an STP result builder — which is
-   the optional xslt-stp system's, so this signals unless it is loaded
-   (*STP-BUILDER-MAKER*, which that system fills).
-   Refusing here rather than falling back silently to pieces is
-   deliberate: a caller who asked for an STP tree by name will go on to
-   read it with STP's API, and a piece document handed back quietly is
-   a NO-APPLICABLE-METHOD twenty frames later instead of a sentence
-   here."
-  (if *stp-builder-maker*
-      (funcall *stp-builder-maker*)
-      (xslt-error ":result-sink :tree asks for the cxml-stp result builder, ~
-                   which is the optional cl-xml-vocabularies/xslt-stp system. ~
-                   Load it, or use :result-sink :pieces (the default).")))
+(defun caller-result-sink (result-sink)
+  "RESULT-SINK, a value TRANSFORM's :RESULT-SINK took that is not :PIECES,
+   when it is a sink the caller built: one the sink protocol has a method
+   of its own for — an element, text or item event (NAV:%SINK-START-ELEMENT,
+   NAV:%SINK-TEXT, NAV:%SINK-ITEM) beyond the protocol's default, which
+   refuses every event — an octet sink, a tee, a text sink, an experiment.
+   Anything else is refused HERE, before the transform runs, with a
+   sentence naming the sinks there are. Until internal record of 2026-12-06 (decision of 2026-12-06)
+   `:result-sink :tree' asked for the cxml-stp result builder of the
+   optional xslt-stp system, now retired, and any other value was taken
+   for a caller's sink and failed at its first event (XTDE0000 \"sink
+   KEYWORD does not accept ELEMENT events\"). A caller wanting an STP tree
+   copies the piece result out with dom-stp's PIECE-MATERIALIZE-STP."
+  (if (flet ((own-method-p (gf args)
+               ;; an applicable method other than the default, whose
+               ;; specializers are all T
+               (let ((default (find-method gf '() (make-list (length args) :initial-element (find-class t))
+                                           nil)))
+                 (remove default (compute-applicable-methods gf args)))))
+        (or (own-method-p #'nav:%sink-start-element (list result-sink "" "r" ""))
+            (own-method-p #'nav:%sink-text (list result-sink ""))
+            (own-method-p #'nav:%sink-item (list result-sink nil))))
+      result-sink
+      (xslt-error "~S is not a result sink: :result-sink takes :pieces (the default, ~
+                   a piece document) or a sink the caller built (an octet sink, a tee: ~
+                   any object the sink protocol has methods for).~@[ :tree, the ~
+                   cxml-stp result builder, was retired by internal record of 2026-12-06: copy the piece ~
+                   result out with dom-stp's PIECE-MATERIALIZE-STP.~]"
+                  result-sink (eq result-sink :tree))))
 
 (defun make-rtf-builder ()
   "Builder for a temporary tree (xsl:variable / xsl:param body, an
@@ -201,7 +201,7 @@
    grandparent's bindings and lose only the element's own. A grandparent's
    binding of a name the element itself has does not reach the child: XSLT
    3.0 §5.7.1 stops it at `an intermediate element' that `already has a
-   namespace node with the same name' (internal record plan-0750).
+   namespace node with the same name' (internal record of 2026-12-04).
    XSLT-specific rather than part of the dom sink protocol, which is why it
    lives here and not in src/dom/sink.lisp; a sink that cannot record it
    ignores it.")
@@ -290,13 +290,14 @@
   "OCTETS, the serialiser's UTF-8 output, decoded to a CHARACTER string by
    the scaffold's %UTF8-SLICE-STRING: the characters counted a word at a
    time, one string made and filled. ASCII alone has had a loop of its own
-   since internal record plan-0651 R7; one octet past ASCII sent the whole result through
+   since internal record of 2026-11-30 R7; one octet past ASCII sent the whole result through
    SBCL's decoder, which grows an adjustable string by VECTOR-PUSH-EXTEND and
    copies it, 20% to 32% of the serialisation of a result that has one
-   (internal record plan-0704 R2). Octets that are not well-formed UTF-8 (the slice decoder's
-   NIL) are SB-EXT:OCTETS-TO-STRING's to judge, as they were."
+   (internal record of 2026-12-02 R2). Octets that are not well-formed UTF-8 (the slice decoder's
+   NIL) read through TEXT:DECODE-OCTETS, one U+FFFD per maximal subpart
+   (internal record of 2026-12-10; SBCL's decoder signalled)."
   (or (cl-xml-vocabularies/dom::%utf8-slice-string octets 0 (length octets))
-      (sb-ext:octets-to-string octets :external-format :utf-8)))
+      (cl-xml-vocabularies/text:decode-octets octets)))
 
 (defun serialize-piece-result (piece-node output-spec &optional stylesheet)
   "Serialize a PIECE result through the dependency-free path, honouring
@@ -439,7 +440,7 @@
    the encoding holds them (Serialization-json-33, -57)."
   (write-char #\" out)
   (flet ((run (text)
-           (let ((text (if *json-normalization* (sb-unicode:normalize-string text *json-normalization*) text)))
+           (let ((text (if *json-normalization* (cl-xml-vocabularies/text:owned-normalize text *json-normalization*) text)))
              ;; spec:ser-40#serializing-json-items “Serializing Items”: `If the canonical parameter is true,
              ;; then the string is output as specified in [RFC8785]. The
              ;; string is first normalized if requested using the
@@ -468,8 +469,8 @@
    map still has to write (%JSON-WRITE-ITEM's ACTIONS: a member's sequence
    at its depth, a key, a literal character, a newline at a depth) is a
    stack on the heap, popped in the order the recursion it replaces wrote
-   it, so the bytes and every error come out as they did — until internal record plan-0605
-   (decision 1022) each level of nesting was three frames and 21,172
+   it, so the bytes and every error come out as they did — until internal record of 2026-11-28
+   (decision of 2026-11-27) each level of nesting was three frames and 21,172
    nested arrays ended the image."
   (let ((pending (list (list* :seq v depth))))
     (loop while pending
@@ -540,7 +541,7 @@
     ;; rules of [RFC8785]' (X40a-5)
     (when *json-canonical*
       (setf entries (stable-sort entries #'cl-xml-vocabularies/fn::%jcs-key< :key #'car)))
-    ;; the rest as %JSON-WRITE-SEQ's actions, in order (internal record plan-0605)
+    ;; the rest as %JSON-WRITE-SEQ's actions, in order (internal record of 2026-11-28)
     (let ((actions '()))
       (loop for (ks . v) in entries
             do (when (plusp i) (push (cons :char #\,) actions))
@@ -617,9 +618,11 @@
                             ;; parameter is true, then the value is cast to type
                             ;; xs:double and the result is serialized according
                             ;; to the rules of [RFC8785]' (X40a-5)
-                            (let ((d (handler-case (coerce u 'double-float)
-                                       (arithmetic-error () sb-ext:double-float-positive-infinity))))
-                              (when (or (sb-ext:float-infinity-p d) (sb-ext:float-nan-p d))
+                            ;; a rational cast by the engine's rounding, INF past
+                            ;; the range (internal record of 2026-12-08)
+                            (let ((d (handler-case (cl-xml-vocabularies/xnum:promote-to-float u 'double-float)
+                                       (arithmetic-error () :+inf))))
+                              (when (or (keywordp d) (host:float-infinity-p d) (host:float-nan-p d))
                                 (error "err:SERE0020 — canonical JSON: ~A is not representable ~
                                         as a double" (cl-xml-vocabularies/fn::to-xpath-string x)))
                               (cl-xml-vocabularies/fn::jcs-number-string d))
@@ -700,7 +703,7 @@
         (cl-xml-vocabularies/fn::*json-escape-solidus* (getf params :escape-solidus t))
         (*json-repertoire* (cl-xml-vocabularies/dom::%encoding-repertoire (getf params :encoding)))
         ;; the one door, told the method: fully-normalized is the xml
-        ;; method's, SESU0011 here (internal record plan-0063)
+        ;; method's, SESU0011 here (internal record of 2026-10-30)
         (*json-normalization* (cl-xml-vocabularies/dom::%normalization-keyword
                                (getf params :normalization-form) :json)))
     ;; spec:ser-40#JSON_LINE-ENDING “JSON Output Method: line-ending”: `Newlines within JSON strings will have
@@ -742,7 +745,7 @@
    QName using the conventional prefix fn, math, map, array, or xs' when
    in one of these namespaces; any other as `Q{uri}local'. (URI . PREFIX)
    for the :adaptive rows of DOM's one table of standard namespaces
-   (internal record plan-0088 S4), in the table's order: xs, fn, math, map, array. Written
+   (internal record of 2026-11-05 S4), in the table's order: xs, fn, math, map, array. Written
    by hand in the sentence's order until then; its one reader,
    %ADAPTIVE-FUNCTION-NAME, looks a URI up, and the table holds each URI
    once, so the order was no content.")
@@ -960,7 +963,7 @@
    (%ADAPTIVE-ITEM-ACTIONS a step). The writer's one loop: what an array, map, sequence or
    JNode still has to write (an item, a sequence, a key, a literal
    character) is a stack on the heap, popped in the order the recursion it
-   replaces wrote it — until internal record plan-0605 (decision 1022) each level of
+   replaces wrote it — until internal record of 2026-11-28 (decision of 2026-11-27) each level of
    nesting was a frame or two and 21,172 nested arrays ended the image."
   (let ((pending (list (cons :item x))))
     (loop while pending
@@ -1027,7 +1030,7 @@
    spec:ser-40#serializing-csv “Serializing a CSV Structure”: `If the csv-header
    parameter is true, and the input is a map with a non-empty columns entry,
    then a header row is written first'.
-   Until internal record plan-0748 (2026-12-04) an earlier draft's rules: a member that is no
+   Until internal record of 2026-12-04 (2026-12-04) an earlier draft's rules: a member that is no
    atomic item, a map with no rows entry and a HEADER with no columns entry
    were each SERE0025."
   (multiple-value-bind (rows columns)
@@ -1047,7 +1050,7 @@
     (flet ((raw (end)
              (when (< start end)
                (let ((text (subseq s start end)))
-                 (push (cons :raw (if nf (sb-unicode:normalize-string text nf) text)) acc)))))
+                 (push (cons :raw (if nf (cl-xml-vocabularies/text:owned-normalize text nf) text)) acc)))))
       (loop for i from 0 below (length s)
             for r = (and table (gethash (char s i) table))
             when r do (raw i) (push (cons :mapped r) acc) (setf start (1+ i)))
@@ -1347,8 +1350,11 @@
    build-serializer-pipeline — a written value with no reader and a
    read value with no writer are the same bug seen from two ends."
   (let ((dp (funcall reader "doctype-public")))
-    ;; A value that cannot be a PubidLiteral is SEPM0016 (output-0284,
-    ;; `£[~~~]'; XSLT 2.0 erratum E3).
+    ;; A value that cannot be a PubidLiteral is SEPM0016 (XSLT 2.0 erratum
+    ;; E3) at the doors that reach this reader with it: fn:serialize's map.
+    ;; xsl:output and xsl:result-document judge it first, XTSE0020 /
+    ;; XTDE0030 (SERIALIZATION-ATTRIBUTE-DOMAIN-CODE; output-0284 `£[~~~]'
+    ;; answers XTSE0020 since internal record of 2026-12-06, which it accepts beside SEPM0016).
     (when (and dp (not (%pubid-literal-p dp)))
       (xslt-error "SEPM0016 — doctype-public=~s: not a PubidLiteral (XML 1.0 §2.3)" dp))
     ;; XSLT 3.0 §26: `If the attribute is absent or has a zero-length
@@ -1418,6 +1424,48 @@
                (find c "-'()+,./:=?;!*#@$_%")))
          s))
 
+(defparameter +xslt-30-serialization-attributes+
+  '("method" "encoding" "omit-xml-declaration" "standalone" "indent" "version"
+    "doctype-public" "doctype-system" "media-type" "cdata-section-elements"
+    "include-content-type" "item-separator" "json-node-output-method"
+    "allow-duplicate-names" "build-tree" "html-version" "byte-order-mark"
+    "escape-uri-attributes" "normalization-form" "suppress-indentation"
+    "undeclare-prefixes")
+  "The serialization attributes XSLT 3.0 §26 Serialization gives xsl:output
+   and XSLT 3.0 §25.1 Creating Secondary Results gives xsl:result-document
+   (`version' there spelt output-version), whose values
+   SERIALIZATION-ATTRIBUTE-DOMAIN-CODE judges. Serialization 4.0's
+   parameters (indent-unit, json-lines, csv-separator ...) keep their own
+   readers' SEPM0016 (%SERIALIZATION-BOOLEAN and its siblings). internal record of 2026-12-06.")
+
+(defun serialization-attribute-domain-code (name value dynamic)
+  "The error owed when VALUE, serialization attribute NAME of xsl:output or
+   xsl:result-document, lies outside the parameter's domain — NIL when it
+   lies inside, or NAME is not one of +XSLT-30-SERIALIZATION-ATTRIBUTES+.
+   The domain is internal record of 2026-12-05's one predicate,
+   FN::SERIALIZATION-PARAMETER-LEXICAL-VALID-P (Serialization 3.1 B Schema
+   for Serialization Parameters' type for each parameter), the one the
+   parameter document, fn:serialize's element and XQuery's output
+   declarations ask. The code is the host language's (Serialization 3.1 §3
+   Serialization Parameters: `It is the responsibility of the host language
+   to specify how invalid values should be handled'): XSLT 3.0 §2.2
+   Notation's XTSE0020 for a value written without curly brackets, its
+   XTDE0030 for the effective value of an attribute value template (DYNAMIC
+   true) — except doctype-system and encoding, which XSLT 3.0's element
+   syntax types `string' and only Serialization 3.1 §3 narrows (no
+   apostrophe and quotation mark both; printable ASCII): there the value is
+   a permitted attribute value and an invalid parameter, SEPM0016, a
+   serialization error (XSLT 3.0 §26 Serialization: `These have the same
+   effect as dynamic errors'). Until internal record of 2026-12-06 (2026-12-06) a doctype-system
+   holding both quotation marks was written as a broken DOCTYPE, and a
+   normalization-form, json-node-output-method or QName list outside its
+   type was read in silence."
+  (when (and (member name +xslt-30-serialization-attributes+ :test #'string=)
+             (not (cl-xml-vocabularies/fn::serialization-parameter-lexical-valid-p name value)))
+    (cond ((member name '("doctype-system" "encoding") :test #'string=) "SEPM0016")
+          (dynamic "XTDE0030")
+          (t "XTSE0020"))))
+
 (defun output-spec-from-reader (reader name-resolver &optional element-name-resolver)
   "ONE parser for an output definition's attributes, TWO doors: an
    xsl:output declaration at compile time (COMPILE-OUTPUT-SPEC reads the
@@ -1467,8 +1515,10 @@
                             ;; Serialization 3.1 §3: `[err:SEPM0016] It is
                             ;; an error if a parameter value is invalid for
                             ;; the defined domain' — standalone is a boolean
-                            ;; or `omit' (output-0282a, `TRUE';
-                            ;; result-document-0250).
+                            ;; or `omit'. xsl:output and xsl:result-document
+                            ;; judge it first since internal record of 2026-12-06, XTSE0020 /
+                            ;; XTDE0030 (output-0282a `TRUE' and
+                            ;; result-document-0250 accept it beside SEPM0016).
                             (t (xslt-error "SEPM0016 — standalone=~s is not a boolean or \"omit\"" s))))))
       (let ((i (attr "indent")))
         (when i (setf (xslt-output-spec-indent spec) (xsl-yes-p i))))
@@ -1575,8 +1625,9 @@ character-mapping, 023b's $$)."
 
 (defun %check-parameter-child (n)
   "One child of output:serialization-parameters. In the output namespace it
-must be a parameter the table names, with only a `value' attribute, and a
-boolean parameter's value must be one (Serialization 3.1 §3.1's schema):
+must be a parameter the table names, with only a `value' attribute, and its
+value in the parameter's type (Serialization 3.1 §3.1's schema, Serialization
+3.1 B; FN::SERIALIZATION-PARAMETER-LEXICAL-VALID-P):
 else err:SEPM0017 (xindent, outdent, value2=, indent=\"maybe\"). In no
 namespace it is SEPM0017 too (020b's <indent>); in another namespace it is
 an implementation-defined parameter, and ignored.
@@ -1593,41 +1644,60 @@ first cut compared the local-name string and went red at integration)."
        (cond ((eq type :character-map) (%check-character-map-element n))
              (t (unless (equal (%unqualified-attributes n) '("value"))
                   (xslt-error "SEPM0017 — output:~A takes exactly a value attribute" (car row)))
-                ;; the domain's owner (standalone also takes `omit',
-                ;; serialize-xml-031b)
-                (when (and (eq type :boolean)
-                           (not (cl-xml-vocabularies/fn::serialization-parameter-lexical-valid-p
-                                 (car row) (%attribute-string n "value"))))
-                  (xslt-error "SEPM0017 — output:~A value ~S is not a boolean" (car row)
+                ;; the domain's owner, every parameter's type in
+                ;; Serialization 3.1 B (standalone also takes `omit',
+                ;; serialize-xml-031b); the booleans' alone until internal record of 2026-12-05
+                (unless (cl-xml-vocabularies/fn::serialization-parameter-lexical-valid-p
+                         (car row) (%attribute-string n "value"))
+                  (xslt-error "SEPM0017 — output:~A value ~S is not in its type" (car row)
                               (%attribute-string n "value"))))))
       ((eq name (output-parameter-symbol (nav:local-name n)))
        (xslt-error "SEPM0017 — output:~A is not a serialization parameter" (nav:local-name n)))
       ((eq name (cl-xml-vocabularies/eqname:name-symbol (nav:local-name n)))
        (xslt-error "SEPM0017 — ~A in no namespace is not a serialization parameter" (nav:local-name n))))))
 
-(defun parameter-element-params (elem)
-  "fn:serialize's $params given as an element (F&O 3.1 §14.7.3): its type
-`must match the required type element(output:serialization-parameters)' —
-err:XPTY0004 for another element or namespace (017b, 018b) — and it must be
-valid against Serialization 3.1 §3.1's schema, err:SEPM0017: no attribute
-of its own in no namespace (015b), and each child as %CHECK-PARAMETER-CHILD
-says. Read into fn:serialize's keyword plist."
-  (unless (and (eq (nav:node-type elem) :element)
-               (eq (nav:name elem) (output-parameter-symbol "serialization-parameters")))
-    (coded-error "err:XPTY0004 — fn:serialize: $params is not an output:serialization-parameters element"))
+(defun validate-serialization-parameters (elem)
+  "THE ONE VALIDATION of an output:serialization-parameters element, whatever
+door it came by: fn:serialize's $params (PARAMETER-ELEMENT-PARAMS), a
+parameter document of xsl:output or xsl:result-document
+(OUTPUT-SPEC-FROM-PARAMETER-DOCUMENT) and XQuery's output:parameter-document
+(XQ::PARAMETER-DOCUMENT-PARAMETERS, through PARAMETER-ELEMENT-PARAMS).
+Serialization 3.1 §3.1 Setting Serialization Parameters by Means of a Data
+Model Instance: the reader `merely needs to be capable of extracting values
+from an XDM instance that conforms to the schema for serialization
+parameters, while checking that the constraints implied by the schema ... are
+satisfied' — err:SEPM0017: no attribute of the root in no namespace, and
+each child as %CHECK-PARAMETER-CHILD says (a character mapped twice
+err:SEPM0018 there); and err:SEPM0019 `if the result of evaluating ...
+(count(distinct-values(*/node-name(.))) eq (count(*))) is not true' — every
+child, an implementation-defined one in another namespace too, compared by
+its name SYMBOL (expanded-name identity, as %CHECK-PARAMETER-CHILD compares)
+(QT3 serialize-xml-019, -025). XSLT 3.0 §26 Serialization: `A serialization
+error occurs if the result of dereferencing the URI is ill-formed or
+invalid'. Until internal record of 2026-12-05 (2026-12-05) the XSLT doors read a document
+without it: a parameter given twice was read, its first value, and an
+unknown output:* element, a value outside a boolean, a malformed character
+map read in silence."
   (when (%unqualified-attributes elem)
     (xslt-error "SEPM0017 — output:serialization-parameters takes no attributes"))
   (dolist (n (nav:child-nodes elem))
     (when (eq (nav:node-type n) :element) (%check-parameter-child n)))
-  ;; Serialization 3.1 §3.1: [err:SEPM0019] `if the result of evaluating the
-  ;; following XQuery expression is not true … (count(distinct-values(*/node-
-  ;; name(.))) eq (count(*)))' — every child, an implementation-defined one in
-  ;; another namespace too, compared by its name SYMBOL (expanded-name
-  ;; identity, as %CHECK-PARAMETER-CHILD compares) (QT3 serialize-xml-019, -025)
   (let ((names (loop for n in (nav:child-nodes elem)
                      when (eq (nav:node-type n) :element) collect (nav:name n))))
     (unless (= (length names) (length (remove-duplicates names :test #'eq)))
-      (xslt-error "SEPM0019 — output:serialization-parameters sets a parameter more than once")))
+      (xslt-error "SEPM0019 — output:serialization-parameters sets a parameter more than once"))))
+
+(defun parameter-element-params (elem)
+  "fn:serialize's $params given as an element (F&O 3.1 §14.7.3): its type
+`must match the required type element(output:serialization-parameters)' —
+err:XPTY0004 for another element or namespace (017b, 018b) — and it must be
+valid against Serialization 3.1 §3.1's schema, err:SEPM0017 (015b), and name
+no parameter twice, err:SEPM0019 — VALIDATE-SERIALIZATION-PARAMETERS, the one
+validation every door asks. Read into fn:serialize's keyword plist."
+  (unless (and (eq (nav:node-type elem) :element)
+               (eq (nav:name elem) (output-parameter-symbol "serialization-parameters")))
+    (coded-error "err:XPTY0004 — fn:serialize: $params is not an output:serialization-parameters element"))
+  (validate-serialization-parameters elem)
   (let ((params (%parameter-elements elem)) (out nil))
     (flet ((value (name) (let ((e (cdr (assoc name params :test #'string=))))
                            (and e (string-trim " " (or (%attribute-string e "value") ""))))))
@@ -1737,10 +1807,16 @@ says. Read into fn:serialize's keyword plist."
    use-character-maps is the exception the section makes: its
    output:character-map children (character=, map-string=) become the
    spec's inline CHARACTER-MAP-ENTRIES. A document whose element is not
-   output:serialization-parameters is [err:SEPM0017]."
+   output:serialization-parameters is [err:SEPM0017]; one that is, is
+   validated as fn:serialize's element is (VALIDATE-SERIALIZATION-PARAMETERS:
+   SEPM0017, SEPM0018, SEPM0019) before a parameter is read — XSLT 3.0 §26
+   Serialization and XSLT 3.0 §25.1 Creating Secondary Results: `A
+   serialization error occurs if the result of dereferencing the URI is
+   ill-formed or invalid' (internal record of 2026-12-05)."
   (let ((root (find :element (nav:child-nodes doc) :key #'nav:node-type)))
     (unless (and root (eq (nav:name root) (output-parameter-symbol "serialization-parameters")))
       (xslt-error "SEPM0017 — parameter-document: not an output:serialization-parameters document"))
+    (validate-serialization-parameters root)
     (let* ((params (%parameter-elements root))
            (ucm (cdr (assoc "use-character-maps" params :test #'string=)))
            (names (remove "use-character-maps" (mapcar #'car params) :test #'string=))
@@ -1770,16 +1846,28 @@ says. Read into fn:serialize's keyword plist."
                    (t uri))))
     (if (cl-xml-vocabularies/fn::parse-uri-scheme abs)
         (cl-xml-vocabularies/fn::dispatch-uri-doc abs)
-        ;; a local path, once the read cell admits it (internal record plan-0147)
+        ;; a local path, once the read cell admits it (internal record of 2026-11-09)
         (and (probe-file (cl-xml-vocabularies/fn::refuse-untrusted-file abs "xsl:output parameter-document"))
              (nav:parse-file-with-base-uri abs)))))
 
 (defun apply-parameter-document (spec uri base name-resolver)
   "SPEC with the parameters of the document URI names laid over it —
-   XSLT 3.0 §25.1: `A serialization parameter specified in the
-   parameter-document takes precedence over a value supplied directly
-   as an attribute'; character-map entries and suppress-indentation
-   merge. SPEC itself when no document is found."
+   XSLT 3.0 §25.1 Creating Secondary Results: `A serialization parameter
+   specified in the parameter-document takes precedence over a value
+   supplied directly as an attribute of xsl:result-document, which in turn
+   takes precedence over a value supplied in the selected output definition,
+   except that the values of the cdata-section-elements and
+   suppress-indentation attributes are merged'; XSLT 3.0 §26 Serialization
+   the same over the output declaration. SPEC itself when no document is
+   found.
+
+   use-character-maps is a parameter like the rest: a document that supplies
+   it (an output:use-character-maps element, empty or not) REPLACES the
+   definition's maps, the named ones and any inline entries, with its own;
+   one that does not leaves them. Until internal record of 2026-12-05 (2026-12-05) the
+   document's entries were appended to the definition's and its named maps
+   kept, so a character the stylesheet mapped and the document did not was
+   still mapped."
   (let ((doc (fetch-parameter-document uri base)))
     (if (null doc)
         spec
@@ -1787,9 +1875,10 @@ says. Read into fn:serialize's keyword plist."
             (output-spec-from-parameter-document doc name-resolver)
           (let ((merged (override-output-spec spec doc-spec
                                               (remove "use-character-maps" names :test #'equal))))
-            (setf (xslt-output-spec-character-map-entries merged)
-                  (append (xslt-output-spec-character-map-entries merged)
-                          (xslt-output-spec-character-map-entries doc-spec)))
+            (when (member "use-character-maps" names :test #'equal)
+              (setf (xslt-output-spec-use-character-maps merged) nil
+                    (xslt-output-spec-character-map-entries merged)
+                    (xslt-output-spec-character-map-entries doc-spec)))
             merged)))))
 
 (defun merge-output-spec (base new)
@@ -1933,7 +2022,7 @@ says. Read into fn:serialize's keyword plist."
                    spec))))))
 
 (defvar *result-output-specs*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Result document → the xslt-output-spec that governs its serialization,
    for every result an xsl:result-document built under a format= or a
    serialization attribute of its own (XSLT 3.0 §25.1: the named output
@@ -2044,12 +2133,12 @@ says. Read into fn:serialize's keyword plist."
    definition is being written; otherwise a copy whose version is the
    host's default output version, when that is not the serializer's own
    1.0 — the answer of its one owner, FN::DEFAULT-OUTPUT-VERSION-PARAMETER,
-   which gives none under the html method (decision 348).
+   which gives none under the html method (decision of 2026-11-09).
 
    XSLT 3.0 §26 (spec:xslt-30#serialization) makes the version attribute's
    default implementation-defined: here it is the host's, \"1.0\" unless a
-   host binds FN::*DEFAULT-OUTPUT-VERSION* (internal record plan-0231, decision 382), as a
-   query result's is (internal record plan-0223, decision 345). Serialization 3.1 §5.1.1
+   host binds FN::*DEFAULT-OUTPUT-VERSION* (internal record of 2026-11-14, decision of 2026-11-10), as a
+   query result's is (internal record of 2026-11-14, decision of 2026-11-09). Serialization 3.1 §5.1.1
    (spec:ser-31#XML_VERSION): the version written `MUST correspond to the
    version of XML that the serializer used', so the spec carries it to every
    check and writer after this. fn:serialize and the json and adaptive
@@ -2073,7 +2162,7 @@ says. Read into fn:serialize's keyword plist."
    EUC-JP are SBCL's alone)."
   (let ((key (intern (string-upcase (xsl-trim name)) :keyword)))
     (or (ignore-errors (babel-encodings:get-character-encoding key))
-        (ignore-errors (sb-int:get-external-format key)))))
+        (ignore-errors (host:get-external-format key)))))
 
 (defun %decimal-version (s)
   "S, a version as written (`4.01', ` 5 '), as a rational, or NIL when
@@ -2108,17 +2197,17 @@ says. Read into fn:serialize's keyword plist."
    processing instruction's content is SERE0015, at any version
    (XSLT30TS output-0195, output-0196). VERSION is the requested version
    as a rational (%DECIMAL-VERSION), WRITTEN as written — the one the
-   SERE0014 message names, `4.01' and not 401/100 (internal record plan-0492, decision
+   SERE0014 message names, `4.01' and not 401/100 (internal record of 2026-11-25, decision
    799).
 
    Nothing to refuse, no walk: at 5.0, or with no version asked, only a
    processing instruction can be, and a piece document knows whether it
-   holds one (DOM::%PIECE-HOLDS-PI-P). Until internal record plan-0704 R5 the walk decoded
+   holds one (DOM::%PIECE-HOLDS-PI-P). Until internal record of 2026-12-02 R5 the walk decoded
    every text and attribute value for a SERE0014 it could not raise, an
    eighth of prettyprint's serialisation."
   (let ((controls-refused-p (and version (< version 5))))
     (labels ((bad-char-p (c)
-               ;; the one set, which the octet sink asks too (internal record plan-0205)
+               ;; the one set, which the octet sink asks too (internal record of 2026-11-12)
                (cl-xml-vocabularies/dom::%html4-forbidden-code-p (char-code c)))
              (check-text (n)
                (when controls-refused-p
@@ -2181,7 +2270,7 @@ says. Read into fn:serialize's keyword plist."
    - SESU0011: a normalization-form it does not support, as the one door
      DOM::%NORMALIZATION-KEYWORD answers for the method: NFC, NFD, NFKC and
      NFKD everywhere, and fully-normalized under xml and xhtml only, whose
-     SERE0012 check the writer makes (output-0193; internal record plan-0063 — this list
+     SERE0012 check the writer makes (output-0193; internal record of 2026-10-30 — this list
      was a second one, refusing fully-normalized outright);
    - the xml / xhtml ones, %CHECK-XML-PARAMETERS (output-0182/0183,
      0186/0187);
@@ -2226,7 +2315,7 @@ says. Read into fn:serialize's keyword plist."
   ;; the stylesheet's unnamed definition, which governs only the
   ;; documents that named nothing else.
   ;; …and, a stylesheet's definition naming no version, the host's default
-  ;; output version (%SPEC-WITH-DEFAULT-VERSION; internal record plan-0231, decision 382)
+  ;; output version (%SPEC-WITH-DEFAULT-VERSION; internal record of 2026-11-14, decision of 2026-11-10)
   (let ((spec (%spec-with-default-version
                (%spec-with-default-method
                 (or (result-output-spec result-doc)
@@ -2266,11 +2355,6 @@ says. Read into fn:serialize's keyword plist."
     (when (member (xslt-output-spec-method spec) '(:json :adaptive))
       (return-from %serialize-result
         (serialize-raw-items (list result-doc) spec stylesheet)))
-    ;; A PIECE result (a `:finish :raw` principal, or a secondary
-    ;; result of a piece transform) takes the dependency-free
-    ;; serialiser when the spec is within its reach, and is
-    ;; materialised into STP for the proxy chain otherwise — one door
-    ;; for callers, whichever sink built the tree.
     ;; A piece result — every result the transform produces since the
     ;; builder moved to pieces — takes the dependency-free serialiser,
     ;; now unconditionally. The `else` arm that materialised it into
@@ -2286,16 +2370,19 @@ says. Read into fn:serialize's keyword plist."
       ;; the sink protocol and serialised from there. This is what
       ;; SERIALIZE-ITEMS-FOR-FN already did for fn:serialize; now it is
       ;; the general rule, and it needs no library.
-      ((and (nav:node-p result-doc) (not (serialize-natively-p result-doc)))
+      ((nav:node-p result-doc)
        (let ((b (nav:make-piece-builder)))
          (let ((nav:*sink* b))
            (nav:sink-copy result-doc))
          (serialize-piece-result (nav:piece-builder-root b) spec stylesheet)))
-      ;; A tree with a serialiser of its OWN — the STP result-builder's
-      ;; document, when the optional xslt-stp system is loaded and a
-      ;; caller asked for one. Nothing in the default graph reaches
-      ;; this arm; the method lives with the sink (stp-sink.lisp).
-      (t (serialize-natively result-doc spec stylesheet)))))
+      ;; Until internal record of 2026-12-06 (decision of 2026-12-06) a tree with a serialiser of its
+      ;; OWN — the STP result-builder's document, the optional xslt-stp
+      ;; system's — went to that (SERIALIZE-NATIVELY), and so did anything
+      ;; else, refused there as a NO-APPLICABLE-METHOD. The sink is
+      ;; retired; what is not a node is refused by name.
+      (t (error "SERIALIZE-RESULT: ~S is not a result tree: it serializes a node ~
+                 (a piece result, or any tree the navigator reads)"
+                result-doc)))))
 
 (defun serialize-result (result-doc output-spec &optional stylesheet)
   "Serialize RESULT-DOC as a string, honouring OUTPUT-SPEC (may be NIL —
@@ -2315,20 +2402,10 @@ says. Read into fn:serialize's keyword plist."
           (ck:language-version-for nil (and stylesheet (stylesheet-language-version stylesheet)))))
     (%serialize-result result-doc output-spec stylesheet)))
 
-(defgeneric serialize-natively-p (tree)
-  (:documentation "Does TREE's own backend supply a serialiser that
-   SERIALIZE-RESULT should defer to rather than copying the tree into a
-   piece document? Default: no.")
-  (:method ((tree t)) nil))
-
-(defgeneric serialize-natively (tree spec stylesheet)
-  (:documentation "Serialise TREE with its own backend's serialiser.
-   Called only when SERIALIZE-NATIVELY-P answered T."))
-
 (defmacro ask-result-tree (bytes)
   "Ask the evaluation's ledger for BYTES an XSLT result tree is about to
    hold, by the name `an XSLT result tree', BEFORE the sink is written
-   (internal record plan-0487, decision 786; NAV:METER-ASK, which reads the deadline too).
+   (internal record of 2026-11-24, decision of 2026-11-23; NAV:METER-ASK, which reads the deadline too).
    The APPEND-* functions are XSLT's one door to the bound sink — a result
    document, a temporary tree (XSLT 3.0 §9.4), a text or item builder — and
    each asks, not knowing which: a node NODE (EVAL's byte model), a
@@ -2400,7 +2477,7 @@ says. Read into fn:serialize's keyword plist."
 ;;; atomic followed by a text node gets no separator; a literal text
 ;;; node breaks a run in progress).
 
-(defvar *pending-atomic* (make-hash-table :test 'eq :weakness :key)
+(defvar *pending-atomic* (host:make-hash-table* :test 'eq :weakness :key)
   "EQ-weak table sink → T: present iff that sink's last append was an
    atomic-value contribution (APPEND-ATOMIC-TEXT) not yet followed by
    anything. Consulted and re-set by APPEND-ATOMIC-TEXT itself;
@@ -2413,13 +2490,13 @@ says. Read into fn:serialize's keyword plist."
    element, attribute and text append and every element close asks: a
    REMHASH of a weak table takes SBCL's system lock (interrupts masked
    around it), 5% to 9% of a small transform that builds output and has no
-   atomic run (internal record plan-0669), so an empty table is not asked. Its count is a
+   atomic run (internal record of 2026-11-30), so an empty table is not asked. Its count is a
    slot read, no lock; an entry the collector has not yet culled only
    sends the call to REMHASH, as before."
   (when (plusp (hash-table-count *pending-atomic*))
     (remhash nav:*sink* *pending-atomic*)))
 
-(defvar *top-level-item-seen* (make-hash-table :test 'eq :weakness :key)
+(defvar *top-level-item-seen* (host:make-hash-table* :test 'eq :weakness :key)
   "EQ-weak table sink → T once a top-level ITEM has been appended to
    it, so the next top-level item is preceded by *ITEM-SEPARATOR*. The
    same shape as *PENDING-ATOMIC*, for the same reason: the builders
@@ -2478,7 +2555,7 @@ says. Read into fn:serialize's keyword plist."
 
 (defvar *final-output-sink* nil
   "The sink currently receiving a FINAL result tree — XSLT 3.0's
-   \"final output state\" (§13.2 @final-output-state), as opposed to temporary output
+   \"final output state\" (XSLT 3.0 §25.2 @final-output-state, Restrictions on the use of xsl:result-document), as opposed to temporary output
    state (an xsl:variable's temporary tree, a text/item sink, a
    validation buffer).
 
@@ -2493,7 +2570,7 @@ says. Read into fn:serialize's keyword plist."
    it simply stops being EQ).
 
    Read only by EXEC-TRY, to decide whether rollback-output=\"no\"
-   has any effect: per §13.2 @disables-recovery-when-final it disables recovery ONLY for a final
+   has any effect: per XSLT 3.0 §8.3.1 @disables-recovery-when-final, Recovery of Result Trees, it disables recovery ONLY for a final
    result tree. The spec's own guidance depends on that distinction —
    \"it is still possible to ensure recovery of errors happens
    predictably by evaluating the potentially-failing code in temporary
@@ -2501,7 +2578,7 @@ says. Read into fn:serialize's keyword plist."
    true if a temporary tree still rolls back.")
 
 (defun final-output-state-p ()
-  "T iff the current sink is receiving a final result tree (§13.2)."
+  "T iff the current sink is receiving a final result tree (XSLT 3.0 §25.2 Restrictions on the use of xsl:result-document: final output state)."
   (and *final-output-sink* (eq nav:*sink* *final-output-sink*)))
 
 (defun append-atomic-text (builder text)
@@ -2603,8 +2680,8 @@ says. Read into fn:serialize's keyword plist."
 
    So a run accumulates in an adjustable buffer and reaches stp ONCE,
    at the next insert, pop, or read. The node is created and inserted
-   at the START of the run, so its position and identity — which
-   NOTE-TEXT-SPAN records — are fixed from the first character.
+   at the START of the run, so its position and identity are fixed
+   from the first character.
 
    CLEARS the current sink's *PENDING-ATOMIC* entry: literal/copied
    text-node content is not an atomic contribution — an xsl:value-of
@@ -2676,6 +2753,28 @@ says. Read into fn:serialize's keyword plist."
       (xslt-error "XTDE0420 — ~a ~@[`~a' ~]in the content of a document node (XSLT 3.0 §5.7.1)"
                   what name))))
 
+(defun refuse-final-result-top-node (what name)
+  "SENR0001 when an attribute or namespace node is added at the TOP LEVEL of a final result
+   tree being built — the principal result's own builder (*ITEM-SEPARATOR-SINK*) building a
+   tree, not a sink collecting the raw sequence's items. spec:xslt-30#result-tree-construction (cites):
+   “More specifically, the process raises a serialization error if any item in the raw result
+   is an attribute node, a namespace node, or a function”, and Serialization 3.1's SENR0001:
+   “It is an error if an item in S6 in sequence normalization is an attribute node or a
+   namespace node.” Decision of 2026-12-07. A raw result delivered as it is (fn:transform's raw
+   delivery: a SEQUENCE-SINK) keeps the node; a temporary tree, xsl:document and
+   xsl:result-document refuse it first as XTDE0420 (REFUSE-DOCUMENT-CONTENT-NODE). Until
+   internal record of 2026-12-07 the node was kept on the result document's root, which serializes no attribute
+   and no namespace: dropped in silence (`<xsl:attribute name=\"a\"/>' alone serialized as
+   nothing, and after `<e/>' as `<e/>')."
+  (let ((sink nav:*sink*))
+    (when (and sink
+               (eq sink *item-separator-sink*)
+               (not (nav:sink-collecting-items-p sink))
+               (nav:sink-top-level-p sink))
+      (xslt-error "SENR0001 — ~a ~@[`~a' ~]at the top level of the principal result cannot be ~
+                   serialized (sequence normalization)"
+                  what name))))
+
 (defun refuse-late-attribute (what name)
   "XSLT 3.0 §5.7.1 @xtde0410 [ERR XTDE0410]: `the sequence used to construct the
    content of an element node contains a namespace node or attribute node
@@ -2724,6 +2823,7 @@ says. Read into fn:serialize's keyword plist."
       "attempted to create attribute `~A' where only text is allowed ~
        (err:XTDE0410)" local-name))
   (refuse-document-content-node "an attribute" local-name)
+  (refuse-final-result-top-node "an attribute" local-name)
   (refuse-late-attribute "an attribute" local-name)
   (clear-pending-atomic)
   (let ((value (%constructed-attribute-value namespace-uri local-name value)))
@@ -2757,16 +2857,17 @@ says. Read into fn:serialize's keyword plist."
    non-empty NCName. URI may be the empty string here — legal for the
    default prefix (un-declaring a default namespace via ordinary
    namespace fixup/copy) and, in this generic path, not policed for
-   any other prefix either; STP raises its own error if asked to
-   serialise an invalid result. XTDE0920/XTDE0930 are a DIFFERENT,
+   any other prefix either. XTDE0920/XTDE0930 are a DIFFERENT,
    NARROWER rule that belongs to the xsl:namespace INSTRUCTION
    specifically (a zero-length URI is illegal there regardless of
    prefix, including default) — EXEC-XSL-NAMESPACE checks it before
    ever calling this function, so it never reaches here.
 
-   Implemented via STP's extra-namespace mechanism so serialization
-   emits an `xmlns[:prefix]=URI` attribute without affecting any
-   element's QName resolution."
+   Declared through the sink (NAV:SINK-NAMESPACE): the binding becomes
+   a namespace node of the current element, so serialization emits an
+   `xmlns[:prefix]=URI` attribute without affecting any element's QName
+   resolution; a conflicting redeclaration the sink answers NIL is
+   refused here as XTDE0430."
   (refuse-node-in-item-builder builder "a namespace node")
   (when (text-builder-p builder)
     (xslt-error
@@ -2774,6 +2875,7 @@ says. Read into fn:serialize's keyword plist."
   ;; The sink answers NIL on a conflicting redeclaration; the code for
   ;; that is XSLT's (§11.7), so it is raised here and not in the sink.
   (refuse-document-content-node "a namespace node" (and prefix (plusp (length prefix)) prefix))
+  (refuse-final-result-top-node "a namespace node" (and prefix (plusp (length prefix)) prefix))
   (refuse-late-attribute "a namespace node" (and prefix (plusp (length prefix)) prefix))
   (clear-pending-atomic)
   (unless (nav:sink-namespace prefix uri)
@@ -2863,6 +2965,8 @@ says. Read into fn:serialize's keyword plist."
   (when (and (nav:node-p node) (member (nav:node-type node) '(:attribute :namespace)))
     (refuse-document-content-node (if (eq (nav:node-type node) :attribute) "an attribute" "a namespace node")
                                   (nav:local-name node))
+    (refuse-final-result-top-node (if (eq (nav:node-type node) :attribute) "an attribute" "a namespace node")
+                                  (nav:local-name node))
     (refuse-late-attribute (if (eq (nav:node-type node) :attribute) "an attribute" "a namespace node")
                            (nav:local-name node)))
   ;; A text node carrying the DISABLE-ESCAPING property (made by a d-o-e
@@ -2902,119 +3006,9 @@ says. Read into fn:serialize's keyword plist."
 ;;; ===================================================================
 ;;; Internal helpers
 ;;; ===================================================================
-
-(defvar *result-provenance* nil
-  "When non-NIL, an EQ hash from result node → the instruction that
-   produced it.
-
-   Gated, like the discharge log and for the same reason: it costs a
-   hash entry per result node, which is proportional to OUTPUT size
-   and therefore unbounded. Off, a transform pays one NIL test per
-   node.
-
-   This is the RESULT tree's addressing, not the IR's. A conformance
-   failure names a node in the output — `/out[1]/p[6]/@number` — and
-   the question that follows is always `which instruction wrote
-   that?'. Answering it needs a map in this direction.")
-
 (defvar *current-instruction* nil
   "The XSLT instruction currently executing, bound by
    execute-instruction.")
-
-(defvar *current-template* nil
-  "The template rule currently executing. Recorded alongside the
-   instruction because `produced by value-of` is a much weaker answer
-   than `by value-of in the template matching Name` — the instruction
-   says WHAT wrote the node, the template says WHERE TO LOOK.")
-
-(defvar *focus-breakpoint* nil
-  "An instruction to capture the FOCUS at, compared by EQ.
-
-   EQ identity is why a replay must reuse the SAME COMPILED
-   STYLESHEET: recompiling produces fresh IR objects and the
-   breakpoint would never fire. transform-prepared exists for exactly
-   that reuse.")
-
-(defvar *focus-capture* nil
-  "Where *focus-breakpoint* deposits what it saw: a plist, plus a
-   count of how many times the instruction ran.
-
-   ONE CAPTURE, not a log. The instruction may execute hundreds of
-   times; recording every focus would be the unbounded trace this
-   design exists to avoid. The first hit is kept and the rest counted,
-   which is honest about being a sample rather than the occurrence
-   that produced the divergence.")
-
-(defvar *text-spans* nil
-  "When non-NIL, an EQ hash from text node → list of
-   (START END INSTRUCTION TEMPLATE), the character range each producer
-   contributed.
-
-   Text is the case a single producer cannot describe. §5.7.1 MERGES
-   adjacent text into one node, so `<p><xsl:value-of a/><xsl:value-of
-   b/></p>` yields ONE text node written by two instructions — and a
-   divergence in the second half must not be attributed to the first.
-   Spans keep the seam that the merge erases.")
-
-(defun note-text-span (node start end)
-  "Record that the current instruction wrote NODE[START..END)."
-  (when (and *text-spans* node *current-instruction*)
-    (push (list start end *current-instruction* *current-template*)
-          (gethash node *text-spans*)))
-  node)
-
-(defun text-span-producer (node offset)
-  "The (INSTRUCTION . TEMPLATE) that wrote NODE at character OFFSET."
-  (when (and *text-spans* node)
-    (let ((hit (find-if (lambda (span)
-                          (and (<= (first span) offset) (< offset (second span))))
-                        (gethash node *text-spans*))))
-      (when hit (cons (third hit) (fourth hit))))))
-
-(defun note-provenance (node)
-  "Record which instruction and template produced NODE."
-  (when (and *result-provenance* node *current-instruction*)
-    (setf (gethash node *result-provenance*)
-          (cons *current-instruction* *current-template*)))
-  node)
-
-(defun provenance-of (node)
-  "(INSTRUCTION . TEMPLATE) that produced NODE, or NIL."
-  (and *result-provenance* node (gethash node *result-provenance*)))
-
-(defun describe-instruction (instr)
-  "A short rendering of an instruction, for a failure report."
-  (cond
-    ((stringp instr) (format nil "literal text ~s"
-                             (subseq instr 0 (min 30 (length instr)))))
-    ((and (consp instr) (eq (car instr) :literal-result-element))
-     ;; (:literal-result-element NS LOCAL attrs children use-sets) —
-     ;; the local name is third. The first draft read `second`, which
-     ;; is the NAMESPACE, and rendered every element as `<>`.
-     (format nil "literal result element <~a>" (third instr)))
-    ((consp instr) (format nil "~(~a~)" (car instr)))
-    (t (format nil "~a" instr))))
-
-(defun describe-template (template)
-  "Where to look in the stylesheet for TEMPLATE."
-  (when template
-    (let* ((pattern (xslt-template-pattern template))
-           (source (and pattern (typep pattern 'pattern) (pattern-source pattern)))
-           (name (xslt-template-name template))
-           (mode (xslt-template-mode template)))
-      (cond
-        (name (format nil "template name=~s" name))
-        (source (format nil "template match=~s~@[ mode=~a~]" source
-                        (unless (eq mode :default) mode)))
-        (t (format nil "template #~D" (xslt-template-document-order template)))))))
-
-(defun describe-producer (provenance)
-  "Render (INSTRUCTION . TEMPLATE) for a failure report."
-  (when provenance
-    (let ((instruction (car provenance)) (template (cdr provenance)))
-      (format nil "~a~@[~%       in ~a~]"
-              (describe-instruction instruction)
-              (describe-template template)))))
 
 (defun make-qualified-name (prefix local-name)
   (if (and prefix (not (string= prefix "")))
@@ -3026,9 +3020,11 @@ says. Read into fn:serialize's keyword plist."
 ;;; ===================================================================
 ;;;
 ;;; Copies a node (element, text, attribute, comment, PI) from any
-;;; navigator-supported backend into a fresh STP node suitable for
-;;; insertion into the result tree. Walks children recursively for
-;;; elements.
+;;; navigator-supported backend into the result tree under construction
+;;; (APPEND-COPY-OF: the piece builder blits a scaffold or piece subtree,
+;;; or walks any other backend's; COPY-ANY-NODE-TO-STP in the optional
+;;; xslt-stp system when the STP sink is the builder). Walks children
+;;; recursively for elements.
 
 (defvar *copy-namespaces* t
   "Whether a deep copy carries the source's namespace NODES.
@@ -3059,8 +3055,9 @@ says. Read into fn:serialize's keyword plist."
 ;;; with `xml:space="preserve"` override, keeping the subtree intact.
 ;;;
 ;;; We implement this by copying the navigator-polymorphic source into
-;;; a fresh STP document, omitting stripped text nodes during the
-;;; copy. The result is then fed to the transform engine.
+;;; a piece document by one filtered blit, omitting stripped text nodes
+;;; during the copy (STRIP-SOURCE-TREE; into cxml-stp until 2026-08-19).
+;;; The result is then fed to the transform engine.
 
 (defun whitespace-only-text-p (s)
   (every (lambda (c) (member c '(#\Space #\Tab #\Newline #\Return))) s))
@@ -3111,7 +3108,7 @@ says. Read into fn:serialize's keyword plist."
   (cond
     ((eq test :any) t)
     ;; a name — bare (no namespace) or resolved — is EQ on ELEM's stored
-    ;; NAME, the one name matcher's comparison (internal record plan-0385); the wildcard
+    ;; NAME, the one name matcher's comparison (internal record of 2026-11-19); the wildcard
     ;; parts below compare a URI or a local part alone
     ((stringp test)
      (eq (nav:node-name-symbol elem) (nav:slice-name-test-symbol "" test)))
@@ -3159,11 +3156,21 @@ says. Read into fn:serialize's keyword plist."
    copies the stripped column, never the typed one. A NIL SOURCE — a
    transform invoked with no global context item (streamable-147's
    initial template) — is NIL back.
+
+   A stripped copy is a new document node: the dom's side tables follow it
+   there (NAV:CARRY-STRIPPED-DOCUMENT-PROPERTIES), and fn's document URI
+   (FN::*DOCUMENT-URIS*, which fn:doc records) here, so document-uri(/) of
+   a stripped source answers what it answered before the strip (internal record of 2026-12-07,
+   internal record of 2026-12-07 F3).
    spec:xslt-30#stripping-annotations (implements)"
   (if (and source
            (eq (xslt-stylesheet-input-type-annotations stylesheet) :strip)
            (eq (nav:node-type source) :document))
-      (nav:strip-input-annotations source)
+      (let ((stripped (nav:strip-input-annotations source))
+            (uri (gethash source cl-xml-vocabularies/fn::*document-uris*)))
+        (when (and uri (not (eq stripped source)))
+          (setf (gethash stripped cl-xml-vocabularies/fn::*document-uris*) uri))
+        stripped)
       source))
 
 (defun simple-content-annotated-p (element)

@@ -88,7 +88,7 @@
   "FETCH of URI once the read cell trusts the network:
    DOM:*TRUST-LOCAL-FILES* T. NIL trusts no retrieval and a directory only
    local files within it, so either is err:FODC0016 naming FUNCTION, before
-   anything is fetched (internal record plan-0147, review decision 35; the shape
+   anything is fetched (internal record of 2026-11-09, review decision of 2026-11-09; the shape
    XLINK:*LINKBASE-TRUST* gives a sandboxed host, which `never touches the
    network')."
   (unless (eq cl-xml-vocabularies/dom:*trust-local-files* t)
@@ -100,7 +100,7 @@
   (trusted-fetch uri "http(s) retrieval"))
 
 (defmethod cl-xml-vocabularies/fn::handle-doc-available ((h http-scheme-handler) uri)
-  ;; untrusted, nothing is available and nothing is fetched (internal record plan-0147)
+  ;; untrusted, nothing is available and nothing is fetched (internal record of 2026-11-09)
   (and (eq cl-xml-vocabularies/dom:*trust-local-files* t) (fetch uri) t))
 
 (defmethod cl-xml-vocabularies/fn::handle-doc ((h http-scheme-handler) uri)
@@ -108,7 +108,7 @@
    trust the caller's door is in, so an external subset or entity the
    document names — which the scaffold reader would fetch from the LOCAL
    file system (%READ-EXTERNAL-TEXT) — is refused, FODC0016 at the door.
-   Until internal record plan-0147 (review decision 37, B-F8) the parse ran under the trust
+   Until internal record of 2026-11-09 (review decision of 2026-11-09, B-F8) the parse ran under the trust
    in force, T under 3.1, and a remote document could name a local file."
   (let ((r (trusted-fetch uri "fn:doc")))
     (and r (let ((cl-xml-vocabularies/dom:*trust-external* nil))

@@ -83,7 +83,7 @@
   "(values pass fail) — scanner source against tree source, and the
    typed fast path against the ordinary parser. The XT-Speedo corpus is
    the harness's own: it grants the parse trust (DOM:*TRUST-EXTERNAL* NIL
-   by default since decision 716, internal record plan-0442)."
+   by default since decision of 2026-11-21, internal record of 2026-11-21)."
   (let* ((cl-xml-vocabularies/dom:*trust-external* t)
          (files (directory (corpus-cache:corpus-root :xt-speedo "data/**/*.xml")))
          (all-files files)

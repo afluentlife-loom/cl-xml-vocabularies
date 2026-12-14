@@ -96,7 +96,7 @@
    `fn:new-function()' with no xmlns:fn is XPST0081 here as it is in a
    compiled expression, not a call to a function in a namespace the
    stylesheet never declared (the XSLT 3.0 corpus's forwards-008, which CL
-   answered XPST0017 and Rust XPST0081; internal record plan-0072 S2).
+   answered XPST0017 and Rust XPST0081; internal record of 2026-10-31 S2).
    spec:xslt-30#static-context (implements) “are the namespace declarations that are in scope for the containing element”
    spec:xslt-40#static-context (implements) “are the applicable static namespaces for the containing element”"
   (let ((e (gensym "ELEMENT")) (default (gensym "DEFAULT")) (run (gensym "RUN")))
@@ -126,7 +126,7 @@
    static-binding arm) — `fn:true()' with no xmlns:fn is XPST0081, as in a
    compiled expression (CHECK-FUNCTION-REFERENCES), where the default
    table's `fn', `math', `map' and `array' answered it for a stylesheet that
-   never declared them (internal record plan-0072 S2). The three static sites —
+   never declared them (internal record of 2026-10-31 S2). The three static sites —
    STATIC-PARAMETER-BINDINGS, USE-WHEN-FALSE-P, SHADOW-ATTRIBUTE-VALUE —
    each built this environment by hand until then."
   (let ((env (cl-xml-vocabularies/eval:make-environment
@@ -271,11 +271,11 @@
                     ((let ((b (nav:base-uri (nav:root element))))
                        (and b (plusp (length (princ-to-string b)))
                             (module-base-directory (princ-to-string b)))))
-                    (t *default-pathname-defaults*))))
+                    (t (host:default-directory)))))
     (when href
       (handler-case
           ;; the module's identity as the compiler reads it — a file's
-          ;; truename, or an archive part's URI (internal record plan-0388)
+          ;; truename, or an archive part's URI (internal record of 2026-11-19)
           (let* ((path (%module-reference-truename
                         (%module-reference-pathname (if hash (subseq href 0 hash) href) dir)))
                  (key (and path (if fragment
@@ -464,7 +464,10 @@
                                (with-static-namespaces (child)
                                  (cl-xml-vocabularies/eval:evaluate-xpath
                                   select :environment (static-expression-environment bindings)
-                                  :xslt-host t)))
+                                  :xslt-host t
+                                  ;; in the declaration's own XPath
+                                  ;; language (decision of 2026-12-04)
+                                  :language-version (static-element-language-version child))))
                            ;; §9.7: \"If a dynamic error occurs during
                            ;; evaluation of a static expression, it is
                            ;; treated as a static error\" — the same
@@ -528,7 +531,7 @@
    reported in the same way as if forwards compatible behavior were not
    enabled'); neither is a top-level element in another namespace, which
    is a user-defined data element, not a forwards-compatible one.
-   internal record plan-0074, reading B (%USE-WHEN-ERROR-DISCHARGED-P)."
+   internal record of 2026-10-31, reading B (%USE-WHEN-ERROR-DISCHARGED-P)."
   (flet ((effective-version (e)
            (let ((v (some (lambda (x)
                             (and (eq (nav:node-type x) :element)
@@ -568,7 +571,7 @@
    is: an ignored element raises nothing (forwards-008, a 4.0 declaration
    whose use-when calls a 4.0 function).
 
-   READING B — David, 2026-10-31, on internal record plan-0072 QUESTIONS 1 (internal record plan-0074).
+   READING B — David, 2026-10-31, on internal record of 2026-10-31 QUESTIONS 1 (internal record of 2026-10-31).
    A RECOGNISED element in a forwards-compatible region whose use-when
    cannot be evaluated (an unknown function, an unbound prefix) is a static
    error. XSLT 3.0 `3.13.1 Conditional Element Inclusion' and XSLT 4.0
@@ -580,7 +583,7 @@
    spec:xslt-30#static-expression (implements) “If a dynamic error occurs during evaluation of a static expression, it is treated as a static error in the analysis of the stylesheet, while retaining its original error code”
    spec:xslt-40#static-expression (implements) “If a dynamic error occurs during evaluation of a static expression, it is treated as a static error in the analysis of the stylesheet, while retaining its original error code”
 
-   READING A, REJECTED. From 2026-10-04 to internal record plan-0074 every element at an
+   READING A, REJECTED. From 2026-10-04 to internal record of 2026-10-31 every element at an
    effective version above the processor's was discharged, recognised or
    not, on §5.2's exception — XSLT 3.0 `5.2 Expressions' and XSLT 4.0
    `5.2 Expressions':
@@ -630,7 +633,9 @@
           (flet ((run ()
                    (not (cl-xml-vocabularies/fn:effective-boolean-value
                          (cl-xml-vocabularies/eval:evaluate-xpath
-                          expression :environment env :xslt-host t)))))
+                          expression :environment env :xslt-host t
+                          ;; in its element's XPath language (decision of 2026-12-04)
+                          :language-version (static-element-language-version element))))))
             (if element
                 (with-static-namespaces (element) (run))
                 (run)))))
@@ -722,7 +727,9 @@
    Factored out of the tree-rewriting loop on 2026-08-19 so the same
    evaluation serves as PB-FILTERED-BLIT's ATTRIBUTE-FN: the decision
    about a value is the same wherever the rewrite happens."
-  (let* ((avt (handler-case (compile-avt (nav:string-value a))
+  (let* (;; parsed and evaluated in ELEMENT's XPath language (decision of 2026-12-04)
+         (ck:*language-version* (static-element-language-version element))
+         (avt (handler-case (compile-avt (nav:string-value a))
                 (error () nil)))
          (value (when avt
                       (handler-case

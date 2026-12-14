@@ -7,10 +7,10 @@
 ;;;; THE LOOP CAP: HOST-MACROSTEP-LIMIT microsteps in one macrostep. SCXML
 ;;;; 1.0 sets no bound, but a chart whose eventless transitions loop for ever
 ;;;; never returns; a cap must tell that from a long macrostep that ends, and
-;;;; no fixed number can (internal record plan-0545 F4: 2,100 eventless microsteps fail under
+;;;; no fixed number can (internal record of 2026-11-25 F4: 2,100 eventless microsteps fail under
 ;;;; 2,000 and pass under 5,000), so the number is the host's. It is counted
 ;;;; per macrostep, never over a session's life, and it is a count, so a run
-;;;; reaches it at the same microstep every time (decision 919). Exceeding it
+;;;; reaches it at the same microstep every time (decision of 2026-11-25). Exceeding it
 ;;;; signals MACROSTEP-LIMIT-EXCEEDED, a named condition the host catches by
 ;;;; its type, after the session has been stopped.
 ;;;;
@@ -20,7 +20,7 @@
 ;;;; external event at a time, in the sessions' creation order, then moves
 ;;;; the clock to the next delayed event; RUN-DUE-BY, for a host that lives
 ;;;; in time, does the same but fires only the delayed events due by a time
-;;;; it is given, leaving the later ones queued (internal record plan-0586).
+;;;; it is given, leaving the later ones queued (internal record of 2026-11-27).
 ;;;;
 ;;;; THE RUN TRACE is the session's record of behaviour (the ledger the ports
 ;;;; are held to): one TRACE-ENTRY per microstep, and one for each piece of
@@ -427,7 +427,7 @@
   :max-steps)
 
 (defun run-due-by (host time &key (max-steps 100000))
-  "RUN-UNTIL-IDLE for a host that lives in time (internal record plan-0586): process external
+  "RUN-UNTIL-IDLE for a host that lives in time (internal record of 2026-11-27): process external
    events, then the delayed events due by TIME (milliseconds on the host's
    clock), each at its own time, so a send made while one is processed is
    timed from it; leave the later ones queued; then move the clock to TIME.

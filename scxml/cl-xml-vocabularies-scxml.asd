@@ -1,7 +1,7 @@
 ;;;; scxml/cl-xml-vocabularies-scxml.asd — SCXML 1.0 (W3C Recommendation,
 ;;;; 1 September 2015) in the engine family: a statechart core whose parts are
 ;;;; an API of their own, a facade that answers SCXML 1.0 exactly, and the data
-;;;; model policies (internal record plan-0560; the design is internal record plan-0545's design.md, decisions
+;;;; model policies (internal record of 2026-11-26; the design is internal record of 2026-11-25's design.md, decisions
 ;;;; 893, 901, 923 and 924).
 ;;;;
 ;;;; In this repository but not of the engine, as xforms/ is: the engine
@@ -49,7 +49,7 @@
                 :components ((:file "form-instance")))))
 
 (asdf:defsystem #:cl-xml-vocabularies-scxml/machine
-  :description "Reference-driven machines (internal record plan-0625; David's handover of 2026-11-28): a machine's configuration projected by a fold of its log entries through the definition version in force, a parent's reference, the error as a shortest path, unviable-p, the state-legality, conflict and deployment gates, migrate-by-event, the vocabulary urn:loom:machine and its XSD."
+  :description "Reference-driven machines (internal record of 2026-11-29; David's handover of 2026-11-28): a machine's configuration projected by a fold of its log entries through the definition version in force, a parent's reference, the error as a shortest path, unviable-p, the state-legality, conflict and deployment gates, migrate-by-event, the vocabulary urn:loom:machine and its XSD."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
   :depends-on (#:cl-xml-vocabularies-scxml (:require #:cl-xml-vocabularies-scxml/form-instance))

@@ -1,5 +1,7 @@
 # The XPath Static Typing Feature — scope
 
+<!-- audience: contributor -->
+
 *Scoped 2026-08-31 (Fable 5) on `a56dd43`, from measurements against
 the tracked spec (`specs/xpath-rec31.xml`), the QT3 corpus
 (`test/qt3tests/`) and the harness (`test/qt3-driver.lisp`).

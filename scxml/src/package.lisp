@@ -1,7 +1,7 @@
 ;;;; scxml/src/package.lisp — the SCXML system's two packages.
 ;;;;
 ;;;; CL-XML-VOCABULARIES-SCXML/CORE is the statechart core, an API in its own
-;;;; right (decision 893): a chart built by a builder protocol, sessions with
+;;;; right (decision of 2026-11-25): a chart built by a builder protocol, sessions with
 ;;;; their queues, a host with a clock and the loop cap, the data model
 ;;;; protocol, the run trace and the algorithm of SCXML 1.0 Appendix D. It
 ;;;; names no SCXML element: a project's own chart source is a second builder
@@ -92,7 +92,7 @@
    ;; the XForms-instance data model (form-instance.lisp, its own system)
    #:form-instance-datamodel #:make-form-instance-datamodel #:form-instance-form
    #:form-instance-written #:form-submit-allowed-p
-   ;; reference-driven machines (machine.lisp, its own system; internal record plan-0625)
+   ;; reference-driven machines (machine.lisp, its own system; internal record of 2026-11-29)
    #:+machine-namespace-uri+ #:+loom-namespace-uri+ #:+loom-verbs+
    #:machine-schema-path #:machine-payload-violations
    #:machine-log #:make-machine-log #:log-length #:log-entry #:log-append
@@ -109,7 +109,7 @@
    #:configuration-distance #:deployment-verdict
    #:machine-runtime #:make-machine-runtime #:runtime-log #:runtime-projection
    #:runtime-snapshots #:submit-entry #:deploy-definition
-   ;; regions or machines on one object (internal record plan-0634)
+   ;; regions or machines on one object (internal record of 2026-12-02)
    #:configuration-complete-p #:states-orthogonal-p #:instance-joint-error
    #:object-instances #:configuration-successors #:configuration-search
    #:initial-configuration

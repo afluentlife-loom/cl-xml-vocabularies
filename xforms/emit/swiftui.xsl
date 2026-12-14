@@ -22,7 +22,7 @@
 
      LIVE BINDING (the design note's §2.1 contract, as a protocol): the view
      observes a FormStore, an ObservableObject — not Observation, whose
-     macOS 14 floor is decision 2, still open. The store takes the model's
+     macOS 14 floor is decision of 2026-11-06, still open. The store takes the model's
      change feed in (apply(line:), the lines form-targets.lisp's STATE-LINE
      and STRUCTURE-LINE write) and sends the user's actions out to its
      FormController: setValue (a control's value written), activate

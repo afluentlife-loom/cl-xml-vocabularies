@@ -17,12 +17,24 @@
 ;;;; The bound is loose on purpose. Not "exactly one write" — each
 ;;;; interleaved element legitimately ends a run — but a count that
 ;;;; grows with the number of appends is the regression.
+;;;;
+;;;; WHAT IT COUNTS SINCE internal record of 2026-12-06. The counter above was the STP
+;;;; sink's *TEXT-RUN-WRITES*, and every transform has built on PIECES
+;;;; since 2026-08-19: it read 0 at 50 books and at 200 (internal record of 2026-12-06 S1),
+;;;; a vacuous pass, and it went with the sink. The piece builder's
+;;;; merge (PB-APPEND-TEXT) extends a run in place when it tails the
+;;;; fresh buffer and copies the combined run only when its slice lies
+;;;; elsewhere, so the same regression shows there as characters: a run
+;;;; copied whole per append writes O(total^2) characters into the fresh
+;;;; buffer (PD-APPEND-FRESH), a merged one O(total). The guard counts
+;;;; them; four times the books must not cost more than six times the
+;;;; characters.
 
 (unless (find-package "CL-XML-VOCABULARIES/XSLT")
   (asdf:load-system "cl-xml-vocabularies/impl"))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -52,26 +64,37 @@
    </xsl:stylesheet>"
   "Two appends per book into ONE parent — the shape that was quadratic.")
 
-(defun writes-for (books compiled)
+(defun characters-for (books compiled)
+  "The characters the transform of a BOOKS-book catalogue writes into the
+   piece result's fresh buffer (CL-XML-VOCABULARIES/DOM::PD-APPEND-FRESH,
+   counted by an encapsulation around the transform alone, the source
+   parsed before it)."
   (let ((tree (cxml:parse (coerce (catalogue books) '(simple-array character (*)))
                           (cxml-stp:make-builder)))
-        (cl-xml-vocabularies/xslt:*text-run-writes* 0))
-    (cl-xml-vocabularies/xslt:transform-prepared compiled tree)
-    cl-xml-vocabularies/xslt:*text-run-writes*))
+        (count 0))
+    (sb-int:encapsulate 'cl-xml-vocabularies/dom::pd-append-fresh 'result-text-guard
+                        (lambda (f doc string)
+                          (incf count (length string))
+                          (funcall f doc string)))
+    (unwind-protect (cl-xml-vocabularies/xslt:transform-prepared compiled tree)
+      (sb-int:unencapsulate 'cl-xml-vocabularies/dom::pd-append-fresh 'result-text-guard))
+    count))
 
 (defun check ()
   "Returns (values pass-count fail-count).
 
-   Four times the appends must not cost four times the writes."
+   Four times the appends must not cost much over four times the characters
+   written: a run copied whole per append is sixteen times."
   (let* ((compiled (cl-xml-vocabularies/xslt::compile-stylesheet
                     (cxml:parse (coerce +many-appends+ '(simple-array character (*)))
                                 (cxml-stp:make-builder))))
-         (small (writes-for 50 compiled))
-         (large (writes-for 200 compiled))
-         (ok (<= large (max 4 (* 2 small)))))
-    (format t "~&  text-run writes: ~D at 50 books, ~D at 200~%" small large)
+         (small (characters-for 50 compiled))
+         (large (characters-for 200 compiled))
+         (ok (and (plusp small) (<= large (* 6 small)))))
+    (format t "~&  text-run characters written: ~D at 50 books, ~D at 200~%" small large)
     (unless ok
-      (format t "~&  FAIL: writes are tracking APPENDS — a text run is~%~
-                 ~&  reaching stp:data per append again, which re-copies and~%~
-                 ~&  re-validates the whole accumulated run each time.~%"))
+      (format t "~&  FAIL: the characters written are tracking APPENDS x RUN~%~
+                 ~&  (or none were counted) — a text run is being copied whole~%~
+                 ~&  per append again, PB-APPEND-TEXT's materialise-and-move arm~%~
+                 ~&  taken where the run should extend in place.~%"))
     (if ok (values 1 0) (values 0 1))))

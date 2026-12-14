@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What DECISIONS have said about the mapped subsystems (grammar: map.rnc's DECIDED), kept apart
+     from what the finder FINDS. The finder draws a subsystem from its seeds as evidence; only a
+     decision declares its boundary (decision of 2026-12-13), and only a decision makes or withdraws a promise
+     (decision of 2026-12-13). tools/perception/stamp-decided.xsl writes these onto a map the finder wrote,
+     before place-levels.xsl. Written by hand, one entry per decision, in a design round. -->
+<decided xmlns="urn:cl-xml-vocabularies:subsystem-map" version="0.1">
+  <subsystem map="function-references" status="declared" by="2463" date="2026-12-13">The boundary as drawn: the three seed doors, every member they dominate and the three helpers only the seeds call; the arity checks stay outside, shared with the ordinary call path.
+    <promise door="cl-xml-vocabularies/eval::eval-named-fn-ref" by="2464" date="2026-12-13"
+             to="the stylesheet compiler (src/xslt)"
+             what="a named function reference in; a function item, or the error the specification names, out"
+             evidence="its outside callers unchanged over five landings; 959 calls from the compiler, 950 of them while a stylesheet compiles"
+             withdrawn-by="a decision only"/>
+  </subsystem>
+  <subsystem map="planner" status="declared" by="2469" date="2026-12-13" name="path and predicate planner" was="a candidate by decision 2467">The boundary as drawn: the three seed doors (eval-path, eval-filter, free-predicate-selection) and every member they dominate. A candidate by decision of 2026-12-13 until its landings showed it stable (its public doors' outside callers unchanged over 11 of 11 landing pairs) and its type positions read as XPath types; declared by decision of 2026-12-13. No promise is made for it.</subsystem>
+  <subsystem map="globals" status="candidate" by="2452" date="2026-12-13">Drawn from a census candidate (its five originals and their dominance closure, home src/xslt), never declared: by the rule, a candidate.</subsystem>
+</decided>

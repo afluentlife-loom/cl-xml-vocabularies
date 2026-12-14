@@ -4,11 +4,11 @@
 ;;;; (lwcells — Qiantan Hong's, GPLv3+, in Ultralisp and in no Quicklisp dist
 ;;;; — named-closure, damn-fast-priority-queue), and the form schema.
 ;;;;
-;;;; NAMED cl-xml-vocabularies-contrib/X (internal record plan-0723, decision 1238): a dist's
+;;;; NAMED cl-xml-vocabularies-contrib/X (internal record of 2026-12-03, decision of 2026-12-03): a dist's
 ;;;; index attributes to an .asd the systems whose primary name is its file
 ;;;; name (quickdist's GET-SYSTEMS; tools/dist-readiness.lisp), so under this
 ;;;; name the four are indexed and a one-step quickload finds them; named
-;;;; cl-xml-vocabularies/X, as they were until internal record plan-0723, the index dropped
+;;;; cl-xml-vocabularies/X, as they were until internal record of 2026-12-03, the index dropped
 ;;;; them. The file also defines the system cl-xml-vocabularies-contrib, which
 ;;;; loads nothing: Quicklisp's client needs a system named as each .asd a
 ;;;; release lists. ASDF finds them through this file by the same primary name, so
@@ -35,23 +35,23 @@
 ;;; metaclass + content-model walking), and lwcells (reactive
 ;;; substrate).
 
-;;; The file's own name (internal record plan-0723 S2). Quicklisp's client installs a
+;;; The file's own name (internal record of 2026-12-03 S2). Quicklisp's client installs a
 ;;; release by finding, for each .asd the release lists, the system named as
 ;;; the file (INSTALL of a RELEASE, the client's dist.lisp, 2021-02-13), and a
 ;;; dist lists every .asd that contributed a system: without this system the
 ;;; install of the whole cl-xml-vocabularies release failed (measured,
-;;; internal record plan-0723 (s2-onestep.txt)). It loads nothing.
+;;; internal record of 2026-12-03). It loads nothing.
 (asdf:defsystem #:cl-xml-vocabularies-contrib
   :description "The name of the contrib file, cl-xml-vocabularies-contrib.asd, which Quicklisp's client asks of each .asd a release lists; it loads nothing. The contrib systems are cl-xml-vocabularies-contrib/clos-navigator, /transforms, /form-schema and /web. It does not depend on lwcells (Qiantan Hong's, GPLv3+), which /clos-navigator and /transforms do."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0")
+  :version "0.2.0")
 
 (asdf:defsystem #:cl-xml-vocabularies-contrib/clos-navigator
   :description "Cursor-based navigator over schema-derived CLOS instances; lwcells-driven map projections. It depends on lwcells (Qiantan Hong's, GPLv3+; in Ultralisp, in no Quicklisp dist), which this repository's MIT licence does not cover: what you distribute with it is under GPLv3+."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies
                #:cl-xml-vocabularies/dom
@@ -87,7 +87,7 @@
   :description "Domain-readable document-transformation DSL atop the CLOS navigator. Through cl-xml-vocabularies-contrib/clos-navigator it depends on lwcells (Qiantan Hong's, GPLv3+; in Ultralisp, in no Quicklisp dist), which this repository's MIT licence does not cover: what you distribute with it is under GPLv3+."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies-contrib/clos-navigator
                #:cl-ppcre)
@@ -112,7 +112,7 @@
   :description "Form schema: typed, validated field definitions with multi-target emission awareness. It does not depend on lwcells (Qiantan Hong's, GPLv3+), which this file's /clos-navigator and /transforms do."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/impl
                #:cl-ppcre
@@ -135,7 +135,8 @@
   :description "XPointer-aware HTTP fragment endpoint over Clack. It does not depend on lwcells (Qiantan Hong's, GPLv3+), which this file's /clos-navigator and /transforms do."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :depends-on (#:cl-xml-vocabularies/impl  ; provides the archive module + zip
+  :depends-on (#:cl-xml-vocabularies/host  ; the change log's mutex and waitqueue
+               #:cl-xml-vocabularies/impl  ; provides the archive module + zip
                #:clack
                #:babel)
   :pathname "src/web"
@@ -144,7 +145,7 @@
                (:file "fragment-endpoint")
                (:file "editor-server")
                ;; documents edited in sets, and the sets told to a page
-               ;; (internal record plan-0734)
+               ;; (internal record of 2026-12-04)
                (:file "change-log")
                (:file "change-stream")
                (:static-file "live-includes.js")))

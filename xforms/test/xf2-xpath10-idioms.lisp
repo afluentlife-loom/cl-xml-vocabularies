@@ -228,7 +228,7 @@
   "EXPR evaluated through the IR door — parse-xpath's IR made ready by the
    FormModel's own profile seam, XF:PROFILE-IR with :XPATH-1.0-COMPAT, the
    (:xpath-1.0-compat IR) wrapper the W3C XForms 1.1 suite's form models are
-   made with (internal record plan-0015: selected explicitly, the FormModel's default being
+   made with (internal record of 2026-10-27: selected explicitly, the FormModel's default being
    XPath 3.1) — with the instance's `data' element as context; COMPAT NIL
    names :XPATH-3.1 instead, the wrapper off. (:error MESSAGE) when it
    raises."

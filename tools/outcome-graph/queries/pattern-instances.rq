@@ -1,0 +1,13 @@
+# pattern-instances.rq — every pattern instance with its location: docs/ontology/queries.rq's
+# Q1, retired by plan-0906 (decision 1794). Written for :simple — no inference — with a property
+# path: an instance of any class under :Pattern, however deep. Over patterns.ttl
+# (outcome-graph:store :patterns t).
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?inst ?pattern ?location
+WHERE {
+  ?inst a ?pattern ;
+        :locatedAt ?location .
+  ?pattern rdfs:subClassOf+ :Pattern .
+}
+ORDER BY ?pattern ?inst

@@ -107,7 +107,7 @@
   ;; this, which is exactly why it went unnoticed.
   (nav:parse-file-with-base-uri path))
 
-(defvar *find-children-memo* (make-hash-table :test 'eq :weakness :key)
+(defvar *find-children-memo* (cl-xml-vocabularies/host:make-hash-table* :test 'eq :weakness :key)
   "Catalog element → (ALIST), the alist from local-name to that
    element's matching children, for FIND-CHILDREN. Weak on the key: a
    test set's tree is dropped after its run and its entries with it.")
@@ -249,7 +249,7 @@
 (defun case-spec-values (tc)
   "The <spec> values of test-case TC's dependencies and of its test-set's,
    the case's first: what TEST-DEPENDENCIES-OK-P reads, at the two levels,
-   for a version (internal record plan-0595)."
+   for a version (internal record of 2026-11-28)."
   (flet ((values-of (element)
            (let ((deps (find-first-child element "dependencies")))
              (and deps (loop for spec in (find-children deps "spec")
@@ -263,7 +263,7 @@
    = 3.0), as SPEC-VALUE-APPLIES-P reads each — or, with ANY, does one of
    them that names an XSLT version (a value naming none admits every
    version, and would answer ANY for all)? The question a version band asks of a case before running it at
-   another version than the engine's (internal record plan-0595, decision 1004): the driver
+   another version than the engine's (internal record of 2026-11-28, decision of 2026-11-27): the driver
    checks the set's dependencies and the case's separately, and a case runs
    only when both admit it."
   (let ((+engine-xslt-version+ version))
@@ -305,7 +305,7 @@
    :OPTIONAL-EXTENSION-NOT-LOADED is; loaded, it runs. Until 2026-10-29 the
    feature read as met whether or not the system was loaded, so XSLT 4.0
    format-number-044a (`<feature value=\"binary\"/>', bin:pack-double) failed
-   XPST0017 without EXPath Binary and passed with it (internal record plan-0047 S7)."
+   XPST0017 without EXPath Binary and passed with it (internal record of 2026-10-29 S7)."
   (let ((uri (cdr (assoc feature +qt3-optional-extension-features+ :test #'string=))))
     (and uri (not (cl-xml-vocabularies/eval:function-library uri)) t)))
 
@@ -358,7 +358,7 @@
     ;; checking'; this engine's is XSLT::*XSL-ASSERTIONS-ENABLED*, which
     ;; fn:transform already binds from its enable-assertions option. The
     ;; case was skipped here as `requires assertions disabled (not
-    ;; implemented)' until internal record plan-0154 S2 (2026-11-09) found the switch.
+    ;; implemented)' until internal record of 2026-11-09 S2 (2026-11-09) found the switch.
     ;; <ignore_doc_failure satisfied="true"/> (error-FODC0002a-ignore)
     ;; likewise names a configuration, not a capability: a processor that
     ;; recovers from a document() retrieval failure by ignoring it,
@@ -367,7 +367,7 @@
     ;; FN::*DOCUMENT-FAILURES-IGNORED*; the pair's other case
     ;; (error-FODC0002a, satisfied="false") runs with it off and gets
     ;; FODC0002. Skipped as `requires document() failures ignored (not
-    ;; implemented)' until internal record plan-0154 S2 (2026-11-09) built the option.
+    ;; implemented)' until internal record of 2026-11-09 S2 (2026-11-09) built the option.
     ;; Check <spec>. This engine implements XSLT 3.0 / XPath 3.1, and
     ;; can serve the 2.0 regex grammar through *REGEX-DIALECT*, so any
     ;; XSLT spec level is in scope; what it genuinely lacks is named
@@ -453,19 +453,24 @@
     ;; VERSION); another is not applicable. The set the named table marks
     ;; :EXPENSIVE runs only in the occasional tier — unicode-90's 1,460
     ;; cases walk the whole code space, which is tier 2's cost, not the
-    ;; gate's. regex-classes was marked too until internal record plan-0224 (decision 349):
+    ;; gate's. regex-classes was marked too until internal record of 2026-11-13 (decision of 2026-11-09):
     ;; its 120 cases, about 24 s, run in the gate at 6.0.0.
     (dolist (uv (find-children deps "unicode-version"))
       (let ((val (attr uv "value"))
             (row (assoc *current-test-set-name* +unicode-version-sets+ :test #'equal)))
-        (cond ((and val (not (shipped-unicode-version val)))
+        (cond ((and val (eq (nth-value 1 (shipped-unicode-version val)) :unicode-pack-absent))
+               ;; an installable version whose pack this host has not built
+               ;; (internal record of 2026-12-08 slice 3): not applicable here, for that reason
+               (return-from test-dependencies-ok-p
+                 (values nil (format nil "unicode-pack=~A not installed (tools/ucd-tables.sh pack)" val))))
+              ((and val (not (shipped-unicode-version val)))
                (return-from test-dependencies-ok-p
                  (values nil (format nil "unicode-version=~A (not shipped)" val))))
               ((and row (member :expensive row) (not *unicode-tier-2*))
                (return-from test-dependencies-ok-p
                  ;; the reason LEADS with the tier, so cause-classes' prefix
                  ;; table can class it apart from a version not shipped
-                 ;; (internal record plan-0145, review H6: both read `unicode-version=' first
+                 ;; (internal record of 2026-11-09, review H6: both read `unicode-version=' first
                  ;; and both were :environment)
                  (values nil (format nil "occasional tier only (tools/unicode-tier2.lisp): unicode-version=~A" val)))))))
     (dolist (feat (find-children deps "feature"))
@@ -527,7 +532,7 @@
    (the catalogue's default is \"true\"), or NIL when neither declares one.
    For the dependencies that name a PROCESSOR CONFIGURATION rather than a
    capability — enable_assertions, ignore_doc_failure — which the harness
-   SETS for the case instead of declining it (internal record plan-0154 S2)."
+   SETS for the case instead of declining it (internal record of 2026-11-09 S2)."
   (dolist (elem (list tc ts-root))
     (let* ((deps (and elem (find-first-child elem "dependencies")))
            (dep (and deps (find-first-child deps local-name))))
@@ -544,7 +549,10 @@
    FN::*DEFAULT-OUTPUT-VERSION* by %RUN-TEST-CASE-BODY, which every XSLT
    label runs (xslt30-conformance, xslt30-ceilings, xslt40-gate), so an
    xsl:output that names no version is written as the case's XML version
-   (internal record plan-0231 decision 382; internal record plan-0307, decision 472)."
+   (internal record of 2026-11-14 decision of 2026-11-10; internal record of 2026-11-15, decision of 2026-11-14). Bound there as
+   FN::*XML-CHARACTER-VERSION* too, the run's XML version: the dependency
+   is the explicit host option that makes a run 1.1 (internal record of 2026-12-08, decision
+   1738)."
   (dolist (elem (list tc ts-root) "1.0")
     (let* ((deps (and elem (find-first-child elem "dependencies")))
            (dep (and deps (find "XML_1.1" (find-children deps "feature")
@@ -570,8 +578,15 @@
    that names nothing is a driver error, said as one. The id is an
    unqualified id or an xml:id, which the xml:id Recommendation makes an
    ID wherever it appears (the XSLT 4.0 corpus's simplified-402
-   names its embedded simplified module by xml:id, day7 item 06)."
-  (let ((doc (parse-xml-file stylesheet-path)))
+   names its embedded simplified module by xml:id, day7 item 06).
+
+   The document is read through the processor's own door for a principal
+   module, XSLT:PARSE-STYLESHEET-FILE: the same parse (with its base URI),
+   and a module that does not parse is XTSE0165 by analogy (internal record of 2026-11-19,
+   decision of 2026-12-07). Until internal record of 2026-12-08 (decision of 2026-12-08) the driver parsed it
+   itself, so the parser's refusal of a malformed XML declaration escaped
+   uncoded and the catalogue's plan-0937-xmldecl-*-stylesheet cases failed."
+  (let ((doc (xslt:parse-stylesheet-file stylesheet-path)))
     (if *embedded-stylesheet-id*
         (or (labels ((find-id (n)
                        (when (elt-p n)
@@ -670,7 +685,7 @@
         when (and file (or (eq role :any) (equal (attr s "role") role)))
           collect (merge-pathnames file ts-dir)))
 
-(defvar *environment-schema-walks* (make-hash-table :test 'eq :weakness :key)
+(defvar *environment-schema-walks* (cl-xml-vocabularies/host:make-hash-table* :test 'eq :weakness :key)
   "Environment element → (SCOPE . ((PATHNAME ROLE VOCABULARY) …)), what
    ENVIRONMENT-WALKED-SCHEMAS answers for it. Weak on the key, as
    *FIND-CHILDREN-MEMO* is: a test set's tree is dropped after its run
@@ -1106,15 +1121,6 @@
    CHECK-ASSERT-XML never saw it true: the flag was dead from the
    start. Every reader and binder must follow this form.")
 
-(defvar *divergence-instruction* nil
-  "The instruction that produced the diverging node, stashed by
-   check-assert-xml for the focus replay.
-
-   A special rather than another return value: check-assert-xml is one
-   of several assertion checkers behind a uniform (values PASS DESC)
-   contract, and widening that contract for one of them would push the
-   change through every caller.")
-
 (defun check-assertion (assert-elem result-doc tc &optional ts-dir compiled)
   "Return (values pass-p description). RESULT-DOC is the stp:document
    produced by our transform; ASSERT-ELEM is one of the <assert-*>
@@ -1140,7 +1146,7 @@
   (let ((tag (nav:local-name assert-elem)))
     (cond
       ((equal tag "assert-xml")
-       (check-assert-xml assert-elem result-doc ts-dir))
+       (check-assert-xml assert-elem result-doc ts-dir tc))
       ((equal tag "assert-string-value")
        ;; Catalog schema: the normalize-space attribute DEFAULTS TO
        ;; TRUE — "both the string value of the query result and the
@@ -1782,7 +1788,7 @@
            (cond
              ((and file-attr ts-dir)
               ;; in its declared encoding; a file that cannot be read so
-              ;; is a harness error, a :SKIP — until internal record plan-0079 S3 it was
+              ;; is a harness error, a :SKIP — until internal record of 2026-11-04 S3 it was
               ;; "", which an empty result passed (s3/before.log, C3)
               (handler-case (read-expected-file (merge-pathnames file-attr ts-dir)
                                                 (attribute-value assert-elem "encoding"))
@@ -1893,14 +1899,14 @@
   "The XML version an assert-xml expectation TEXT is read under: XML-VERSION
    (the XSLT 3.0 catalog's @xml-version) or, absent that, the version of the
    text's own leading declaration — up to its first `?>', read by
-   DOM:XML-DECLARATION-VALUE (internal record plan-0300, decision 448) — else \"1.0\". The
+   DOM:XML-DECLARATION-VALUE (internal record of 2026-11-15, decision of 2026-11-14) — else \"1.0\". The
    one reading PARSE-EXPECTED-XML parses by and ASSERT-XML-NAMESPACE-DIVERGENCE
-   compares by (internal record plan-0659): only a 1.1 text can undeclare a prefix."
+   compares by (internal record of 2026-11-30): only a 1.1 text can undeclare a prefix."
   (let ((end (and (eql 0 (search "<?xml" text)) (search "?>" text))))
     (or xml-version
         (and end
              (cl-xml-vocabularies/dom:xml-declaration-value
-              (sb-ext:string-to-octets (subseq text 0 (+ end 2)) :external-format :utf-8)
+              (host:string-to-octets (subseq text 0 (+ end 2)) :external-format :utf-8)
               "version"))
         "1.0")))
 
@@ -1911,19 +1917,19 @@
    WRAP-START ... </wrap>, and the wrapper parsed under the XML version
    XML-VERSION (the XSLT 3.0 catalog's @xml-version) or, absent that, the
    expected text's own declaration's — the one STRIP-XML-DECLARATION strips,
-   up to its first `?>', read by DOM:XML-DECLARATION-VALUE (internal record plan-0300,
-   decision 448; until then `version=\"1.1\"' within the text's first 60
+   up to its first `?>', read by DOM:XML-DECLARATION-VALUE (internal record of 2026-11-15,
+   decision of 2026-11-14; until then `version=\"1.1\"' within the text's first 60
    characters, which read a root element's version attribute and missed
    `version = \"1.1\"'; over the three corpora the two agreed on every
-   expectation, internal record plan-0300/s1-survey.txt) — with `<?xml version=\"1.1\"?>'
+   expectation, internal record of 2026-11-15/s1-survey.txt) — with `<?xml version=\"1.1\"?>'
    before it for 1.1. A file
    declared 1.1 is read by 1.1's rules: its C0 control references, prefix
    undeclarations, and the NEL, LS and CR NEL of XML 1.1 §2.11. THE ONE OWNER of the
    expected side for CHECK-ASSERT-XML and the QT3 / QT4 driver's
-   assert-xml (internal record plan-0237, decision 395); the QT3 driver wrapped the
+   assert-xml (internal record of 2026-11-14, decision of 2026-11-13); the QT3 driver wrapped the
    stripped text with no declaration until then, so a 1.1 file's NEL was
    compared as 1.0 text — no QT3 or QT4 expected file declares 1.1 (the
-   corpus survey of internal record plan-0237), so no case moved."
+   corpus survey of internal record of 2026-11-14), so no case moved."
   (let ((version (expected-xml-version text xml-version)))
     (nav:parse-xml
      (concatenate 'string
@@ -1934,8 +1940,8 @@
   "ELEMENT's in-scope namespaces as assert-xml compares them: (PREFIX . URI)
    strings, the nearest declaration of each prefix winning, an undeclared
    default (URI \"\"), the implicit xml binding and each of IGNORE-BINDINGS
-   left out, sorted by prefix. internal record plan-0638 (decision 1093) wrote it for the QT3
-   driver (QT3-IN-SCOPE-NAMESPACES); internal record plan-0659 made it the one reading both
+   left out, sorted by prefix. internal record of 2026-11-29 (decision of 2026-11-29) wrote it for the QT3
+   driver (QT3-IN-SCOPE-NAMESPACES); internal record of 2026-11-30 made it the one reading both
    drivers' assert-xml compare by."
   (let ((seen '()))
     (dolist (b (nav:in-scope-namespace-bindings element))
@@ -1958,14 +1964,15 @@
    its parent binds. The default namespace is not read so — xmlns=\"\"
    undeclares it in XML 1.0 — and only Namespaces in XML 1.1 provides `a
    mechanism ... for undeclaring prefixes' (Namespaces in XML 1.1 Appendix D).
-   internal record plan-0659 (internal record plan-0663 R2: QT4 K2-CopyNamespacesProlog-5)."
+   internal record of 2026-11-30 (internal record of 2026-11-30 R2: QT4 K2-CopyNamespacesProlog-5)."
   (sort (append (copy-list bindings)
                 (remove-if (lambda (b) (or (string= (car b) "")
                                            (assoc (car b) bindings :test #'string=)))
                            inherited))
         #'string< :key #'car))
 
-(defun assert-xml-namespace-divergence (expected result &key ignore-prefixes xml-1.1 ignore-bindings)
+(defun assert-xml-namespace-divergence (expected result &key ignore-prefixes xml-1.1 ignore-bindings
+                                                              input-names)
   "The first element whose in-scope namespaces differ between EXPECTED and
    RESULT — two node lists TREES-EQUAL-P has already found equal, so their
    elements correspond one to one in document order — as a description, or
@@ -1975,7 +1982,7 @@
    of the assert-xml element is the same (byte-for-byte) as the result of
    canonicalizing the XML result of the query' (QT3 catalog-schema.xsd and
    xslt30-test catalog-schema.xsd, assert-xml); a canonical form writes each
-   element's namespace nodes, and decision 1093 (internal record plan-0638) takes that
+   element's namespace nodes, and decision of 2026-11-29 (internal record of 2026-11-29) takes that
    reading.
 
    The expected is a TEXT, and an XML 1.0 text cannot say that an element
@@ -1984,11 +1991,27 @@
    writes it (ASSERT-XML-WRITTEN-NAMESPACES), from the top of the compared
    trees down: an element that lacks a binding only its parent holds is no
    divergence, one that holds an extra binding, or lacks one at the top,
-   is (internal record plan-0659, which reads the RESULT so rather than the expected through
-   XML 1.1's undeclarations: internal record plan-0663 R2). IGNORE-PREFIXES, the assertion's
+   is (internal record of 2026-11-30, which reads the RESULT so rather than the expected through
+   XML 1.1's undeclarations: internal record of 2026-11-30 R2). IGNORE-PREFIXES, the assertion's
    ignore-prefixes=\"true\", compares the URIs alone; IGNORE-BINDINGS are
    bindings neither side is compared on (the XSLT driver's wrapper's
-   xmlns:x='x')."
+   xmlns:x='x').
+
+   INPUT-NAMES, when given (a table of the names the case's inputs spell:
+   the XSLT driver's CASE-INPUT-NAMES), frees the prefixes namespace fixup
+   invents (internal record of 2026-12-06, decision of 2026-12-06). XSLT 3.0 §5.7.3 Namespace Fixup:
+   `The actual namespace nodes that are added to the tree by the namespace
+   fixup process are implementation-dependent', and fixup `may, if
+   necessary to resolve conflicts, change the namespace prefix contained in
+   the QName value that holds the name of an element or attribute node'. A
+   non-empty prefix no input spells can only have been invented by the
+   processor that wrote the tree, so such a binding is compared by its URI
+   alone; every other binding — the default namespace, a prefix a literal
+   result element, a lexical QName, xsl:namespace or a source document
+   gives — compares exactly as before. The bindings are still compared as a
+   multiset: a different URI, a missing or an extra declaration, or an
+   input's prefix replaced by an invented one is a divergence. Absent (the
+   QT3 / QT4 driver), every prefix compares exactly."
   (labels ((elements (nodes)
              (let ((out '()))
                (labels ((walk (n inherited)
@@ -2000,9 +2023,20 @@
                  (dolist (n nodes) (walk n '())))
                (nreverse out)))
            (compared (bindings)
-             (if ignore-prefixes
-                 (sort (remove-duplicates (mapcar #'cdr bindings) :test #'string=) #'string<)
-                 bindings)))
+             (cond (ignore-prefixes
+                    (sort (remove-duplicates (mapcar #'cdr bindings) :test #'string=) #'string<))
+                   (input-names
+                    ;; an invented prefix (no input spells it) as "#fixup",
+                    ;; which no NCName can be, so it meets only another
+                    (sort (mapcar (lambda (b)
+                                    (if (or (string= (car b) "") (gethash (car b) input-names))
+                                        b
+                                        (cons "#fixup" (cdr b))))
+                                  bindings)
+                          (lambda (x y)
+                            (or (string< (car x) (car y))
+                                (and (string= (car x) (car y)) (string< (cdr x) (cdr y)))))))
+                   (t bindings))))
     (let ((es (elements expected)) (rs (elements result)))
       (when (= (length es) (length rs))
         (loop for (e . eb) in es
@@ -2014,9 +2048,81 @@
                          (format nil "in-scope namespaces of <~a>: expected ~s, got ~s"
                                  (nav:local-name e) want got)))))))
 
-(defun check-assert-xml (assert-elem result-doc &optional ts-dir)
+(defun case-input-names (tc ts-dir)
+  "Every name the inputs of the test-case TC spell, as an EQUAL hash table
+   whose keys are the tokens: maximal runs of NCName characters (letters,
+   digits, `_', `-', `.', `·'), each also split at `-' and `.'. The inputs:
+   TC's <test> and <environment> (inline content and every attribute value),
+   the shared environment its @ref names in the test set, every file any of
+   them names by @file (resolved against TS-DIR), and every file those name
+   in turn — by href, file or schema-location, or as the literal argument
+   of doc, document, unparsed-text, unparsed-text-lines, json-doc,
+   doc-available or collection — read as UTF-8, else ISO-8859-1. TC's
+   <result>, which holds the expected answer, is not read.
+
+   ASSERT-XML-NAMESPACE-DIVERGENCE's INPUT-NAMES (internal record of 2026-12-06, decision of 2026-12-06):
+   a prefix bound in a result tree that no input spells was invented by the
+   processor that wrote the tree — XSLT 3.0 §5.7.3 Namespace Fixup. The
+   reading errs toward spelling more (a name in a comment, a URI's words, a
+   function's name all count), so that a prefix the stylesheet fixes is never
+   taken for an invented one; the one way past it is a prefix computed from
+   pieces no input spells whole (concat, substring, generate-id), which
+   internal record of 2026-12-06's REPORT names."
+  (let ((names (make-hash-table :test 'equal))
+        (read '())
+        (ts-root (nav:parent-node tc)))
+    (labels ((note (token)
+               (setf (gethash token names) t)
+               (dolist (piece (cl-ppcre:split "[.\\-]" token))
+                 (setf (gethash piece names) t)))
+             (spell (text)
+               (let ((start nil))
+                 (loop for i from 0 to (length text)
+                       for c = (and (< i (length text)) (char text i))
+                       do (if (and c (or (alphanumericp c) (find c "_-.·")))
+                              (unless start (setf start i))
+                              (when start
+                                (note (subseq text start i))
+                                (setf start nil))))))
+             (text-of (path)
+               (or (ignore-errors (uiop:read-file-string path :external-format :utf-8))
+                   (ignore-errors (uiop:read-file-string path :external-format :latin-1))))
+             (spell-file (path)
+               (let ((true (and path (ignore-errors (probe-file path)))))
+                 (when (and true (pathname-name true)
+                            (not (member true read :test #'equal))
+                            (< (length read) 200))
+                   (push true read)
+                   (let ((text (text-of true)))
+                     (when text
+                       (spell text)
+                       (cl-ppcre:do-register-groups (attribute-ref call-ref)
+                           ("(?:href|file|schema-location)\\s*=\\s*[\"']([^\"'{}#]+)[\"']|(?:doc|document|unparsed-text|unparsed-text-lines|json-doc|doc-available|collection)\\s*\\(\\s*[\"']([^\"']+)[\"']"
+                            text)
+                         (spell-file (ignore-errors
+                                      (merge-pathnames (or attribute-ref call-ref) true)))))))))
+             (spell-element (e)
+               (dolist (a (nav:axis-attribute e))
+                 (spell (nav:string-value a))
+                 (when (equal (nav:local-name a) "file")
+                   (spell-file (ignore-errors (merge-pathnames (nav:string-value a) ts-dir)))))
+               (dolist (c (nav:child-nodes e))
+                 (cond ((elt-p c) (spell-element c))
+                       ((text-p c) (spell (nav:string-value c)))))))
+      (dolist (child (nav:child-nodes tc))
+        (when (and (elt-p child)
+                   (member (nav:local-name child) '("test" "environment") :test #'string=))
+          (spell-element child)))
+      (let* ((env (find-first-child tc "environment"))
+             (shared (and env (attr env "ref") ts-root (find-env-by-name ts-root (attr env "ref")))))
+        (when shared (spell-element shared)))
+      names)))
+
+(defun check-assert-xml (assert-elem result-doc &optional ts-dir tc)
   "Parse the expected XML (CDATA content or `file=` pointing to an
    external .out) and compare structurally to RESULT-DOC's tree.
+   TC, the test-case, lets the in-scope namespaces' comparison free the
+   prefixes namespace fixup invented (CASE-INPUT-NAMES; internal record of 2026-12-06).
 
    Unwraps the synthetic `_xsl-result` wrapper installed by the
    result builder for fragment-shaped results (text-only, multi-
@@ -2047,7 +2153,7 @@
   (let* ((file-ref (attr assert-elem "file"))
          (text (cond
                  (file-ref
-                  ;; a harness error, a :SKIP — until internal record plan-0079 S3 a FAILURE,
+                  ;; a harness error, a :SKIP — until internal record of 2026-11-04 S3 a FAILURE,
                   ;; which blamed the engine for the driver's missing oracle
                   (handler-case
                       (read-expected-file (merge-pathnames file-ref
@@ -2060,7 +2166,7 @@
                  (t (nav:string-value assert-elem))))
          ;; Parsed under the catalog's @xml-version or the file's own
          ;; declaration, the declaration stripped and the rest wrapped:
-         ;; PARSE-EXPECTED-XML, which the QT3 driver shares (internal record plan-0237)
+         ;; PARSE-EXPECTED-XML, which the QT3 driver shares (internal record of 2026-11-14)
          (expected-doc
            (handler-case
                (parse-expected-xml text :xml-version (attr assert-elem "xml-version")
@@ -2088,37 +2194,39 @@
                ;; child, whitespace included, participates.
                (result-kids result-kids)
                (t nil))))
-      (multiple-value-bind (ok divergence node)
+      (multiple-value-bind (ok divergence)
           (trees-equal-p (significant-top-level-children (nav:child-nodes expected-wrapper))
                          actual-children)
         ;; …and each element's in-scope namespaces, as the QT3 driver's
-        ;; assert-xml compares them (ASSERT-XML-NAMESPACE-DIVERGENCE; internal record plan-0659,
-        ;; decision 1122): the expected read as its XML version writes it,
+        ;; assert-xml compares them (ASSERT-XML-NAMESPACE-DIVERGENCE; internal record of 2026-11-30,
+        ;; decision of 2026-11-29): the expected read as its XML version writes it,
         ;; the wrapper's own xmlns:x='x' compared on neither side
-        (let ((ns (and ok (assert-xml-namespace-divergence
-                           (significant-top-level-children (nav:child-nodes expected-wrapper))
-                           actual-children
-                           :ignore-prefixes (equal (attr assert-elem "ignore-prefixes") "true")
-                           :xml-1.1 (equal (expected-xml-version text (attr assert-elem "xml-version")) "1.1")
-                           :ignore-bindings '(("x" . "x"))))))
+        ;; — and, where they differ, again with the prefixes no input of
+        ;; the case spells compared by their URIs alone: the prefixes
+        ;; namespace fixup invented (CASE-INPUT-NAMES; internal record of 2026-12-06, decision
+        ;; 1506), the inputs read only for a case that diverges
+        (let ((ns (and ok
+                       (flet ((divergence (&optional input-names)
+                                (assert-xml-namespace-divergence
+                                 (significant-top-level-children (nav:child-nodes expected-wrapper))
+                                 actual-children
+                                 :ignore-prefixes (equal (attr assert-elem "ignore-prefixes") "true")
+                                 :xml-1.1 (equal (expected-xml-version text (attr assert-elem "xml-version")) "1.1")
+                                 :ignore-bindings '(("x" . "x"))
+                                 :input-names input-names)))
+                         (let ((exact (divergence)))
+                           (if (and exact tc)
+                               (divergence (case-input-names tc (or ts-dir *xslt30-root*)))
+                               exact))))))
           (when ns
             (return-from check-assert-xml (values nil (format nil "assert-xml: ~a" ns)))))
         (values ok
                 (if ok
                     "assert-xml"
-                    (let* ((offset (text-divergence-offset divergence))
-                           (provenance
-                             (or (and node offset
-                                      (xslt::text-span-producer node offset))
-                                 (and node (xslt::provenance-of node))))
-                           (producer (xslt::describe-producer provenance)))
-                      ;; The producing INSTRUCTION is stashed for the
-                      ;; focus replay: prose cannot be broken on, and
-                      ;; the breakpoint matches by EQ.
-                      (setf *divergence-instruction* (car provenance))
-                      (if producer
-                          (format nil "~a~%       produced by ~a" divergence producer)
-                          (or divergence "assert-xml")))))))))
+                    ;; until internal record of 2026-12-07 (decision of 2026-12-07(a)) a `produced by'
+                    ;; line followed, from the result-provenance tables no
+                    ;; transform has written since internal record of 2026-12-06
+                    (or divergence "assert-xml")))))))
 
 (defun strip-xml-declaration (text)
   "Drop a leading `<?xml ...?>` processing instruction if present —
@@ -2145,11 +2253,11 @@
   (:documentation
    "An expected-result file READ-EXPECTED-FILE could not read in its declared
     encoding: missing, unreadable, an encoding the engine has no table entry
-    for, or octets that are not that encoding. A HARNESS error (internal record plan-0079 S3):
+    for, or octets that are not that encoding. A HARNESS error (internal record of 2026-11-04 S3):
     the driver has no oracle, so the assertion is a :SKIP naming the file,
     never a comparison against an empty or guessed expectation. The report
     names the file and the encoding, never a stream object (whose print
-    carried an identity address, internal record plan-0076 S1)."))
+    carried an identity address, internal record of 2026-11-01 S1)."))
 
 (defun %normalize-line-ends (text)
   "TEXT with each CRLF and each lone CR made LF, as SLURP-FILE reads."
@@ -2166,7 +2274,7 @@
 
 (defun read-expected-file (path &optional declared)
   "The text of the expected-result file PATH, decoded in its DECLARED
-   encoding (internal record plan-0079 S3): DECLARED, the catalog's own @encoding — the
+   encoding (internal record of 2026-11-04 S3): DECLARED, the catalog's own @encoding — the
    XSLT 3.0 catalog schema's assert-serialization/@encoding: `Where the
    expected results are in a file, this property describes the encoding of
    the file' — else the encoding the file's XML declaration names
@@ -2177,7 +2285,7 @@
    SLURP-FILE does for the files it reads.
 
    A file that cannot be read so signals EXPECTED-FILE-UNREADABLE, a harness
-   error. Until internal record plan-0079 expected files went through SLURP-FILE, which read
+   error. Until internal record of 2026-11-04 expected files went through SLURP-FILE, which read
    UTF-8 and, on a decoding error, read again as ISO-8859-1 — a guess from
    the octets that happened to match both files that needed it
    (select-6101.out, declared ISO-8859-1 by the catalog; schvalid001.out,
@@ -2207,8 +2315,8 @@
 (defparameter +expected-file-unreadable-ceiling+ 0
   "How many expected-result files of the XSLT 3.0 and QT3 corpora may be
    unreadable in their declared encoding (EXPECTED-FILE-RATCHET). A ratchet:
-   the ceiling only falls, and it starts at the floor (internal record plan-0084 S3; David,
-   2026-11-05, internal record plan-0079 Q3). internal record plan-0079 S3 measured 0 in both corpora.")
+   the ceiling only falls, and it starts at the floor (internal record of 2026-11-05 S3; David,
+   2026-11-05, internal record of 2026-11-04 Q3). internal record of 2026-11-04 S3 measured 0 in both corpora.")
 
 (defun %result-descendants (node)
   "The element descendants of NODE, in document order."
@@ -2264,8 +2372,8 @@
     (values (nreverse refs) (nreverse missing))))
 
 (defun expected-file-ratchet (&key (stream *standard-output*))
-  "The gate's count of unreadable expected-result files (internal record plan-0084 S3; David,
-   2026-11-05, internal record plan-0079 Q3: an unreadable expected file counts against the
+  "The gate's count of unreadable expected-result files (internal record of 2026-11-05 S3; David,
+   2026-11-05, internal record of 2026-11-04 Q3: an unreadable expected file counts against the
    gate). Each reference EXPECTED-FILE-REFERENCES finds is read as its driver
    reads it, READ-EXPECTED-FILE in the declared encoding; one that signals
    EXPECTED-FILE-UNREADABLE is a reference whose case the driver answers with
@@ -2305,10 +2413,10 @@
    which read as an engine failure for an arc, when no comparison had
    happened at all.
 
-   Since internal record plan-0079 S3 no expected-result file is read here: they are
+   Since internal record of 2026-11-04 S3 no expected-result file is read here: they are
    READ-EXPECTED-FILE's, in their declared encoding, the Latin-1 retry
    being a guess. What still comes here is a QT3 <test file=> query text
-   (QT3-TEST-QUERY): 41 files, every one UTF-8 (internal record plan-0079 S3's census)."
+   (QT3-TEST-QUERY): 41 files, every one UTF-8 (internal record of 2026-11-04 S3's census)."
   (let ((p (cond
              ((and (stringp path)
                    (>= (length path) 7)
@@ -2335,7 +2443,7 @@
       ;; expectation was unparseable (2026-10-05).
       (string-left-trim (string (code-char #xFEFF))
                         (handler-case (read-as :utf-8)
-                          (sb-int:character-decoding-error () (read-as :latin-1)))))))
+                          (host:character-decoding-error () (read-as :latin-1)))))))
 
 ;;; ===================================================================
 ;;; Structural STP tree comparison
@@ -2498,37 +2606,22 @@
   (let ((result nil)
         (buffer (make-string-output-stream))
         (buffer-has-content nil))
-    ;; Coalescing creates NEW text nodes, so the EQ span table built
-    ;; during the transform would miss them — the divergence would name
-    ;; a character offset and then have nothing to attribute it to.
-    ;; Carry the spans across, shifted by where each source node landed
-    ;; in the concatenation.
-    (let ((pending-spans nil) (running 0))
-      (labels ((flush ()
-                 (when buffer-has-content
-                   (let ((node (make-coalesced-text
-                                 (get-output-stream-string buffer))))
-                     (when (and xslt::*text-spans* pending-spans)
-                       (setf (gethash node xslt::*text-spans*) pending-spans))
-                     (push node result))
-                   (setf buffer (make-string-output-stream)
-                         buffer-has-content nil
-                         pending-spans nil
-                         running 0))))
-        (dolist (n nodes)
-          (cond
-            ((text-p n)
-             (let ((data (nav:string-value n)))
-               (dolist (span (and xslt::*text-spans* (gethash n xslt::*text-spans*)))
-                 (push (list (+ running (first span)) (+ running (second span))
-                             (third span) (fourth span))
-                       pending-spans))
-               (incf running (length data))
-               (write-string data buffer)
-               (setf buffer-has-content t)))
-            (t (flush) (push n result))))
-        (flush)
-        (nreverse result)))))
+    ;; Until internal record of 2026-12-07 (decision of 2026-12-07(a)) the result-provenance text spans
+    ;; were carried across the coalescing here; nothing has written them
+    ;; since internal record of 2026-12-06.
+    (labels ((flush ()
+               (when buffer-has-content
+                 (push (make-coalesced-text (get-output-stream-string buffer)) result)
+                 (setf buffer (make-string-output-stream)
+                       buffer-has-content nil))))
+      (dolist (n nodes)
+        (cond
+          ((text-p n)
+           (write-string (nav:string-value n) buffer)
+           (setf buffer-has-content t))
+          (t (flush) (push n result))))
+      (flush)
+      (nreverse result))))
 
 ;;; ===================================================================
 ;;; Running a single test-case
@@ -2719,7 +2812,7 @@
    records each included element's base as an xml:base — then serialised
    by its own SERIALIZE-TO-STRING and read into the engine's own tree, with
    PATH as its base URI. The facade answers a piece document since
-   internal record plan-0541; this serialised it with fxml's sink until internal record plan-0555."
+   internal record of 2026-11-25; this serialised it with fxml's sink until internal record of 2026-11-25."
   (unless (find-package "CL-XML-VOCABULARIES/XINCLUDE")
     (asdf:load-system "cl-xml-vocabularies/xinclude"))
   (let* ((resolved (funcall (find-symbol "RESOLVE-FILE" "CL-XML-VOCABULARIES/XINCLUDE") path))
@@ -2789,8 +2882,7 @@
    raw sequence, not a tree, would otherwise re-check against the
    wrong context item), and the description.
 
-   A special rather than a widened return contract — the same
-   reasoning *DIVERGENCE-INSTRUCTION* gives just above: %RUN-TEST-
+   A special rather than a widened return contract: %RUN-TEST-
    CASE-BODY's (values RESULT DESC) contract has callers up and down
    the survey/gate/triage stack, and none of them want a workbench's
    payload riding along. Failures only: a passing case's result-doc
@@ -2803,47 +2895,6 @@
    BODY failure paths share."
   (when *fwb-capture*
     (setf (gethash case-name *fwb-capture*) data)))
-
-(defun report-focus (compiled source-doc instruction parameters)
-  "Re-run the transform, stopping at INSTRUCTION, and print the focus.
-
-   A SECOND transform, and only on failure. It is affordable because
-   the first one already happened and this one is the price of an
-   explanation; and it is CORRECT because the same COMPILED stylesheet
-   is reused — the breakpoint matches by EQ, and a recompile would
-   produce fresh IR objects that could never match."
-  (when (and compiled instruction)
-    (let ((capture (list :focus)))
-      (handler-case
-          (let ((xslt::*focus-breakpoint* instruction)
-                (xslt::*focus-capture* capture))
-            (xslt:transform-prepared compiled source-doc
-                                     :parameters parameters))
-        (error () nil))
-      (let ((plist (cdr capture)))
-        (when (getf plist :captured)
-          (format t "       where  . = ~a~@[, position() = ~a~]~@[, last() = ~a~]~%"
-                  (getf plist :node) (getf plist :position) (getf plist :size))
-          (when (getf plist :vars)
-            (format t "              ~{~a~^~%              ~}~%" (getf plist :vars)))
-          (when (> (getf plist :hits 0) 1)
-            ;; Honest about being a sample: the instruction ran many
-            ;; times and this is the first, not necessarily the one
-            ;; that wrote the diverging node.
-            (format t "              (instruction ran ~D times; showing the first)~%"
-                    (getf plist :hits))))))))
-
-(defun text-divergence-offset (divergence)
-  "The character offset a text divergence names, or NIL.
-
-   Read back out of the message rather than threaded as another return
-   value: the message is already the thing the driver hands around,
-   and one more value on trees-equal-p would have to be plumbed
-   through every caller for the benefit of one."
-  (when (stringp divergence)
-    (let ((at (search "differs at character " divergence)))
-      (when at
-        (parse-integer divergence :start (+ at 21) :junk-allowed t)))))
 
 (defun report-discharges (log)
   "Print the errors this case's transform turned into values.
@@ -2885,6 +2936,25 @@
               when (search (format nil "~s" name) text)
                 return lib)))))
 
+(defun %case-package-module (package-path uri version)
+  "Register the secondary package module at PACKAGE-PATH through the engine's door for a library
+   package's file, XSLT:REGISTER-PACKAGE-FILE (internal record of 2026-12-08, decision of 2026-12-08), under its own declared
+   name and version and under the catalogue's URI and VERSION. Answers the name it was filed
+   under, or NIL. A module the door cannot retrieve (absent) or parse (not well-formed) is not
+   located: the door leaves it unregistered and records why in the library, so a principal that
+   uses it is the processor's XTSE3000 naming the file and the reason (internal record of 2026-12-08, decision of 2026-12-08):
+   spec:xslt-30#err-XTSE3000 (implements) “It is a static error if no package matching the package name and version specified in an xsl:use-package declaration can be located”.
+   That refusal is NOT remembered as the package's error (*CASE-PACKAGE-COMPILE-ERRORS*):
+   %LIBRARY-ERROR-FOR would then answer it in place of that XTSE3000, as it did, uncoded, until
+   internal record of 2026-12-08. A module that does not compile is the door's XSLT:PACKAGE-FILE-COMPILE-ERROR,
+   for REGISTER-CASE-PACKAGES."
+  (multiple-value-bind (filed refusal)
+      (xslt:register-package-file package-path :name uri :version version)
+    (when (typep refusal 'xslt:package-file-refusal)
+      (format t "~&    [package ~a not located: ~a]~%" (file-namestring package-path)
+              (let ((m (xslt:package-file-refusal-reason refusal))) (subseq m 0 (min 80 (length m))))))
+    filed))
+
 (defun register-case-packages (test ts-dir)
   "Compile and register every secondary <package> the case declares,
    and answer the PRINCIPAL package's file when there is one.
@@ -2902,18 +2972,15 @@
         (cond
           ((equal role "principal") (setf principal file))
           ((null file) nil)
-          (t (handler-case
-                 (let ((compiled (xslt::compile-stylesheet
-                                  (parse-xml-file (merge-pathnames file ts-dir)))))
-                   (xslt:register-package compiled uri version)
-                   ;; …and under its OWN declared name and version: an
-                   ;; xsl:package's identity is its name and
-                   ;; package-version attributes (XSLT 3.0 §3.5.1), and
-                   ;; the catalog's uri/package-version sometimes
-                   ;; disagree with them (override-f-024a declares
-                   ;; 0.0.1, the catalog files it as 1.0.0, and the
-                   ;; principal asks for 0.0.1)
-                   (xslt:register-package compiled))
+          ;; read and registered through the engine's door: a module it cannot
+          ;; retrieve or parse is not located, and its user is XTSE3000 naming
+          ;; the file and why (%CASE-PACKAGE-MODULE; internal record of 2026-12-08, decision of 2026-12-08).
+          ;; The door files it under the catalog's uri/package-version AND its
+          ;; OWN declared name and version: an xsl:package's identity is its
+          ;; name and package-version attributes (XSLT 3.0 §3.5.1), and the
+          ;; catalog's sometimes disagree with them (override-f-024a declares
+          ;; 0.0.1, the catalog files it as 1.0.0, and the principal asks for 0.0.1)
+          (t (handler-case (%case-package-module (merge-pathnames file ts-dir) uri version)
                (error (c)
                  ;; A library package that will not compile is a
                  ;; SKIP-worthy fact about this engine, not silence:
@@ -2928,12 +2995,13 @@
                  ;; names a function `me:function1#0', XTSE0020 — as
                  ;; SaxonJ-HE 13.0 reports). A broken library the
                  ;; principal never uses still changes nothing.
+                 ;; The door's PACKAGE-FILE-COMPILE-ERROR carries the compiler's
+                 ;; condition and the name the file declares.
                  (when (hash-table-p *case-package-compile-errors*)
-                   (dolist (n (list uri (ignore-errors
-                                          (attr (nav:document-element
-                                                 (parse-xml-file (merge-pathnames file ts-dir)))
-                                                "name"))))
-                     (when n (setf (gethash n *case-package-compile-errors*) c))))
+                   (let ((own (typep c 'xslt:package-file-compile-error)))
+                     (dolist (n (list uri (and own (xslt:package-file-compile-error-declared-name c))))
+                       (when n (setf (gethash n *case-package-compile-errors*)
+                                     (if own (xslt:package-file-compile-error-condition c) c))))))
                  (progn
                    (format t "~&    [package ~a did not compile: ~a]~%"
                            file (subseq (princ-to-string c)
@@ -3504,7 +3572,7 @@
                             ;; any other http(s) URI refused by name:
                             ;; fn:document's door, which never reaches the
                             ;; scheme registry (NETWORK-MOCK-DOCUMENT-RESOLVER;
-                            ;; internal record plan-0597), every case's since internal record plan-0612
+                            ;; internal record of 2026-11-27), every case's since internal record of 2026-11-29
                             (list :document-resolver
                                   (network-mock-document-resolver
                                    (case-uri-source-resolver ts-root tc ts-dir env-ref)))
@@ -3529,10 +3597,10 @@
    %RUN-TEST-CASE-BODY) has consed in this image, to the byte
    (BYTES-CONSED-EXACTLY around it). RUN-XSLT30-GATE and
    RUN-XSLT30-CEILINGS read it before and after each set and leave the
-   difference out of the set's *XSLT30-CONSING* figure (internal record plan-0178, David's
-   decision 184): the harness's cost, not the engine's — a median 3.7% of
+   difference out of the set's *XSLT30-CONSING* figure (internal record of 2026-11-10, David's
+   decision of 2026-11-10): the harness's cost, not the engine's — a median 3.7% of
    an XSLT 3.0 set in gate order at 6be02b4c, at most 10.8%
-   (strip-type-annotations; internal record plan-0178 S1). Defined here, before its
+   (strip-type-annotations; internal record of 2026-11-10 S1). Defined here, before its
    first reader, for the cold-compile guard's reason above.")
 
 ;;; ===================================================================
@@ -3592,7 +3660,7 @@
    bodies, so a URI the catalogue spells differently (unparsed-text-2002
    declares the https:// pages its set's environment maps as http://) is
    found. NIL, allocating nothing, for a case that names none — almost
-   every case. Until internal record plan-0597 R8 every entry went to every case (internal record plan-0591
+   every case. Until internal record of 2026-11-27 R8 every entry went to every case (internal record of 2026-11-27
    F8): the QT catalogues scope a body to the cases that name it on purpose
    (QT4 fn-unparsed-text-available-012a expects a URI its siblings map to
    be unavailable), and a global table can turn such a case."
@@ -3645,7 +3713,7 @@
    the mirror entries the case names (CASE-MIRROR-OVERRIDES), the
    harness's offline copy of the web, so a URI the catalog spells
    differently (unparsed-text-2002 calls http:// pages as https://) is
-   still found. Every mirror entry went to every case until internal record plan-0597 R8."
+   still found. Every mirror entry went to every case until internal record of 2026-11-27 R8."
   (let* ((manifest (resource-mirror-manifest))
          (envs (remove nil (list (and env-ref (find-env-by-name ts-root env-ref))
                                  (let ((e (find-first-child tc "environment")))
@@ -3674,7 +3742,7 @@
 
 (defvar *timeout-rerun* nil
   "True while %RUN-TEST-CASE-BODY runs a case AGAIN because its first run
-   timed out (internal record plan-0729 item 5): a second timeout is then the verdict.")
+   timed out (internal record of 2026-12-03 item 5): a second timeout is then the verdict.")
 
 (defun %run-test-case-body (ts-root tc ts-dir &key verbose)
   "The body of RUN-SINGLE-TEST-CASE. Call that, not this: it is the
@@ -3684,14 +3752,14 @@
       (emit-result-line verbose "SKIP" (attr tc "name") "~A" reason)
       (return-from %run-test-case-body (values :skip reason))))
   ;; a case retrieving a body no suite ships: skipped by name
-  ;; (NETWORK-MOCK-UNSHIPPED; internal record plan-0597, decision 1008)
+  ;; (NETWORK-MOCK-UNSHIPPED; internal record of 2026-11-27, decision of 2026-11-27)
   (let ((why (network-mock-unshipped (attr tc "name"))))
     (when why
       (emit-result-line verbose "SKIP" (attr tc "name") "network body unshipped: ~A" why)
       (return-from %run-test-case-body
         (values :skip (format nil "network body unshipped: ~a" why)))))
   (let* ((name (attr tc "name"))
-         ;; the key the network mock's table is scoped by (internal record plan-0597)
+         ;; the key the network mock's table is scoped by (internal record of 2026-11-27)
          (*network-mock-case* name)
          ;; A FRESH package library per case — what REGISTER-CASE-
          ;; PACKAGES's docstring always said happened and nothing did:
@@ -3722,13 +3790,19 @@
            (or (declares-feature-p tc "streaming-fallback")
                (declares-feature-p ts-root "streaming-fallback")))
          ;; the output version the case's XML_1.1 dependency chooses, as
-         ;; the QT3 driver binds it (XSLT-CASE-OUTPUT-VERSION; internal record plan-0307)
+         ;; the QT3 driver binds it (XSLT-CASE-OUTPUT-VERSION; internal record of 2026-11-15)
          (cl-xml-vocabularies/fn::*default-output-version*
+           (xslt-case-output-version tc ts-root))
+         ;; …and the run's XML version, the explicit host option the same
+         ;; dependency is (internal record of 2026-12-08, decision of 2026-12-07): a case that depends on
+         ;; XML_1.1 runs under XML 1.1's Char; any other, under 1.0 unless
+         ;; its source declares 1.1 (FN::RUN-XML-VERSION, in TRANSFORM)
+         (cl-xml-vocabularies/fn::*xml-character-version*
            (xslt-case-output-version tc ts-root))
          ;; <enable_assertions satisfied="false"/>: the processor's
          ;; external switch off (spec:xslt-30#assertions “Assertions”);
          ;; otherwise on, the engine's own default for a transformation
-         ;; it runs itself (CASE-SWITCH-DEPENDENCY, internal record plan-0154 S2)
+         ;; it runs itself (CASE-SWITCH-DEPENDENCY, internal record of 2026-11-09 S2)
          (cl-xml-vocabularies/xslt::*xsl-assertions-enabled*
            (not (eq (case-switch-dependency tc ts-root "enable_assertions") :false)))
          ;; <ignore_doc_failure/>: fn:document recovers by ignoring a
@@ -3775,14 +3849,10 @@
       (let* ((stylesheet-path (merge-pathnames stylesheet-file ts-dir)))
         (handler-case
             (cl-xml-vocabularies/eval:with-discharge-log (discharge-log)
-            ;; Result-tree provenance, on for the same reason the
-            ;; discharge log is: a harness has already decided to
-            ;; spend the run, and a failure that can name the
-            ;; instruction which wrote the offending node is worth a
-            ;; hash entry per output node.
-            (let ((xslt::*result-provenance* (make-hash-table :test 'eq))
-                  (xslt::*text-spans* (make-hash-table :test 'eq))
-                  ;; Collect xsl:message content for <assert-message>.
+            ;; Until internal record of 2026-12-07 (decision of 2026-12-07(a)) result-tree provenance
+            ;; tables were bound here too, for a `produced by' line on
+            ;; a failure; no transform has written them since internal record of 2026-12-06.
+            (let (;; Collect xsl:message content for <assert-message>.
                   ;; Also quiets the survey: a run of 14,600 cases
                   ;; otherwise interleaves every stylesheet's messages
                   ;; into the progress output.
@@ -3792,7 +3862,7 @@
                   (xslt:*xsl-warning-sink*
                     (make-array 0 :adjustable t :fill-pointer t)))
             (multiple-value-bind (result-doc compiled secondary raw-result)
-                (sb-ext:with-timeout 60
+                (host:with-timeout 60
                   ;; a used package that did not compile: the case's
                   ;; error is ITS error, not the XTSE3000 its absence
                   ;; raises (%LIBRARY-ERROR-FOR)
@@ -3805,7 +3875,7 @@
               ;; compiled stylesheet walked against the shape column, in
               ;; this pass. Never affects the case's verdict. Its bytes
               ;; are read exactly into *XSLT30-IR-SHAPE-BYTES*, which the
-              ;; set's consing figure leaves out (internal record plan-0178).
+              ;; set's consing figure leaves out (internal record of 2026-11-10).
               (when (and compiled (fboundp 'xslt::validate-stylesheet-ir))
                 (let ((before (bytes-consed-exactly)))
                   (handler-case
@@ -3832,7 +3902,7 @@
                      (result-node (find-first-child tc "result"))
                      (assertions (find-assertion-children result-node)))
                 ;; its value, for a failure's digest: the raw sequence when
-                ;; there is one, else the result tree (internal record plan-0638)
+                ;; there is one, else the result tree (internal record of 2026-11-29)
                 (note-case-value (or *raw-result* result-doc) #'case-value-rendering)
                 (unless assertions
                   ;; A result carrying ONLY <error code=…> means the
@@ -3850,8 +3920,7 @@
                                                   :raw-result *raw-result*)
                             (values :fail d))
                           (values :skip "no assertion in <result>")))))
-                (let ((any-fail nil) (any-skip nil) (last-desc "")
-                      (*divergence-instruction* nil))
+                (let ((any-fail nil) (any-skip nil) (last-desc ""))
                   (dolist (a assertions)
                     (multiple-value-bind (r desc)
                         (check-assertion a result-doc tc ts-dir compiled)
@@ -3875,12 +3944,9 @@
                         ;; discharge is frequently correct (that is
                         ;; what discharge IS), so reporting them
                         ;; unconditionally would bury the signal.
-                        (report-discharges discharge-log)
-                        (report-focus compiled
-                                      (or (resolve-environment ts-root tc env-ref ts-dir)
-                                          (stylesheet-root stylesheet-path))
-                                      *divergence-instruction*
-                                      (test-case-parameters test nil (case-environment-element ts-root tc env-ref))))
+                        ;; (until internal record of 2026-12-07 a focus replay followed, at the
+                        ;; instruction the retired provenance tables named)
+                        (report-discharges discharge-log))
                       (values :fail last-desc))
                     (any-skip
                       (emit-result-line verbose "SKIP" name "~A" last-desc)
@@ -3907,15 +3973,15 @@
           ;; …but a case that timed out is run AGAIN, once, after a full
           ;; GC, before it counts as a timeout, and the second run is its
           ;; verdict: a time budget measures the case, not what else the
-          ;; host was doing (internal record plan-0729 item 5; the port's catalog-007 ran
+          ;; host was doing (internal record of 2026-12-03 item 5; the port's catalog-007 ran
           ;; 19.8 s alone and timed out at 20 s under four jobs). The re-run
           ;; reports its own line, and its description the time it took.
-          (sb-ext:timeout ()
+          (host:timeout ()
             (if *timeout-rerun*
                 (progn (emit-result-line verbose "ERR" name "timeout")
                        (values :fail "timeout: exceeded 60s"))
                 (let ((*timeout-rerun* t)
-                      (t0 (progn (sb-ext:gc :full t) (get-internal-real-time))))
+                      (t0 (progn (host:gc :full t) (get-internal-real-time))))
                   (multiple-value-bind (result desc)
                       (%run-test-case-body ts-root tc ts-dir :verbose verbose)
                     (values result
@@ -3930,7 +3996,7 @@
               (cond
                 ((and expected (raised-code-matches-p c expected))
                  ;; any code (XXXX9999) or one of several: the code is
-                 ;; recorded with the pass, for the case register (internal record plan-0638)
+                 ;; recorded with the pass, for the case register (internal record of 2026-11-29)
                  (when (or (rest expected) (member "XXXX9999" expected :test #'string=))
                    (note-case-pass-code))
                  (emit-result-line verbose "OK" name "raised expected error")
@@ -4035,10 +4101,10 @@
 
    The corpus's documents are this harness's own, so it GRANTS the parse
    trust, DOM:*TRUST-EXTERNAL* T, for the set (the engine's default is NIL:
-   decision 716, internal record plan-0442); a case's own 4.0 option still narrows it.
+   decision of 2026-11-21, internal record of 2026-11-21); a case's own 4.0 option still narrows it.
 
-   The set's http(s) is the network mock (WITH-NETWORK-MOCK; internal record plan-0597,
-   decision 1007), as the QT driver's is; fn:document reaches it through
+   The set's http(s) is the network mock (WITH-NETWORK-MOCK; internal record of 2026-11-27,
+   decision of 2026-11-27), as the QT driver's is; fn:document reaches it through
    the case's document resolver (XSLT30-CASE-TRANSFORM)."
   (with-case-records ("xslt30" name)
     (let ((cl-xml-vocabularies/dom:*trust-external* t))
@@ -4061,7 +4127,7 @@
            (ts-dir (make-pathname :defaults ts-path :name nil :type nil))
            (ts-doc (parse-xml-file ts-path))
            (ts-root (nav:document-element ts-doc))
-           ;; a band's selection (*CASE-SELECTOR*; internal record plan-0595): a case it
+           ;; a band's selection (*CASE-SELECTOR*; internal record of 2026-11-28): a case it
            ;; answers NIL for is not this run's, and is never counted
            (tcs (remove-if-not (lambda (tc) (case-selected name tc))
                                (find-children ts-root "test-case")))
@@ -4084,8 +4150,13 @@
             (format t "~&  [skip set ~a — ~a]~%" name set-reason))
           (dolist (tc tcs)
             (note-case (attr tc "name") :skipped :reason set-reason))
+          ;; a set whose Unicode pack this host has not built is not
+          ;; applicable HERE (internal record of 2026-12-08 slice 3): every case recorded by
+          ;; name with the reason, none counted against a skip ceiling
           (return-from %run-xslt30-test-set
-            (values (length tcs) 0 0 (length tcs)))))
+            (if (eql 0 (search "unicode-pack=" set-reason))
+                (values 0 0 0 0)
+                (values (length tcs) 0 0 (length tcs))))))
       (dolist (tc tcs)
         (incf run)
         (multiple-value-bind (result desc)
@@ -4168,7 +4239,7 @@
    was the cause. One second and an exact command is strictly better
    than forty minutes and a puzzle — the information was always
    available, it was just never checked."
-  (let ((have (sb-ext:dynamic-space-size)))
+  (let ((have (host:dynamic-space-size)))
     (when (< have needed)
       (error "~a needs about ~,1FGB of dynamic space and this image has ~,1FGB.~%~
               Start SBCL with:  sbcl --dynamic-space-size ~D~%~
@@ -4251,8 +4322,8 @@
 
 (defparameter *xslt30-gate-sets*
   '("castable" "data-manipulation" "for" "path"
-    ;; `regex-classes' left this list for *XSLT30-CEILING-SETS* (internal record plan-0224,
-    ;; decision 349): green here only because all 120 cases SKIPPED as
+    ;; `regex-classes' left this list for *XSLT30-CEILING-SETS* (internal record of 2026-11-13,
+    ;; decision of 2026-11-09): green here only because all 120 cases SKIPPED as
     ;; "occasional tier only"; run at 6.0.0 it fails its three booked cases
     ;; `forwards' left this list for *XSLT30-CEILING-SETS* (X43a, 2026-10-17):
     ;; forwards-001/-008 are booked there (*XSLT30-CEILING-CASES*)
@@ -4329,7 +4400,7 @@
   "Set name → bytes its IR shape recording consed (*XSLT30-IR-SHAPE-BYTES*)
    in its most recent run in this image, most recent first, pushed by
    RUN-XSLT30-GATE and RUN-XSLT30-CEILINGS beside *XSLT30-CONSING*, whose
-   figure leaves them out (internal record plan-0178): kept so the exclusion can be read
+   figure leaves them out (internal record of 2026-11-10): kept so the exclusion can be read
    back.")
 
 (defvar *xslt30-skips* '()
@@ -4370,7 +4441,20 @@
       (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore))))
 
 (defun run-xslt30-gate (&key (verbose nil))
-  "Run the gate sets. Returns (values pass fail skip)."
+  "Run the gate sets. Returns (values pass fail skip).
+
+   Each set's consing (*XSLT30-CONSING*, judged by test/consing-ceilings.lisp)
+   is the set's own allocation. A full GC before the run — RUN-ALL's
+   NOTE-SUITE-RETAINED ends every suite with one — leaves SBCL's finalizer
+   thread the deallocation of the dead immobile-space code it found
+   (x86-64), which it conses inside the first set's reading: in the gate
+   order on the x86-64 Linux machine the first set measured after that GC (`accept', in
+   RUN-XSLT30-CEILINGS) read 23.4 MB, 5.7 MB of it 11,901 such
+   deallocations, ceiling 27.0 MB (internal record of 2026-12-06). RUN-ALL drains that work
+   itself after each of its full GCs (SETTLE-AFTER-COLLECTION,
+   tools/verify-everything.lisp; internal record of 2026-12-06, decision of 2026-12-06), so this runner
+   no longer settles the heap of its own: `accept' 17.7 MB with none in
+   it."
   (xslt30-warm-one-time-state)
   (let ((total-pass 0) (total-fail 0) (total-skip 0) (times nil)
         ;; compile / transform / harness split (REPORT-XSLT30-TIMING)
@@ -4384,7 +4468,7 @@
                 ;; ceilings (test/consing-ceilings.lisp). Exact, not by
                 ;; closed region (BYTES-CONSED-EXACTLY). Less the harness's
                 ;; IR shape recording, read exactly around it
-                ;; (*XSLT30-IR-SHAPE-BYTES*, internal record plan-0178).
+                ;; (*XSLT30-IR-SHAPE-BYTES*, internal record of 2026-11-10).
                 (let ((recorded *xslt30-ir-shape-bytes*)
                       (before (bytes-consed-exactly)))
                   (multiple-value-prog1 (run-xslt30-test-set name :verbose verbose)
@@ -4488,7 +4572,10 @@
   ;; Intel host) at play/intel-k on 34c47040, and confirmed by a second.
   ;; Where an older comment names the cases a ceiling booked, the ones now
   ;; passing are named in the K5 note: that booking had gone stale.
-  '(("accept" . 0) ("use-package" . 0) ("override" . 0)
+  '(("accept" . 0) ("use-package" . 0)
+    ;; override 0 -> 1 (internal record of 2026-12-10, decision of 2026-12-10): override-f-020, booked
+    ;; :spec-correct (XTSE3055 where XTSE0770 or XTSE3050 is expected)
+    ("override" . 1)
     ("expose" . 1) ("mode" . 0) ;; K5: 1 -> 0
     ;; Added at the phase-B review (2026-08-23): that review's five
     ;; regressions were all in `function` (overloads by arity), a set
@@ -4749,9 +4836,11 @@
     ("current-output-uri" . 0)
     ;; xsl:evaluate (XSLT 3.0 §10.4), 24 → 1 on 2026-09-07; the one is
     ;; evaluate-048, fn:document over the network through function-lookup;
-    ;; 1 -> 0 (internal record plan-0597): skipped by name under the network mock, its
-    ;; body unshipped (decision 1008)
-    ("evaluate" . 0)
+    ;; 1 -> 0 (internal record of 2026-11-27): skipped by name under the network mock, its
+    ;; body unshipped (decision of 2026-11-27); 0 -> 1 (internal record of 2026-12-10, decision of 2026-12-10):
+    ;; evaluate-042, booked :spec-correct (XTDE3160 where XPST0008 is
+    ;; expected)
+    ("evaluate" . 1)
     ("nodetest" . 0)
     ;; strip-type-annotations: 5 failures once; booked as 21 PASSES by
     ;; qname-typed-value (2026-09-04), a loosening; 2 failures measured
@@ -4910,7 +4999,8 @@
     ;; 4 -> 3 (2026-09-10, gci-library-ignored arc): 009, a library's
     ;; use="required" is XTTE0590. 003/012/013 remain.
     ;; 3 -> 2 (2026-09-10, gci-required-absent arc): 012, use="required"
-    ;; with no global context item is XTDE3086. 003/013 remain.
+    ;; with no global context item is XTDE3086 (the W3C suite's code; the
+    ;; Recommendation names none — decision of 2026-12-05). 003/013 remain.
     ;; K5: 2 -> 0 — 003 and 013 pass.
     ("global-context-item" . 0) ("higher-order-functions" . 0)
     ;; import 7 -> 0 (2026-10-05): 0001/0002 (globals and aliases by
@@ -4937,13 +5027,17 @@
     ;; 2619 remain.
     ;; namespace 6 -> 4, namespace-alias 1 -> 0 (2026-10-05): the element
     ;; rename is in (piece builder, %PB-RENAME-OPEN-ELEMENT).
-    ;; namespace 0 -> 9, namespace-alias 0 -> 1 (2026-11-30, internal record plan-0659,
-    ;; decision 1122): assert-xml compares in-scope namespaces, as QT3's
+    ;; namespace 0 -> 9, namespace-alias 0 -> 1 (2026-11-30, internal record of 2026-11-30,
+    ;; decision of 2026-11-29): assert-xml compares in-scope namespaces, as QT3's
     ;; does; each case booked by name in *XSLT30-CEILING-CASES*
-    ;; namespace 9 -> 5 (2026-12-04, internal record plan-0750, decision 1283): a child
+    ;; namespace 9 -> 5 (2026-12-04, internal record of 2026-12-04, decision of 2026-12-04): a child
     ;; inherits its parent's default over an undeclaration (2616, 3002-3004)
-    ("namespace" . 5) ("namespace-alias" . 1)
-    ;; number 0 -> 1 (2026-10-28, internal record plan-0023): number-0807, the 3.0 corpus's
+    ;; namespace 5 -> 0, namespace-alias 1 -> 0 (2026-12-07, internal record of 2026-12-07 from
+    ;; i420a): internal record of 2026-12-06's gate judge accepts an invented prefix as the
+    ;; processor's choice (XSLT 3.0 §5.7.3 Namespace Fixup), so 1102, 2614,
+    ;; 3308, 3309, 3315 and namespace-alias-1903 pass
+    ("namespace" . 0) ("namespace-alias" . 0)
+    ;; number 0 -> 1 (2026-10-28, internal record of 2026-10-28): number-0807, the 3.0 corpus's
     ;; shortest name for xs:integer(1e100) against the exact value F&O 4.0
     ;; and the 4.0 corpus's own number-0807 give (David's reversal of 02aa07ad)
     ("next-match" . 0) ("node" . 0) ("number" . 1) ("on-empty" . 0)
@@ -4962,7 +5056,10 @@
     ("sf-reverse" . 1) ("sf-snapshot" . 0) ("sf-string-join" . 0)
     ;; K5: shadow 2 -> 0 — 007 and 008, named on the next line, pass.
     ("sf-xml-to-json" . 0) ("sf-zero-or-one" . 0) ("shadow" . 0) ;; 4 -> 2 (2026-10-05): 007/008, no shadows on an LRE
-    ("si-LRE" . 0) ("si-apply-imports" . 0) ("si-apply-templates" . 0)
+    ;; si-apply-templates 0 -> 1 (internal record plan-1001, decision of 2026-12-09): si-apply-templates-013
+    ;; booked by name in *XSLT30-CEILING-CASES* (the shallow-copy rule's
+    ;; element copy is xs:anyType under preserve)
+    ("si-LRE" . 0) ("si-apply-imports" . 0) ("si-apply-templates" . 1)
     ;; si-attribute 10 -> 7 (2026-09-12): INTERLEAVE is iterative, and
     ;; si-attribute-021 (an xsl:attribute select= of a long sequence)
     ;; had exhausted the control stack inside the ceiling's headroom.
@@ -4973,7 +5070,7 @@
     ("si-assert" . 0)
     ("si-attribute" . 0)
     ("si-call-template" . 0)
-    ;; si-copy and si-element 1 -> 0 (internal record plan-0154 S2, 2026-11-09): 023 of
+    ;; si-copy and si-element 1 -> 0 (internal record of 2026-11-09 S2, 2026-11-09): 023 of
     ;; each passes, an enclosing strip annotating the preserve copy
     ;; xs:untyped (%COPY-PRESERVE-ANNOTATION)
     ("si-choose" . 0) ("si-copy" . 0) ;; 5 -> 2 (2026-10-05): 002/007/010, xsl:copy of an atomic item
@@ -5000,11 +5097,14 @@
     ("si-for-each-group" . 0) ("si-fork" . 1) ("si-map" . 0)
     ("si-message" . 0) ("si-next-match" . 0) ("si-on-empty" . 0)
     ("si-on-non-empty" . 0) ("si-perform-sort" . 0)
-    ("si-result-document" . 0) ("si-value-of" . 0)
+    ;; internal record of 2026-12-06: 0 -> 1, si-result-document-024 booked by name in
+    ;; *XSLT30-CEILING-CASES* (lax's notKnown is xs:anyType)
+    ("si-result-document" . 1) ("si-value-of" . 0)
     ;; K5: snapshot 4 -> 0, source-document 9 -> 0, strip-space 2 -> 1
     ;; (009: `/ok' false).
     ("si-where-populated" . 0) ("snapshot" . 0) ("source-document" . 0)
-    ("static" . 2) ("string" . 0) ("strip-space" . 1)
+    ;; static 2 -> 1 at internal record of 2026-12-10 (decision of 2026-12-10): static-027 passes
+    ("static" . 1) ("string" . 0) ("strip-space" . 1)
     ("su-absorbing" . 0) ("su-ascent" . 0) ("su-filter" . 0)
     ("su-inspection" . 0) ("su-shallow-descent" . 0)
     ("su-unclassified" . 0) ("sx-ArithmeticExpr" . 0)
@@ -5074,7 +5174,7 @@
     ;; cold, now runs 55 / 55 / 0 in 4.4 s (its 026/126 FORG0001 since
     ;; UNTYPED-CAST-FOR-GENERAL, 2026-09-25), so it is guarded at 0.
     ("sx-GeneralComp-eq" . 0)
-    ;; internal record plan-0497 (decision 810, internal record plan-0482 R4): the streaming tail the
+    ;; internal record of 2026-11-23 (decision of 2026-11-23, internal record of 2026-11-23 R4): the streaming tail the
     ;; 2026-09-08 rule left out, judged until then only by streaming-census,
     ;; which rides with :include-qt3. 304 cases, every one a booked census
     ;; pass; the census keeps running them too.
@@ -5085,8 +5185,9 @@
     ;; schema validates the source), 0301 (a derived numeric at an
     ;; xs:numeric parameter), 0201 (an unscaled decimal box), 0304
     ;; (resolve-uri accepts LEIRIs and a `:' in an absolute URI's path).
-    ;; Left: 0503 (XTSE0770).
-    ("type-expr" . 0) ("type-functions" . 1) ("unparsed-text" . 0)
+    ;; Left: 0503 (XTSE0770). 1 -> 0 (2026-12-06, internal record of 2026-12-05 C6): 0503's
+    ;; function homonymous with an imported type's constructor is XTSE0770.
+    ("type-expr" . 0) ("type-functions" . 0) ("unparsed-text" . 0)
     ("use-when" . 0) ;; version 3 -> 0 (2026-09-10): the same grouping repair (gap128). The
     ;; first cut put this comment AFTER the entry on its line and swallowed
     ;; the where-populated entry that shared the line — a whole set
@@ -5102,7 +5203,7 @@
     ("xslt-compat" . 0)
     ;; iterate 4 -> 1 (2026-09-10): xsl:next-iteration values are now
     ;; converted to the xsl:param's as= (the B.1 matrix, gap126).
-    ;; forwards 2 -> 0 (internal record plan-0639, decision 1078): a version="4.0"
+    ;; forwards 2 -> 0 (internal record of 2026-12-01, decision of 2026-11-29): a version="4.0"
     ;; stylesheet forwards compatible at the 3.0 level
     ("iterate" . 0) ("forwards" . 0) ;; error 172 -> 161 (2026-09-05): +3 from the character-map codes
     ;; (charmaps-aliases-packages), +8 from the iterate codes.
@@ -5118,9 +5219,13 @@
     ;; absent) and error-3265a (xml-to-json input validation).
     ;; K5: error 67 -> 1. The one left is error-1160a: FODC0002, the
     ;; schema-for-xslt20.xsd http: URI not retrieved, where the case
-    ;; expects XTRE1160 or XTDE1160. 1 -> 0 (internal record plan-0597): the network
-    ;; mock answers it with the schema the suite ships.
-    ("error" . 0)
+    ;; expects XTRE1160 or XTDE1160. 1 -> 0 (internal record of 2026-11-27): the network
+    ;; mock answers it with the schema the suite ships. 0 -> 1 (internal record of 2026-12-10,
+    ;; decision of 2026-12-10): error-0600a, booked :spec-correct (XTTE0590 where
+    ;; XSLT 2.0's XTTE0600 is expected). 1 -> 5 (internal record of 2026-12-11, decision
+    ;; 2394): error-0720a to -d, booked :spec-correct (XTDE0640 on
+    ;; evaluation where XSLT 2.0's static XTSE0720 is expected)
+    ("error" . 5)
     ;; ADDED 2026-08-28 (sort-attribute-refusals): the set was not read
     ;; by the gate at all, which is why seven of its cases could sit
     ;; failing — four of them REQUIRED errors — through every green
@@ -5144,12 +5249,12 @@
     ;; S2 (2026-10-11): the two survey-only sets whose failures were
     ;; judged by nothing (gap report section 2.2), booked BY NAME in
     ;; *XSLT30-CEILING-CASES*: load-xquery-module 4 run, 1 fail;
-    ;; docbook 4 run, 2 fail (2.7 s, 612 MB); 1 fail since internal record plan-0632
-    ;; (decision 1064: exsl:node-set, and docbook-002 passes); 0 since
-    ;; internal record plan-0643 (decision 1084: exsl:document, and docbook-001 passes).
+    ;; docbook 4 run, 2 fail (2.7 s, 612 MB); 1 fail since internal record of 2026-11-29
+    ;; (decision of 2026-10-06: exsl:node-set, and docbook-002 passes); 0 since
+    ;; internal record of 2026-11-29 (decision of 2026-11-29: exsl:document, and docbook-001 passes).
     ("load-xquery-module" . 1)
     ("docbook" . 0)
-    ;; internal record plan-0224 (David's decision 349): run at its declared Unicode 6.0.0
+    ;; internal record of 2026-11-13 (David's decision of 2026-11-09): run at its declared Unicode 6.0.0
     ;; in the gate, no longer skipped as "occasional tier only" — 120 cases
     ;; over every code point, about 24 s; its three corpus expectations
     ;; booked by name in *XSLT30-CEILING-CASES*
@@ -5176,64 +5281,92 @@
    down.")
 
 (defparameter *xslt30-ceiling-cases*
-  '(;; forwards-001 and forwards-008 were here until internal record plan-0639: they ask a
+  '(;; forwards-001 and forwards-008 were here until internal record of 2026-12-01: they ask a
     ;; 3.0 processor's forwards compatible reading of a version="4.0"
-    ;; stylesheet, which the engine's 3.0 level gives since decision 1078
-    ;; internal record plan-0023 (David, 2026-10-28): a double cast to xs:integer is its
+    ;; stylesheet, which the engine's 3.0 level gives since decision of 2026-11-29
+    ;; internal record of 2026-10-28 (David, 2026-10-28): a double cast to xs:integer is its
     ;; exact value (spec:fn-40#casting-to-integer “Casting to xs:integer”); the 3.0 corpus's case predates the
     ;; 4.0 corpus's correction of the same case
     ("number" "number-0807"
-     "the exact integer of the double 1e100 (10000000000000000159…) where the case expects 1 and a hundred zeros, its shortest name: xsl:number converts by xs:integer, and spec:fn-40#casting-to-integer “Casting to xs:integer” `TV is SV with the fractional part discarded' is the exact value (David, 2026-10-28, internal record plan-0023, reversing 02aa07ad); the XSLT 4.0 corpus's number-0807 was modified 2026-05-05 to expect exactly this (`See Saxon bug 7070 ... the integer that is exactly equal to the mantissa times 2 to the power of the unbiased exponent')")
-    ;; internal record plan-0659 (decision 1122): assert-xml compares in-scope namespaces
-    ;; (ASSERT-XML-NAMESPACE-DIVERGENCE), measured on b17c59d1. The prefix
-    ;; namespace fixup invents is the processor's to choose (XSLT 3.0
-    ;; §5.7.3 Namespace Fixup), and these expect Saxon's, with no
-    ;; ignore-prefixes
-    ("namespace" "namespace-1102" "the invented prefix ns1 where the expected has ns0 (XSLT 3.0 §5.7.3 Namespace Fixup; internal record plan-0659)")
-    ("namespace" "namespace-2614" "the invented prefix p_1 where the expected has p_0 (XSLT 3.0 §5.7.3 Namespace Fixup; internal record plan-0659)")
-    ("namespace" "namespace-3308" "the invented prefix ns1 where the expected has ns0 (XSLT 3.0 §5.7.3 Namespace Fixup; internal record plan-0659)")
-    ("namespace" "namespace-3309" "the invented prefix ns1 where the expected has ns0 (XSLT 3.0 §5.7.3 Namespace Fixup; internal record plan-0659)")
-    ("namespace" "namespace-3315" "the invented prefix ns1 where the expected has ns0 (XSLT 3.0 §5.7.3 Namespace Fixup; internal record plan-0659)")
-    ("namespace-alias" "namespace-alias-1903" "the invented prefix ns_1 where the expected has ns_0 (XSLT 3.0 §5.7.3 Namespace Fixup; internal record plan-0659)")
+     "the exact integer of the double 1e100 (10000000000000000159…) where the case expects 1 and a hundred zeros, its shortest name: xsl:number converts by xs:integer, and spec:fn-40#casting-to-integer “Casting to xs:integer” `TV is SV with the fractional part discarded' is the exact value (David, 2026-10-28, internal record of 2026-10-28, reversing 02aa07ad); the XSLT 4.0 corpus's number-0807 was modified 2026-05-05 to expect exactly this (`See Saxon bug 7070 ... the integer that is exactly equal to the mantissa times 2 to the power of the unbiased exponent')")
+    ;; internal record of 2026-11-30 (decision of 2026-11-29) booked namespace-1102, -2614, -3308, -3309,
+    ;; -3315 and namespace-alias-1903 here: an invented prefix where the
+    ;; expected has Saxon's. Out since internal record of 2026-12-07 (2026-12-07, from i420a):
+    ;; internal record of 2026-12-06's judge accepts the invented prefix as the processor's
+    ;; choice (XSLT 3.0 §5.7.3 Namespace Fixup), and all six pass
     ;; arbitrated disagreements: the engine's code is the spec's reading
     ("static" "static-013"
      "XTTE0590 where XTDE0050 is expected: the supplied value fails its as= conversion (XTTE0590) before mandatory-ness is judged")
+    ;; internal record of 2026-12-10 (decision of 2026-12-10, David: `R013 follow the spec over the
+    ;; test'): the case's one condition is a static error of the target
+    ("evaluate" "evaluate-042"
+     "XTDE3160 where XPST0008 is expected: the target `$p1 + $p2' names $p2, which neither with-params nor xsl:with-param supplies, a static error of the target, and spec:xslt-30#dynamic-xpath “Dynamic XPath Evaluation” [ERR XTDE3160] says `It is a dynamic error if the target expression is not a valid expression (that is, if a static error occurs when analyzing the string according to the rules of the XPath specification)'; the suite's own evaluate-012/-013 moved to XTDE3160 in 2017 (internal record of 2026-12-10)")
+    ;; internal record of 2026-12-10 (decision of 2026-12-10, David on R014: `recommendation looks
+    ;; reasonable ... go with that'): XSLT 2.0's code, which 3.0 dropped
+    ("error" "error-0600a"
+     "XTTE0590 where XTTE0600 is expected: the template parameter's default 3.5 does not convert to xs:integer; spec:xslt-30#parameter-type “The Required Type of a Parameter” says `If no value was supplied by the caller, and if the parameter is not mandatory, then the default value is used as the supplied value', and [ERR XTTE0590] `It is a type error if the conversion of the supplied value of a parameter to its required type fails'; XTTE0600 is XSLT 2.0's code, defined in neither 3.0 nor the 4.0 draft (internal record of 2026-12-10)")
+    ;; internal record of 2026-12-11 (decision of 2026-12-11, David: `XTSE0720 agree'): XSLT 2.0's
+    ;; static code, which 3.0 replaced by the dynamic circularity
+    ("error" "error-0720a"
+     "XTDE0640 where XTSE0720 is expected: xsl:copy in the template matching doc uses aset1, whose use-attribute-sets names aset1; spec:xslt-30#circularity “Circular Definitions” says `any requirement to evaluate an attribute set in the course of its own evaluation is considered an error' and notes `In previous versions of this specification, self-reference among attribute sets was defined as a static error', and [ERR XTDE0640] `In general, a circularity in a stylesheet is a dynamic error'; XTSE0720 is XSLT 2.0's code, defined in neither 3.0 nor the 4.0 draft (internal record of 2026-12-11)")
+    ("error" "error-0720b"
+     "XTDE0640 where XTSE0720 is expected: xsl:copy uses aset1, which uses aset2, which uses aset1 — evaluated in the course of its own evaluation, spec:xslt-30#circularity “Circular Definitions”; XTSE0720 is XSLT 2.0's code (internal record of 2026-12-11)")
+    ("error" "error-0720c"
+     "XTDE0640 where XTSE0720 is expected: xsl:element in the template matching / uses a, whose use-attribute-sets names a — evaluated in the course of its own evaluation, spec:xslt-30#circularity “Circular Definitions”; XTSE0720 is XSLT 2.0's code (internal record of 2026-12-11)")
+    ("error" "error-0720d"
+     "XTDE0640 where XTSE0720 is expected: xsl:element uses a, and a, b and c use each other in a cycle of three — evaluated in the course of its own evaluation, spec:xslt-30#circularity “Circular Definitions”; XTSE0720 is XSLT 2.0's code (internal record of 2026-12-11)")
+    ;; internal record of 2026-12-10 (decision of 2026-12-10, David: `R059 follow the spec as
+    ;; recommended'): the rule written for exactly this shape
+    ("override" "override-f-020"
+     "XTSE3055 where XTSE0770 or XTSE3050 is expected: the package overrides p:f inside xsl:override and also declares its own top-level p:f of the same arity, and spec:xslt-30#package-overriding-components “Overriding Components from a Used Package” [ERR XTSE3055] says `It is a static error if a component declaration appearing as a child of xsl:override is homonymous with any other declaration in the using package, regardless of import precedence'; XTSE3050 needs two components ACCEPTED (spec:xslt-30#accepting-components), and here nothing is accepted twice; XTSE0770 holds only if an override shares the package's import precedence, which the text does not say (internal record of 2026-12-10, internal record of 2026-12-10)")
     ("extension-functions" "extension-functions-0105"
      "XTSE0085 where XTSE0800 is expected: a prefix bound to a reserved namespace in extension-element-prefixes is XTSE0085")
     ("package" "package-021err"
      "XTSE0020 where XTSE3050 is expected: the used package's own invalid name; XSLT 3.0 §2.14 Error Handling, \"It is implementation-dependent which of the several errors is signaled\"")
     ("expose" "expose-927"
      "XTSE0280 where XTSE0020 is expected: the suite is inconsistent with strip-space-002 on an unbound prefix in a names wildcard")
-    ;; the test itself says the spec is unclear or silent
-    ("static" "static-027"
-     "a static parameter's value; the test says the spec is unclear")
-    ("type-functions" "type-functions-0503"
-     "a missing XTSE0770; the test says the spec is unclear")
+    ;; the test itself says the spec is unclear or silent (static-027 out
+    ;; at internal record of 2026-12-10, decision of 2026-12-10: it passes — a static expression binds
+    ;; only among the static declarations before it)
+    ;; type-functions-0503 out since internal record of 2026-12-05 C6: a stylesheet function
+    ;; homonymous with an imported type's constructor function is XTSE0770
+    ;; (spec:xslt-40#function-overriding-within-package “Overriding Functions within a Package”; decision of 2026-12-05)
     ("strip-space" "strip-space-009"
      "/ok absent; the test says the spec is unclear")
-    ;; arbitrated against Saxon-EE streaming
-    ("sf-reverse" "sf-reverse-001" "result order, arbitrated against Saxon-EE streaming")
+    ;; internal record of 2026-12-06 (decision of 2026-12-06): the case's own description reads
+    ;; `(non-schema-aware)' and it declares no dependency
+    ("si-result-document" "si-result-document-024"
+     "/out/* is xs:anyType where xs:untyped is expected: xsl:result-document validation=\"lax\" and no declaration for out or its children, whose validity is then notKnown — XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes, `Any nodes whose validation outcome is a validity property of notKnown are annotated as xs:anyType in the case of an element' (internal record of 2026-12-06)")
+    ;; internal record plan-1001 (decision of 2026-12-09, David: `Follow the text, book 013'): the
+    ;; case is titled `Non-Schema-aware' and declares no schema_aware
+    ;; dependency; this engine is a schema-aware processor
+    ("si-apply-templates" "si-apply-templates-013"
+     "($copy//ITEM)[1] is xs:anyType where xs:untyped is expected: the built-in shallow-copy rule is xsl:copy validation=\"preserve\" (spec:xslt-30#built-in-templates-shallow-copy), and spec:xslt-30#validating-using-validation-attribute says `The value preserve indicates that nodes that are copied will retain their type annotations, but nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; spec:xslt-30#schema-aware-conformance reads preserve as strip only for a non-schema-aware PROCESSOR (`must treat any [xsl:]validation attribute with a value of preserve or lax … as if the value were strip'), and the case declares no schema_aware=false dependency (internal record plan-1001)")
+    ;; internal record of 2026-12-10 (decision of 2026-12-09): booked spec-correct, no longer `arbitrated
+    ;; against Saxon-EE streaming'
+    ("sf-reverse" "sf-reverse-001"
+     "/out is `1 1.1 1.2 1.2.1 1.2.2 1.3' where the reversed order is expected: `reverse(…)/@id' is a path expression, and spec:xpath-31#id-path-operator says `The resulting node sequence is returned in document order' (internal record of 2026-12-10)")
     ("si-fork" "si-fork-953"
      "a missing XTSE3430 (XSLT 3.0 §19.10 Streamability Guarantees), arbitrated against Saxon-EE streaming in the 2026-10-06 notes")
-    ;; si-copy-023 and si-element-023 left (internal record plan-0154 S2, 2026-11-09): they
+    ;; si-copy-023 and si-element-023 left (internal record of 2026-11-09 S2, 2026-11-09): they
     ;; pass once an enclosing strip suppresses a preserve copy's xs:anyType
     ;; (%COPY-PRESERVE-ANNOTATION; spec:xslt-30#validation “Validation”)
     ;; environment: no network on a gate host — evaluate-048 and
-    ;; error-1160a left (internal record plan-0597): the network mock skips the first by
-    ;; name (its body unshipped, decision 1008) and passes the second
+    ;; error-1160a left (internal record of 2026-11-27): the network mock skips the first by
+    ;; name (its body unshipped, decision of 2026-11-27) and passes the second
     ;; decided by David (2026-10-21)
     ("system-property" "system-property-012"
      "/out = 'yes' under feature=streaming: supports-streaming answers \"no\" until the streaming census meets done (test/streaming-census.sexp), decided by David, 2026-10-21; the driver still declares the feature")
     ;; decided by David (2026-10-06 notes)
     ("merge" "merge-077" "XTDE2220 where XTDE3490 is expected: decided by David, 2026-10-06")
-    ;; exsl:node-set is provided since decision 1064 (internal record plan-0632), and
-    ;; docbook-002 passes; exsl:document since decision 1084 (internal record plan-0643),
+    ;; exsl:node-set is provided since decision of 2026-10-06 (internal record of 2026-11-29), and
+    ;; docbook-002 passes; exsl:document since decision of 2026-11-29 (internal record of 2026-11-29),
     ;; and docbook-001, which reaches DocBook's chunker, passes
     ;; arbitrated disagreement
     ("load-xquery-module" "load-xquery-module-001"
      "FOQM0002 where XQST0059 or FOQM0006 is expected: F&O 3.1 error FOQM0002, \"Raised by fn:load-xquery-module if no module can be found with the supplied module URI\", is this case; FOQM0006 is for no XQuery processor of the requested version, and this engine has one")
     ;; corpus expectations at Unicode 6.0.0 (U3 +CORPUS-BOOKED+, moved here
-    ;; with the set by internal record plan-0224, decision 349)
+    ;; with the set by internal record of 2026-11-13, decision of 2026-11-09)
     ("regex-classes" "regex-classes-001"
      "C: the 6.0 reference results leave the noncharacters U+nFFFE/U+nFFFF of planes 1-16 out of C; UnicodeData lists no noncharacter, so the UCD's gc for each is Cn, which is in C")
     ("regex-classes" "regex-classes-004"
@@ -5278,7 +5411,7 @@
    and its booked cases that passed (STALE: a row to remove, with the
    ceiling). Returns 1 when any failure is unbooked or any booked case is
    stale, else 0. A stale case was a printed line only until 2026-11-09
-   (internal record plan-0144, review H8): a gain could be lost again under its own row,
+   (internal record of 2026-11-09, review H8): a gain could be lost again under its own row,
    where docs/how-this-is-built.md (its censuses and ceilings that move one
    way) said a booked failure that starts passing turns the gate red. Not a
    section citation: the citation graph walks src/ and
@@ -5297,7 +5430,14 @@
   "Run *XSLT30-CEILING-SETS*. Returns (values pass fail skip) in the
    gate's shape, where FAIL counts the SETS over their ceiling (a
    set's individual failures are expected and already counted in the
-   ceiling), and PASS counts the cases that passed."
+   ceiling), and PASS counts the cases that passed.
+
+   Each set's consing is its own allocation, for the reason RUN-XSLT30-GATE's
+   docstring gives: `accept', this run's first set and the first measured
+   after RUN-ALL's suite-boundary full GC, read 23.4 MB on the x86-64 Linux machine with 5.7 MB of
+   the finalizer thread's immobile-code deallocation in it (internal record of 2026-12-06), and
+   RUN-ALL now drains that work at the boundary (SETTLE-AFTER-COLLECTION;
+   internal record of 2026-12-06), not this runner."
   (xslt30-warm-one-time-state)
   (let ((total-pass 0) (over 0) (total-skip 0)
         ;; compile / transform / harness split (REPORT-XSLT30-TIMING)
@@ -5316,7 +5456,7 @@
                 ;; pass, no second run. Exact, not by closed region
                 ;; (BYTES-CONSED-EXACTLY). Less the harness's IR shape
                 ;; recording, read exactly around it
-                ;; (*XSLT30-IR-SHAPE-BYTES*, internal record plan-0178).
+                ;; (*XSLT30-IR-SHAPE-BYTES*, internal record of 2026-11-10).
                 (let ((recorded *xslt30-ir-shape-bytes*)
                       (before (bytes-consed-exactly))
                       ;; the failing cases BY NAME, judged against
@@ -5327,9 +5467,16 @@
                           (recording (- *xslt30-ir-shape-bytes* recorded)))
                       (push (cons name recording) *xslt30-ir-shape-consing*)
                       (push (cons name (- consed recording)) *xslt30-consing*))
-                    (incf over (xslt30-report-unbooked-ceiling-failures
-                                name (mapcar (lambda (p) (getf p :case))
-                                             (car *xslt30-failure-log*))))))
+                    ;; a set whose Unicode pack this host has not built did
+                    ;; not run here (internal record of 2026-12-08 slice 3): its booked cases
+                    ;; are not judged, neither failing nor stale
+                    (unless (eq (nth-value 1 (shipped-unicode-version
+                                              (or (second (assoc name +unicode-version-sets+ :test #'equal))
+                                                  +engine-unicode-version+)))
+                                :unicode-pack-absent)
+                      (incf over (xslt30-report-unbooked-ceiling-failures
+                                  name (mapcar (lambda (p) (getf p :case))
+                                               (car *xslt30-failure-log*)))))))
               ;; One line per set on EVERY run, not only when the ceiling
               ;; is loose or broken: this suite's own triple books a
               ;; case that stopped failing as an extra PASS with no
@@ -5452,7 +5599,9 @@
            (test (find-first-child tc "test"))
            (ss-file (attr (find-first-child test "stylesheet") "file"))
            (ss-path (merge-pathnames ss-file ts-dir))
-           (ss-doc (parse-xml-file ss-path))
+           ;; the processor's door for a principal module, as STYLESHEET-ROOT
+           ;; reads it (internal record of 2026-12-08, decision of 2026-12-08)
+           (ss-doc (xslt:parse-stylesheet-file ss-path))
            (source-doc (resolve-environment ts-root tc env-ref ts-dir))
            (result-node (find-first-child tc "result")))
       (format t "~&--- Case: ~A/~A ---~%" set-name case-name)
@@ -5503,7 +5652,9 @@
            (test (find-first-child tc "test"))
            (ss-file (attr (find-first-child test "stylesheet") "file"))
            (ss-path (merge-pathnames ss-file ts-dir))
-           (ss-doc (parse-xml-file ss-path))
+           ;; the processor's door for a principal module, as STYLESHEET-ROOT
+           ;; reads it (internal record of 2026-12-08, decision of 2026-12-08)
+           (ss-doc (xslt:parse-stylesheet-file ss-path))
            (source-doc (resolve-environment ts-root tc env-ref ts-dir))
            (initial-template (let ((it (find-first-child test "initial-template")))
                                 (and it (attr it "name"))))

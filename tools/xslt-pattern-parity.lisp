@@ -1,6 +1,6 @@
 ;;;; tools/xslt-pattern-parity.lisp — the engine's pattern parser against the
 ;;;; pattern grammar generated from the spec, on the W3C XSLT 3.0 corpus
-;;;; (internal record plan-0041 S1, 2026-10-29).
+;;;; (internal record of 2026-10-29 S1, 2026-10-29).
 ;;;;
 ;;;; WHAT IS COMPARED. Every pattern-valued attribute of every stylesheet
 ;;;; module the catalog names (a <stylesheet file> or <package file>, in a

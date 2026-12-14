@@ -24,7 +24,7 @@
    answers for a name, this answers for a node.
 
    It is SYNTHESISED on traversal rather than stored, because none of
-   the thirteen backend families that answer the protocol (internal record plan-0370 S1:
+   the thirteen backend families that answer the protocol (internal record of 2026-11-18 S1:
    scaffold, piece, stream, s-xml, cxml-stp, FXML's DOM, cxml's DOM, the
    HTML5 parser's tree, JNodes, the code DOM, the archive package, and
    the synthetic NAMESPACE-NODE and DEFAULT-ATTRIBUTE-NODE) keeps
@@ -42,11 +42,16 @@
    in no namespace (XDM 3.1 §6.4), NIL for the default binding's —
    interned once when the node is made (%INTERN-NAMESPACE-NODE makes it
    once per element and binding), so asking it is a slot read rather than
-   an INTERN per call (decision 637, internal record plan-0381)."
+   an INTERN per call (decision of 2026-11-19, internal record of 2026-11-19)."
   (prefix "" :type string)
   (uri "" :type string)
   (parent nil)
-  (name nil :type symbol))
+  (name nil :type symbol)
+  ;; A PARENTLESS namespace node's place among trees, taken from
+  ;; *DOCUMENT-CREATION-COUNTER* on first ask (its TREE-CREATION-ORDER);
+  ;; NIL until then, and never read for one that has a parent, whose
+  ;; tree is its element's (%NODE-CREATION-ORDER). internal record of 2026-12-08.
+  (tree-order nil))
 
 (defun print-namespace-node (n stream)
   (print-unreadable-object (n stream :type t)
@@ -86,7 +91,7 @@
 
    NAME is its expanded name as NAV:NAME answers it, interned once when
    the materializer makes the node (SCAFFOLD-NAMESPACE-PACKAGE of URI, as
-   the default method would per call; decision 637, internal record plan-0381)."
+   the default method would per call; decision of 2026-11-19, internal record of 2026-11-19)."
   (uri "" :type string)
   (local "" :type string)
   (value "" :type string)
@@ -164,15 +169,15 @@
    not a fixed cost: it is where the operand's class falls in the
    discriminating function PCL builds from the classes NODE-P has been
    called with, so it moves with what the image ran before. Measured in
-   the gate's own image on m4 (internal record plan-0576 S2): 100.07 instructions a call
+   the gate's own image on the Apple M4 Max machine (internal record of 2026-11-26 S2): 100.07 instructions a call
    at i330, 114.06 at i331 — two calls an arithmetic operator (+28), eight
    a general comparison (+112), xslt-vars 1,370.1M against 1,350.4M and
    over its perf-ratchet ceiling. Asked by the doors every operand of the
    arithmetic and comparison arms passes (EVAL::%ATOMIZE-FOR-ARITHMETIC-1,
    EVAL::%COMPARISON-OPERAND, EVAL::UNTYPED-OPERAND-P) and by GNODE-P; and
    by the string-argument door every argument of a string parameter passes
-   (EVAL::UNTYPED-NODE-STRING-ARGUMENT, internal record plan-0598: NODE-P on a character
-   string 99 instructions fresh, 113 in the gate's image on m4)."
+   (EVAL::UNTYPED-NODE-STRING-ARGUMENT, internal record of 2026-11-27: NODE-P on a character
+   string 99 instructions fresh, 113 in the gate's image on the Apple M4 Max machine)."
   (and (not (typep thing '(or number string symbol)))
        (node-p thing)))
 
@@ -226,7 +231,7 @@
     name); SXML-NODE overrides to use its own form's car directly
     when it is already a symbol, skipping the string round-trip.
     The nodes the engine makes itself keep the symbol from the moment
-    they are made (decision 637, internal record plan-0381): NAMESPACE-NODE and
+    they are made (decision of 2026-11-19, internal record of 2026-11-19): NAMESPACE-NODE and
     DEFAULT-ATTRIBUTE-NODE in a slot their constructors fill, the stream's
     elements, attributes and processing instructions at its producer,
     the code DOM's nodes at build. Each answers exactly the symbol this
@@ -243,7 +248,7 @@
 (defmethod name ((n namespace-node))
   "The symbol NAMESPACE-NODE's constructor interned: the prefix in no
    namespace, NIL for the default binding — what the default method
-   derives, without its INTERN per call (decision 637)."
+   derives, without its INTERN per call (decision of 2026-11-19)."
   (namespace-node-name n))
 
 (defgeneric type-annotation (node)
@@ -341,8 +346,9 @@
 (defun %strip-annotation-column (ids names node-at)
   "The stripped copy of the type-ids column IDS over the NAMES table:
    every positive id becomes 0, or the is-id / is-idrefs sentinel its
-   type implies; the negative sentinels stay. XSLT 3.0 §25.4 of a strip:
-   `The values of the is-id and is-idrefs properties are unchanged.'
+   type implies; the negative sentinels stay. XSLT 3.0 §4.4.1 Stripping
+   Type Annotations from a Source Tree:
+   spec:xslt-30#stripping-annotations (confirms) “The values of the is-id and is-idrefs properties are not changed”
 
    A type NAME is asked once (the memo below). Most answer for every
    node that carries them: an ID or IDREF by derivation, or neither. A
@@ -447,7 +453,7 @@
    \"untypedAtomic\") — asked of the pair the caller already holds, the
    local name's length first: it is what every node of an unvalidated
    document answers, so it is asked before any other name is compared.
-   Until internal record plan-0651 R2 ANNOTATION-TYPED-VALUE compared an untyped
+   Until internal record of 2026-11-30 R2 ANNOTATION-TYPED-VALUE compared an untyped
    attribute's annotation as text against some fifty type names before
    answering `none', about 9,200 instructions an atomization: 63.5% of
    xmark-q8-4's transform."
@@ -463,7 +469,7 @@
 (defun default-annotation-sentinel-p (annotation)
   "T iff ANNOTATION is one of DEFAULT-TYPE-ANNOTATION's two shared pairs —
    the node it was read from was not validated — known by identity, no name
-   compared (internal record plan-0669)."
+   compared (internal record of 2026-11-30)."
   (or (eq annotation (%untyped-atomic-annotation))
       (eq annotation (%untyped-element-annotation))))
 
@@ -573,19 +579,19 @@
       ;; xs:untypedAtomic), so the answer is NIL before a name is compared.
       ;; Every node of a source no schema touched comes here at each
       ;; atomization, and paid VALIDATED-ANNOTATION-P's and the family's
-      ;; fifty-odd string compares for it (internal record plan-0669: 29% of xmark-q1-1's
+      ;; fifty-odd string compares for it (internal record of 2026-11-30: 29% of xmark-q1-1's
       ;; transform). Exact for ANY node carrying the pair, since its names
       ;; are those two whoever stamped it.
       ((or (null annotation) (default-annotation-sentinel-p annotation))
        nil)
-      ;; THEN BY NAME (internal record plan-0651 R2), for an untyped pair that is not one of
+      ;; THEN BY NAME (internal record of 2026-11-30 R2), for an untyped pair that is not one of
       ;; the shared sentinels: neither validated
       ;; (so not nilled) nor in the lifted family, so the answer the two
       ;; arms below reach for it, NIL — without comparing its name against
       ;; theirs (UNTYPED-ANNOTATION-PAIR-P).
       ((untyped-annotation-pair-p annotation) nil)
       ;; …then the value a schema-compiled validation made and kept for
-      ;; this record (internal record plan-0672 part (c), KEPT-TYPED-VALUE): the parser's
+      ;; this record (internal record of 2026-11-30 part (c), KEPT-TYPED-VALUE): the parser's
       ;; own answer, made once, at validation; never for a STRING given
       ((and (null string) (kept-typed-value node)))
       ;; VALIDATED, not merely annotated: the xs:anyType a preserve
@@ -668,7 +674,7 @@
     differently. Defaults to NIL — an unresolvable prefix, which
     callers must handle rather than treat as the empty namespace.
 
-    WHAT EVERY BACKEND ANSWERS (decisions 150, 180, 182; plans 0171,
+    WHAT EVERY BACKEND ANSWERS (decisions of 2026-11-10, 2026-11-10, 2026-11-10; plans 0171,
     0177): the value of the nearest declaration of PREFIX in scope; else
     the RAW-PREFIX-DEFAULT — \"\" for the default prefix (no default in
     scope: the namespace name has no value, spelled \"\" here), the XML
@@ -676,8 +682,8 @@
     definition; else NIL. The scaffold, piece, stream and s-xml methods
     answer it through RAW-NAMESPACE-URI-FOR-PREFIX over their scope
     alists, FXML's walk through RAW-PREFIX-DEFAULT, STP through
-    cxml-stp's FIND-NAMESPACE, which answers the same (internal record plan-0177's
-    cells). Until internal record plan-0177 the three ASSOC backends answered NIL for xml,
+    cxml-stp's FIND-NAMESPACE, which answers the same (internal record of 2026-11-10's
+    cells). Until internal record of 2026-11-10 the three ASSOC backends answered NIL for xml,
     for xmlns, and for \"\" where no default was declared.
     spec:xml-names#ns-decl (implements) “The prefix xml is by definition bound to the namespace name http://www.w3.org/XML/1998/namespace.”
     spec:xml-names#ns-decl (implements) “The prefix xmlns is used only to declare namespace bindings and is by definition bound to the namespace name http://www.w3.org/2000/xmlns/.”
@@ -743,7 +749,7 @@
         (cons "xml" +xml-namespace-uri+)
         (cons "xmlns" "http://www.w3.org/2000/xmlns/"))
   "What NAMESPACE-URI-FOR-PREFIX answers for a prefix NO declaration in
-   scope binds (internal record plan-0177): the default prefix \"\" — no default in scope,
+   scope binds (internal record of 2026-11-10): the default prefix \"\" — no default in scope,
    the namespace name has no value, the raw string \"\" — and the two
    prefixes Namespaces in XML binds by definition, xml and xmlns. An
    alist, so a backend reads it as it reads its scope.")
@@ -760,7 +766,7 @@
    default prefix) over BINDINGS, a scope alist of (PREFIX . URI)
    nearest first: the nearest entry's URI — \"\" for an xmlns=\"\"
    undeclaration — else RAW-PREFIX-DEFAULT. The meet of the scaffold,
-   piece, stream and s-xml methods (internal record plan-0177), which answered NIL for
+   piece, stream and s-xml methods (internal record of 2026-11-10), which answered NIL for
    xml, xmlns and an undeclared default by the ASSOC alone."
   (let ((entry (assoc (or prefix "") bindings :test #'string=)))
     (if entry (cdr entry) (raw-prefix-default prefix))))
@@ -779,7 +785,7 @@
    heuristic, never the truth."
   (eq (car entry) (cdr entry)))
 
-(defvar *xdm-scope-cache* (make-hash-table :test 'eq :weakness :key)
+(defvar *xdm-scope-cache* (host:make-hash-table* :test 'eq :weakness :key)
   "Shared raw scope object → derived XDM scope. The backends share
    ONE scope list per declaring element (that sharing is load-bearing
    for the serialiser), so keying the memo by that object gives one
@@ -884,7 +890,7 @@
     ("output" "http://www.w3.org/2010/xslt-xquery-serialization"  :xquery-40)
     ("xq"     "http://www.w3.org/2012/xquery"                     :xquery-40))
   "THE ONE TABLE of the standard namespaces and their conventional
-   prefixes (internal record plan-0084 S6; internal record plan-0079 R4), each row (PREFIX URI ROLE …), a
+   prefixes (internal record of 2026-11-05 S6; internal record of 2026-11-04 R4), each row (PREFIX URI ROLE …), a
    ROLE naming a list the engine reads, which STANDARD-NAMESPACES derives:
 
      :xpath          the namespaces every XPath static context predeclares,
@@ -906,10 +912,10 @@
                      map, array, or xs' (XSLT's +ADAPTIVE-PREFIXED-NAMESPACES+).
 
    The table's row order is the order every derived list keeps. Until
-   internal record plan-0084 each of these lists was written out by hand in its own
+   internal record of 2026-11-05 each of these lists was written out by hand in its own
    system; S6 showed each against the table first. The two it held for
    their order, +ADAPTIVE-PREFIXED-NAMESPACES+ and EVAL's
-   %CONVENTIONAL-FUNCTION-PREFIX, are derived too since internal record plan-0088 S4: every
+   %CONVENTIONAL-FUNCTION-PREFIX, are derived too since internal record of 2026-11-05 S4: every
    reader of either looks a URI up, and the table holds each URI and each
    prefix once (TEST-PLAN-0084-S6-ONE-TABLE asks), so no order was read.")
 
@@ -924,7 +930,7 @@
 
 (defvar *message-namespace-role* :xpath
   "The role of +STANDARD-NAMESPACES+ whose prefixes an error message writes
-   (FN:MESSAGE-EQNAME, internal record plan-0084 S4; David, 2026-11-05, internal record plan-0079 Q4): the
+   (FN:MESSAGE-EQNAME, internal record of 2026-11-05 S4; David, 2026-11-05, internal record of 2026-11-04 Q4): the
    namespaces the HOST LANGUAGE predeclares. :xpath by default — XPath and
    XSLT, where `local' is no predeclared prefix, so a function in that
    namespace keeps its EQName, Q{http://www.w3.org/2005/xquery-local-functions}f#1.
@@ -936,7 +942,7 @@
 (defparameter +implicit-namespace-bindings+
   (standard-namespaces :xpath)
   "The statically known namespaces of every XPath static context: the
-   :xpath rows of +STANDARD-NAMESPACES+ (internal record plan-0084 S6), xml, xs, fn, math,
+   :xpath rows of +STANDARD-NAMESPACES+ (internal record of 2026-11-05 S6), xml, xs, fn, math,
    map, array, err.
 
    XPath 3.1 §2.1.1 predeclares all seven; no document declares them,
@@ -954,7 +960,7 @@
    predeclares `xml' alone (XSLT 3.0 §5.3.1, `The statically known
    namespaces are the namespace declarations that are in scope for the
    containing element'), so the stylesheet's static expressions are
-   evaluated with only that (WITH-STATIC-NAMESPACES, internal record plan-0072 S2), as its
+   evaluated with only that (WITH-STATIC-NAMESPACES, internal record of 2026-10-31 S2), as its
    compiled expressions are judged (%PREDECLARED-PREFIX-URI).")
 
 (defun resolve-name-test-prefix (prefix node)
@@ -970,6 +976,73 @@
         ;; time, where there is no instance node to fall back to —
         ;; the caller treats an unresolved prefix as "resolve later".
         (and node (namespace-uri-for-prefix node prefix)))))
+
+(defvar *stylesheet-namespace-scope* nil
+  "The transform-wide value of *STATIC-NAMESPACE-BINDINGS* — the very list
+   object, compared by EQ — or NIL outside a transformation.
+
+   XSLT:CALL-WITH-TRANSFORM-SCOPE binds *STATIC-NAMESPACE-BINDINGS* to
+   every declaration in the stylesheet (COLLECT-STATIC-NAMESPACES, the
+   first one per prefix), the fallback a match pattern's name test still
+   needs, and binds this to that same list. Each expression's
+   :IN-SCOPE-NAMESPACES stamp is then PREPENDED to it (APPEND shares its
+   last argument), so the bindings IN FRONT of this list are the stamps of
+   the expression being evaluated, and the list itself is the union no
+   expression's static context contains. RESOLVE-LEXICAL-QNAME-PREFIX
+   stops there (internal record of 2026-12-13).")
+
+(defun resolve-lexical-qname-prefix (prefix &key registry)
+  "(values URI SCOPED-P): PREFIX of a lexical QName produced at RUN TIME —
+   an xs:QName or a cast's operand, fn:key's name, format-number's
+   decimal-format name, the -available functions' and system-property's
+   argument, a run-time accumulator name — resolved in the statically
+   known namespaces of the expression that produced it, or NIL.
+
+   Inside a transformation, with a stamp in front of the transform-wide
+   list (*STYLESHEET-NAMESPACE-SCOPE*), those namespaces are the stamps'
+   bindings and nothing else: the union behind them, and the host's
+   implicit bindings, are not the expression's static context, and a
+   prefix they alone bind is unbound. SCOPED-P is then T, so a caller
+   with a fallback of its own (FN::%RESOLVE-STATIC-PREFIX's xsl / fn /
+   xs) knows not to apply it. spec:xslt-30#static-context “Initializing
+   the Static Context” (implements) “The statically known namespaces are
+   the namespace declarations that are in scope for the containing
+   element.” — and spec:xslt-30#qname “Qualified Names” (implements)
+   “it is a dynamic error if the value has a prefix and the defining
+   element has no namespace node whose name matches that prefix”.
+   `xml' is always bound.
+
+   Elsewhere — no transformation, or no stamp in front of its list (an
+   expression the compiler did not stamp) — the answer is
+   RESOLVE-NAME-TEST-PREFIX's, as before, SCOPED-P NIL — and, with
+   REGISTRY, the prefix's registered vocabulary namespace after it
+   (CL-XML-XMLNS:FIND-PREFIX-PACKAGE), the xs:QName constructor's own
+   last resort outside a stylesheet, kept here so the policy for an
+   unscoped prefix has one owner. Until internal record of 2026-12-13 a
+   run-time lexical QName always took that answer inside a stylesheet,
+   so a prefix declared only on a sibling element or another template
+   resolved, to the FIRST declaration of it in the document."
+  (let ((scope *stylesheet-namespace-scope*)
+        (bindings *static-namespace-bindings*))
+    (cond ((null prefix) (values nil nil))
+          ((and scope (not (eq bindings scope)))
+           (values (or (loop for tail on bindings
+                             until (eq tail scope)
+                             do (let ((binding (car tail)))
+                                  (when (and (consp binding)
+                                             (equal (car binding) prefix))
+                                    ;; the nearest binding decides; an
+                                    ;; XML 1.1 undeclaration (p="") unbinds
+                                    (return (let ((uri (cdr binding)))
+                                              (and (plusp (length uri)) uri))))))
+                       (and (equal prefix "xml")
+                            "http://www.w3.org/XML/1998/namespace"))
+                   t))
+          (t (values (or (resolve-name-test-prefix prefix nil)
+                         (and registry
+                              (let ((pkg (cl-xml-xmlns:find-prefix-package prefix)))
+                                (and pkg (cl-xml-xmlns:find-namespace-uri pkg)))))
+                     nil)))))
 
 ;;; ------------------------------------------------------------------
 ;;; The XML EVENT protocol — parse/traversal events, as opposed to the
@@ -1048,12 +1121,10 @@
    the one view that outlives the call."
   (if (zerop (run-length run))
       ""
-      (sb-ext:octets-to-string
-       (coerce (subseq (run-buffer run) (run-start run) (run-end run))
-               '(simple-array (unsigned-byte 8) (*)))
-       :external-format :utf-8)))
+      (cl-xml-vocabularies/text:decode-octets
+       (run-buffer run) :start (run-start run) :end (run-end run) :errorp t)))
 
-(defclass text-run-stream (sb-gray:fundamental-character-input-stream)
+(defclass text-run-stream (host:fundamental-character-input-stream)
   ((run :initarg :run :accessor trs-run)
    (pos :initarg :pos :accessor trs-pos)))
 
@@ -1080,7 +1151,7 @@
                                       (logand (aref buffer (+ i 3)) #x3F)))
                    (+ i 4)))))))
 
-(defmethod sb-gray:stream-read-char ((s text-run-stream))
+(defmethod host:stream-read-char ((s text-run-stream))
   (let ((run (trs-run s)))
     (multiple-value-bind (char next)
         (%utf8-char (run-buffer run) (trs-pos s) (run-end run))
@@ -1215,7 +1286,9 @@
     (if colon
         (let* ((prefix (subseq name 0 colon))
                (local (subseq name (1+ colon)))
-               (uri (resolve-name-test-prefix prefix nil)))
+               ;; in a stylesheet, the calling expression's in-scope
+               ;; namespaces only (RESOLVE-LEXICAL-QNAME-PREFIX; internal record of 2026-12-13)
+               (uri (values (resolve-lexical-qname-prefix prefix))))
           (if uri (format nil "Q{~a}~a" uri local) name))
         name)))
 
@@ -1263,7 +1336,7 @@
       ;; and `element(j:e)` MATCHED a no-namespace <e/>.
       ;;
       ;; ANCHOR IS DELIBERATELY NOT PASSED DOWN. A kind test's Name is
-      ;; an EQName (XPath 3.1 2.5.5.3): its prefix resolves in the
+      ;; an EQName (XPath 3.1 §2.5.5.3 Element Test): its prefix resolves in the
       ;; STATIC context only. RESOLVE-NAME-TEST-PREFIX falls back to the
       ;; bindings in scope AT THE ANCHOR when given one, which is
       ;; exactly how the sibling door let a static error depend on the
@@ -1373,7 +1446,7 @@
 ;;; that is garbage does not pin its URI. Set by PARSE-FILE-WITH-BASE-URI
 ;;; and by anyone else who knows where a document came from.
 
-(defvar *document-base-uris* (make-hash-table :test 'eq :weakness :key)
+(defvar *document-base-uris* (host:make-hash-table* :test 'eq :weakness :key)
   "Document node → base-URI string, for backends that do not carry one.")
 
 (defgeneric base-uri (node)
@@ -1393,7 +1466,7 @@
           (remhash doc *document-base-uris*))))
   uri)
 
-(defvar *document-unparsed-entities* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *document-unparsed-entities* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Document node → its unparsed entities, the data of XDM's
    dm:unparsed-entity-system-id / -public-id accessors: a list of
    (NAME SYSTEM-ID PUBLIC-ID), SYSTEM-ID already ABSOLUTE (resolved
@@ -1449,7 +1522,7 @@
     (declare (ignore node))
     nil))
 
-(defvar *constructed-document-p* (make-hash-table :test 'eq :weakness :key)
+(defvar *constructed-document-p* (host:make-hash-table* :test 'eq :weakness :key)
   "Document node → T for a temporary tree built by an XSLT instruction
    (xsl:variable/param RTF, xsl:message, ...) rather than parsed from a
    resource. Per XDM, such a document's document-uri property is always
@@ -1469,6 +1542,35 @@
     (when doc
       (setf (gethash doc *constructed-document-p*) value)))
   value)
+
+(defun carry-stripped-document-properties (from to)
+  "Give TO, the document node of a STRIP-INPUT-ANNOTATIONS copy, what the
+   side tables above keep for FROM, the document node it was copied from:
+   its base URI (*DOCUMENT-BASE-URIS*), its unparsed entities
+   (*DOCUMENT-UNPARSED-ENTITIES*) and its constructed-document mark
+   (*CONSTRUCTED-DOCUMENT-P*). Returns TO. Both methods of the generic call
+   it (internal record of 2026-12-07, internal record of 2026-12-07 F3).
+
+   XSLT 3.0 §4.4.1 changes type annotations and typed values only:
+   spec:xslt-30#stripping-annotations (confirms) “The values of the is-id and is-idrefs properties are not changed”
+   and the base URI, the document URI and the unparsed entities are no
+   type annotation. But the copy has a NEW document node, and every one
+   of these tables is keyed on the document node (internal record of 2026-12-07 R2's census),
+   so until internal record of 2026-12-07 a source with a type column — schema-validated, or
+   with a DTD ID or IDREF declaration alone — answered base-uri(/),
+   document-uri(/) and unparsed-entity-uri() empty under
+   input-type-annotations=\"strip\". fn's *DOCUMENT-URIS*, a layer above,
+   is carried by its own caller (XSLT::STRIP-INPUT-ANNOTATIONS-PER-
+   STYLESHEET). Identity is NOT carried: (/) is doc(base-uri(/)) stays
+   false under strip (the copy is not the pool's node), a question left
+   open (internal record of 2026-12-07's question 3)."
+  (let ((base (base-uri from)))
+    (when base
+      (setf (base-uri to) base)))
+  (carry-unparsed-entities from to)
+  (when (constructed-document-p from)
+    (setf (constructed-document-p to) t))
+  to)
 
 (defun parse-file-with-base-uri (path)
   "Parse PATH with the scaffold reader into a document that REMEMBERS
@@ -1595,14 +1697,27 @@
   (child-nodes node))
 
 (defun axis-descendant (node)
-  "Descendant axis: all descendants in document order."
-  (let ((result '()))
-    (labels ((walk (n)
-               (dolist (child (child-nodes n))
-                 (push child result)
-                 (walk child))))
-      (walk node))
-    (nreverse result)))
+  "Descendant axis: all descendants in document order.
+
+   A scaffold origin reads its subtree's record range (SLICE-AXIS-NODES,
+   internal record of 2026-12-07 R6), one wrapper a descendant and no list of children a node.
+   Every other origin walks CHILD-NODES with its pending siblings on a heap
+   stack, as AXIS-ELEMENT-DESCENDANTS does: since internal record of 2026-12-07 R6 `//node()' is
+   this axis (EVAL-PATH's descendant fold), where it was the element walk and
+   a child step, and the recursion that walk dropped at internal record of 2026-11-28 must not
+   come back through it."
+  (if (slice-node-p node)
+      (slice-axis-nodes node :descendant)
+      (let ((result '())
+            (pending (list (child-nodes node))))
+        (loop while pending
+              do (let ((children (pop pending)))
+                   (when children
+                     (let ((child (car children)))
+                       (push (cdr children) pending)
+                       (push child result)
+                       (push (child-nodes child) pending)))))
+        (nreverse result))))
 
 (defun axis-descendant-or-self (node)
   "Descendant-or-self axis."
@@ -1624,18 +1739,22 @@
    ELEMENT-CHILDREN — a text node has no descendants, so skipping text
    and comment children loses no element. The walk's pending siblings are
    a stack on the heap (each entry a list of children still to visit), so
-   depth costs heap: until internal record plan-0605 (decision 1022) it recursed a frame a
-   level and json-to-xml's tree of 31,708 nested arrays ended the image."
-  (let ((result '())
-        (pending (list (element-children node))))
-    (loop while pending
-          do (let ((children (pop pending)))
-               (when children
-                 (let ((child (car children)))
-                   (push (cdr children) pending)
-                   (push child result)
-                   (push (element-children child) pending)))))
-    (nreverse result)))
+   depth costs heap: until internal record of 2026-11-28 (decision of 2026-11-27) it recursed a frame a
+   level and json-to-xml's tree of 31,708 nested arrays ended the image.
+   A scaffold origin reads the elements of its subtree's record range
+   (SLICE-AXIS-NODES, internal record of 2026-12-07 R6): no wrapper of a text record is made."
+  (if (slice-node-p node)
+      (slice-axis-nodes node :element-descendants)
+      (let ((result '())
+            (pending (list (element-children node))))
+        (loop while pending
+              do (let ((children (pop pending)))
+                   (when children
+                     (let ((child (car children)))
+                       (push (cdr children) pending)
+                       (push child result)
+                       (push (element-children child) pending)))))
+        (nreverse result))))
 
 (defvar *element-only-paths* t
   "When true, steps that can only reach elements walk ELEMENT-CHILDREN
@@ -1712,9 +1831,9 @@
 
    Returns (VALUES PARENT CHILDREN TAIL): the parent, its CHILD-NODES, and
    the tail of them that begins at NODE, so a sibling walk need not walk
-   again. THE ONE ASKER (internal record plan-0307, decision 470): the sibling walks,
+   again. THE ONE ASKER (internal record of 2026-11-15, decision of 2026-11-14): the sibling walks,
    FN:|siblings| and fn:update's position kind (FN::%UPDATE-PARENT-KIND)
-   each asked it their own way until then (internal record plan-0229 R2)."
+   each asked it their own way until then (internal record of 2026-11-15 R2)."
   (let ((parent (and (not (member (node-type node) '(:attribute :namespace)))
                      (parent-node node))))
     (when parent
@@ -1723,12 +1842,68 @@
         (when tail
           (values parent children tail))))))
 
+(defgeneric map-preceding-siblings (function node)
+  (:documentation
+   "Call FUNCTION on each of NODE's preceding siblings, NEAREST FIRST — the
+    preceding-sibling axis in its own (reverse document) order. FUNCTION may
+    leave by a non-local exit, which is how a caller that wants the K-th, or
+    a count up to a match, stops the walk. A node that is no child of its
+    parent has none: an attribute, a namespace node (XPath 3.1 §3.3.2.1), the
+    item axis's J (PARENT-IF-CHILD).
+
+    THE ONE BACKWARD SIBLING WALK (internal record of 2026-12-08, decision of 2026-12-08). The default
+    reads PARENT-IF-CHILD's children before the tail, as every backward
+    sibling step did until then; the scaffold's method (scaffold.lisp) climbs
+    from record i-1 and never builds the parent's child list, so a step from
+    the first of 10,000 children no longer pays for all of them.")
+  (:method (function node)
+    (multiple-value-bind (parent children tail) (parent-if-child node)
+      (declare (ignore parent))
+      (when tail
+        (dolist (s (reverse (ldiff children tail)))
+          (funcall function s))))))
+
+(defgeneric map-preceding (function node &optional ancestors)
+  (:documentation
+   "Call FUNCTION on every node before NODE in document order that is no
+    attribute or namespace node, in REVERSE document order (nearest first):
+    the preceding axis — and, when ANCESTORS is true, NODE's ancestors too,
+    each where it falls in that order (after its last preceding descendant,
+    before its own preceding siblings), the document node last. That is
+    xsl:number level=any's walk, `(preceding | ancestor-or-self)' less NODE
+    (XSLT 3.0 §12.3). FUNCTION may leave by a non-local exit.
+
+    Of an attribute or a namespace node, the nodes before its element, its
+    element being an ancestor: XPath 3.1 §3.3.2.1 puts them after it in
+    document order and excludes them from preceding::.
+
+    THE ONE BACKWARD DOCUMENT WALK (internal record of 2026-12-08, decision of 2026-12-08). The default
+    is the recursive one AXIS-PRECEDING made until then — each preceding
+    sibling's subtree last descendant first, then the parent's — but through
+    MAP-PRECEDING-SIBLINGS, and up through this generic again, so a scaffold
+    parent takes its own method. The scaffold's method (scaffold.lisp) scans
+    the records backwards: they are in document order, and the scan skips
+    attribute records and steps over the ancestors as it meets them.")
+  (:method (function node &optional ancestors)
+    (labels ((subtree-reverse (n)
+               (dolist (c (reverse (child-nodes n)))
+                 (subtree-reverse c))
+               (funcall function n)))
+      (map-preceding-siblings #'subtree-reverse node)
+      (let ((p (parent-node node)))
+        (when p
+          (when ancestors (funcall function p))
+          ;; By NODE-TYPE, as AXIS-PRECEDING stopped (2026-08-19): a document
+          ;; node has nothing before it, whatever its backend says its parent is
+          (unless (eq (node-type p) :document)
+            (map-preceding function p ancestors)))))))
+
 (defun axis-following-sibling (node)
   "Following-sibling axis. An attribute or namespace node has no
    siblings (XPath 3.1 §3.3.2.1) — said here rather than left to the
    walk never finding it among its parent's children, which is how
    AXIS-PRECEDING-SIBLING answered them all. Asked of PARENT-IF-CHILD
-   (internal record plan-0307): the children after NODE, a fresh list."
+   (internal record of 2026-11-15): the children after NODE, a fresh list."
   (multiple-value-bind (parent children tail) (parent-if-child node)
     (declare (ignore parent children))
     (copy-list (rest tail))))
@@ -1745,11 +1920,15 @@
    of J, but J is not a child of G\", spec:xpath-40#axes “Axes”), whose
    preceding siblings are spec:fn-40#func-siblings “fn:siblings”'s
    `Otherwise … the function returns $node' filtered `[. << $node]' — none.
-   Until internal record plan-0229 J was answered every child of G (JAxes-412). Asked of
-   PARENT-IF-CHILD (internal record plan-0307): the children before NODE's TAIL, reversed."
-  (multiple-value-bind (parent children tail) (parent-if-child node)
-    (declare (ignore parent))
-    (and tail (reverse (ldiff children tail)))))
+   Until internal record of 2026-11-15 J was answered every child of G (JAxes-412). Asked of
+   PARENT-IF-CHILD (internal record of 2026-11-15): the children before NODE's TAIL, reversed.
+   Since internal record of 2026-12-08 (decision of 2026-12-08) collected from MAP-PRECEDING-SIBLINGS,
+   which keeps that default for other trees and climbs on the scaffold: the
+   step no longer builds the parent's whole child list (31 µs from the FIRST
+   of 10,000 children until then, internal record of 2026-12-08/s1-cells.txt)."
+  (let ((acc '()))
+    (map-preceding-siblings (lambda (s) (push s acc)) node)
+    (nreverse acc)))
 
 ; already in reverse doc order
 
@@ -1788,34 +1967,26 @@
 
 (defun axis-preceding (node)
   "Preceding axis: all nodes before this one in reverse document order,
-   excluding ancestors."
-  (let ((result '()))
-    (labels ((collect-subtree-reverse (n)
-               (dolist (c (reverse (child-nodes n)))
-                 (collect-subtree-reverse c))
-               (push n result))
-             (collect-preceding (n)
-               (dolist (sib (axis-preceding-sibling n))
-                 (collect-subtree-reverse sib))
-               (let ((p (parent-node n)))
-                 ;; By NODE-TYPE, not by an fxml class: this used to test
-                 ;; `(typep p 'dom:document)`, which is FALSE for every
-                 ;; non-fxml backend's document node, so the walk relied
-                 ;; on those backends answering NIL for the document's
-                 ;; parent. Found by the ASDF split (2026-08-19), which
-                 ;; made the fxml class unnameable here.
-                 (when (and p (not (eq (node-type p) :document)))
-                   (collect-preceding p)))))
-      (collect-preceding node))
-    ;; The pushes above run nearest first — a sibling's last descendant
-    ;; before the sibling, the nearest sibling before a farther one — so
-    ;; the pushed LIST is in document order, and its reversal is the
-    ;; axis's reverse document order. Until 2026-09-25 it was returned as
-    ;; pushed, under a comment claiming it was already reversed: every
-    ;; positional predicate on preceding:: counted from the FAR end
-    ;; (`preceding::e[1]' was the first e in the document, not the
-    ;; nearest; SaxonJ-HE 13.0 disagreed; found by the Rust tier's step 38).
-    (nreverse result)))  ; already in reverse doc order
+   excluding ancestors — MAP-PRECEDING's walk, collected.
+
+   Until internal record of 2026-12-08 (decision of 2026-12-08) the walk was made here: each ancestor's
+   AXIS-PRECEDING-SIBLING (the parent's whole child list) and each preceding
+   subtree's CHILD-NODES reversed; it is MAP-PRECEDING's default now, and a
+   scaffold tree scans its records backwards instead (31 µs from the FIRST
+   of 10,000 children until then, internal record of 2026-12-08/s1-cells.txt).
+
+   The order: the walk runs nearest first — a sibling's last descendant
+   before the sibling, the nearest sibling before a farther one — which is
+   the axis's reverse document order. Until 2026-09-25 the list was returned
+   in document order, under a comment claiming it was reversed: every
+   positional predicate on preceding:: counted from the FAR end
+   (`preceding::e[1]' was the first e in the document, not the nearest;
+   SaxonJ-HE 13.0 disagreed; found by the Rust tier's step 38)."
+  (let ((acc '()))
+    (map-preceding (lambda (n) (push n acc)) node nil)
+    (nreverse acc)))
+
+; already in reverse doc order
 
 (defun axis-self (node)
   "Self axis."
@@ -1826,7 +1997,7 @@
   (attributes node))
 
 (defvar *namespace-nodes*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Element -> the namespace nodes the axis has made for it, so that one
    element's namespace node for a prefix is one OBJECT however often it
    is asked for (%INTERN-NAMESPACE-NODE). Node identity here is EQ —
@@ -1970,13 +2141,13 @@
           while p
           do (let ((idx (%node-sibling-index n p)))
                (cond (idx (push idx path))
-                     ;; A MOUNTED part's path (internal record plan-0556) ends at its own
+                     ;; A MOUNTED part's path (internal record of 2026-11-26) ends at its own
                      ;; document node: its top-level nodes are no children of
                      ;; the mount's parent, and the walk compares two nodes of
                      ;; one tree. Asked only where the sibling index fails,
                      ;; which off a mount is an attribute's or a namespace
                      ;; node's first step alone — the one whose PATH is not
-                     ;; empty (internal record plan-0566).
+                     ;; empty (internal record of 2026-11-26).
                      ((and (or (null path) (not (eq n node))) (%mount-of n))
                       (let ((own (%node-sibling-index n (piece-node-at (pn-document n) 0))))
                         (when own (push own path))
@@ -1998,6 +2169,28 @@
     `>>' false too (QT3 nodeexpression31, -47).")
   (:method ((node t)) nil))
 
+(defun %namespace-node-tree-order (node)
+  "A PARENTLESS namespace node — xsl:namespace's, XQuery's computed
+   constructor's (spec:xquery-31#id-computed-namespaces (implements) “The
+   parent of the newly created namespace node is empty.”), a copy's — is
+   a tree of its own, so it takes a creation order of its own: from
+   *DOCUMENT-CREATION-COUNTER* on first ask, kept in its TREE-ORDER slot,
+   as an FXML tree's is (spec:xdm-31#document-order (implements) “The
+   relative order of nodes in distinct trees is stable but
+   implementation-dependent”). Until internal record of 2026-12-08 two of them were neither
+   `<<' nor `>>' each other (q-ctor-two). One with a parent answers its
+   element's tree's (%NODE-CREATION-ORDER), so NIL here. A function, not a
+   TREE-CREATION-ORDER method: that generic is the reading surface of the
+   other BACKENDS, whose method counts xqueryx-tests' J1a pins, and a
+   namespace node is no backend; %NODE-CREATION-ORDER is its one caller.
+   The counter is defined in scaffold.lisp, which this file precedes in
+   the build: hence the local SPECIAL declaration."
+  (unless (namespace-node-parent node)
+    (or (namespace-node-tree-order node)
+        (setf (namespace-node-tree-order node)
+              (locally (declare (special *document-creation-counter*))
+                (incf *document-creation-counter*))))))
+
 (defun %node-creation-order (node)
   "The creation order of NODE's tree (*DOCUMENT-CREATION-COUNTER*), for
    the two tree kinds that carry one — a scaffold document and a piece
@@ -2006,33 +2199,55 @@
    Predicates rather than a TYPECASE: the two structs are defined in
    files this one precedes. For a piece node, a SECOND value: the node
    its document is MOUNTED at, or NIL (%PIECE-CREATION-ORDER) — the one
-   read the order functions consult a mount by (internal record plan-0566)."
+   read the order functions consult a mount by (internal record of 2026-11-26)."
   (cond ((slice-node-p node) (sd-creation-order (sn-document node)))
         ((piece-node-p node) (%piece-creation-order node))
         ;; A streamed document (stream-source.lisp): one source, one
         ;; creation order, shared by its attributes.
         ((stream-node-p node) (ss-creation-order (stn-source node)))
         ((stream-attribute-p node) (ss-creation-order (stn-source (sta-parent node))))
+        ;; A NAMESPACE NODE is in its element's tree, so it takes that
+        ;; tree's order (and mount): spec:xdm-31#document-order (implements)
+        ;; “If any node in a given tree, T1, occurs before any node in a
+        ;; different tree, T2, then all nodes in T1 are before all nodes in
+        ;; T2.” Until internal record of 2026-12-08 it had none, and DOCUMENT-ORDER-LESSP
+        ;; compared its PATH with another tree's node's (x-cross-a/b/c). A
+        ;; parentless one is a tree of its own (%NAMESPACE-NODE-TREE-ORDER).
+        ((namespace-node-p node)
+         (let ((parent (namespace-node-parent node)))
+           (if parent
+               (%node-creation-order parent)
+               (%namespace-node-tree-order node))))
         (t (tree-creation-order node))))
 
 (defvar *mounted-documents* 0
   "How many piece documents are MOUNTED (MOUNT-PIECE-DOCUMENT), counting
-   the mounts made and not unmounted (internal record plan-0566). Zero in every image that
+   the mounts made and not unmounted (internal record of 2026-11-26). Zero in every image that
    has built no lazy assembly part, and then DOCUMENT-ORDER-INDEX maps its
    nodes to their roots as before the mount, never asking %MOUNT-OF of
-   each: one read a call, where internal record plan-0556's was a mount read a node.")
+   each: one read a call, where internal record of 2026-11-26's was a mount read a node.")
 
 (declaim (type fixnum *mounted-documents*))
+
+(defun %tree-member (node)
+  "The node that answers for NODE's TREE — its creation order, its mount,
+   its document: an attached namespace node's element, since the namespace
+   node is in that tree but no backend's node (NAMESPACE-NODE); NODE
+   itself otherwise, a parentless namespace node included. internal record of 2026-12-08."
+  (or (and (namespace-node-p node) (namespace-node-parent node))
+      node))
 
 (defun %mount-of (node)
   "The node NODE's tree is mounted at (MOUNT-PIECE-DOCUMENT), or NIL. A
    predicate rather than a type: the piece document is defined in a file
-   this one precedes."
-  (and (piece-node-p node) (pd-mount (pn-document node))))
+   this one precedes. A namespace node is asked through its element
+   (%TREE-MEMBER; internal record of 2026-12-08)."
+  (let ((node (%tree-member node)))
+    (and (piece-node-p node) (pd-mount (pn-document node)))))
 
 (defun %mounted-order (a b)
-  "A against B, nodes of two trees, when either tree is MOUNTED (internal record plan-0556,
-   decision 918): :LESS or :GREATER, or NIL when neither is. A mounted
+  "A against B, nodes of two trees, when either tree is MOUNTED (internal record of 2026-11-26,
+   decision of 2026-11-25): :LESS or :GREATER, or NIL when neither is. A mounted
    tree's nodes stand where its mount stands, as a lazy assembly's part
    stands where its xi:include does in the merged document: after the
    mount itself (which the merged document does not have) and before what
@@ -2070,8 +2285,8 @@
   (multiple-value-bind (ca ma) (%node-creation-order a)
     (multiple-value-bind (cb mb) (%node-creation-order b)
       (when (and ca cb (/= ca cb))
-        ;; A MOUNTED tree (internal record plan-0556) sorts at its mount, not by creation:
-        ;; its mount comes with its creation order (internal record plan-0566).
+        ;; A MOUNTED tree (internal record of 2026-11-26) sorts at its mount, not by creation:
+        ;; its mount comes with its creation order (internal record of 2026-11-26).
         (return-from document-order-lessp
           (if (or ma mb) (eq (%mounted-order a b) :less) (< ca cb))))))
   ;; STREAMED nodes of one source: document order IS arrival order, and
@@ -2252,7 +2467,7 @@
               ;; creation order is the stable answer (see
               ;; DOCUMENT-ORDER-LESSP; evaluate-002's `$b | $a').
               ;; A MOUNTED tree's mount comes with its creation order
-              ;; (internal record plan-0556, internal record plan-0566).
+              ;; (internal record of 2026-11-26, internal record of 2026-11-26).
               (multiple-value-bind (ca ma) (%node-creation-order a)
                 (multiple-value-bind (cb mb) (%node-creation-order b)
                   (if (and ca cb (/= ca cb))
@@ -2374,14 +2589,14 @@
    from each root's cached numbering at once (%SEVERAL-ROOTS-ORDER), so a
    document is walked once per extent however many documents a sort
    spans. Without a cache, several roots are walked in one fresh pass."
-  ;; A MOUNTED part (internal record plan-0556) is numbered from its own document node: its
+  ;; A MOUNTED part (internal record of 2026-11-26) is numbered from its own document node: its
   ;; ROOT is the skeleton's, whose walk never enters it, and its order
   ;; against the skeleton is %MOUNTED-ORDER's. Asked only while some
-  ;; document is mounted (internal record plan-0566).
+  ;; document is mounted (internal record of 2026-11-26).
   (let* ((root-of (if (plusp *mounted-documents*)
                       (mapcar (lambda (node)
                                 (if (%mount-of node)
-                                    (piece-node-at (pn-document node) 0)
+                                    (piece-node-at (pn-document (%tree-member node)) 0)
                                     (root node)))
                               nodes)
                       (mapcar #'root nodes)))
@@ -2443,10 +2658,12 @@
 
    The schema type DECLARED for the global element (KIND :ELEMENT) or
    attribute (KIND :ATTRIBUTE) declaration Q{uri}local among the
-   in-scope schema components — the ET of XPath 3.1 §2.5.5.6's and XPath 3.1 §2.5.5.7's
-   second condition, `derives-from(AT, ET) is true, where AT is the
-   type annotation of the candidate node and ET is the schema type
-   declared for element ElementName in the in-scope element
+   in-scope schema components — the ET of the second condition of
+   XPath 3.1 §2.5.5.4 Schema Element Test, `derives-from( AT, ET ) is
+   true, where AT is the type annotation of the candidate node and ET is
+   the schema type declared in the schema element declaration named N',
+   and of XPath 3.1 §2.5.5.6 Schema Attribute Test, `… ET is the schema
+   type declared for attribute AttributeName in the in-scope attribute
    declarations'. NIL when no such declaration is in scope.
 
    Installed by eval.lisp, which owns *IN-SCOPE-SCHEMA-VOCABULARIES*
@@ -2513,11 +2730,12 @@
          (string= (stem (cdr at)) (stem (cdr et))))))
 
 (defun schema-declared-type-ok-p (node kind name &optional default-ns)
-  "XPath 3.1 §2.5.5.6 and XPath 3.1 §2.5.5.7, the condition beyond the name:
-   `derives-from(AT, ET) is true, where AT is the type annotation of
-   the candidate node and ET is the schema type declared for element
-   ElementName in the in-scope element declarations' (the attribute
-   sentence reads the same with AttributeName). ET comes from
+  "XPath 3.1 §2.5.5.4 Schema Element Test and XPath 3.1 §2.5.5.6 Schema
+   Attribute Test, the condition beyond the name: `derives-from( AT, ET )
+   is true, where AT is the type annotation of the candidate node and ET is
+   the schema type declared in the schema element declaration named N'
+   (the attribute sentence reads `declared for attribute AttributeName in
+   the in-scope attribute declarations'). ET comes from
    *SCHEMA-DECLARATION-TYPE-FN* for the TEST's name — the
    declaration named, not the node's own — and the derivation walk is
    *KIND-TEST-ANNOTATION-DERIVES-FROM-P*'s, the one element(*, T)
@@ -2552,15 +2770,19 @@
    of it. One body for both arms, and out of NODE-TEST-MATCHES-P, whose
    complexity is ratcheted. DEFAULT-NS is the pattern's resolved
    default element/type namespace, the namespace an unprefixed NAME is
-   in for an element (XPath 3.1 §2.5.5.6)."
+   in for an element (XPath 3.1 §2.5.5.4 Schema Element Test: `The
+   ElementName of a SchemaElementTest has its prefixes expanded to a
+   namespace URI by means of the statically known namespaces, or if
+   unprefixed, the default element/type namespace')."
   (and (eq (node-type node) kind)
        (%validated-annotation-p node unvalidated-local)
        (%schema-kind-test-name-matches-p node name kind default-ns)
        (schema-declared-type-ok-p node kind name default-ns)))
 
 (defun %document-node-test-matches-p (node inner &optional default-ns)
-  "document-node() / document-node(INNER) in a PATTERN — XPath 3.1
-   §2.5.5.4: with INNER, the document's children are exactly one
+  "document-node() / document-node(INNER) in a PATTERN —
+   XPath 3.1 §2.5.5.2 Matching an ItemType and an Item: with INNER, the
+   document's children are exactly one
    element node satisfying INNER, `optionally accompanied by one or
    more comment and processing instruction nodes' — not text.
    DEFAULT-NS is the pattern's resolved default element/type namespace,
@@ -2588,16 +2810,20 @@
 (defun %kind-test-element-namespace (default-ns)
   "The namespace an UNPREFIXED element name in a kind test is in, given the
    default element namespace DEFAULT-NS: DEFAULT-NS, except under XPath
-   4.0's \"##any\", where a name that is not an axis step's NameTest `is
-   treated as being in no namespace' (spec:xpath-40#namespace-declarations;
-   2026-10-19, X51b)."
-  (if (equal default-ns "##any") "" default-ns))
+   4.0's \"##any\", where it is NIL, any namespace:
+   spec:xpath-40#id-element-test “Element Types”, `when the default namespace
+   for elements and types has the special value ##any, an unprefixed name N
+   is interpreted as a wildcard *:N' — the element name matching rule of
+   spec:xpath-40#id-expanding-unprefixed-qnames “Expanding Lexical QNames”
+   (internal record of 2026-12-04; X51b, 2026-10-19, read the declaration's `any other context
+   ... no namespace' here)."
+  (if (equal default-ns "##any") nil default-ns))
 
 (defun kind-test-static-prefix-uri (prefix)
   "PREFIX, from a kind test's Name, resolved in the STATIC context only (no
    instance node to fall back to) — this door's refusal of an unbound one,
    UNRESOLVABLE-NAMESPACE-PREFIX. The kind-test name rule takes the
-   resolver as an argument (internal record plan-0385): steps and patterns pass this one,
+   resolver as an argument (internal record of 2026-11-19): steps and patterns pass this one,
    eval's `instance of' door its own, EVAL::KIND-TEST-NAME-PREFIX-URI
    (XPST0081)."
   (or (resolve-name-test-prefix prefix nil)
@@ -2614,7 +2840,7 @@
    relaxes that. An UNPREFIXED name takes the namespace KIND decides, as
    there: none for an attribute, DEFAULT-NS for an element, NIL (unknown)
    when neither is given. eval's door (EVAL::%KIND-TEST-NAME-FORM-TARGET)
-   asks it with KIND absent and its own RESOLVE (internal record plan-0385)."
+   asks it with KIND absent and its own RESOLVE (internal record of 2026-11-19)."
   (flet ((unprefixed (local)
            (cons (case kind
                    (:attribute "")
@@ -2704,7 +2930,7 @@
   "The unprefixed arm of %KIND-TEST-NAME-MATCHES-P: NODE is named LOCAL in
    the namespace KIND decides — none for an attribute, DEFAULT-NS for an
    element: EQ on NODE's stored NAME (NAMED-NODE-P's comparison,
-   internal record plan-0385). Neither known, any namespace: the local part of NAME alone
+   internal record of 2026-11-19). Neither known, any namespace: the local part of NAME alone
    (see the caller's docstring for the two sentences)."
   (let ((target (case kind
                   (:attribute "")
@@ -2720,7 +2946,7 @@
   "The prefixed arm of %KIND-TEST-NAME-MATCHES-P: PREFIX resolves in
    the STATIC context only (NODE deliberately not the anchor) through
    RESOLVE, the door's own refusal of an unbound prefix, then the expanded
-   name must match — EQ on NODE's stored NAME (internal record plan-0385). See the
+   name must match — EQ on NODE's stored NAME (internal record of 2026-11-19). See the
    caller's docstring for why resolution comes first."
   (let ((uri (funcall resolve prefix)))
     (eq (node-name-symbol node) (slice-name-test-symbol uri local))))
@@ -2788,7 +3014,8 @@
    other alternative.
 
    A PREFIXED or URI-QUALIFIED Name compares the EXPANDED QName --
-   namespace INCLUDED (XPath 3.1 2.5.5.3). Until 2026-08-27 this
+   namespace INCLUDED (XPath 3.1 §2.5.5.3 Element Test,
+   XPath 3.1 §2.5.5.5 Attribute Test). Until 2026-08-27 this
    compared LOCAL NAME ONLY and said so, on the grounds that \"nothing
    currently exercises it\". Measured, three things did:
 
@@ -2810,11 +3037,12 @@
    than the empty URI, because failing toward a match is the answer that
    cannot be told apart from a correct one.
 
-   An UNPREFIXED Name is in a namespace the KIND decides. XPath 3.1
-   §2.5.5.4: \"If unprefixed, the AttributeName is in no namespace, but
-   an unprefixed TypeName is in the default element/type namespace\";
-   XPath 3.1 §2.5.5.3 puts an unprefixed ElementName in \"the default element/type
-   namespace\" too. So KIND :ATTRIBUTE compares against NO namespace,
+   An UNPREFIXED Name is in a namespace the KIND decides.
+   XPath 3.1 §2.5.5.5 Attribute Test: \"If unprefixed, the AttributeName
+   is in no namespace, but an unprefixed TypeName is in the default
+   element/type namespace\"; XPath 3.1 §2.5.5.3 Element Test puts an
+   unprefixed ElementName in \"the default element/type namespace\" too.
+   So KIND :ATTRIBUTE compares against NO namespace,
    KIND :ELEMENT against DEFAULT-NS — the value a pattern baked in at
    compile time (COMPILE-NODE-TEST's xpath-default-namespace, \"\" when
    none is declared) — and KIND absent, or an element test with no
@@ -2856,7 +3084,7 @@
     only in the code DOM's code-query door (PARSER:*CL-QUALIFIED-NAMES*).
     The node's model answers: the code DOM's method resolves both packages
     as the node's file reads them (src/code-dom/edit.lisp). Any other node
-    is no symbol, so no match (internal record plan-0365, decision 605; until then this was
+    is no symbol, so no match (internal record of 2026-11-18, decision of 2026-11-18; until then this was
     NODE-TEST-MATCHES-P's own STRING-EQUAL of @name and a substring of
     @package, in every door).")
   (:method (node package-name symbol-name)
@@ -2957,7 +3185,7 @@
       ;; QName: the expanded name. Resolved name tests — the prefix is
       ;; already a URI, so this is a comparison: EQ of the node's stored
       ;; NAME on the name's symbol, NAMED-NODE-P, the one name matcher
-      ;; (internal record plan-0385; it compared LOCAL-NAME and NAMESPACE-URI strings
+      ;; (internal record of 2026-11-19; it compared LOCAL-NAME and NAMESPACE-URI strings
       ;; until then). The evaluator's axis step and the XSLT pattern
       ;; compiler resolve the symbol once a step and ask NAMED-NODE-P
       ;; themselves; this is the door for every other caller.
@@ -3000,7 +3228,7 @@
 
       ;; CL package::symbol — the code DOM's CL-qualified name test, read
       ;; in code-query's door alone (PARSER:*CL-QUALIFIED-NAMES*); the
-      ;; node's model resolves it (CL-QUALIFIED-NAME-MATCHES-P, internal record plan-0365)
+      ;; node's model resolves it (CL-QUALIFIED-NAME-MATCHES-P, internal record of 2026-11-18)
       ((and (consp test) (eq (car test) :cl-qualified))
        (and (eq (node-type node) principal-type)
             (cl-qualified-name-matches-p node (second test) (third test))))
@@ -3018,7 +3246,7 @@
            ;; …and XPath 4.0's `xnode()' (PARSER:XNODE-TYPE), as a step's
            ;; node test: spec:xpath-40#node-tests “Node Tests”, `xnode()
            ;; matches any XNode', and every node navigated here is one, so
-           ;; it selects what node() selects (internal record plan-0209 S2)
+           ;; it selects what node() selects (internal record of 2026-11-12 S2)
            ((:node :xnode)
             (case axis
               ((:attribute :namespace) (eq (node-type node) principal-type))
@@ -3048,7 +3276,8 @@
            ;; The Name's KIND and the resolved default namespace go
            ;; down with it: an unprefixed AttributeName is in NO
            ;; namespace, an unprefixed ElementName in the default
-           ;; element/type namespace (XPath 3.1 §2.5.5.3/§2.5.5.4 @element-type-namespace; see
+           ;; element/type namespace (XPath 3.1 §2.5.5.3 Element Test,
+           ;; XPath 3.1 §2.5.5.5 @element-type-namespace Attribute Test; see
            ;; %KIND-TEST-NAME-MATCHES-P, 2026-09-06).
            (:element (and (eq (node-type node) :element)
                           (or (null (third test))
@@ -3094,7 +3323,8 @@
            ;; schema-element(N) / schema-attribute(N): the node must
            ;; have been VALIDATED — an unvalidated node has no
            ;; declaration to be tested against, whatever its name
-           ;; (XPath 3.1 §2.5.5.6). The expression side (eval.lisp's
+           ;; (XPath 3.1 §2.5.5.4 Schema Element Test, XPath 3.1 §2.5.5.6
+           ;; Schema Attribute Test). The expression side (eval.lisp's
            ;; SCHEMA-KIND-TEST-MATCHES-P) has always required it; the
            ;; pattern side matched a stripped copy by name alone
            ;; (2026-09-04).
@@ -3105,7 +3335,8 @@
             (%schema-kind-test-matches-p node :attribute "untypedAtomic" (third test)
                                          default-element-namespace))
            (:namespace-node (eq (node-type node) :namespace))
-           ;; document-node(T) — XPath 3.1 §2.5.5.4 @document-node-test: matches a document
+           ;; document-node(T) — XPath 3.1 §2.5.5.2 @document-node-test (Matching
+           ;; an ItemType and an Item): matches a document
            ;; node whose children are EXACTLY ONE element node (plus
            ;; comments and PIs) that satisfies T. The expression side
            ;; (CHECK-ITEM-TYPE) has said so since its review probe; this
@@ -3148,7 +3379,7 @@
    The HOST's door: an external identifier the trust refuses
    (*TRUST-EXTERNAL*, NIL unless the caller grants it) reaches a caller
    no engine door stands in front of as err:FODC0016, an ERROR
-   (CALL-WITH-REFUSAL-AS-ERROR; internal record plan-0453, decision 726)."
+   (CALL-WITH-REFUSAL-AS-ERROR; internal record of 2026-11-22, decision of 2026-11-21)."
    (call-with-refusal-as-error "dom:parse-xml"
                                (lambda () (scaffold-parse source :location location))))
 
@@ -3182,9 +3413,11 @@
 ;;; that reads trees from one library loads that one backend itself.
 ;;;
 ;;; WHAT THIS SECTION IS FOR. Optionality has a failure mode, and it is
-;;; quiet. /impl reaches the cxml-stp LIBRARY (through /xquery), so
-;;; `cxml-stp:make-builder` reads and parses perfectly well in an image
-;;; with no STP backend; nothing complains until the first navigator
+;;; quiet. A caller's image can hold the cxml-stp LIBRARY without its
+;;; backend (until 2026-10-02 /impl reached it through /xquery; today
+;;; anything that loads cxml-stp itself), so `cxml-stp:make-builder`
+;;; reads and parses perfectly well in an image with no STP backend;
+;;; nothing complains until the first navigator
 ;;; generic reaches an stp: node, and what it says then is
 ;;; NO-APPLICABLE-METHOD on a printed tree — an error about CLOS
 ;;; dispatch, naming neither the cause nor the fix. Measured
@@ -3217,7 +3450,7 @@
     ("RUNE-DOM" . "cl-xml-vocabularies/dom-fxml")
     ("DOM"      . "cl-xml-vocabularies/dom-cxml")
     ;; the fourth, cl-html5-parser's tree (dom-html5): a foreign node to
-    ;; FOREIGN-NODE-P as the three are (internal record plan-0382)
+    ;; FOREIGN-NODE-P as the three are (internal record of 2026-11-19)
     ("HTML5-PARSER" . "cl-xml-vocabularies/dom-html5"))
   "(PACKAGE-NAME-PREFIX . SYSTEM) for the host-tree libraries whose
    navigator backend is optional.
@@ -3236,7 +3469,7 @@
    a backend library's leaf class can be homed in an internal package
    while its ancestors carry the public one."
   (loop for class in (ignore-errors
-                      (sb-mop:class-precedence-list (class-of object)))
+                      (host:class-precedence-list (class-of object)))
         for pkg = (let ((n (class-name class)))
                     (and n (symbol-package n) (package-name (symbol-package n))))
         thereis (and pkg

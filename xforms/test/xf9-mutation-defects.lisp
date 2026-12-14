@@ -1,9 +1,9 @@
-;;;; xforms/test/xf9-mutation-defects.lisp — XF9 (internal record plan-0736, decision 1261):
+;;;; xforms/test/xf9-mutation-defects.lisp — XF9 (internal record of 2026-12-03, decision of 2026-12-03):
 ;;;; what the XForms actions leave in the instance data where an edit of the
 ;;;; shared layer (DOM:APPLY-CHANGE) was right and the action round it was
 ;;;; not. Each expected value is XForms 1.1's, its sentence in the label; the
 ;;;; census the cells were drawn from is
-;;;; internal record plan-0736 (instruments/census.lisp).
+;;;; internal record of 2026-12-03.
 
 (in-package #:cl-xml-vocabularies-xforms/test)
 
@@ -175,7 +175,7 @@
          :test #'equal))
 
 (defun test-xquery-reader-xf9-mutation-defects ()
-  "XF9 (internal record plan-0736, decision 1261): the XForms actions whose edit was right and
+  "XF9 (internal record of 2026-12-03, decision of 2026-12-03): the XForms actions whose edit was right and
    whose report, order or missing rule was not."
   (format t "~%--- XF9: the actions round the shared edits ---~%")
   (test-xf9-delete)

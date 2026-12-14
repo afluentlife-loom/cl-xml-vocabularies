@@ -1,4 +1,4 @@
-;;;; xforms/src/scene-player.lisp — the HEADLESS scene player (internal record plan-0254 H7;
+;;;; xforms/src/scene-player.lisp — the HEADLESS scene player (internal record of 2026-11-15 H7;
 ;;;; the note docs/backlog/xforms-scene.xhtml §3.5).
 ;;;;
 ;;;; What a device player does, without a device: it applies scene frames
@@ -21,7 +21,7 @@
 (in-package #:cl-xml-vocabularies-xforms)
 
 (defstruct (scene-node (:copier nil))
-  "One item: its SVG local name (a sensor's \"s:NODE\", internal record plan-0572); its
+  "One item: its SVG local name (a sensor's \"s:NODE\", internal record of 2026-11-26); its
    attributes as (QNAME . VALUE), s:id left out, in codepoint order; its own
    text; its parent's id; its children's ids in order."
   name (attrs '()) (text "") parent (children '()))
@@ -29,7 +29,7 @@
 (defstruct (scene-player (:constructor make-scene-player ()) (:copier nil))
   "A headless player's retained tree: items by stable id, the root's id, and
    the revision of the last frame applied (-1 before any). And what is the
-   player's own, never a frame's (scene-sensors.lisp, internal record plan-0572): each
+   player's own, never a frame's (scene-sensors.lisp, internal record of 2026-11-26): each
    sensor's state by id, and the ids of the sensors active now, which grab
    every pointer sample until the release."
   (nodes (make-hash-table :test #'equal)) (root nil) (revision -1)
@@ -40,7 +40,7 @@
    (gap :initarg :gap :initform nil :reader scene-frame-refused-gap-p
         :documentation "True when the frame came after a missed one: ask the producer for a full frame."))
   (:report (lambda (c s) (format s "scene frame refused: ~a" (scene-frame-refused-reason c))))
-  (:documentation "A frame a player will not apply (internal record plan-0254 H7). Nothing of
+  (:documentation "A frame a player will not apply (internal record of 2026-11-15 H7). Nothing of
    it has been applied when this is signalled."))
 
 (defun scene-player-copy (player)
@@ -94,7 +94,7 @@
                  (unless id (refuse "an inserted element with no s:id"))
                  (when (gethash id nodes) (detach id) (drop id))
                  (setf (gethash id nodes)
-                       ;; a sensor is named s:NODE, an SVG element by its local name (internal record plan-0572)
+                       ;; a sensor is named s:NODE, an SVG element by its local name (internal record of 2026-11-26)
                        (make-scene-node :name (if (equal (nav:namespace-uri e) +scene-namespace-uri+)
                                                   (format nil "s:~a" (nav:local-name e))
                                                   (nav:local-name e))
@@ -171,7 +171,7 @@
     (with-output-to-string (o)
       (labels ((w (id rootp)
                  (let* ((n (gethash id nodes))
-                        ;; a sensor's name is qualified already, s:NODE (internal record plan-0572)
+                        ;; a sensor's name is qualified already, s:NODE (internal record of 2026-11-26)
                         (q (if (find #\: (scene-node-name n)) (scene-node-name n) (format nil "svg:~a" (scene-node-name n)))))
                    (format o "<~a" q)
                    (when rootp
@@ -202,7 +202,7 @@
 (defun scene-player-keyed (player)
   "The items a user can act on: one plist per item with an s:key, in
    document order — :key (the feed key events go back to), :id, :element,
-   :label (its s:label, NIL for none: internal record plan-0254 H8) and :text (its own text
+   :label (its s:label, NIL for none: internal record of 2026-11-15 H8) and :text (its own text
    and its descendants', joined)."
   (let ((nodes (scene-player-nodes player)))
     (labels ((text (id)

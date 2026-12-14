@@ -19,7 +19,7 @@
 ;;;; run on the measuring thread (%PEAK-DURING).
 ;;;;
 ;;;; The gate runs GATE in a fresh child SBCL (verify-everything's
-;;;; STREAMING-MEMORY-SUITE, WSL day9 item 00): GATE's third value, its
+;;;; STREAMING-MEMORY-SUITE, the x86-64 Linux machine day9 item 00): GATE's third value, its
 ;;;; rows, is read back from the child's printed result.
 ;;;;
 ;;;; GATE (suite streaming-memory): held at 50 and 100 MB, bounded and
@@ -58,8 +58,8 @@
    SELECT that opens with xsl:function declarations has them placed at
    the top level and the rest measured as above (G25, 2026-10-25: a
    stylesheet function in a map operand), or with named templates
-   (internal record plan-0721 H12: a template called with a streamed with-param), or with
-   accumulators, which the source document then uses (internal record plan-0731 H12:
+   (internal record of 2026-12-02 H12: a template called with a streamed with-param), or with
+   accumulators, which the source document then uses (internal record of 2026-12-03 H12:
    accumulator-after; `#all' is none where none is declared)."
   (let* ((close (cond ((eql 0 (search "<xsl:function" select)) "</xsl:function>")
                       ((eql 0 (search "<xsl:template" select)) "</xsl:template>")
@@ -110,11 +110,11 @@
    holds; LIVE does not, and is what the bounded-memory gate judges.
 
    The sampler TIMES the full GC; the MEASURING THREAD runs it, delivered by
-   INTERRUPT-THREAD at that thread's next safe point (WSL day9 item 00,
+   INTERRUPT-THREAD at that thread's next safe point (the x86-64 Linux machine day9 item 00,
    2026-10-22). Until then the sampler ran (sb-ext:gc :full t) itself,
    beside the stream's producer and consumer: gate m10i (arm64 macOS, SBCL
    2.6.9) died there once, `misuse of mprotect() on dynamic space', in
-   %SS-REFILL under this function. Measured on WSL against the gate's
+   %SS-REFILL under this function. Measured on the x86-64 Linux machine against the gate's
    falsifications, the same judgement either way: the bounded selects held
    1.1-2.2 MB at 50 and 100 MB (0.8-2.4 MB before), and the whole-document
    hold `count(account/t/(n | m))' read 599 MB / 1.19 GB (568 MB / 1.17 GB
@@ -180,7 +180,7 @@
    temporary directory and named by its process id. The documents' names
    are fixed (streaming-memory-50.xml …), so two images measuring at once
    in one temporary directory — two gates on one gate host, or a gate
-   beside a hand run — wrote each other's input: measured 2026-10-22 (WSL
+   beside a hand run — wrote each other's input: measured 2026-10-22 (the x86-64 Linux machine
    day9 item 00), a child died of SCAFFOLD-ERROR mid-document."
   (merge-pathnames (format nil "streaming-memory-~d/" (sb-unix:unix-getpid))
                    (uiop:temporary-directory)))
@@ -370,18 +370,18 @@
    CS2's group body: an xsl:for-each over current-group() run on each
    member as it passes, a grounded population (copies, a group's worth
    held), and xsl:sequence collected over a grounded select, and
-   internal record plan-0712's composite grouping key, the group door's own (until then
-   the tree path: a whole-document snapshot), and internal record plan-0712's filter of a
+   internal record of 2026-12-02's composite grouping key, the group door's own (until then
+   the tree path: a whole-document snapshot), and internal record of 2026-12-02's filter of a
    filter, the one filter it is, and its for expression over a grounded
    binding, the simple map it is, and its grounded selection over a square
    array constructor, the copies kept in a member — the members are
    HELD, as the array asks; counted here, they hold one row at a time —
    and its map constructor with two consuming entries, computed in one
    pass per item, and its validated xsl:copy-of, each node's copy
-   validated as it arrives, and internal record plan-0717's tee: two kernels in one
+   validated as it arrives, and internal record of 2026-12-02's tee: two kernels in one
    xsl:fork, one an fn:outermost and one a map over string() that each
    handed its items over open, walked as the copy-of map and the
-   outermost walk they equal, and internal record plan-0717's sequences kept as items: a
+   outermost walk they equal, and internal record of 2026-12-02's sequences kept as items: a
    typed variable holding a map of data(.) over a descendant step, each
    item absorbed where it may nest, and an xsl:on-empty's collected child
    path, each item the walk's own snapshot, and its set operator beside
@@ -394,7 +394,7 @@
    through, and an xsl:fork there, its operands the body's own, and a
    per-member xsl:for-each at the top of a group body writing into an
    element, and an xsl:choose in a group body decided at its first member,
-   the untaken branch's operands not read, and internal record plan-0721's stylesheet
+   the untaken branch's operands not read, and internal record of 2026-12-02's stylesheet
    function whose parameter is atomic, its streamed argument absorbed,
    and its recursive function called on the context node, its body run
    with the node as focus, and its fn:has-children beside a kernel,
@@ -407,11 +407,11 @@
    kept as the walk's own snapshots, and its map of copies over a
    group's members, a copy (a group's copies held, 100 rows), and its
    path-step function inlined, its path spliced, and its conditional
-   decided first, the chosen branch through the door, and internal record plan-0722's
+   decided first, the chosen branch through the door, and internal record of 2026-12-03's
    stylesheet function call in a positional predicate, position-only,
    and its motionless predicate that reads the position, counted, and
    its path ending in a sequence of atomic steps, walked as its map, and
-   its xsl:map-entry keys over a streamed item, absorbed, and internal record plan-0731's
+   its xsl:map-entry keys over a streamed item, absorbed, and internal record of 2026-12-03's
    fn:insert-before as a path's first step, walked as a union, and an
    inlined function whose node parameter of one item is converted by the
    walk, and one as an expression step after a striding prefix, a map,
@@ -437,9 +437,9 @@
                            "exists(one-or-more(account/t))"
                            "count(remove(account/t, 1))"))
     ;; GR1's control at 20 -> 40 MB, as F2's and the drain's (2026-12-01,
-    ;; i384): internal record plan-0685 made its tree route fast enough to end before the
+    ;; i384): internal record of 2026-12-01 made its tree route fast enough to end before the
     ;; sampler's first full GC at 5 -> 10 MB, reading HELD 0 and 0.
-    ;; internal record plan-0717 H5: each item the walk's own fn:snapshot, through the
+    ;; internal record of 2026-12-02 H5: each item the walk's own fn:snapshot, through the
     ;; expression door (:KERNEL), no degrade
     (:claim "GR1" :door :kernel :control-sizes (20 40)
      :selects (("<xsl:element name='a'><xsl:sequence select=\"account/t[@v = '0.00']/n\"/><xsl:on-empty>none</xsl:on-empty></xsl:element>"
@@ -465,7 +465,7 @@
    024, and -021's empty selection), each item snapshotted as it is
    delivered. That route COLLECTS its items, so it holds O(results); the
    cells select one row in 99,700 (@v = '0.00': 5 rows at 50 MB, 10 at
-   100 MB) or none, so HELD is O(depth). Since internal record plan-0717 H5 each item's
+   100 MB) or none, so HELD is O(depth). Since internal record of 2026-12-02 H5 each item's
    snapshot is the walk's own (snapshot(select) through the expression
    door, :KERNEL), no degrade at all; until then the per-item snapshot was
    a counted degrade, the door :TRANSMISSION.
@@ -545,7 +545,7 @@
    M1, 2026-10-24) by %CLAIM-CELLS, each with its own control on its own
    route. (values PASS FAIL ROWS): ROWS are RUN's, the streamed runs'
    (SELECT SIZE ROUTE PEAK HELD DEGRADES DOORS VALUE) — what the gate,
-   which runs this in a child (WSL day9 item 00), reads back."
+   which runs this in a child (the x86-64 Linux machine day9 item 00), reads back."
   (format t "~&--- streaming memory (G1) ---~%")
   (let ((pass 0) (fail 0) (measured '()))
     (flet ((cell (ok label)

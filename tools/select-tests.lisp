@@ -390,7 +390,7 @@
       ;;    repository for heddle, its own library, and a file that is
       ;;    not here selects nothing. src/text/ is the same shape — no
       ;;    set is called `text', and three carry it as a component.
-      (let ((s (selection-for-files (list "src/text/case-mapping.lisp"))))
+      (let ((s (selection-for-files (list "src/text/owned-unicode.lisp"))))
         (dolist (expected '("expand-text" "unparsed-text" "unparsed-text-lines"))
           (check (member expected (selection-xslt30 s) :test #'equal)
                  (format nil "src/text/ should select ~a, selected ~a"

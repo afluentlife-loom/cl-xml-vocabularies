@@ -9,10 +9,10 @@
 ;;;; but src/fn, src/types, src/protocol, src/array and src/map load BELOW
 ;;;; it and raised their coded refusals as bare CL:ERROR strings —
 ;;;; SIMPLE-ERRORs whose code only a scrape of the message could find. Until
-;;;; internal record plan-0640 (decision 1082) the class did not follow the code anywhere:
+;;;; internal record of 2026-12-01 (decision of 2026-11-29) the class did not follow the code anywhere:
 ;;;; EVAL-ERROR made every non-static code an XPATH-DYNAMIC-ERROR (XPTY0004
 ;;;; included), XPATH-TYPE-ERROR made every code a type error (XPST0081
-;;;; included), and the bare strings made SIMPLE-ERRORs (internal record plan-0622 F5). The
+;;;; included), and the bare strings made SIMPLE-ERRORs (internal record of 2026-11-29 F5). The
 ;;;; kind is decided here, once; the class each kind is, by src/eval
 ;;;; (EVAL::CODE-CONDITION-CLASS), which CODED-ERROR asks at run time.
 
@@ -79,8 +79,8 @@
 (defvar *code-condition-class-finder* nil
   "src/eval's CODE-CONDITION-CLASS, a code to the condition class it raises:
    its symbol, filled by the evaluator, which loads after this file; NIL
-   when it is not loaded (a system below it used alone). Until internal record plan-0747
-   (decision 1276) looked up by name.")
+   when it is not loaded (a system below it used alone). Until internal record of 2026-12-04
+   (decision of 2026-12-04) looked up by name.")
 
 (defun coded-error (control &rest arguments)
   "Signal what (ERROR CONTROL . ARGUMENTS) signals — the same report, from
@@ -90,7 +90,7 @@
    that code, its CODE slot the code
    as a keyword, as EVAL-ERROR fills it. The call shape is CL:ERROR's with a
    string, so a bare coded raise below src/eval becomes this one by its
-   head alone (internal record plan-0640). When src/eval is not loaded (a system below it
+   head alone (internal record of 2026-12-01). When src/eval is not loaded (a system below it
    used alone) or CONTROL names no code, a SIMPLE-ERROR, as before."
   (let* ((code (error-string-code control))
          (class (and code *code-condition-class-finder*

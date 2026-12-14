@@ -890,7 +890,7 @@ b")
                 ;; a keyword, as RUN-OURS' codes are: the Java backend
                 ;; answers "XPTY0004" where the SaxonC binding answered no
                 ;; code at all, and CLASSIFY-ONE compares with EQUAL
-                ;; (internal record plan-0402: seven ledger entries read :CODE-MISMATCH
+                ;; (internal record of 2026-11-20: seven ledger entries read :CODE-MISMATCH
                 ;; on :XPTY0004 against "XPTY0004")
                 :code (or (let ((code (ignore-errors (sdiff:saxon-error-code c))))
                             (and code (intern (string-upcase code) :keyword)))
@@ -1169,7 +1169,7 @@ b")
    NIL when no Saxon answers — and, second value, the per-backend row it is
    read from, or NIL when it is the entry's one expectation.
 
-   PER BACKEND WHERE THE BACKENDS DIFFER (internal record plan-0407, decision 670(a)). The
+   PER BACKEND WHERE THE BACKENDS DIFFER (internal record of 2026-11-21, decision of 2026-11-20(a)). The
    ledger's expectations were the SaxonC-HE 12.9 binding's; through Saxon-HE
    13.0 for Java nine entries answer otherwise — seven because the Java arm
    carries the code the binding drops, two because 12.9 and 13.0 differ. An
@@ -1204,7 +1204,7 @@ b")
    Entries without :EXPECTED-CLASS (written before 2026-08-23) are
    read as expecting their :CLASS.
 
-   An entry held PER BACKEND (EXPECTATION, internal record plan-0407) is read against
+   An entry held PER BACKEND (EXPECTATION, internal record of 2026-11-21) is read against
    the row of the Saxon backend chosen now, else its one expectation;
    and one that answers otherwise while a backend is chosen is FAILED,
    not changed: its rows pin the oracle as well as the engine, so a
@@ -1307,7 +1307,7 @@ b")
 
    PROMOTE's sibling, and the same human step: the call is the record that
    someone read the backend's answer and agreed it is that backend's, not
-   the engine's, difference (internal record plan-0407: the Java arm carries codes the
+   the engine's, difference (internal record of 2026-11-21: the Java arm carries codes the
    SaxonC binding drops; 12.9 and 13.0 differ on two expressions). The row
    is the backend's own answer, never a class typed by hand. NOTE, when
    given, goes into the entry's header with the line saying what was held."
@@ -1401,7 +1401,7 @@ b")
 
 (defun expectation-cells ()
   "EXPECTATION's cells, which need no Saxon and no ledger file: the names
-   of those that do not hold (internal record plan-0407's pins). One entry held per backend
+   of those that do not hold (internal record of 2026-11-21's pins). One entry held per backend
    for :JAVA, one with only an :EXPECTED-CLASS, one from before
    :EXPECTED-CLASS existed."
   (let ((held '(:class :internal :expected-class :both-refused-uncoded
@@ -1442,7 +1442,7 @@ b")
    wants a human, because a fix and a became-a-different-bug look
    identical from here, and PROMOTE is how the human answers. FAIL
    is reserved for the harness itself failing, the only outcome that
-   means this instrument has stopped measuring — and, since internal record plan-0407,
+   means this instrument has stopped measuring — and, since internal record of 2026-11-21,
    for an entry held PER BACKEND answering other than what was recorded
    for the backend chosen (REPLAY-LEDGER: a Saxon upgrade is named, not
    skipped), and for an EXPECTATION cell that does not hold. The cells

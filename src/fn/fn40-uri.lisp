@@ -39,7 +39,7 @@
 
 (defun %xml-character-code-p (code)
   "Is CODE a character XML 1.0 admits (production [2] Char), or one the
-   4.0 rule adds (PERMITTED-UNDER-40-P, internal record plan-0227) — fn:decode-from-uri is
+   4.0 rule adds (PERMITTED-UNDER-40-P, internal record of 2026-11-14) — fn:decode-from-uri is
    a 4.0 function, so the C0 controls XML 1.1 admits decode as themselves
    (QT4 decode-from-uri-19: `%01' is U+0001)."
   (or (= code #x9) (= code #xA) (= code #xD)
@@ -63,7 +63,7 @@
    decode-from-uri-14 and -15 expect `%ü!' to leave the `!' and `%üü' to
    leave one `ü' — the two octets of the first `ü' are what is consumed.
    The draft's own examples are all ASCII and do not tell the two apart."
-  (let* ((source (sb-ext:string-to-octets value :external-format :utf-8))
+  (let* ((source (text:encode-string value))
          (octets (make-array (length source) :element-type '(unsigned-byte 8)
                                              :adjustable t :fill-pointer 0))
          (i 0) (n (length source)))
@@ -175,12 +175,17 @@
         ((member scheme +uri-non-hierarchical-schemes+ :test #'string-equal) :non-hierarchical)))
 
 (defun %uri-option (options name)
-  "The boolean option NAME of a URI function's $options map, false when
-   the map is empty, absent or silent on it."
+  "The boolean option NAME of a URI function's $options map, false when the map is empty,
+   absent or silent on it. spec:fn-40#func-parse-uri “7.6.2 fn:parse-uri” and
+   spec:fn-40#func-build-uri “7.6.3 fn:build-uri” declare each `Type: xs:boolean', and the
+   value is converted to it (spec:fn-40#options “1.7 Options”) by the converter every
+   option shares (%OPTION-BOOLEAN over %OPTION-COERCED). Until 2026-12-06 it was read by its
+   effective boolean value: the string 'false', xs:untypedAtomic('false') and 1 turned the
+   option ON, () off, and an array or a map was FORG0006 (internal record of 2026-12-06, decisions of 2026-12-05 and
+   1326)."
   (let ((options (if (and (consp options) (null (cdr options))) (car options) options)))
     (and (xm:xdm-map-p options)
-         (let ((v (xm:map-lookup options name)))
-           (and v (effective-boolean-value v) t)))))
+         (%option-boolean options name "fn:parse-uri" nil))))
 
 (defun %default-port-p (scheme port)
   (let ((known (cdr (assoc scheme +uri-default-ports+ :test #'string-equal))))
@@ -555,14 +560,14 @@
    fragment.' The scheme and its delimiter — a colon for a
    non-hierarchical URI, `://' otherwise (the draft of 11 November 2026:
    `The unc-path option was dropped', and with it the `:////' delimiter
-   the draft of 28 October gave file under unc-path, internal record plan-0328);
+   the draft of 28 October gave file under unc-path, internal record of 2026-11-16);
    the authority (%BUILD-URI-AUTHORITY); the path (%BUILD-URI-PATH); the
    query after `?' (%BUILD-URI-QUERY); the fragment after `#', escaped
    (`That is “[#0-#20%\\#\\[\\]]”'). The uri field is ignored. An
    undescribed option is XPTY0004 (%OPTIONS-MAP-40, X45a), but the dropped
    `unc-path', which this implementation recognizes with no effect and a
    warning, refused under DOM:*STRICT-READINGS* (+RECOGNIZED-DROPPED-OPTIONS+;
-   internal record plan-0337, decision 542): QT4 fn-build-uri-020 / -023 pass it."
+   internal record of 2026-11-16, decision of 2026-11-16): QT4 fn-build-uri-020 / -023 pass it."
   (%options-map-40 options "build-uri" "fn:build-uri")
   (let* ((parts (if (and (consp parts) (null (cdr parts))) (car parts) parts))
          (scheme (%uri-field-string parts "scheme"))

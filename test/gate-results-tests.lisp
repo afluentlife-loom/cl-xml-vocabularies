@@ -251,7 +251,7 @@
    +SUITE-SCOPED-CACHES+.")
 
 (defun retained-cells ()
-  "The gate's suite boundary (internal record plan-0101, 2026-11-06): after an outermost
+  "The gate's suite boundary (internal record of 2026-11-06, 2026-11-06): after an outermost
    suite RUN-SUITE-FN empties the suite-scoped caches and prints what the
    suite left behind after a full GC. A planted suite leaves 32 MB in a
    global and the RETAINED line grows by it; one that leaves only garbage
@@ -321,11 +321,16 @@
           (planted-run "plan-0101-nested" (lambda () (values 1 0)) :depth 1)
         (cell "a suite run inside a suite has no boundary: no RETAINED line"
               (and (null growth) (not (search "RETAINED" text)))))
-      (cell "the gate's scoped caches are the three internal record plan-0101 measured"
+      ;; internal record of 2026-11-06 measured the first three; i419 (2026-12-06) measured
+      ;; spec-links' three after the decisions-register suite (165 MB).
+      (cell "the gate's scoped caches are the six measured (internal record of 2026-11-06's three, spec-links' three)"
             (equal (mapcar (lambda (e) (list (first e) (second e))) (symbol-value caches))
                    '(("SPEC-QUERIES" "*DOCUMENTS*")
                      ("CL-XML-VOCABULARIES/SPEC-PROSE" "*STRIPPED-CACHE*")
-                     ("CODE-DOCUMENT" "*DOCUMENTS*"))))
+                     ("CODE-DOCUMENT" "*DOCUMENTS*")
+                     ("SPEC-LINKS" "*DOCUMENTS*")
+                     ("SPEC-LINKS" "*TEXTS*")
+                     ("SPEC-LINKS" "*IDS*"))))
       (let ((text (with-output-to-string (s)
                     (funcall report :stream s :peak-suite "c"
                                     :readings (list (list "c" (* 300 mb) (* 100 mb) nil)
@@ -365,10 +370,10 @@
                  (search " pc=0x" s))))
         (uiop:split-string output :separator (string #\Newline))))
 
-(defun %crashed (preludes)
+(defun %crashed (preludes &key (entry "RUN") args)
   "RUN-SUITE-IN-CHILD-RETRYING over test/child-death-fixture.lisp, PRELUDES
-   per attempt, inside a scratch results stream's open suite: (:VALUES …
-   :OUTPUT … :XML … :ROOT … :LOGS (files left))."
+   per attempt, ENTRY (ARGS…) its entry, inside a scratch results stream's
+   open suite: (:VALUES … :OUTPUT … :XML … :ROOT … :LOGS (files left))."
   (let* ((dir (scratch "crash/"))
          (file (scratch "crash.xml"))
          (output nil) (values nil))
@@ -382,6 +387,7 @@
                                    (funcall (%verify "RUN-SUITE-IN-CHILD-RETRYING")
                                             "fixture" "test/child-death-fixture.lisp"
                                             "CHILD-DEATH-FIXTURE" '()
+                                            :entry entry :args args
                                             :preludes preludes :log-directory dir)))))
       (gr:end-suite (or (first values) 0) (or (second values) 0))
       (gr:total 0 0 0)
@@ -392,7 +398,7 @@
 
 (defun crash-cells ()
   "A suite's child that dies is retried once, reported verbatim, kept as a
-   log, and recorded as <runtime-crash> (WSL day9 item 00): each cell is one
+   log, and recorded as <runtime-crash> (the x86-64 Linux machine day9 item 00): each cell is one
    of the item's falsifications, run against a real child SBCL."
   (let ((out '())
         (start (grammar)))
@@ -427,6 +433,20 @@
         (cell "a child that prints no result form: RED, and the reason says so"
               (and (equal (getf r :values) '(0 1))
                    (search "exited 0 without printing a CHILD-RESULT form" (getf r :output)))))
+      ;; internal record of 2026-12-07 (decision of 2026-12-07): an entry that answers ONE plist, as
+      ;; code-dom-transform's RUN does, reads as counts, not as a death
+      (let ((r (%crashed '() :entry "RUN-PLIST")))
+        (cell "a child that answers a plist (:pass 3 :fail 0): counts (3 0 NIL), no crash recorded, no log kept"
+              (and (equal (getf r :values) '(3 0 nil))
+                   (zerop (crashes r)) (null (getf r :logs))
+                   (not (search "RUNTIME CRASH" (getf r :output)))
+                   (search "a plist answer" (getf r :output)))))
+      (let ((r (%crashed '() :entry "RUN-PLIST" :args '(:fail 2))))
+        (cell "a child that answers a plist with 2 failures: counts (3 2 NIL), each failure printed as the gate image prints it, no crash"
+              (and (equal (getf r :values) '(3 2 nil))
+                   (zerop (crashes r))
+                   (search "[fixture FAIL] planted 1 :DETAIL" (getf r :output))
+                   (search "[fixture FAIL] planted 2 :DETAIL" (getf r :output)))))
       (let ((r (%crashed (list +lose+))))
         (cell "a real lose(): the fatal line and its message, frames, then the retry passes"
               (and (equal (subseq (getf r :values) 0 2) '(3 0))
@@ -436,6 +456,105 @@
                    (search "injected fatal for the gate" (getf r :xml))))))
     (nreverse out)))
 
+(defun %observed-case-sets (thunk &key (observe t))
+  "(values SETS VALUES): THUNK's values, run with the harness's
+   *CASE-OBSERVER* one that keeps each set as the gate's flush writes it
+   (VERIFY::%FLUSH-PENDING-CASES) — (CORPUS SET RECORDS DIGESTS), each record
+   in CASE-RECORD's long form with a CONDITION code named by CASE-RAISE-CODE,
+   DIGESTS ((NAME . DIGEST) …) of the *CASE-VALUES* it reads in the set's
+   extent (CASE-VALUE-DIGEST), by name — or with no observer (OBSERVE NIL).
+   No results stream is written meanwhile (internal record of 2026-12-07)."
+  (flet ((test-symbol (name) (find-symbol name "CL-XML-VOCABULARIES/TEST")))
+    (let* ((case-values (test-symbol "*CASE-VALUES*"))
+           (digest (test-symbol "CASE-VALUE-DIGEST"))
+           (raise (test-symbol "CASE-RAISE-CODE"))
+           (record (test-symbol "CASE-RECORD"))
+           (sets '())
+           (observer (lambda (corpus set records)
+                       (push (list corpus set
+                                   (mapcar (lambda (r)
+                                             (let ((r (funcall record r)))
+                                               (if (typep (third r) 'condition)
+                                                   (list* (first r) (second r) (funcall raise (third r))
+                                                          (nthcdr 3 r))
+                                                   r)))
+                                           records)
+                                   (sort (mapcar (lambda (v)
+                                                   (cons (first v) (funcall digest (second v) (third v))))
+                                                 (symbol-value case-values))
+                                         #'string< :key #'car))
+                             sets)))
+           (values (let ((gr:*results* nil))
+                     (progv (list (test-symbol "*CASE-OBSERVER*")) (list (and observe observer))
+                       (multiple-value-list (funcall thunk))))))
+      (values (reverse sets) values))))
+
+(defun %child-case-sets-run (entry &key prelude (observe t))
+  "(values SETS VALUES OUTPUT): RUN-SUITE-IN-CHILD-RETRYING over
+   test/child-case-sets-fixture.lisp's ENTRY in a real child SBCL with the
+   test system, its sets as this image's observer saw them
+   (%OBSERVED-CASE-SETS; none when OBSERVE is NIL), its values and the
+   output it relayed. PRELUDE, a falsification arm, runs before ENTRY in
+   both attempts (internal record of 2026-12-07)."
+  (let ((dir (scratch "child-case-sets/"))
+        (output ""))
+    (ensure-directories-exist dir)
+    (multiple-value-bind (sets values)
+        (%observed-case-sets
+         (lambda ()
+           (let ((vs '()))
+             (setf output (with-output-to-string (*standard-output*)
+                            (setf vs (multiple-value-list
+                                      (funcall (%verify "RUN-SUITE-IN-CHILD-RETRYING")
+                                               "child-case-sets" "test/child-case-sets-fixture.lisp"
+                                               "CHILD-CASE-SETS-FIXTURE" '("cl-xml-vocabularies/test")
+                                               :entry entry
+                                               :preludes (and prelude (list prelude prelude))
+                                               :log-directory dir)))))
+             (values-list vs)))
+         :observe observe)
+      (values sets values output))))
+
+(defun child-case-sets-cells (&key prelude)
+  "A suite run in a CHILD hands its case records to the gate's observer as it
+   would in the gate's image (internal record of 2026-12-07: gate i420b's case-register lost
+   scxml's set when internal record of 2026-12-07 moved it into a child). The fixture's two sets
+   run here first, then through RUN-SUITE-IN-CHILD-RETRYING in a real child;
+   the observer must see the same sets, the same records and the same
+   digests of the failing values. PRELUDE, an arm, is run in each child
+   before its entry (internal record of 2026-12-07's instruments/arms.lisp)."
+  ;; the gate image has the test system; standalone, through the project's
+  ;; helper (loaded by this file's SAXON-PROCESSOR-CELLS block, below)
+  (unless (find-package "CL-XML-VOCABULARIES/TEST")
+    (funcall (find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/test"))
+  (load (here "test/child-case-sets-fixture.lisp"))
+  (let ((out '())
+        (expected (%observed-case-sets (find-symbol "SETS" "CHILD-CASE-SETS-FIXTURE"))))
+    (flet ((cell (name ok) (push (list name (and ok t)) out))
+           (records (sets) (mapcar (lambda (s) (subseq s 0 3)) sets))
+           (digests (sets) (mapcar #'fourth sets)))
+      (multiple-value-bind (sets values output) (%child-case-sets-run "RUN" :prelude prelude)
+        (cell "a child's case sets reach the parent's observer as in-image: both sets, a plain pass, a pass with its code, a :FAIL, a skip whose reason holds a line break, a condition's code named"
+              (and (= 2 (length expected))
+                   (equal (records sets) (records expected))))
+        (cell "a child's :FAIL keeps its value: the parent's digest of `wrong' is the in-image digest"
+              (and (assoc "wrong" (fourth (first expected)) :test #'equal)
+                   (equal (digests sets) (digests expected))))
+        (cell "a child that carries sets answers the values its entry answered, (3 2 1), its line relayed"
+              (and (equal values '(3 2 1))
+                   (search "child-case-sets-fixture ran" output))))
+      (multiple-value-bind (sets values) (%child-case-sets-run "RUN-PLIST" :prelude prelude)
+        (cell "a child whose entry answers a plist carries its sets too: counts (3 0 NIL), both sets"
+              (and (equal values '(3 0 nil))
+                   (equal (records sets) (records expected)))))
+      (let ((base (car (last (funcall (%verify "%CHILD-COMMAND") "f.lisp" "P" '("s") :entry "E" :args '(:a 1)))))
+            (asked (car (last (funcall (%verify "%CHILD-COMMAND") "f.lisp" "P" '("s") :entry "E" :args '(:a 1)
+                                       :case-sets t)))))
+        (cell "with no parent observer a child is not asked for its sets (its form names no collector); with one it is"
+              (and (not (search "CALL-COLLECTING-CASE-SETS" base))
+                   (search "CALL-COLLECTING-CASE-SETS" asked)))))
+    (nreverse out)))
+
 (defun %mb-after (needle text)
   "The integer just after NEEDLE in TEXT, or NIL."
   (let ((at (search needle text)))
@@ -443,7 +562,7 @@
 
 (defun child-peak-cells ()
   "A suite run in a CHILD SBCL is reported with the child's OWN peak, not
-   the parent's (decision 289, internal record plan-0207): the child samples its heap and
+   the parent's (decision of 2026-11-12, internal record of 2026-11-12): the child samples its heap and
    prints CHILD-PEAK, the gate prints `CHILD PEAK: LABEL N MB of M MB',
    and that suite's RETAINED line says `peak N MB in its child'. Run
    against a real child holding 256 MB (test/child-death-fixture.lisp's
@@ -498,7 +617,7 @@
     (nreverse out)))
 
 (defun reload-census-cells ()
-  "The reload census (decision 320, internal record plan-0214): a system already loaded in
+  "The reload census (decision of 2026-11-12, internal record of 2026-11-13): a system already loaded in
    the gate image and loaded again is named and makes the suite
    system-reloads red. RELOADED-SYSTEMS on built tables (a reload; a first
    load and a cleared system are not); NOTE-SYSTEM-RELOADS against a
@@ -578,7 +697,7 @@
   '(("tools/perf-ratchet.lisp" "defun %other-sbcl-cpu-percent"
      "names sbcl only to find other SBCL processes in ps's output; starts none")
     ("test/source-parse-tests.lisp" "defun call-with-planted-repository"
-     "the pre-commit hook's read check (internal record plan-0728): a bare SBCL, --no-userinit and no ASDF, that LOADs two source files and writes no FASL, so there is no translation to own"))
+     "the pre-commit hook's read check (internal record of 2026-12-03): a bare SBCL, --no-userinit and no ASDF, that LOADs two source files and writes no FASL, so there is no translation to own"))
   "Forms %SBCL-LAUNCH-FORMS finds that start no SBCL, or one that compiles
    nothing to a FASL: (FILE HEAD WHY).")
 
@@ -604,8 +723,8 @@
    SB-EXT:*RUNTIME-PATHNAME* or the program \"sbcl\" — or it runs
    %CHILD-COMMAND's argv; HEAD its first two tokens (`defun NAME'); OWNER-P
    when the form also names the one owner of a child's FASL translation,
-   CALL-WITH-CHILD-FASL-SCRATCH or its CHILD-FASL-ENVIRONMENT (decision 355,
-   internal record plan-0225). UNREAD, the files a reader error stopped before their end.
+   CALL-WITH-CHILD-FASL-SCRATCH or its CHILD-FASL-ENVIRONMENT (decision of 2026-11-09,
+   internal record of 2026-11-14). UNREAD, the files a reader error stopped before their end.
    Tracked files only (git ls-files): test/ also holds links to the W3C
    corpora."
   (let ((found '()) (unread '()))
@@ -634,10 +753,10 @@
 
 (defun child-scratch-cells ()
   "Every child SBCL the gate starts compiles into a scratch FASL translation
-   of its own, never into the parent's cache (decision 355, internal record plan-0225). A
+   of its own, never into the parent's cache (decision of 2026-11-09, internal record of 2026-11-14). A
    throwaway system is loaded HERE, in the parent; a child then loads it with
    :FORCE — a child's compile of a system the parent loaded, the case that
-   reloaded heddle and 18 systems mid-gate under internal record plan-0214 — through
+   reloaded heddle and 18 systems mid-gate under internal record of 2026-11-13 — through
    RUN-SUITE-IN-CHILD-RETRYING (%CHILD-COMMAND's argv) and through the owner,
    CALL-WITH-CHILD-FASL-SCRATCH, itself, seeded and cold. The parent's FASL
    must keep its write date and the parent's next load of the system must not
@@ -732,7 +851,7 @@
     (nreverse out)))
 
 (defun sigchld-cells ()
-  "A child's exit is seen at once whatever a suite did to SIGCHLD (internal record plan-0248).
+  "A child's exit is seen at once whatever a suite did to SIGCHLD (internal record of 2026-11-15).
    SaxonC's MAKE-PROCESSOR sets SIGCHLD to SIG_DFL; SBCL's PROCESS-WAIT then
    sees an exit only at its 10 s timeout, and the i121a gate crawled through
    gate-results' children for hours. SIG_DFL is set here as SaxonC sets it
@@ -758,9 +877,9 @@
                    (uiop:run-program '("true") :ignore-error-status t :environment environment)
                    (uiop:run-program '("true") :ignore-error-status t))
                (round (* 1000 (- (get-internal-real-time) t0)) internal-time-units-per-second))))
-      ;; decision 1169 (internal record plan-0658 R1): %SIGCHLD-DISPOSITION's buffer holds
+      ;; decision of 2026-12-01 (internal record of 2026-12-01 R1): %SIGCHLD-DISPOSITION's buffer holds
       ;; every struct sigaction it is handed — glibc's on x86-64 is 152
-      ;; bytes, and a 64-byte buffer faulted every WSL image. Read from the
+      ;; bytes, and a 64-byte buffer faulted every the x86-64 Linux machine image. Read from the
       ;; source, so a Mac (whose struct is 16) still sees a shrunk buffer.
       (let ((size (let* ((text (uiop:read-file-string (here "tools/verify-everything.lisp")))
                          (start (search "(defun %sigchld-disposition" text))
@@ -768,14 +887,14 @@
                          (key "(array (sb-alien:unsigned 8) ")
                          (at (and start (search key text :start2 start :end2 end))))
                     (and at (parse-integer text :start (+ at (length key)) :junk-allowed t)))))
-        (cell (format nil "%SIGCHLD-DISPOSITION's sigaction buffer is ~a bytes, at least glibc x86-64's 152 (decision 1169)" size)
+        (cell (format nil "%SIGCHLD-DISPOSITION's sigaction buffer is ~a bytes, at least glibc x86-64's 152 (decision of 2026-12-01)" size)
               (and (integerp size) (>= size 152))))
       (unwind-protect
            (progn
              (clobber)
              ;; a child still alive when PROCESS-WAIT first looks: a bare
-             ;; `true' may exit before it and be reaped at once (internal record plan-0312
-             ;; S1, the Intel: 25 ms at SIG_DFL, and 10,030 ms in this suite)
+             ;; `true' may exit before it and be reaped at once (internal record of 2026-11-16
+             ;; S1, the x86-64 Intel Mac: 25 ms at SIG_DFL, and 10,030 ms in this suite)
              (let ((ms (let ((t0 (get-internal-real-time)))
                          (uiop:run-program '("sleep" "0.1") :ignore-error-status t)
                          (round (* 1000 (- (get-internal-real-time) t0)) internal-time-units-per-second))))
@@ -802,7 +921,7 @@
 
 (defun seed-launch-cells ()
   "A child's scratch is seeded with at most ONE launch, not one per loaded
-   system's root (decision 491, internal record plan-0312; at the base, 47 `cp' launches for
+   system's root (decision of 2026-11-15, internal record of 2026-11-16; at the base, 47 `cp' launches for
    48 roots in an image holding the umbrella and its test system). Every
    process started is counted through SB-EXT:RUN-PROGRAM, which uiop's
    run-program reaches, around one CHILD-FASL-SCRATCH in this image; then
@@ -838,7 +957,7 @@
                               (apply f args))))
       (unwind-protect
            (multiple-value-bind (n manifest) (seeded)
-             (cell (format nil "the owner's seeding: ~d root~:p, ~d launch~:*~[es~;~:;es~], at most one (decision 491)" roots n)
+             (cell (format nil "the owner's seeding: ~d root~:p, ~d launch~:*~[es~;~:;es~], at most one (decision of 2026-11-15)" roots n)
                    (and (>= roots 2) (<= n 1)))
              (sb-int:encapsulate clone 'plan-0312-refuse (lambda (f &rest args) (declare (ignore f args)) nil))
              (multiple-value-bind (m uncloned)
@@ -855,8 +974,8 @@
    form of a tracked .lisp file under ROOT's tools/ and test/ that calls
    SaxonC's MAKE-PROCESSOR (by FIND-SYMBOL of it in SAXON-XSLT, or by its
    qualified name); RESTORED-P when SBCL's SIGCHLD handler is installed
-   right after the call, within the next 400 characters (decision 492,
-   internal record plan-0312). UNREAD as %SBCL-LAUNCH-FORMS'."
+   right after the call, within the next 400 characters (decision of 2026-11-15,
+   internal record of 2026-11-16). UNREAD as %SBCL-LAUNCH-FORMS'."
   (let ((found '()) (unread '())
         ;; spelled in pieces, so this form is not a caller of its own
         (calls (list (format nil "~s ~s" "make-processor" (format nil "saxon~a" "-xslt"))
@@ -881,22 +1000,22 @@
     (values (nreverse found) (nreverse unread))))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "../tools/load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 
 (defun saxon-processor-cells ()
   "SBCL's SIGCHLD handler is back right after every Saxon processor is made
-   (decision 492, internal record plan-0312), not at the suite's boundary: a child started in
+   (decision of 2026-11-15, internal record of 2026-11-16), not at the suite's boundary: a child started in
    the same suite is seen to exit at once. Through SAXON-AVAILABLE-P — the one
    form every gate suite that arbitrates against Saxon makes its processor
    through — inside one planted suite (RUN-SUITE-FN, the gate's state rebound
    as SIGCHLD-CELLS' planted run), with SaxonC REAL where its library loads
-   and STOOD IN where not (MAKE-PROCESSOR replaced by what internal record plan-0248 measured
+   and STOOD IN where not (MAKE-PROCESSOR replaced by what internal record of 2026-11-15 measured
    SaxonC's do to SIGCHLD: set it to SIG_DFL). Timed right after: `true' and
    `sleep 0.1' — a child alive when PROCESS-WAIT first looks, which `true'
-   on a slow host is not (internal record plan-0312 S1: 25 ms at SIG_DFL, `sleep 0.05' 10 s).
+   on a slow host is not (internal record of 2026-11-16 S1: 25 ms at SIG_DFL, `sleep 0.05' 10 s).
    The boundary must find nothing to restore. And every form in tools/ and
    test/ that calls MAKE-PROCESSOR restores right after it."
   (let* ((out '())
@@ -924,7 +1043,7 @@
              (available (find-symbol "SAXON-AVAILABLE-P" "SAXON-DIFFERENTIAL"))
              (ready (find-symbol "*SAXON-READY*" "SAXON-DIFFERENTIAL"))
              ;; the backend pinned to SaxonC for the planted suite: SAXON_BACKEND
-             ;; =java would otherwise answer without a processor (internal record plan-0402)
+             ;; =java would otherwise answer without a processor (internal record of 2026-11-20)
              (backend (find-symbol "*BACKEND*" "SAXON-DIFFERENTIAL"))
              (chosen (find-symbol "*SAXON-BACKEND*" "SAXON-DIFFERENTIAL")))
         (if (not (and libraries maker processor (fboundp maker)))
@@ -967,13 +1086,13 @@
         (let ((bare (remove-if #'third forms)))
           (cell (format nil "every form in tools/ and test/ that calls MAKE-PROCESSOR restores SBCL's SIGCHLD handler right after it (~d found~@[; WITHOUT it: ~{~{~a ~a~*~}~^, ~}~]~@[; unread: ~{~a~^, ~}~])"
                         (length forms) bare unread)
-                ;; three at internal record plan-0312: SAXON-AVAILABLE-P and two SAXON-READY-P
+                ;; three at internal record of 2026-11-16: SAXON-AVAILABLE-P and two SAXON-READY-P
                 (and (>= (length forms) 3) (null bare) (null unread))))))
     (nreverse out)))
 
 (defun unreported-cells ()
   "A LABEL ASKED FOR AND NOT REPORTED FAILS, named with what its guarded
-   load swallowed (internal record plan-0425, decision 692; internal record plan-0404's R3: a shard whose
+   load swallowed (internal record of 2026-11-21, decision of 2026-11-15; internal record of 2026-11-20's R3: a shard whose
    guarded load swallowed spec-rule-conformance's error read TOTAL 0 / 0,
    GREEN). Repair A over a built roster and built results: %ASKED-LABELS (a
    shard's conditional label with its key off, and a pseudo-suite, not
@@ -981,9 +1100,9 @@
    expected entries) and REPORT-UNREPORTED (a missing label pushed as (LABEL
    0 1 NIL) under a shard, named with the swallowed error that mentions it;
    a :NOT-THIS-SHARD answer counting as reported; in a full run pushed too
-   since internal record plan-0747, with the EXPECTED-SUITES total) and FAIL-STALE-LOADS (a
+   since internal record of 2026-12-04, with the EXPECTED-SUITES total) and FAIL-STALE-LOADS (a
    suite that ran although its own file's guarded load failed, failed once
-   more; internal record plan-0747). Repair B live: verify-everything's package shadows CL:LOAD, and its
+   more; internal record of 2026-12-04). Repair B live: verify-everything's package shadows CL:LOAD, and its
    LOAD, under the binding RUN-ALL makes and guarded as RUN-ALL guards it —
    (handler-case (load F) (error () nil)) — keeps the error escaping a
    throwaway file with the file; one the file handles itself, and one
@@ -1002,7 +1121,7 @@
             (equal (funcall asked '("a" "b" "crap-load" "z") roster '(:include-qt3 t) pseudo) '("a" "b" "z")))
       (cell "%ASKED-LABELS, a full run: the roster's expected entries"
             (equal (funcall asked '() roster '() pseudo) '("a" "c")))
-      (let* ((seen '(("simple-error: internal record plan-0425 cell — the load signals" "/t/tools/z-suite.lisp")
+      (let* ((seen '(("simple-error: internal record of 2026-11-21 cell — the load signals" "/t/tools/z-suite.lisp")
                      ("other: unrelated" "/t/tools/other.lisp")))
              (pushed nil)
              (text (with-output-to-string (s)
@@ -1011,14 +1130,14 @@
         (cell (format nil "REPORT-UNREPORTED, a shard: the missing label alone pushed as a failure (~s)" pushed)
               (equal pushed '(("z" 0 1 nil))))
         (cell "REPORT-UNREPORTED, a shard: its line names the label, the shard and the swallowed error that mentions it, and no other"
-              (and (search "[z: asked of shard p.s, reported no result — a guarded load swallowed: simple-error: internal record plan-0425 cell — the load signals (loading /t/tools/z-suite.lisp)]" text)
+              (and (search "[z: asked of shard p.s, reported no result — a guarded load swallowed: simple-error: internal record of 2026-11-21 cell — the load signals (loading /t/tools/z-suite.lisp)]" text)
                    (not (search "unrelated" text))
                    (not (search "[a:" text)) (not (search "[q:" text)))))
       (let* ((pushed :unset)
              (text (with-output-to-string (s)
                      (setf pushed (funcall report '("a" "z") '(("a" 1 0))
                                            :swallowed '(("other: unrelated" "/t/tools/other.lisp")) :stream s)))))
-        ;; internal record plan-0747 (decision 1277): a whole gate pushes the missing label too —
+        ;; internal record of 2026-12-04 (decision of 2026-12-04): a whole gate pushes the missing label too —
         ;; until then nothing was pushed here and the roster's one MISSING
         ;; failure stood for every missing label
         (cell (format nil "REPORT-UNREPORTED, a full run: the missing label pushed as a failure of its own (~s); named with every swallowed error when none mentions it" pushed)
@@ -1031,8 +1150,8 @@
         (cell "REPORT-UNREPORTED: nothing swallowed, the label still named"
               (search "[z: asked of this run, reported no result — no error escaped a guarded load in this run]" text)))
       (let* ((stale (%verify "FAIL-STALE-LOADS"))
-             (seen '(("simple-error: internal record plan-0747 cell — the reload signals" "/t/tools/y.lisp")
-                     ("simple-error: internal record plan-0747 cell — another file" "/t/tools/other.lisp")))
+             (seen '(("simple-error: internal record of 2026-12-04 cell — the reload signals" "/t/tools/y.lisp")
+                     ("simple-error: internal record of 2026-12-04 cell — another file" "/t/tools/other.lisp")))
              (out-results :unset)
              (text (with-output-to-string (s)
                      (setf out-results (funcall stale '(("y" 1 0) ("w" 2 0 nil) ("q" :not-this-shard))
@@ -1040,7 +1159,7 @@
         (cell (format nil "FAIL-STALE-LOADS: a suite that ran although its own file's load failed fails once more, no other (~s)" out-results)
               (equal out-results '(("y" 1 1) ("w" 2 0 nil) ("q" :not-this-shard))))
         (cell "FAIL-STALE-LOADS: its line names the suite, its file and the error"
-              (search "[y: ran, but the load of its own file /t/tools/y.lisp failed — simple-error: internal record plan-0747 cell — the reload signals: it ran on what that load left]" text))
+              (search "[y: ran, but the load of its own file /t/tools/y.lisp failed — simple-error: internal record of 2026-12-04 cell — the reload signals: it ran on what that load left]" text))
         (cell "FAIL-STALE-LOADS: nothing swallowed, nothing failed"
               (equal (funcall stale '(("y" 1 0)) :swallowed '() :stream (make-broadcast-stream)) '(("y" 1 0))))
         (cell "RUN-ALL, as loaded, calls FAIL-STALE-LOADS"
@@ -1060,9 +1179,9 @@
              (handled (merge-pathnames "plan-0425-handled.lisp" dir)))
         (ensure-directories-exist dir)
         (with-open-file (o bad :direction :output :if-exists :supersede)
-          (write-string "(error \"internal record plan-0425 throwaway: this load signals\")" o))
+          (write-string "(error \"internal record of 2026-11-21 throwaway: this load signals\")" o))
         (with-open-file (o handled :direction :output :if-exists :supersede)
-          (write-string "(ignore-errors (error \"internal record plan-0425 handled inside the load\"))" o))
+          (write-string "(ignore-errors (error \"internal record of 2026-11-21 handled inside the load\"))" o))
         (flet ((guarded-load (file recording)
                  (progv (list swallowed) (list recording)
                    (handler-case (funcall guarded file) (error () nil))
@@ -1070,7 +1189,7 @@
           (let ((kept (guarded-load bad '())))
             (cell (format nil "LOAD: the error escaping a guarded load is kept, with the file (~d kept)" (length kept))
                   (and (= 1 (length kept))
-                       (search "internal record plan-0425 throwaway: this load signals" (first (first kept)))
+                       (search "internal record of 2026-11-21 throwaway: this load signals" (first (first kept)))
                        (search "plan-0425-throwaway" (second (first kept))))))
           (cell "LOAD: an error the loaded file handles itself is not kept (ASDF's and the compiler's own probing never reaches it)"
                 (null (guarded-load handled '())))
@@ -1079,7 +1198,7 @@
     (nreverse out)))
 
 (defun live-pin-cells (&key (limit 900))
-  "THE LIVE PIN (internal record plan-0248): this suite run as the gate runs it — RUN-ALL
+  "THE LIVE PIN (internal record of 2026-11-15): this suite run as the gate runs it — RUN-ALL
    over the label gate-results with a LIVE :RESULTS-FILE, the stream
    CALL-WITH-GATE-RESULTS opens — in a child SBCL through the owner, with
    SIGCHLD set to SIG_DFL before anything loads, as SaxonC's processor
@@ -1098,7 +1217,7 @@
          (forms (list "(sb-sys:enable-interrupt sb-unix:sigchld :default)"
                       (format nil "(load ~s)" (namestring (here "tools/verify-everything.lisp")))
                       "(setf (fdefinition 'cl-xml-vocabularies/verify::%shard-labels) (lambda (shard) (declare (ignore shard)) (list \"gate-results\")))"
-                      (format nil "(multiple-value-bind (pass fail) (cl-xml-vocabularies/verify:run-all :shard :internal record plan-0248.live-pin :results-file ~s) (format t \"~~&LIVE-PIN-TOTAL ~~a ~~a~~%\" pass fail))"
+                      (format nil "(multiple-value-bind (pass fail) (cl-xml-vocabularies/verify:run-all :shard :internal record of 2026-11-15.live-pin :results-file ~s) (format t \"~~&LIVE-PIN-TOTAL ~~a ~~a~~%\" pass fail))"
                               (namestring results))))
          (killed nil) (code nil) (seconds nil))
     (ensure-directories-exist dir)
@@ -1141,7 +1260,7 @@
     (nreverse out)))
 
 (defun run ()
-  (let* ((cells (append (cells) (peak-cells) (retained-cells) (crash-cells) (child-peak-cells)
+  (let* ((cells (append (cells) (peak-cells) (retained-cells) (crash-cells) (child-case-sets-cells) (child-peak-cells)
                         (reload-census-cells) (child-scratch-cells)
                         (sigchld-cells) (seed-launch-cells) (saxon-processor-cells)
                         (unreported-cells) (live-pin-cells)))

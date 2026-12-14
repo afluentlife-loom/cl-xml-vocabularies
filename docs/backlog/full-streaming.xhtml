@@ -304,10 +304,10 @@
       re-written; 0 pass→fail over the census's sets; FV gains a leg <code>:principal</code> — the generated XSD
       pairs read as the principal source of a streamable mode — 0 disagreements, and its control (one provisional
       annotation dropped on that route) disagrees; a bounded-memory statement measured with
-      tools/streaming-memory.lisp at two sizes, saying what it includes while WSL's G1 (bounded input) is not
+      tools/streaming-memory.lisp at two sizes, saying what it includes while the x86-64 Linux machine's G1 (bounded input) is not
       landed.</li>
       <li><strong>Not touched:</strong> src/dom/stream-source.lisp, src/dom/scaffold.lisp, src/dom/dtd.lisp,
-      src/xslt/streamed.lisp (WSL's G1–G3). CALL-WITH-STREAMED-SOURCE-DOCUMENT's own open stays in streamed.lisp, so
+      src/xslt/streamed.lisp (the x86-64 Linux machine's G1–G3). CALL-WITH-STREAMED-SOURCE-DOCUMENT's own open stays in streamed.lisp, so
       the open itself is still two calls to NAV:OPEN-STREAM-DOCUMENT; the shared owner is what makes the stream a
       VALIDATED one.</li>
     </ul>
@@ -336,7 +336,7 @@
       50 MB and 46.4 MB at 100 MB. The unvalidated floor (<code>empty(account/t[@v = '-1'])</code> by
       xsl:source-document) is 38.7 and 39.5 MB; the tree route holds 1,776 MB at 50 MB. Time is linear, about 2 MB/s
       validated against 10 MB/s unvalidated. <strong>What it includes:</strong> the measure subtracts the input's octets
-      because open-stream-document still reads the input whole (WSL's G1, bounded input, is not landed); with G1 the
+      because open-stream-document still reads the input whole (the x86-64 Linux machine's G1, bounded input, is not landed); with G1 the
       principal route's total peak should fall to HELD. A first measurement with <code>count(account/t)</code> held
       O(N) on both routes: F1's finding that a kernel's values are collected, not a property of the validated
       stream.</li>
@@ -352,7 +352,7 @@
     <p>By the file that writes the reason: every <code>shape …</code>, <code>usage … of a kernel …</code>, <code>a
     consuming expression step …</code>, <code>step …</code>, axis, positional, fan-out and <code>no single consuming
     kernel …</code> reason is written in src/xslt/streamed.lisp (STREAM-KERNEL-UNSUPPORTED, STREAMED-EVAL-XPATH,
-    STREAM-BRANCH-OPERANDS, %STREAM-GROUP-PLAN…), WSL's G3 file. The reasons written outside WSL's four files are all in
+    STREAM-BRANCH-OPERANDS, %STREAM-GROUP-PLAN…), the x86-64 Linux machine's G3 file. The reasons written outside the x86-64 Linux machine's four files are all in
     src/xslt/instructions.lisp; none is written in src/eval/stream-type.lisp or src/xsd/xsd-stream.lisp:</p>
     <ul>
       <li><code>free-ranging …</code> (EVAL-XPATH-IN-CONTEXT): simple-map 51 cases, path 14, /= 3, and eleven one- or
@@ -363,7 +363,7 @@
       rooted path CRAWLING (a <code>/</code> from a node of unknown kind) and so the map free-ranging, where the static
       analysis, which knows the context is a document node, certified it. streamable-137..139's <code>position() !=
       last()</code> is the other shape (fn:last over a streamed focus). The drain is STREAM-CLASSIFY passing the context
-      node's own kind: a streamed.lisp change, left to WSL and named here.</li>
+      node's own kind: a streamed.lisp change, left to the x86-64 Linux machine and named here.</li>
       <li><code>xsl:sequence of streamed nodes collected</code> (COLLECT-CONSTRUCTOR-ITEMS) 23 cases, all whole-document:
       si-on-empty / si-on-non-empty -021..031, si-on-empty-003, si-coco-003, si-element-250 — an xsl:sequence of streamed
       nodes in a body whose items are collected (xsl:on-empty, xsl:where-populated, xsl:perform-sort) snapshots the
@@ -398,7 +398,7 @@
     A pin finding: xsl:perform-sort over streamed nodes never reaches this door on a stream; the analysis calls its
     sequence constructor roaming (XTSE3430), inside an element or not.</p>
     <p><strong>GR stopped after GR1 (2026-10-22), each remaining reason measured.</strong> None of the others written
-    outside WSL's files drains there:</p>
+    outside the x86-64 Linux machine's files drains there:</p>
     <ul>
       <li><code>xsl:copy-of validated, typed, copy-accumulators or collected</code> (12): eight are <code>xsl:copy-of
       select="."</code> with validation= or type= over the document node, where the copy IS the whole document and
@@ -414,7 +414,7 @@
       trailing atomizing step, in streamed.lisp.</li>
       <li><code>free-ranging …</code> (about 80): STREAM-CLASSIFY's context of any node kind, in streamed.lisp (above).</li>
     </ul>
-    <p>So the next drains of whole-document snapshots are WSL's G3 file: the walker's trailing <code>data()</code> /
+    <p>So the next drains of whole-document snapshots are the x86-64 Linux machine's G3 file: the walker's trailing <code>data()</code> /
     constructor step, and STREAM-CLASSIFY passing the context node's kind (which would also let GR1's guard accept a
     rooted selection).</p>
 
@@ -481,7 +481,7 @@
       500 MB run is reported, not gated. Pins: <code>test-xquery-reader-g1-bounded-input</code>.</li>
     </ul>
     <h2>G1. Bounded input (measured, 2026-10-21)</h2>
-    <p>Finished on WSL from intel-bi's draft. The window, the head and the memory gate are the draft's. What the
+    <p>Finished on the x86-64 Linux machine from intel-bi's draft. The window, the head and the memory gate are the draft's. What the
     measurement changed:</p>
     <ul>
       <li><strong>A second differential: the W3C XML suite through the window.</strong> Every applicable xmlconf case
@@ -1177,7 +1177,7 @@
     construct with its memory proof, and nothing in XSLT 3.0 §27.5 Streaming Feature that the census contradicts.
     <strong>It is not met.</strong> FV and bounded input are met. Two drained constructs are bounded but have no gate
     cell, and one has never been measured. The census still holds the whole document in 736 cases that are work, and
-    85 more cases degrade on subtrees. Measured cold at the tip (WSL day8 item 02): the census re-measured and judged
+    85 more cases degrade on subtrees. Measured cold at the tip (the x86-64 Linux machine day8 item 02): the census re-measured and judged
     against the booked artifact (no red, every count equal to the booked one), the memory gate, the FV suite, and the
     constructs the gate does not hold.</p>
     <ul>
@@ -1250,7 +1250,7 @@
     done.</p>
 
     <h2>G13. fn:copy-of over a kernel the walk takes (decided before the code)</h2>
-    <p>At 4b4db55f (WSL day9, re-measured cold: 753, 17 spec-held) the largest reason is <code>shape copy-of</code>, 45
+    <p>At 4b4db55f (the x86-64 Linux machine day9, re-measured cold: 753, 17 spec-held) the largest reason is <code>shape copy-of</code>, 45
     cases: <code>copy-of(/BOOKLIST/BOOKS/ITEM/PRICE)</code> as an instruction's whole selection (xsl:sequence,
     xsl:for-each, xsl:apply-templates, xsl:copy-of), or as the base of a shape the walk takes
     (<code>head(copy-of(…))</code>, <code>(copy-of(…), $insertion)</code>, <code>copy-of(…) except $g</code>). The walk
@@ -1467,7 +1467,7 @@
     every drained construct with its memory proof, and nothing in XSLT 3.0 §27.5 Streaming Feature that the census
     contradicts. <strong>It is not met.</strong> FV holds. Bounded input holds for every construct the gate holds.
     The census still holds the whole document in 567 cases that are work, and 89 more cases degrade on subtrees. All
-    measured cold at the tip after G15 (WSL day9 item 01): the census re-measured and written, the memory gate, and
+    measured cold at the tip after G15 (the x86-64 Linux machine day9 item 01): the census re-measured and written, the memory gate, and
     the FV suite.</p>
     <ul>
       <li><strong>The census:</strong> 2,900 cases, 2,892 pass, 8 fail; 2,609 open a stream; 670 degrade at least once;
@@ -1509,7 +1509,7 @@
     constructs held) and FV are done.</p>
 
     <h2>G16. A union beside a grounded operand (decided before the code)</h2>
-    <p>Re-measured at 9ad2fa14 (WSL day11): 581 whole-document cases, 14 spec-held, 567 work, as at the G15 stop. The
+    <p>Re-measured at 9ad2fa14 (the x86-64 Linux machine day11): 581 whole-document cases, 14 spec-held, 567 work, as at the G15 stop. The
     largest reason, <code>shape simple-map</code> 45, has several owners; sorted by which condition refuses, its
     largest is a map whose left operand S is a union, comma, if, set operator or insert-before beside a grounded operand
     (<code>(/BOOKLIST/BOOKS/ITEM[1]/PRICE/ancestor::* union $insertion) ! name()</code>), and of those the union is the
@@ -1671,7 +1671,7 @@
     <p><strong>Done</strong> (David, 2026-10-21) means four things: zero degrades except the spec-correct ones, FV 0,
     every drained construct with its memory proof, and nothing in XSLT 3.0 §27.5 Streaming Feature that the census
     contradicts. <strong>It is not met: one of the four holds (FV), three do not.</strong> Measured cold at the tip
-    after G18 (WSL day11 item 02; the engine is G18's, 154c98a2, and item 01's figures there are reproduced exactly):
+    after G18 (the x86-64 Linux machine day11 item 02; the engine is G18's, 154c98a2, and item 01's figures there are reproduced exactly):
     the census measured and judged against the booked one (0 red, every total equal), the memory gate, the FV suite,
     and the two gates run on this host since the memory gate moved into a child SBCL (4b4db55f).</p>
     <ul>
@@ -1699,7 +1699,7 @@
       uses it); GR1 has no memory measurement. Unchanged since G15.</li>
       <li><strong>FV: 0 disagreements</strong> (<code>validated-stream-differential</code> 4 pass, 0 fail).</li>
       <li><strong>Runtime-crash retries since the child-process change: none seen.</strong> Two full gates on this host
-      (afluent-pc, WSL2, SBCL 2.6.9) carry it: WSL day9's at 9f2c59a2 (420,679 pass, 0 fail, GREEN) and day10's at
+      (afluent-pc, WSL2, SBCL 2.6.9) carry it: the x86-64 Linux machine day9's at 9f2c59a2 (420,679 pass, 0 fail, GREEN) and day10's at
       d9baa90e (420,718 pass, 0 fail, GREEN); streaming-memory 73 / 0 in each, no <code>RUNTIME-CRASH-RETRIED</code>
       line and no <code>&lt;runtime-crash&gt;</code> record (the only matches are the gate's own fixture checks of the
       retry). The w11 gate of 2026-10-22 ran before the change. Gates on the arm64 macOS host, where the
@@ -1953,7 +1953,7 @@
     <p><strong>Done</strong> (David, 2026-10-21) means four things: zero degrades except the spec-correct ones, FV 0,
     every drained construct with its memory proof, and nothing in XSLT 3.0 §27.5 Streaming Feature that the census
     contradicts. <strong>It is not met: one of the four holds (FV), three do not.</strong> This supersedes the section
-    measured at 3f9ab62b. Measured cold at the tip after G19, G20, P1, C1 and S1 (WSL day13 item 03): the census
+    measured at 3f9ab62b. Measured cold at the tip after G19, G20, P1, C1 and S1 (the x86-64 Linux machine day13 item 03): the census
     measured and judged against the booked one, the memory gate, the FV suite, and the three gates run on this host
     since the last refresh.</p>
     <ul>
@@ -1995,7 +1995,7 @@
       <li><strong>FV: 0 disagreements</strong> (<code>validated-stream differential: 4 pass, 0 fail</code>; the two
       controls each show 19 disagreements on one broken stream frame).</li>
       <li><strong>Runtime-crash retries: none seen.</strong> Three full gates on this host (afluent-pc, WSL2, SBCL
-      2.6.9) since the last refresh: WSL day11's base 9ad2fa14 (pass 423,394, fail 5, RED) and tip 617049de (pass
+      2.6.9) since the last refresh: the x86-64 Linux machine day11's base 9ad2fa14 (pass 423,394, fail 5, RED) and tip 617049de (pass
       423,478, fail 5, RED), and day12's dcc5d150 (pass 423,641, fail 6, RED). None of their failures is in
       streaming-memory (73 / 0, 82 / 0, 82 / 0). No <code>RUNTIME-CRASH-RETRIED:</code> line, and the only
       <code>&lt;runtime-crash&gt;</code> matches are the gate's own fixture checks of the retry. The arm64 macOS
@@ -2270,8 +2270,8 @@
     <p><strong>Done</strong> (David, 2026-10-21) means four things: zero degrades except the spec-correct ones, FV 0,
     every drained construct with its memory proof, and nothing in XSLT 3.0 §27.5 Streaming Feature that the census
     contradicts. <strong>It is not met: one of the four holds (FV), three do not.</strong> This supersedes the section
-    measured at 2e7e0d7d. Measured cold at the tip after G21, P2, P3, U1, D1, T1 and M1 (WSL day14 item 01) and the
-    XQuery Update Facility's types (item 02, which touches no streaming code), as WSL day14 item 03: the census
+    measured at 2e7e0d7d. Measured cold at the tip after G21, P2, P3, U1, D1, T1 and M1 (the x86-64 Linux machine day14 item 01) and the
+    XQuery Update Facility's types (item 02, which touches no streaming code), as the x86-64 Linux machine day14 item 03: the census
     measured and judged against the booked one, the memory gate, the FV suite, and the two gates run on this host
     since the last refresh.</p>
     <ul>
@@ -2311,7 +2311,7 @@
       are afluentlife128's work in flight.</li>
       <li><strong>FV: 0 disagreements</strong> (<code>validated-stream differential: 4 pass, 0 fail</code>).</li>
       <li><strong>Runtime-crash retries: none seen.</strong> Two full gates on this host (afluent-pc, WSL2, SBCL 2.6.9)
-      since the last refresh: WSL day13's tip f7ff22e1 (pass 426,302, fail 3, RED) and its base 6d17da06 (pass
+      since the last refresh: the x86-64 Linux machine day13's tip f7ff22e1 (pass 426,302, fail 3, RED) and its base 6d17da06 (pass
       426,179, fail 3, RED; the same 3, literate-schema 2 and script-pins 1). streaming-memory is 94 / 0 and 82 / 0 in
       them. No <code>RUNTIME-CRASH-RETRIED:</code> line, and the only <code>&lt;runtime-crash&gt;</code> matches are the
       gate's own fixture checks of the retry. The main gate on afluentlife128 (433,867 / 0) and the arm64 macOS host's
@@ -2367,7 +2367,7 @@
     (%NODE-SET). The F2 claim runs in 54 s, where it took 454 s. With the old functions restored, the 20,000-sibling
     pins take 6.0 / 6.3 s (red); fixed, they take 0.07 / 0.04 s. QT3 fn-outermost and fn-innermost: 57 / 57 before and
     after.</p>
-    <p><strong>A finding for WSL (src/dom/stream-source.lisp), not fixed here:</strong> three runs on this host
+    <p><strong>A finding for the x86-64 Linux machine (src/dom/stream-source.lisp), not fixed here:</strong> three runs on this host
     (arm64 macOS, SBCL 2.6.9) died with <code>stream source …: the producer sent nothing for 120 s</code> in
     %SS-REFILL. The mailbox printed in the backtrace held 4–6 pending messages, so the producer had sent and the
     consumer's timed <code>receive-message</code> missed the wakeup. That wait is where %PEAK-DURING's
@@ -2380,7 +2380,7 @@
     implement the semantics of all constructs in the language provided that enough memory is available to perform the
     processing without streaming</q>. Each failure is arbitrated below by the specification. The Saxon-EE oracle was not
     run: its evaluation licence was issued on 2026-08-14 for 30 days (tools/saxon-ee-oracle.lisp). None of the seven is
-    a change inside the walk, so there is no lead for WSL.</p>
+    a change inside the walk, so there is no lead for the x86-64 Linux machine.</p>
     <ul>
       <li><strong>sx-MapExpr-007, si-fork-814: an engine defect, fixed.</strong> Both are an XPath
       <code>map{…}</code> whose computed key repeats a literal one, so the error is dynamic. The engine raised
@@ -2449,7 +2449,7 @@
     feature holds (6 failing, none standing).</p>
 
     <h2>G22. Each map operand typed under the posture and type of the one before (decided before the code)</h2>
-    <p>Measured at the base 83370588 (WSL day15 item 01): whole-document 362, spec-held 15, PASS 2894 FAIL 6. The two
+    <p>Measured at the base 83370588 (the x86-64 Linux machine day15 item 01): whole-document 362, spec-held 15, PASS 2894 FAIL 6. The two
     largest work reasons are <code>usage navigation of a kernel under simple-map</code> 21 (sf-boolean, -count,
     -empty, -exists, -not-006, si-try-003 -005 -006, su-ascent-005 -006, su-filter-001 -003 -004, su-inspection-001
     -002, sx-instance-of-003 -005 -006, sx-treat-003 -005 -006) and <code>shape simple-map</code> 14 (su-absorbing-902
@@ -2711,8 +2711,8 @@
     every drained construct with its memory proof, and nothing in XSLT 3.0 §27.5 Streaming Feature that the census
     contradicts. <strong>It is not met: three of the four hold (memory, FV, feature); the census does not.</strong>
     This supersedes the section measured at d9827b00. The base now carries afl-mp's M1 (the F2, GV and GR1 claims),
-    M2 (the census failures arbitrated case by case) and M3 (the check computed in the gate), and WSL day15's G22 …
-    G26 and A1. Measured cold at the tip, as WSL day15 item 03: the census measured and judged against the booked
+    M2 (the census failures arbitrated case by case) and M3 (the check computed in the gate), and the x86-64 Linux machine day15's G22 …
+    G26 and A1. Measured cold at the tip, as the x86-64 Linux machine day15 item 03: the census measured and judged against the booked
     one, the memory gate, the FV suite, and M3's <code>streaming-done-check</code> computed from those results.</p>
     <ul>
       <li><strong>The census:</strong> 0 red against the booking, and every total equal: 2,900 cases, 2,894 pass, 6
@@ -2756,7 +2756,7 @@
       stands against the clause that a processor answering "no" <q>must, however, implement the semantics of all
       constructs</q>. The census still contradicts a "yes": 256 requested and run cases hold the whole document as
       work. supports-streaming is not changed here.</li>
-      <li><strong>Runtime-crash retries: none seen.</strong> The gates on this host since the last refresh are WSL
+      <li><strong>Runtime-crash retries: none seen.</strong> The gates on this host since the last refresh are the x86-64 Linux machine
       day14's tip 83b35feb (pass 426,662, fail 0, GREEN; streaming-memory 118 / 0) and its base f2908d6a (426,433 / 0,
       GREEN; 94 / 0). No <code>RUNTIME-CRASH-RETRIED:</code> line; the only <code>&lt;runtime-crash&gt;</code> lines are
       the gate's fixture checks. Both predate M3, so no gate on this host has printed the done report yet.</li>
@@ -2774,7 +2774,7 @@
       <li><strong>The census condition is one number.</strong> M3's work 341 is every degrading case not spec-held, so
       it is this section's 256 whole-document work plus the 85 subtree degrades, which earlier sections counted
       apart. The distance below is the same 341.</li>
-      <li><strong>M3's drain table omits WSL day14's drains.</strong> <code>+streaming-drain-memory-proofs+</code> has
+      <li><strong>M3's drain table omits the x86-64 Linux machine day14's drains.</strong> <code>+streaming-drain-memory-proofs+</code> has
       32 drains (G1, F1, F2, GV, GR1, G2 … G20, C1, S1, G22 … G26, A1). G21, P2, P3, U1, D1, T1 and M1 are not in it,
       though their selects are in the memory gate (tools/streaming-memory.lisp's <code>*gate-selects*</code>, whose
       docstring names them) and pass here. So the memory condition would still hold if their cells were removed.</li>
@@ -2926,9 +2926,9 @@
 
     <h2>Distance to done (measured 2026-10-25 at bd24bf92)</h2>
     <p><strong>It is not met: three of the four conditions hold (memory, FV, feature); the census does not.</strong>
-    This supersedes the section measured at 0e75fddc, which stays as history. The base is main a239c0c1 (WSL day15
-    landed, with intel-st's notes), plus WSL day16's L1 (b7714ecc) and T2 route (bd24bf92). Measured cold at the tip
-    with the gate's runtime options (3,072 MB), as WSL day15 item 03 did it: the census measured and judged against
+    This supersedes the section measured at 0e75fddc, which stays as history. The base is main a239c0c1 (the x86-64 Linux machine day15
+    landed, with intel-st's notes), plus the x86-64 Linux machine day16's L1 (b7714ecc) and T2 route (bd24bf92). Measured cold at the tip
+    with the gate's runtime options (3,072 MB), as the x86-64 Linux machine day15 item 03 did it: the census measured and judged against
     the booked one, the memory gate, the FV suite, and M3's <code>streaming-done-check</code> computed from those
     results. Every cold image compiled with 0 caught WARNING.</p>
     <ul>
@@ -2970,7 +2970,7 @@
       and si-fork-953 corpus defects; si-copy-023, si-element-023 and merge-077 spec-held answers). None stands against
       the "no" answer. The census still contradicts a "yes": 230 requested and run cases hold the whole document as
       work.</li>
-      <li><strong>Runtime-crash retries: none seen.</strong> The gates on this host since the last refresh are WSL
+      <li><strong>Runtime-crash retries: none seen.</strong> The gates on this host since the last refresh are the x86-64 Linux machine
       day15's tip 8fb2321b (427,109 / 0, GREEN) and its base 83370588 (426,993 / 0, GREEN), and the landing gate w18
       on main a239c0c1 (433,619 / 0, GREEN). None has a <code>RUNTIME-CRASH-RETRIED:</code> line; w18's only two
       <code>&lt;runtime-crash&gt;</code> lines are the gate's fixture checks. All three print the done report, NOT MET
@@ -2988,7 +2988,7 @@
     stand:</p>
     <ul>
       <li>M3's work 282 is this section's 230 whole-document work plus the 52 subtree degrades.</li>
-      <li><code>+streaming-drain-memory-proofs+</code> still omits WSL day14's G21, P2, P3, U1, D1, T1 and M1, whose
+      <li><code>+streaming-drain-memory-proofs+</code> still omits the x86-64 Linux machine day14's G21, P2, P3, U1, D1, T1 and M1, whose
       selects are in the memory gate and pass here. It now has L1 and T2.</li>
       <li>Without gate results, memory holds (<code>:SUITE :NOT-RUN</code>) and FV does not, so the check reads 2 of
       4 outside the gate (measured again here). In the gate it reads 3 of 4.</li>
@@ -3000,7 +3000,7 @@
     remains is the census.</p>
 
     <h2>CS1. xsl:copy/@select over a streamed node, through the transmission door (measured, 2026-10-26)</h2>
-    <p>WSL day17, internal record plan-0002 S1 (internal record plan-0002, H1–H4), commit eeb54786.</p>
+    <p>the x86-64 Linux machine day17, internal record of 2026-10-26 S1 (internal record of 2026-10-26, H1–H4), commit eeb54786.</p>
     <ul>
       <li><strong>Owner:</strong> EXEC-COPY's @select arm (src/xslt/instructions.lisp). A consuming select over an
       open streamed context went through the expression door with no declared usage, so it took the counted snapshot
@@ -3020,7 +3020,7 @@
     </ul>
 
     <h2>CS2. A streamed group body's fan-outs, and xsl:sequence collected (measured, 2026-10-26)</h2>
-    <p>WSL day17, internal record plan-0002 S2 (H5–H8, H10 added later), commit 916719a3.</p>
+    <p>the x86-64 Linux machine day17, internal record of 2026-10-26 S2 (H5–H8, H10 added later), commit 916719a3.</p>
     <ul>
       <li><strong>Owners:</strong> the group-body route (src/xslt/streamed.lisp, STREAM-BRANCH-OPERANDS read by
       %STREAM-GROUP-PLANS) has three clauses.
@@ -3063,12 +3063,12 @@
 
     <h2>Distance to done (measured 2026-10-26 at 916719a3)</h2>
     <p><strong>It is not met: three of the four conditions hold (memory, FV, feature); the census does not.</strong>
-    This supersedes the section measured at bd24bf92, which stays as history. The base is main e5b7e74f (WSL day16
-    landed, with afluentlife128's engine leads E1–E6), plus WSL day17's CS1 (eeb54786) and CS2 (916719a3). It was
-    measured cold at the tip with the gate's runtime options (3,072 MB), as WSL day16 item 03 did it: the census
+    This supersedes the section measured at bd24bf92, which stays as history. The base is main e5b7e74f (the x86-64 Linux machine day16
+    landed, with afluentlife128's engine leads E1–E6), plus the x86-64 Linux machine day17's CS1 (eeb54786) and CS2 (916719a3). It was
+    measured cold at the tip with the gate's runtime options (3,072 MB), as the x86-64 Linux machine day16 item 03 did it: the census
     measured and judged against the booked one, the memory gate, the FV suite, and M3's
     <code>streaming-done-check</code> computed from those results. Every cold image compiled with 0 caught WARNING.
-    The record is internal record plan-0002 (internal record plan-0002), whose H9 predicted this
+    The record is internal record of 2026-10-26 (internal record of 2026-10-26), whose H9 predicted this
     verdict.</p>
     <ul>
       <li><strong>The census:</strong> 0 red against the booking, and every total is equal: 2,900 cases, 2,894 pass,
@@ -3123,7 +3123,7 @@
       <li><strong>XSLT 3.0 §27.5 Streaming Feature against the census.</strong> The 6 failures are unchanged:
       system-property-012 (the self-report) and the five arbitrated by M2. None stands against the "no" answer. The
       census still contradicts a "yes": 179 requested and run cases hold the whole document as work.</li>
-      <li><strong>Runtime-crash retries: none seen.</strong> Since the last refresh this host has run one gate: WSL
+      <li><strong>Runtime-crash retries: none seen.</strong> Since the last refresh this host has run one gate: the x86-64 Linux machine
       day16's tip 87f179db (427,236 / 0, GREEN). It has no <code>RUNTIME-CRASH-RETRIED:</code> line, and its two
       <code>&lt;runtime-crash&gt;</code> lines are the gate's fixture checks. Its done report reads NOT MET 3 of 4
       (297 / 15 / 282, memory 34 drains, 181 / 0), which matches bd24bf92's section.</li>
@@ -3139,7 +3139,7 @@
     named still stand:</p>
     <ul>
       <li>M3's work 231 is this section's 179 whole-document work plus the 52 subtree degrades.</li>
-      <li><code>+streaming-drain-memory-proofs+</code> still omits WSL day14's G21, P2, P3, U1, D1, T1 and M1. Their
+      <li><code>+streaming-drain-memory-proofs+</code> still omits the x86-64 Linux machine day14's G21, P2, P3, U1, D1, T1 and M1. Their
       selects are in the memory gate and pass here. CS1 and CS2 are no longer missing from it.</li>
       <li>Without gate results, memory holds (<code>:SUITE :NOT-RUN</code>) and FV does not. So the check reads 2 of
       4 outside the gate (measured again here), and 3 of 4 in it.</li>
@@ -3150,9 +3150,9 @@
     §27.5 feature condition are done as M3 computes them; what remains is the census. The nearest work is the
     CS1 shape at xsl:for-each-group's select (12 cases: 7 child, 5 path).</p>
 
-    <h2>internal record plan-0712: the census re-judged, the blind spot measured, seven classes drained (measured 2026-12-02, M5)</h2>
-    <p>Record: <code>docs/investigations/plan-0712-streaming-conformance.xml</code> (decision 1215), base 8089b83ec
-    (the integration i392). Every census cold on the M5 (SBCL 2.6.9 arm64, 3,072 MB); every A/B the case's result
+    <h2>internal record of 2026-12-02: the census re-judged, the blind spot measured, seven classes drained (measured 2026-12-02, M5)</h2>
+    <p>Record: <code>docs/investigations/plan-0712-streaming-conformance.xml</code> (decision of 2026-12-02), base 8089b83ec
+    (the integration i392). Every census cold on the Apple M5 Max machine (SBCL 2.6.9 arm64, 3,072 MB); every A/B the case's result
     and the md5 of its result as the assertions saw it.</p>
     <ul>
       <li><strong>The census re-taken at the base equals the booking</strong> (2,900 / 2,896 pass / 2,609 streamed /
@@ -3162,9 +3162,9 @@
       <code>:COPY</code>, <code>%SW-NEW-CAPTURE</code> of the document element). 73 cases at the base,
       sf-snapshot-0101a among them; each read from its stylesheet and correct by XSLT 3.0 §18.4 fn:snapshot,
       XSLT 3.0 §18.3 fn:copy-of or XSLT 3.0 §11.9.2 Deep Copy: a value that is the document, or a copy into the
-      result as large as the output (which a serializing route, internal record plan-0699, would not hold). Booked as a ceiling
+      result as large as the output (which a serializing route, internal record of 2026-12-03, would not hold). Booked as a ceiling
       with a cell that every booked case is still seen.</li>
-      <li><strong>The 194 judged</strong> (internal record plan-0712/s1-judgment.txt) against XSLT 3.0 §19.10 (a guaranteed-streamable
+      <li><strong>The 194 judged</strong> (internal record of 2026-12-02/s1-judgment.txt) against XSLT 3.0 §19.10 (a guaranteed-streamable
       construct `must be processed using streaming') and XSLT 3.0 §27.5: (a) 15, the booked spec-held; (b) 179. Of
       the 246 degrading cases only si-fork-953's expected result admits XTSE3430 (a corpus defect by M2), so the
       catalogue holds every other one guaranteed-streamable.</li>
@@ -3192,14 +3192,14 @@
       validated as it arrives, into a tree or collected. 20 leave the degrade column; 14 of them are the spec-held
       si-copy-of copies of the document, now the walk's (the whole-copy column, 73 → 87).</li>
     </ul>
-    <h2>Distance to done (measured 2026-12-02 at internal record plan-0712's head)</h2>
+    <h2>Distance to done (measured 2026-12-02 at internal record of 2026-12-02's head)</h2>
     <p>Census: 2,900 cases, 2,896 pass, 4 fail (the same four, each arbitrated); 2,609 streamed; <strong>150
     degrading</strong> (246 at the base), <strong>105 whole-document</strong> (194), 1 of them spec-held
     (sf-snapshot-0311); 87 with a whole-copy, every one (a). M3's census condition: work 149 (231). Memory, FV and the
     XSLT 3.0 §27.5 feature condition hold as before. <strong>STREAMING-DONE: NOT MET, 3 of 4</strong>; supports-streaming
-    stays "no", and README and docs/status.md stay as they are (decision 1215: changed only when the check reads 4 of
+    stays "no", and README and docs/status.md stay as they are (decision of 2026-12-02: changed only when the check reads 4 of
     4).</p>
-    <p><strong>What is left</strong>, by class (internal record plan-0712/s2-judgment.txt has every case): the fan-out's tee (a kernel
+    <p><strong>What is left</strong>, by class (internal record of 2026-12-02/s2-judgment.txt has every case): the fan-out's tee (a kernel
     delivering items beside another, 6, and sx-MapExpr-002 -004 -005); streamed group bodies with fork, copy,
     iterate, map, apply-templates, call-template, a map constructor or a simple map (about 25 in si-group / si-fork);
     xsl:sequence into a collecting sink (6) or collected per item (4); stylesheet functions by category (the su-* and

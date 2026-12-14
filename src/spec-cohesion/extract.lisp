@@ -65,7 +65,7 @@
 
 (defun make-edge (&key spec-id kind file line function package declared-spec
                        document section role title slug revision)
-  "One citation edge as a plist — see the file header for every key; DOCUMENT and SECTION are set only for :doc-section edges; ROLE, TITLE and REVISION only for :spec-fragment edges (the XLink-shaped citation, see FIND-FRAGMENT-REFS; REVISION is the KEY@REV a citation names, NIL for the current revision); SLUG is the author's name for what THIS use is for (see SLUG-AT), and is what the locator addresses instead of an ordinal; a :spec-fragment edge carries one too since internal record plan-0077. :REVISION is in the plist only when set, so an edge without one is the plist it always was."
+  "One citation edge as a plist — see the file header for every key; DOCUMENT and SECTION are set only for :doc-section edges; ROLE, TITLE and REVISION only for :spec-fragment edges (the XLink-shaped citation, see FIND-FRAGMENT-REFS; REVISION is the KEY@REV a citation names, NIL for the current revision); SLUG is the author's name for what THIS use is for (see SLUG-AT), and is what the locator addresses instead of an ordinal; a :spec-fragment edge carries one too since internal record of 2026-11-01. :REVISION is in the plist only when set, so an edge without one is the plist it always was."
   (append (list :spec-id spec-id :kind kind :file file :line line
                 :function function :package package :declared-spec declared-spec
                 :document document :section section :role role :title title
@@ -112,7 +112,7 @@
   "The revision a :spec-fragment edge names after its key — `2026-09-15'
    in spec:fn-40@2026-09-15#… (a draft's own date, or 8 or more hex digits
    of its retrieval SHA-256; specs/drafts/register.xml) — or NIL: a citation
-   naming no revision cites the current one. internal record plan-0073."
+   naming no revision cites the current one. internal record of 2026-10-31."
   (getf e :revision))
 
 (defun edge-slug (e)
@@ -336,7 +336,7 @@
    rule, citation documents, the docrecord grammar) count numbers only: a
    letter after the section sign is an appendix only where a SPEC is named
    for it, which SECTION-CITATION-REFS decides. Measured 2026-11-10
-   (internal record plan-0174): `§H.1' after XPath 4.0's name gave no edge at all, so a
+   (internal record of 2026-11-10): `§H.1' after XPath 4.0's name gave no edge at all, so a
    moving draft's appendix citation was outside every check. (Every
    appendix number in this file's prose is quoted tight, a MENTION: src/ is
    scanned.)"
@@ -404,8 +404,8 @@
    The key may name a REVISION of a moving document after an `@' — a
    draft's own date or 8+ hex digits of its retrieval SHA-256, as
    specs/drafts/register.xml names it — and the citation is then of THAT
-   revision (internal record plan-0073; before it, the `@' made the line no citation).
-   A SLUG may follow, as after a section citation (SLUG-AT; internal record plan-0077).
+   revision (internal record of 2026-10-31; before it, the `@' made the line no citation).
+   A SLUG may follow, as after a section citation (SLUG-AT; internal record of 2026-11-01).
    Returns a list of plists (:start :end :key :fragment :revision :role
    :title :slug): KEY as the citation guards' keyword (:xslt-30), REVISION the
    text after `@' or NIL (\"\" for an `@' with nothing after it, which the
@@ -423,7 +423,7 @@
         (unless at (return (nreverse out)))
         (let* ((j (+ at 5))
                (k (or (position-if-not (lambda (c) (or (alphanumericp c) (char= c #\-))) line :start j) n))
-               ;; KEY@REV (internal record plan-0073): the revision is read up to the `#',
+               ;; KEY@REV (internal record of 2026-10-31): the revision is read up to the `#',
                ;; and an EMPTY one is kept as "" so the checks refuse it —
                ;; until 2026-10-31 any `@' here dropped the citation unseen
                (r (and (< k n) (char= (char line k) #\@)
@@ -433,14 +433,17 @@
                (g (if (and (> k j) (< h n) (char= (char line h) #\#))
                       (or (position-if-not (lambda (c) (or (alphanumericp c) (find c "_.:-"))) line :start f) n)
                       f)))
-          ;; a trailing dot is the sentence's, not the fragment's
-          (loop while (and (> g f) (char= (char line (1- g)) #\.)) do (decf g))
+          ;; a trailing dot or colon is the sentence's, not the fragment's
+          ;; (`#ID:' then a quotation cites ID; internal record of 2026-12-08, decision of 2026-12-06).
+          ;; No tracked anchor ends in either; a colon inside or at the
+          ;; start of one (RELAX NG's `:pattern') is kept
+          (loop while (and (> g f) (find (char line (1- g)) ".:")) do (decf g))
           (cond
             ((> g f)
              (multiple-value-bind (role p) (%fragment-role-at line g)
                (multiple-value-bind (title p2) (%fragment-title-at line p)
                  ;; a SLUG after the title, as after a section citation
-                 ;; (SLUG-AT): internal record plan-0077 re-cites § citations by anchor,
+                 ;; (SLUG-AT): internal record of 2026-11-01 re-cites § citations by anchor,
                  ;; and their slugs come with them
                  (multiple-value-bind (slug p3) (slug-at line p2)
                    (push (list :start at :end p3
@@ -700,12 +703,12 @@
     ("XSD 1.1 Part 1"  . :xsd-11-1)
     ("XSD 1.1 Part 2"  . :xsd-11)
     ("XPath 2.0 F&O"   . :fn-20)
-    ;; Namespaces in XML 1.1 (internal record plan-0191, decision 256), in XQuery 3.1's
+    ;; Namespaces in XML 1.1 (internal record of 2026-11-11, decision of 2026-11-11), in XQuery 3.1's
     ;; spelling: it ties "XML Names" on position and wins as the longer.
-    ;; The document's own title has a row since internal record plan-0201 (decision 270):
+    ;; The document's own title has a row since internal record of 2026-11-14 (decision of 2026-11-12):
     ;; it CONTAINS "XML 1.1" and ends where it ends, so it wins over it
     ;; (NEAREST-DECLARED-DOCUMENT). Before, nearest-by-start gave the
-    ;; inner "XML 1.1", and the thirteen such citations internal record plan-0191 found
+    ;; inner "XML 1.1", and the thirteen such citations internal record of 2026-11-11 found
     ;; read as XML 1.1's Conformance section until re-cited as below.
     ("Namespaces in XML 1.1" . :xml-names-11)
     ("XML Names 1.1"   . :xml-names-11)
@@ -735,7 +738,7 @@
     ;; ABSTAINS — which is exactly the point: without this row the
     ;; citation fell through to the file's own document and named a
     ;; §2.4.4 that document does not have.
-    ;; XQUF 3.0, the Note (internal record plan-0681): the code writes "XQUF 3.0 §8.2.3"
+    ;; XQUF 3.0, the Note (internal record of 2026-12-01): the code writes "XQUF 3.0 §8.2.3"
     ;; about 200 times, and with "XQUF" alone here every one was read
     ;; against XQUF 1.0 — 248 numbers 1.0 lacks, and 58 that it has with
     ;; another title (3.0's §5.1 read as 1.0's Minimal Conformance) once
@@ -762,9 +765,9 @@
     ("XQuery 1.0"      . :xquery-10)
     ("RFC 7303"        . :rfc-7303)
     ;; the RDF family as src/rdf/ writes it (the same pass): N-Triples and
-    ;; RDF Concepts have keys but no section tables; OWL 2 Profiles and
-    ;; BCP 47 have neither, and are named so a citation of them is not
-    ;; read as the directory's spec
+    ;; RDF Concepts have keys but no section tables; BCP 47 has neither;
+    ;; OWL 2 Profiles has both (plans 0948 and 0965). Each is named so a
+    ;; citation of it is not read as the directory's spec
     ("N-Triples 1.1"   . :ntriples)
     ("NT 1.1"          . :ntriples)
     ("RDF Concepts 1.1" . :rdf-concepts)
@@ -777,7 +780,7 @@
     ;; as "UTS #10 §7", src/transforms/ the OOXML standard as "ECMA-376"
     ("UTS #10"         . :uts-10)
     ("ECMA-376"        . :ecma-376)
-    ;; Serialization 4.0's canonical (WSL X40a-5, 2026-10-16): fn/json.lisp
+    ;; Serialization 4.0's canonical (the x86-64 Linux machine X40a-5, 2026-10-16): fn/json.lisp
     ;; cites RFC 8785 §3.2.x and ECMA-262 §7.1.12.1, which read as F&O
     ;; 3.1's sections by inheritance until named here. Untracked: ABSTAIN.
     ("RFC 8785"        . :rfc-8785)
@@ -803,7 +806,7 @@
     ;; `bindings', and read as SPARQL Query's it named a section that
     ;; document does not have
     ("SPARQL Results JSON" . :sparql-results-json)
-    ;; the WHATWG HTML Living Standard (2026-10-15, WSL E queue): src/dom/
+    ;; the WHATWG HTML Living Standard (2026-10-15, the x86-64 Linux machine E queue): src/dom/
     ;; cites its §14.2 `Parsing XML documents' for the public identifiers
     ;; whose DTD supplies HTML's named character references; read as the
     ;; directory's XML 1.0 it named a section that document lacks
@@ -813,7 +816,7 @@
     ("RDF 1.1"         . :rdf-concepts)
     ("RDF/XML"         . :rdf-xml)
     ("XSD 1.1"         . :xsd-11)
-    ;; XSD 1.0 Part 1 (internal record plan-0681): "XSD 1.0 Part 1 §3.4.2" matched the
+    ;; XSD 1.0 Part 1 (internal record of 2026-12-01): "XSD 1.0 Part 1 §3.4.2" matched the
     ;; bare "XSD 1.0" row, which is Part 2, and once Part 2 was fetched
     ;; §3.3.2 resolved to its `token' section. Untracked: it abstains.
     ("XSD 1.0 Part 1"  . :xsd-10-1)
@@ -934,9 +937,9 @@
 
    ONE EXCEPTION to nearest-by-start, between spec forms only: a declared
    form that ends where the winner ends, and so contains it, wins over it
-   (internal record plan-0201, decision 270). Measured before it was made, it moved sixteen
+   (internal record of 2026-11-14, decision of 2026-11-12). Measured before it was made, it moved sixteen
    citations in src/, test/ and tools/ and nothing else there
-   (internal record plan-0201/s1-prediction.txt)."
+   (internal record of 2026-11-14/s1-prediction.txt)."
   (let* ((start (max 0 (- limit +declared-scan-window+)))
          (before (subseq text start limit))
          ;; best-at starts BELOW every position: a whole document token may
@@ -965,7 +968,7 @@
           (let ((last (car (last docs))))
             (offer :document (third last) (- (first last) start)
                    (- (second last) (first last)))))))
-    ;; A CONTAINING NAME WINS (internal record plan-0201, decision 270): a declared form that
+    ;; A CONTAINING NAME WINS (internal record of 2026-11-14, decision of 2026-11-12): a declared form that
     ;; ENDS where the winning spec form ends and starts before it CONTAINS it,
     ;; and names the document more specifically — `Canonical XML 1.1' around
     ;; `XML 1.1', `XPath 2.0 F&O' around `F&O'. Nearest-by-start gave the
@@ -1164,7 +1167,7 @@
    the line above) names a SPEC — `§H.1' after XPath 4.0's name, `§C.2'
    after F&O 4.0's — so it
    becomes a section edge of that spec, and the moving-section check sees
-   it (internal record plan-0176, David's decision 177). A bare `§H.1', or one after a
+   it (internal record of 2026-11-10, David's decision of 2026-11-10). A bare `§H.1', or one after a
    project document, names nothing an appendix could belong to and stays
    unread, as before."
   (sort (append (find-section-refs line)
@@ -1178,7 +1181,7 @@
   "The five entities every XML processor knows with no DTD —
    spec:xml-10#sec-predefined-ent “Predefined Entities”. With numeric
    character references they are the whole set DECODE-XML-REFERENCES
-   reads (internal record plan-0179, David's decision 197).")
+   reads (internal record of 2026-11-10, David's decision of 2026-11-10).")
 
 (defparameter +xml-reference-file-types+ '("xhtml" "xml" "html" "xsl")
   "The file types whose lines EXTRACT-FROM-FILE reads with their XML
@@ -1228,11 +1231,11 @@
    WHY THE LINE, NOT THE NAME. XHTML writes F&O 4.0 as `F&amp;O 4.0', and
    *DECLARED-DOCUMENTS* matches `F&O 4.0': every F&O 4.0 section number in
    docs/backlog/jnodes.xhtml and dtd-validation.xhtml was a key-NIL edge the
-   moving-section check never saw (fourteen, internal record plan-0176). Decoding only the
+   moving-section check never saw (fourteen, internal record of 2026-11-10). Decoding only the
    text a name is looked for in would put the window, the spent rule and
    the columns on two texts; decoding the line, and so the line above it,
-   puts every finder on one — the text the page says (internal record plan-0179, David's
-   decision 197)."
+   puts every finder on one — the text the page says (internal record of 2026-11-10, David's
+   decision of 2026-11-10)."
   (if (member (pathname-type path) +xml-reference-file-types+ :test #'equalp)
       (lambda (line) (and line (decode-xml-references line)))
       #'identity))
@@ -1251,7 +1254,7 @@
         (current-fn nil)
         (current-pkg nil)
         (wrapped-test-id nil)
-        ;; an .xhtml page's `F&amp;O 4.0' read as F&O 4.0 (internal record plan-0179)
+        ;; an .xhtml page's `F&amp;O 4.0' read as F&O 4.0 (internal record of 2026-11-10)
         (decode (line-decoder path))
         (file-id (or rel-path (namestring path))))
     (with-open-file (s path :direction :input :external-format :utf-8)
@@ -1385,7 +1388,7 @@
    meta-tooling directories here if/when they appear. What skipping costs
    — the genuine citations inside a skipped directory — is declared as
    +SKIPPED-REAL-CITATIONS+ in test/citation-document-tests.lisp, beside
-   the check that reads it (decision 885, internal record plan-0530).")
+   the check that reads it (decision of 2026-11-25, internal record of 2026-11-25).")
 
 (defun skip-directory-p (rel)
   "True iff REL (a project-relative path string) lies under any of

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- tools/literate-server/form.xsl — one form's page (internal record plan-0674): its
+<!-- tools/literate-server/form.xsl — one form's page (internal record of 2026-11-30): its
      signature, docstring, source, spec citations (each with its canonical
      URL and the anchor's "implemented by" page), the names it calls (linked
      when this file defines them), what in this file calls it, its callers

@@ -3,14 +3,20 @@
 # primary tree or its FASL cache: the protective frame for PLAY work,
 # where breakage is the output and nothing lands without the gate.
 #
-#   tools/play-worktree.sh new  NAME [REF]      # worktree on branch play/NAME (REF default HEAD)
+#   tools/play-worktree.sh new  NAME [REF] [--plan P] [--owner O] [--note T]  # worktree on branch play/NAME
+#                                               #   (REF default HEAD); registers NAME active (THE REGISTER)
+#   tools/play-worktree.sh mark NAME active|harvested|infrastructure [--dependents A,B] [--note T] [--reason T]
+#   tools/play-worktree.sh register [-h]        # the register (and, with -h, its history's tail)
+#   tools/play-worktree.sh seed --into REF [--quiet-hours H] [--dry-run] [--infrastructure NAME NOTE]...
+#                                               #   rows for existing worktrees of a root that predates it
 #   tools/play-worktree.sh env  NAME            # print the export line that pins a shell to it
 #   tools/play-worktree.sh sbcl NAME [RUNTIME-OPTS] [ARGS...]  # pinned cold sbcl in it, PIN-asserted, leak-checked
 #                                               #   (leading runtime options, e.g. --dynamic-space-size 2048, go first)
 #   tools/play-worktree.sh gate NAME [KEYS...]  # full run-all there; KEYS go to run-all, e.g. :include-qt3 t
-#   tools/play-worktree.sh rm   NAME [--drop-branch]  # stops its server first
-#   tools/play-worktree.sh ls
-#   tools/play-worktree.sh serve   NAME [--dynamic-space-size MB] [--also DIR]... [SYSTEM...]  # a WARM pinned image (internal record plan-0255)
+#   tools/play-worktree.sh rm   NAME [--drop-branch] [--keep-state] [--force --reason T]  # stops its server first;
+#                                               #   prints what it deletes; refuses what THE REGISTER protects
+#   tools/play-worktree.sh ls                   # each worktree, its status and dependents; rows with no worktree
+#   tools/play-worktree.sh serve   NAME [--dynamic-space-size MB] [--also DIR]... [SYSTEM...]  # a WARM pinned image (internal record of 2026-11-15)
 #   tools/play-worktree.sh eval    NAME [--package P] FORM...   # forms in the warm image
 #   tools/play-worktree.sh load    NAME FILE                    # a file in the warm image
 #   tools/play-worktree.sh restart NAME                         # stop, then serve the same systems
@@ -98,7 +104,7 @@ peak_rss_mb() {
 # The ledger row's pass, fail, skip and status columns from a gate log, as
 # four tab-separated fields. grep -a, always: a gate log is TEXT with a NUL in
 # it (a parser-disagreement cell prints ("\0" "&#0;")), and grep without -a
-# calls such a file binary — GNU grep (WSL) then prints nothing on stdout,
+# calls such a file binary — GNU grep (the x86-64 Linux machine) then prints nothing on stdout,
 # BSD grep "Binary file … matches" when the NUL comes early — so gate w11's
 # row had four empty columns under a log ending `TOTAL: pass 420672, fail 0,
 # skip 6193' and `STATUS: GREEN' (intel-gh H3, 2026-10-22). A log with no
@@ -110,11 +116,11 @@ peak_rss_mb() {
 # `play-worktree.sh ledger-counts LOG' runs this alone (test/xqueryx-tests.lisp
 # GH3 pins it).
 #
-# THE PASS COLUMN KEEPS ITS MEANING (internal record plan-0144, review H2, 2026-11-09): since
+# THE PASS COLUMN KEEPS ITS MEANING (internal record of 2026-11-09, review H2, 2026-11-09): since
 # then TOTAL prints booked failures apart, `TOTAL: pass P, fail F, skip S,
 # booked B', and P no longer holds them; the ledger's pass is P + B, what
 # TOTAL's pass was for every earlier row, so the column's trend does not
-# break. B alone is the appended booked column (ledger_booked, column 21; column 20 is deps_escaped, internal record plan-0148).
+# break. B alone is the appended booked column (ledger_booked, column 21; column 20 is deps_escaped, internal record of 2026-11-09).
 ledger_booked() {
   LC_ALL=C grep -a -E 'TOTAL: pass' "$1" 2>/dev/null | tail -1 | sed -n 's/.*booked \([0-9]*\).*/\1/p'
 }
@@ -135,13 +141,13 @@ if [ "${1:-}" = ledger-counts ]; then
   [ -n "${2:-}" ] || { echo "usage: play-worktree.sh ledger-counts LOG" >&2; exit 2; }
   ledger_counts "$2"; exit 0
 fi
-# THE REGISTRY (internal record plan-0428, decision 698). A pinned image's source registry is
+# THE REGISTRY (internal record of 2026-11-22, decision of 2026-11-20). A pinned image's source registry is
 # the directories that hold the checkout's TRACKED .asd files, each one a
 # directory, then the inherited configuration (the empty last entry): not the
 # tree ("$WT//"), whose scan walked every directory under it — 4.2-4.3 s of
 # each cold image on a worktree with symlinked corpora and untracked ports
-# (internal record plan-0424 R2) — and registered any .asd in an untracked nested checkout or
-# behind a symlink, the M5 worktrees' Saxon, rust and swift trees among them.
+# (internal record of 2026-11-21 R2) — and registered any .asd in an untracked nested checkout or
+# behind a symlink, the Apple M5 Max machine worktrees' Saxon, rust and swift trees among them.
 # DERIVED at `env' / `sbcl' / `gate' / `serve' time, not declared: the set is
 # the checked-out commit's, and a declared list that missed a directory would
 # let that system resolve through Quicklisp's local-projects to the primary,
@@ -189,11 +195,11 @@ LINK_MIN=${PLAY_LINK_MIN:-200}
 CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/common-lisp
 
 die() { echo "play-worktree: $*" >&2; exit 2; }
-usage() { sed -n '5,18p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '5,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 
 cmd=${1:-}; [ -n "$cmd" ] || usage; shift
 name=""
-case "$cmd" in ls) ;; *) name=${1:-}; [ -n "$name" ] || usage; shift;; esac
+case "$cmd" in ls|register|seed) ;; *) name=${1:-}; [ -n "$name" ] || usage; shift;; esac
 
 # Resolve through the nearest EXISTING ancestor: creating the root before
 # checking it would make the very directory the check refuses.
@@ -256,7 +262,137 @@ leak_check() {
   return $((leaks * 3))
 }
 
+# THE HOOKS' CONFIG (internal record of 2026-12-09, decision of 2026-12-08; internal record of 2026-12-08 question 5). On a
+# remote-gate host this script is the copy `remote-gate.sh sync' ships to
+# $RROOT/bin, beside $RROOT/config, the private XDG_CONFIG_HOME whose
+# common-lisp/source-registry.conf names the shipped dependency closure. The
+# gate runs get it from remote-gate.sh; a `git commit' in the worktree did
+# not, so the pre-commit hook's record, reltable and citation checks could
+# not load their systems and skipped ("the gate will judge") on every Intel
+# commit. A hook inherits the environment of the shell that runs git, so the
+# config is exported where a shell enters a worktree: `env' prints it with
+# the registry, and `new' names that line. PLAY_HOOK_CONFIG overrides; none
+# is exported where no such config sits beside the script (a primary's copy).
+hook_config() {
+  if [ -n "${PLAY_HOOK_CONFIG:-}" ]; then printf '%s\n' "$PLAY_HOOK_CONFIG"
+  elif [ -f "$script_dir/../config/common-lisp/source-registry.conf" ]; then
+    (cd "$script_dir/../config" && pwd -P)
+  fi
+}
+
 need_wt() { [ -d "$STATE" ] && [ -d "$WT" ] || die "no play worktree '$name' under $ROOT_REAL (tools/play-worktree.sh ls)"; }
+
+# THE REGISTER (internal record of 2026-12-08, decision of 2026-12-08). On 2026-12-08, 129 merged play
+# worktrees were removed with `rm NAME', approved as "branches kept"; rm also
+# deleted each .state/NAME, .state/m5-pmx among them — a landing clone whose
+# linked worktrees other workers used, a pinned export, a launch template —
+# because nothing recorded that its state was shared. Now every name has a
+# row, and rm refuses what the rows protect.
+#
+# WHERE: $PLAY_ROOT/.state/REGISTER — one per play root, beside the state
+# directories it governs, outside every worktree (no git status sees it), and
+# on a remote host the root tools/remote-gate.sh already gives this script
+# ($RROOT/wt), so the same code keeps the same file there. REGISTER is
+# therefore not a name a worktree may take.
+# FORMAT: tab-separated, one header line, then one row per name:
+#   name host plan owner status dependents created note
+#   status      active | harvested | infrastructure
+#   dependents  the names that DEPEND ON this one, comma-separated (a clone in
+#               its state another name has a worktree of, say)
+#   created     YYYY-MM-DD; no field holds a tab or a newline
+# REGISTER.history beside it is append-only: date by name action from to
+# reason — every new, mark, rm and forced rm, with the --reason.
+# THE RULE: cleanup removes what is marked harvested, nothing else. rm
+# refuses a name that is active, infrastructure, unregistered (treated as
+# active), has dependents, is listed as another row's dependent, or whose
+# state holds a git repository with a linked worktree outside it — unless
+# --force --reason "…".
+REG="$ROOT_REAL/.state/REGISTER"; REG_HIST="$REG.history"
+OWNER=${PLAY_OWNER:-${CLAUDE_SESSION_ID:-$(id -un)@$(hostname -s)}}
+reg_clean() { printf '%s' "$1" | tr '\t\n\r' '   '; }
+reg_init() {
+  mkdir -p "$ROOT_REAL/.state"
+  [ -f "$REG" ] || printf 'name\thost\tplan\towner\tstatus\tdependents\tcreated\tnote\n' > "$REG"
+  [ -f "$REG_HIST" ] || printf 'date\tby\tname\taction\tfrom\tto\treason\n' > "$REG_HIST"
+}
+# mkdir is atomic: the lock is a directory, held for one read-modify-write
+reg_lock() {
+  reg_init; i=0
+  until mkdir "$REG.lock" 2>/dev/null; do
+    i=$((i + 1)); [ "$i" -lt 30 ] || die "the register is locked ($REG.lock) for 30 s; if no play-worktree.sh is running, rmdir it"
+    sleep 1
+  done
+  trap 'rmdir "$REG.lock" 2>/dev/null || true' EXIT INT TERM
+}
+reg_unlock() { rmdir "$REG.lock" 2>/dev/null || true; trap - EXIT INT TERM; }
+reg_row() { [ -f "$REG" ] || return 0; N="$1" awk -F'\t' 'NR > 1 && $1 == ENVIRON["N"]' "$REG" | tail -1; }
+reg_field() { printf '%s\n' "$1" | cut -f"$2"; }
+# the rows whose dependents column names $1
+reg_listed_by() {
+  [ -f "$REG" ] || return 0
+  N="$1" awk -F'\t' 'NR > 1 { k = split($6, d, ","); for (i = 1; i <= k; i++) if (d[i] == ENVIRON["N"]) { print $1; break } }' "$REG"
+}
+# reg_put NAME HOST PLAN OWNER STATUS DEPENDENTS CREATED NOTE (under the lock):
+# the row replaced where it stands, or appended
+reg_put() {
+  R=$(printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s' "$(reg_clean "$1")" "$(reg_clean "$2")" "$(reg_clean "$3")" \
+        "$(reg_clean "$4")" "$5" "$(reg_clean "$6" | tr -d ' ')" "$7" "$(reg_clean "$8")")
+  N="$1" R="$R" awk -F'\t' 'NR == 1 { print; next }
+    $1 == ENVIRON["N"] { if (!done) print ENVIRON["R"]; done = 1; next }
+    { print } END { if (!done) print ENVIRON["R"] }' "$REG" > "$REG.tmp.$$"
+  mv "$REG.tmp.$$" "$REG"
+}
+reg_del() { N="$1" awk -F'\t' 'NR == 1 || $1 != ENVIRON["N"]' "$REG" > "$REG.tmp.$$"; mv "$REG.tmp.$$" "$REG"; }
+# reg_hist NAME ACTION FROM TO REASON
+reg_hist() {
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date '+%Y-%m-%dT%H:%M:%S')" "$(reg_clean "$OWNER")" "$1" "$2" \
+    "$3" "$4" "$(reg_clean "$5")" >> "$REG_HIST"
+}
+reg_name_ok() {
+  case "$1" in
+    ""|.*|*/*|REGISTER*|*[!A-Za-z0-9._+-]*)
+      die "'$1' is not a name the register can hold (letters, digits, . _ + - only; not starting with '.'; not REGISTER*)";;
+  esac
+}
+reg_status_ok() {
+  case "$1" in active|harvested|infrastructure) ;; *) die "status '$1': one of active, harvested, infrastructure";; esac
+}
+# THE STATE SCAN: the git repositories under a state directory, and where
+# their linked worktrees are. One line each:
+#   repository R            a repository (a .git directory, or a bare X.git)
+#   external R W            a linked worktree W of R OUTSIDE the state dir:
+#                           removing R would orphan W (the incident's shape)
+#   internal R W            a linked worktree of R inside the state dir
+#   stale R W               a worktree entry of R whose W no longer exists
+#   linked-worktree W C     W is itself a linked worktree of the repository C
+# Measured 2026-12-08 (internal record of 2026-12-08 S1): find over the Apple M5 Max machine's whole .state, 672
+# entries, 2.3 s; one state directory, under 0.1 s.
+state_scan() {
+  s=$(cd "$1" && pwd -P)
+  find "$s" \( -name .git -o -name '*.git' \) -prune -print 2>/dev/null | while IFS= read -r g; do
+    if [ "$(basename "$g")" = .git ]; then r=$(dirname "$g")
+    elif [ -d "$g" ] && [ -f "$g/HEAD" ]; then r=$g
+    else continue; fi
+    if [ -d "$g" ]; then
+      echo "repository $r"
+      for w in "$g"/worktrees/*/gitdir; do
+        [ -f "$w" ] || continue
+        p=$(cat "$w"); case "$p" in /*) ;; *) p="$(dirname "$w")/$p";; esac
+        p=$(dirname "$p")
+        if [ -e "$p" ]; then p=$(cd "$p" && pwd -P)
+          case "$p/" in "$s"/*) echo "internal $r $p";; *) echo "external $r $p";; esac
+        else echo "stale $r $p"; fi
+      done
+    else
+      c=$(sed -n 's/^gitdir: //p' "$g"); echo "linked-worktree $r ${c%/worktrees/*}"
+    fi
+  done
+}
+# A worktree's own changes: its porcelain entries less its linked inputs
+own_changes() {
+  git -C "$1" status --porcelain 2>/dev/null | sed 's/^...//' |
+    LC_ALL=C grep -v -x -F -f "${2:-/dev/null}" | wc -l | tr -d ' '
+}
 
 # The PIN and ATTRIBUTION forms an image is started with (sbcl, gate, serve):
 # sets $pin for the attribution file $1. WT_REAL must be set.
@@ -265,7 +401,7 @@ pin_forms() {
   pin="(progn $hook (let ((d (namestring (truename (asdf:system-source-directory \"cl-xml-vocabularies\"))))) (format t \"~&PIN ~a~%\" d) (assert (string= d \"$WT_REAL\") () \"PIN: ASDF resolved ~a, not the play worktree ~a\" d \"$WT_REAL\")))"
 }
 
-# THE WARM SERVER (internal record plan-0255). One pinned image per worktree, started by
+# THE WARM SERVER (internal record of 2026-11-15). One pinned image per worktree, started by
 # `serve' with the systems named (default cl-xml-vocabularies) and kept warm,
 # so `eval' and `load' answer without a cold load. tools/play-server.lisp is
 # its loop and its client: a unix socket in $STATE, requests one at a time.
@@ -304,7 +440,7 @@ client() { sbcl --script "$CLIENT" --play-server-client "$SOCK" "$@"; }
 # The worktree's OWN porcelain entries in the status file $1: every line but
 # a linked input's. A symlinked ignored input (test/qt3tests, …; $STATE/linked)
 # is a link where .gitignore names a directory, so git lists it as `?? PATH' —
-# in every snapshot alike, never an edit (internal record plan-0148 S3 measured six gated
+# in every snapshot alike, never an edit (internal record of 2026-11-09 S3 measured six gated
 # worktrees: nothing else). Its lines go; anything else is the tree's own.
 own_porcelain() {
   if [ -s "$STATE/linked" ]; then
@@ -320,10 +456,26 @@ case "$cmd" in
     # REF (default HEAD) means a commit of the checkout this script was run
     # from — not the primary's HEAD — so it is resolved in INVOKER, before the
     # `git -C "$PRIMARY"` below would read it against the primary.
-    ref=$(git -C "$INVOKER" rev-parse --verify "${1:-HEAD}^{commit}") ||
-      die "no commit ${1:-HEAD} in $INVOKER"
+    # plan and owner for the register's row: --plan / --owner, else
+    # PLAY_PLAN / PLAY_OWNER (else the session id, else user@host)
+    ref_arg=""; plan=${PLAY_PLAN:-}; note=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --plan|--owner|--note) [ $# -ge 2 ] || die "new: $1 needs a value"
+          case "$1" in --plan) plan=$2;; --owner) OWNER=$2;; --note) note=$2;; esac; shift 2;;
+        -*) die "new: unknown option $1";;
+        *) [ -z "$ref_arg" ] || die "new NAME [REF] [--plan P] [--owner O] [--note TEXT]: one REF"
+           ref_arg=$1; shift;;
+      esac
+    done
+    reg_name_ok "$name"
+    ref=$(git -C "$INVOKER" rev-parse --verify "${ref_arg:-HEAD}^{commit}") ||
+      die "no commit ${ref_arg:-HEAD} in $INVOKER"
     [ -e "$WT" ] && die "$WT already exists"
     [ -e "$STATE" ] && die "stale state $STATE with no worktree; remove it first"
+    prev=$(reg_row "$name")
+    [ "$(reg_field "$prev" 5)" = infrastructure ] &&
+      die "REFUSING: '$name' is registered as infrastructure ($(reg_field "$prev" 8)); choose another name"
     # A primary ALWAYS has ignored inputs (specs/*.xhtml at the least); none
     # means PRIMARY names the wrong checkout, and the worktree would gate RED
     # on environment twenty minutes later. Refuse now, before creating it.
@@ -333,6 +485,12 @@ case "$cmd" in
   so it is not the primary checkout. Set PLAY_PRIMARY to the checkout that holds them."
     git -C "$PRIMARY" worktree add -q -b "play/$name" "$WT" "$ref"
     mkdir -p "$STATE"; : > "$STATE/linked"; : > "$STATE/cloned"
+    # the row, as soon as there is something to protect; a name reused after
+    # its removal keeps the dependents its old row named
+    reg_lock
+    reg_put "$name" "$(hostname -s)" "$plan" "$OWNER" active "$(reg_field "$prev" 6)" "$(date +%Y-%m-%d)" "$note"
+    reg_hist "$name" new "$(reg_field "$prev" 5)" active "play/$name from $(git -C "$PRIMARY" rev-parse --short "$ref")"
+    reg_unlock
     # A commit that pins its corpora (data/corpora.sexp) reads them through
     # CORPUS-ROOT from the cache, so its worktree gets NO test/<corpus> —
     # not a symlink into the primary's checkout, not a link to the cache.
@@ -342,10 +500,10 @@ case "$cmd" in
     corpus_paths=""
     [ -f "$WT/data/corpora.sexp" ] && corpus_paths=$(sed -n 's/^ *:path "\(.*\)"$/\1/p' "$WT/data/corpora.sexp")
     # Saxon-HE-main is Saxon's SOURCE, locked for implementers (the clean
-    # room, decisions 1096/1099): never copied or linked into a worktree.
+    # room, decisions of 2026-03-29/1099): never copied or linked into a worktree.
     # Copying it was refused on its locked directories, the refusal stopped
     # this loop, and the worktree was left without every input after it
-    # (internal record plan-0680 R4, 2026-12-01). SaxonXSLT, the black-box binary shim, is
+    # (internal record of 2026-12-01 R4, 2026-12-01). SaxonXSLT, the black-box binary shim, is
     # brought in as any other input.
     git -C "$PRIMARY" status --ignored --porcelain | sed -n 's/^!! //p' |
       grep -v -e '\.fasl$' -e 'DS_Store' -e '^\.claude/' -e '/~\$' -e '^~\$' -e '^Saxon-HE-main/*$' |
@@ -375,11 +533,132 @@ case "$cmd" in
     echo "play/$name at $WT (from $(git -C "$WT" rev-parse --short HEAD))"
     echo "  $(wc -l < "$STATE/linked" | tr -d ' ') ignored inputs symlinked, $(wc -l < "$STATE/cloned" | tr -d ' ') clone-copied"
     echo "  pin a shell:  eval \"\$(tools/play-worktree.sh env $name)\""
+    hc=$(hook_config)
+    [ -z "$hc" ] || echo "  hooks: that line exports XDG_CONFIG_HOME=$hc (the shipped closure), so a commit's pre-commit checks run"
+    echo "  registered active in $REG (owner $OWNER${plan:+, plan $plan}); when harvested: tools/play-worktree.sh mark $name harvested"
+    ;;
+  mark)
+    st=${1:-}; [ $# -gt 0 ] && shift
+    [ -n "$st" ] || die "mark NAME active|harvested|infrastructure [--dependents A,B] [--note TEXT] [--plan P] [--owner O] [--reason TEXT]"
+    reg_status_ok "$st"; reg_name_ok "$name"
+    set_deps=no; set_note=no; set_plan=no; set_owner=no; deps=""; mnote=""; mplan=""; mowner=""; why=""
+    while [ $# -gt 0 ]; do
+      [ $# -ge 2 ] || die "mark: $1 needs a value"
+      case "$1" in
+        --dependents) set_deps=yes; deps=$2;;
+        --note) set_note=yes; mnote=$2;;
+        --plan) set_plan=yes; mplan=$2;;
+        --owner) set_owner=yes; mowner=$2;;
+        --reason) why=$2;;
+        *) die "mark: unknown option $1";;
+      esac
+      shift 2
+    done
+    for d in $(printf '%s' "$deps" | tr ',' ' '); do reg_name_ok "$d"; done
+    reg_lock
+    prev=$(reg_row "$name")
+    if [ -n "$prev" ]; then
+      host=$(reg_field "$prev" 2); created=$(reg_field "$prev" 7)
+      [ "$set_plan" = yes ] || mplan=$(reg_field "$prev" 3)
+      [ "$set_owner" = yes ] || mowner=$(reg_field "$prev" 4)
+      [ "$set_deps" = yes ] || deps=$(reg_field "$prev" 6)
+      [ "$set_note" = yes ] || mnote=$(reg_field "$prev" 8)
+    else
+      host=$(hostname -s); created=$(date +%Y-%m-%d)
+      [ "$set_owner" = yes ] || mowner=$OWNER
+    fi
+    reg_put "$name" "$host" "$mplan" "$mowner" "$st" "$deps" "$created" "$mnote"
+    reg_hist "$name" mark "$(reg_field "$prev" 5)" "$st" "$why"
+    reg_unlock
+    deps=$(printf '%s' "$deps" | tr -d ' '); from=$(reg_field "$prev" 5)
+    echo "$name: ${from:-unregistered} -> $st${deps:+ (dependents: $deps)} in $REG"
+    ;;
+  seed)
+    # THE SEED (internal record of 2026-12-08 S5): rows for the worktrees that exist, from git
+    # worktree list (those directly under this root), for a play root that
+    # predates the register. A name that already has a row is KEPT as it is.
+    # harvested = its HEAD is merged into --into REF, its tree is clean
+    # (linked inputs excepted) and nothing in its state dir or its git dir
+    # changed in the last --quiet-hours H (default 6: a worktree made an hour
+    # ago has no commit of its own yet, and "merged" would call it harvested);
+    # else active, with the reason in the note. --infrastructure NAME NOTE
+    # (repeatable) writes an infrastructure row, worktree or not, replacing
+    # its status and note and keeping its dependents. --dry-run prints the
+    # rows and writes nothing.
+    into=""; dry=no; quiet=6; infra=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --into) [ $# -ge 2 ] || die "seed: --into needs a REF"; into=$2; shift 2;;
+        --quiet-hours) [ $# -ge 2 ] || die "seed: --quiet-hours needs a number"; quiet=$2; shift 2;;
+        --dry-run) dry=yes; shift;;
+        --infrastructure) [ $# -ge 3 ] || die "seed: --infrastructure NAME NOTE"
+          reg_name_ok "$2"; infra="$infra$2	$(reg_clean "$3")
+"; shift 3;;
+        *) die "seed --into REF [--quiet-hours H] [--dry-run] [--infrastructure NAME NOTE]...: unknown argument $1";;
+      esac
+    done
+    [ -n "$into" ] || die "seed --into REF [--quiet-hours H] [--dry-run] [--infrastructure NAME NOTE]..."
+    case "$quiet" in ''|*[!0-9]*) die "seed: --quiet-hours takes whole hours";; esac
+    tip=$(git -C "$PRIMARY" rev-parse --verify "$into^{commit}") || die "seed: no commit $into in $PRIMARY"
+    today=$(date +%Y-%m-%d); host=$(hostname -s)
+    echo "seed of $REG from git worktree list of $PRIMARY: harvested = merged into $into ($(git -C "$PRIMARY" rev-parse --short "$tip")), clean, quiet ${quiet}h$([ "$dry" = yes ] && echo '; DRY RUN, nothing written' || true)"
+    [ "$dry" = yes ] || reg_lock
+    git -C "$PRIMARY" worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r p; do
+      case "$p" in "$ROOT_REAL"/*) ;; *) continue;; esac
+      n=${p#"$ROOT_REAL"/}
+      case "$n" in */*|.*) continue;; esac
+      [ -d "$p" ] || { echo "skip     $n (listed by git, no directory: git worktree prune)"; continue; }
+      r=$(reg_row "$n")
+      if [ -n "$r" ]; then echo "kept     $n (already registered $(reg_field "$r" 5))"; continue; fi
+      h=$(git -C "$p" rev-parse HEAD); br=$(git -C "$p" rev-parse --abbrev-ref HEAD)
+      s="$ROOT_REAL/.state/$n"; lk=/dev/null; [ -f "$s/linked" ] && lk="$s/linked"
+      # recency BEFORE git status, and never the index (or the git dir
+      # itself): status refreshes the index, so a seed would read its own
+      # touch as activity
+      gd=$(git -C "$p" rev-parse --absolute-git-dir)
+      recent=""
+      if [ "$quiet" -gt 0 ]; then
+        recent=$({ [ -d "$s" ] && find "$s" -mmin "-$((quiet * 60))" -print 2>/dev/null
+                   find "$gd" -mindepth 1 -maxdepth 2 ! -name 'index*' -mmin "-$((quiet * 60))" -print 2>/dev/null; } | head -1)
+      fi
+      ch=$(own_changes "$p" "$lk")
+      if git -C "$PRIMARY" merge-base --is-ancestor "$h" "$tip"; then mg="merged into $into"; else mg="NOT merged into $into"; fi
+      st=active
+      [ "$mg" = "merged into $into" ] && [ "$ch" -eq 0 ] && [ -z "$recent" ] && st=harvested
+      nt="seeded $today: $br @ $(git -C "$p" rev-parse --short HEAD), $mg, $ch uncommitted${recent:+, changed within ${quiet}h}"
+      created=$(date -r "$p" +%Y-%m-%d 2>/dev/null || echo "$today")
+      if [ "$dry" = yes ]; then printf '%s\t%s\t\t%s\t%s\t\t%s\t%s\n' "$n" "$host" "$OWNER" "$st" "$created" "$nt"
+      else reg_put "$n" "$host" "" "$OWNER" "$st" "" "$created" "$nt"; reg_hist "$n" seed "" "$st" "--into $into"; fi
+      printf '%-9s%s  (%s)\n' "$st" "$n" "$nt"
+    done
+    printf '%s' "$infra" | while IFS="$(printf '\t')" read -r n nt; do
+      [ -n "$n" ] || continue
+      r=$(reg_row "$n")
+      if [ "$dry" = yes ]; then printf '%s\t%s\t\t%s\tinfrastructure\t%s\t%s\t%s\n' "$n" "$host" "$OWNER" "$(reg_field "$r" 6)" "$today" "$nt"
+      else
+        hh=$(reg_field "$r" 2)
+        reg_put "$n" "${hh:-$host}" "$(reg_field "$r" 3)" "$OWNER" infrastructure "$(reg_field "$r" 6)" \
+          "$(c=$(reg_field "$r" 7); echo "${c:-$today}")" "$nt"
+        reg_hist "$n" seed "$(reg_field "$r" 5)" infrastructure "--infrastructure"
+      fi
+      echo "infrastructure  $n  ($nt)"
+    done
+    [ "$dry" = yes ] || reg_unlock
+    ;;
+  register)
+    # the register itself, as a table (an empty field shown as -, since
+    # column(1) would fold it away); the history's last lines with -h
+    reg_init
+    echo "register: $REG"
+    awk -F'\t' -v OFS='\t' '{ for (i = 1; i <= 8; i++) if ($i == "") $i = "-"; print }' "$REG" |
+      column -t -s "$(printf '\t')" 2>/dev/null || cat "$REG"
+    if [ "${1:-}" = -h ]; then echo "history: $REG_HIST (last 20)"; tail -20 "$REG_HIST"; fi
     ;;
   env)
     need_wt
     reg=$(asd_registry "$WT")
-    echo "export CL_SOURCE_REGISTRY='$reg'; cd '$WT'"
+    hc=$(hook_config)
+    echo "export CL_SOURCE_REGISTRY='$reg';${hc:+ export XDG_CONFIG_HOME='$hc';} cd '$WT'"
     ;;
   sbcl|gate)
     need_wt
@@ -424,14 +703,14 @@ case "$cmd" in
       results="$STATE/gate-results.xml"; rm -f "$results"
       # Sampled BEFORE this gate starts, so it counts only the others.
       concurrent=$(pgrep -f 'verify-everything' | wc -l | tr -d ' ')
-      # THE TREE AT t0 (review R-F6, decision 40, 2026-11-09): the row
+      # THE TREE AT t0 (review R-F6, decision of 2026-11-09, 2026-11-09): the row
       # books the commit gated, and it is gated only if the tree held still.
       # HEAD was read AFTER the run, so a commit made during a gate was
-      # booked GREEN under a sha that never ran (measured: internal record plan-0148 S1).
+      # booked GREEN under a sha that never ran (measured: internal record of 2026-11-09 S1).
       head0=$(git -C "$WT" rev-parse HEAD)
       git -C "$WT" status --porcelain > "$STATE/porcelain.t0"
-      # ...and a tree ALREADY dirty at t0 is not HEAD either (decision 80,
-      # internal record plan-0162): the code gated is HEAD plus the edits, and the row would
+      # ...and a tree ALREADY dirty at t0 is not HEAD either (decision of 2026-11-10,
+      # internal record of 2026-11-09): the code gated is HEAD plus the edits, and the row would
       # book it GREEN under HEAD. Its own entries, linked inputs excluded.
       dirty0=$(own_porcelain "$STATE/porcelain.t0")
       t0=$(date +%s)
@@ -442,7 +721,7 @@ case "$cmd" in
         --eval "$deps_check" > "$log" 2>&1 || status=$?
       # ...and at the end: a HEAD that moved is MOVED, a porcelain status
       # that changed (a tracked edit, a new untracked file) is DIRTY, and so
-      # is a tree that was dirty at t0 and stayed so (decision 80) — the
+      # is a tree that was dirty at t0 and stayed so (decision of 2026-11-10) — the
       # ledger's status instead of whatever run-all said, so tools/land.sh,
       # which lands only GREEN, refuses it. The line goes into the log too.
       counts=$(ledger_counts "$log")
@@ -484,11 +763,11 @@ case "$cmd" in
       lower_limit_causes=$(sed -n 's/^  LOWER-LIMIT: gap causes \([0-9]*\), cases \([0-9]*\).*/\1/p' "$log" | tail -1)
       lower_limit_cases=$(sed -n 's/^  LOWER-LIMIT: gap causes \([0-9]*\), cases \([0-9]*\).*/\2/p' "$log" | tail -1)
       # deps_escaped (column 20, appended for the same reason; review R-F7,
-      # decision 46, 2026-11-09): the NAMES behind deps_escapes, from this
+      # decision of 2026-11-09, 2026-11-09): the NAMES behind deps_escapes, from this
       # run's DEPS-ESCAPE lines, comma-separated — what tools/land.sh checks
       # against its allowlist (a count cannot say which system escaped).
       deps_escaped=$(sed -n 's/^DEPS-ESCAPE \([^ ]*\) .*/\1/p' "$log" | sort -u | paste -s -d, -)
-      # booked (column 21, after deps_escaped; appended for the same reason; internal record plan-0144): TOTAL's
+      # booked (column 21, after deps_escaped; appended for the same reason; internal record of 2026-11-09): TOTAL's
       # booked failures, apart from its pass; column 11 holds pass + booked
       # (ledger_counts). Empty for a commit from before the column.
       # pass, fail, skip and status arrive as ONE field holding their three tabs
@@ -537,7 +816,7 @@ case "$cmd" in
     while [ $# -gt 0 ]; do
       case "$1" in
         --dynamic-space-size) heap=$2; shift 2;;
-        # internal record plan-0257: another tree's systems, after the worktree's (a second
+        # internal record of 2026-11-15: another tree's systems, after the worktree's (a second
         # repository's play branch, say); cl-xml-vocabularies stays pinned
         --also) [ -d "${2:-}" ] || die "--also needs a directory: ${2:-}"
                 also="$also $(cd "$2" && pwd -P)"; shift 2;;
@@ -632,18 +911,105 @@ case "$cmd" in
     fi
     ;;
   rm)
-    [ -e "$WT" ] || die "no $WT"
-    # only when a server was started: a worktree never served is removed
-    # exactly as before internal record plan-0255
-    if [ -f "$STATE/server.pid" ] || [ -f "$STATE/server.marker" ]; then "$0" stop "$name" || true; fi
-    WT_REAL=$(cd "$WT" && pwd -P)
-    git -C "$PRIMARY" worktree remove --force "$WT"
-    rm -rf "$CACHE"/sbcl-*"$WT_REAL" "$STATE"
-    if [ "${1:-}" = --drop-branch ]; then
+    # THE REGISTER decides (internal record of 2026-12-08): see THE REGISTER above. rm NAME
+    # [--drop-branch] [--keep-state] [--force --reason TEXT]. It first PRINTS
+    # what it would delete, then refuses or proceeds; a refusal deletes
+    # nothing. --keep-state removes the worktree (and its FASL cache) only.
+    # A name with a state directory and no worktree may be removed too, under
+    # the same refusals.
+    drop=no; keep_state=no; force=no; why=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --drop-branch) drop=yes; shift;;
+        --keep-state) keep_state=yes; shift;;
+        --force) force=yes; shift;;
+        --reason) [ $# -ge 2 ] || die "rm: --reason needs a text"; why=$2; shift 2;;
+        *) die "rm NAME [--drop-branch] [--keep-state] [--force --reason TEXT]: unknown argument $1";;
+      esac
+    done
+    [ "$force" = no ] || [ -n "$(printf '%s' "$why" | tr -d ' ')" ] ||
+      die "rm: --force needs --reason \"…\" (written to $REG_HIST and echoed)"
+    [ -e "$WT" ] || [ -d "$STATE" ] || die "no $WT and no $STATE"
+    [ "$keep_state" = no ] || [ -e "$WT" ] || die "rm --keep-state: no worktree $WT to remove"
+    # WHAT IT WILL DELETE
+    echo "rm $name would delete:"
+    if [ -e "$WT" ]; then
+      WT_REAL=$(cd "$WT" && pwd -P)
+      lk=/dev/null; [ -f "$STATE/linked" ] && lk="$STATE/linked"
+      echo "  worktree    $WT ($(git -C "$WT" rev-parse --abbrev-ref HEAD 2>/dev/null) @ $(git -C "$WT" rev-parse --short HEAD 2>/dev/null); $(own_changes "$WT" "$lk") uncommitted change(s), discarded)"
+      for c in "$CACHE"/sbcl-*"$WT_REAL"; do
+        if [ -d "$c" ]; then echo "  FASL cache  $c ($(du -sh "$c" 2>/dev/null | cut -f1 | tr -d ' '))"; fi
+      done
+    fi
+    scan=""
+    if [ -d "$STATE" ]; then
+      if [ "$keep_state" = yes ]; then
+        echo "  (state      $STATE KEPT: --keep-state)"
+      else
+        echo "  state       $STATE ($(du -sh "$STATE" 2>/dev/null | cut -f1 | tr -d ' '))"
+        scan=$(state_scan "$STATE")
+        [ -n "$scan" ] && printf '%s\n' "$scan" | sed 's/^/                /'
+      fi
+    fi
+    if [ "$drop" = yes ]; then
+      echo "  branch      play/$name ($(git -C "$PRIMARY" rev-parse -q --short --verify "play/$name" 2>/dev/null || echo absent))"
+    fi
+    # THE REFUSALS
+    refusals=""
+    refuse() { refusals="$refusals
+  - $*"; }
+    row=$(reg_row "$name"); was=$(reg_field "$row" 5)
+    if [ -z "$row" ]; then
+      refuse "'$name' has no row in the register $REG, so it is treated as ACTIVE. Register it: tools/play-worktree.sh mark $name harvested (its work is harvested), active, or infrastructure"
+    else
+      case "$was" in
+        active) pl=$(reg_field "$row" 3)
+                refuse "registered ACTIVE (owner $(reg_field "$row" 4)${pl:+, plan $pl}): its work is not harvested. When it is: tools/play-worktree.sh mark $name harvested";;
+        infrastructure) refuse "registered INFRASTRUCTURE: $(reg_field "$row" 8) — shared; cleanup never removes it";;
+      esac
+      dp=$(reg_field "$row" 6)
+      [ -z "$dp" ] || refuse "other names depend on it: $dp (its dependents column; when they no longer do: tools/play-worktree.sh mark $name $was --dependents '')"
+    fi
+    by=$(reg_listed_by "$name" | paste -s -d, -)
+    [ -z "$by" ] || refuse "listed as a dependent by: $by"
+    ext=$(printf '%s\n' "$scan" | sed -n 's/^external \([^ ]*\) \(.*\)$/\2 (a worktree of \1)/p' | paste -s -d';' -)
+    [ -z "$ext" ] || refuse "$STATE holds a git repository with linked worktree(s) OUTSIDE it, which removing it would orphan: $ext"
+    if [ -n "$refusals" ]; then
+      if [ "$force" = no ]; then
+        echo "REFUSING rm $name:$refusals
+  Nothing was deleted. The rule: cleanup removes what is marked harvested, nothing else.
+  To remove it anyway: tools/play-worktree.sh rm $name$([ "$drop" = yes ] && echo ' --drop-branch')$([ "$keep_state" = yes ] && echo ' --keep-state') --force --reason \"…\"" >&2
+        exit 2
+      fi
+      echo "FORCED rm $name over:$refusals
+  reason: $why"
+    fi
+    # THE REMOVAL
+    if [ -e "$WT" ]; then
+      # only when a server was started: a worktree never served is removed
+      # exactly as before internal record of 2026-11-15
+      if [ -f "$STATE/server.pid" ] || [ -f "$STATE/server.marker" ]; then "$0" stop "$name" || true; fi
+      git -C "$PRIMARY" worktree remove --force "$WT"
+      rm -rf "$CACHE"/sbcl-*"$WT_REAL"
+    fi
+    [ "$keep_state" = yes ] || rm -rf "$STATE"
+    if [ "$drop" = yes ]; then
       git -C "$PRIMARY" branch -D "play/$name"
     else
       echo "kept branch play/$name (its commits are the harvest; --drop-branch to delete)"
     fi
+    reg_lock
+    act=rm; [ "$keep_state" = yes ] && act="rm --keep-state"; [ -n "$refusals" ] && act="$act --force"
+    if [ "$keep_state" = yes ] && [ -n "$row" ]; then
+      reg_put "$name" "$(reg_field "$row" 2)" "$(reg_field "$row" 3)" "$(reg_field "$row" 4)" "$was" \
+        "$(reg_field "$row" 6)" "$(reg_field "$row" 7)" "$(n8=$(reg_field "$row" 8); echo "${n8:+$n8; }worktree removed $(date +%Y-%m-%d), state kept")"
+      reg_hist "$name" "$act" "$was" "$was" "$why"
+    else
+      [ -z "$row" ] || reg_del "$name"
+      reg_hist "$name" "$act" "${was:-unregistered}" removed "$why"
+    fi
+    reg_unlock
+    echo "removed $name$([ "$keep_state" = yes ] && echo ' (worktree only; state kept)'); the register's history: $REG_HIST"
     ;;
   ls)
     for d in "$ROOT_REAL"/*/; do
@@ -652,15 +1018,29 @@ case "$cmd" in
       # A symlinked input shows as untracked when its .gitignore pattern
       # has a trailing slash (a symlink is not a directory to git); the
       # linked list is excluded so the count is the PLAY's changes only.
-      changed=$(git -C "$d" status --porcelain | sed 's/^...//' |
-                grep -v -x -F -f "$ROOT_REAL/.state/$n/linked" | wc -l | tr -d ' ')
+      lk=/dev/null; [ -f "$ROOT_REAL/.state/$n/linked" ] && lk="$ROOT_REAL/.state/$n/linked"
+      changed=$(own_changes "$d" "$lk")
       srv=""
       if [ -f "$ROOT_REAL/.state/$n/server.pid" ]; then
         sp=$(cat "$ROOT_REAL/.state/$n/server.pid")
         if ps -p "$sp" -o command= 2>/dev/null | grep -q sbcl; then srv="  [serving, pid $sp]"; else srv="  [server ended: reap with status]"; fi
       fi
-      echo "$n  $(git -C "$d" rev-parse --abbrev-ref HEAD) @ $(git -C "$d" rev-parse --short HEAD)  $changed changed$srv"
+      # the register's word on it (internal record of 2026-12-08)
+      r=$(reg_row "$n")
+      if [ -n "$r" ]; then
+        reg="  | $(reg_field "$r" 5)"; dp=$(reg_field "$r" 6); [ -n "$dp" ] && reg="$reg, dependents $dp"
+      else reg="  | UNREGISTERED (rm treats it as active; tools/play-worktree.sh mark $n STATUS)"; fi
+      by=$(reg_listed_by "$n" | paste -s -d, -); [ -n "$by" ] && reg="$reg, a dependent of $by"
+      echo "$n  $(git -C "$d" rev-parse --abbrev-ref HEAD) @ $(git -C "$d" rev-parse --short HEAD)  $changed changed$srv$reg"
     done
+    # rows with no worktree here: infrastructure state, a kept state dir
+    if [ -f "$REG" ]; then
+      awk -F'\t' 'NR > 1 { print $1 "\t" $5 "\t" $6 }' "$REG" | while IFS="$(printf '\t')" read -r n st dp; do
+        [ -d "$ROOT_REAL/$n" ] && continue
+        s="no state"; [ -d "$ROOT_REAL/.state/$n" ] && s="state only"
+        echo "$n  (no worktree; $s)  | $st${dp:+, dependents $dp}"
+      done
+    fi
     ;;
   *) usage;;
 esac

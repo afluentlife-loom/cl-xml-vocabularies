@@ -1,4 +1,4 @@
-;;;; xforms/test/xf6-expression-profile.lisp — internal record plan-0015 (2026-10-27): the
+;;;; xforms/test/xf6-expression-profile.lisp — internal record of 2026-10-27 (2026-10-27): the
 ;;;; FormModel's expression-language profile. A form model made with no
 ;;;; profile evaluates XPath 3.1 (+DEFAULT-EXPRESSION-PROFILE+, David:
 ;;;; "Move the FormModel to 3.1"); one made with :XPATH-1.0-COMPAT evaluates
@@ -22,7 +22,7 @@
   "XF6-FORM with BIND made a FormModel — with no :EXPRESSION-PROFILE when
    PROFILE is :DEFAULT (the path every caller that names none takes), else
    with PROFILE — then FN on it: FN's result, or what stopped it — (:FATAL
-   EVENT), (:PROBE-FAILED) for a host's probe (decision 459), (:UNSUPPORTED),
+   EVENT), (:PROBE-FAILED) for a host's probe (decision of 2026-11-14), (:UNSUPPORTED),
    (:ERROR TEXT)."
   (handler-case (funcall fn (if (eq profile :default)
                                 (xf:make-form-model (xf6-form bind))
@@ -50,7 +50,7 @@
     ;; xs:integer div xs:integer is xs:decimal (F&O 3.1 op:numeric-divide)
     ("1 div 3" ("xs:decimal" "0.333333333333333333") ("xs:double" "0.3333333333333333"))
     ;; XPath 3.1 §3.5: a string operand is a type error (XPTY0004) — in a
-    ;; host's probe, the probe's failure alone (decision 459, internal record plan-0303;
+    ;; host's probe, the probe's failure alone (decision of 2026-11-14, internal record of 2026-11-15;
     ;; the form's own expression's would be an exception, XForms 1.1 §7);
     ;; under the mode, number('a'), NaN
     ("'a' + 1" (:probe-failed) ("xs:double" "NaN"))
@@ -70,7 +70,7 @@
     ;; exponent form (F&O 3.1 §19.1.2.2); XPath 1.0's string() never is
     ;; (XPath 3.1 H.3.1), the compatibility profile's FM-STRING
     ("n * 10000000" ("xs:double" "3.0E7") ("xs:double" "30000000")))
-  "internal record plan-0015 S1: (EXPR DEFAULT COMPAT) — XF6-ANSWER of EXPR on a form model
+  "internal record of 2026-10-27 S1: (EXPR DEFAULT COMPAT) — XF6-ANSWER of EXPR on a form model
    made with no profile (DEFAULT, XPath 3.1) and with :XPATH-1.0-COMPAT
    (COMPAT).")
 
@@ -88,17 +88,17 @@
     ;; the 3.1 spelling of the same idiom reads in both (XPath 3.1 §3.13)
     ("if-then-else reads in both"
      "<xf:bind nodeset='c' calculate=\"if (../n = 3) then 'y' else 'z'\"/>" "y" "y"))
-  "internal record plan-0015 S1: (NAME BIND DEFAULT COMPAT) — string(/r/c) after
+  "internal record of 2026-10-27 S1: (NAME BIND DEFAULT COMPAT) — string(/r/c) after
    xforms-ready on XF6-FORM with BIND, made with no profile (DEFAULT) and with
    :XPATH-1.0-COMPAT (COMPAT), or the outcome that stopped it.")
 
 (defun test-xquery-reader-xf6-expression-profile ()
-  "internal record plan-0015 S1 (2026-10-27): the FormModel's expression-language profile is
+  "internal record of 2026-10-27 S1 (2026-10-27): the FormModel's expression-language profile is
    named, chosen per form model, and XPath 3.1 by default. Red with
    +DEFAULT-EXPRESSION-PROFILE+ put back to :XPATH-1.0-COMPAT (every DEFAULT
    cell that differs from its COMPAT twin), and with PROFILE-IR's two arms
    swapped (every cell that differs)."
-  (format t "~%--- XF6: the FormModel's expression profile (internal record plan-0015) ---~%")
+  (format t "~%--- XF6: the FormModel's expression profile (internal record of 2026-10-27) ---~%")
   (check "xf6 the default profile is XPath 3.1"
          :xpath-3.1 (xf6-run :default #'xf:form-model-expression-profile))
   (check "xf6 a form model made with :xpath-1.0-compat has it"
@@ -130,7 +130,7 @@
     ("1 + 2" "3" "3")
     ;; XPath 4.0 syntax — a hexadecimal literal, a keyword argument, the
     ;; pipeline operator: the 3.1 grammar's XPST0003, a host's probe's
-    ;; failure alone (decision 459), and read under the 4.0 profile
+    ;; failure alone (decision of 2026-11-14), and read under the 4.0 profile
     ("0x1F + n" (:probe-failed) "34")
     ("substring(s, start := n)" (:probe-failed) "cdef")
     ("n -> (. * 2)" (:probe-failed) "6")
@@ -138,18 +138,18 @@
     ;; decimal with a double is exact (CK:*IMPLEMENTED-40-RULES*), so the
     ;; evaluation, not only the parse, is 4.0's
     ("0.1e0 eq 0.1" "true" "false"))
-  "internal record plan-0342 S2: (EXPR DEFAULT V40) — FORM-MODEL-STRING of EXPR on XF6-FORM
+  "internal record of 2026-11-17 S2: (EXPR DEFAULT V40) — FORM-MODEL-STRING of EXPR on XF6-FORM
    made with no profile (DEFAULT, XPath 3.1) and with :XPATH-4.0 (V40), or
    the outcome that stopped it.")
 
 (defun test-xquery-reader-xf6-xpath-40-profile ()
-  "internal record plan-0342 S2 (decision 551): the :XPATH-4.0 profile, the port's
+  "internal record of 2026-11-17 S2 (decision of 2026-11-16): the :XPATH-4.0 profile, the port's
    HostOptions::language_version — a form read and evaluated under XPath 4.0
    when its host asks, the default unmoved. Red with PROFILE-LANGUAGE-VERSION's
    binding cut from COMPILED-EXPRESSION (the syntax cells' V40) or from
    FM-EVAL (the comparison cell's V40), and with :XPATH-4.0 taken out of
    +EXPRESSION-PROFILES+ (every V40)."
-  (format t "~%--- XF6: the :xpath-4.0 profile (internal record plan-0342) ---~%")
+  (format t "~%--- XF6: the :xpath-4.0 profile (internal record of 2026-11-17) ---~%")
   (check "xf6 :xpath-4.0 is an expression profile"
          t (and (member :xpath-4.0 xf:+expression-profiles+) t))
   (check "xf6 a form model made with :xpath-4.0 has it"
@@ -176,11 +176,11 @@
              "34" (xf6-run :xpath-4.0 #'value bind)))))
 
 (defun test-xquery-reader-xf6-unreadable-memo ()
-  "internal record plan-0352 (decision 573): a text the form model cannot read, probed twice
+  "internal record of 2026-11-17 (decision of 2026-11-17): a text the form model cannot read, probed twice
    on ONE form model under each profile, is refused the second time as the
-   first, XPST0003 in both; until internal record plan-0352 the memo (COMPILED-EXPRESSION)
+   first, XPST0003 in both; until internal record of 2026-11-17 the memo (COMPILED-EXPRESSION)
    kept NIL and the second answer was `unreadable', with no code."
-  (format t "~&--- xf6: a repeated unreadable text is refused with its code (internal record plan-0352) ---~%")
+  (format t "~&--- xf6: a repeated unreadable text is refused with its code (internal record of 2026-11-17) ---~%")
   (dolist (profile '(:xpath-1.0-compat :xpath-3.1 :xpath-4.0))
     (let ((fm (xf:make-form-model (xf6-form) :expression-profile profile)))
       (flet ((answer (expr)
@@ -198,7 +198,7 @@
    COMPILE-FORM-TO-STRING with COMPILE-KEYS: the sorted <read p=…/> and
    <dynamic why=…/> of c's calculate, and the edges into c. A compile that
    refuses is (:ERROR TEXT), so the cell is red and the runner goes on
-   (internal record plan-0349 S3: a void falsifying run, the call outside a handler)."
+   (internal record of 2026-11-17 S3: a void falsifying run, the call outside a handler)."
   (let* ((text (handler-case
                    (apply #'xf:compile-form-to-string
                           (xf6-form (format nil "<xf:bind nodeset='n' calculate='3'/><xf:bind nodeset='c' calculate=\"~a\"/>"
@@ -212,7 +212,7 @@
     (sort out #'string<)))
 
 (defun test-xquery-reader-xf6-compile-generation ()
-  "internal record plan-0349 S2 (decision 570): the XForms compiler reads a form's
+  "internal record of 2026-11-17 S2 (decision of 2026-11-17): the XForms compiler reads a form's
    expressions under the generation it is asked for (COMPILE-FORM-TO-STRING
    :LANGUAGE-VERSION, *XFC-LANGUAGE-VERSION* at XFC-EXPRESSION-IR), and
    MAKE-FORM-MODEL asks for its profile's, so a 4.0 bind's dependencies are
@@ -220,7 +220,7 @@
    as before, a 4.0 text on the floor. Red with the binding cut from
    XFC-EXPRESSION-IR (every 4.0 cell) or from MAKE-FORM-MODEL (the model's
    cell)."
-  (format t "~%--- XF6: the compiler reads a form under its generation (internal record plan-0349) ---~%")
+  (format t "~%--- XF6: the compiler reads a form under its generation (internal record of 2026-11-17) ---~%")
   (let ((floor '("<dynamic why=\"unparsed\"/>" "<edge from=\"*\" to=\"c\" aspect=\"calculate\"/>")))
     (loop for (name text twin) in '(("a hexadecimal literal" "../n + 0x10" "../n + 16")
                                     ("a binary literal" "../n + 0b1" "../n + 1")
@@ -234,7 +234,7 @@
     ;; read under 4.0, but the XQueryX 3.1 emitter has no element for the
     ;; IR (:KEYWORD-ARGUMENT, :PIPELINE, :QNAME-LITERAL, the braced if), so
     ;; xfc:module's xsl:try gives the floor: a known gap, pinned so that an
-    ;; emitter which writes them turns these red on purpose (internal record plan-0349 R2)
+    ;; emitter which writes them turns these red on purpose (internal record of 2026-11-17 R2)
     (loop for (name text) in '(("a keyword argument" "substring(../s, start := ../n)")
                                ("the arrow ->" "../n -> (. * 2)")
                                ("a QName literal" "string(#xs:integer) || ../n")

@@ -15,7 +15,7 @@
 ;;;; special value must be an XML document") is about a REMOTE
 ;;;; resource's content type: checking it means fetching the resource,
 ;;;; so it has no CHECK-* function — it is reported by LOAD-LINKBASES
-;;;; (internal record plan-0059 S4), which fetches only what the host trusts it to.
+;;;; (internal record of 2026-10-30 S4), which fetches only what the host trusts it to.
 ;;;;
 ;;;; VIOLATIONS ARE COLLECTED, NOT SIGNALLED — matching this engine's
 ;;;; other validators (src/xsd/instance-validator.lisp's
@@ -169,7 +169,7 @@
    XLINK-HREF-WARNING and the value NIL. Anything else it raises
    propagates: only those two are an answer about this href.
 
-   KNOWN GAPS of the reused steps (internal record plan-0059 H2): %LEIRI-CHECK-FORM does
+   KNOWN GAPS of the reused steps (internal record of 2026-10-30 H2): %LEIRI-CHECK-FORM does
    not escape the C0/C1 controls the LEIRI Note also excludes from IRIs,
    so a tab (written &#9;) is refused with a warning rather than escaped
    to %09; and the engine's URI check accepts a malformed IP literal
@@ -487,7 +487,7 @@
    as individual locators\".
 
    OMITTED from / to, read as the sentence says: the locator-type labels
-   only, not every label (internal record plan-0059 H3 — no REC example tells the two
+   only, not every label (internal record of 2026-10-30 H3 — no REC example tells the two
    readings apart; the suite's traversal-017 does).
    spec:xlink-11#xlink-arcs (implements) “If no value is supplied for a from or to attribute, the missing value is interpreted as standing for all the labels supplied on locator-type elements in that extended-type element”
 
@@ -584,7 +584,7 @@
   "The actuate behavior an application is to apply to TRAVERSAL: its
    arc's own value, except on a linkbase arc, which XLink 1.1 §5.6 says
    to treat as actuate=\"onLoad\" \"even if other values were specified\".
-   THE REC DISAGREES WITH ITSELF HERE (internal record plan-0059): XLink 1.1 §5.1.5 says \"The
+   THE REC DISAGREES WITH ITSELF HERE (internal record of 2026-10-30): XLink 1.1 §5.1.5 says \"The
    timing of linkbase arc traversal depends on the value of the actuate
    attribute on the arc\" and shows an onRequest linkbase arc. This
    follows XLink 1.1 §5.6, which is the stronger word (must) and the one David's
@@ -639,7 +639,7 @@
    :LOCAL         the ending resource is a local resource-type element
    :PORTION-UNSUPPORTED  the IRI has a fragment: the REC makes only the
                   links COMPLETELY CONTAINED in the portion available,
-                  and this system does not extract portions (internal record plan-0059)."
+                  and this system does not extract portions (internal record of 2026-10-30)."
   traversal uri depth status document links)
 
 (defun %linkbase-trusted-p (iri trust)
@@ -650,7 +650,7 @@
    resolved along its longest existing prefix, so a link inside the root
    leading out is refused and a missing file inside it is admitted (to be
    reported :UNAVAILABLE) — and nothing that is not a file: IRI. Until
-   decision 76 (internal record plan-0161) only the file's DIRECTORY was resolved, which
+   decision of 2026-11-10 (internal record of 2026-11-09) only the file's DIRECTORY was resolved, which
    admitted a file link leading out of the root."
   (cond ((null trust) nil)
         ((eq trust t) t)

@@ -1,4 +1,4 @@
-;;;; tools/spec-links.lisp — the layered spec link (internal record plan-0708, decision 1207).
+;;;; tools/spec-links.lisp — the layered spec link (internal record of 2026-12-02, decision of 2026-12-02).
 ;;;;
 ;;;; A verified quote is held twice. THE DURABLE KEY, internal: the spec
 ;;;; copy's key and digest, an XPath into the tracked copy selecting the
@@ -14,7 +14,7 @@
 ;;;; citation with a curly-quoted title that citation-targets' JUDGE-FRAGMENT
 ;;;; finds :RESOLVED over spec-cohesion's index, and each declared spec
 ;;;; rule's quote (src/eval/spec-rules.lisp), which spec-rule-conformance
-;;;; finds in its document. WIDENED (internal record plan-0714, decision 1220b) from src/
+;;;; finds in its document. WIDENED (internal record of 2026-12-02, decision of 2026-12-02) from src/
 ;;;; to the living text of tools/, test/ and docs/ (WIDENED-EDGES), each
 ;;;; citation judged first by the same JUDGE-FRAGMENT; one that does not
 ;;;; resolve is a classed row with its verdict. The project's own
@@ -28,6 +28,15 @@
 ;;;; spec-links) holds every row against the copies and the citations, so the
 ;;;; public link and the durable key cannot disagree. A population entry no
 ;;;; key can be made for is a row too, with its :CLASS (why), never dropped.
+;;;;
+;;;; RESTRICTED SOURCES (decision of 2026-12-10, internal record of 2026-12-10). A source whose tracked
+;;;; terms forbid publishing its text (RESTRICTED-KEY-P: the Unicode
+;;;; Standard) is cited, described in our own words and cautioned in
+;;;; published code; its words are kept in docs/restricted-quotations/*.md
+;;;; under the code site each serves, which the published snapshot drops.
+;;;; Those citations are population like any other, verified alike; WRITE-TABLE
+;;;; puts their rows in docs/restricted-quotations/spec-links.sexp, and
+;;;; RESTRICTED-SITE-PROBLEMS holds quotation and code site to each other.
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (load (merge-pathnames "load-without-reload.lisp"
@@ -42,7 +51,9 @@
   (:export #:generate #:write-table #:read-table #:table-path #:population
            #:make-row #:row-problems #:text-directive #:decode-directive
            #:quote-hash #:copy-digest #:squeeze #:collapse #:ensure-tools
-           #:*copy-overrides* #:copy-path #:public-link #:turtle #:widened-edges))
+           #:*copy-overrides* #:copy-path #:public-link #:turtle #:widened-edges
+           #:restricted-key-p #:restricted-table-path #:read-all-tables
+           #:restricted-entries #:restricted-site-problems))
 
 (in-package #:spec-links)
 
@@ -187,7 +198,7 @@
 (defun copy-path (key)
   "The copy KEY is read from: its override, else spec-queries'
    DOCUMENT-PATH (which signals SPEC-COPIES' COPY-ABSENT for a copy this
-   tree lacks, internal record plan-0683)."
+   tree lacks, internal record of 2026-12-01)."
   (or (cdr (assoc key *copy-overrides* :test #'string-equal))
       (values (call "DOCUMENT-PATH" "SPEC-QUERIES" key))))
 
@@ -249,6 +260,26 @@
       (loop (let ((child (find-if (lambda (c) (holds-p c squeezed))
                                   (dom "ELEMENT-CHILDREN" scope))))
               (if child (setf scope child) (return scope)))))))
+
+(defun carried-heading (node squeezed)
+  "The heading whose id NODE carries BEFORE it, when that heading holds
+   SQUEEZED: NODE an EMPTY <a id> whose next element sibling is an h1-h6 —
+   specs/to-semantic-xhtml.xsl's `empty-anchor-before' carrier row,
+   MediaWiki's (OWL 2 Profiles: `<a id=\"OWL_2_RL\"/><h2>…4 OWL 2 RL…</h2>').
+   Such a bearer holds no text, so BEARER climbs from it to the body and takes
+   the quote's first occurrence there — the table of contents (internal record of 2026-12-08's F6,
+   the row that linked #toctitle). The quote is looked for in that heading
+   first (internal record of 2026-12-09, decision of 2026-12-09); NIL for any other NODE."
+  (when (and (element-p node)
+             (string= (dom "LOCAL-NAME" node) "a")
+             (string= (car (texts node)) ""))
+    (let* ((sibs (dom "ELEMENT-CHILDREN" (dom "PARENT-NODE" node)))
+           (next (second (member (node-key node) sibs
+                                 :key #'node-key :test #'equal))))
+      (when (and next
+                 (member (dom "LOCAL-NAME" next) '("h1" "h2" "h3" "h4" "h5" "h6") :test #'string=)
+                 (holds-p next squeezed))
+        next))))
 
 (defvar *ids* (make-hash-table :test 'equal)
   "A document's NODE-KEY -> (id -> how many elements carry it).")
@@ -312,7 +343,20 @@
    carries nearest the quote, which the public link names and the XPath
    starts from. (values ELEMENT ID), or NIL when nothing before NODE has
    one. Walked backwards from NODE: each preceding sibling's subtree in
-   reverse document order, then the parent."
+   reverse document order, then the parent.
+
+   A HEADING'S OWN ID ON A CHILD <a> (internal record of 2026-12-08, decision of 2026-12-08): the
+   XHTML Recommendations spell a heading's anchor `<h2><a id=\"x\"/>2 …</h2>'
+   or `<h3><a id=\"x\">2.3.1. …</a></h3>', so when the quote's bearer is the
+   heading its id is INSIDE it, and the walk above, which looks at NODE
+   and what precedes it, took a neighbour's: json-result-object linked as
+   #introduction (internal record of 2026-12-08's F9). NODE a heading with no id of its own,
+   its first child <a> carrying a unique id is the one."
+  (when (and (element-p node) (null (unique-id node doc))
+             (member (dom "LOCAL-NAME" node) '("h1" "h2" "h3" "h4" "h5" "h6") :test #'string=))
+    (let ((a (find-if (lambda (c) (and (string= (dom "LOCAL-NAME" c) "a") (unique-id c doc)))
+                      (dom "ELEMENT-CHILDREN" node))))
+      (when a (return-from nearest-id (values a (unique-id a doc))))))
   (labels ((last-in (n)
              ;; the last element with a unique id in N's subtree, doc order
              (dolist (c (reverse (dom "ELEMENT-CHILDREN" n)))
@@ -328,13 +372,64 @@
                  (let ((hit (last-in s)))
                    (when hit (return-from nearest-id (values hit (unique-id hit doc))))))))))
 
+(defun page-root (doc)
+  "The element a browser's search covers, approximately: the copy's body,
+   its document element when it has none."
+  (let ((root (find-if #'element-p (dom "CHILD-NODES" doc))))
+    (or (find-if (lambda (c) (string-equal (dom "LOCAL-NAME" c) "body"))
+                 (dom "ELEMENT-CHILDREN" root))
+        root)))
+
 (defun page-text (doc)
-  "The text a browser searches, approximately: the copy's body (its
-   document element when it has none), whitespace collapsed."
-  (let* ((root (find-if #'element-p (dom "CHILD-NODES" doc)))
-         (body (find-if (lambda (c) (string-equal (dom "LOCAL-NAME" c) "body"))
-                        (dom "ELEMENT-CHILDREN" root))))
-    (car (texts (or body root)))))
+  "The text a browser searches, approximately: PAGE-ROOT's, whitespace
+   collapsed."
+  (car (texts (page-root doc))))
+
+(defvar *offsets* (make-hash-table :test 'equal)
+  "A document's NODE-KEY -> (an element's NODE-KEY -> how much of PAGE-TEXT
+   precedes it); GENERATE clears it per copy.")
+
+(defun page-offset (node doc)
+  "Where NODE's text (TEXTS, collapsed) begins in DOC's PAGE-TEXT: placed by
+   NODE itself, not by where that text first occurs — a heading repeated
+   verbatim in the contents first occurs there (internal record of 2026-12-09's F5; internal record of 2026-12-09).
+   One walk of PAGE-ROOT's text nodes per copy, collapsing as COLLAPSE
+   does, notes how much page text precedes each element; NODE's text then
+   begins there or one space later. NIL when NODE is outside PAGE-ROOT or
+   its text is not found where the walk places it."
+  (let* ((page (page-text doc))
+         (index (or (gethash (node-key doc) *offsets*)
+                    (setf (gethash (node-key doc) *offsets*)
+                          (let ((h (make-hash-table :test 'equal)) (len 0) (pending nil) (started nil))
+                            (labels ((walk (n)
+                                       (case (dom "NODE-TYPE" n)
+                                         (:text (loop for c across (dom "STRING-VALUE" n)
+                                                      do (if (ws-p c)
+                                                             (setf pending started)
+                                                             (progn (when pending (incf len))
+                                                                    (setf pending nil started t)
+                                                                    (incf len)))))
+                                         (:element (setf (gethash (node-key n) h) len)
+                                                   (mapc #'walk (dom "CHILD-NODES" n))))))
+                              (walk (page-root doc)))
+                            h))))
+         (len (gethash (node-key node) index))
+         (text (car (texts node))))
+    (when len
+      (find-if (lambda (at) (and (<= (+ at (length text)) (length page))
+                                 (string= text page :start2 at :end2 (+ at (length text)))))
+               (list len (1+ len))))))
+
+(defun xpath-node (xpath doc)
+  "The first node XPATH selects in DOC, evaluated as spec-queries' EVALUATE
+   evaluates it (the document's vocabulary the default element namespace),
+   or NIL — the node a row's durable key names, so its place in the page is
+   read where the row was made (PAGE-OFFSET)."
+  (let ((v (progv (list (sym "*DEFAULT-ELEMENT-NAMESPACE*" "CL-XML-VOCABULARIES/DOM"))
+               (list (call "DOCUMENT-VOCABULARY" "SPEC-QUERIES" doc))
+             (call "EVALUATE-XPATH" "CL-XML-VOCABULARIES/EVAL" xpath
+                   :environment (call "ENVIRONMENT-FOR" "SPEC-QUERIES" doc)))))
+    (if (listp v) (first v) v)))
 
 (defun occurrences (needle hay)
   "How many times NEEDLE occurs in HAY ignoring case, as a text directive
@@ -359,14 +454,18 @@
 
 (defun join (words) (format nil "~{~A~^ ~}" words))
 
-(defun directive-parts (quote text qs qe page)
+(defun directive-parts (quote text qs qe page &optional (bearer-at (search text page)))
   "The text directive's parts for QUOTE, which is TEXT (its bearer's text)
    from QS to QE, in a page whose text is PAGE, as a plist (:PREFIX :START
-   :END :SUFFIX :AMBIGUOUS). A browser highlights the FIRST match, so the
+   :END :SUFFIX :AMBIGUOUS). A browser highlights the FIRST match in
+   document order (URL Fragment Text Directives, the WICG draft), so the
    question is always whether a candidate's first occurrence in PAGE
-   (ignoring case) is the quote's own, at AT — where the bearer's text sits
-   in PAGE, plus QS (with the bearer's text not found in PAGE, whether the
-   candidate occurs once). A quote of more than +LONG-WORDS+ words is START
+   (ignoring case) is the quote's own, at AT — BEARER-AT, where the bearer
+   NODE's text sits in PAGE (MAKE-ROW passes PAGE-OFFSET), plus QS. Not
+   where that text first occurs: a heading repeated verbatim in the
+   contents first occurs there, and its directive highlighted the contents
+   (internal record of 2026-12-09's F5; internal record of 2026-12-09). With BEARER-AT NIL, whether the candidate
+   occurs once. A quote of more than +LONG-WORDS+ words is START
    (its first words, four to ten, the fewest whose first occurrence is the
    quote's) and END (its last words, as many as make END's first occurrence
    after START the quote's own end). When START's first occurrence is not
@@ -378,7 +477,6 @@
    the bearer's."
   (let* ((ws (words quote))
          (long (> (length ws) +long-words+))
-         (bearer-at (search text page))
          (at (and bearer-at (+ bearer-at qs))))
     (flet ((ours-p (needle offset)
              ;; is NEEDLE's first occurrence the one OFFSET before the quote's?
@@ -436,6 +534,14 @@
     (load (merge-pathnames "tools/doc-copies.lisp" (root))))
   (call "KEY-PAGE" "DOC-COPIES" (subseq key 0 (position #\@ key))))
 
+(defun spec-cache ()
+  "data/spec-cache.sexp's rows, read once (*SPEC-CACHE*)."
+  (or *spec-cache*
+      (setf *spec-cache*
+            (with-open-file (in (merge-pathnames "data/spec-cache.sexp" (root)) :external-format :utf-8)
+              (with-standard-io-syntax
+                (let ((*read-eval* nil)) (read in)))))))
+
 (defun spec-url (key)
   "KEY's canonical URL: data/spec-cache.sexp's :URL for the file its
    CURRENT copy is (a held revision KEY@REV links the canonical page too —
@@ -447,15 +553,139 @@
   (let ((page (doc-page key)))
     (if page
         (call "PUBLISHED-PATH" "DOC-COPIES" page)
-        (let* ((rows (or *spec-cache*
-                         (setf *spec-cache*
-                               (with-open-file (in (merge-pathnames "data/spec-cache.sexp" (root))
-                                                   :external-format :utf-8)
-                                 (with-standard-io-syntax
-                                   (let ((*read-eval* nil)) (read in)))))))
+        (let* ((rows (spec-cache))
                (base (subseq key 0 (position #\@ key)))
                (file (file-namestring (call "DOCUMENT-PATH" "SPEC-QUERIES" base))))
           (getf (find file rows :key (lambda (r) (getf r :file)) :test #'string=) :url)))))
+
+;;; ------------------------------------------------------------------
+;;; Restricted sources (decision of 2026-12-10, internal record of 2026-12-10): a source whose tracked
+;;; terms forbid publishing its text (the Unicode Standard: its Terms of
+;;; Use, 3(b)(1)) is cited, described and cautioned in published code; its
+;;; verbatim words are kept in docs/restricted-quotations/, which the
+;;; published snapshot drops, each under the code site it serves — and
+;;; verified here exactly as any other quote, in a table of their own.
+;;; ------------------------------------------------------------------
+
+(defun restricted-licences ()
+  "The licences whose tracked terms keep a copy private: the PRIVATE-ONLY
+   rows of tools/spec-licence-check.lisp's *TERMS* (internal record of 2026-12-10), loaded when
+   absent."
+  (unless (find-package "SPEC-LICENCE-CHECK")
+    (load (merge-pathnames "tools/spec-licence-check.lisp" (root))))
+  (loop for (licence nil private-only) in (symbol-value (sym "*TERMS*" "SPEC-LICENCE-CHECK"))
+        when private-only collect licence))
+
+(defun restricted-key-p (key)
+  "Is KEY (KEY@REV: its base) a source whose terms forbid publishing its
+   text — its data/spec-cache.sexp row's :LICENCE one of
+   RESTRICTED-LICENCES? Its rows are then written to RESTRICTED-TABLE-PATH,
+   not the published table."
+  (let* ((base (subseq key 0 (position #\@ key)))
+         (row (find base (spec-cache) :key (lambda (r) (getf r :key)) :test #'equal)))
+    (and row (member (getf row :licence) (restricted-licences)) t)))
+
+(defun restricted-entries ()
+  "Each quotation the tracked docs/restricted-quotations/*.md files keep, as
+   a plist (:FILE :LINE :SITE :KEY :FRAGMENT :QUOTE): a fragment citation
+   with its quote in curly quotation marks, as in code, SITE the published
+   code file the nearest
+   `## PATH' heading above it names (NIL when none does) — the site that
+   cites, describes and cautions in its place."
+  (let ((out '()))
+    (dolist (rel (uiop:run-program (list "git" "-C" (namestring (root)) "ls-files" "docs/restricted-quotations/")
+                                   :output :lines)
+                 (nreverse out))
+      (when (equal (pathname-type rel) "md")
+        (let ((site nil) (n 0))
+          (dolist (line (uiop:read-file-lines (merge-pathnames rel (root)) :external-format :utf-8))
+            (incf n)
+            (if (eql 0 (search "## " line))
+                (setf site (let ((tok (string-trim " `" (subseq line 3))))
+                             (string-trim "`" (subseq tok 0 (position #\Space tok)))))
+                (loop for at = (search "spec:" line) then (search "spec:" line :start2 (1+ at))
+                      while at
+                      do (let* ((hash (position #\# line :start at))
+                                (fend (and hash (or (position-if (lambda (c) (member c '(#\Space #\Tab))) line :start hash)
+                                                    (length line))))
+                                (open (and fend (position-if-not (lambda (c) (member c '(#\Space #\Tab))) line :start fend)))
+                                (close (and open (char= (char line open) (code-char #x201C))
+                                            (position (code-char #x201D) line :start open))))
+                           (when close
+                             (push (list :file rel :line n :site site
+                                         :key (subseq line (+ at 5) hash)
+                                         :fragment (subseq line (1+ hash) fend)
+                                         :quote (subseq line (1+ open) close))
+                                   out)))))))))))
+
+(defun restricted-site-problems (rows &key (entries (restricted-entries)))
+  "How the restricted ROWS (RESTRICTED-TABLE-PATH's), the kept quotations
+   (RESTRICTED-ENTRIES) and the published code sites fail to key to each
+   other, as strings — empty when they agree:
+   - every row is of a RESTRICTED-KEY-P source, and every one of its sites
+     is a docs/restricted-quotations/ file keeping that quotation;
+   - every kept quotation names its code site (a `## PATH' heading above
+     it), and that file cites the same fragment, `spec:KEY#FRAGMENT';
+   - every tracked file outside internal record docs/investigations/ and
+     docs/restricted-quotations/ that cites a fragment of a restricted
+     source is the site of a kept quotation of that fragment — so no
+     description stands in the code without the source's words held, and
+     verified, against it."
+  (let ((problems '()) (keys '()))
+    (flet ((bad (control &rest args) (push (apply #'format nil control args) problems))
+           (cites-p (text key fragment)
+             (let ((needle (format nil "spec:~A#~A" key fragment)))
+               (loop for at = (search needle text) then (search needle text :start2 (1+ at))
+                     while at
+                       thereis (let ((after (+ at (length needle))))
+                                 (or (= after (length text))
+                                     (not (or (alphanumericp (char text after))
+                                              (find (char text after) "-_."))))))))
+           (entry-for (key fragment quote file)
+             (find-if (lambda (e) (and (string= (getf e :key) key) (equal (getf e :fragment) fragment)
+                                       (string= (squeeze (getf e :quote)) (squeeze quote))
+                                       (or (null file) (string= (getf e :file) file))))
+                      entries)))
+      (dolist (r rows)
+        (let ((key (getf r :key)) (quote (or (getf r :quote) (getf r :title))))
+          (unless (restricted-key-p key)
+            (bad "~A is not a restricted source, but its row is in the restricted table" key))
+          (dolist (site (getf r :sites))
+            (cond ((not (eql 0 (search "docs/restricted-quotations/" site)))
+                   (bad "~A#~A ~S is quoted in ~A, which the snapshot publishes: cite, describe and caution there, and keep the words in docs/restricted-quotations/"
+                        key (getf r :fragment) quote site))
+                  ((null (entry-for key (getf r :fragment) quote site))
+                   (bad "~A#~A ~S: ~A keeps no such quotation" key (getf r :fragment) quote site))))))
+      (dolist (e entries)
+        (pushnew (getf e :key) keys :test #'string=)
+        (let ((site (getf e :site)))
+          (cond ((null site)
+                 (bad "~A:~D: ~A#~A names no code site (no `## PATH' heading above it)"
+                      (getf e :file) (getf e :line) (getf e :key) (getf e :fragment)))
+                ((not (probe-file (merge-pathnames site (root))))
+                 (bad "~A:~D: its code site ~A does not exist" (getf e :file) (getf e :line) site))
+                ((not (cites-p (uiop:read-file-string (merge-pathnames site (root)) :external-format :utf-8)
+                               (getf e :key) (getf e :fragment)))
+                 (bad "~A:~D: its code site ~A does not cite spec:~A#~A"
+                      (getf e :file) (getf e :line) site (getf e :key) (getf e :fragment))))))
+      (dolist (row (spec-cache))
+        (let ((key (getf row :key)))
+          (when (and key (restricted-key-p key))
+            (pushnew key keys :test #'string=))))
+      (dolist (key keys)
+        (dolist (hit (uiop:run-program (list "git" "-C" (namestring (root)) "grep" "-o" "-E"
+                                             (format nil "spec:~A#[A-Za-z0-9_.-]+" key)
+                                             "--" "." ":!docs/investigations" ":!docs/restricted-quotations")
+                                       :output :lines :ignore-error-status t))
+          (let* ((colon (position #\: hit))
+                 (file (subseq hit 0 colon))
+                 (fragment (string-right-trim "." (subseq hit (1+ (position #\# hit))))))
+            (unless (find-if (lambda (e) (and (equal (getf e :site) file) (string= (getf e :key) key)
+                                              (equal (getf e :fragment) fragment)))
+                             entries)
+              (bad "~A cites spec:~A#~A, a restricted source, and docs/restricted-quotations/ keeps no quotation for it there"
+                   file key fragment))))))
+    (remove-duplicates (nreverse problems) :test #'string=)))
 
 (defun make-row (key fragment title sites)
   "The row for one verified quote: TITLE as cited at FRAGMENT (an id of
@@ -478,7 +708,9 @@
                                    fragment doc))))
                      (if (listp n) (first n) n))
                    doc))
-         (b (and from (bearer from squeezed))))
+         ;; a heading's id carried BEFORE it: the quote is looked for in
+         ;; that heading first (CARRIED-HEADING, internal record of 2026-12-09)
+         (b (and from (bearer (or (carried-heading from squeezed) from) squeezed))))
     (flet ((classed (class)
              (return-from make-row
                (list :key key :fragment fragment :title title :class class :sites sites))))
@@ -488,7 +720,7 @@
         (multiple-value-bind (qs qe) (locate squeezed text)
           (multiple-value-bind (xpath id) (xpath-of b doc)
             (let* ((quote (subseq text qs qe))
-                   (parts (directive-parts quote text qs qe (page-text doc)))
+                   (parts (directive-parts quote text qs qe (page-text doc) (page-offset b doc)))
                    (link (format nil "~A#~@[~A~]:~~:~A" (spec-url key) id
                                  (text-directive :prefix (getf parts :prefix) :start (getf parts :start)
                                                  :end (getf parts :end) :suffix (getf parts :suffix))))
@@ -503,8 +735,8 @@
                       (and note (list :note note))))))))))
 
 (defparameter +widened-trees+ '("tools" "test" "docs")
-  "The trees whose titled fragment citations join src/'s (internal record plan-0714,
-   decision 1220b; internal record plan-0708 R6), read by spec-cohesion's line extractor
+  "The trees whose titled fragment citations join src/'s (internal record of 2026-12-02,
+   decision of 2026-12-02; internal record of 2026-12-02 R6), read by spec-cohesion's line extractor
    from every tracked text file (+TEXT-TYPES+) — citation-targets' living
    documents: internal record docs/investigations/ is left out, its records' citations
    being measurements of their day (citation-targets'
@@ -540,7 +772,7 @@
   "The quotes, as a list of (KEY FRAGMENT TITLE SITES CLASS), one per (KEY
    FRAGMENT SQUEEZE-of-TITLE), SITES the citing files sorted: every fragment
    citation with a title in spec-cohesion's index (src/) and in the living
-   text of +WIDENED-TREES+ (WIDENED-EDGES; internal record plan-0714), judged by
+   text of +WIDENED-TREES+ (WIDENED-EDGES; internal record of 2026-12-02), judged by
    JUDGE-FRAGMENT (KEY the document it was judged against — KEY@DATE for a
    held revision), and every declared spec rule's quote (FRAGMENT its
    fragment for a (FRAGMENT TEXT) pair, else NIL), sited at
@@ -598,7 +830,7 @@
 (defun forget ()
   "Let go of the parsed copies and what was read from them — between copies,
    so one image holds one copy's tree at a time."
-  (clrhash *documents*) (clrhash *texts*) (clrhash *ids*))
+  (clrhash *documents*) (clrhash *texts*) (clrhash *ids*) (clrhash *offsets*))
 
 (defun generate (&key (population (population)) verbose)
   "The rows for POPULATION, sorted (ROW-ORDER), each copy parsed once and
@@ -620,10 +852,16 @@
 
 (defun table-path () (merge-pathnames "data/spec-links.sexp" (root)))
 
+(defun restricted-table-path ()
+  "The table of a restricted source's rows (RESTRICTED-KEY-P), kept with its
+   quotations in docs/restricted-quotations/, which the published snapshot
+   drops (decision of 2026-12-10, internal record of 2026-12-10)."
+  (merge-pathnames "docs/restricted-quotations/spec-links.sexp" (root)))
+
 (defparameter +table-header+
-  ";;;; data/spec-links.sexp — the layered spec link (internal record plan-0708, decision 1207):
+  ";;;; data/spec-links.sexp — the layered spec link (internal record of 2026-12-02, decision of 2026-12-02):
 ;;;; a row per verified quote — a fragment citation in src/, or in the living
-;;;; text of tools/, test/ and docs/ (internal record plan-0714), whose curly-quoted title
+;;;; text of tools/, test/ and docs/ (internal record of 2026-12-02), whose curly-quoted title
 ;;;; citation-targets finds at its anchor, or a declared spec rule's quote.
 ;;;; A doc-PAGE key is a docs/techniques/ page (tools/doc-copies.lisp): its
 ;;;; :LINK is relative to the published tree, resolved at the release tag
@@ -641,18 +879,43 @@
 ;;;; spec-links) holds every row against the copies and the citations. A row
 ;;;; with :CLASS is a quote no key could be made for, and why: the citation's
 ;;;; verdict (:ghost, :mismatch, a revision refused) or the copy's (:no-fragment,
-;;;; :not-in-raw).
+;;;; :not-in-raw). A source whose tracked terms forbid publishing its text has
+;;;; its rows in a private table instead, which the published snapshot drops
+;;;; (SPEC-LINKS:RESTRICTED-KEY-P; decision of 2026-12-10, internal record of 2026-12-10).
 ")
 
-(defun write-table (&key (rows (generate)) (path (table-path)))
-  "ROWS to PATH, one row a line under +TABLE-HEADER+; the row count."
-  (with-open-file (o path :direction :output :if-exists :supersede :external-format :utf-8)
-    (with-standard-io-syntax
-      (let ((*print-case* :downcase) (*print-pretty* nil) (*print-readably* nil))
-        (write-string +table-header+ o)
-        (write-line "(" o)
-        (dolist (r rows) (write-char #\Space o) (prin1 r o) (terpri o))
-        (write-line ")" o))))
+(defparameter +restricted-header+
+  ";;;; docs/restricted-quotations/spec-links.sexp — the rows of data/spec-links.sexp
+;;;; (its header says what a row holds) for a source whose tracked terms forbid
+;;;; publishing its text: a licence PRIVATE-ONLY in tools/spec-licence-check.lisp's
+;;;; *TERMS* (the Unicode Standard: its Terms of Use, 3(b)(1)). Decision of 2026-12-10,
+;;;; internal record of 2026-12-10: published code cites the source in its own recommended format,
+;;;; describes the rule in our own words and cautions that the source is what to
+;;;; read; the source's words are kept here, beside docs/restricted-quotations/*.md
+;;;; that keys each to its code site, and tools/public-snapshot.sh drops the
+;;;; directory. Written by SPEC-LINKS:WRITE-TABLE with data/spec-links.sexp;
+;;;; test/spec-links-tests.lisp holds these rows exactly as those.
+")
+
+(defun write-table (&key (rows (generate)) (path (table-path)) (restricted-path (restricted-table-path)))
+  "ROWS to PATH, one row a line under +TABLE-HEADER+ — less the rows of a
+   RESTRICTED-KEY-P source, which go to RESTRICTED-PATH under
+   +RESTRICTED-HEADER+ (decision of 2026-12-10, internal record of 2026-12-10: the published snapshot
+   drops it, so no published table holds their words); RESTRICTED-PATH NIL
+   writes every row to PATH. The row count, both tables."
+  (flet ((out (rows path header)
+           (with-open-file (o path :direction :output :if-exists :supersede :external-format :utf-8)
+             (with-standard-io-syntax
+               (let ((*print-case* :downcase) (*print-pretty* nil) (*print-readably* nil))
+                 (write-string header o)
+                 (write-line "(" o)
+                 (dolist (r rows) (write-char #\Space o) (prin1 r o) (terpri o))
+                 (write-line ")" o))))))
+    (if restricted-path
+        (let ((restricted (remove-if-not (lambda (r) (restricted-key-p (getf r :key))) rows)))
+          (out (remove-if (lambda (r) (member r restricted :test #'eq)) rows) path +table-header+)
+          (out restricted restricted-path +restricted-header+))
+        (out rows path +table-header+)))
   (length rows))
 
 (defun read-table (&optional (path (table-path)))
@@ -661,6 +924,13 @@
     (with-open-file (in path :external-format :utf-8)
       (with-standard-io-syntax
         (let ((*read-eval* nil)) (read in))))))
+
+(defun read-all-tables (&key (path (table-path)) (restricted-path (restricted-table-path)))
+  "Every row: PATH's (the published table) and RESTRICTED-PATH's (a
+   restricted source's, internal record of 2026-12-10), in ROW-ORDER — what the population is
+   held to. NIL when neither table is there."
+  (sort (append (read-table path) (and restricted-path (read-table restricted-path)))
+        #'row-order))
 
 (defun public-link (row)
   "ROW's public link as a stranger follows it: its :LINK, or — for a
@@ -676,8 +946,8 @@
   "The keyed ROWS as Turtle, in the ontology's terms (spec-cohesion's
    *LINK-VOCABULARY*, defined in docs/ontology/specs.ttl): a :Quote per row
    — its text, hash, document key, copy digest, XPath and public link — and
-   each citing file :quotes it. The `quotes' link kind internal record plan-0708 found named
-   and unused, used (internal record plan-0714); a classed row has no key to give and is
+   each citing file :quotes it. The `quotes' link kind internal record of 2026-12-02 found named
+   and unused, used (internal record of 2026-12-02); a classed row has no key to give and is
    left out."
   (let ((esc (lambda (s) (call "ESCAPE-TTL-STRING" "CL-XML-VOCABULARIES/SPEC-COHESION" s))))
     (with-output-to-string (s)
@@ -700,7 +970,8 @@
    link is the canonical URL, #:ID an id the copy carries once, then a text
    directive denoting the quote (START the quote, or START and END its ends
    with END's first occurrence after START the quote's end) with any
-   PREFIX / SUFFIX the text adjoining the quote in the XPath's node."
+   PREFIX / SUFFIX the page's text adjoining the quote where the XPath's
+   node sits in the page (PAGE-OFFSET)."
   (let* ((key (getf row :key)) (quote (getf row :quote)) (xpath (getf row :xpath))
          (id (getf row :id)) (link (getf row :link))
          (doc (document key)) (problems '()))
@@ -717,9 +988,11 @@
               (bad "its XPath ~A selects text without the quote" xpath)
               (let* ((d (decode-directive link))
                      ;; context is read where DIRECTIVE-PARTS took it: the
-                     ;; page round the quote when the node's text is in it
+                     ;; page round the quote where the XPath's NODE sits in
+                     ;; it (PAGE-OFFSET; internal record of 2026-12-09), else the node's text
                      (page (page-text doc))
-                     (in-page (search text page))
+                     (node (xpath-node xpath doc))
+                     (in-page (and node (page-offset node doc)))
                      (around (if in-page page text))
                      (at (if in-page (+ in-page at) at))
                      (before (string-right-trim " " (subseq around 0 at)))

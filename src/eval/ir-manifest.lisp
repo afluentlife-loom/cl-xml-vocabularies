@@ -126,6 +126,17 @@
       \"declared nowhere in scope\": XSLT's static context has an
       answer either way, unlike bare XPath's.")
 
+    (:xpath-language-version :stamp
+     "The LANGUAGE VERSION (:3.1 or :4.0) its whole subtree is evaluated
+      under — CK:*LANGUAGE-VERSION*, which 4.0's rules ask. The XSLT
+      compiler emits it in a stylesheet whose regions differ in language,
+      on every expression, with the language the expression's element's
+      effective version selects (spec:xslt-40#backwards “Backwards
+      Compatible Processing”; decision of 2026-12-04, internal record of 2026-12-04). Same
+      scope-rebound shape as the stamps above: which language an
+      expression is in is a property of WHERE it was written. Not XQuery's
+      (:language-version V MODULE), a module wrapper EVAL-S-XQUERY reads.")
+
     ;; --- Arithmetic (XPath 2.0 §3.4 @arithmetic-heads) ----------------------------------------
     (:+ :arithmetic "Addition.")
     (:- :arithmetic "Subtraction, or unary minus when unary.")
@@ -180,7 +191,7 @@
     (:treat :type "treat as.")
     ;; spec:xpath-40#id-coerce “Coerce” — XPath / XQuery 4.0's `E coerce as
     ;; T' (PARSE:COERCE-EXPRESSION, EVAL-COERCE). Declared 2026-11-16
-    ;; (internal record plan-0329 S2), a type operator beside :treat.
+    ;; (internal record of 2026-11-16 S2), a type operator beside :treat.
     (:coerce :type "coerce as (XPath 4.0).")
     (:instance-of :type "instance of.")
 
@@ -211,7 +222,7 @@
     ;; spec:xpath-40#id-with-expression “The but with Operator” — a record
     ;; merged with a map and coerced to the record's own label
     ;; (PARSE:BUT-WITH-EXPRESSION, EVAL-BUT-WITH). Declared 2026-11-12
-    ;; (internal record plan-0209 S2), a core head beside :pipeline.
+    ;; (internal record of 2026-11-12 S2), a core head beside :pipeline.
     (:but-with :operator "Record update, `but with`: (:but-with RECORD CHANGES).")
     (:map-ctor :constructor "map { … }.")
     (:square-array :constructor "[ … ] — one member per expression.")
@@ -248,7 +259,7 @@
     ;; case for it or fall off a cliff on the one input that reaches
     ;; it.
     (:namespace :axis "namespace:: — dispatched; navigator is a stub.")
-    ;; XPath 4.0's item axis (internal record plan-0197): JNode origins only, an XNode
+    ;; XPath 4.0's item axis (internal record of 2026-11-12): JNode origins only, an XNode
     ;; origin XPTY0004 (EVAL::TRAVERSE-AXIS)
     (:item :axis "item:: — 4.0 only."))
   "The core XPath IR vocabulary: (head category description).
@@ -292,7 +303,7 @@
     (:keyword-argument . :none)
     (:xpath-1.0-compat . :none) (:in-scope-namespaces . :none)
     (:default-collation . :none) (:default-element-namespace . :none)
-    (:static-base-uri . :none)
+    (:static-base-uri . :none) (:xpath-language-version . :none)
     (:+ . :none) (:- . :none) (:neg . :none) (:pos . :none) (:* . :none)
     (:div . :none) (:idiv . :none) (:mod . :none)
     (:= . :none) (:/= . :none) (:< . :none) (:<= . :none) (:> . :none) (:>= . :none)
@@ -303,7 +314,7 @@
     ;; The binding doors: XPath 3.1 §3.10–§3.12.
     (:for . :binds) (:let . :binds) (:some . :binds) (:every . :binds)
     (:cast . :none) (:castable . :none) (:treat . :none) (:instance-of . :none)
-    ;; the operand's value converted (internal record plan-0329 S2)
+    ;; the operand's value converted (internal record of 2026-11-16 S2)
     (:coerce . :none)
     (:union . :none) (:intersect . :none) (:except . :none)
     (:path . :none) (:filter . :none) (:attribute . :none)

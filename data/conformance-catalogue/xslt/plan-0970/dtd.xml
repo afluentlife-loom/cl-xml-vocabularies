@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE r [<!ATTLIST e id ID #IMPLIED>]>
+<r><e id="x1"/><e id="x2"/></r>

@@ -1,5 +1,5 @@
 // live-includes.js — a page's included fragments, kept as their sources are
-// (internal record plan-0734, decision 1259). It reads the change stream that
+// (internal record of 2026-12-04, decision of 2026-12-03). It reads the change stream that
 // src/web/change-stream.lisp describes, through the browser's own EventSource,
 // and tells each stub the rewrite left on the page (src/xinclude/
 // htmx-rewrite.lisp, :updates).

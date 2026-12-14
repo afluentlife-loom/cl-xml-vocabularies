@@ -1,7 +1,7 @@
 ;;;; test/network-mock.lisp — the corpus drivers' network: a deterministic
 ;;;; response table, per case, and a refusal by name for every other http(s)
-;;;; URI (internal record plan-0597, decision 1007; designed and prototyped in internal record plan-0591 (d),
-;;;; internal record plan-0591 (d-network.txt) part 3).
+;;;; URI (internal record of 2026-11-27, decision of 2026-11-27; designed and prototyped in internal record of 2026-11-27 (d),
+;;;; internal record of 2026-11-27 part 3).
 ;;;;
 ;;;; Nothing here fetches anything. The table, test/network-mock.sexp, holds
 ;;;; the only bodies the mock answers: files the corpora ship. A URI no entry
@@ -9,23 +9,23 @@
 ;;;; (*NETWORK-MOCK-REFUSALS*) and answered as an absent transport answers:
 ;;;; NIL for a document, resource or text, so the engine raises its own
 ;;;; FODC0002 or FOUT1170, and false from an -available function — except a
-;;;; collection, whose refusal SIGNALS FODC0002 (internal record plan-0591 F5).
+;;;; collection, whose refusal SIGNALS FODC0002 (internal record of 2026-11-27 F5).
 ;;;;
 ;;;; TWO DOORS. (i) The scheme registry: WITH-NETWORK-MOCK binds a copy of
 ;;;; the registry with NETWORK-MOCK-HANDLER for http and https around a test
 ;;;; set, so fn:doc, fn:unparsed-text and their siblings, fn:json-doc and
 ;;;; fn:collection reach it after *URI-RESOURCE-OVERRIDES*. (ii) The XSLT
 ;;;; document() resolver, which fn:document asks instead of the registry
-;;;; (FN::RESOLVE-AND-PARSE-DOCUMENT; internal record plan-0591 F7):
+;;;; (FN::RESOLVE-AND-PARSE-DOCUMENT; internal record of 2026-11-27 F7):
 ;;;; NETWORK-MOCK-DOCUMENT-RESOLVER wraps the catalogue's, for every case
-;;;; (internal record plan-0612).
+;;;; (internal record of 2026-11-29).
 ;;;;
 ;;;; PER CASE. An entry names the cases it answers (*NETWORK-MOCK-CASE*,
 ;;;; bound by the drivers per case): a catalogue maps a URI for some cases
 ;;;; and not for others on purpose — QT4 fn-unparsed-text-available-012a
-;;;; expects a URI its siblings' environment maps to be unavailable (internal record plan-0591
+;;;; expects a URI its siblings' environment maps to be unavailable (internal record of 2026-11-27
 ;;;; F8) — so no entry is global. An entry whose body no suite ships says so
-;;;; (:status :unshipped; decision 1008, no capture), and its cases are
+;;;; (:status :unshipped; decision of 2026-11-27, no capture), and its cases are
 ;;;; skipped with that reason (NETWORK-MOCK-UNSHIPPED).
 
 (in-package #:cl-xml-vocabularies/test)
@@ -126,7 +126,7 @@
         (network-mock-refuse :unparsed-binary uri))))
 
 (defmethod cl-xml-vocabularies/fn::handle-collection ((h network-mock-handler) uri)
-  ;; a handler's NIL was the empty sequence (internal record plan-0591 F5): the refusal
+  ;; a handler's NIL was the empty sequence (internal record of 2026-11-27 F5): the refusal
   ;; signals, whatever fn:collection makes of a NIL
   (network-mock-refuse :collection uri)
   (error "err:FODC0002 — fn:collection: the network mock maps no collection to ~s (refused by name, nothing fetched)" uri))
@@ -152,12 +152,12 @@
   "fn:document's door to the table, for EVERY case: a resolver asking INNER
    (the catalogue's own, or NIL) first, then the table for the running
    case (*NETWORK-MOCK-CASE*), and refusing any other http(s) URI by name;
-   any other URI is left to the file system (NIL). Until internal record plan-0612 only a
+   any other URI is left to the file system (NIL). Until internal record of 2026-11-29 only a
    case the table answers had it, because the engine read a resolver's
    presence (FN::%DTD-RESOURCE-HOW answered :RESOLVER for a missing file
    under dtd-validation, FODC0013 where FODC0002 is due: XSLT 4.0
-   document-4012a; internal record plan-0597 F2). It asks the answer now, so this
-   resolver's NIL is the engine's own resolution (decision 1032)."
+   document-4012a; internal record of 2026-11-27 F2). It asks the answer now, so this
+   resolver's NIL is the engine's own resolution (decision of 2026-11-28)."
   (lambda (uri)
     (cond ((and inner (funcall inner uri)))
           ((and (stringp uri)

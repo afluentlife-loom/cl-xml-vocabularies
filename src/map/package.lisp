@@ -2,15 +2,16 @@
 
 (defpackage #:cl-xml-vocabularies/map
   (:use #:cl)
-  ;; the coded raise (src/vocab/error-kind.lisp, internal record plan-0640)
+  ;; the coded raise (src/vocab/error-kind.lisp, internal record of 2026-12-01)
   (:import-from #:cl-xml-vocabularies/error-kind #:coded-error)
   (:local-nicknames
     (#:xmap #:|com.afluentlife.map|)
-    (#:fn-ns #:|com.afluentlife.fn|)        ; internal record plan-0383: fn-ns:|data|
+    (#:fn-ns #:|com.afluentlife.fn|)        ; internal record of 2026-11-19: fn-ns:|data|
     (#:xs   #:|com.afluentlife.xs|)
     (#:dt   #:cl-xml-vocabularies/datetime)
     (#:xfn  #:cl-xml-vocabularies/fn)
-    (#:xm   #:cl-xml-vocabularies/xdm-map))
+    (#:xm   #:cl-xml-vocabularies/xdm-map)
+    (#:host #:cl-xml-vocabularies/host))   ; internal record of 2026-12-12: host:define-hash-table-test
   ;; canonical-key: the op:same-key chokepoint — EVERY site that
   ;; stores or looks up a map key (map: functions here, the map
   ;; constructor and ?-lookup in eval, parse-json) must route keys

@@ -67,11 +67,11 @@
              :part-name part-name))
     ;; Parse the entry's OCTETS with FXML, namespace aware; the navigator
     ;; protocol for FXML is already wired, so the document works under
-    ;; XPath and XSLT. Octets, not a decoded string (internal record plan-0237, decision
+    ;; XPath and XSLT. Octets, not a decoded string (internal record of 2026-11-14, decision
     ;; 393): FXML's octet path applies XML 1.0 §2.11 (a CR LF or a lone CR
     ;; becomes a LF) and decodes by the part's own declaration, while its
     ;; parse of a Lisp string applies no XML 1.0 §2.11, so a CR LF in a part
-    ;; survived into the DOM (internal record plan-0199/s1-census.txt S3).
+    ;; survived into the DOM (internal record of 2026-11-14/s1-census.txt S3).
     (fxml:parse (coerce bytes '(simple-array (unsigned-byte 8) (*)))
                 (fxml.rune-dom:make-dom-builder))))
 

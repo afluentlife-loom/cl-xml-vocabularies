@@ -59,11 +59,30 @@
                 (rdf:read-turtle s :base-iri base-iri))))))
     (relabel-graph-bnodes graph (format nil "g~D-" (incf *graph-load-counter*)))))
 
+(defun load-data-dataset (data-path)
+  "DATA-PATH read as a default graph and named graphs: (values GRAPH
+   NAMED), NAMED an alist (iri . graph). A `.trig' file is TriG
+   (RDF:READ-TRIG), its blank nodes relabelled with one prefix for the
+   whole document; any other file is LOAD-DATA-GRAPH's, with no named
+   graph. Until internal record of 2026-12-07 a `.trig' file was read as Turtle, and its
+   GRAPH blocks refused (sparql12 eval-triple-terms data-4.trig,
+   data-6.trig, update-result-*.trig)."
+  (cond
+    ((string-equal (pathname-type data-path) "trig")
+     (let* ((ds (with-open-file (s data-path :direction :input :external-format :utf-8)
+                  (rdf:read-trig s :base-iri (namestring (truename data-path)))))
+            (prefix (format nil "g~D-" (incf *graph-load-counter*))))
+       (values (relabel-graph-bnodes (rdf:dataset-default-graph ds) prefix)
+               (loop for (iri . g) in (rdf:dataset-named-graphs ds)
+                     collect (cons iri (relabel-graph-bnodes g prefix))))))
+    (t (values (load-data-graph data-path) nil))))
+
 (defun relabel-graph-bnodes (graph prefix)
   "Rewrite GRAPH so every blank-node's label is prefixed with PREFIX.
    Returns a fresh graph with the same triple multiset modulo
    bnode-label substitution. Bnodes with the same label in the
-   input map to the same renamed label in the output."
+   input map to the same renamed label in the output — inside an RDF 1.2
+   triple term too (internal record of 2026-12-07)."
   (let ((out (rdf:make-graph))
         (cache (make-hash-table :test 'equal)))
     (labels ((re (term)
@@ -74,6 +93,10 @@
                                   (setf (gethash old cache)
                                         (concatenate 'string prefix old)))))
                     (rdf:make-blank-node :label new)))
+                 ((rdf:triple-p term)
+                  (rdf:make-triple :subject (re (rdf:triple-subject term))
+                                   :predicate (rdf:triple-predicate term)
+                                   :object (re (rdf:triple-object term))))
                  (t term))))
       (rdf:do-triples (tr graph)
         (rdf:graph-add-triple out
@@ -84,7 +107,7 @@
 
 (defun read-expected (expected-path)
   "Returns (values vars solutions kind ordered), ORDERED true when the
-   solutions carry rs:index (internal record plan-0611). Pass the result file's
+   solutions carry rs:index (internal record of 2026-11-28). Pass the result file's
    directory as base-iri so relative IRIs (e.g. `<data-g1.ttl>` for
    named-graph references) resolve consistently with how the
    manifest reader resolved its qt:graphData entries."
@@ -124,7 +147,7 @@
    Returns a result plist with :status (:pass | :fail | :error),
    :actual-count, :expected-count, :detail, and for a query-evaluation
    test :ordered, T when its rows were judged in order
-   (EXPECTED-ORDER-RELEVANT-P, internal record plan-0611)."
+   (EXPECTED-ORDER-RELEVANT-P, internal record of 2026-11-28)."
   (cond
     ((eq (getf entry :kind) :update) (run-one-update-test entry))
     ((eq (getf entry :kind) :syntax) (run-one-syntax-test entry))
@@ -154,7 +177,7 @@
                ((eq polarity :positive) parsed-ok)
                ((eq polarity :negative) (not parsed-ok)))))
     ;; a positive test the parser refused keeps the refusal, whose code
-    ;; the case register books (internal record plan-0658, decision 1120)
+    ;; the case register books (internal record of 2026-12-01, decision of 2026-11-29)
     (list* :id (getf entry :id)
            :status (if ok :pass :fail)
            (and (not ok) refusal (list :condition refusal)))))
@@ -170,23 +193,35 @@
                                  (test-path (getf entry :pre-data))))
              (post-data-path (and (getf entry :post-data)
                                   (test-path (getf entry :post-data))))
-             (default-graph (cond
-                              (pre-data-path (load-data-graph pre-data-path))
-                              (t (rdf:make-graph))))
-             (pre-named (load-named-graphs (getf entry :pre-graph-data)))
-             (post-named (load-named-graphs (getf entry :post-graph-data)))
+             ;; a TriG ut:data brings named graphs of its own (internal record of 2026-12-07)
+             (pre (if pre-data-path
+                      (multiple-value-list (load-data-dataset pre-data-path))
+                      (list (rdf:make-graph) nil)))
+             (post (if post-data-path
+                       (multiple-value-list (load-data-dataset post-data-path))
+                       (list (rdf:make-graph) nil)))
+             (default-graph (first pre))
+             (pre-named (append (second pre)
+                                (load-named-graphs (getf entry :pre-graph-data))))
+             (post-named (append (second post)
+                                 (load-named-graphs (getf entry :post-graph-data))))
              (dataset (rdf:make-dataset :default-graph default-graph
                                         :named-graphs pre-named))
              (q (sparql:parse-sparql (read-rq-file ru-path))))
         (sparql:eval-s-sparql q :dataset dataset)
-        (let* ((expected-default
-                 (cond (post-data-path (load-data-graph post-data-path))
-                       (t (rdf:make-graph))))
+        (let* ((expected-default (first post))
                (default-ok (graphs-equal-p
                             (rdf:dataset-default-graph dataset)
                             expected-default))
                (named-ok (named-graphs-equal-p
-                          (rdf:dataset-named-graphs dataset)
+                          ;; a TriG expectation cannot write an empty graph,
+                          ;; so an emptied one is not held against it
+                          ;; (sparql12 eval-triple-terms update-2; internal record of 2026-12-07)
+                          (if (and post-data-path
+                                   (string-equal (pathname-type post-data-path) "trig"))
+                              (remove-if (lambda (cell) (rdf:graph-empty-p (cdr cell)))
+                                         (rdf:dataset-named-graphs dataset))
+                              (rdf:dataset-named-graphs dataset))
                           post-named)))
           (list* :id (getf entry :id)
                  :status (if (and default-ok named-ok) :pass :fail)
@@ -194,7 +229,7 @@
                                 (rdf:dataset-default-graph dataset))
                  :expected-count (rdf:graph-size expected-default)
                  ;; the wrong post-state, digested for the case register
-                 ;; (internal record plan-0658): the default graph and the named ones
+                 ;; (internal record of 2026-12-01): the default graph and the named ones
                  (and (not (and default-ok named-ok))
                       (list :wrong (cons (rdf:dataset-default-graph dataset)
                                          (rdf:dataset-named-graphs dataset)))))))
@@ -251,8 +286,8 @@
    relevant (sparql11/subquery's sq11 and property-path's pp14 order, and
    their .srx results carry no mark), and an .srx or .srj result never
    does. Until
-   internal record plan-0611 (decision 1030) every result was judged as a multiset, so
-   internal record plan-0602's ORDER BY defect passed the four sort cases it broke. ENTRY
+   internal record of 2026-11-28 (decision of 2026-11-28) every result was judged as a multiset, so
+   internal record of 2026-11-27's ORDER BY defect passed the four sort cases it broke. ENTRY
    is unused by the rule; it is here for the instrument arm that widens the
    rule to every ORDER BY query, to list what that reading would move."
   (declare (ignore entry))
@@ -262,21 +297,24 @@
   "Original query-evaluation runner; see run-one-test for entry shape."
   (handler-case
       (let* ((exp-path (test-path (getf entry :expected)))
-             (default-graph (cond
-                              ((getf entry :data)
-                               (load-data-graph
-                                (test-path (getf entry :data))))
-                              (t (rdf:make-graph))))
+             ;; a TriG qt:data brings named graphs of its own (internal record of 2026-12-07)
+             (loaded (if (getf entry :data)
+                         (multiple-value-list
+                          (load-data-dataset (test-path (getf entry :data))))
+                         (list (rdf:make-graph) nil)))
+             (default-graph (first loaded))
              ;; Build dataset: default-graph from :data, plus one
              ;; named graph per :graph-data entry. The IRI of each
              ;; named graph is the file's full IRI (the manifest's
              ;; qt:graphData target). v0.7 driver thus supports both
              ;; default-only queries and named-graph queries.
              (named-graphs
-               (loop for gd in (getf entry :graph-data)
-                     for path = (test-path (getf gd :path))
-                     collect (cons (getf gd :iri)
-                                   (load-data-graph path))))
+               (append
+                (second loaded)
+                (loop for gd in (getf entry :graph-data)
+                      for path = (test-path (getf gd :path))
+                      collect (cons (getf gd :iri)
+                                    (load-data-graph path)))))
              (dataset (rdf:make-dataset
                        :default-graph default-graph
                        :named-graphs named-graphs))
@@ -329,7 +367,7 @@
                     :status (if ok :pass :fail)
                     :actual-count (rdf:graph-size actual)
                     :expected-count (rdf:graph-size expected-graph)
-                    ;; the wrong graph, for the case register (internal record plan-0658)
+                    ;; the wrong graph, for the case register (internal record of 2026-12-01)
                     (and (not ok) (list :wrong actual)))))
           (t
            (multiple-value-bind (exp-vars expected kind ordered)
@@ -350,7 +388,7 @@
                            (sparql:solutions=
                             (solution-aware-dedup actual)
                             (solution-aware-dedup expected)))
-                          ;; internal record plan-0611: the expected result marks its
+                          ;; internal record of 2026-11-28: the expected result marks its
                           ;; order relevant (EXPECTED-ORDER-RELEVANT-P)
                           (in-order? (sparql:solutions-in-order= actual expected))
                           (t (sparql:solutions= actual expected)))))
@@ -364,7 +402,7 @@
                      :actual (and (not ok) (not ask?) actual)
                      :expected (and (not ok) (not ask?) expected)
                      ;; the wrong answer, for the case register
-                     ;; (internal record plan-0658): the solutions (:NO-SOLUTIONS for
+                     ;; (internal record of 2026-12-01): the solutions (:NO-SOLUTIONS for
                      ;; none, an answer too), or ASK's boolean
                      :wrong (and (not ok) (if ask? (if actual :true :false) (or actual :no-solutions)))))))))
     (error (c)
@@ -377,7 +415,7 @@
 
 (defun dawg-value-rendering (value)
   "A failing case's wrong VALUE (a result's :WRONG) as the text the case
-   register digests (internal record plan-0658, decision 1120; the harness's
+   register digests (internal record of 2026-12-01, decision of 2026-11-29; the harness's
    CASE-VALUE-DIGEST): a graph as its N-Triples lines, sorted; an update's
    post-state, (DEFAULT . NAMED), its default graph then each named graph
    by name; ASK's boolean as `true' or `false'; :NO-SOLUTIONS as `no
@@ -616,6 +654,12 @@
      (list :lit (rdf:literal-lexical-form term)
            (or (rdf:literal-datatype term) "")
            (or (rdf:literal-language term) "")))
+    ;; an RDF 1.2 triple term: its components' keys, a blank node inside
+    ;; it :BNODE-OTHER (internal record of 2026-12-07)
+    ((rdf:triple-p term)
+     (list :tt (term-signature-key (rdf:triple-subject term))
+           (rdf:triple-predicate term)
+           (term-signature-key (rdf:triple-object term))))
     (t term)))
 
 (defun bucketed-permutations (a-buckets b-buckets)
@@ -642,11 +686,18 @@
                          (combine-permutations (rest paired)))))))
 
 (defun collect-graph-bnodes (graph)
+  "The labels of GRAPH's blank nodes, in a subject or object, or inside an
+   RDF 1.2 triple term there at any depth (internal record of 2026-12-07)."
   (let ((seen nil))
-    (rdf:do-triples (tr graph)
-      (dolist (slot (list (rdf:triple-subject tr) (rdf:triple-object tr)))
-        (when (rdf:blank-node-p slot)
-          (pushnew (rdf:blank-node-label slot) seen :test #'string=))))
+    (labels ((walk (slot)
+               (cond ((rdf:blank-node-p slot)
+                      (pushnew (rdf:blank-node-label slot) seen :test #'string=))
+                     ((rdf:triple-p slot)
+                      (walk (rdf:triple-subject slot))
+                      (walk (rdf:triple-object slot))))))
+      (rdf:do-triples (tr graph)
+        (walk (rdf:triple-subject tr))
+        (walk (rdf:triple-object tr))))
     (nreverse seen)))
 
 (defun graph-triple-multisets-equal-p (a b bnode-map)
@@ -667,6 +718,8 @@
        (term-equal-under-bnode-map (rdf:triple-object a) (rdf:triple-object b) bnode-map)))
 
 (defun term-equal-under-bnode-map (a b bnode-map)
+  "A and B equal once A's blank nodes are renamed by BNODE-MAP — inside an
+   RDF 1.2 triple term too, component by component (internal record of 2026-12-07)."
   (cond
     ((and (rdf:blank-node-p a) (rdf:blank-node-p b))
      (let ((mapped (cdr (assoc (rdf:blank-node-label a) bnode-map
@@ -674,6 +727,8 @@
        (cond
          (mapped (string= mapped (rdf:blank-node-label b)))
          (t (string= (rdf:blank-node-label a) (rdf:blank-node-label b))))))
+    ((and (rdf:triple-p a) (rdf:triple-p b))
+     (triple-equal-under-map a b bnode-map))
     (t (rdf:term= a b))))
 
 (defun graph-permutations (list)

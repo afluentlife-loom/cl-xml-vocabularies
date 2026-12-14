@@ -34,12 +34,10 @@
       (xslt-error
         "XTSE3080 — this package is not executable: ~{~a~^, ~} ~
          ~:[is~;are~] abstract, so no implementation exists to run"
-        ;; The keys are (kind . name) conses; render each as the
-        ;; `kind|name` the message has always shown.
-        (sort (mapcar (lambda (k)
-                        (format nil "~a|~a" (car k)
-                                (cl-xml-vocabularies/eqname:name-string (cdr k))))
-                      abstract)
+        ;; The keys are COMPONENT-KEY's, (kind . name) or (kind name
+        ;; arity) for a function; render each as the `kind|name` the
+        ;; message has always shown.
+        (sort (mapcar #'render-component-key abstract)
               #'string<)
         (cdr abstract)))))
 
@@ -181,8 +179,15 @@
         (pushnew (nav:root item) roots :test #'eq)))
     (mapcar (lambda (root) (cons root applicable)) roots)))
 
-(defun lookup-function-by-expanded-name (name compiled)
-  "The stylesheet function NAME denotes, or NIL.
+(defun lookup-function-by-expanded-name (name compiled &optional arity)
+  "The stylesheet function NAME (of ARITY, when given) denotes, or NIL.
+
+   ARITY is part of a function's identity (XSLT 3.0 §3.5.3 Named
+   Components in Packages); an entry point names one (XTDE0041: \"a
+   function name and arity that does not match the expanded QName and
+   arity of a named stylesheet function\"). Without it (until internal record of 2026-12-05)
+   the first entry of the name answered, and an initial function of the
+   other arity was XTDE0041 (s1-cells.txt I2).
 
    NAME may be `prefix:local` or `Q{uri}local`. The user-function
    table is keyed by the name as WRITTEN in the stylesheet, and a
@@ -194,13 +199,19 @@
    named someweirdprefixtest:myfunction."
   (let ((fns (xslt-stylesheet-user-functions compiled)))
     (when fns
-      (or (gethash name fns)              ; the common case, verbatim
+      (or (let ((fn (gethash name fns)))  ; the common case, verbatim
+            (and fn (or (null arity) (= arity (length (xslt-function-params fn))))
+                 fn))
           (multiple-value-bind (want-uri want-local)
               (expanded-function-name name (xslt-stylesheet-static-namespaces compiled))
             (when want-local
               (let ((found nil))
                 (maphash (lambda (key fn)
-                           (unless found
+                           (unless (or found
+                                       ;; with an ARITY, only its
+                                       ;; (NAME . ARITY) key answers
+                                       (and arity (not (and (consp key)
+                                                            (eql (cdr key) arity)))))
                              (multiple-value-bind (uri local)
                                  ;; A key is the name as written (a string)
                                  ;; OR `(name-symbol . arity)', whose symbol
@@ -215,7 +226,7 @@
                                  ;; The URI is the registration's
                                  ;; (EQNAME:NAME-URI), never the
                                  ;; package's name: xmlns:f="f.uri"
-                                 ;; is homed in `Q{f.uri}' (internal record plan-0095,
+                                 ;; is homed in `Q{f.uri}' (internal record of 2026-11-06,
                                  ;; evaluate-045).
                                  (let ((sym (cond ((consp key) (car key))
                                                   ((symbolp key) key)
@@ -301,6 +312,10 @@
   (compiled nil)
   (builder nil)
   (source-root nil)
+  ;; the global context item when it is not SOURCE-ROOT itself: SOURCE-ROOT
+  ;; converted to xsl:global-context-item's as= by the function conversion
+  ;; rules (an atomic type atomizes it), else NIL (internal record of 2026-12-05 C4)
+  (global-context-item nil)
   (base-uri nil)
   (document-resolver nil)
   (enable-dynamic-evaluation nil)
@@ -325,9 +340,40 @@
   ;; memo lives exactly as long as the transform does. EQUAL because
   ;; the key is (node . mode).
   (identity-copy-memo (make-hash-table :test 'equal))
+  ;; xsl:number's counting memo (*XSL-NUMBER-COUNT-MEMO*, internal record of 2026-12-08):
+  ;; per transform for the same reason — counts are of its trees.
+  (xsl-number-count-memo (make-hash-table :test 'equal))
   ;; the caller's function of each RESULT-DOCUMENT-COMPLETED, NIL none
-  ;; (TRANSFORM's :ON-RESULT-COMPLETE; internal record plan-0730)
+  ;; (TRANSFORM's :ON-RESULT-COMPLETE; internal record of 2026-12-03)
   (on-result-complete nil))
+
+(defun %converted-global-context-item (compiled source-root)
+  "The global context item COMPILED's run has when SOURCE-ROOT is
+   supplied: SOURCE-ROOT converted to xsl:global-context-item's as= by the
+   function conversion rules, as an xsl:param's supplied value is
+   (COERCE-SUPPLIED-PARAM-FOR-AS), and then matched against the type;
+   XTTE0590 when it cannot be. SOURCE-ROOT itself when nothing is declared
+   or nothing is supplied, or when the conversion leaves it as it is (a
+   node type). XSLT 3.0 §3.5.6 Declaring the Global Context Item: `If a
+   global context item is supplied then it must conform to the required
+   type, after conversion (if necessary) using the function conversion
+   rules' — where a template's xsl:context-item converts nothing (XSLT 3.0
+   §10.1.1 Declaring the Context Item for a Template). So against
+   as=\"xs:integer\" the document <doc>7</doc> is the integer 7. Until
+   internal record of 2026-12-05 (C4) the document was matched against the type and refused."
+  (let ((type (xslt-stylesheet-global-context-item-type compiled))
+        (as (xslt-stylesheet-global-context-item-as compiled)))
+    (if (and type source-root)
+        ;; a stylesheet record made without its as= string (none is,
+        ;; by %COMPILE-STYLESHEET) is matched as before
+        (let* ((converted (if as (coerce-supplied-param-for-as source-root as) source-root))
+               (item (if (consp converted) (car converted) converted)))
+          (unless (and item (cl-xml-vocabularies/eval::check-item-type item type))
+            (xslt-error "XTTE0590: the supplied global context item does not ~
+                         match xsl:global-context-item's declared type, after ~
+                         conversion by the function conversion rules"))
+          item)
+        source-root)))
 
 (defun make-transform-scope-for (compiled builder
                                  &key source-root base-uri
@@ -339,25 +385,22 @@
    place except the evaluated globals, which CALL-WITH-TRANSFORM-SCOPE
    fills in because evaluating them already needs this scaffold's
    bindings in force."
-  ;; xsl:global-context-item: the TYPE check against whatever source
-  ;; document IS supplied (XTTE0590, glob-cxt-item-002), guarded on
-  ;; SOURCE-ROOT so a source-less invocation skips it. HERE — the one
-  ;; scaffold both entry points build — rather than in TRANSFORM alone,
-  ;; where it sat until 2026-09-10 while TRANSFORM-PREPARED (and so
-  ;; TRANSFORM-STRING) ran a mismatched document straight through: the
-  ;; very drift this function's docstring exists to prevent, found by
-  ;; the static as= judgment's falsifier (its global cells fell through
-  ;; to a CLEAN run where the REC says the initial context item is
-  ;; refused). XTDE3086 (use="required", no document) is the callers'.
-  (let ((gci-type (xslt-stylesheet-global-context-item-type compiled)))
-    (when (and gci-type source-root
-               (not (cl-xml-vocabularies/eval::check-item-type source-root gci-type)))
-      (xslt-error "XTTE0590: the supplied source document does not ~
-                   match xsl:global-context-item's declared type")))
+  ;; xsl:global-context-item: the supplied source CONVERTED to the
+  ;; declared type, XTTE0590 when it cannot be (glob-cxt-item-002;
+  ;; %CONVERTED-GLOBAL-CONTEXT-ITEM, the scope's GLOBAL-CONTEXT-ITEM
+  ;; below; checked without conversion until internal record of 2026-12-05 C4), skipped for a
+  ;; source-less invocation. HERE — the one scaffold both entry points
+  ;; build — rather than in TRANSFORM alone, where it sat until 2026-09-10
+  ;; while TRANSFORM-PREPARED (and so TRANSFORM-STRING) ran a mismatched
+  ;; document straight through: the very drift this function's docstring
+  ;; exists to prevent, found by the static as= judgment's falsifier (its
+  ;; global cells fell through to a CLEAN run where the REC says the
+  ;; initial context item is refused).
   ;; And its PRESENCE: "If the value required is specified, then there
-  ;; must be a global context item" (§declaring-global-context-item) —
-  ;; XTDE3086, the code XSLT30TS glob-cxt-item-012 carries from bug
-  ;; 30173 (the REC text itself names none). Meaningful only since the
+  ;; must be a global context item" (XSLT 3.0 §3.5.6 Declaring the Global
+  ;; Context Item) — XTDE3086, a code of the W3C XSLT 3.0 test suite (its
+  ;; glob-cxt-item-012's, from W3C bug 30173), not of the Recommendation,
+  ;; whose text names no code for it (decision of 2026-12-05). Meaningful only since the
   ;; use slot is :REQUIRED for an EXPLICIT use="required" alone
   ;; (2026-09-10): under the old default every source-less invocation of
   ;; every stylesheet would have been refused here. The same scaffold
@@ -370,6 +413,8 @@
     :compiled compiled
     :builder builder
     :source-root source-root
+    :global-context-item (let ((gci (%converted-global-context-item compiled source-root)))
+                           (and (not (eq gci source-root)) gci))
     :base-uri base-uri
     :document-resolver document-resolver
     :enable-dynamic-evaluation enable-dynamic-evaluation
@@ -463,11 +508,21 @@
    %REPORT-XSLT-40-FUNCTION-USE does at compile time: keyed on COMPILED, so
    a function its compile reported stays quiet, naming the version its
    compile recorded (*XSLT-40-DECLARED-VERSIONS*) and its principal
-   module's base (X42 item 0)."
-  (%report-xslt-40-function-use
-   sym compiled
-   (gethash compiled *xslt-40-declared-versions*)
-   (xslt-stylesheet-module-base compiled)))
+   module's base (X42 item 0). A function the compile judged — reported, or
+   marked quiet because it was used in a version 4.0 region only — is left
+   alone; any other is reported where the language the expression runs under
+   is not 4.0 (reading T's path, a region below 4.0), or the principal's
+   version is below 4.0 (%XSLT-40-FUNCTION-USE-REPORTED-P), so under reading
+   D too (internal record of 2026-12-11): a run knows no region's version but the principal's,
+   and the language stamped on the expression."
+  (let ((seen (gethash compiled *xslt-40-functions-reported*))
+        (declared (gethash compiled *xslt-40-declared-versions*)))
+    (when (and (not (and seen (gethash sym seen)))
+               (or (not (eq ck:*language-version* :4.0))
+                   (%xslt-40-function-use-reported-p declared)))
+      (%report-xslt-40-function-use
+       sym compiled declared
+       (xslt-stylesheet-module-base compiled)))))
 
 (defun call-with-transform-scope (scope ctx parameters thunk)
   "Run THUNK with SCOPE's state delivered through the specials, in the
@@ -485,11 +540,20 @@
    transform-context: the globals land in its VARS, and the
    accumulator hook closes over it.
 
-   An engine entry point (internal record plan-0384): outside every engine scope it
+   An engine entry point (internal record of 2026-11-19): outside every engine scope it
    re-enters itself inside NAV:WITH-ENGINE-SCOPE, so a transform's run
    state is its own."
   (nav:enter-engine-scope call-with-transform-scope
                           (call-with-transform-scope scope ctx parameters thunk))
+  ;; The global context item, converted (MAKE-TRANSFORM-SCOPE-FOR), is
+  ;; the root focus: the globals' and the initial named template's
+  ;; (XSLT 3.0 §2.3.4 Call-Template Invocation: `defaulting to the global
+  ;; context item'), where the entry point made it the source; the initial
+  ;; match selection is still the source (internal record of 2026-12-05 C4).
+  (let ((gci (transform-scope-global-context-item scope)))
+    (when (and gci (eq (transform-context-context-node ctx)
+                       (transform-scope-source-root scope)))
+      (setf (transform-context-context-node ctx) gci)))
   (let ((compiled (transform-scope-compiled scope)))
     (let ((*dynamic-evaluation-enabled*
             (transform-scope-enable-dynamic-evaluation scope))
@@ -498,7 +562,7 @@
           ;; made on the first memoizable call, not per transform
           (*function-memo* (list nil))
           ;; the template dispatch's frames by depth, this transform's own
-          ;; on this thread (DISPATCH-FRAME, internal record plan-0701 R1)
+          ;; on this thread (DISPATCH-FRAME, internal record of 2026-12-02 R1)
           (*dispatch-frames* (make-array 8 :initial-element nil))
           ;; a stylesheet that fell back from streaming at compile time
           ;; (*STREAMING-FALLBACK*) runs every streamable construct on the
@@ -510,6 +574,9 @@
           ;; binding is the whole of how they reach the evaluator.
           (cl-xml-vocabularies/eval:*in-scope-schema-vocabularies*
             (xslt-stylesheet-imported-schemas compiled))
+          ;; …and the union over the transformation's packages, which
+          ;; validation reads wherever it runs (internal record of 2026-12-05 C4)
+          (*transformation-schemas* (transformation-schema-union compiled))
           ;; …and the vocabulary scope the compile walked them into, so
           ;; a run-time lookup by namespace (a schema's xs:import
           ;; reached under this compile, not necessarily an
@@ -519,13 +586,19 @@
           (xsd:*vocabulary-scope*
             (or (xslt-stylesheet-schema-scope compiled)
                 xsd:*vocabulary-scope*))
+          ;; …and lax validation as XSLT 3.0 §25.4.1 Validating Constructed
+          ;; Elements and Attributes gives it: an element no declaration
+          ;; governs, its validity notKnown, is xs:anyType, streamed and
+          ;; tree (internal record of 2026-12-06; fn:doc's own lax pass opts out,
+          ;; VALIDATED-SOURCED-DOCUMENT)
+          (xsd:*annotate-not-known-elements* t)
           (cl-xml-vocabularies/fn:*sourced-document-validator*
             (transform-scope-sourced-document-validator scope))
           (cl-xml-vocabularies/fn::*decimal-formats-registry*
             (xslt-stylesheet-decimal-formats compiled))
           ;; the stylesheet's own functions, so the stream door types a
           ;; call on one by its XSLT 3.0 §19.8.5 category wherever it asks
-          ;; (streamed.lisp; G25, WSL day15, 2026-10-25 — STREAM-CLASSIFY
+          ;; (streamed.lisp; G25, the x86-64 Linux machine day15, 2026-10-25 — STREAM-CLASSIFY
           ;; binds the same table from its context)
           (*stream-user-functions* (xslt-stylesheet-user-functions compiled))
           ;; Name-test prefixes resolve against the STYLESHEET, not
@@ -552,7 +625,8 @@
               (and spec (xslt-output-spec-item-separator spec))))
           (*item-separator-sink* (transform-scope-builder scope))
           ;; …and the same object as THE final result tree: this is
-          ;; the principal result, so §13.2's "final output state"
+          ;; the principal result, so XSLT 3.0 §25.2's "final output state"
+          ;; (Restrictions on the use of xsl:result-document)
           ;; holds for as long as NAV:*SINK* is still this sink (see
           ;; *FINAL-OUTPUT-SINK*).
           (*final-output-sink* (transform-scope-builder scope))
@@ -583,9 +657,12 @@
           ;; One document pool per transformation: the same URI answers
           ;; with the same node throughout it (F&O 3.1 §9.1.1).
           (cl-xml-vocabularies/fn::*retrieved-documents* (make-hash-table :test 'equal))
+          ;; …and one for the parses xsl:source-document and xsl:merge-source
+          ;; read past fn:doc's validation (%INSTRUCTION-READ-DOCUMENT, internal record of 2026-12-06)
+          (*instruction-read-documents* (make-hash-table :test 'equal))
           ;; …and one set of the resources its xsl:result-document
           ;; instructions write, which a read and a second write are
-          ;; refused against (XSLT 3.0 §25.2: XTDE1500, XTDE1490; internal record plan-0665)
+          ;; refused against (XSLT 3.0 §25.2: XTDE1500, XTDE1490; internal record of 2026-11-30)
           (cl-xml-vocabularies/fn::*written-result-uris* (make-hash-table :test 'equal))
           ;; Both read the RUNNING package's declarations, not
           ;; COMPILED's: a library's doc() is stripped by the library's
@@ -629,6 +706,11 @@
         ;; XTDE0640.
         (let ((*accumulator-caches*
                 (transform-scope-accumulator-caches scope))
+              ;; the transform-wide union just bound, by identity: a run-time
+              ;; lexical QName resolves in the stamps IN FRONT of it, never in
+              ;; it (NAV:RESOLVE-LEXICAL-QNAME-PREFIX; internal record of 2026-12-13). Bound here,
+              ;; inside the scaffold's binding, so the globals see it too.
+              (nav:*stylesheet-namespace-scope* nav:*static-namespace-bindings*)
               (cl-xml-vocabularies/fn::*accumulator-hook*
                 (lambda (name phase node)
                   (accumulator-value name phase node ctx)))
@@ -651,7 +733,9 @@
                   (*package-globals-cache*
                     (transform-scope-package-globals-cache scope))
                   (*identity-copy-memo*
-                    (transform-scope-identity-copy-memo scope)))
+                    (transform-scope-identity-copy-memo scope))
+                  (*xsl-number-count-memo*
+                    (transform-scope-xsl-number-count-memo scope)))
               ;; The principal's OWN globals, as PACKAGE-GLOBALS would
               ;; compute them: a component homed in the principal (an
               ;; override, via :USING-PACKAGE-ROOT) enters its scope
@@ -661,7 +745,7 @@
               (when (hash-table-p *package-globals-cache*)
                 (setf (gethash compiled *package-globals-cache*) globals))
               ;; the caller told of each result document as it is
-              ;; completed (RESULT-DOCUMENT-COMPLETED; internal record plan-0730)
+              ;; completed (RESULT-DOCUMENT-COMPLETED; internal record of 2026-12-03)
               (call-with-result-completion (transform-scope-on-result-complete scope) thunk))))))))
 
 (defun %implicit-initial-template (compiled resolved-name initial-mode
@@ -743,7 +827,7 @@
    validated it as a tree and handed the engine that. A validator the hold
    policy refuses (NIL) closes the stream again: the tree path, COUNTED.
    UNIT is the caller's consumer unit (TRANSFORM's STREAMED-SOURCE-UNIT;
-   internal record plan-0044 Q-A, internal record plan-0048 S6), handed to the validator."
+   internal record of 2026-10-29 Q-A, internal record of 2026-10-29 S6), handed to the validator."
   (let ((doc (%open-initial-stream compiled start-mode streamed-source)))
     (cond ((null doc) (values nil nil))
           ((not (or (member validation '(:strict :lax)) type)) (values doc nil))
@@ -780,7 +864,7 @@
 (defun %close-principal-stream (stream-doc finish)
   "The principal stream's close, whatever happened: its validator's FINISH
    told :CLOSE first (a consumer unit's pending rollback, or the release of
-   what it still holds; internal record plan-0048 S6), then STREAM-DOC closed."
+   what it still holds; internal record of 2026-10-29 S6), then STREAM-DOC closed."
   (when finish (funcall finish :close))
   (when stream-doc (nav:close-stream-document stream-doc)))
 
@@ -820,9 +904,9 @@
    SOURCE-VALIDATION (:strict, :lax or NIL) and SOURCE-TYPE are the
    streamed source's validation: on the stream through %OPEN-PRINCIPAL-STREAM's validating
    tap, on the tree through %PRINCIPAL-SOURCE-TREE (GV, 2026-10-21).
-   SOURCE-UNIT is the caller's consumer unit on that stream (internal record plan-0048 S6).
+   SOURCE-UNIT is the caller's consumer unit on that stream (internal record of 2026-10-29 S6).
    SOURCE-PROGRESS is TRANSFORM's :PROGRESS, a tap on that stream when
-   given (INSTALL-PROGRESS-TAP; internal record plan-0730), none otherwise."
+   given (INSTALL-PROGRESS-TAP; internal record of 2026-12-03), none otherwise."
   (multiple-value-bind (stream-doc finish)
       (if (and streamed-source (not initial-match-selection-p))
           (%open-principal-stream compiled ctx start-mode streamed-source
@@ -875,15 +959,15 @@
       (%close-principal-stream stream-doc finish))))
 
 ;;; ===================================================================
-;;; :validation over a caller's sink — a whole-document hold (internal record plan-0738)
+;;; :validation over a caller's sink — a whole-document hold (internal record of 2026-12-03)
 ;;; ===================================================================
 ;;;
 ;;; TRANSFORM's :validation strict / lax judges the principal result. On
 ;;; the engine's own trees that is a tree it holds; on a CALLER's sink (an
 ;;; octet sink writing to a stream — the streaming case — a tee, a sink of
-;;; the caller's own) there is no tree, and until internal record plan-0738 the validator
+;;; the caller's own) there is no tree, and until internal record of 2026-12-03 the validator
 ;;; was handed the sink itself, after every octet had left: a navigator
-;;; condition, never a verdict (internal record plan-0730 S1 C4). No unit smaller than the
+;;; condition, never a verdict (internal record of 2026-12-03 S1 C4). No unit smaller than the
 ;;; document can be validated — a document's validity is known at its end
 ;;; (XSLT 3.0 §25.4.2 Validating Document Nodes) — so the route is the one
 ;;; the streamed validation takes under :all-or-nothing, over the whole
@@ -923,7 +1007,7 @@
 
 (defclass principal-validation-tee (nav:tee-sink) ()
   (:documentation "The sink a transformation writes while its principal result,
-   bound for a CALLER's sink, is held for :VALIDATION (internal record plan-0738): a tee of
+   bound for a CALLER's sink, is held for :VALIDATION (internal record of 2026-12-03): a tee of
    that sink and a shadow piece builder, the tree the validator judges.
    The events reach both legs, as any tee's do. A question about the
    output's STATE — is content started, which element is open, the top
@@ -984,12 +1068,12 @@
    (tee :initarg :tee :reader validation-hold-tee
         :documentation "The PRINCIPAL-VALIDATION-TEE the transformation writes."))
   (:documentation "A principal result held for :VALIDATION over a caller's
-   sink (internal record plan-0738): opened by OPEN-PRINCIPAL-VALIDATION-HOLD, closed by
+   sink (internal record of 2026-12-03): opened by OPEN-PRINCIPAL-VALIDATION-HOLD, closed by
    FINISH-PRINCIPAL-VALIDATION-HOLD."))
 
 (defun open-principal-validation-hold (result-sink sink validation)
   "Under VALIDATION strict or lax with RESULT-SINK a CALLER's sink (neither
-   :pieces nor :tree), open a whole-document hold on SINK and answer the
+   :pieces), open a whole-document hold on SINK and answer the
    PRINCIPAL-VALIDATION-HOLD whose tee the transformation is to write; NIL
    otherwise. SINK's SINK-CHECKPOINT opens the hold (an octet sink's holds
    the octets back from its stream; a tee's, when every leg can). A sink
@@ -999,7 +1083,7 @@
    anything runs: RESULT-VALIDATION-REFUSED,
    Q{urn:cl-xml-vocabularies:transform}VALIDATION-UNHELD."
   (when (and (member validation '(:strict :lax))
-             (not (member result-sink '(:pieces :tree))))
+             (not (eq result-sink :pieces)))
     (let ((token (nav:sink-checkpoint sink)))
       (unless (or token (nav:sink-reversible-p sink))
         (refuse-unheld-validation sink validation))
@@ -1024,10 +1108,22 @@
    attributes are ignored.' So not to a RAW principal: a sequence sink's
    items (the json method with build-tree no; :finish :sequence), or the
    JSON text an href-less xsl:result-document registered under \"\"
-   (PRINCIPAL-RESULT-OF's first two shapes). Until internal record plan-0738 these were
+   (PRINCIPAL-RESULT-OF's first two shapes). Until internal record of 2026-12-03 these were
    handed to the validator, a navigator condition."
   (not (or (typep sink 'nav:sequence-sink)
            (raw-serialized-result-p (gethash "" secondary-results)))))
+
+(defun %replace-held-principal (sink token tree)
+  "What SINK holds under TOKEN, the principal result as the run made it, rolled
+   back, and TREE, the result as validation gave it, written in its place under
+   a new hold, whose token is answered: released by the caller, or rolled back
+   if the writing raises, so nothing of either reaches the consumer but the
+   whole of TREE. internal record of 2026-12-05 (decision of 2026-12-04)."
+  (nav:sink-rollback sink token)
+  (let ((again (nav:sink-checkpoint sink)))
+    (let ((nav:*sink* sink))
+      (nav:sink-copy tree))
+    again))
 
 (defun finish-principal-validation-hold (hold finish secondary-results compiled validation)
   "The run has ended: judge HOLD's shadow tree under VALIDATION, as
@@ -1035,18 +1131,29 @@
    XTTE1512, XTTE1515, and XTTE1555 for document-level faults alone).
    Valid: the hold is released — everything held goes to the consumer, in
    order — and the caller's sink is the principal result, as
-   PRINCIPAL-RESULT-OF answers it. Invalid, or any other non-local exit:
-   the hold is rolled back, so no octet of the result ever left, and the
-   error goes on."
+   PRINCIPAL-RESULT-OF answers it. Where validation gave the result values
+   (an attribute's or an element's schema normalized value, a default), what
+   the sink holds is the result as it was made, and the tree judged is put in
+   its place first (%REPLACE-HELD-PRINCIPAL), so the consumer receives what an
+   xsl:result-document validation= gives on any sink: XSLT 3.0 §25.4.1.3 The
+   Validation Process, `If default values for elements or attributes are
+   defined in the schema, the validation process will where necessary create
+   new nodes containing these default values.' (internal record of 2026-12-05, decision of 2026-12-04). A
+   reversible sink that holds no checkpoint keeps the result as made.
+   Invalid, or any other non-local exit: the hold is rolled back, so no octet
+   of the result ever left, and the error goes on."
   (let ((sink (validation-hold-sink hold))
         (token (validation-hold-token hold))
         (released nil))
     (unwind-protect
          (progn
            (when (principal-validation-applies-p sink secondary-results)
-             (validate-result-or-fail (nav:piece-builder-root (validation-hold-shadow hold))
-                                      compiled validation "principal result"
-                                      :document-level-code "XTTE1555"))
+             (multiple-value-bind (judged given)
+                 (validate-result-or-fail (nav:piece-builder-root (validation-hold-shadow hold))
+                                          compiled validation "principal result"
+                                          :document-level-code "XTTE1555")
+               (when (and given token)
+                 (setf token (%replace-held-principal sink token judged)))))
            (when token (nav:sink-release sink token))
            (setf released t))
       (unless (or released (null token))
@@ -1063,21 +1170,19 @@
 
 (defun validate-unheld-principal (hold sink secondary-results result compiled validation)
   "TRANSFORM's :validation, strict or lax, of a principal RESULT no hold judged:
-   the engine's own tree (pieces, STP), when it is a tree at all
+   the engine's own tree (pieces), when it is a tree at all
    (PRINCIPAL-VALIDATION-APPLIES-P). A document node: XTTE1555 for
    document-level faults alone, as at VALIDATE-DOCUMENT-NODE-OR-FAIL. Returns
    the principal result: RESULT with the values validation gives its nodes
-   (VALIDATE-RESULT-OR-FAIL; internal record plan-0753), RESULT itself when it is not judged. An
-   STP tree, which holds none of them, is judged as a piece copy and made again of
-   it (%STP-TREE-OF), as xsl:result-document's is."
-  (flet ((judged (tree)
-           (validate-result-or-fail tree compiled validation "principal result"
-                                    :document-level-code "XTTE1555")))
-    (cond ((not (and (member validation '(:strict :lax))
-                     (null hold) (principal-validation-applies-p sink secondary-results)))
-           result)
-          ((nav:piece-node-p result) (judged result))
-          (t (%stp-tree-of (judged (deep-copy-item result (nav:base-uri result))))))))
+   (VALIDATE-RESULT-OR-FAIL; internal record of 2026-12-04), RESULT itself when it is not judged.
+   Until internal record of 2026-12-06 an STP tree (xslt-stp's sink, retired) was judged as a piece
+   copy and made again of it (%STP-TREE-OF); every unheld tree principal is a
+   piece result now."
+  (if (not (and (member validation '(:strict :lax))
+                (null hold) (principal-validation-applies-p sink secondary-results)))
+      result
+      (validate-result-or-fail result compiled validation "principal result"
+                               :document-level-code "XTTE1555")))
 
 (defun principal-result-of (builder finish secondary-results compiled)
   "The PRINCIPAL result a transform returns, once its body has run.
@@ -1139,7 +1244,25 @@
         (xslt-error "XTDE0040 — nothing to process: no source, no initial match ~
                      selection or mode, and no xsl:initial-template"))))
 
-(defun transform (stylesheet-node &optional source-node &key parameters base-uri
+(defun run-xml-version-warned (xml-version source-node)
+  "FN::RUN-XML-VERSION at an XSLT door, its XML-VERSION-OVERRULED warning
+   (a 1.1 source's declaration winning over an explicit 1.0, decision of 2026-12-08)
+   delivered through the processor's warning channel, XSLT-WARNING: into
+   *XSL-WARNING-SINK* when one is bound, else a `Warning:' line on
+   *ERROR-OUTPUT* — cl-xslt's stderr."
+  (handler-bind ((cl-xml-vocabularies/fn::xml-version-overruled
+                   (lambda (w)
+                     (xslt-warning "~A" w)
+                     (muffle-warning w))))
+    (cl-xml-vocabularies/fn::run-xml-version xml-version source-node)))
+
+(defun compiled-reading-profile (compiled)
+  "The reading profile the compiled stylesheet COMPILED carries (NIL: compiled under none),
+   or NIL when there is no COMPILED: what a prepared run keeps (internal record of 2026-12-09)."
+  (and compiled (xslt-stylesheet-reading-profile compiled)))
+
+(defun transform (stylesheet-node &optional source-node &rest door-args
+                  &key readings parameters base-uri
                   static-parameters template-params tunnel-params
                   initial-template initial-mode
                   (initial-match-selection nil initial-match-selection-p)
@@ -1160,6 +1283,7 @@
                   (build-tree nil)
                   (deliver-results nil)
                   language-version
+                  xml-version
                   compiled-stylesheet
                   static-only
                   on-result-complete
@@ -1181,7 +1305,7 @@
    VALIDATION :strict or :lax validates the principal result (the codes of
    XSLT 3.0 §25.4.2 Validating Document Nodes); :preserve and :strip, the
    default, validate nothing. On a CALLER's sink the result is held whole
-   until its verdict (OPEN-PRINCIPAL-VALIDATION-HOLD; internal record plan-0738): nothing of an
+   until its verdict (OPEN-PRINCIPAL-VALIDATION-HOLD; internal record of 2026-12-03): nothing of an
    invalid result reaches the consumer, a valid one leaves as it would
    unvalidated, and a sink that can be neither held nor discarded whole is
    refused before the run, Q{urn:cl-xml-vocabularies:transform}VALIDATION-UNHELD.
@@ -1204,12 +1328,21 @@
    installs, on the tree by its tree route (%OPEN-PRINCIPAL-STREAM; GV,
    2026-10-21 — until then a caller had to validate a tree itself and
    could not stream it). STREAMED-SOURCE-UNIT, beside them, is the
-   consumer's unit on that stream (internal record plan-0044 Q-A: the caller declares it;
-   internal record plan-0048 S6): an element name or predicate, each unit's output held
+   consumer's unit on that stream (internal record of 2026-10-29 Q-A: the caller declares it;
+   internal record of 2026-10-29 S6): an element name or predicate, each unit's output held
    from its start to its end and rolled back on a violation inside it
    (STREAMED-SOURCE-VALIDATOR). NIL, today's behaviour.
    IMPORTED-SCHEMAS: schema document pathnames imported on the
    stylesheet's behalf (see COMPILE-STYLESHEET).
+
+   XML-VERSION, \"1.0\" or \"1.1\", is the processor option that makes the
+   run's XML version explicit (internal record of 2026-12-08, decision of 2026-12-07): whose Char decides
+   fn:codepoints-to-string's FOCH0001 and every XPath text's characters,
+   from the static phase on. The run is 1.1 when SOURCE-NODE's document
+   declared version=\"1.1\" — even over an explicit \"1.0\", which is then a
+   processor warning (XSLT-WARNING; decision of 2026-12-08) — and otherwise
+   XML-VERSION, else the binding in force, \"1.0\" (FN::RUN-XML-VERSION). Output is another matter: a 1.1 character
+   is written only under an output version of 1.1 (SERE0006 otherwise).
 
    BASE-OUTPUT-URI (XSLT 3.0 §2.3.1): the absolute URI string the
    principal result is destined for, or NIL when the caller has none —
@@ -1287,23 +1420,42 @@
    NIL), is called for each result document the moment it is complete:
    each secondary result as its xsl:result-document closes it, the
    principal last, once finished — after an octet sink's last chunk
-   (internal record plan-0730, decision 1253). PROGRESS, (EVERY FUNCTION) or NIL, calls
+   (internal record of 2026-12-03, decision of 2026-12-03). PROGRESS, (EVERY FUNCTION) or NIL, calls
    FUNCTION with :NODES, :OCTETS and :FINAL as a STREAMED-SOURCE is read,
    every EVERY nodes and once at the end (INSTALL-PROGRESS-TAP); NIL, the
    default, installs nothing. What either reports is never withdrawn: a
    result is append-only, and a run that fails after output left says so
-   only by its error."
-  (let* (;; THE DOOR (internal record plan-0382): a foreign node the caller hands in — the
+   only by its error.
+
+   READINGS (internal record of 2026-12-09, decision of 2026-12-06): the reading profile of the run — a
+   bundle keyword, a DOM:READING-PROFILE or a plist (DOM:RESOLVE-READINGS);
+   NIL, the profile in force. A COMPILED-STYLESHEET runs under the profile it
+   was compiled under, and another asked for is refused (READINGS-DIFFER)."
+  (nav:enter-readings (readings transform
+                                :prepared compiled-stylesheet
+                                :carried (compiled-reading-profile compiled-stylesheet))
+                      (apply #'transform stylesheet-node source-node door-args))
+  (let* (;; THE DOOR (internal record of 2026-11-19): a foreign node the caller hands in — the
          ;; stylesheet, the source, a parameter's or an initial selection's
          ;; value — admitted, copied once into a piece tree, so the
          ;; evaluator holds only the engine's nodes (NAV:ADMIT-NODE)
          (stylesheet-node (nav:admit-node stylesheet-node))
          (source-node (nav:admit-node source-node))
+         ;; THE RUN'S XML VERSION (internal record of 2026-12-08, decision of 2026-12-07): 1.1 when the
+         ;; source declares it, over an explicit 1.0 with a warning (decision
+         ;; 1930), else XML-VERSION when the caller gives one, else the
+         ;; binding in force ("1.0") — for the whole run, the static phase
+         ;; included; never the xsl:output version (FN::RUN-XML-VERSION)
+         (cl-xml-vocabularies/fn::*xml-character-version*
+           (run-xml-version-warned xml-version source-node))
          (parameters (nav:admit-bindings parameters))
          (template-params (nav:admit-bindings template-params))
          (tunnel-params (nav:admit-bindings tunnel-params))
          (initial-match-selection (nav:admit-value initial-match-selection))
          (function-arguments (mapcar #'nav:admit-value function-arguments))
+         ;; the host's language, before the stylesheet's is read: what a
+         ;; region below 4.0 compiles in (ELEMENT-LANGUAGE-VERSION, internal record of 2026-12-04)
+         (*xslt-host-language-version* (ck:language-version-for language-version))
          (ck:*language-version*
            (ck:language-version-for language-version
                                     (stylesheet-language-version
@@ -1311,7 +1463,7 @@
          (resolved-base
            (or base-uri
                (stylesheet-module-pathname stylesheet-node)
-               (make-pathname :defaults *default-pathname-defaults*
+               (make-pathname :defaults (host:default-directory)
                               :name nil :type nil)))
          ;; Pass base-uri into compile so xsl:include / xsl:import
          ;; resolve relative hrefs against the stylesheet's directory.
@@ -1335,17 +1487,14 @@
          (source-root (strip-source-tree (strip-input-annotations-per-stylesheet source-node compiled) compiled))
          (builder (etypecase result-sink
                     ;; :pieces is the default and the engine's own tree.
-                    ;; :tree is a request for the cxml-stp result builder,
-                    ;; which is the optional xslt-stp system — until
-                    ;; 2026-08-19 it was the DEFAULT and meant STP; the
-                    ;; keyword survives so callers who named it are told
-                    ;; what they asked for rather than silently switched.
-                    ;; ANY OTHER OBJECT is taken to be a sink the caller
-                    ;; built — an octet sink writing to an HTTP stream, a
-                    ;; tee of that and a piece builder, an experiment —
-                    ;; and is bound as nav:*sink* for the transform. This
-                    ;; is the door the sink protocol exists for.
-                    ((eql :tree) (make-stp-builder-or-refuse))
+                    ;; ANY OTHER OBJECT the sink protocol has methods for
+                    ;; is a sink the caller built — an octet sink writing
+                    ;; to an HTTP stream, a tee of that and a piece
+                    ;; builder, an experiment — and is bound as nav:*sink*
+                    ;; for the transform. This is the door the sink
+                    ;; protocol exists for. Anything else, :tree among it
+                    ;; (the cxml-stp result builder, retired by internal record of 2026-12-06),
+                    ;; is refused by name (CALLER-RESULT-SINK).
                     ;; The JSON output method with build-tree no (XSLT
                     ;; 3.0 §25.1 @json-build-tree-default) keeps the RAW
                     ;; sequence: a sequence sink instead of a tree
@@ -1354,11 +1503,11 @@
                                             (json-raw-output-p (xslt-stylesheet-output-spec compiled)))
                                        (nav:make-sequence-sink)
                                        (nav:make-piece-builder)))
-                    (t result-sink)))
+                    (t (caller-result-sink result-sink))))
          ;; :VALIDATION strict / lax over a CALLER's sink: the result held
          ;; whole until its verdict, the run writing a tee of the sink and
          ;; a shadow tree — or refused here, before anything runs
-         ;; (OPEN-PRINCIPAL-VALIDATION-HOLD; internal record plan-0738)
+         ;; (OPEN-PRINCIPAL-VALIDATION-HOLD; internal record of 2026-12-03)
          (validation-hold (open-principal-validation-hold result-sink builder validation))
          (builder (held-principal-sink validation-hold builder))
          (secondary-results (make-hash-table :test 'equal))
@@ -1392,7 +1541,8 @@
     ;; SOURCE-ROOT so a genuinely source-less invocation (SOURCE-NODE
     ;; now optional — context-item-enforcement-2026-08 stage 1, was
     ;; the residual named here until then) skips it correctly, XTDE3086
-    ;; (glob-cxt-item-012) is not a check ANY caller of this function
+    ;; (the W3C test suite's code, glob-cxt-item-012's; the Recommendation
+    ;; names none) is not a check ANY caller of this function
     ;; needs to make, and the use="absent"-but-a-document-was-supplied
     ;; case (-003) is unaffected — this check runs whenever a document
     ;; WAS given, exactly as before.
@@ -1515,7 +1665,7 @@
             (initial-function
              (let* ((fns (xslt-stylesheet-user-functions compiled))
                     (fn (lookup-function-by-expanded-name
-                         initial-function compiled)))
+                         initial-function compiled (length function-arguments))))
                (declare (ignorable fns))
                (unless (and fn
                             (= (length (xslt-function-params fn))
@@ -1524,11 +1674,19 @@
                             ;; outside the package and merely not
                             ;; overridable (§3.5.1), so it is just as
                             ;; nameable from outside as public is.
-                            ;; A function with no visibility at all is
-                            ;; private, which is why the default is not
-                            ;; in this list.
-                            (member (xslt-function-visibility fn)
-                                    '("public" "final") :test #'equal))
+                            ;; The function's visibility IN ITS PACKAGE
+                            ;; (%TARGET-FUNCTION-VISIBILITY): an explicit
+                            ;; package's resolved table, xsl:expose
+                            ;; applied (XSLT 3.0 §3.5.3.1 Visibility of
+                            ;; Components); an implicit package's declared
+                            ;; attribute, else private (XSLT 3.0 §3.5
+                            ;; Packages exposes its modes and templates
+                            ;; only). Until internal record of 2026-12-06 the declared
+                            ;; attribute alone, so a function xsl:expose
+                            ;; made public was XTDE0041 and one it made
+                            ;; private ran (decision of 2026-12-06).
+                            (member (%target-function-visibility fn compiled)
+                                    '(:public :final)))
                  (xslt-error
                   "XTDE0041 — no public function ~A with ~D argument~:P"
                   initial-function (length function-arguments)))
@@ -1601,7 +1759,7 @@
              ;; identifier in it (pulled from the stream by the templates, or
              ;; met by the tree route's parse) is err:FODC0016, an ERROR,
              ;; unless an engine door handles it first — it escaped as the
-             ;; bare SERIOUS-CONDITION (internal record plan-0453, decision 726)
+             ;; bare SERIOUS-CONDITION (internal record of 2026-11-22, decision of 2026-11-21)
              (nav:call-with-refusal-as-error
               "the principal source"
               (lambda ()
@@ -1623,11 +1781,11 @@
           (let ((result (%note-principal-output-spec
                          (progn (principal-uri-check-after)
                                 ;; a held one judged, then released or
-                                ;; rolled back (internal record plan-0738); any other
+                                ;; rolled back (internal record of 2026-12-03); any other
                                 ;; judged here, :validation (schema-aware
                                 ;; slice 3), before its output definition
                                 ;; is noted against the tree it becomes
-                                ;; (internal record plan-0753). On the raw-piece exit the
+                                ;; (internal record of 2026-12-04). On the raw-piece exit the
                                 ;; annotations persist in the type column
                                 ;; — the PSVI rides the pipeline.
                                 (validate-unheld-principal
@@ -1644,9 +1802,9 @@
               (deliver-result-documents secondary-results compiled
                                         :base-output-uri base-output-uri))
             ;; the principal result finished — an octet sink's last chunk
-            ;; written (FINISH-RESULT): its completion (internal record plan-0730)
+            ;; written (FINISH-RESULT): its completion (internal record of 2026-12-03)
             (signal-result-completed "" result compiled)
-            ;; AND BACK (internal record plan-0390): the caller receives its own nodes —
+            ;; AND BACK (internal record of 2026-11-19): the caller receives its own nodes —
             ;; a raw principal result's or an initial function's node of
             ;; an admitted source as its FOREIGN-ORIGIN (NAV:ORIGIN-VALUE);
             ;; a tree the transform made passes as itself
@@ -1690,7 +1848,7 @@
 
    An ARCHIVE PART's URI (ARCHIVE-MODULE-REFERENCE-P) is kept as it is: a
    reference under it merges inside the archive, through the handler
-   registered for its scheme (%MODULE-REFERENCE-PATHNAME; internal record plan-0388). Read
+   registered for its scheme (%MODULE-REFERENCE-PATHNAME; internal record of 2026-11-19). Read
    as a path, `archive:///a.zip!x.xsl' named a directory `archive:/…'."
   (cond ((pathnamep base)
          (make-pathname :defaults base :name nil :type nil :version nil))
@@ -1769,6 +1927,45 @@
                n)))
     (if (stringp s) (xeval:name-symbol s) s)))
 
+(defun catch-variable-locals (&optional xslt-40-p)
+  "The local names of the variables an xsl:catch clause declares, each in the
+   standard error namespace (CL-XML-VOCABULARIES/FN:+XQT-ERRORS-URI+): XSLT 3.0's
+   six, and with XSLT-40-P XSLT 4.0's three more. spec:xslt-30#try-catch
+   “Try/Catch”: `Within the select expression, or within the sequence constructor
+   contained by the xsl:catch element, a number of variables are implicitly
+   declared, giving information about the error that occurred. These are
+   lexically scoped to the xsl:catch element. These variables are all in the
+   standard error namespace', its table naming six: err:code, err:description,
+   err:value, err:module, err:line-number, err:column-number. spec:xslt-40#try-catch
+   “Try/Catch”: `New variables err:stack-trace, err:additional, and err:map are
+   available within an xsl:catch clause.'
+
+   XSLT-40-P is COMPILE-XSL-TRY's answer at the xsl:catch, asked once and
+   carried in the clause, `(:catch patterns body :xslt-40)', to the static
+   check (CATCH-VARIABLE-NAMES, %JUDGE-ERR-VARIABLE-REFERENCE) and to
+   RUN-MATCHING-CATCH (CATCH-VARIABLE-VALUES): ONE answer, so what is declared is
+   what is bound (internal record of 2026-12-07, decision of 2026-12-07). That answer is the processor's
+   level, as for the F&O 4.0 functions: at the 4.0 level a catch of any version
+   declares the nine, spec:xslt-40#backwards-3.0 “XSLT 3.0 Compatibility Mode”,
+   a lower version's use warned (%XSLT-PROCESSOR-ADMITS-40-CATCH-VARIABLES-P;
+   decision of 2026-12-07(a), internal record of 2026-12-07, which unbooked try-044, -045 and -046); at the
+   3.0 level, the six.
+   `$err:code' and `$Q{http://www.w3.org/2005/xqt-errors}code' are one variable
+   (internal record of 2026-12-07, decision of 2026-12-07)."
+  (if xslt-40-p
+      '("code" "description" "value" "module" "line-number" "column-number"
+        "stack-trace" "additional" "map")
+      '("code" "description" "value" "module" "line-number" "column-number")))
+
+(defun catch-variable-names (&optional xslt-40-p)
+  "The variables an xsl:catch clause declares (CATCH-VARIABLE-LOCALS, with
+   XSLT-40-P as the clause carries it) as the interned names a `$Q{uri}local'
+   reference carries in the IR — the symbol that IS the expanded name
+   (XEVAL:NAME-SYMBOL), the one RUN-MATCHING-CATCH binds."
+  (mapcar (lambda (local)
+            (xeval:name-symbol (format nil "Q{~a}~a" cl-xml-vocabularies/fn:+xqt-errors-uri+ local)))
+          (catch-variable-locals xslt-40-p)))
+
 (defun %selfref-p (x name shadow)
   "Is X a reference `(:variable name)` to NAME that no binding in
    SHADOW hides? (A declaration `(:variable name source as)` has more
@@ -1779,6 +1976,25 @@
        (null (cddr x))
        (let ((ref (xeval:name-symbol (second x))))
          (and (eq ref name) (not (member ref shadow :test #'eq))))))
+
+(defun %selfref-in-try-p (x name shadow)
+  "%SELFREF-IN-FORM-P for X, a form whose head is :TRY. XSLT's xsl:try is
+   `(:try body catches rollback-p)', each catch `(:catch patterns body [:xslt-40])':
+   xsl:catch's variables are declared over its body alone, by expanded name
+   (CATCH-VARIABLE-NAMES; internal record of 2026-12-07, decision of 2026-12-07), XSLT 4.0's three too
+   where the clause carries :xslt-40 (internal record of 2026-12-07, decision of 2026-12-07), and the try's own body is
+   outside their scope — spec:xslt-30#try-catch “Try/Catch”: `These are lexically
+   scoped to the xsl:catch element.' Any other :TRY shape is walked as a body,
+   as it was."
+  (if (and (consp (cdr x)) (listp (third x))
+           (every (lambda (c) (and (consp c) (eq (car c) :catch))) (third x)))
+      (or (%selfref-in-form-p (second x) name shadow)
+          (some (lambda (c)
+                  (%selfref-in-form-p (third c) name
+                                      (append (catch-variable-names (eq (fourth c) :xslt-40))
+                                              shadow)))
+                (third x)))
+      (%selfref-in-body-p x name shadow)))
 
 (defun %selfref-in-form-p (x name shadow)
   "One IR form: a reference, a binding form that shadows, or a list
@@ -1817,6 +2033,9 @@
      (or (%selfref-in-form-p (fourth x) name
                              (list* (xeval:name-symbol "group") (xeval:name-symbol "next") shadow))
          (%selfref-in-body-p (list* (second x) (nthcdr 4 x)) name shadow)))
+    ;; (:try body catches rollback-p): xsl:catch's variables over each catch
+    ;; clause's body alone (%SELFREF-IN-TRY-P; internal record of 2026-12-07, decision of 2026-12-07)
+    ((eq (car x) :try) (%selfref-in-try-p x name shadow))
     ;; (:iterate select params on-completion body): the select is outside
     ;; the params' scope; the params, in order, cover what follows them
     ((eq (car x) :iterate)
@@ -1842,7 +2061,7 @@
              (unless (listp (cdr tail)) (return nil))
           finally (return nil))))
 
-(defvar *globals-in-own-scope* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *globals-in-own-scope* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "A global declaration's compiled SOURCE (the fourth element of its
    `(:global kind name source …)' entry) → T when the declaration is in
    scope within itself (GLOBAL-IN-OWN-SCOPE-P). Filed by the compiler
@@ -1883,6 +2102,38 @@
    never files one. Until 2026-10-22 (afl-q4c Q1c) every version refused a
    self-reference (XSLT 4.0 corpus variable-4901, -4902)."
   (and source (gethash source *globals-in-own-scope*) t))
+
+(defvar *static-global-sources* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
+  "A global declaration's compiled SOURCE (the fourth element of its
+   `(:global kind name source …)' entry) → T when the declaration is a
+   STATIC variable or parameter (static=\"yes\"). Filed by the compiler
+   (COMPILE-GLOBAL-DECL-HEADER, through NOTE-STATIC-GLOBAL), keyed on the
+   source every copy of the entry shares, as *GLOBALS-IN-OWN-SCOPE* is.
+   EVALUATE-GLOBALS gives such a global its STATIC value — the one
+   STATIC-PARAMETER-BINDINGS computed in the static context — instead of
+   evaluating its select again among the run-time globals. internal record of 2026-12-10,
+   decision of 2026-12-10 (static-027).")
+
+(defun note-static-global (source)
+  "File SOURCE, a static global declaration's compiled source, in
+   *STATIC-GLOBAL-SOURCES*."
+  (when source
+    (setf (gethash source *static-global-sources*) t)))
+
+(defun static-global-source-p (source)
+  "Is the global whose compiled SOURCE this is a static variable or
+   parameter? Its select is a static expression, and
+   spec:xslt-30#static-params “Static Variables and Parameters”: `The static
+   context for evaluation of a static expression only contains those static
+   variables visible within the containing package whose declarations occur
+   prior to the element containing the static expression in stylesheet tree
+   order.' Evaluated again at run time, among the run-time globals, a
+   reference in it bound to a NON-static global of higher import precedence
+   that masks the static one (static-027: q = $p+10 gave 10 from the
+   non-static p = 0, where the static p = 1 gives the case's 11). Its value
+   is therefore the static walk's (STATIC-PARAMETER-BINDINGS), which binds
+   only among the static declarations before it. internal record of 2026-12-10, decision of 2026-12-10."
+  (and source (gethash source *static-global-sources*) t))
 
 (defun %global-self-reference-p (name form)
   "XSLT 3.0 §9.9, verbatim: \"A global variable binding element is
@@ -2153,23 +2404,15 @@
         (xeval::make-deferred-variable-error c)
         (error c))))
 
-(defvar *global-evaluation-errors* (make-hash-table :test 'eq :weakness :key)
-  "Conditions that ESCAPED a global variable's evaluation
-   (%NOTE-GLOBAL-EVALUATION-ERROR). XSLT 3.0 §8.3: an error evaluating a
-   global variable is not caught by xsl:try, even when the reference is
-   inside it (XSLT30TS try-028) — a rule eager evaluation kept by
-   accident and a variable forced on first reference must keep on
-   purpose: EXEC-TRY re-signals a condition found here. Weak on the key.")
-
 (defun %note-global-evaluation-error (condition)
   "Record CONDITION as escaping a global's evaluation, and decline (the
-   condition goes on to whatever handler is outside)."
-  (setf (gethash condition *global-evaluation-errors*) t)
-  nil)
-
-(defun global-evaluation-error-p (condition)
-  "Did CONDITION escape a global variable's evaluation?"
-  (values (gethash condition *global-evaluation-errors*)))
+   condition goes on to whatever handler is outside). XSLT 3.0 §8.3 Try/Catch:
+   an error evaluating a global variable is not caught by xsl:try, even when
+   the reference is inside it (XSLT30TS try-028) — a rule eager evaluation kept
+   by accident and a variable forced on first reference must keep on purpose. A
+   global is declared in no try/catch context, (): no try may take it
+   (%TRY-MAY-CATCH-P)."
+  (%note-variable-error condition '()))
 
 (defun %force-global-cells (ordered vars eager)
   "VARS — EVALUATE-GLOBALS' lazy cells, one per declaration of ORDERED —
@@ -2181,6 +2424,59 @@
         when (or eager (eq (second g) :param))
           do (setf (cdr cell) (xeval::force-lazy-variable (cdr cell) (car cell))))
   vars)
+
+(defun %global-override-cell (kind name source static parameters)
+  "The (NAME . VALUE) cell that overrides a global declaration's own
+   evaluation in EVALUATE-GLOBALS, or NIL: its STATIC binding, else, for
+   a :PARAM, the PARAMETERS entry supplied from outside. The CELL is the
+   answer, not its value: a parameter supplied as the empty sequence or
+   false is still supplied."
+  (let ((static-binding (and ;; the DECLARATION is static, whatever
+                             ;; its kind: one predicate for both. A
+                             ;; static VARIABLE's select is a static
+                             ;; expression, not evaluated again among
+                             ;; the run-time globals, where a non-static
+                             ;; homonym of higher import precedence
+                             ;; masked a static one (static-027;
+                             ;; internal record of 2026-12-10, decision of 2026-12-10). A PARAMETER
+                             ;; was found by NAME alone, so a non-static
+                             ;; xsl:param masking an imported static one
+                             ;; took the static value, not its supplied
+                             ;; one or its default (internal record of 2026-12-11, decision
+                             ;; 2398).
+                             (static-global-source-p source)
+                             (%assoc-name name static))))
+    ;; A static parameter's runtime value IS its static
+    ;; value (§9.6 @static-value) — settled before the transform began,
+    ;; and not open to a dynamic override. Without this the
+    ;; declaration's own `select` default was used, so a
+    ;; stylesheet that BOTH switches on a static parameter
+    ;; and prints it printed the wrong one.
+    (or static-binding
+        (and (eq kind :param)
+             (%assoc-name name parameters)))))
+
+(defun %global-param-implicitly-mandatory-p (kind source as-type)
+  "Is a global declaration of KIND with SOURCE and AS-TYPE, when nothing
+   overrides it, a PARAMETER with no default whose declared type forbids
+   the empty sequence? EVALUATE-GLOBALS refuses it then
+   (%REFUSE-IMPLICITLY-MANDATORY)."
+  (and (eq kind :param)
+       (not (as-admits-empty-sequence-p as-type))
+       ;; No default AT ALL. COMPILE-GLOBAL-DECL
+       ;; always wraps a select-less declaration
+       ;; as `(:rtf body)' — even when body is
+       ;; NIL — so an empty sequence constructor
+       ;; arrives here as (:rtf NIL), not as a
+       ;; null source. Testing only for the
+       ;; latter is why the first cut of this
+       ;; still answered XTTE0590: the default
+       ;; path ran, evaluated the empty RTF and
+       ;; complained about its TYPE.
+       (or (null source)
+           (and (consp source)
+                (eq (first source) :rtf)
+                (null (second source))))))
 
 (defun evaluate-globals (stylesheet ctx parameters &key eager)
   "Evaluate top-level xsl:variable / xsl:param declarations.
@@ -2240,6 +2536,8 @@
             (cl-xml-vocabularies/fn::*current-output-uri* nil)
             (*cycle-exempt-globals* cycle-exempt)
             (*defer-global-errors* defer-errors)
+            ;; declared in no try/catch context, whoever forces it
+            (*try-scope* '())
             (cl-xml-vocabularies/fn:*xpath-runtime*
               (and runtime (cl-xml-vocabularies/fn::copy-xpath-runtime runtime))))
       ;; An error ESCAPING a global's evaluation is not xsl:try's to
@@ -2248,17 +2546,7 @@
       (handler-bind ((error #'%note-global-evaluation-error))
       (destructuring-bind (tag kind name source &optional as-type home abstract) g
         (declare (ignore tag))
-        (let* ((static-binding (and (eq kind :param)
-                                    (%assoc-name name static)))
-               ;; A static parameter's runtime value IS its static
-               ;; value (§9.6 @static-value) — settled before the transform began,
-               ;; and not open to a dynamic override. Without this the
-               ;; declaration's own `select` default was used, so a
-               ;; stylesheet that BOTH switches on a static parameter
-               ;; and prints it printed the wrong one.
-               (override-cell (or static-binding
-                                  (and (eq kind :param)
-                                       (%assoc-name name parameters))))
+        (let* ((override-cell (%global-override-cell kind name source static parameters))
                (override (cdr override-cell))
                (value (handler-case
                           (cond
@@ -2301,22 +2589,7 @@
                         ;; type error about its own value rather than a
                         ;; missing argument, and it keeps whatever code
                         ;; the coercion path already gives it.
-                        ((and (eq kind :param)
-                              (not (as-admits-empty-sequence-p as-type))
-                              ;; No default AT ALL. COMPILE-GLOBAL-DECL
-                              ;; always wraps a select-less declaration
-                              ;; as `(:rtf body)' — even when body is
-                              ;; NIL — so an empty sequence constructor
-                              ;; arrives here as (:rtf NIL), not as a
-                              ;; null source. Testing only for the
-                              ;; latter is why the first cut of this
-                              ;; still answered XTTE0590: the default
-                              ;; path ran, evaluated the empty RTF and
-                              ;; complained about its TYPE.
-                              (or (null source)
-                                  (and (consp source)
-                                       (eq (first source) :rtf)
-                                       (null (second source)))))
+                        ((%global-param-implicitly-mandatory-p kind source as-type)
                          (%refuse-implicitly-mandatory name as-type))
                         ((null source) nil)
                         ;; §3.5.2: a component crossing a package
@@ -2386,9 +2659,9 @@
                              ;; variable's (XTTE0570) — the same door
                              ;; serves both KINDs here, which is exactly
                              ;; the one-door-two-constructs row the
-                             ;; census target predicted. Saxon agrees:
-                             ;; global param default -> XTTE0590, while a
-                             ;; TEMPLATE param default -> XTTE0600.
+                             ;; census target predicted. A TEMPLATE
+                             ;; param's default is XTTE0590 too since
+                             ;; decision of 2026-12-10 (Saxon's XTTE0600 is 2.0's).
                              (let ((*as-conversion-code*
                                      (if (eq kind :param)
                                          "XTTE0590"
@@ -2422,7 +2695,7 @@
 (defun transform-string (stylesheet-string source-string)
   "Convenience wrapper: parse both inputs with nav:parse-xml (the
    scaffold reader, which reads a string as its UTF-8 octets, so XML 1.0 /
-   1.1 §2.11 holds on it — internal record plan-0199), transform, and serialize the result
+   1.1 §2.11 holds on it — internal record of 2026-11-14), transform, and serialize the result
    tree per the stylesheet's `xsl:output` declaration. Absent xsl:output,
    defaults to the XML output method (Serialization 3.1 §5).
 
@@ -2430,7 +2703,7 @@
    convention evaluate-xpath's callers keep: it dates from the cxml-stp
    reader this entry point used, whose rod dispatch sent a
    SIMPLE-BASE-STRING to its octet path (TYPE-ERROR); the docstring said
-   cxml-stp until internal record plan-0237 (decision 396)."
+   cxml-stp until internal record of 2026-11-14 (decision of 2026-11-13)."
   ;; Both inputs through the scaffold reader — OURS — rather than
   ;; cxml:parse into an STP builder. Two reasons, and the second is
   ;; the one that forced it: cxml-stp is a boundary format that does
@@ -2442,11 +2715,15 @@
   ;; transform through this entry point was quietly excluded from the
   ;; optimisation by its own parser.
   ;; The stylesheet through PARSE-STYLESHEET-TEXT: text that does not
-  ;; parse is XTSE0165 by analogy (internal record plan-0388), not a bare SCAFFOLD-ERROR;
+  ;; parse is XTSE0165 by analogy (internal record of 2026-11-19), not a bare SCAFFOLD-ERROR;
   ;; the source document's own parse keeps the reader's condition.
   (let* ((ss       (parse-stylesheet-text stylesheet-string))
          (src      (nav:parse-xml (coerce source-string
                                           '(simple-array character (*)))))
+         ;; the run's XML version over the compile too: a source declaring
+         ;; 1.1 makes the whole run 1.1 (FN::RUN-XML-VERSION, internal record of 2026-12-08)
+         (cl-xml-vocabularies/fn::*xml-character-version*
+           (cl-xml-vocabularies/fn::run-xml-version nil src))
          (compiled (compile-stylesheet ss))
          ;; `:finish :raw` for the same reason as TRANSFORM-TO-STRING:
          ;; SERIALIZE-RESULT materialises for itself when the output
@@ -2458,7 +2735,8 @@
                       (xslt-stylesheet-output-spec compiled)
                       compiled)))
 
-(defun transform-prepared (compiled source-node &key parameters base-uri
+(defun transform-prepared (compiled source-node &rest door-args
+                           &key readings parameters base-uri
                            (result-sink :pieces)
                            (finish :raw)
                            (enable-dynamic-evaluation *dynamic-evaluation-enabled*)
@@ -2468,6 +2746,7 @@
                            base-output-uri
                            (deliver-results nil)
                            language-version
+                           xml-version
                            on-result-complete)
   "Run an already-compiled stylesheet against SOURCE-NODE. Same body
    as TRANSFORM but skips the compile step — the caller already has a
@@ -2479,14 +2758,31 @@
    and this does not is silently unavailable to every caller who
    compiled their stylesheet ahead of time.
 
-   ON-RESULT-COMPLETE as in TRANSFORM (internal record plan-0730).
+   ON-RESULT-COMPLETE as in TRANSFORM (internal record of 2026-12-03). XML-VERSION as in
+   TRANSFORM too (internal record of 2026-12-08, decision of 2026-12-07): the run's XML version, 1.1 for a
+   SOURCE-NODE declaring 1.1 (over an explicit 1.0, warned: decision of 2026-12-08),
+   else the option, else the binding in force.
+   The stylesheet was compiled before this run began, under the binding in
+   force then; a caller who compiles a 1.1 stylesheet binds it there.
 
    Returns (values result-doc compiled) so the caller can pass the
    same two values to SERIALIZE-RESULT without re-threading the
    compiled stylesheet manually. Symmetric with TRANSFORM's return
-   convention."
-  (let* (;; THE DOOR, as TRANSFORM's (internal record plan-0382)
+   convention.
+
+   READINGS (internal record of 2026-12-09, decision of 2026-12-06): the run keeps the reading profile
+   COMPILED was compiled under; another asked for — by READINGS or by the
+   profile in force — is refused, Q{urn:cl-xml-vocabularies:readings}
+   READINGS-DIFFER: the readings are decided when the stylesheet is compiled."
+  (nav:enter-readings (readings transform-prepared
+                                :prepared t
+                                :carried (xslt-stylesheet-reading-profile compiled))
+                      (apply #'transform-prepared compiled source-node door-args))
+  (let* (;; THE DOOR, as TRANSFORM's (internal record of 2026-11-19)
          (source-node (nav:admit-node source-node))
+         ;; THE RUN'S XML VERSION, as TRANSFORM's (FN::RUN-XML-VERSION)
+         (cl-xml-vocabularies/fn::*xml-character-version*
+           (run-xml-version-warned xml-version source-node))
          (parameters (nav:admit-bindings parameters))
          (ck:*language-version*
            (ck:language-version-for language-version (stylesheet-language-version compiled)))
@@ -2501,21 +2797,18 @@
                (when (eq (nav:node-type source-node) :document)
                  (let ((u (ignore-errors (nav:base-uri source-node))))
                    (and u (uri-to-pathname u))))
-               *default-pathname-defaults*))
+               (host:default-directory)))
          (source-root (strip-source-tree (strip-input-annotations-per-stylesheet source-node compiled) compiled))
          (builder (etypecase result-sink
                     ;; :pieces is the default and the engine's own tree.
-                    ;; :tree is a request for the cxml-stp result builder,
-                    ;; which is the optional xslt-stp system — until
-                    ;; 2026-08-19 it was the DEFAULT and meant STP; the
-                    ;; keyword survives so callers who named it are told
-                    ;; what they asked for rather than silently switched.
-                    ;; ANY OTHER OBJECT is taken to be a sink the caller
-                    ;; built — an octet sink writing to an HTTP stream, a
-                    ;; tee of that and a piece builder, an experiment —
-                    ;; and is bound as nav:*sink* for the transform. This
-                    ;; is the door the sink protocol exists for.
-                    ((eql :tree) (make-stp-builder-or-refuse))
+                    ;; ANY OTHER OBJECT the sink protocol has methods for
+                    ;; is a sink the caller built — an octet sink writing
+                    ;; to an HTTP stream, a tee of that and a piece
+                    ;; builder, an experiment — and is bound as nav:*sink*
+                    ;; for the transform. This is the door the sink
+                    ;; protocol exists for. Anything else, :tree among it
+                    ;; (the cxml-stp result builder, retired by internal record of 2026-12-06),
+                    ;; is refused by name (CALLER-RESULT-SINK).
                     ;; The JSON output method with build-tree no (XSLT
                     ;; 3.0 §25.1's default for it) keeps the RAW
                     ;; sequence: a sequence sink instead of a tree
@@ -2523,7 +2816,7 @@
                     ((eql :pieces) (if (json-raw-output-p (xslt-stylesheet-output-spec compiled))
                                        (nav:make-sequence-sink)
                                        (nav:make-piece-builder)))
-                    (t result-sink)))
+                    (t (caller-result-sink result-sink))))
          (secondary-results (make-hash-table :test 'equal))
          (*principal-output-spec-override* nil)
          ;; XTDE1490's principal-URI bookkeeping (%CLAIM-PRINCIPAL-URI)
@@ -2561,9 +2854,9 @@
             (when deliver-results
               (deliver-result-documents secondary-results compiled
                                         :base-output-uri base-output-uri))
-            ;; the principal's completion, as TRANSFORM's (internal record plan-0730)
+            ;; the principal's completion, as TRANSFORM's (internal record of 2026-12-03)
             (signal-result-completed "" result compiled)
-            ;; the caller's own nodes back, as TRANSFORM's (internal record plan-0390)
+            ;; the caller's own nodes back, as TRANSFORM's (internal record of 2026-11-19)
             (values (nav:origin-value result)
                     compiled
                     secondary-results
@@ -2577,7 +2870,9 @@
                             (document-resolver
                               (cl-xml-vocabularies/fn::xpath-runtime-document-resolver
                                 cl-xml-vocabularies/fn:*xpath-runtime*))
-                            language-version)
+                            language-version
+                            xml-version
+                            readings)
   "Run TRANSFORM against already-parsed nodes, then serialise the
    result tree per the stylesheet's xsl:output declaration. Returns a
    string.
@@ -2589,7 +2884,9 @@
 
    LANGUAGE-VERSION is passed through to TRANSFORM unchanged; see its
    docstring for why it is a parameter rather than a reading of the
-   stylesheet's version attribute.
+   stylesheet's version attribute. XML-VERSION too: the run's XML version
+   (internal record of 2026-12-08), \"1.0\" or \"1.1\", or omitted to let the source decide.
+   READINGS too: the reading profile of the run (internal record of 2026-12-09).
 
    For callers who only have XML source as strings, TRANSFORM-STRING
    is the even-smaller convenience that parses both inputs first.
@@ -2612,18 +2909,24 @@
   ;; SERIALIZE-RESULT could ever see a piece node. A fast path nothing
   ;; reaches costs exactly as much as not having one, and nothing in
   ;; the suite could say so, because the results were right either way.
-  (multiple-value-bind (result compiled)
-      (transform stylesheet-node source-node
-                 :parameters parameters :base-uri base-uri
-                 :initial-template initial-template
-                 :initial-mode initial-mode
-                 :result-sink result-sink
-                 :finish :raw
-                 :document-resolver document-resolver
-                 :language-version language-version)
-    (serialize-result result
-                      (xslt-stylesheet-output-spec compiled)
-                      compiled)))
+  ;;
+  ;; READINGS is bound here, around the serialisation too, not only
+  ;; passed to TRANSFORM (internal record of 2026-12-09) — as an API door binds it, an error a
+  ;; reading chose named by it (internal record of 2026-12-09, decision of 2026-12-09).
+  (nav:with-reading-door (readings)
+    (multiple-value-bind (result compiled)
+        (transform stylesheet-node source-node
+                   :parameters parameters :base-uri base-uri
+                   :initial-template initial-template
+                   :initial-mode initial-mode
+                   :result-sink result-sink
+                   :finish :raw
+                   :document-resolver document-resolver
+                   :language-version language-version
+                   :xml-version xml-version)
+      (serialize-result result
+                        (xslt-stylesheet-output-spec compiled)
+                        compiled))))
 
 (defparameter +host-profiles+
   '((:browser
@@ -2638,13 +2941,13 @@
      ;; XSLT 1.0 §15: function-available() answers XSLT 1.0's set at 1.0
      (cl-xml-vocabularies/fn::*function-available-xslt10-set* . t)
      ;; browsers ship exsl:node-set alone of EXSLT: exsl:document, the
-     ;; engine's one extension element, withheld (decision 1084, internal record plan-0643)
+     ;; engine's one extension element, withheld (decision of 2026-11-29, internal record of 2026-11-29)
      (cl-xml-vocabularies/fn::*extension-elements-withheld* . t)))
-  "THE NAMED HOST PROFILES (decision 1066, internal record plan-0632): each an alist of
+  "THE NAMED HOST PROFILES (decision of 2026-11-29, internal record of 2026-11-29): each an alist of
    (SPECIAL . VALUE), the switches CALL-WITH-HOST-PROFILE binds. :browser is
-   a 1.0 host's — the behaviours of internal record plan-0619's drop-in profile (libxslt's
-   in Blink and WebKit, TransforMiiX's in Firefox) that internal record plan-0626 measured
-   CL without, and since internal record plan-0643 (decision 1084) the withholding of the
+   a 1.0 host's — the behaviours of internal record of 2026-11-28's drop-in profile (libxslt's
+   in Blink and WebKit, TransforMiiX's in Firefox) that internal record of 2026-11-29 measured
+   CL without, and since internal record of 2026-11-29 (decision of 2026-11-29) the withholding of the
    extension element no browser ships. Every switch is NIL by default, so the gate's answers are
    XSLT 3.0's; a host chooses the profile, the gate never does.")
 
@@ -2749,10 +3052,6 @@
    (:absent ...)        — xsl:context-item/xsl:global-context-item
                            use=\"absent\" is in force; a genuine READ
                            of `.` here would raise XPDY0002.
-   (:required-absent ...) — use=\"required\" (declared or defaulted)
-                           and no item was ever supplied; a genuine
-                           READ of `.` here would raise XTTE3090
-                           (context-item-enforcement-2026-08 stage 1).
    (:deferred-typed ...) — a real item is present but its declared
                            `as=` type has not been checked yet; a
                            genuine read discharges DEFERRED-TYPED-
@@ -2769,10 +3068,6 @@
     ((eq raw :absent)
      (list :kind :absent
            :reason "xsl:context-item or xsl:global-context-item use=\"absent\""))
-    ((eq raw :required-context-item-absent)
-     (list :kind :required-absent
-           :reason "xsl:context-item use=\"required\" (declared or ~
-                    defaulted) but no context item was supplied"))
     ((cl-xml-vocabularies/eval::deferred-typed-context-item-p raw)
      (list :kind :deferred-typed
            :item (cl-xml-vocabularies/eval::deferred-typed-context-item-item raw)
@@ -2789,8 +3084,8 @@
 ;;; The context-item checks and this trail are the SAME boundary data
 ;;; viewed twice: TEMPLATE-INVOCATION-CONTEXT already notifies *FOCUS-
 ;;; OBSERVER* with the context AFTER its own enforcement has run
-;;; (:ABSENT / :REQUIRED-CONTEXT-ITEM-ABSENT / a DEFERRED-TYPED-
-;;; CONTEXT-ITEM / a real item all already distinguishable via
+;;; (:ABSENT / a DEFERRED-TYPED-CONTEXT-ITEM / a real item all
+;;; already distinguishable via
 ;;; DESCRIBE-CONTEXT-ITEM), so nothing about *FOCUS-OBSERVER*'s own
 ;;; 3-argument (ctx kind template) signature needed to change — a
 ;;; consumer that wants "what did this invocation boundary decide"
@@ -2846,8 +3141,6 @@
             (invocation-trail-event-template-name event)
             (case (getf ctx :kind)
               (:absent "context item absent (declared use=\"absent\")")
-              (:required-absent
-               "context item ABSENT — use=\"required\" but none was supplied")
               (:deferred-typed
                (format nil "context item ~A (type check pending: ~A)"
                        (let ((it (getf ctx :item)))
@@ -2926,12 +3219,11 @@
   "The real node CTX's context item denotes, UNWRAPPING but never
    DISCHARGING (see DESCRIBE-CONTEXT-ITEM's own note) — a breakpoint
    matcher is an observer; forcing XTTE0590 here would perturb the
-   very evaluation it is reporting on. :ABSENT and :REQUIRED-CONTEXT-
-   ITEM-ABSENT have no node to be at and never match; NIL likewise."
+   very evaluation it is reporting on. :ABSENT has no node to be at
+   and never matches; NIL likewise."
   (let ((raw (transform-context-context-node ctx)))
     (cond
       ((eq raw :absent) nil)
-      ((eq raw :required-context-item-absent) nil)
       ((cl-xml-vocabularies/eval::deferred-typed-context-item-p raw)
        (cl-xml-vocabularies/eval::deferred-typed-context-item-item raw))
       (t raw))))
@@ -3064,7 +3356,7 @@
                (when (eq (nav:node-type stylesheet-node) :document)
                  (let ((u (nav:base-uri stylesheet-node)))
                    (and u (uri-to-module-pathname u))))
-               (make-pathname :defaults *default-pathname-defaults*
+               (make-pathname :defaults (host:default-directory)
                               :name nil :type nil)))
          (source-root (strip-source-tree (strip-input-annotations-per-stylesheet source-node compiled) compiled))
          (tmpl (resolve-inspect-template template compiled))
@@ -3086,7 +3378,9 @@
     (call-with-transform-scope scope ctx parameters
       (lambda ()
         (let ((invocation-ctx
-                (if tmpl (template-invocation-context tmpl ctx) ctx)))
+                (if tmpl
+                    (note-template-entry (template-invocation-context tmpl ctx) tmpl)
+                    ctx)))
           (values
             (inspect-static-context compiled tmpl)
             (capture-dynamic-context invocation-ctx
@@ -3179,7 +3473,7 @@
                (when (eq (nav:node-type stylesheet-node) :document)
                  (let ((u (nav:base-uri stylesheet-node)))
                    (and u (uri-to-module-pathname u))))
-               (make-pathname :defaults *default-pathname-defaults*
+               (make-pathname :defaults (host:default-directory)
                               :name nil :type nil)))
          (source-root (strip-source-tree (strip-input-annotations-per-stylesheet source-node compiled) compiled))
          (tmpl (or (resolve-inspect-template template compiled)
@@ -3218,10 +3512,13 @@
                      (*focus-observer*
                        (when nodes
                          (make-breakpoint-observer nodes :kinds break-kinds))))
-                (bind-template-params! tmpl ctx with-params)
+                ;; the invocation context before the parameters, as
+                ;; EXEC-CALL-TEMPLATE makes it (internal record of 2026-12-05 C2)
                 (let ((invocation-ctx (template-invocation-context tmpl ctx)))
+                  (bind-template-params! tmpl invocation-ctx with-params)
                   (collect-constructor-items
-                    (xslt-template-body tmpl) invocation-ctx)))))
+                    (xslt-template-body tmpl)
+                    (note-template-entry invocation-ctx tmpl))))))
           nil)
       (breakpoint-hit (c) (values nil c)))))
 
@@ -3378,4 +3675,4 @@ in the normalized sequence is err:SENR0001 (QT3 serialize-xml-002, -010,
     (nav:piece-builder-root builder)))
 
 (eval-when (:load-toplevel :execute)
-  (setf cl-xml-vocabularies/fn::*serialize-hook* #'serialize-items-for-fn))
+  (setf cl-xml-vocabularies/fn::*serialize-hook* 'serialize-items-for-fn))

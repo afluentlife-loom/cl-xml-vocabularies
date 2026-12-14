@@ -27,9 +27,11 @@
 ;;;; rather than to test a construct; and an xsl:include CHAIN six deep
 ;;;; that both processors must resolve the same way.
 ;;;;
-;;;; BOTH RESULT SINKS ARE CHECKED, and that is the point of running
-;;;; here rather than on small cases. `:tree` builds a cxml-stp result
-;;;; and serialises through cxml; `:pieces` builds a piece table and
+;;;; BOTH SERIALISERS ARE CHECKED, and that is the point of running
+;;;; here rather than on small cases. The `tree' leg copies the piece
+;;;; result out to cxml-stp (NAV:PIECE-MATERIALIZE-STP, dom-stp) and
+;;;; serialises through cxml — until internal record of 2026-12-06 retired it, the `:tree'
+;;;; result sink built that tree itself; `:pieces` builds a piece table and
 ;;;; serialises through PIECE-TO-XML-OCTETS with no cxml, stp or fxml
 ;;;; anywhere in it. The second is the one the dependency-free core
 ;;;; wants to ship, so it needs a reference implementation to answer
@@ -60,15 +62,16 @@
   (asdf:load-system "cl-xml-vocabularies/impl"))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 
-;;; The navigator backend for cxml-stp trees. /impl pulls in cxml-stp
-;;; itself — so `cxml-stp:make-builder` reads and parses fine — but it
-;;; has NOT carried dom-stp since 2026-08-19, when /xslt dropped it in
-;;; favour of the piece result tree. The gap is invisible until the
+;;; The navigator backend for cxml-stp trees. /impl carries neither: not
+;;; dom-stp since 2026-08-19, when /xslt dropped it in favour of the piece
+;;; result tree, and not the cxml-stp library since 2026-10-02 (until then
+;;; `cxml-stp:make-builder` read and parsed fine in an /impl image with no
+;;; STP backend). Loading dom-stp brings both. The gap is invisible until the
 ;;; first nav: generic reaches an stp: node, which is why this is a
 ;;; separate, unconditional load rather than a clause inside the
 ;;; find-package guard above: a warm image holding /impl and not
@@ -133,7 +136,7 @@
       (progn (load-without-reload:load-without-reload :saxon-xslt)
              (funcall (find-symbol "LOAD-SAXON-LIBRARIES" "SAXON-XSLT"))
              ;; SaxonC's processor leaves SIGCHLD at SIG_DFL: SBCL's handler
-             ;; back at once (decision 492, internal record plan-0312; as SAXON-DIFFERENTIAL's)
+             ;; back at once (decision of 2026-11-15, internal record of 2026-11-16; as SAXON-DIFFERENTIAL's)
              (unwind-protect (funcall (find-symbol "MAKE-PROCESSOR" "SAXON-XSLT"))
                (sb-sys:enable-interrupt sb-unix:sigchld #'sb-unix::sigchld-handler))
              t)
@@ -177,6 +180,29 @@
    (cxml:parse sheet-path (cxml-stp:make-builder))
    :base-uri (make-pathname :defaults sheet-path :name nil :type nil)))
 
+(defun stp-document-of (root)
+  "The piece result ROOT as an STP document: NAV:PIECE-MATERIALIZE-STP's
+   copy, whose top-level nodes sit under an `_xsl-result' wrapper, with
+   them moved up to the document in order — the top-level PIs and comments
+   a whole document carries kept, whitespace text (which a document cannot
+   hold) dropped. The tree sink's wrapper promotion did this until
+   internal record of 2026-12-06 retired it with xslt-stp."
+  (let* ((doc (nav:piece-materialize-stp root))
+         (wrapper (stp:document-element doc))
+         (kids (stp:list-children wrapper))
+         (element (find-if (lambda (k) (typep k 'stp:element)) kids)))
+    (when element
+      (dolist (k kids) (stp:detach k))
+      (stp:replace-child doc wrapper element)
+      (loop with at = (position element kids)
+            for k in kids
+            for i from 0
+            unless (or (eq k element) (typep k 'stp:text))
+              do (if (< i at)
+                     (stp:insert-child-before doc k element)
+                     (stp:append-child doc k))))
+    doc))
+
 (defun run-case (sheet-path source-path)
   "Run one (stylesheet, source) three ways and canonicalise each.
    Returns a plist: :TREE-MS :PIECE-MS :SAXON-MS :TREE-OK :PIECE-OK
@@ -194,8 +220,15 @@
              (timed tree
                (when compiled
                  (handler-case
+                     ;; the piece result copied out to STP (dom-stp's exit,
+                     ;; STP-DOCUMENT-OF) and written by cxml, the reference
+                     ;; serialiser: the tree sink this leg once stood for is
+                     ;; retired (internal record of 2026-12-06), and an unconverted piece result
+                     ;; is not an STP node for STP:SERIALIZE
                      (stp:serialize
-                      (xslt:transform-prepared compiled (nav:scaffold-parse source-path))
+                      (stp-document-of
+                       (xslt:transform-prepared compiled (nav:scaffold-parse source-path)
+                                                :result-sink :pieces :finish :raw))
                       (cxml:make-string-sink))
                    (error (e) (push (list :tree (princ-to-string e)) errs) nil)))))
            (piece-ms

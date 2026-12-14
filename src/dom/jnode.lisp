@@ -17,7 +17,7 @@
 ;;;; collapsing into NODE-P.
 ;;;;
 ;;;; A NEW defstruct (2026-10-14), not a slot change to an existing one: no
-;;;; warm image holds an old layout of it. internal record plan-0186 (2026-11-11) removed
+;;;; warm image holds an old layout of it. internal record of 2026-11-11 (2026-11-11) removed
 ;;;; its POSITION slot — a slot change: an image that loaded the old layout
 ;;;; is restarted, never continued.
 ;;;;
@@ -40,7 +40,7 @@
    list); PARENT and KEY its jparent and jkey, both NIL at a root. No
    position: the 15 September draft's ·jposition· is gone, and a jvalue of
    two or more items is a Sequence JNode whose children carry the
-   position as their jkey (%J-CHILDREN; internal record plan-0186).
+   position as their jkey (%J-CHILDREN; internal record of 2026-11-11).
    ROOT names its tree and TREE is that tree's creation order, both
    fixed at the root's construction. ORDER and WIDTH place it in
    document order: the node's key and the extent its descendants'
@@ -49,7 +49,7 @@
    implementation note describes, and what makes EQ the identity it
    defines: one child per jkey of one jparent. ITEM is the one JNode the
    item axis selects from a node whose jvalue is a singleton, :UNSET
-   until first asked and then kept the same way (J-ITEM-AXIS, internal record plan-0197)."
+   until first asked and then kept the same way (J-ITEM-AXIS, internal record of 2026-11-12)."
   value parent key root
   (tree 0 :type fixnum)
   (order 0 :type rational)
@@ -106,7 +106,7 @@
    KEY is the jkey of xsl:copy's parentless copy of a keyed JNode
    (spec:xslt-40@2026-10-28#id-shallow-copy-jnode “Shallow Copy: JNodes”:
    `The jparent property of J1 is absent. The jkey property of J1 is the
-   same as the jkey property of J0'; internal record plan-0102), the one root that has
+   same as the jkey property of J0'; internal record of 2026-11-06), the one root that has
    one. fn:jtree passes none."
   (let ((root (%make-jnode value nil key nil
                            (incf *document-creation-counter*) 0 1)))
@@ -137,7 +137,7 @@
    classified as one of four kinds, based on the ·jvalue· property\").
    The engine holds a sequence as NIL, one item, a list — or a lazy range
    or sequence, which an array member or map entry such as `10 to 20'
-   keeps as it was built. Until internal record plan-0197 a range was read as ONE item, so
+   keeps as it was built. Until internal record of 2026-11-12 a range was read as ONE item, so
    that member was a Leaf: no children, where spec:xpath-40#id-selectors-for-JNodes
    “Selectors for JNodes” says of `[(), 1, 5, 10 to 20]' that \"the items
    within the sequence 10 to 20 can be obtained using the child axis\".

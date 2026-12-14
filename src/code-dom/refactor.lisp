@@ -17,9 +17,9 @@
                      (if->cond-extra-arguments-count c))))
   (:documentation
    "An IF of the chain IF->COND reads has arguments past its third (the
-    code DOM's extra elements, internal record plan-0581): FORM the IF, COUNT how many.
+    code DOM's extra elements, internal record of 2026-11-27): FORM the IF, COUNT how many.
     Signalled by either path before the tree is touched, where the base
-    dropped them (internal record plan-0594, decision 1001)."))
+    dropped them (internal record of 2026-11-27, decision of 2026-11-27)."))
 
 (defun if->cond (if-node)
   "Transform a nested if-chain into a single cond form.
@@ -30,7 +30,7 @@
 
    Returns the new cond node (already spliced into the tree). An IF of the
    chain with arguments past its third is refused, the tree untouched:
-   IF->COND-EXTRA-ARGUMENTS, on either path (internal record plan-0594)."
+   IF->COND-EXTRA-ARGUMENTS, on either path (internal record of 2026-11-27)."
   (unless (string= (node-tag if-node) "if")
     (error "if->cond requires an if node, got ~A" (node-tag if-node)))
   (let ((clauses (collect-if-chain if-node)))

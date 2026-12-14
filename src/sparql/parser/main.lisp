@@ -169,6 +169,25 @@
     (and c1
          (not (member c1 '(#\Space #\Tab #\Newline #\Return #\=))))))
 
+(defparameter +sparql-12-delimiters+
+  '(("<<(" :tt-open) (")>>" :tt-close) ("<<" :rt-open) (">>" :rt-close)
+    ("{|" :ann-open) ("|}" :ann-close) ("~" :tilde))
+  "SPARQL 1.2's delimiters, each (TEXT TOKEN-KIND), longest first where one
+   is a prefix of another: `<<(' `)>>' a triple term, `<<' `>>' a reified
+   triple, `{|' `|}' an annotation block, `~' a reifier. Read before `<' can
+   open an IRI (`<<' never begins one) and before `{' `|' `)' `>' stand
+   alone. @grammar/triple-terms (internal record of 2026-12-07).")
+
+(defun sl-read-sparql-12-delimiter (l)
+  "The token of the +SPARQL-12-DELIMITERS+ entry L's buffer has at its
+   position, consumed; NIL, consuming nothing, when it has none."
+  (let ((buf (sl-buffer l)) (pos (sl-pos l)))
+    (loop for (text kind) in +sparql-12-delimiters+
+          for end = (+ pos (length text))
+          when (and (<= end (length buf)) (string= text buf :start2 pos :end2 end))
+            do (dotimes (i (length text)) (sl-advance l))
+               (return (list kind)))))
+
 (defun sl-next-token (l)
   "Return the next token in (TYPE . PAYLOAD-LIST) form. Returns NIL
    at EOF."
@@ -176,6 +195,8 @@
   (when (sl-eof-p l) (return-from sl-next-token nil))
   (let ((c (sl-peek l)))
     (cond
+      ;; @grammar/triple-terms — SPARQL 1.2's delimiters, first (internal record of 2026-12-07)
+      ((sl-read-sparql-12-delimiter l))
       ((char= c #\{) (sl-advance l) '(:lbrace))
       ((char= c #\}) (sl-advance l) '(:rbrace))
       ((char= c #\() (sl-advance l) '(:lparen))
@@ -280,6 +301,42 @@
         (sl-error l "empty variable name"))
       (list :var name))))
 
+(defun sl-read-lang-tag (l)
+  "Cursor at the `@' after a string. Read the tag and its base direction,
+   `@en--ltr', by the readers' one rule (RDF:SPLIT-LANG-DIR; `@en--foo'
+   refused, internal record of 2026-12-08). Returns (values LANGUAGE DIRECTION)."
+  (sl-advance l)
+  (let ((start (sl-pos l)))
+    (loop while (and (not (sl-eof-p l))
+                     (let ((c (sl-peek l)))
+                       (or (alpha-char-p c) (digit-p c) (char= c #\-))))
+          do (sl-advance l))
+    (handler-case (rdf:split-lang-dir (subseq (sl-buffer l) start (sl-pos l)))
+      (rdf:rdf-error (e) (sl-error l "~A" e)))))
+
+(defun sl-read-literal-suffix (l)
+  "Cursor after a string literal's closing quote. Read its optional
+   suffix: a language tag and base direction (SL-READ-LANG-TAG), or `^^'
+   and a datatype IRI or prefixed name (a prefixed name is resolved
+   later). Returns (values LANG DATATYPE DIR), each NIL when absent.
+   Factored out of SL-READ-STRING (internal record of 2026-12-08)."
+  (let ((lang nil) (datatype nil) (dir nil))
+    (cond
+      ((and (not (sl-eof-p l)) (char= (sl-peek l) #\@))
+       (multiple-value-setq (lang dir) (sl-read-lang-tag l)))
+      ((and (not (sl-eof-p l))
+            (char= (sl-peek l) #\^)
+            (eql (sl-peek l 1) #\^))
+       (sl-advance l) (sl-advance l)
+       ;; datatype is an IRI or prefixed name
+       (let ((tok (sl-next-token l)))
+         (case (first tok)
+           (:iri (setf datatype (second tok)))
+           ((:pname-ln) (setf datatype (cons :pname tok))) ; resolved later
+           ((:pname-ns) (setf datatype (cons :pname tok)))
+           (t (sl-error l "expected IRI or prefixed-name after ^^"))))))
+    (values lang datatype dir)))
+
 (defun sl-read-string (l delim)
   (sl-advance l) ; opening quote
   ;; Detect triple-quoted long string
@@ -315,28 +372,10 @@
                         (sl-decode-escape l out))
                        (t (write-char (sl-advance l) out)))))))))
     ;; Optional language tag or datatype
-    (let ((lang nil) (datatype nil))
-      (cond
-        ((and (not (sl-eof-p l)) (char= (sl-peek l) #\@))
-         (sl-advance l)
-         (let ((start (sl-pos l)))
-           (loop while (and (not (sl-eof-p l))
-                            (let ((c (sl-peek l)))
-                              (or (alpha-char-p c) (digit-p c) (char= c #\-))))
-                 do (sl-advance l))
-           (setf lang (subseq (sl-buffer l) start (sl-pos l)))))
-        ((and (not (sl-eof-p l))
-              (char= (sl-peek l) #\^)
-              (eql (sl-peek l 1) #\^))
-         (sl-advance l) (sl-advance l)
-         ;; datatype is an IRI or prefixed name
-         (let ((tok (sl-next-token l)))
-           (case (first tok)
-             (:iri (setf datatype (second tok)))
-             ((:pname-ln) (setf datatype (cons :pname tok))) ; resolved later
-             ((:pname-ns) (setf datatype (cons :pname tok)))
-             (t (sl-error l "expected IRI or prefixed-name after ^^"))))))
-      (list :string lex :lang lang :datatype datatype))))
+    (multiple-value-bind (lang datatype dir) (sl-read-literal-suffix l)
+      ;; :LONG marks a triple-quoted string, which VERSION refuses (internal record of 2026-12-08)
+      (list* :string lex :lang lang :datatype datatype :dir dir
+             (and triple (list :long t))))))
 
 (defun sl-decode-escape (l out)
   (when (sl-eof-p l) (sl-error l "trailing backslash"))
@@ -533,12 +572,16 @@
 ;;; ─── Prologue ──────────────────────────────────────────────────────
 
 (defun sp-parse-prologue (p)
+  "PREFIX, BASE and SPARQL 1.2's VERSION, in any order and number
+   (sparql12/version version-06.rq: three VERSIONs around a PREFIX)."
   (loop while (let ((tok (sp-peek p)))
                 (or (sp-keyword-p tok "PREFIX")
-                    (sp-keyword-p tok "BASE")))
+                    (sp-keyword-p tok "BASE")
+                    (sp-keyword-p tok "VERSION")))
         do (cond
              ((sp-keyword-p (sp-peek p) "PREFIX") (sp-parse-prefix p))
-             ((sp-keyword-p (sp-peek p) "BASE")   (sp-parse-base p)))))
+             ((sp-keyword-p (sp-peek p) "BASE")   (sp-parse-base p))
+             (t (sp-parse-version p)))))
 
 (defun sp-parse-prefix (p)
   (sp-expect-keyword p "PREFIX")
@@ -556,6 +599,23 @@
     (unless (eq (first iri) :iri)
       (sp-error p "expected IRI after BASE, got ~S" iri))
     (setf (sp-base p) (second iri))))
+
+(defun sp-parse-version (p)
+  "VERSION and one string in single or double quotes — not a long string
+   or a number (sparql12/version version-bad-01..03.rq), nor a tagged or
+   typed literal — whose value is not checked (version-04.rq `1.1'). It
+   changes nothing in the query. Read off the sparql12/version manifest's
+   cases (internal record of 2026-12-08); the draft, tracked since internal record of 2026-12-08, is
+   spec:sparql12-query#syntaxVersionAnnouncement “Version Announcement”."
+  (sp-expect-keyword p "VERSION")
+  (let ((tok (sp-pop p)))
+    (unless (eq (first tok) :string)
+      (sp-error p "expected a string after VERSION, got ~S" tok))
+    (let ((attrs (cddr tok)))
+      (when (getf attrs :long)
+        (sp-error p "VERSION takes a short string, not a long one"))
+      (when (or (getf attrs :lang) (getf attrs :datatype))
+        (sp-error p "VERSION takes a string, not a tagged or typed literal")))))
 
 ;;; ─── Query ────────────────────────────────────────────────────────
 
@@ -619,7 +679,7 @@
        (cond
          ((sp-keyword-p (sp-peek p) "DATA")
           (sp-pop p)
-          (insert-data (sp-parse-triples-template p)))
+          (insert-data (sp-parse-triples-template p :data t)))
          (t
           (let ((template (sp-parse-triples-template p))
                 (using (sp-parse-using-clauses p)))
@@ -631,7 +691,7 @@
        (cond
          ((sp-keyword-p (sp-peek p) "DATA")
           (sp-pop p)
-          (let ((template (sp-parse-triples-template p)))
+          (let ((template (sp-parse-triples-template p :data t)))
             (delete-template-reject-bnodes p template "DELETE DATA")
             (delete-data template)))
          ((sp-keyword-p (sp-peek p) "WHERE")
@@ -784,14 +844,16 @@
                (t (mapc #'walk x)))))
     (walk form)))
 
-(defun sp-parse-triples-template (p)
+(defun sp-parse-triples-template (p &key data)
   "Parse `{ ... triples ... }` as a triples-only template. Same
    shape as a CONSTRUCT template, plus support for `GRAPH iri { ... }`
    sub-blocks that scope their triples to a named graph (used by
    INSERT DATA / DELETE DATA / etc. for named-graph mutation).
    Returns a list of triple-pattern forms; GRAPH sub-blocks emit
    `(:graph-template iri inner-triples)` items mixed with default-
-   graph triples."
+   graph triples. A template's GRAPH may name a variable; DATA's (INSERT
+   DATA, DELETE DATA) may not (sparql11 syntax-update-bad-04: `INSERT DATA
+   { GRAPH ?g { … } }'; internal record of 2026-12-07)."
   (sp-expect p :lbrace)
   (let ((items nil))
     (loop
@@ -807,8 +869,13 @@
                          ((eq (first iri-tok) :iri) (second iri-tok))
                          ((member (first iri-tok) '(:pname-ln :pname-ns))
                           (sp-resolve-iri-token p iri-tok))
-                         (t (sp-error p "expected IRI after GRAPH"))))
-                  (inner (sp-parse-triples-template p)))
+                         ;; SPARQL 1.1 Update's QuadPattern: GRAPH VarOrIri
+                         ;; (internal record of 2026-12-07: sparql12 eval-triple-terms update-2,
+                         ;; `DELETE { GRAPH ?g { ?s ?p ?o } }')
+                         ((and (eq (first iri-tok) :var) (not data))
+                          (var (second iri-tok)))
+                         (t (sp-error p "expected IRI~:[ or variable~;~] after GRAPH" data))))
+                  (inner (sp-parse-triples-template p :data data)))
              (push (graph-template iri inner) items)))
           (t
            (let ((block-triples (sp-parse-triples-block p)))
@@ -833,27 +900,52 @@
            ;; DESCRIBE * — describe everything WHERE binds
            (push :all resources))
           (t (return)))))
-    (let ((where nil))
+    ;; [11]'s DatasetClause*, between the resources and the WHERE (internal record of 2026-12-08)
+    (let ((where nil)
+          (datasets (sp-parse-from-clauses p)))
       (when (sp-keyword-p (sp-peek p) "WHERE")
         (sp-pop p)
         (setf where (sp-parse-group-pattern p)))
       (when (eq (first (sp-peek p)) :lbrace)
         ;; WHERE keyword optional
         (setf where (sp-parse-group-pattern p)))
-      ;; [11] DescribeQuery's SolutionModifier (internal record plan-0551)
+      ;; [11] DescribeQuery's SolutionModifier (internal record of 2026-11-27)
       (apply #'describe-query :resources (nreverse resources)
              :where where
+             :datasets datasets
              (sp-parse-solution-modifier p)))))
 
 (defun sp-parse-ask (p)
   "[12] AskQuery ::= 'ASK' DatasetClause* WhereClause SolutionModifier
    (SPARQL 1.1 Query, section 19.8); the modifier read by
-   SP-PARSE-SOLUTION-MODIFIER (internal record plan-0551)."
+   SP-PARSE-SOLUTION-MODIFIER (internal record of 2026-11-27). The DatasetClause* is read by
+   SP-PARSE-FROM-CLAUSES, as CONSTRUCT's and DESCRIBE's: until internal record of 2026-12-08
+   (decision of 2026-12-08) any ASK with FROM was a SPARQL-SYNTAX-ERROR."
   (sp-expect-keyword p "ASK")
-  (when (sp-keyword-p (sp-peek p) "WHERE")
-    (sp-pop p))
-  (let ((where (sp-parse-group-pattern p)))
-    (apply #'ask :where where (sp-parse-solution-modifier p))))
+  (let ((datasets (sp-parse-from-clauses p)))
+    (when (sp-keyword-p (sp-peek p) "WHERE")
+      (sp-pop p))
+    (let ((where (sp-parse-group-pattern p)))
+      (apply #'ask :where where :datasets datasets (sp-parse-solution-modifier p)))))
+
+(defun sp-template-copy-of-pattern (triples)
+  "TRIPLES — CONSTRUCT WHERE's one block — as its TEMPLATE: each blank
+   node's placeholder variable (BNODE-SHAPED-VARIABLE-NAME-P; inside a
+   triple-term pattern too) renamed apart from the pattern's, so in the
+   template it is unbound and a fresh blank node per solution, as every
+   template blank node is, while in the pattern it stays the
+   non-distinguished variable that matches. The sparql12 eval-triple-terms
+   construct-5 expectation needs exactly this: `CONSTRUCT WHERE { :a :b ?c
+   {| ?q ?z |} }' over one annotated triple answers two reifiers, one per
+   solution, not the data's (internal record of 2026-12-07)."
+  (labels ((copy (x)
+             (cond ((and (variable-form-p x)
+                         (bnode-shaped-variable-name-p (variable-name x)))
+                    (var (concatenate 'string (variable-name x) "/t")))
+                   ((triple-term-pattern-p x)
+                    (cons :triple-term (mapcar #'copy (rest x))))
+                   (t x))))
+    (mapcar (lambda (tr) (if (consp tr) (mapcar #'copy tr) tr)) triples)))
 
 (defun sp-parse-construct (p)
   (sp-expect-keyword p "CONSTRUCT")
@@ -881,8 +973,9 @@
          ;; The block stands as both template and WHERE — wrap as a
          ;; BGP for the WHERE side.
          (let ((where (list (apply #'bgp triples))))
-           ;; [10]'s SolutionModifier, either branch (internal record plan-0551)
-           (apply #'construct :template triples :where where
+           ;; [10]'s SolutionModifier, either branch (internal record of 2026-11-27)
+           (apply #'construct :template (sp-template-copy-of-pattern triples)
+                  :where where
                   :datasets datasets
                   (sp-parse-solution-modifier p)))))
       (t
@@ -902,11 +995,11 @@
    Query, section 19.8: [18] SolutionModifier ::= GroupClause? HavingClause?
    OrderClause? LimitOffsetClauses?, and every query form ends in one —
    [7] SelectQuery, [10] ConstructQuery, [11] DescribeQuery, [12] AskQuery.
-   Until internal record plan-0551 (decision 910) only SELECT read all four clauses:
+   Until internal record of 2026-11-27 (decision of 2026-11-25) only SELECT read all four clauses:
    CONSTRUCT and DESCRIBE read LIMIT and OFFSET, ASK none, and the rest was
-   refused as tokens left after the query (internal record plan-0535 F2).
+   refused as tokens left after the query (internal record of 2026-11-25 F2).
 
-   @grammar/SolutionModifier-every-form — internal record plan-0551
+   @grammar/SolutionModifier-every-form — internal record of 2026-11-27
    SITES:
      parser/main.lisp  sp-parse-solution-modifier   (this: the one reader)
      parser/main.lisp  sp-parse-select, sp-parse-ask, sp-parse-construct,
@@ -918,21 +1011,21 @@
    The plist's :values is the ValuesClause after the modifier: SPARQL 1.1
    Query, section 19.8, [2] Query ::= Prologue ( SelectQuery | ConstructQuery
    | DescribeQuery | AskQuery ) ValuesClause, and [8] SubSelect ends in one
-   too; [28] ValuesClause ::= ( 'VALUES' DataBlock )?. Until internal record plan-0590
-   (decision 997) only SP-PARSE-SELECT read it, appending it to WHERE, and
-   after ASK, CONSTRUCT and DESCRIBE it was refused as tokens left (internal record plan-0551
+   too; [28] ValuesClause ::= ( 'VALUES' DataBlock )?. Until internal record of 2026-11-27
+   (decision of 2026-11-27) only SP-PARSE-SELECT read it, appending it to WHERE, and
+   after ASK, CONSTRUCT and DESCRIBE it was refused as tokens left (internal record of 2026-11-27
    F7). Section 18.2.4.3 joins it after Group and HAVING, before ORDER BY.
 
-   @grammar/trailing-ValuesClause — internal record plan-0590
+   @grammar/trailing-ValuesClause — internal record of 2026-11-27
    SITES:
      parser/main.lisp  sp-parse-solution-modifier   (this: the one reader)
      parser/main.lisp  sp-check-trailing-values-scope (an AS target the
-                       VALUES names, refused; internal record plan-0602)
+                       VALUES names, refused; internal record of 2026-11-27)
      ast.lisp          select, ask, construct, describe-query (:values)
      eval/eval.lisp    join-trailing-values           (the join, called by
                        eval-select-query, apply-query-solution-modifier and,
                        per group before the SELECT expressions,
-                       build-aggregated-solution, internal record plan-0602)"
+                       build-aggregated-solution, internal record of 2026-11-27)"
   (let ((group-by nil) (having nil) (order-by nil) (limit nil) (offset nil))
     (when (sp-keyword-p (sp-peek p) "GROUP")
       (sp-pop p)
@@ -1064,7 +1157,7 @@
     (let ((where (sp-parse-group-pattern p)))
       ;; [7] SelectQuery's SolutionModifier and the ValuesClause after it,
       ;; read as every query form's are (SP-PARSE-SOLUTION-MODIFIER,
-      ;; internal record plan-0551, internal record plan-0590); the VALUES is no longer appended to WHERE
+      ;; internal record of 2026-11-27, internal record of 2026-11-27); the VALUES is no longer appended to WHERE
       (destructuring-bind (&key group-by having order-by limit offset values)
           (sp-parse-solution-modifier p)
         (sp-check-aggregate-projection p vars group-by having)
@@ -1218,10 +1311,10 @@
    target `must not appear in VS nor in PV; if it does then generate a
    syntax error and stop', and section 18.2.1 puts a VALUES' variables in
    scope; Extend is undefined over a bound variable (section 18.5). Until
-   internal record plan-0602 (decision 1018) an aggregate's target was bound first and the
+   internal record of 2026-11-27 (decision of 2026-11-27) an aggregate's target was bound first and the
    VALUES filtered on it, and with nothing aggregated the AS value replaced
    the VALUES'. The same rule over WHERE's variables and the projection's
-   earlier names is SP-CHECK-SELECT-EXPRESSION-SCOPE's (internal record plan-0611).
+   earlier names is SP-CHECK-SELECT-EXPRESSION-SCOPE's (internal record of 2026-11-28).
    @grammar/trailing-ValuesClause — SITES at SP-PARSE-SOLUTION-MODIFIER."
   (when (and values (listp vars))
     (dolist (item vars)
@@ -1275,7 +1368,7 @@
    VS is the pattern WHERE's in-scope variables (SP-PATTERN-IN-SCOPE-VARIABLES)
    or, for a grouped query, the GROUP BY keys' names (SP-GROUP-BY-VAR-NAMES:
    none for an implicit group); PV every earlier item's name. Until
-   internal record plan-0611 (decision 1031) only the trailing VALUES was checked
+   internal record of 2026-11-28 (decision of 2026-11-28) only the trailing VALUES was checked
    (SP-CHECK-TRAILING-VALUES-SCOPE), and such a SELECT was read: the DAWG's
    syntax-SELECTscope2 and syn-bad-03 (both NegativeSyntaxTest11) parsed."
   (when (listp vars)
@@ -1332,7 +1425,7 @@
                   (sp-expect p :rparen)
                   (push ir items))))))
           ;; [20] GroupCondition's BuiltInCall | FunctionCall, read whole by
-          ;; internal record plan-0535's reader (internal record plan-0551, decision 910). Until then an
+          ;; internal record of 2026-11-25's reader (internal record of 2026-11-27, decision of 2026-11-25). Until then an
           ;; IRI or prefixed name was read alone, as a constant key, and the
           ;; `(…)' after it as a second, bracketed key, so `GROUP BY
           ;; xsd:string(?s)' grouped by ?s; a keyword call was no condition
@@ -1341,7 +1434,7 @@
           (t (return)))))
     ;; SPARQL 1.1 Query, section 19.8: [19] GroupClause takes
     ;; GroupCondition+; a clause read of nothing raises, never dropped
-    ;; (internal record plan-0535, decision 874)
+    ;; (internal record of 2026-11-25, decision of 2026-11-25)
     (unless items
       (sp-error p "GROUP BY reads no group condition at ~S" (sp-peek p)))
     (nreverse items)))
@@ -1350,9 +1443,9 @@
   "HAVING ( expr ) | an unbracketed call [ … ] — list of XPath IR exprs.
    SPARQL 1.1 Query, section 19.8: [22] HavingCondition ::= Constraint, and
    [69] Constraint ::= BrackettedExpression | BuiltInCall | FunctionCall; the
-   call is read by internal record plan-0535's reader (SP-ORDER-CALL-P, SP-PARSE-ORDER-CALL)
-   and its aggregates lifted as the bracketed expression's are (internal record plan-0551,
-   decision 910). Until then only `(' began a condition."
+   call is read by internal record of 2026-11-25's reader (SP-ORDER-CALL-P, SP-PARSE-ORDER-CALL)
+   and its aggregates lifted as the bracketed expression's are (internal record of 2026-11-27,
+   decision of 2026-11-25). Until then only `(' began a condition."
   (let ((conditions nil))
     (loop
       (cond
@@ -1380,7 +1473,7 @@
         (t (return))))
     ;; SPARQL 1.1 Query, section 19.8: [21] HavingClause takes
     ;; HavingCondition+; a clause read of nothing raises, never dropped
-    ;; (internal record plan-0535, decision 874)
+    ;; (internal record of 2026-11-25, decision of 2026-11-25)
     (unless conditions
       (sp-error p "HAVING reads no condition at ~S" (sp-peek p)))
     (nreverse conditions)))
@@ -1445,7 +1538,7 @@
     ((atom ir) ir)
     ((and (consp ir) (consp (first ir)) (eq (caar ir) :qfunc)
           ;; EQUAL, not STRING=: a call named Q{ns}local has (:URI ns)
-          ;; in this slot (internal record plan-0550)
+          ;; in this slot (internal record of 2026-11-26)
           (equal (second (first ir)) "sparql")
           (aggregate-name-keyword (third (first ir))))
      (let ((op (aggregate-name-keyword (third (first ir)))))
@@ -1490,9 +1583,9 @@
 
    SPARQL 1.1 Query, section 19.8: [23] OrderClause ::= 'ORDER' 'BY'
    OrderCondition+, so a clause that reads no condition is a
-   SPARQL-SYNTAX-ERROR. Until internal record plan-0535 (decision 874) an unbracketed call
+   SPARQL-SYNTAX-ERROR. Until internal record of 2026-11-25 (decision of 2026-11-25) an unbracketed call
    ended the list unread, and it and everything after it in the query were
-   dropped with no error (internal record plan-0528 F3)."
+   dropped with no error (internal record of 2026-11-25 F3)."
   (let ((conds nil))
     (loop
       (let ((tok (sp-peek p)))
@@ -1559,7 +1652,7 @@
    prefixed name, then `('? SPARQL 1.1 Query, section 19.8: [24]
    OrderCondition admits a Constraint, and [69] Constraint ::=
    BrackettedExpression | BuiltInCall | FunctionCall; so do [20]
-   GroupCondition and [22] HavingCondition, which ask it too (internal record plan-0551).
+   GroupCondition and [22] HavingCondition, which ask it too (internal record of 2026-11-27).
    ASC and DESC, also a keyword and `(', are read before this is asked. Two
    keywords that may follow a clause with `(' after them are not calls:
    VALUES, [28] ValuesClause, `VALUES (?a ?b) { … }' (the outcome graph's
@@ -1573,8 +1666,8 @@
 (defun sp-parse-order-call (p)
   "Read the unbracketed call SP-ORDER-CALL-P found — its name and its
    argument list up to the matching `)' — and parse it as the bracketed
-   expression `( call )' is parsed (internal record plan-0535, decision 874). GROUP BY and
-   HAVING read their unbracketed calls here too (internal record plan-0551)."
+   expression `( call )' is parsed (internal record of 2026-11-25, decision of 2026-11-25). GROUP BY and
+   HAVING read their unbracketed calls here too (internal record of 2026-11-27)."
   (let ((tokens (list (sp-pop p)))
         (depth 0))
     (loop
@@ -1609,7 +1702,7 @@
   ;; SITES:
   ;;   parser/main.lisp     sp-parse-group-pattern        (this)
   ;;   (a nested `{ {SELECT …} }', and a SubSelect UNION operand, reach this
-  ;;   head through the nested-group clause's recursive call: internal record plan-0633)
+  ;;   head through the nested-group clause's recursive call: internal record of 2026-11-29)
   ;;   eval/algebra.lisp    translate-clause :subquery
   ;;   eval/algebra.lisp    algebra-eval-subquery         (:inherit-active-graph t)
   ;;   eval/eval.lisp       eval-subquery                 (linear path)
@@ -1663,7 +1756,7 @@
            ;; meet the same UNION look-ahead:
            ;;   1. `{ ... } UNION { ... }` is alternation
            ;;   2. a plain nested group (or one SubSelect) is grouping
-           ;; Until internal record plan-0633 (decision 1068) a nested `{ SELECT' had a
+           ;; Until internal record of 2026-11-29 (decision of 2026-10-06) a nested `{ SELECT' had a
            ;; branch of its own here that did not look for UNION, so
            ;; `{SELECT …} UNION {SELECT …}' (syntax-SELECTscope1) was refused.
            (multiple-value-setq (current-bgp clauses)
@@ -1809,11 +1902,41 @@
        (nreverse cells)))))
 
 (defun sp-parse-values-cell (p)
-  "One value cell: a term, or UNDEF (returns NIL)."
+  "One value cell: a term, or UNDEF (returns NIL). A triple term here is
+   data — SP-PARSE-DATA-TRIPLE-TERM-REST — and a reified triple has no
+   place (internal record of 2026-12-07)."
   (let ((tok (sp-peek p)))
     (cond
       ((sp-keyword-p tok "UNDEF") (sp-pop p) nil)
+      ((eq (first tok) :tt-open) (sp-pop p) (sp-parse-data-triple-term-rest p))
+      ((eq (first tok) :rt-open) (sp-error p "a reified triple is no VALUES value"))
       (t (sp-parse-term p)))))
+
+(defun sp-parse-data-triple-term-rest (p)
+  "After `<<(' in a VALUES block: a ground triple term, the RDF:TRIPLE it
+   is. Its subject is an iri, its predicate an iri or `a', its object an
+   iri, a literal or such a triple term — the sparql12 negative syntax
+   manifest refuses a triple-term or literal subject there
+   (tripleterm-subject-01, -02, -04, -05). @grammar/triple-terms
+   (internal record of 2026-12-07)."
+  (flet ((iri-tok-p (tok)
+           (and (member (first tok) '(:iri :pname-ln :pname-ns))
+                (not (and (eq (first tok) :pname-ln) (string= (second tok) "_"))))))
+    (unless (iri-tok-p (sp-peek p))
+      (sp-error p "a VALUES triple term's subject is an IRI, got ~S" (sp-peek p)))
+    (let* ((s (sp-parse-term p))
+           (v (sp-parse-tt-verb p))
+           (o (let ((tok (sp-peek p)))
+                (cond
+                  ((eq (first tok) :tt-open) (sp-pop p) (sp-parse-data-triple-term-rest p))
+                  ((or (iri-tok-p tok)
+                       (member (first tok) '(:string :integer :decimal :double :boolean)))
+                   (sp-parse-term p))
+                  (t (sp-error p "a VALUES triple term's object is an IRI, a literal or a triple term, got ~S" tok))))))
+      (when (variable-form-p v)
+        (sp-error p "a VALUES triple term's predicate is an IRI"))
+      (sp-expect p :tt-close)
+      (rdf:make-triple :subject s :predicate v :object o))))
 
 (defun sp-parse-bind (p)
   "BIND ( expr AS ?var )"
@@ -1850,7 +1973,8 @@
    spliced into the returned list in their order of emission.
    When SUBJECT is a property-list bnode (`[ ... ]`), the trailing
    predicate-object list is optional per SPARQL 1.1 §19.8 Grammar."
-  (let* ((subject (sp-parse-term p))
+  (let* ((head (first (sp-peek p)))
+         (subject (sp-parse-term p))
          (triples nil)
          (next (sp-peek p))
          (subject-only-p
@@ -1864,10 +1988,14 @@
                (sp-keyword-p next "FILTER")
                (sp-keyword-p next "MINUS")
                (sp-keyword-p next "BIND"))))
+    ;; A reified triple stands alone (`<< :s :p :o >> .'); a triple term
+    ;; does not (sparql12 negative tripleterm-separate-*; internal record of 2026-12-07)
+    (when (and subject-only-p (eq head :tt-open))
+      (sp-error p "a triple term is no triples block alone; it needs a predicate and object"))
     (unless subject-only-p
       (loop
         (let* ((predicate (sp-parse-verb p))
-               (objects (sp-parse-object-list p)))
+               (objects (sp-parse-object-list p subject predicate)))
           (dolist (o objects)
             (push (triple-pattern subject predicate o) triples)))
         (cond
@@ -2002,10 +2130,19 @@
        (sp-resolve-iri-token p tok))
       (t (sp-error p "expected IRI in negated property set, got ~S" tok)))))
 
-(defun sp-parse-object-list (p)
-  (let ((objects (list (sp-parse-term p))))
-    (loop while (eq (first (sp-peek p)) :comma)
-          do (sp-pop p) (push (sp-parse-term p) objects))
+(defun sp-parse-object-list (p &optional subject predicate)
+  "Objects separated by `,'. Each may carry a SPARQL 1.2 annotation (`~ r',
+   `{| … |}'), which SP-PARSE-ANNOTATION reads on the triple SUBJECT
+   PREDICATE object (internal record of 2026-12-07)."
+  (let ((objects nil))
+    (loop
+      (let ((o (sp-parse-term p)))
+        (push o objects)
+        (when (member (first (sp-peek p)) '(:tilde :ann-open))
+          (sp-parse-annotation p subject predicate o)))
+      (if (eq (first (sp-peek p)) :comma)
+          (sp-pop p)
+          (return)))
     (nreverse objects)))
 
 (defun sp-emit-collection (items p)
@@ -2036,8 +2173,8 @@
   "The number of anonymous blank nodes FRESH-ANONYMOUS-BNODE has named, in a
    cons's CAR so that it advances by SB-EXT:ATOMIC-INCF: every parse on
    every thread advances the one counter, and an INCF of a special let two
-   threads take one name and one thread take a name twice (internal record plan-0528,
-   decision 863; as *BNODE-COUNTER*, internal record plan-0523).")
+   threads take one name and one thread take a name twice (internal record of 2026-11-25,
+   decision of 2026-11-24; as *BNODE-COUNTER*, internal record of 2026-11-24).")
 
 (defun fresh-anonymous-bnode ()
   "SPARQL `[]` (and the `_:label` form in *query* position) act as
@@ -2046,13 +2183,149 @@
    fresh SPARQL variables with auto-generated names. Per W3C grammar
    §4.1.4: 'Blank nodes in queries serve as non-distinguished
    variables.'"
-  (var (format nil ".anon~D" (1+ (sb-ext:atomic-incf (car *anonymous-bnode-counter*))))))
+  (var (format nil ".anon~D" (1+ (host:atomic-incf (car *anonymous-bnode-counter*))))))
+
+(defun sp-parse-tt-verb (p)
+  "The predicate of a triple term `<<( s p o )>>' or a reified triple
+   `<< s p o >>': an iri, `a' or a variable, never a path — the sparql12
+   negative syntax manifest refuses `<<(?s :p/:q ?o)>>', `<<s :p|:q ?o>>'
+   and `<<?s [] ?o>>' (quoted-path-*, alternate-path-*,
+   bnode-predicate-*). @grammar/triple-terms (internal record of 2026-12-07)."
+  (let ((tok (sp-peek p)))
+    (cond
+      ((eq (first tok) :var) (sp-pop p) (var (second tok)))
+      ((sp-keyword-p tok "A") (sp-pop p) rdf:+rdf-type+)
+      ((and (member (first tok) '(:iri :pname-ln :pname-ns))
+            (not (and (eq (first tok) :pname-ln) (string= (second tok) "_"))))
+       (sp-pop p)
+       (sp-resolve-iri-token p tok))
+      (t (sp-error p "expected an IRI, `a' or a variable as a triple term's predicate, got ~S" tok)))))
+
+(defun sp-parse-tt-node (p role kind)
+  "One end of a triple term (KIND :triple-term) or a reified triple (KIND
+   :reified) in a pattern or template; ROLE :subject or :object. Either
+   end is a variable, an iri, a blank node (`_:b' or `[]') or a triple
+   term; a reified triple's ends may also be reified triples, and an
+   :object may be a literal. Never a collection or a blank-node property
+   list (sparql12 negative syntax: quoted-list-*, list-*), and a subject
+   is never a literal. @grammar/triple-terms (internal record of 2026-12-07)."
+  (let ((tok (sp-peek p)))
+    (cond
+      ((eq (first tok) :lparen)
+       (sp-error p "a triple term's ~(~A~) is no collection" role))
+      ((and (eq (first tok) :lbracket) (not (eq (first (sp-peek p 1)) :rbracket)))
+       (sp-error p "a triple term's ~(~A~) is no blank-node property list" role))
+      ((and (eq (first tok) :rt-open) (eq kind :triple-term))
+       (sp-error p "a triple term's ~(~A~) is no reified triple" role))
+      (t
+       (let ((term (sp-parse-term p)))
+         (when (and (eq role :subject) (rdf:literal-p term))
+           (sp-error p "a triple term's subject is no literal"))
+         term)))))
+
+(defun sp-parse-triple-term-rest (p)
+  "After `<<(': the rest of a triple term `<<( s p o )>>' in a pattern or
+   template — the RDF term (an RDF:TRIPLE) when ground, else the pattern
+   (:triple-term S P O) (TRIPLE-TERM-PATTERN). @grammar/triple-terms
+   (internal record of 2026-12-07)."
+  (let* ((s (sp-parse-tt-node p :subject :triple-term))
+         (v (sp-parse-tt-verb p))
+         (o (sp-parse-tt-node p :object :triple-term)))
+    (sp-expect p :tt-close)
+    (triple-term-pattern s v o)))
+
+(defun sp-parse-reifier-id (p)
+  "After `~': the reifier a variable, an iri or a blank node names; `~'
+   followed by none of them is a fresh blank node (as `[]' would be).
+   @grammar/triple-terms (internal record of 2026-12-07)."
+  (let ((tok (sp-peek p)))
+    (cond
+      ((or (eq (first tok) :var)
+           (member (first tok) '(:iri :pname-ln :pname-ns))
+           (and (eq (first tok) :lbracket) (eq (first (sp-peek p 1)) :rbracket)))
+       (sp-parse-term p))
+      (t (fresh-anonymous-bnode)))))
+
+(defun sp-parse-reified-triple-rest (p)
+  "After `<<': the rest of a reified triple `<< s p o [~ r] >>'. It stands
+   for its reifier R — the one `~' names, else a fresh blank node — and
+   queues the triple R rdf:reifies <<( s p o )>> on the parser's pending
+   side-channel, as a collection queues its rdf:first / rdf:rest chain.
+   The triple s p o itself is not asserted: the sparql12
+   eval-triple-terms expectations bind ?q to rdf:reifies for `<<:s :p1
+   ?o>> ?q ?z' (pattern-01.srj). @grammar/triple-terms (internal record of 2026-12-07)."
+  (let* ((s (sp-parse-tt-node p :subject :reified))
+         (v (sp-parse-tt-verb p))
+         (o (sp-parse-tt-node p :object :reified))
+         (r (cond ((eq (first (sp-peek p)) :tilde)
+                   (sp-pop p)
+                   (sp-parse-reifier-id p))
+                  (t (fresh-anonymous-bnode)))))
+    (sp-expect p :rt-close)
+    (push (triple-pattern r +rdf-reifies+ (triple-term-pattern s v o))
+          (sp-pending-triples p))
+    r))
+
+(defun sp-parse-annotation (p subject predicate object)
+  "After an object: SPARQL 1.2's annotation, any run of reifiers `~ r' and
+   blocks `{| … |}' on the triple SUBJECT PREDICATE OBJECT. Each reifier
+   queues r rdf:reifies <<( s p o )>>; a block is the property list of the
+   reifier named just before it, or of a fresh blank node when none was
+   (or the one named already had its block) — so `{| :a 1 |} {| :b 2 |}'
+   are two reifiers, and `~ :r1 {| … |} ~ :r2' gives :r2 none
+   (annotation-reifier-multiple-*). The triple's predicate is an IRI or a
+   variable: an annotation on a path is refused (annotated-*-path,
+   -oneOrMore, -optional). @grammar/triple-terms (internal record of 2026-12-07)."
+  (let ((open-reifier nil))
+    (flet ((reify (r)
+             (unless (or (stringp predicate) (variable-form-p predicate))
+               (sp-error p "an annotation is on a triple whose predicate is an IRI or a variable, not a path"))
+             (push (triple-pattern r +rdf-reifies+
+                                   (triple-term-pattern subject predicate object))
+                   (sp-pending-triples p))
+             r))
+      (loop
+        (let ((tok (sp-peek p)))
+          (cond
+            ((eq (first tok) :tilde)
+             (sp-pop p)
+             (setf open-reifier (reify (sp-parse-reifier-id p))))
+            ((eq (first tok) :ann-open)
+             (sp-pop p)
+             (let ((r (or open-reifier (reify (fresh-anonymous-bnode)))))
+               (setf open-reifier nil)
+               (sp-parse-property-list-into p r :ann-close)))
+            (t (return))))))))
+
+(defun sp-parse-property-list-into (p subject closer)
+  "A non-empty predicate-object list with SUBJECT as its subject, up to and
+   including the token CLOSER (:rbracket for `[ … ]', :ann-close for an
+   annotation block); its triples go to the pending side-channel. Paths are
+   admitted as a property list admits them (annotation-*-06: `{| :r/:q
+   'ABC' |}'). @grammar/triple-terms (internal record of 2026-12-07)."
+  (loop
+    (let* ((pred (sp-parse-verb p))
+           (objs (sp-parse-object-list p subject pred)))
+      (dolist (o objs)
+        (push (triple-pattern subject pred o) (sp-pending-triples p))))
+    (cond
+      ((eq (first (sp-peek p)) :semi)
+       (loop while (eq (first (sp-peek p)) :semi) do (sp-pop p))
+       (when (eq (first (sp-peek p)) closer) (return)))
+      (t (return))))
+  (sp-expect p closer))
 
 (defun sp-parse-term (p)
   (let ((tok (sp-pop p)))
     (cond
       ((eq (first tok) :var)
        (var (second tok)))
+      ;; @grammar/triple-terms (internal record of 2026-12-07): `<<( s p o )>>' and `<< s p o >>'
+      ((member (first tok) '(:tt-open :rt-open))
+       (funcall (getf '(:tt-open sp-parse-triple-term-rest
+                        :rt-open sp-parse-reified-triple-rest)
+                      (first tok))
+                p))
       ((eq (first tok) :lparen)
        ;; Collection syntax `( a b c )`. Per SPARQL §4.2.3 / Turtle
        ;; §7.4: emits a fresh chain of bnodes joined by rdf:first /
@@ -2083,7 +2356,7 @@
               ;; Parse predicate-object list, emit triples with SUBJ
               (loop
                 (let* ((pred (sp-parse-verb p))
-                       (objs (sp-parse-object-list p)))
+                       (objs (sp-parse-object-list p subj pred)))
                   (dolist (o objs)
                     (push (triple-pattern subj pred o)
                           (sp-pending-triples p))))
@@ -2106,7 +2379,7 @@
             (let ((iri (sp-resolve-iri-token p (cdr dt))))
               (rdf:typed-literal lex iri)))
            (dt (rdf:typed-literal lex dt))
-           (lang (rdf:lang-literal lex lang))
+           (lang (rdf:lang-literal lex lang (getf (cddr tok) :dir)))
            (t (rdf:plain-literal lex)))))
       ((eq (first tok) :integer)
        (rdf:typed-literal (second tok)
@@ -2290,7 +2563,7 @@
 ;;;
 ;;; A call of an XML Schema constructor's IRI,
 ;;; ((:qfunc (:uri "http://www.w3.org/2001/XMLSchema#") "integer") v),
-;;; whatever prefix the query wrote it with (internal record plan-0550), becomes
+;;; whatever prefix the query wrote it with (internal record of 2026-11-26), becomes
 ;;;   ((:qfunc "sparql" "cast") "<xsd-iri>" v)
 ;;; — the cast helper dispatches on target IRI.
 ;;;
@@ -2391,9 +2664,9 @@
                                             lex))))))
              `((:qfunc "sparql" ,canonical-name) ,@resolved-args)))
           ;; A call named by an IRI the query gave — Q{ns}local in the XML
-          ;; Schema namespace (internal record plan-0550), or the engine's
+          ;; Schema namespace (internal record of 2026-11-26), or the engine's
           ;; sparql:iri-call("iri", …) for an IRI no EQName names
-          ;; (internal record plan-0551, decision 961): a cast, or the call named Q{iri}
+          ;; (internal record of 2026-11-27, decision of 2026-11-26): a cast, or the call named Q{iri}
           ;; (REWRITE-SPARQL-IRI-NAMED-CALL); NIL for any other call
           ((rewrite-sparql-iri-named-call ir))
           (t (mapcar #'rewrite-xpath-ir-for-sparql/structural ir))))))))
@@ -2402,15 +2675,15 @@
   "IR, a call ((:QFUNC …) arg …), rewritten when the query named it by an
    IRI; NIL for any other call. Two names carry the IRI. Q{ns}local, ns the
    XML Schema namespace, is SPARQL-CALL-NAME->XPATH's EQName for a prefixed
-   name (internal record plan-0550). The engine's sparql:iri-call(\"iri\", arg …) is its
+   name (internal record of 2026-11-26). The engine's sparql:iri-call(\"iri\", arg …) is its
    spelling for an IRI no EQName names: an IRIREF, a PNAME_NS, a PN_LOCAL
-   that is no NCName (internal record plan-0551, decision 961). Either way the IRI is whole.
+   that is no NCName (internal record of 2026-11-27, decision of 2026-11-26). Either way the IRI is whole.
    In the XML Schema namespace it is a cast, sparql:cast(iri, arg …)
    (SPARQL 1.1 Query, section 17.5), recognised by the namespace IRI and
    never by the letters `xsd'. Any other IRI is the call named Q{iri}, the
    IR name (:QFUNC (:URI iri) \"\"), nothing split from it. An IRI that names
    no function is then an error per solution (section 17.3). Until
-   internal record plan-0551 an IRIREF or PNAME_NS call was a dynamic call of a string, and
+   internal record of 2026-11-27 an IRIREF or PNAME_NS call was a dynamic call of a string, and
    a PN_LOCAL that is no NCName was refused."
   (let ((name (first ir)))
     (when (and (consp name) (eq (car name) :qfunc))
@@ -2438,7 +2711,14 @@
     ;; rdf:blank-node struct for bnodes). The dispatcher in
     ;; equality.lisp then handles the cross-kind distinction
     ;; correctly — required by open-eq-08/10/11/12 + date-2.
-    "eq" "ne")
+    "eq" "ne"
+    ;; SPARQL 1.2 (internal record of 2026-12-07): TRIPLE builds a term from its arguments'
+    ;; terms; the accessors and isTRIPLE read a triple term
+    "triple" "subject" "predicate" "object" "isTriple"
+    ;; SPARQL 1.2 (internal record of 2026-12-08): the base-direction accessors read the term,
+    ;; and STRLANG / STRLANGDIR refuse an IRI or a number, which only the
+    ;; term tells apart from a string
+    "langdir" "hasLang" "hasLangDir" "strlang" "strlangdir")
   "SPARQL builtins whose semantics depend on the un-atomized RDF
    term shape (lex form + datatype + language). When called with an
    immediate variable argument, the IR-rewriter substitutes the
@@ -2527,6 +2807,10 @@
     "timezone" "tz"
     "now" "rand" "uuid" "struuid"
     "in" "notin"
+    ;; SPARQL 1.2's triple-term functions (internal record of 2026-12-07)
+    "triple" "subject" "predicate" "object" "isTriple"
+    ;; SPARQL 1.2's base-direction functions (sparql12 lang-basedir; internal record of 2026-12-08)
+    "langdir" "hasLang" "hasLangDir" "strlangdir"
     ;; Aggregates — routed through the sparql namespace so the
     ;; projection-aggregate-rewriter can find them by qfunc shape.
     "count" "sum" "min" "max" "avg" "sample" "group_concat"))
@@ -2708,7 +2992,7 @@
    prefixed name is the prefix's IRI and the local part concatenated).
    Written by its lexical prefix, `:f($o)' is no XPath name (XPST0003; after
    `(' XPath reads `(:' as a comment), and `ex:f' names whatever XPath's
-   static context binds to `ex' (internal record plan-0550, decision 909). An undeclared
+   static context binds to `ex' (internal record of 2026-11-26, decision of 2026-11-25). An undeclared
    prefix raises, as in a triple pattern (SP-RESOLVE-PNAME). The engine's own
    calls, `sparql:' tokens the pre-passes synthesise (IN, AGG(DISTINCT …), an
    inline EXISTS), name its function library, not an IRI, and keep the
@@ -2720,8 +3004,8 @@
    sparql:iri-call(\"iri\", args …), the IRI whole as the query gives it
    (BASE and PREFIX applied, nothing split from it), and
    REWRITE-XPATH-IR-FOR-SPARQL/STRUCTURAL makes that the call named Q{iri}
-   — the IR name (:QFUNC (:URI iri) \"\") — or a cast. Until internal record plan-0551
-   (decision 961) the first two were written as a string, which XPath read
+   — the IR name (:QFUNC (:URI iri) \"\") — or a cast. Until internal record of 2026-11-27
+   (decision of 2026-11-26) the first two were written as a string, which XPath read
    as a dynamic call of it, and the third was refused."
   (flet ((iri-call (iri)
            (format out "sparql:iri-call(\"~A\"" (xpath-escape-string iri))
@@ -2747,6 +3031,64 @@
       (:pname-ns (iri-call (sp-resolve-pname parser (second tok) "")))
       (t (iri-call (sp-resolve-iri-string parser (second tok)))))))
 
+(defun tt-expression-component (tok role)
+  "The tokens TOK, the ROLE (:subject, :predicate or :object) of a triple
+   term in an expression, is rendered as; :NESTED when it opens a triple
+   term in the object; NIL when it may not stand there
+   (REWRITE-TRIPLE-TERM-TOKENS; internal record of 2026-12-07)."
+  (let ((kind (first tok)))
+    (cond
+      ((eq kind :var) (list tok))
+      ((and (member kind '(:iri :pname-ln :pname-ns))
+            (not (and (eq kind :pname-ln) (string= (second tok) "_"))))
+       (list tok))
+      ((eq role :predicate)
+       (and (sp-keyword-p tok "A") (list (list :iri rdf:+rdf-type+))))
+      ((eq role :subject) nil)
+      ((eq kind :tt-open) :nested)
+      ((member kind '(:integer :decimal :double :boolean)) (list tok))
+      ((not (eq kind :string)) nil)
+      ((or (getf (cddr tok) :lang) (getf (cddr tok) :datatype)) (list tok))
+      (t (list '(:keyword "STR") '(:lparen) tok '(:rparen))))))
+
+(defun rewrite-triple-term-tokens (tokens parser)
+  "SPARQL 1.2's triple term in an expression, `<<( s p o )>>', as the call
+   TRIPLE(s, p, o) the XPath rendering carries to the builtin (internal record of 2026-12-07,
+   @grammar/triple-terms). Its subject is an iri or a variable, its
+   predicate an iri, `a' or a variable, its object an iri, a variable, a
+   literal or such a triple term: the sparql12 negative syntax manifest
+   refuses a blank node (bindbnode-tripleterm), a triple-term or literal
+   subject (tripleterm-subject-03, -06) and a path (quoted-path-bind-*)
+   there, and a reified triple or an annotation has no place in an
+   expression at all (bind-anonreified, bind-reified). A plain string
+   object is written STR(\"…\"), the literal as a term: XPath's bare string
+   is how an IRI is carried."
+  (let ((out '()) (rest tokens))
+    (labels ((fail (fmt &rest args) (apply #'sp-error parser fmt args))
+             (component (role)
+               (let* ((tok (pop rest))
+                      (out (and tok (tt-expression-component tok role))))
+                 (cond
+                   ((null tok) (fail "unterminated triple term in an expression"))
+                   ((eq out :nested) (triple))
+                   (out out)
+                   (t (fail "no ~(~A~) of a triple term in an expression: ~S" role tok)))))
+             (triple ()
+               (let* ((s (component :subject))
+                      (v (component :predicate))
+                      (o (component :object)))
+                 (unless (eq (first (pop rest)) :tt-close)
+                   (fail "expected `)>>' closing a triple term in an expression"))
+                 `((:keyword "TRIPLE") (:lparen) ,@s (:comma) ,@v (:comma) ,@o (:rparen)))))
+      (loop while rest
+            do (let ((tok (pop rest)))
+                 (case (first tok)
+                   (:tt-open (dolist (x (triple)) (push x out)))
+                   ((:rt-open :rt-close :tt-close :ann-open :ann-close :tilde)
+                    (fail "~S has no place in an expression" tok))
+                   (t (push tok out)))))
+      (nreverse out))))
+
 (defun sparql-tokens->xpath-text (tokens parser)
   "Render TOKENS back to a string that the XPath parser can handle.
    Recognises BOUND(?x) and !BOUND(?x) idioms specifically — those
@@ -2759,7 +3101,8 @@
   ;; and `<unit> NOT IN (...)` → `sparql:notin(...)` before the DSL
   ;; runs. Then the aggregate-DISTINCT pre-pass strips DISTINCT
   ;; (invalid XPath) and wraps the arg in a marker.
-  (let ((tokens (rewrite-aggregate-distinct (rewrite-in-and-notin tokens))))
+  (let ((tokens (rewrite-aggregate-distinct
+                 (rewrite-in-and-notin (rewrite-triple-term-tokens tokens parser)))))
   ;; Apply the declarative token-rewriter rules first; side-data
   ;; (e.g. GROUP_CONCAT separator) is dropped here because callers
   ;; that need it use sparql-tokens->xpath-text/+side instead.
@@ -2789,7 +3132,8 @@
   "Like sparql-tokens->xpath-text, but also returns the side-data
    alist produced by token-rewriter rules. Used by call-sites that
    need GROUP_CONCAT separator etc."
-  (let ((tokens (rewrite-aggregate-distinct (rewrite-in-and-notin tokens))))
+  (let ((tokens (rewrite-aggregate-distinct
+                 (rewrite-in-and-notin (rewrite-triple-term-tokens tokens parser)))))
   (multiple-value-bind (rewritten side) (apply-token-rewriters tokens)
     (values
      (with-output-to-string (s)
@@ -2889,6 +3233,17 @@
            (t nil))))
       (t nil))))
 
+(defun lang-literal->xpath (out lex lang dir)
+  "Write `\"LEX\"@LANG' to OUT as the XPath call that builds its term —
+   sparql:strlang(LEX, LANG), or sparql:strlangdir(LEX, LANG, DIR) for
+   `\"LEX\"@LANG--DIR' (internal record of 2026-12-08): XPath has no constructor for a
+   language-tagged string."
+  (if dir
+      (format out "sparql:strlangdir(\"~A\", \"~A\", \"~A\")"
+              (xpath-escape-string lex) (xpath-escape-string lang) dir)
+      (format out "sparql:strlang(\"~A\", \"~A\")"
+              (xpath-escape-string lex) (xpath-escape-string lang))))
+
 (defun sparql-token->xpath (out tok parser)
   (case (first tok)
     (:lparen (write-char #\( out))
@@ -2958,10 +3313,7 @@
             (format out "sparql:literal(\"~A\", \"~A\")"
                     iri
                     (xpath-escape-string (second tok)))))
-         (lang
-          (format out "sparql:strlang(\"~A\", \"~A\")"
-                  (xpath-escape-string (second tok))
-                  (xpath-escape-string lang)))
+         (lang (lang-literal->xpath out (second tok) lang (getf (cddr tok) :dir)))
          (t (format out "\"~A\"" (xpath-escape-string (second tok)))))))
     (:op
      (let ((s (second tok)))
@@ -3019,7 +3371,7 @@ was found calling the two halves by hand."
    no parse function reads (an ORDER BY after ASK or CONSTRUCT, which
    SPARQL 1.1 Query, section 19.8, [10] and [12], admits), an operation
    with no `;' before it, or garbage — is a SPARQL-SYNTAX-ERROR, never
-   dropped (internal record plan-0535, decision 874): until then the parse returned what
+   dropped (internal record of 2026-11-25, decision of 2026-11-25): until then the parse returned what
    it had read and the rest was lost with no error."
   (let* ((parser (make-sparql-parser :tokens (tokenize-sparql source)
                                      :base base-iri))

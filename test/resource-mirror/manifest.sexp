@@ -14,7 +14,7 @@
 ;;;; Read by test/xslt30-driver.lisp (CASE-MIRROR-OVERRIDES) into
 ;;;; cl-xml-vocabularies/fn:*uri-resource-overrides* for each case that
 ;;;; names a body here — by an environment's <resource file=…> or an
-;;;; <available_documents> dependency; every case until internal record plan-0597 R8 —
+;;;; <available_documents> dependency; every case until internal record of 2026-11-27 R8 —
 ;;;; nothing in the gate touches the network.
 (
  (:uri "http://www.w3.org/Consortium/mission.html"

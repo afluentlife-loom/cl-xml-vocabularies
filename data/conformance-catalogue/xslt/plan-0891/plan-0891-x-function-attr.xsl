@@ -1,0 +1,1 @@
+<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:f='urn:f' exclude-result-prefixes='#all'><xsl:function name='f:f'><xsl:attribute name='a' select="'1'"/></xsl:function><xsl:template name='main'><xsl:sequence select='f:f()'/></xsl:template></xsl:stylesheet>

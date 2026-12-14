@@ -222,7 +222,7 @@
 
 (defun ca-paths (ca)
   "CA's CA-PATHS, computed once (weakly cached by the automaton)."
-  (let ((cache (load-time-value (make-hash-table :test 'eq :weakness :key :synchronized t))))
+  (let ((cache (load-time-value (host:make-hash-table* :test 'eq :weakness :key :synchronized t))))
     (or (gethash ca cache)
         (setf (gethash ca cache)
               (let ((paths (%make-ca-paths)))

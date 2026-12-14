@@ -52,11 +52,11 @@ substrate = element substrate {
   attribute extends { xsd:anyURI }?,
   theme*,
   rule*,
-  ## the scene target's static markup (internal record plan-0251)
+  ## the scene target's static markup (internal record of 2026-11-14)
   fragment*
 }
 
-## THE SCENE TARGET (internal record plan-0251; David, 2026-11-14: "compiler splits it").
+## THE SCENE TARGET (internal record of 2026-11-14; David, 2026-11-14: "compiler splits it").
 ## The static SVG of an SVG-hosted form, written by scene-substrate.xsl: one
 ## fragment for the root (no `for'), one for each keyed IR element whose
 ## content holds SVG. It names the IR — a slot by key, a host binding by
@@ -77,7 +77,7 @@ svg-element = element svg:* {
 }
 ## where the keyed IR element KEY stands
 slot = element s:slot { attribute key { xsd:NCName }, empty }
-## a pointing-device sensor (ISO/IEC 19775-1:2023 clause 20; internal record plan-0572),
+## a pointing-device sensor (ISO/IEC 19775-1:2023 clause 20; internal record of 2026-11-26),
 ## static, its fields as written; the frame's grammar (scene-delta.rnc)
 ## holds them to their X3D types
 sensor = element s:TouchSensor | s:PlaneSensor | s:CylinderSensor { attribute * { text }*, empty }

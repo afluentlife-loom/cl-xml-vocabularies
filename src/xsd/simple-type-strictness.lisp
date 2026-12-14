@@ -296,7 +296,7 @@
   "Return (PREFIX LOCAL) for QNAME (a string), its whitespace collapsed
    first: a schema's QName-valued attribute is an xs:QName, whose
    whiteSpace facet is collapse (XSD 1.1 Part 2 §3.3.18), so `  xsd:string '
-   is xsd:string — until internal record plan-0515 (decision 843) its prefix was `  xsd',
+   is xsd:string — until internal record of 2026-11-24 (decision of 2026-11-24) its prefix was `  xsd',
    bound to nothing (the W3C XSD suite's ms addB106). PREFIX is NIL when
    QNAME is unprefixed."
   (let* ((qname (string-trim '(#\Space #\Tab #\Newline #\Return) qname))

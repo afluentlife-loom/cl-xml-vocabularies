@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The conformance catalogue's XSLT cases: the census plans' cells
+     whose expected value their records derive from the specification text, in xslt30-test's
+     catalogue schema. Each test-case's ccx:spec-anchor names the sections that decide it.
+     Written from the candidates files by tools/conformance-catalogue.lisp (GENERATE):
+     change a candidates file, not this one, and re-run it. -->
+<catalog xmlns="http://www.w3.org/2012/10/xslt-test-catalog">
+  <test-set name="plan-0763" file="plan-0763/_plan-0763-test-set.xml"/>
+  <test-set name="plan-0773" file="plan-0773/_plan-0773-test-set.xml"/>
+  <test-set name="plan-0774" file="plan-0774/_plan-0774-test-set.xml"/>
+  <test-set name="plan-0776" file="plan-0776/_plan-0776-test-set.xml"/>
+  <test-set name="plan-0779" file="plan-0779/_plan-0779-test-set.xml"/>
+  <test-set name="plan-0780" file="plan-0780/_plan-0780-test-set.xml"/>
+  <test-set name="plan-0781" file="plan-0781/_plan-0781-test-set.xml"/>
+  <test-set name="plan-0786" file="plan-0786/_plan-0786-test-set.xml"/>
+  <test-set name="plan-0787" file="plan-0787/_plan-0787-test-set.xml"/>
+  <test-set name="plan-0789" file="plan-0789/_plan-0789-test-set.xml"/>
+  <test-set name="plan-0777" file="plan-0777/_plan-0777-test-set.xml"/>
+  <test-set name="plan-0796" file="plan-0796/_plan-0796-test-set.xml"/>
+  <test-set name="plan-0798" file="plan-0798/_plan-0798-test-set.xml"/>
+  <test-set name="plan-0799" file="plan-0799/_plan-0799-test-set.xml"/>
+  <test-set name="plan-0802" file="plan-0802/_plan-0802-test-set.xml"/>
+  <test-set name="plan-0804" file="plan-0804/_plan-0804-test-set.xml"/>
+  <test-set name="plan-0811" file="plan-0811/_plan-0811-test-set.xml"/>
+  <test-set name="plan-0814" file="plan-0814/_plan-0814-test-set.xml"/>
+  <test-set name="plan-0816" file="plan-0816/_plan-0816-test-set.xml"/>
+  <test-set name="plan-0821" file="plan-0821/_plan-0821-test-set.xml"/>
+  <test-set name="plan-0823" file="plan-0823/_plan-0823-test-set.xml"/>
+  <test-set name="plan-0824" file="plan-0824/_plan-0824-test-set.xml"/>
+  <test-set name="plan-0825" file="plan-0825/_plan-0825-test-set.xml"/>
+  <test-set name="plan-0883" file="plan-0883/_plan-0883-test-set.xml"/>
+  <test-set name="plan-0891" file="plan-0891/_plan-0891-test-set.xml"/>
+  <test-set name="plan-0902" file="plan-0902/_plan-0902-test-set.xml"/>
+  <test-set name="plan-0906" file="plan-0906/_plan-0906-test-set.xml"/>
+  <test-set name="plan-0924" file="plan-0924/_plan-0924-test-set.xml"/>
+  <test-set name="plan-0937" file="plan-0937/_plan-0937-test-set.xml"/>
+  <test-set name="plan-0970" file="plan-0970/_plan-0970-test-set.xml"/>
+  <test-set name="plan-0951" file="plan-0951/_plan-0951-test-set.xml"/>
+  <test-set name="plan-0979" file="plan-0979/_plan-0979-test-set.xml"/>
+  <test-set name="plan-0982" file="plan-0982/_plan-0982-test-set.xml"/>
+  <test-set name="plan-0987" file="plan-0987/_plan-0987-test-set.xml"/>
+  <test-set name="plan-0993" file="plan-0993/_plan-0993-test-set.xml"/>
+  <test-set name="plan-0992" file="plan-0992/_plan-0992-test-set.xml"/>
+  <test-set name="plan-1001" file="plan-1001/_plan-1001-test-set.xml"/>
+</catalog>

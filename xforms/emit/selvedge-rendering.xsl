@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- xforms/emit/selvedge-rendering.xsl — what the native emitters read the
-     same way (internal record plan-0008 C2, 2026-10-26): the selvedge rendering vocabulary
+     same way (internal record of 2026-10-26 C2, 2026-10-26): the selvedge rendering vocabulary
      (urn:selvedge:rendering, selvedge-remote/spec/rendering.xml), the one
      choice control every native target draws as a segmented control, and
      the spelling of the keys selvedge-remote serves a form's controls
@@ -66,7 +66,7 @@
        asks for it (David, 2026-10-26: "Only have autocapitalisation and
        autocorrect when specifically asked for"). UIKit's defaults turned
        "uk" into "Uk" and "narnia" into "Nat is" on the way to the model
-       (internal record plan-0008 R5). -->
+       (internal record of 2026-10-26 R5). -->
   <xsl:function name="xfc:sr-input-modes" as="xs:string*">
     <xsl:param name="e" as="element()"/>
     <xsl:sequence select="tokenize(lower-case(string($e/presentation[@property eq 'input-mode'][1]/@value)), ' ')[. ne '']"/>

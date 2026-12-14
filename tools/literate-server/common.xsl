@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- tools/literate-server/common.xsl — what every view of the literate code
-     server shares (internal record plan-0674, decision 1151): the page frame, prose with its
+     server shares (internal record of 2026-11-30, decision of 2026-11-30): the page frame, prose with its
      links, and the feedback note. Included by file.xsl, form.xsl,
      map-html.xsl, spec.xsl and coverage.xsl.
 

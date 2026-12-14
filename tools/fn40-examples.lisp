@@ -10,7 +10,7 @@
 ;;;;                                the stylesheet give today? GATED: the
 ;;;;                                fn40 suite's currency cell
 ;;;;                                (FN40-CHECK::CHECK-ARTEFACT-CURRENT,
-;;;;                                decision 253, internal record plan-0196) is red when not
+;;;;                                decision of 2026-11-11, internal record of 2026-11-12) is red when not
 ;;;;   (fn40-examples:examples "func-parse-uri")
 ;;;;                                => ((EXPRESSION . RESULT) …), read from
 ;;;;                                the TRACKED file, never from the draft
@@ -36,8 +36,8 @@
 (defun extract ()
   "The artefact's text, extracted now from the tracked draft — read through
    tools/spec-queries.lisp (SPEC-DOCUMENT :fn-40 :raw, the tracked file as
-   parsed, cached there), the one door to the drafts (decision 253,
-   internal record plan-0196: the same 296,349 characters as a parse by path)."
+   parsed, cached there), the one door to the drafts (decision of 2026-11-11,
+   internal record of 2026-11-12: the same 296,349 characters as a parse by path)."
   (let ((nav (find-package "CL-XML-VOCABULARIES/DOM"))
         (xslt (find-package "CL-XML-VOCABULARIES/XSLT")))
     (unless (and nav xslt) (error "fn40-examples: the engine is not loaded"))

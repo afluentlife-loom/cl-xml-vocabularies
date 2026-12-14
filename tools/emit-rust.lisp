@@ -48,30 +48,34 @@
 
 (in-package #:cl-xml-vocabularies/rust-emit)
 
-(defparameter *emitter-version* 6
+(defparameter *emitter-version* 7
   "Bumped when the emitted SHAPE changes (not when the data does).
    Printed into lib.rs as EMITTER_VERSION and into every banner. 2
-   (internal record plan-0054 S2, 2026-10-30): FunctionRow's `language' and the
-   FoLanguage enum in function_table.rs. 3 (internal record plan-0096 S2, internal record plan-0087 Q9,
+   (internal record of 2026-10-30 S2, 2026-10-30): FunctionRow's `language' and the
+   FoLanguage enum in function_table.rs. 3 (internal record of 2026-11-06 S2, internal record of 2026-11-05 Q9,
    Rust plan-0093 S3): ItemType's MapWildcard, MapTyped, ArrayWildcard and
    ArrayTyped, so the signature rows naming a map or an array are carried
    (SWIFT-EMIT::RENDERABLE-SEQUENCE-TYPE-P, the one judgment both emitters
-   read). 4 (internal record plan-0105; David, internal record plan-0096 Q1 and Q2; Swift plan-0100 Q3):
+   read). 4 (internal record of 2026-11-06; David, internal record of 2026-11-06 Q1 and Q2; Swift plan-0100 Q3):
    every signature key `prefix:local#arity', a variadic rule's
    `prefix:local' (SWIFT-EMIT::SIGNATURE-KEY); LEFT_OUT_SIGNATURES and
    LEFT_OUT_SIGNATURES_40, the keys left out with their reasons; map:,
    array:, math: and xs: in the 4.0 index; xnode() as Node(None) and a 4.0
    node() left out; ItemType::NamedNode, a kind test's name kept. 5
-   (internal record plan-0149; David, Rust plan-0134 Q1 and Swift plan-0133 Q4):
+   (internal record of 2026-11-09; David, Rust plan-0134 Q1 and Swift plan-0133 Q4):
    FUNCTION_SIGNATURES carries F&O 3.1's map:, array: and math: rows and
    fn:error (ItemType::NoneType), SIGNATURE_INDEX_BY_ID every namespace of
    it; every 4.0 key is carried, in ItemType's Choice, Enum, NamedRecord,
    GNode, JNode and MapKeyed; fn:snapshot#0/#1's undeclared hand types and
    the function table's arities no static context has are dropped
    (SWIFT-EMIT::FO31-SIGNATURE-ENTRIES, SWIFT-EMIT::STATIC-CONTEXT-ARITY-P).
-   6 (internal record plan-0341, decision 550): function_parameters_40.rs, F&O 4.0's
+   6 (internal record of 2026-11-16, decision of 2026-11-16): function_parameters_40.rs, F&O 4.0's
    parameter names and default texts by arity run
-   (EMIT-FUNCTION-PARAMETERS-40), for the port's keyword arguments.")
+   (EMIT-FUNCTION-PARAMETERS-40), for the port's keyword arguments. 7
+   (internal record of 2026-12-12, decision of 2026-12-12): case_mapping.rs's UNICODE_VERSION and FOLD
+   (full case folding), and its CASED / CASE_IGNORABLE from the owned bits,
+   all read through SWIFT-EMIT::CASE-MAPPING-TABLES, as the Swift port's
+   CaseMapping.generated.swift is.")
 
 (defparameter *default-output-root*
   (merge-pathnames "rust-xml-vocabularies/crates/xdm-generated/src/"
@@ -263,14 +267,19 @@
     (format stream "    /// The spec family the code belongs to (`fo`, `xp`, `xt`, …).~%")
     (format stream "    pub family: &'static str,~%")
     (format stream "    pub gloss: &'static str,~%")
+    (format stream "    /// Whose code it is: `recommendation` (a W3C specification defines it),~%")
+    (format stream "    /// or the W3C test suite that expects it where no specification names one~%")
+    (format stream "    /// (`w3c-xslt30-test-suite`: XTDE3086, decision of 2026-12-05).~%")
+    (format stream "    pub source: &'static str,~%")
     (format stream "}~%~%")
     (format stream "/// Every code, sorted; the kernel's own errors must name one of these.~%")
     (format stream "pub const SPEC_CODES: &[SpecCode] = &[~%")
     (dolist (row codes)
-      (destructuring-bind (code family gloss) row
-        (format stream "    SpecCode { code: ~a, family: ~a, gloss: ~a },~%"
+      (destructuring-bind (code family gloss &key (source :recommendation)) row
+        (format stream "    SpecCode { code: ~a, family: ~a, gloss: ~a, source: ~a },~%"
                 (rust-string code) (rust-string (string-downcase (symbol-name family)))
-                (rust-string (one-line gloss)))))
+                (rust-string (one-line gloss))
+                (rust-string (string-downcase (symbol-name source))))))
     (format stream "];~%~%")
     (format stream "/// The declared code spelled CODE, if any.~%")
     (format stream "pub fn spec_code(code: &str) -> Option<&'static SpecCode> {~%")
@@ -432,7 +441,7 @@
 (defun rust-item-type (item-type)
   (cond
     ;; a kind test with a name (swift-emit::kind-test-name): NamedNode
-    ;; since emitter version 4 (internal record plan-0105 S3)
+    ;; since emitter version 4 (internal record of 2026-11-06 S3)
     ((and (eq (first item-type) :kind-test) (swift-emit::kind-test-name item-type))
      (destructuring-bind (uri . local) (swift-emit::kind-test-name item-type)
        (format nil "ItemType::NamedNode { kind: NodeKindTest::~a, namespace_uri: ~a, local_name: ~a }"
@@ -444,7 +453,7 @@
        (:empty-sequence "ItemType::EmptySequence")
        ;; 3.1's node() and 4.0's xnode() are Node(None); 4.0's node(), a
        ;; GNode, is GNode since emitter version 5
-       ;; (SWIFT-EMIT::*RENDER-VERSION*, internal record plan-0149 S2)
+       ;; (SWIFT-EMIT::*RENDER-VERSION*, internal record of 2026-11-09 S2)
        (:node (if (eq swift-emit::*render-version* :|4.0|) "ItemType::GNode" "ItemType::Node(None)"))
        (:xnode "ItemType::Node(None)")
        (:element "ItemType::Node(Some(NodeKindTest::Element))")
@@ -463,9 +472,9 @@
                  (mapcar #'rust-sequence-type (second item-type))
                  (rust-sequence-type (third item-type)))))
     ;; (:map-test) map(*); (:map-test KEY VALUE) map(K, V), K an atomic
-    ;; type by its xs: local name (internal record plan-0096 S2, Rust plan-0093 S3)
+    ;; type by its xs: local name (internal record of 2026-11-06 S2, Rust plan-0093 S3)
     ;; a map keyed by a choice or an enumeration: MapKeyed since emitter
-    ;; version 5 (internal record plan-0149 S2), so MapTyped's rows keep their bytes
+    ;; version 5 (internal record of 2026-11-09 S2), so MapTyped's rows keep their bytes
     ((and (eq (first item-type) :map-test) (rest item-type)
           (not (eq (first (second item-type)) :atomic-type)))
      (format nil "ItemType::MapKeyed { key: &~a, value: &~a }"
@@ -482,7 +491,7 @@
      (if (rest item-type)
          (format nil "ItemType::ArrayTyped { member: &~a }" (rust-sequence-type (second item-type)))
          "ItemType::ArrayWildcard"))
-    ;; THE 4.0 ITEM FORMS and 3.1's none, since emitter version 5 (internal record plan-0149
+    ;; THE 4.0 ITEM FORMS and 3.1's none, since emitter version 5 (internal record of 2026-11-09
     ;; S2; David, Rust plan-0134 Q1), as swift-emit::swift-item-type writes
     ;; them: a choice its alternatives, an enumeration its strings
     ;; (swift-emit::enumeration-strings says why not xs:string), a labeled
@@ -505,7 +514,7 @@
 
 (defun rust-sequence-type (seq-type)
   ;; F&O 3.1's none (fn:error) as ItemType::NoneType since emitter version 5
-  ;; (SWIFT-EMIT::NONE-AS-SEQUENCE-TYPE, internal record plan-0149 S2)
+  ;; (SWIFT-EMIT::NONE-AS-SEQUENCE-TYPE, internal record of 2026-11-09 S2)
   (let ((seq-type (swift-emit::none-as-sequence-type seq-type)))
     (format nil "SequenceType { item: ~a, occurrence: ~a }"
             (rust-item-type (second seq-type))
@@ -518,7 +527,7 @@
   "CONST-NAME, the keys a signature table leaves out with their reasons:
    LEFT-OUT is ((KEY REASONS) …) (SWIFT-EMIT::UNRENDERABLE-REASONS), sorted
    by key, each reason list joined by a space, after a gloss of every reason
-   named — the Swift tables' leftOut (internal record plan-0105 S1; Swift plan-0100 Q3)."
+   named — the Swift tables' leftOut (internal record of 2026-11-06 S1; Swift plan-0100 Q3)."
   (let ((named (sort (remove-duplicates (loop for (nil reasons) in left-out append reasons)
                                         :test #'string=)
                      #'string<)))
@@ -544,7 +553,7 @@
   (let* ((rows (swift-emit::function-table-rows))
          (languages (swift-emit::function-table-languages rows))
          (fn-uri "http://www.w3.org/2005/xpath-functions"))
-    ;; the language column (internal record plan-0054 S2): swift-emit's reading, one key per row
+    ;; the language column (internal record of 2026-10-30 S2): swift-emit's reading, one key per row
     (emit-str-enum stream "FoLanguage"
                    "Which F&O catalogues declare a row's name at its arity, read from the engine's tables derived from F&O 3.1 and F&O 4.0. A 3.1 static context has no `Fo40Only` row (XPath 3.1 §3.1.5.1: XPST0017)."
                    (loop for (key spelling) in swift-emit::+function-languages+
@@ -611,7 +620,7 @@
     (format stream "    /// map(K, V): K by xs: local name.~%    MapTyped { key: &'static str, value: &'static SequenceType },~%")
     (format stream "    /// array(*).~%    ArrayWildcard,~%")
     (format stream "    ArrayTyped { member: &'static SequenceType },~%")
-    ;; since emitter version 5 (internal record plan-0149 S2; David, Rust plan-0134 Q1)
+    ;; since emitter version 5 (internal record of 2026-11-09 S2; David, Rust plan-0134 Q1)
     (format stream "    /// map(K, V) whose K is not an atomic type's name: a choice or an enumeration.~%")
     (format stream "    MapKeyed { key: &'static ItemType, value: &'static SequenceType },~%")
     (format stream "    /// A choice item type, (A | B | ...): matches an item any alternative matches.~%")
@@ -639,7 +648,7 @@
           (left-out nil))
       ;; F&O 3.1's rows of all four callable namespaces and the XSLT rows
       ;; declared as written (swift-emit::fo31-signature-entries, emitter
-      ;; version 5, internal record plan-0149 S2); fn:error's none is ItemType::NoneType.
+      ;; version 5, internal record of 2026-11-09 S2); fn:error's none is ItemType::NoneType.
       ;; One admission judgment for both emitters
       ;; (swift-emit::exportable-signature-p)
       (dolist (entry (swift-emit::fo31-signature-entries))
@@ -680,7 +689,7 @@
       (format stream "pub const SIGNATURE_INDEX_BY_ID: &[Option<usize>] = &[~%")
       (dolist (row rows)
         (destructuring-bind (uri local low high) row
-          ;; every namespace of the index since emitter version 5 (internal record plan-0149 S2)
+          ;; every namespace of the index since emitter version 5 (internal record of 2026-11-09 S2)
           (let* ((prefix (car (rassoc uri swift-emit::+fo-prefix-namespaces+ :test #'string=)))
                  (index (and prefix high
                              (position (swift-emit::signature-key prefix local low) sigs :key #'first :test #'string=))))
@@ -706,7 +715,7 @@
    SWIFT-EMIT::FO40-SIGNATURE-ENTRIES answers, carried as
    FUNCTION_SIGNATURES' 3.1 rows are (SWIFT-EMIT::EXPORTABLE-SIGNATURE-P,
    each type read by SWIFT-EMIT::FO40-DECLARED-TYPE), in function_table.rs's
-   types, so a port can have a 4.0 static context (internal record plan-0096 S2b, Rust
+   types, so a port can have a 4.0 static context (internal record of 2026-11-06 S2b, Rust
    plan-0093 Q4). The same rows as FunctionSignaturesFO40.generated.swift."
   (banner stream "Declared signatures of F&O 4.0 (fn:, map:, array:, math:, xs:), as sequence types.")
   (format stream "// CL's F&O 4.0 signature index: for every arity F&O 4.0 declares a fn:,~%")
@@ -726,7 +735,7 @@
           (sigs '())
           (left-out '())
           ;; node() a GNode under 4.0 (swift-emit::*render-version*,
-          ;; internal record plan-0149 S2): every rendering below is inside this binding
+          ;; internal record of 2026-11-09 S2): every rendering below is inside this binding
           (swift-emit::*render-version* :|4.0|))
       (dolist (entry fixed)
         (unless (swift-emit::exportable-signature-p entry :parse parse)
@@ -767,7 +776,7 @@
    declares with a fixed arity range, each run of arities whose calls bind
    to the same declared parameters, as (NAME, DEFAULT) in declaration
    order: NAME without its `$', DEFAULT the default value expression's text
-   or None for a required parameter (cl internal record plan-0341, Rust internal record plan-0175 G2). Each
+   or None for a required parameter (cl internal record of 2026-11-16, Rust internal record of 2026-11-10 G2). Each
    arity is answered by the engine's own reader,
    EVAL::FN-40-SIGNATURE-PARAMETERS — the last row of a name whose range
    includes it, as EVAL::KEYWORD-CALL-POSITIONAL-ARGUMENTS asks — so the
@@ -855,8 +864,14 @@
 
 (defun emit-normalization (stream)
   "Unicode Normalization Form C, as three tables DERIVED FROM THE IMAGE
-   rather than transcribed: the host Lisp's own Unicode data answers
-   every question and this prints the answers.
+   rather than transcribed: the engine's OWNED Unicode database
+   (OWNED-UNICODE-DATABASE, at +OWNED-UNICODE-VERSION+, the version the
+   engine's own normalisation answers at: OWNED-NORMALIZE) answers every
+   question and this prints the answers. Until internal record of 2026-12-12 (internal record of 2026-12-12 R1) the
+   host Lisp's SB-UNICODE answered, at its own version (15.0 on SBCL
+   2.6.9), so the port normalised at 15.0 while the engine answered at
+   18.0.0; the derivation is unchanged, and the rows it adds are the
+   characters 16.0 to 18.0 assigned.
 
    WHY THE KERNEL NEEDS THEM. Serialization 3.1 §6.1.13 / §7.4.12 escape
    a URI attribute value's non-ASCII characters, and HTML 4.01 B.2.1's
@@ -882,16 +897,18 @@
        them — 90 of the 779 two-character decompositions are excluded,
        and none of them is named in this file."
   (banner stream "Unicode Normalization Form C: decomposition, combining class, composition.")
-  (format stream "//! Derived from the host Lisp's Unicode data by tools/emit-rust.lisp.~%")
+  (format stream "//! Derived from the engine's owned Unicode ~a database by tools/emit-rust.lisp.~%"
+          cl-xml-vocabularies/unicode:+owned-unicode-version+)
   (format stream "//! The algorithm over them is `xdm::unicode::nfc`.~%~%")
-  (let ((decomps '()) (classes '()) (pairs '()))
+  (let ((decomps '()) (classes '()) (pairs '())
+        (db (cl-xml-vocabularies/unicode:owned-unicode-database)))
     (dotimes (cp #x110000)
       (unless (<= #xD800 cp #xDFFF)
         (let ((ch (code-char cp)))
           (when ch
-            (let ((class (or (ignore-errors (sb-unicode:combining-class ch)) 0)))
+            (let ((class (or (ignore-errors (cl-xml-vocabularies/unicode:combining-class cp db)) 0)))
               (when (plusp class) (push (cons cp class) classes)))
-            (let ((nfd (ignore-errors (sb-unicode:normalize-string (string ch) :nfd))))
+            (let ((nfd (ignore-errors (cl-xml-vocabularies/unicode:owned-normalize (string ch) :nfd))))
               (when (and nfd (not (string= nfd (string ch))) (not (<= #xAC00 cp #xD7A3)))
                 (push (cons cp (map 'list #'char-code nfd)) decomps)
                 ;; The composition PAIR is the single-step one, which the
@@ -901,10 +918,10 @@
                 ;; and keep the pair only when the whole thing answers
                 ;; this character — which also drops the exclusions,
                 ;; without a list of them.
-                (let* ((prefix (sb-unicode:normalize-string (subseq nfd 0 (1- (length nfd))) :nfc))
+                (let* ((prefix (cl-xml-vocabularies/unicode:owned-normalize (subseq nfd 0 (1- (length nfd))) :nfc))
                        (last-ch (char nfd (1- (length nfd)))))
                   (when (= 1 (length prefix))
-                    (let ((back (sb-unicode:normalize-string
+                    (let ((back (cl-xml-vocabularies/unicode:owned-normalize
                                  (coerce (list (char prefix 0) last-ch) 'string)
                                  :nfc)))
                       (when (and (= 1 (length back)) (char= (char back 0) ch))
@@ -937,68 +954,54 @@
     (format stream "];~%")))
 
 (defun emit-case-mapping (stream)
-  "fn:upper-case / fn:lower-case (F&O 3.1 §5.4.7-8) as tables ASKED OF THE
-   ENGINE: each row is what CL-XML-VOCABULARIES/TEXT answers for that one
-   character, so the kernel agrees with the engine by construction.
+  "fn:upper-case / fn:lower-case (F&O 3.1 §5.4.7-8) and full case folding as
+   tables ASKED OF THE ENGINE, at its owned Unicode version: the rows of
+   SWIFT-EMIT::CASE-MAPPING-TABLES, the one reading both ports receive (the
+   Swift port's CaseMapping.generated.swift carries the same rows in the same
+   order).
 
    WHY NOT RUST'S OWN to_uppercase. F&O leaves the Unicode version
    implementation-defined, and the two implementations were measured at
    different ones (2026-09-23): over every code point, 55 characters map
-   differently in each direction — Garay, U+16EA0.., U+A7CB and the rest of
-   Unicode 16's additions, which rustc 1.97 knows and the engine's tables do
-   not. Neither answer is wrong; a kernel on std would simply change its
-   answers with the toolchain, and the ratchet would find it on someone
-   else's schedule.
+   differently in each direction. Neither answer is wrong; a kernel on std
+   would simply change its answers with the toolchain, and the ratchet would
+   find it on someone else's schedule.
 
    THE TABLES:
      UPPERCASE / LOWERCASE — every character whose full mapping is not
-       itself, with the expansion (ß is SS). Asked one character at a
-       time, which is the whole mapping: the engine's only
-       locale-insensitive CONTEXT is Final_Sigma, and a lone Σ is not at
-       the end of a word.
-     CASED / CASE_IGNORABLE — the two properties Final_Sigma reads
-       (Unicode §3.13: Σ is ς when a cased letter precedes it across
-       case-ignorable characters and none follows it across them), as
-       sorted inclusive ranges. These come from SB-UNICODE's predicates
-       directly, because they are exactly what the engine's delegate —
-       SB-UNICODE:LOWERCASE — consults, and there is no answer of the
-       engine's own to ask them through."
-  (banner stream "Unicode full case mapping, and the two properties Final_Sigma reads.")
-  (format stream "//! Derived from the engine's own case mapping by tools/emit-rust.lisp.~%")
-  (format stream "//! The algorithm over them is `xdm::unicode::{upper_case, lower_case}`.~%~%")
-  (let ((upper '()) (lower '()) (cased '()) (ignorable '()))
-    (flet ((note-range (cp list)
-             ;; LIST holds (start . end) newest first; extend or open one.
-             (if (and list (= (cdr (first list)) (1- cp)))
-                 (progn (setf (cdr (first list)) cp) list)
-                 (cons (cons cp cp) list))))
-      (dotimes (cp #x110000)
-        (unless (<= #xD800 cp #xDFFF)
-          (let ((ch (code-char cp)))
-            (when ch
-              (let* ((s (string ch))
-                     (u (cl-xml-vocabularies/text:to-upper-case s))
-                     (l (cl-xml-vocabularies/text:to-lower-case s)))
-                (unless (string= u s) (push (cons cp (map 'list #'char-code u)) upper))
-                (unless (string= l s) (push (cons cp (map 'list #'char-code l)) lower)))
-              (when (sb-unicode:cased-p ch) (setf cased (note-range cp cased)))
-              (when (sb-unicode:case-ignorable-p ch) (setf ignorable (note-range cp ignorable))))))))
+       itself, with the expansion (ß is SS), asked one character at a time.
+     CASED / CASE_IGNORABLE — the two properties Final_Sigma reads (Unicode
+       §3.13), as sorted inclusive ranges, from the OWNED bits the engine's
+       own Final_Sigma reads. Until internal record of 2026-12-12 they came from SB-UNICODE, at
+       the host SBCL's Unicode (15.0 on 2.6.9) beside mappings at the owned
+       18.0.0.
+     FOLD — full case folding (CaseFolding C and F), for fn:lang's caseless
+       default match (F&O 3.1 §13.4)."
+  (let ((tables (swift-emit::case-mapping-tables)))
+    (banner stream "Unicode full case mapping, full case folding, and the two properties Final_Sigma reads.")
+    (format stream "//! Derived from the engine's own case mapping by tools/emit-rust.lisp.~%")
+    (format stream "//! The algorithm over them is `xdm::unicode::{upper_case, lower_case}`.~%~%")
+    (format stream "/// The Unicode version every table answers at: the engine's owned version.~%")
+    (format stream "pub const UNICODE_VERSION: &str = ~a;~%~%" (rust-string (getf tables :version)))
     (flet ((mapping (name doc rows)
              (format stream "/// ~a~%" doc)
              (format stream "pub const ~a: &[(u32, &[u32])] = &[~%" name)
-             (dolist (row (reverse rows))
+             (dolist (row rows)
                (format stream "    (0x~4,'0X, &[~{0x~4,'0X~^, ~}]),~%" (car row) (cdr row)))
              (format stream "];~%~%"))
            (ranges (name doc rows)
              (format stream "/// ~a~%" doc)
              (format stream "pub const ~a: &[(u32, u32)] = &[~%" name)
-             (dolist (row (reverse rows))
+             (dolist (row rows)
                (format stream "    (0x~4,'0X, 0x~4,'0X),~%" (car row) (cdr row)))
              (format stream "];~%~%")))
-      (mapping "UPPERCASE" "Every character whose full uppercase is not itself, sorted." upper)
-      (mapping "LOWERCASE" "Every character whose full lowercase (out of context) is not itself, sorted." lower)
-      (ranges "CASED" "Unicode `Cased`, as sorted inclusive ranges." cased)
-      (ranges "CASE_IGNORABLE" "Unicode `Case_Ignorable`, as sorted inclusive ranges." ignorable))))
+      (mapping "UPPERCASE" "Every character whose full uppercase is not itself, sorted." (getf tables :upper))
+      (mapping "LOWERCASE" "Every character whose full lowercase (out of context) is not itself, sorted."
+               (getf tables :lower))
+      (ranges "CASED" "Unicode `Cased`, as sorted inclusive ranges." (getf tables :cased))
+      (ranges "CASE_IGNORABLE" "Unicode `Case_Ignorable`, as sorted inclusive ranges." (getf tables :case-ignorable))
+      (mapping "FOLD" "Every character whose full case folding (CaseFolding C and F) is not itself, sorted."
+               (getf tables :fold)))))
 
 ;;; ===================================================================
 ;;; lib.rs and the driver
@@ -1012,9 +1015,9 @@
     ("collation" . emit-collation-capabilities)
     ("atomic_types" . emit-atomic-types)
     ("function_table" . emit-function-table)
-    ;; CL's F&O 4.0 signature index (internal record plan-0096 S2b)
+    ;; CL's F&O 4.0 signature index (internal record of 2026-11-06 S2b)
     ("function_signatures_40" . emit-function-signatures-40)
-    ;; its parameter names and default texts, for keyword arguments (internal record plan-0341)
+    ;; its parameter names and default texts, for keyword arguments (internal record of 2026-11-16)
     ("function_parameters_40" . emit-function-parameters-40)
     ("operator_table" . emit-operator-table)
     ("normalization" . emit-normalization)

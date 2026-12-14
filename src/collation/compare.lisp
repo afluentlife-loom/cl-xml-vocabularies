@@ -8,12 +8,12 @@
 ;;; Collation table — codepoint → list of (primary secondary tertiary) weights
 ;;; ===================================================================
 
-(defvar *collation-table* (make-hash-table :test 'eql :synchronized t)
+(defvar *collation-table* (host:make-hash-table* :test 'eql :synchronized t)
   "Codepoint -> list of collation elements (P S T V): the three UCA
    weights and the VARIABLE flag, from the generated CLDR-root tables.
    Synchronized because ENSURE-COLLATION-LOADED fills it at the first
    comparison, and two threads' first comparisons fill it at once
-   (internal record plan-0507; a loop of UCA compares measured 10% slower for it).")
+   (internal record of 2026-11-24; a loop of UCA compares measured 10% slower for it).")
 
 (defvar *collation-uca-version* nil
   "The UCA version the loaded tables implement — `@version' of the
@@ -105,14 +105,14 @@
 
 (defun unicode-casefold (s)
   "S lower-cased as fn:lower-case does it — the Unicode Default Case
-   Algorithm's full lowercase mapping, SB-UNICODE:LOWERCASE, the call
-   TEXT:TO-LOWER-CASE (fn:lower-case's owner) makes; called directly
-   because this system loads before the text layer. The key of the Unicode
+   Algorithm's full lowercase mapping in the engine's owned Unicode
+   (TEXT:OWNED-LOWER-CASE, the call TEXT:TO-LOWER-CASE, fn:lower-case's
+   owner, makes; internal record of 2026-12-08). The key of the Unicode
    case-insensitive collation: spec:fn-40#unicode-case-insensitive-collation “The Unicode case-insensitive collation” The Unicode case-insensitive
    collation, `For any two strings $A and $B, the result of the comparison
    fn:compare($A, $B, $UCI) is defined to be the same as the result of
    fn:compare(lower-case($A), lower-case($B), $UCC).'"
-  (sb-unicode:lowercase s))
+  (cl-xml-vocabularies/text:owned-lower-case s))
 
 (defun unicode-unit-casefold (s)
   "S folded one codepoint at a time for substring matching under the
@@ -216,11 +216,16 @@
    `punct'); `space' narrows that to whitespace, `symbol' and
    `currency' widen it to the corresponding general categories."
   (let ((flag (= (fourth element) 1)))
-    (ecase (collation-max-variable coll)
-      (:punct flag)
-      (:space (and flag (member (sb-unicode:general-category ch) '(:zs :zl :zp :cc))))
-      (:symbol (or flag (member (sb-unicode:general-category ch) '(:sm :so :sk))))
-      (:currency (or flag (member (sb-unicode:general-category ch) '(:sm :so :sk :sc)))))))
+    (flet ((in (&rest categories)
+             ;; the owned version's category, as collation's case and normalisation (internal record of 2026-12-10)
+             (member (cl-xml-vocabularies/text:general-category
+                      (char-code ch) (cl-xml-vocabularies/text:owned-unicode-database))
+                     categories :test #'string=)))
+      (ecase (collation-max-variable coll)
+        (:punct flag)
+        (:space (and flag (in "Zs" "Zl" "Zp" "Cc")))
+        (:symbol (or flag (in "Sm" "So" "Sk")))
+        (:currency (or flag (in "Sm" "So" "Sk" "Sc")))))))
 
 (defun %upper-element-p (element)
   "DUCET/CLDR encode case in the tertiary weight: 0002 for lowercase
@@ -229,20 +234,41 @@
   (let ((tert (third element)))
     (and (>= tert #x08) (< tert #x10))))
 
+(defun %numeric-digit-value (ch)
+  "CH's decimal digit value (0-9) when it is a decimal digit — General_Category
+   Nd — in the owned Unicode database, else NIL: what numeric=yes reads as a
+   digit. F&O 3.1 §5.3.3 says only `a sequence of consecutive digits is
+   interpreted as a number'; its parameters are LDML's (UTS #35), whose numeric
+   setting takes the decimal digits (Nd) by numeric value. Asked of the database
+   the rest of collation asks (%VARIABLE-P), not of the host Lisp's DIGIT-CHAR-P,
+   which on SBCL (Unicode 15.0) misses U+0660 ARABIC-INDIC DIGIT ZERO and every
+   digit encoded since (internal record of 2026-12-12)."
+  (cl-xml-vocabularies/text:decimal-digit-value
+   (char-code ch) (cl-xml-vocabularies/text:owned-unicode-database)))
+
 (defun %numeric-run-elements (digits)
-  "The elements for a run of decimal DIGITS under numeric=yes: the
-   run compares by VALUE. Leading zeros are dropped, then two elements
-   lead — the primary of DIGIT ZERO, and that primary plus the number
-   of significant digits — followed by each digit's own elements. Two
-   runs therefore compare first by length (more digits, larger value)
-   and then digit by digit; `Chap2' < `Chap10' (QT3 compare-034)."
-  (let* ((stripped (string-left-trim "0" digits))
-         (stripped (if (zerop (length stripped)) "0" stripped))
+  "The elements for a run of decimal DIGITS (%NUMERIC-DIGIT-VALUE: Nd, any
+   family) under numeric=yes: the run compares by VALUE. Leading digits of value
+   0 are dropped — in any family, `٠٢' as `2' — keeping the last when every
+   digit is 0; then two elements lead — the primary of DIGIT ZERO, and that
+   primary plus the number of significant digits — followed by each digit's own
+   elements, or, for a digit the table does not list (one newer than its UCA
+   version), the ASCII digit's of the same value. Two runs therefore compare
+   first by length (more digits, larger value) and then digit by digit; `Chap2'
+   < `Chap10' (QT3 compare-034), `a٢' < `a١٠'."
+  (let* ((lead (or (position-if-not (lambda (d) (eql 0 (%numeric-digit-value d))) digits)
+                   (1- (length digits))))
+         (stripped (subseq digits lead))
          (zero (first (char-elements #\0)))
          (p0 (first zero)))
     (append (list (list p0 #x20 #x2 0)
                   (list (+ p0 (min 200 (length stripped))) #x20 #x2 0))
-            (loop for d across stripped append (char-elements d)))))
+            (loop for d across stripped
+                  append (multiple-value-bind (elements found)
+                             (gethash (char-code d) *collation-table*)
+                           (if found
+                               elements
+                               (char-elements (digit-char (%numeric-digit-value d)))))))))
 
 (defun string-elements (s coll)
   "The collation elements of S under COLL, as a list of
@@ -254,9 +280,9 @@
                   ;; a tailoring names PRECOMPOSED characters (sv's å, ä,
                   ;; ö): NFC first, so a decomposed spelling — canonically
                   ;; equivalent — meets the same entry
-                  (sb-unicode:normalize-string s :nfc))
+                  (cl-xml-vocabularies/text:owned-normalize s :nfc))
                  ((collation-normalization coll)
-                  (sb-unicode:normalize-string s :nfd))
+                  (cl-xml-vocabularies/text:owned-normalize s :nfd))
                  (t s)))
         (table (let ((tl (collation-tailoring coll))) (and tl (tailoring-table tl))))
         (out nil)
@@ -264,8 +290,8 @@
         (n (length s)))
     (loop while (< i n)
           do (let ((ch (char s i)))
-               (if (and (collation-numeric coll) (digit-char-p ch))
-                   (let* ((j (or (position-if-not #'digit-char-p s :start i) n))
+               (if (and (collation-numeric coll) (%numeric-digit-value ch))
+                   (let* ((j (or (position-if-not #'%numeric-digit-value s :start i) n))
                           (elements (%numeric-run-elements (subseq s i j)))
                           (count (length elements)))
                      (loop for e in elements for k from 0
@@ -369,7 +395,7 @@
            ;; identical — the NFD codepoints
            (when (>= limit 5)
              (write-char (code-char 0) out)
-             (loop for c across (sb-unicode:normalize-string s :nfd)
+             (loop for c across (cl-xml-vocabularies/text:owned-normalize s :nfd)
                    do (write-char (code-char (1+ (char-code c))) out))))
          (get-output-stream-string out))))))
 
@@ -888,11 +914,11 @@
 ;;; That component lives HERE, beneath eval/fn/xslt/xquery, because
 ;;; every one of them reads it and none of them may own it.
 
-(defvar *collation-cache* (make-hash-table :test 'equal :synchronized t)
+(defvar *collation-cache* (host:make-hash-table* :test 'equal :synchronized t)
   "URI -> COLLATION. Resolution is pure in the URI, so caching is
    safe; an unsupported URI is NOT cached (it signals every time,
    which is what a refusal should do). Synchronized because evaluations
-   on several threads resolve at once (internal record plan-0507).")
+   on several threads resolve at once (internal record of 2026-11-24).")
 
 (defun %relative-uri-p (uri)
   "A URI reference with no scheme — RFC 3986 §4.2. The scheme, if
@@ -950,7 +976,7 @@
                          :status status
                          ;; interned, so worth a sort-key memo
                          ;; (COLLATION-SORT-KEY)
-                         :key-cache (make-hash-table :test 'equal :synchronized t)
+                         :key-cache (host:make-hash-table* :test 'equal :synchronized t)
                          options)))))))
 
 (defvar *default-collation* nil

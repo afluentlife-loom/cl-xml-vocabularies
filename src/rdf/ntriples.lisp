@@ -1,6 +1,6 @@
 ;;;; ntriples.lisp — N-Triples 1.1 parser + serializer.
 ;;;;
-;;;; W3C Recommendation: https://www.w3.org/TR/n-triples/
+;;;; W3C Recommendation: spec:ntriples#sec-n-triples-language “N-Triples Language”
 ;;;;
 ;;;; ───────────────────────────────────────────────────────────────────
 ;;;; Format summary (N-Triples 1.1)
@@ -15,7 +15,7 @@
 ;;;; - Comments: line starts with '#' (after optional whitespace).
 ;;;; - Blank lines: ignored.
 ;;;;
-;;;; Literal escape sequences (per N-Triples 1.1 §7, ECHAR):
+;;;; Literal escape sequences (spec:ntriples#grammar-production-ECHAR “ECHAR”):
 ;;;;   \" \\ \n \r \t \b \f
 ;;;;   \uXXXX (4 hex digits)
 ;;;;   \UXXXXXXXX (8 hex digits)
@@ -79,11 +79,23 @@
      (cond
        ((literal-language term)
         (write-char #\@ stream)
-        (write-string (literal-language term) stream))
+        (write-string (literal-language term) stream)
+        (when (literal-direction term)   ; `@en--ltr' (internal record of 2026-12-08)
+          (write-string "--" stream)
+          (write-string (literal-direction term) stream)))
        ((not (string= (literal-datatype term) +xsd-string+))
         (write-string "^^<" stream)
         (write-string (literal-datatype term) stream)
         (write-char #\> stream))))
+    ;; RDF 1.2 triple term `<<( s p o )>>' (internal record of 2026-12-07)
+    ((triple-p term)
+     (write-string "<<( " stream)
+     (emit-term (triple-subject term) stream)
+     (write-char #\Space stream)
+     (emit-term (triple-predicate term) stream)
+     (write-char #\Space stream)
+     (emit-term (triple-object term) stream)
+     (write-string " )>>" stream))
     (t (error 'rdf-error
               :message (format nil "emit-term: unknown term type ~S" term)))))
 
@@ -139,8 +151,10 @@
   (incf (nc-pos c)))
 
 (defun nc-skip-whitespace (c)
-  ;; N-Triples 1.1 grammar §2: WS ::= #x20 | #x9 | #xD | #xA — space,
-  ;; tab, CR, LF all count as whitespace. Strict line-orientation is
+  ;; N-Triples' white space is tab and space, and CR and LF are EOL
+  ;; (spec:ntriples#n-triples-grammar “White space (tab U+0009 or space U+0020)”;
+  ;; until internal record of 2026-12-08 this cited a `WS ::=' N-Triples does not have). All
+  ;; four are skipped here: line-orientation is
   ;; enforced at the read-line level, but trailing CR (when CL's
   ;; read-line strips LF but leaves CR on CRLF input) must still be
   ;; skipped here so blank-line detection works.
@@ -159,7 +173,7 @@
 
 (defun nt-iri-has-scheme-p (iri)
   "True iff IRI begins with `scheme:` per RFC 3986 §3.1. N-Triples
-   N-Triples 1.1 §2.2 requires absolute IRIs — no relative references."
+   spec:ntriples#sec-iri “IRIs may be written only as absolute IRIs” — no relative references."
   (let ((colon (position #\: iri)))
     (and colon (plusp colon)
          (alpha-char-p (char iri 0))
@@ -171,14 +185,14 @@
 (defun parse-iri (cursor)
   "Parse <iri> from CURSOR's current position. Returns the IRI
    string with UCHAR escapes (\\uXXXX, \\UXXXXXXXX) decoded to
-   their codepoints, per N-Triples 1.1 §2 IRIREF production.
+   their codepoints, per spec:ntriples#grammar-production-IRIREF “IRIREF”.
 
    Per the spec, IRIREFs accept UCHAR but NOT ECHAR — so \\n / \\t /
    \\\" and friends are NOT escape sequences inside IRIs. Only
    Unicode codepoint escapes are handled. CURSOR is advanced past
    the closing '>'.
 
-   Validation per N-Triples 1.1 §2.2 / RFC 3987:
+   Validation per spec:ntriples#sec-iri “IRIs” / RFC 3987:
    - Forbidden unescaped chars: space, tab, CR, LF, `<`, `\"`, `{`,
      `}`, `|`, `^`, `` ` ``, all controls 0x00-0x20.
    - Result must be an absolute IRI (have a scheme); no relatives."
@@ -241,7 +255,9 @@
                             '(#\Space #\Tab #\Return #\Newline
                               ;; `:` not a PN_CHAR — terminates label
                               ;; here so `_:abc:def` becomes invalid.
-                              #\. #\< #\> #\" #\:)))
+                              #\. #\< #\> #\" #\:
+                              ;; nor `)': `<<(_:a :p _:b)>>' (internal record of 2026-12-07)
+                              #\))))
           do (nc-advance cursor))
     (let ((label (subseq (nc-line cursor) start (nc-pos cursor))))
       (when (zerop (length label))
@@ -253,6 +269,26 @@
           (nc-error cursor
                     "invalid blank-node label start char: ~A" c0)))
       (make-blank-node :label label))))
+
+(defun nc-read-lang-tag (cursor)
+  "Cursor after a literal's `@': read to the end of the tag and return
+   (values LANGUAGE DIRECTION) by the readers' one rule, SPLIT-LANG-DIR —
+   `@en--ltr' read, `@en--unk', `@en--LTR', `@cantbethislong' and an empty
+   tag refused (internal record of 2026-12-08; it subsumes the first-letter and character
+   checks this reader made before)."
+  (let ((start (nc-pos cursor)))
+    (loop until (or (nc-eof-p cursor)
+                    (member (nc-peek cursor) '(#\Space #\Tab #\Return #\Newline #\.)))
+          do (nc-advance cursor))
+    (handler-case (split-lang-dir (subseq (nc-line cursor) start (nc-pos cursor)))
+      (rdf-error (e) (nc-error cursor "~A" (rdf-error-message e))))))
+
+(defun nc-checked-datatype (cursor datatype-iri)
+  "DATATYPE-IRI, or an N-Triples syntax error at CURSOR when it is
+   rdf:langString or rdf:dirLangString, which need a tag
+   (CHECK-LITERAL-DATATYPE; internal record of 2026-12-08)."
+  (handler-case (check-literal-datatype datatype-iri)
+    (rdf-error (e) (nc-error cursor "~A" (rdf-error-message e)))))
 
 (defun parse-literal (cursor)
   "Parse a literal — \"lexical-form\" plus optional ^^<datatype>
@@ -298,31 +334,12 @@
          (unless (eql (nc-peek cursor) #\^)
            (nc-error cursor "expected '^^' after literal"))
          (nc-advance cursor)
-         (typed-literal lex (parse-iri cursor)))
+         (typed-literal lex (nc-checked-datatype cursor (parse-iri cursor))))
         ((and (not (nc-eof-p cursor))
               (eql (nc-peek cursor) #\@))
          (nc-advance cursor)
-         (let ((start (nc-pos cursor)))
-           (loop until (or (nc-eof-p cursor)
-                           (member (nc-peek cursor)
-                                   '(#\Space #\Tab #\Return #\Newline #\.)))
-                 do (nc-advance cursor))
-           (let ((tag (subseq (nc-line cursor) start (nc-pos cursor))))
-             (when (zerop (length tag))
-               (nc-error cursor "empty language tag"))
-             ;; BCP-47 §2.1: lang tag starts with letter; each subtag
-             ;; after `-` starts with alpha+digit, separator is `-`.
-             ;; Simple validation: first char must be alpha; later
-             ;; chars are alpha+digit+`-`.
-             (unless (alpha-char-p (char tag 0))
-               (nc-error cursor
-                         "invalid language tag (must start with letter): ~A"
-                         tag))
-             (loop for c across tag
-                   unless (or (alpha-char-p c) (digit-char-p c) (eql c #\-))
-                     do (nc-error cursor
-                                  "invalid char in language tag: ~A" c))
-             (lang-literal lex tag))))
+         (multiple-value-bind (language direction) (nc-read-lang-tag cursor)
+           (lang-literal lex language direction)))
         (t (plain-literal lex))))))
 
 (defun read-hex-char (cursor n)
@@ -342,16 +359,59 @@
       (code-char codepoint))))
 
 (defun parse-term (cursor)
-  "Parse one RDF term (IRI / bnode / literal) from CURSOR."
+  "Parse one RDF term (IRI / bnode / literal / RDF 1.2 triple term
+   `<<( s p o )>>') from CURSOR."
   (nc-skip-whitespace cursor)
   (when (nc-eof-p cursor)
     (nc-error cursor "expected term, got end of line"))
   (let ((ch (nc-peek cursor)))
     (cond
+      ((and (eql ch #\<)
+            (< (1+ (nc-pos cursor)) (length (nc-line cursor)))
+            (eql (char (nc-line cursor) (1+ (nc-pos cursor))) #\<))
+       (parse-triple-term cursor))
       ((eql ch #\<) (parse-iri cursor))
       ((eql ch #\_) (parse-blank-node cursor))
       ((eql ch #\") (parse-literal cursor))
       (t (nc-error cursor "expected term, got ~S" ch)))))
+
+(defun parse-triple-term (cursor)
+  "`<<( s p o )>>' at CURSOR: an RDF 1.2 triple term, the RDF:TRIPLE in
+   term position. Its subject is an IRI or a blank node, its predicate an
+   IRI, its object any term; `<<' without `(' — a reified triple — is no
+   N-Triples (the rdf12 rdf-n-triples syntax manifest's
+   ntriples12-bad-reified-*) (internal record of 2026-12-07)."
+  (let ((line (nc-line cursor)))
+    (flet ((expect (text)
+             (nc-skip-whitespace cursor)
+             (let ((end (+ (nc-pos cursor) (length text))))
+               (unless (and (<= end (length line))
+                            (string= text line :start2 (nc-pos cursor) :end2 end))
+                 (nc-error cursor "expected ~S" text))
+               (setf (nc-pos cursor) end))))
+      (expect "<<(")
+      (let* ((s (parse-term cursor))
+             (p (parse-term cursor))
+             (o (parse-term cursor)))
+        (unless (or (stringp s) (blank-node-p s))
+          (nc-error cursor "a triple term's subject is an IRI or a blank node; got ~S" s))
+        (unless (stringp p)
+          (nc-error cursor "a triple term's predicate is an IRI; got ~S" p))
+        (expect ")>>")
+        (make-triple :subject s :predicate p :object o)))))
+
+(defun nc-parse-statement (c)
+  "Subject, predicate and object at cursor C, as a triple: the part of a
+   line N-Triples and N-Quads share (internal record of 2026-12-08)."
+  (let* ((subj (parse-term c))
+         (pred (progn (nc-skip-whitespace c) (parse-term c)))
+         (obj  (progn (nc-skip-whitespace c) (parse-term c))))
+    (unless (stringp pred)
+      (nc-error c "predicate must be an IRI; got ~S" pred))
+    ;; RDF 1.2: a triple term is an object only (internal record of 2026-12-07)
+    (when (triple-p subj)
+      (nc-error c "a triple term is no subject"))
+    (make-triple :subject subj :predicate pred :object obj)))
 
 (defun parse-triple (line &optional (line-number 0))
   "Parse a single N-Triples line into a triple. LINE may have
@@ -364,15 +424,11 @@
       ((nc-eof-p c) nil)            ; blank line
       ((eql (nc-peek c) #\#) nil)   ; comment
       (t
-       (let* ((subj (parse-term c))
-              (pred (progn (nc-skip-whitespace c) (parse-term c)))
-              (obj  (progn (nc-skip-whitespace c) (parse-term c))))
+       (let ((triple (nc-parse-statement c)))
          (nc-skip-whitespace c)
          (unless (eql (nc-peek c) #\.)
            (nc-error c "expected '.' to terminate triple"))
-         (unless (stringp pred)
-           (nc-error c "predicate must be an IRI; got ~S" pred))
-         (make-triple :subject subj :predicate pred :object obj))))))
+         triple)))))
 
 (defun read-ntriples (stream)
   "Read all triples from STREAM (one per line). Returns a graph."
@@ -388,3 +444,62 @@
   "Parse N-Triples from a string. Returns a graph."
   (with-input-from-string (s str)
     (read-ntriples s)))
+
+;;; ===================================================================
+;;; N-Quads (internal record of 2026-12-08)
+;;; ===================================================================
+;;;
+;;; A line is an N-Triples statement and then, before its `.', an
+;;; optional graph label, an IRI or a blank node: read off the rdf11
+;;; rdf-n-quads and rdf12 rdf-n-quads/syntax manifests (nq-syntax-bad-
+;;; literal-*, nq-syntax-bad-quint-01; nquads12-*), no N-Quads text being
+;;; tracked. The terms are the N-Triples reader's, base direction and
+;;; triple terms included.
+(defun nc-graph-label (c)
+  "The graph label at cursor C, as READ-TRIG keys a named graph: an IRI
+   string, or a blank node as `_:label'."
+  (let ((g (parse-term c)))
+    (cond ((stringp g) g)
+          ((blank-node-p g) (concatenate 'string "_:" (blank-node-label g)))
+          (t (nc-error c "a graph label is an IRI or a blank node; got ~S" g)))))
+
+(defun parse-quad (line &optional (line-number 0))
+  "Parse a single N-Quads LINE. Returns (values TRIPLE GRAPH-LABEL) —
+   GRAPH-LABEL NIL for the default graph — or NIL for a blank or comment
+   line."
+  (let ((c (make-ntriples-cursor :line line :line-number line-number)))
+    (nc-skip-whitespace c)
+    (unless (or (nc-eof-p c) (eql (nc-peek c) #\#))
+      (let* ((triple (nc-parse-statement c))
+             (label (progn (nc-skip-whitespace c)
+                           (unless (eql (nc-peek c) #\.) (nc-graph-label c)))))
+        (nc-skip-whitespace c)
+        (unless (eql (nc-peek c) #\.)
+          (nc-error c "expected '.' to terminate quad"))
+        (values triple label)))))
+
+(defun nq-named-graph (label named)
+  "The graph NAMED (an alist label -> graph) holds for LABEL, made and
+   appended on first use. Returns (values GRAPH NAMED)."
+  (let ((entry (assoc label named :test #'string=)))
+    (if entry
+        (values (cdr entry) named)
+        (let ((g (make-graph nil)))
+          (values g (append named (list (cons label g))))))))
+
+(defun read-nquads (stream)
+  "Read all quads from STREAM (one per line). Returns a DATASET as
+   READ-TRIG builds it: the default graph, and the named graphs in order
+   of first use, keyed by IRI or `_:label'."
+  (let ((default (make-graph nil))
+        (named nil))
+    (loop for line = (read-line stream nil nil)
+          for ln from 1
+          while line
+          do (multiple-value-bind (triple label) (parse-quad line ln)
+               (cond ((null triple))
+                     ((null label) (graph-add default triple))
+                     (t (multiple-value-bind (g all) (nq-named-graph label named)
+                          (setf named all)
+                          (graph-add g triple))))))
+    (make-dataset :default-graph default :named-graphs named)))

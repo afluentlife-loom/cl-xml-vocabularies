@@ -1,7 +1,7 @@
 ;;;; tools/readme-performance.lisp — README.md's Performance numbers, written
-;;;; from ONE RECORDED RUN alone (internal record plan-0729 item 4, decision 1252): the
-;;;; four-engine XT-Speedo comparison's table, data/xt-speedo-run.tsv (internal record plan-0729's
-;;;; record.py over internal record plan-0644's harness: each case's verdict, end-to-end time and
+;;;; from ONE RECORDED RUN alone (internal record of 2026-12-03 item 4, decision of 2026-12-03): the
+;;;; four-engine XT-Speedo comparison's table, data/xt-speedo-run.tsv (internal record of 2026-12-03's
+;;;; record.py over internal record of 2026-11-29's harness: each case's verdict, end-to-end time and
 ;;;; stages on this engine, SaxonC-HE, Saxon-HE and the Rust port; its first
 ;;;; line the run's provenance as KEY=VALUE pairs). The port's
 ;;;; tools/readme-numbers.py writes its README from the same table.
@@ -70,9 +70,9 @@
                              (length agreed)))))
                (cl (funcall gm "cl_ms"))
                (count-of (lambda (key value) (count value rows :key (lambda (r) (field r key)) :test #'string=))))
-          (format nil "Measured on one machine, ~a, over the~%~d cases of Saxonica's XT-Speedo benchmark (pinned in~%[`data/corpora.sexp`](data/corpora.sexp)) that this engine, its Rust port,~%Saxon-HE 13.0 on OpenJDK ~a and SaxonC-HE ~a all ran correctly. At~%commit `~a` (~a) this engine's time end to end — compile, parse,~%transform, serialise — was ~,3f times Saxon-HE 13.0's (this engine~%~a), as the geometric mean of the per-case ratios, best of ~a runs each~%(~a); in the same run SaxonC-HE ~a took ~,3f times Saxon-HE 13.0's~%time. Of the ~d cases this engine fails ~d and answers ~d wrongly; ~d~%use the XSLT 3.0 drafts' map syntax, which it declines~%([`docs/declined-features.md`](docs/declined-features.md)) and Saxon-HE 13.0~%refuses too. The numbers are written from the run's table,~%[`data/xt-speedo-run.tsv`](data/xt-speedo-run.tsv), by~%[`tools/readme-performance.lisp`](tools/readme-performance.lisp). The~%harness that runs every engine is not in this tree (plan-0705);~%[`tools/xt-speedo.lisp`](tools/xt-speedo.lisp) runs this engine's side."
+          (format nil "Measured on one machine, ~a, over the~%~d cases of Saxonica's XT-Speedo benchmark (pinned in~%[`data/corpora.sexp`](data/corpora.sexp)) that this engine, its Rust port,~%Saxon-HE 13.0 on OpenJDK ~a and SaxonC-HE ~a all ran correctly. At~%commit `~a` (~a) this engine's time end to end — compile, parse,~%transform, serialise — was ~,3f times Saxon-HE 13.0's (this engine~%~a), as the geometric mean of the per-case ratios, best of ~a runs each;~%in the same run SaxonC-HE ~a took ~,3f times Saxon-HE 13.0's~%time. Of the ~d cases this engine fails ~d and answers ~d wrongly; ~d~%use the XSLT 3.0 drafts' map syntax, which it declines~%([`docs/declined-features.md`](docs/declined-features.md)) and Saxon-HE 13.0~%refuses too. The numbers are written from the run's table,~%[`data/xt-speedo-run.tsv`](data/xt-speedo-run.tsv), by~%[`tools/readme-performance.lisp`](tools/readme-performance.lisp). The~%harness that runs every engine is not in this tree;~%[`tools/xt-speedo.lisp`](tools/xt-speedo.lisp) runs this engine's side."
                   (p "host") (length agreed) (p "jdk") (p "saxonc") (p "cl") (p "date")
-                  cl (if (> cl 1) "slower" "faster") (p "runs") (p "record") (p "saxonc")
+                  cl (if (> cl 1) "slower" "faster") (p "runs") (p "saxonc")
                   (funcall gm "saxonc_ms")
                   (length rows) (funcall count-of "cl" "failure") (funcall count-of "cl" "wrong-answer")
                   (count "-" rows :key (lambda (r) (field r "declined")) :test-not #'string=)))))))

@@ -1,5 +1,5 @@
 ;;;; data/engine-host-requests.sexp — the engine host's 200-request run, PINNED
-;;;; (internal record plan-0391, decision 649): read by tools/engine-host-requests.lisp
+;;;; (internal record of 2026-11-19, decision of 2026-11-19): read by tools/engine-host-requests.lisp
 ;;;; MIXED-200 and never rebuilt from the tree, so the same requests run at
 ;;;; every commit. One request a line, (LANGUAGE TARGET EXPRESSION . KEYS);
 ;;;; @corpus/ is the host's corpus directory. Changed only by

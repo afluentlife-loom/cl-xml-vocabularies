@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- internal record of 2026-12-09: r/e/@id typed xs:ID by the schema, no DTD (the validated row of internal record of 2026-12-08's dtd
+     cells); rT the named type the type= cells validate the document element against. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="r" type="rT"/>
+  <xs:complexType name="rT">
+    <xs:sequence>
+      <xs:element name="e" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="id" type="xs:ID"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>

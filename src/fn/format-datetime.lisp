@@ -98,7 +98,7 @@
    (`01', `๐๑', `𐒠𐒡'), or NIL when TOKEN is not all decimal digits of one
    family."
   (let ((zeros (loop for c across token
-                     for v = (ignore-errors (sb-unicode:decimal-value c))
+                     for v = (ignore-errors (text:decimal-digit-value (char-code c)))
                      collect (and v (code-char (- (char-code c) v))))))
     (and zeros (every #'identity zeros)
          (every (lambda (z) (char= z (first zeros))) zeros)
@@ -436,7 +436,7 @@ the width was ignored)."
 (defun %format-marker (component first second wmin wmax comps comp language era-p)
   "One variable marker's output."
   (cond ((char= component #\Y)
-         (%format-year (funcall comp :year "Y") first second wmin wmax era-p))
+         (%format-year (%era-year comps (funcall comp :year "Y")) first second wmin wmax era-p))
         ((find component "MDdFWw")
          (%format-date-marker component first second wmin wmax comp language))
         ((find component "HhPmsf")
@@ -444,16 +444,19 @@ the width was ignored)."
         ((find component "Zz")
          (%format-tz (getf comps :tz) first second wmax (char= component #\z) (getf comps :tz-namer)))
         ((char= component #\C) "AD")
-        (t (if (minusp (or (getf comps :year) 1)) "BC" "AD"))))
+        (t (if (minusp (%era-year comps (or (getf comps :year) 1))) "BC" "AD"))))
 
-(defun %format-datetime-picture (v picture kind &optional language tz-namer)
+(defun %format-datetime-picture (v picture kind &optional language tz-namer no-year-zero)
   "Render PICTURE against value V. KIND (:date :time :date-time)
    gates which components are permitted (FOFD1350 when a picture
-   asks a date for a time component and vice versa)."
-  (let ((comps (append (%dt-components v) (list :tz-namer tz-namer)))
-        (out (make-string-output-stream))
-        (era-p (search "[E" picture))
-        (i 0) (n (length picture)))
+   asks a date for a time component and vice versa). NO-YEAR-ZERO, the
+   calendar's numbering of the years before 1 where PICTURE writes an era
+   (%ERA-YEAR)."
+  (let* ((era-p (search "[E" picture))
+         (comps (append (%dt-components v)
+                        (list :tz-namer tz-namer :no-year-zero (and era-p no-year-zero))))
+         (out (make-string-output-stream))
+         (i 0) (n (length picture)))
     (flet ((comp (key what)
              (or (getf comps key)
                  (error "err:FOFD1350 — format-~(~a~): component [~a] not available in this value"
@@ -624,15 +627,17 @@ engine-wide (the integration gate's ncname-production, 2026-10-03)."
                     (or (cdr (assoc minutes (cdr (assoc season +us-zone-names+))))
                         (cdr (assoc minutes (cdr (assoc :anywhere +us-zone-names+)))))))))))
 
-(defun %note-year-below-one (v picture calendar)
-  "Note a year below 1 written with an era under 4.0 in a calendar that has
-   one: XSD 1.1's year zero makes -0055 the year 56 BC, and it is written 55
-   (internal record plan-0727). The ISO calendar has no era, and writes the year it has."
-  (let ((year (getf (%dt-components v) :year)))
-    (when (and year (minusp year) (search "[E" picture)
-               (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
-               (not (equal calendar "ISO")))
-      (cl-xml-vocabularies/dom:note-conformance :year-below-one))))
+(defun %era-year (comps y)
+  "Y, the value's year, as a calendar with an era numbers it: under 4.0, in
+   the AD calendar (or none given; COMPS' :NO-YEAR-ZERO), there is no year
+   zero, so a year below 1 is one less — spec:fn-40#lang-cal-place “The
+   language, calendar, and place arguments”, `modern historians generally use
+   a numbering system in which there is no year zero (the year before 1 CE is
+   thus 1 BCE). This is the convention that should be used when the requested
+   calendar is OS (Julian) or AD (Gregorian)', where XSD 1.1 numbers that year
+   zero: -0055 is 56 BC. The ISO calendar keeps the year it has, and 3.1 the
+   year as XSD 1.0 read it, 55 BC (QT3 format-date-en141) (internal record of 2026-12-04)."
+  (if (and (getf comps :no-year-zero) (< y 1)) (1- y) y))
 
 (defun %format-dt-entry (value picture kind &optional language calendar place)
   "F&O 3.1 §9.8.4.8: a language or calendar the processor does not
@@ -656,9 +661,11 @@ engine-wide (the integration gate's ncname-production, 2026-10-03)."
                           (%apply-place (xt:unwrap (if (and (consp value) (null (cdr value)))
                                                        (car value) value))
                                         kind place)
-                        (let ((picture (to-xpath-string picture)))
-                          (%note-year-below-one v picture calendar)
-                          (%format-datetime-picture v picture kind lang namer))))))))
+                        (%format-datetime-picture
+                         v (to-xpath-string picture) kind lang namer
+                         ;; no year zero, but in ISO's calendar (%ERA-YEAR)
+                         (and (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
+                              (not (equal calendar "ISO"))))))))))
 
 (defun fn:|format-dateTime| (value picture &optional language calendar place)
   "fn:format-dateTime($value as xs:dateTime?, $picture, $language?,

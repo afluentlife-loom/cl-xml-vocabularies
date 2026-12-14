@@ -119,6 +119,12 @@
   ;; when a DTD-MARKING-PRODUCER attached any (dtd-stream.lisp); the fold
   ;; tap driver hands them to TAP-MARKS at that element's :end.
   (end-marks nil)
+  ;; The DTD's ATTLIST kinds ((element-name attribute-name kind) ...),
+  ;; OLDEST first, as the door's prolog read found them before the first
+  ;; start tag (%STREAM-PROLOG-UNPARSED-ENTITIES), when any declares an ID,
+  ;; IDREF or IDREFS; NIL otherwise. A streamed attribute's is-id is decided
+  ;; from them (%STREAM-ATTRIBUTE-ID-KIND; internal record of 2026-12-08).
+  (id-declarations nil)
   ;; The TAPS on this cursor (STREAM-ADD-TAP), in registration order. A
   ;; slot, so an event with none costs one slot read: until 2026-10-19
   ;; they lived in a global synchronized weak hash table, looked up on
@@ -146,8 +152,14 @@
   ;; answering the string of the text node PSVI construction gives it — its
   ;; declaration's default or fixed value, when it has neither element nor
   ;; character children (XDM 3.1 §6.2.4 Construction from a PSVI) — or NIL: a
-  ;; validating tap's (STREAM-SET-DEFAULT-TEXT; internal record plan-0753)
+  ;; validating tap's (STREAM-SET-DEFAULT-TEXT; internal record of 2026-12-04)
   (default-text nil)
+  ;; NIL, or a function of an element stream-node answering T when its text
+  ;; children are held back and DEFAULT-TEXT gives it its text at its end tag
+  ;; instead: one whose [schema normalized value] PSVI construction gives (XDM
+  ;; 3.1 §6.2.4 Construction from a PSVI), a validating tap's, asked by the
+  ;; strip decision's door (%STN-STRIP-TEXT-P; STREAM-SET-TEXT-HELD; internal record of 2026-12-05)
+  (text-held nil)
   ;; NIL, or the OCTET-WINDOW the producer's scan refills from: a bounded
   ;; source, whose OCTETS are only its prepared HEAD (G1, 2026-10-21)
   (window nil)
@@ -169,7 +181,7 @@
    (batch :initform (make-array +stream-batch-size+ :fill-pointer 0) :accessor sp-batch)
    ;; LOCAL -> ((URI . SYMBOL) ...): the attribute and PI names already
    ;; made symbols (%SP-NAME-SYMBOL), keyed EQ on the scan's EQ-unique
-   ;; local-name strings, as %EVENT-SYMBOL keys the elements' (decision 637)
+   ;; local-name strings, as %EVENT-SYMBOL keys the elements' (decision of 2026-11-19)
    (names :initform (make-hash-table :test 'eq) :reader sp-names))
   (:documentation "The scanner's handler in the producer thread."))
 
@@ -179,9 +191,9 @@
       ;; Wait for a free slot, then re-check: CLOSE-STREAM-DOCUMENT
       ;; signals the semaphore precisely so a blocked producer wakes
       ;; here and sees the flag.
-      (sb-thread:wait-on-semaphore (ss-slots src))
+      (host:wait-on-semaphore (ss-slots src))
       (when (ss-closed-p src) (signal 'stream-abandoned))
-      (sb-concurrency:send-message (ss-mailbox src) (sp-batch h))
+      (host:send-message (ss-mailbox src) (sp-batch h))
       (setf (sp-batch h) (make-array +stream-batch-size+ :fill-pointer 0)))))
 
 (defun %sp-push (h ev)
@@ -200,7 +212,7 @@
    LOCAL interned in SCAFFOLD-NAMESPACE-PACKAGE of URI, the no-namespace
    home for \"\" or NIL: the default NAME method's derivation, done once
    where the stream makes the node rather than on every call (decision
-   637, internal record plan-0381)."
+   637, internal record of 2026-11-19)."
   (intern local (scaffold-namespace-package (or uri ""))))
 
 (defun %sp-name-symbol (h uri local)
@@ -208,7 +220,7 @@
    producer H's document: looked up EQ on LOCAL (the scan's %EVENT-NAME
    gives one string per distinct name) and EQUAL on URI, which is not
    always one object (a URI declared inside an entity is decoded afresh).
-   Measured 2026-11-19 (internal record plan-0381 S2): an INTERN per attribute added 10%
+   Measured 2026-11-19 (internal record of 2026-11-19 S2): an INTERN per attribute added 10%
    to the drain of a document of 400,000 attributes."
   (let* ((by-uri (gethash local (sp-names h)))
          (hit (assoc uri by-uri :test #'equal)))
@@ -253,7 +265,7 @@
 
 (defmethod xml-processing-instruction ((h stream-producer) target data)
   ;; the target's symbol, in no namespace, made here as an element's is
-  ;; by the scan (decision 637)
+  ;; by the scan (decision of 2026-11-19)
   (%sp-push h (%make-sev :pi (%sp-name-symbol h "" target) nil target nil nil nil data)))
 
 (defun %stream-producer-main (h)
@@ -267,7 +279,7 @@
     (flet ((send-eof ()
              (unless eof-sent
                (setf eof-sent t)
-               (sb-concurrency:send-message (ss-mailbox src) :eof))))
+               (host:send-message (ss-mailbox src) :eof))))
       (unwind-protect
            (handler-case
                (progn
@@ -304,6 +316,14 @@
    the producer to reach the DOCTYPE was a race: a template matching `/'
    asks before any element is pulled (XSLT30TS sf-unparsed-entity-05).
 
+   The same read keeps the DTD's ATTLIST kinds on DOC's source
+   (SS-ID-DECLARATIONS), oldest first, when any declares an ID, IDREF or
+   IDREFS: every streamed attribute arrives after them, and its is-id is
+   decided from them (%STREAM-ATTRIBUTE-ID-KIND; internal record of 2026-12-08).
+   spec:xslt-30#streamed-documents “4.6.1 Streamed Documents”: `Properties
+   intrinsic to the node, such as its name, its base URI, its type
+   annotation, and its is-id and is-idref properties.'
+
    Only the PROLOG is read, synchronously, and only when it has a
    DOCTYPE: its bytes up to the DOCTYPE's end, closed with a stand-in
    element so they form a document, through the ordinary scanner with
@@ -313,12 +333,17 @@
       (let ((end (%doctype-end octets start)))
         (when end
           (let ((prolog (concatenate '(vector (unsigned-byte 8))
-                                     (subseq octets 0 end) #(60 95 47 62))))   ; <_/>
+                                     (subseq octets 0 end) #(60 95 47 62)))   ; <_/>
+                (declarations '()))
             (handler-case
-                (let ((probe (scaffold-scan (coerce prolog 'octets) nil
-                                            (%dtd-source-path base))))
+                (let ((probe (let ((*dtd-id-declarations-sink*
+                                     (lambda (d) (setf declarations d))))
+                               (scaffold-scan (coerce prolog 'octets) nil
+                                              (%dtd-source-path base)))))
                   (let ((entities (unparsed-entities probe)))
-                    (when entities (setf (unparsed-entities doc) entities))))
+                    (when entities (setf (unparsed-entities doc) entities)))
+                  (when (some #'third declarations)
+                    (setf (ss-id-declarations (stn-source doc)) (reverse declarations))))
               ;; The producer will meet the same DTD and report any error
               ;; in its own, consumer-visible way.
               (error () nil))))))))
@@ -329,8 +354,8 @@
    rather than a consumer blocked for ever: the producer always sends
    :eof (see %STREAM-PRODUCER-MAIN), so silence means it is wedged."
   (unless (ss-eof-p src)
-    (let ((item (sb-concurrency:receive-message (ss-mailbox src)
-                                                :timeout *stream-producer-timeout*)))
+    (let ((item (host:receive-message (ss-mailbox src)
+                                      :timeout *stream-producer-timeout*)))
       (cond ((null item)
              (error "stream source ~A: the producer sent nothing for ~D s"
                     (ss-name src) *stream-producer-timeout*))
@@ -340,7 +365,7 @@
             (t
              (setf (ss-batch src) item (ss-index src) 0)
              ;; the slot is free again
-             (sb-thread:signal-semaphore (ss-slots src))
+             (host:signal-semaphore (ss-slots src))
              t)))))
 
 (defun ss-peek (src)
@@ -398,7 +423,7 @@
 
 (defstruct (stream-attribute (:conc-name sta-) (:print-object print-stream-attribute))
   ;; SYMBOL: the name as NAV:NAME answers it, made by the producer
-  ;; (%SP-ATTRIBUTE-SYMBOLS) as its element's STN-SYMBOL is (decision 637)
+  ;; (%SP-ATTRIBUTE-SYMBOLS) as its element's STN-SYMBOL is (decision of 2026-11-19)
   parent (ordinal 0) prefix local uri value symbol)
 
 (defun print-stream-attribute (n stream)
@@ -456,8 +481,15 @@
   "Give DOC's source FN, the function of an element stream-node that answers the
    text PSVI construction gives it by default (SS-DEFAULT-TEXT): set by a
    validating tap that presents the PSVI, as STREAM-SET-EMPTY-DECISION is.
-   Returns FN. internal record plan-0753."
+   Returns FN. internal record of 2026-12-04."
   (setf (ss-default-text (stn-source doc)) fn))
+
+(defun stream-set-text-held (doc fn)
+  "Give DOC's source FN, the function of an element stream-node that answers T
+   when its text children are held back, its text the one SS-DEFAULT-TEXT gives at
+   its end tag (SS-TEXT-HELD): set by a validating tap that presents the PSVI, as
+   STREAM-SET-DEFAULT-TEXT is. Returns FN. internal record of 2026-12-05."
+  (setf (ss-text-held (stn-source doc)) fn))
 
 (defun %ss-taps (src)
   (ss-taps src))
@@ -632,7 +664,7 @@
 
 (defun %fold-weak-table (tap)
   (or (fold-tap-weak tap)
-      (setf (fold-tap-weak tap) (make-hash-table :test 'eq :weakness :key))))
+      (setf (fold-tap-weak tap) (host:make-hash-table* :test 'eq :weakness :key))))
 
 (defun %fold-keep-closed (tap node frame)
   "FRAME, NODE's, has closed or lost its last pin: keep it strongly when
@@ -838,7 +870,7 @@
    has one asks here before it closes the element, so a default is the element's
    last child at each door. It is no event of the source: a tap that judges the document as written
    (STREAM-ADD-TAP :STRIPPED, a validator) is not shown it, and every other tap — an
-   accumulator's — is, as it is shown any leaf. internal record plan-0753."
+   accumulator's — is, as it is shown any leaf. internal record of 2026-12-04."
   (let* ((src (stn-source node))
          (text (and (eq (stn-kind node) :element)
                     (funcall (ss-default-text src) node))))
@@ -895,9 +927,8 @@
   (let ((v (stn-value n)))
     (if (consp v)
         (setf (stn-value n)
-              (sb-ext:octets-to-string (ss-octets (stn-source n))
-                                       :external-format :utf-8
-                                       :start (car v) :end (cdr v)))
+              (cl-xml-vocabularies/text:decode-octets (ss-octets (stn-source n))
+                                                      :start (car v) :end (cdr v) :errorp t))
         v)))
 
 (defun %stn-whitespace-only-p (n)
@@ -936,7 +967,7 @@
 
 (defmethod name ((n stream-node))
   ;; an element's symbol from the scan, a processing instruction's from
-  ;; the producer (decision 637); the default for anything else
+  ;; the producer (decision of 2026-11-19); the default for anything else
   (if (and (member (stn-kind n) '(:element :processing-instruction)) (stn-symbol n))
       (stn-symbol n)
       (call-next-method)))
@@ -979,6 +1010,24 @@
       nil))
 (defmethod attributes ((n stream-attribute)) nil)
 
+(defun %stream-attribute-id-kind (n)
+  "The streamed attribute N's is-id / is-idrefs kind — :ID, :IDREF or NIL —
+   from the DTD declarations its source's door read before the first start
+   tag (SS-ID-DECLARATIONS), by DTD-DECLARED-ID-KIND, the rule the tree route
+   marks a parsed attribute by (%MARK-DTD-ID-ATTRIBUTES). Asked of the
+   attribute when a copy or fn:id wants it, not as it streams by: a
+   document whose DTD declares no ID type pays nothing (internal record of 2026-12-08).
+   spec:xslt-30#streamed-documents “4.6.1 Streamed Documents”: `The data
+   model for nodes in a document that is being streamed is no different
+   from the standard XDM data model'."
+  (let* ((parent (sta-parent n))
+         (ordered (ss-id-declarations (stn-source parent))))
+    (and ordered
+         (dtd-declared-id-kind ordered (qualified-name parent) (qualified-name n)))))
+
+(defmethod node-id-kind ((n stream-attribute))
+  (%stream-attribute-id-kind n))
+
 (defmethod string-value ((n stream-node)) (stream-string-value n))
 (defmethod string-value ((n stream-attribute)) (sta-value n))
 
@@ -1012,7 +1061,7 @@
   "The generic's raw answer over the node's built scope: the nearest
    declaration, else \"\" for the default prefix and the XML and xmlns
    namespaces for xml and xmlns (RAW-NAMESPACE-URI-FOR-PREFIX). The ASSOC
-   alone answered NIL for those three until internal record plan-0177."
+   alone answered NIL for those three until internal record of 2026-11-10."
   (raw-namespace-uri-for-prefix prefix (in-scope-namespace-bindings n)))
 
 (defmethod child-nodes ((n stream-node))
@@ -1069,7 +1118,7 @@
 ;;; ------------------------------------------------------------------
 
 (defvar *stream-snapshots*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Stream node → the tree copy a DEGRADE took of its subtree (XSLT
    doors, src/xslt/streamed.lisp). Once a node's subtree has been read
    into a snapshot, the node answers the consuming half of the protocol
@@ -1093,13 +1142,13 @@
   (setf (gethash node *stream-snapshots*) copy))
 
 (defvar *stream-has-children*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Stream node → whether it has a child, as STREAM-HAS-CHILDREN-P answered
    it while the node was open. F&O 3.1 §13.2 fn:has-children is a property
    of the node, fixed before its children are read; kept, it is answered
    again after a door has read them — the expression door asks it before
    walking a kernel beside it, and the rest of the expression asks it after
-   (internal record plan-0721 H6). Weak on the key, as *STREAM-SNAPSHOTS*.")
+   (internal record of 2026-12-02 H6). Weak on the key, as *STREAM-SNAPSHOTS*.")
 
 (defun stream-has-children-p (node)
   "Does NODE have a child? Answered by PEEKING at the next event of an
@@ -1109,7 +1158,7 @@
    is inspection in XSLT 3.0 §19.8.9, so the node stays :open and a door
    still reads the children once. A leaf has none. The answer is kept
    (*STREAM-HAS-CHILDREN*), and a node whose subtree is done answers from
-   it (internal record plan-0721 H6); any other state is a second read, refused."
+   it (internal record of 2026-12-02 H6); any other state is a second read, refused."
   (cond
     ((not (member (stn-kind node) '(:element :document))) nil)
     ((and (not (eq (stn-state node) :open))
@@ -1157,26 +1206,40 @@
 (defun %stn-strip-text-p (parent text-node)
   "Is TEXT-NODE, a child of PARENT, whitespace the stylesheet strips — or
    whitespace PSVI construction empties, the source's EMPTY-DECISION (W3c,
-   2026-10-21)? The one place the strip decision is taken, for both readers
-   of a text event (%SS-LEAF, and STREAM-HAS-CHILDREN-P's probe, which
-   consumes what it strips): a node it strips is shown to the source's
-   stripped taps (STREAM-ADD-TAP :STRIPPED) here, and to no other tap."
+   2026-10-21) — or text the source holds back, PARENT's text given at its end
+   tag (TEXT-HELD, %STN-TEXT-HELD-P; internal record of 2026-12-05)? The one place the strip
+   decision is taken, for both readers of a text event (%SS-LEAF, and
+   STREAM-HAS-CHILDREN-P's probe, which consumes what it strips): a node it
+   strips is shown to the source's stripped taps (STREAM-ADD-TAP :STRIPPED)
+   here, and to no other tap."
   (let* ((src (stn-source parent))
          (decide (ss-strip-decision src))
          (empty (ss-empty-decision src)))
-    (and (or decide empty)
-         (eq (stn-kind parent) :element)
-         (%stn-whitespace-only-p text-node)
-         (let ((d (stn-strip parent)))
-           (when (eq d :unknown)
-             (setf d (setf (stn-strip parent)
-                           (if (or (and decide (funcall decide parent))
-                                   (and empty (funcall empty parent)))
-                               :strip :preserve))))
-           (when (eq d :strip)
-             (dolist (fn (ss-stripped-taps src))
-               (funcall fn :stripped text-node))
-             t)))))
+    (or (and (or decide empty)
+             (eq (stn-kind parent) :element)
+             (%stn-whitespace-only-p text-node)
+             (let ((d (stn-strip parent)))
+               (when (eq d :unknown)
+                 (setf d (setf (stn-strip parent)
+                               (if (or (and decide (funcall decide parent))
+                                       (and empty (funcall empty parent)))
+                                   :strip :preserve))))
+               (when (eq d :strip)
+                 (dolist (fn (ss-stripped-taps src))
+                   (funcall fn :stripped text-node))
+                 t)))
+        (%stn-text-held-p src parent text-node))))
+
+(defun %stn-text-held-p (src parent text-node)
+  "Does SRC hold back TEXT-NODE, PARENT's text, to give PARENT its text at its
+   end tag (SS-TEXT-HELD)? Shown to the stripped taps then — a validator reads
+   the text it judges from them — and to no other: out of %STN-STRIP-TEXT-P for
+   the complexity ratchet. internal record of 2026-12-05."
+  (let ((held (ss-text-held src)))
+    (when (and held (eq (stn-kind parent) :element) (funcall held parent))
+      (dolist (fn (ss-stripped-taps src))
+        (funcall fn :stripped text-node))
+      t)))
 
 (defun stream-map-children (node fn)
   "Read NODE's children once, in order, calling FN on each child node as
@@ -1352,7 +1415,7 @@
    the longest token, not the document. A refusal the head does not reach
    (an encoding error deep in the input) arrives as the scan reaches it.
 
-   An engine entry point (internal record plan-0384): outside every engine scope it
+   An engine entry point (internal record of 2026-11-19): outside every engine scope it
    re-enters itself inside WITH-ENGINE-SCOPE."
   (enter-engine-scope open-stream-document
                       (open-stream-document input :base-uri base-uri :strip-decision strip-decision
@@ -1378,8 +1441,8 @@
          (src (make-stream-source
                :window window
                :input input
-               :mailbox (sb-concurrency:make-mailbox :name "stream-source")
-               :slots (sb-thread:make-semaphore :count *stream-queue-capacity*)
+               :mailbox (host:make-mailbox :name "stream-source")
+               :slots (host:make-semaphore :count *stream-queue-capacity*)
                :name (or name (and (pathnamep input) (namestring input)))
                :strip-decision strip-decision
                :octets octets
@@ -1394,22 +1457,22 @@
     (%stream-prolog-unparsed-entities doc octets base)
     ;; The producer is another thread, where the caller's dynamic binding
     ;; of the undeclared-entity setting would not be seen: it is carried.
-    ;; So is *TRUST-EXTERNAL* (internal record plan-0044, 2026-10-29): bound NIL around the
+    ;; So is *TRUST-EXTERNAL* (internal record of 2026-10-29, 2026-10-29): bound NIL around the
     ;; open — the 4.0 default's door binds it so — it went unseen, and the
     ;; producer fetched the external entity the tree parse refuses.
     (let ((undeclared *undeclared-entities*) (strict *strict-readings*) (trust *trust-external*))
       (setf (ss-thread src)
-            (sb-thread:make-thread (lambda ()
-                                     (let ((*undeclared-entities* undeclared)
-                                           (*strict-readings* strict)
-                                           (*trust-external* trust)
-                                           ;; the validating scan's model
-                                           ;; and marks, carried likewise
-                                           (*dtd-model* dtd-model)
-                                           (*dtd-mark-hook*
-                                             (and dtd-model (lambda (mark) (%dmp-mark producer mark)))))
-                                       (%stream-producer-main producer)))
-                                   :name "stream-source producer")))
+            (host:make-thread (lambda ()
+                                (let ((*undeclared-entities* undeclared)
+                                      (*strict-readings* strict)
+                                      (*trust-external* trust)
+                                      ;; the validating scan's model
+                                      ;; and marks, carried likewise
+                                      (*dtd-model* dtd-model)
+                                      (*dtd-mark-hook*
+                                        (and dtd-model (lambda (mark) (%dmp-mark producer mark)))))
+                                  (%stream-producer-main producer)))
+                              :name "stream-source producer")))
     doc))
 
 (defun close-stream-document (doc)
@@ -1419,10 +1482,10 @@
       (setf (ss-closed-p src) t)
       ;; A producer blocked on a full queue wakes in %SP-FLUSH, sees the
       ;; flag and unwinds; one signal per possible waiter is plenty.
-      (sb-thread:signal-semaphore (ss-slots src) (+ 2 *stream-queue-capacity*))
+      (host:signal-semaphore (ss-slots src) (+ 2 *stream-queue-capacity*))
       (let ((thread (ss-thread src)))
-        (when (and thread (sb-thread:thread-alive-p thread))
-          (sb-thread:join-thread thread :default nil :timeout 10))))
+        (when (and thread (host:thread-alive-p thread))
+          (host:join-thread thread :default nil :timeout 10))))
     (setf (stn-state doc) :done)
     nil))
 

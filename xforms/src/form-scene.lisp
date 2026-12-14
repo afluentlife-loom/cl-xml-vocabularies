@@ -1,5 +1,5 @@
 ;;;; xforms/src/form-scene.lisp — the scene target's generic scene and its
-;;;; canonical frames (internal record plan-0250; docs/backlog/xforms-scene.xhtml §4).
+;;;; canonical frames (internal record of 2026-11-14; docs/backlog/xforms-scene.xhtml §4).
 ;;;;
 ;;;; A running form's SCENE is a tree of SVG items, one per run-time UI object
 ;;;; (a switch, a case, a repeat, each repeat item, a control or group, and a
@@ -7,7 +7,7 @@
 ;;;; one, its feed key. A FRAME (xforms/data/scene-delta.rnc) is the
 ;;;; canonical difference of two scenes; the first frame is the difference
 ;;;; from the empty scene. Frames are the oracle Rust stage 1 compares BYTE
-;;;; FOR BYTE (internal record plan-0240), so every choice below is a rule of the form, not
+;;;; FOR BYTE (internal record of 2026-11-15), so every choice below is a rule of the form, not
 ;;;; a convenience: change one only with the note's §4 and the xsc1 pins.
 ;;;;
 ;;;; IDENTITY. A repeat item's id is minted once, in ui-objects document
@@ -101,7 +101,7 @@
              (and x (fm-string fm (attr x "expr") (in-scope-context fm e rctx) :on-error :value))))))
 
 (defun object-label (fm e rctx)
-  "E's label, as its generic scene item carries it in s:label (internal record plan-0254 H8;
+  "E's label, as its generic scene item carries it in s:label (internal record of 2026-11-15 H8;
    XForms 1.1 §8.2.1): with a binding (ref or bind), the string value of the
    first node it selects, \"\" for none, as LABEL-LINES reads it; with a value
    expression, that evaluated in E's in-scope context; else its inline text.
@@ -120,9 +120,9 @@
   "The items of the run-time UI object E in RCTX under PARENT, as the generic
    scene renders it (the note's §4.1), in document order: a repeat's group and
    one group per item; a switch's, case's, control's or group's group, a
-   control's or group's carrying its label as s:label (internal record plan-0254 H8); a
+   control's or group's carrying its label as s:label (internal record of 2026-11-15 H8); a
    control's value as svg:text when TEXT-CHILD. One owner for both scenes,
-   the generic and the authored (internal record plan-0251), so they cannot drift."
+   the generic and the authored (internal record of 2026-11-14), so they cannot drift."
   (let ((name (ir-name e)) (key (object-feed-key fm e rctx)) (items '()))
     (flet ((add (id parent tag attrs &optional text)
              (push (list id parent tag attrs text) items)))
@@ -149,9 +149,9 @@
                                                (validity-name (getf s :validity))
                                                (getf s :readonly) (getf s :required)))
                         "s:key" key
-                        ;; internal record plan-0254 H8: what a player names the control by
+                        ;; internal record of 2026-11-15 H8: what a player names the control by
                         "s:label" (object-label fm e rctx)
-                        ;; internal record plan-0262 H2: a range's bounds and step, what a
+                        ;; internal record of 2026-11-16 H2: a range's bounds and step, what a
                         ;; player adjusts it by (XForms 1.1 §8.1.7); only
                         ;; when it is bounded both ways
                         "s:range" (and (equal (attr e "kind") "range") (attr e "start") (attr e "end")
@@ -162,7 +162,7 @@
              (let ((v (control-scene-value fm e rctx s)))
                ;; TEXT-CHILD :HIDDEN: the control has an authored face that
                ;; shows its value; the text stays, hidden, for a player's
-               ;; screen reader (internal record plan-0262)
+               ;; screen reader (internal record of 2026-11-16)
                (when v (add (concatenate 'string id "~t") id "text"
                             (if (eq text-child :hidden) (scene-attrs "visibility" "hidden") '())
                             v))))))))
@@ -170,9 +170,9 @@
 
 (defun form-scene (fm &optional substrate)
   "FM's scene: a list of items in document order. With SUBSTRATE — a scene
-   substrate document (internal record plan-0251) — the AUTHORED scene its fragments and the
+   substrate document (internal record of 2026-11-14) — the AUTHORED scene its fragments and the
    IR's host bindings render (AUTHORED-SCENE); without, the GENERIC scene
-   (this file's header; internal record plan-0250)."
+   (this file's header; internal record of 2026-11-14)."
   (if substrate
       (authored-scene fm substrate)
       (progn
@@ -184,21 +184,21 @@
 (defparameter +scene-gesture-attributes+ '("tap" "drag" "track" "connect" "accept" "viewport" "shortcut" "live")
   "The scene namespace's gesture and key bindings a substrate element may
    carry into a frame (scene-delta.rnc). s:live names the gestures on the
-   item whose position the player sends while they last (internal record plan-0261).
-   s:track (internal record plan-0262 H1) is DEPRECATED (decision 973): kept one release as
-   an alias of the PlaneSensor (+SCENE-SENSOR-NODES+, internal record plan-0572), read as
+   item whose position the player sends while they last (internal record of 2026-11-15).
+   s:track (internal record of 2026-11-16 H1) is DEPRECATED (decision of 2026-11-26): kept one release as
+   an alias of the PlaneSensor (+SCENE-SENSOR-NODES+, internal record of 2026-11-26), read as
    one by the s:track alias below, and going in the next main integration
-   after the one that lands internal record plan-0572 and internal record plan-0583.")
+   after the one that lands internal record of 2026-11-26 and internal record of 2026-11-26.")
 
 (defparameter +scene-sensor-nodes+ '("TouchSensor" "PlaneSensor" "CylinderSensor")
   "X3D's pointing-device sensors the scene mirrors (ISO/IEC 19775-1:2023
-   clause 20; internal record plan-0572, decision 958): s: elements under their X3D names, a
+   clause 20; internal record of 2026-11-26, decision of 2026-11-26): s: elements under their X3D names, a
    child of the item whose geometry they sense, their fields s: attributes
    (scene-delta.rnc). AUTHORED-SCENE renders each as an item named
    \"s:NODE\"; SphereSensor is named by the clause and not built.")
 
-;;; THE s:track ALIAS (decision 973; internal record plan-0583), DEPRECATED: it goes in the
-;;; next main integration after the one that lands internal record plan-0572 and internal record plan-0583.
+;;; THE s:track ALIAS (decision of 2026-11-26; internal record of 2026-11-26), DEPRECATED: it goes in the
+;;; next main integration after the one that lands internal record of 2026-11-26 and internal record of 2026-11-26.
 ;;; One owner for one equivalence: s:track="E" on an item IS a PlaneSensor
 ;;; child with s:ending E (s:live "true" when the item's s:live names
 ;;; "track"), unclamped, and the s:x and s:y the track reported ARE its
@@ -251,7 +251,7 @@
 
 (defun scene-track-alias-context (context)
   "CONTEXT (a gesture's event context, an alist) with the s:track alias's
-   names filled in where it lacks them (decision 973): s:x and s:y from
+   names filled in where it lacks them (decision of 2026-11-26): s:x and s:y from
    s:trackPoint_changed's first two numbers, so an action written for
    s:track reads a PlaneSensor's record; s:trackPoint_changed as \"X Y 0\"
    from s:x and s:y, so a PlaneSensor's action reads a track's gesture."
@@ -268,7 +268,7 @@
 
 (defun scene-track-alias-expression (text direction)
   "TEXT, a slice expression (SLICE-REWRITE's: event('s:N') as $event-N),
-   read through the s:track alias (decision 973). DIRECTION :SENSOR, for a
+   read through the s:track alias (decision of 2026-11-26). DIRECTION :SENSOR, for a
    PlaneSensor's own write: $event-x and $event-y as trackPoint_changed's
    first and second numbers. :TRACK, for the write a player that reads
    s:track evaluates on the sensor's parent: $event-trackPoint_changed as
@@ -313,11 +313,11 @@
           :documentation "The files of the chain, nearest first, ending with the one met again."))
   (:report (lambda (c s)
              (format s "scene substrate extends chain cycles: ~{~a~^ → ~}" (scene-substrate-cycle-chain c))))
-  (:documentation "A scene substrate's `extends' chain met a document twice (internal record plan-0252)."))
+  (:documentation "A scene substrate's `extends' chain met a document twice (internal record of 2026-11-14)."))
 
 (defun load-scene-substrate (path)
   "The scene substrate at PATH and the documents its `extends' chain names,
-   parsed, NEAREST FIRST (internal record plan-0252): each extends resolved against its own
+   parsed, NEAREST FIRST (internal record of 2026-11-14): each extends resolved against its own
    document's directory (a relative reference, or a file: URI). A document
    met twice signals SCENE-SUBSTRATE-CYCLE. The compiler's default is a
    document like any other: written to a file (SCENE-SUBSTRATE-TO-STRING),
@@ -340,25 +340,25 @@
 (defvar *scene-host-sink* nil
   "When a cons cell, AUTHORED-SCENE pushes onto its car, for each scene item
    that names an IR host binding, (ID HOST RCTX): what a drag's dependency
-   slice (internal record plan-0261, scene-slice.lisp) needs to re-evaluate the item's
+   slice (internal record of 2026-11-15, scene-slice.lisp) needs to re-evaluate the item's
    attributes off the image. NIL, the default: nothing is recorded.")
 
 (defun authored-scene (fm substrate)
-  "FM's AUTHORED scene (internal record plan-0251; the note's §5): SUBSTRATE's root fragment
+  "FM's AUTHORED scene (internal record of 2026-11-14; the note's §5): SUBSTRATE's root fragment
    rendered from the top, each SVG element an item with its static attributes
    and, where it names an IR host binding (s:host), the binding's attributes
    evaluated in context; each s:slot the keyed run-time UI object it names, as
    the generic scene renders it (OBJECT-ITEMS), followed by its own fragment
    rendered inside it — a repeat's once per item, in that item's context; an
    svg:text's content its text and the values of the controls slotted in it;
-   an svg:style's content its sheet, in the scene's CSS subset (internal record plan-0254,
+   an svg:style's content its sheet, in the scene's CSS subset (internal record of 2026-11-15,
    SCENE-STYLE-REFUSED otherwise), its white space collapsed.
    Ids: the root's svg is \"scene\"; an SVG element is its scope's id (the
    root, or the object or repeat item whose fragment it is in) then \"~eN\",
    N its place among the fragment's SVG elements and sensors. A sensor
-   (+SCENE-SENSOR-NODES+; internal record plan-0572) is an item named \"s:NODE\" with its s:
+   (+SCENE-SENSOR-NODES+; internal record of 2026-11-26) is an item named \"s:NODE\" with its s:
    fields, under the item it is a child of. Through the s:track alias
-   (decision 973, DEPRECATED), an item's s:track is read as a PlaneSensor,
+   (decision of 2026-11-26, DEPRECATED), an item's s:track is read as a PlaneSensor,
    its last child (SCENE-TRACK-ALIAS-SENSOR), and every PlaneSensor's parent
    carries the s:track it is read as (SCENE-TRACK-ALIAS-PARENTS)."
   (mint-item-ids fm)
@@ -368,7 +368,7 @@
         (items '()))
     ;; SUBSTRATE is one document or an extends chain, nearest first
     ;; (LOAD-SCENE-SUBSTRATE): the base's fragments, then each nearer
-    ;; document's over them by `for' — the nearest wins (internal record plan-0252)
+    ;; document's over them by `for' — the nearest wins (internal record of 2026-11-14)
     (dolist (doc (reverse (if (listp substrate) substrate (list substrate))))
       (dolist (f (element-children (first (element-children doc))))
         (when (string= (nav:local-name f) "fragment")
@@ -414,7 +414,7 @@
                         (if (member (nav:local-name n) '("text" "style") :test #'string=)
                             ;; content, not children: an svg:text's text, a
                             ;; style element's sheet, refused here when outside
-                            ;; the subset (internal record plan-0254) so no frame carries it
+                            ;; the subset (internal record of 2026-11-15) so no frame carries it
                             (let ((text (text-of n rctx)))
                               ;; a sheet's white space is collapsed, the
                               ;; canonical form: the subset holds no quoted
@@ -426,7 +426,7 @@
                             (let ((attrs (attrs-of n rctx)))
                               (push (list id parent (nav:local-name n) attrs nil) items)
                               (dolist (c (nav:child-nodes n)) (node c rctx id scope counter))
-                              ;; the s:track alias (decision 973): s:track is
+                              ;; the s:track alias (decision of 2026-11-26): s:track is
                               ;; read as a PlaneSensor, its last child, unless
                               ;; one with its ending is written there
                               (unless (some (lambda (c) (and (sensor-p c) (string= (nav:local-name c) "PlaneSensor")
@@ -437,7 +437,7 @@
                                                (format nil "~a~~e~d" (if (eq scope :root) "scene" scope) (1+ (car counter)))
                                                id attrs)))
                                   (when sensor (incf (car counter)) (push sensor items))))))))
-                     ;; a pointing-device sensor (internal record plan-0572): an item named
+                     ;; a pointing-device sensor (internal record of 2026-11-26): an item named
                      ;; s:NODE, its s: fields as written, counted among the
                      ;; fragment's elements
                      ((sensor-p n)
@@ -532,7 +532,7 @@
 ;;; The canonical form (the note's §4.3): no XML declaration; double quotes;
 ;;; attributes in codepoint order of their qualified names; the frame's three
 ;;; namespace declarations first, in the order xmlns, xmlns:s, xmlns:svg;
-;;; scene elements prefixed svg: (a sensor s:, internal record plan-0572), scene attributes s:; no whitespace between
+;;; scene elements prefixed svg: (a sensor s:, internal record of 2026-11-26), scene attributes s:; no whitespace between
 ;;; elements; an element with no content self-closed; in attribute values &
 ;;; < > " and tab, newline, carriage return escaped (&#9; &#10; &#13;), in
 ;;; text & < > and carriage return.
@@ -545,7 +545,7 @@
                (#\< (write-string "&lt;" o))
                (#\> (write-string "&gt;" o))
                (#\Return (write-string "&#13;" o))
-               ;; decision 422: Serialization 3.1 §5; an XML 1.1 parser
+               ;; decision of 2026-11-14: Serialization 3.1 §5; an XML 1.1 parser
                ;; would normalize them to a newline (§4.3)
                (#.(code-char #x85) (write-string "&#133;" o))
                (#.(code-char #x2028) (write-string "&#8232;" o))
@@ -588,7 +588,7 @@
                                   #'string< :key #'car))
                    (format out " ~a=\"~a\"" (car a) (scene-escape (cdr a) t)))
                  (write-string ">" out)
-                 ;; a sensor's tag is already qualified, s:NODE (internal record plan-0572)
+                 ;; a sensor's tag is already qualified, s:NODE (internal record of 2026-11-26)
                  (write-scene-element out (if (find #\: tag) tag (format nil "svg:~a" tag)) (acons "s:id" id attrs) text)
                  (write-string "</insert>" out)))))
           (write-string "</frame>" out)))))
@@ -598,7 +598,7 @@
 (defstruct (scene-producer (:constructor %make-scene-producer))
   "A running form's frame source: the last scene sent, and the revision;
    SUBSTRATE, a scene substrate document, makes the scene the authored one
-   (internal record plan-0251), else the generic one (internal record plan-0250)."
+   (internal record of 2026-11-14), else the generic one (internal record of 2026-11-14)."
   fm (scene '()) (revision 0) (substrate nil))
 
 (defun make-scene-producer (fm &key substrate)
@@ -626,7 +626,7 @@
 (defun scene-full-frame (producer)
   "A FULL frame of the scene last sent, numbered with the last frame's
    revision: what a player that missed a frame, or joined late, asks for
-   (internal record plan-0254 H3). Unlike SCENE-FIRST-FRAME it changes nothing: the
+   (internal record of 2026-11-15 H3). Unlike SCENE-FIRST-FRAME it changes nothing: the
    producer's numbering goes on, so the players that missed nothing see no
    gap. Before any frame, the first frame."
   (if (scene-producer-scene producer)
@@ -637,7 +637,7 @@
 (define-condition scene-event-refused (error)
   ((reason :initarg :reason :reader scene-event-refused-reason))
   (:report (lambda (c s) (format s "scene event refused: ~a" (scene-event-refused-reason c))))
-  (:documentation "An events document a producer will not apply (internal record plan-0253):
+  (:documentation "An events document a producer will not apply (internal record of 2026-11-14):
    nothing of it has been applied when this is signalled."))
 
 (defun scene-id-item-node (fm id)
@@ -668,7 +668,7 @@
    included: every literal argument of event(...) in an expression's text or
    a binding's ref. A gesture must supply each (SCENE-HANDLE-EVENTS refuses
    it otherwise): an absent property makes a binding fail, and XForms 1.1
-   makes a binding exception fatal to the whole form (internal record plan-0253, found by
+   makes a binding exception fatal to the whole form (internal record of 2026-11-14, found by
    its context sabotage)."
   (let ((names '()))
     (labels ((scan (text)
@@ -683,7 +683,7 @@
     (sort names #'string<)))
 
 (defun gesture-context (fm gesture)
-  "GESTURE's `with's as the event context event() reads (internal record plan-0253): a value
+  "GESTURE's `with's as the event context event() reads (internal record of 2026-11-14): a value
    as a string, a ref (a scene id) as a one-node node-set holding its repeat
    item's instance node (SCENE-ID-ITEM-NODE, which refuses a dead one); the
    s:track alias's names filled in (SCENE-TRACK-ALIAS-CONTEXT, decision
@@ -697,7 +697,7 @@
 
 (defun scene-handle-events (producer text)
   "Apply the events document TEXT (scene-delta.rnc's events) from a player
-   to PRODUCER's form, in order, and answer with the next frame (internal record plan-0253).
+   to PRODUCER's form, in order, and answer with the next frame (internal record of 2026-11-14).
    set-value, activate and set-index are FORM-CONTROLLER-ACTION's verbs on
    feed keys. A gesture runs the IR action its ending names as an outermost
    handler, its `with's the event context event() reads: a value as a

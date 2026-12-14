@@ -43,6 +43,12 @@
 ;;;; Citations name the module and its section number in words ("EXPath
 ;;;; Binary 1.0, 8.3"): the module is not a registered specification of
 ;;;; spec-cohesion, so a section-sign citation would be attributed to none.
+;;;; Since internal record of 2026-12-10 (decision of 2026-12-10) both versions are tracked,
+;;;; specs/expath-binary-10.xml and expath-binary-40.xml, so a fragment
+;;;; citation (spec: then KEY#ID and a curly-quoted title) is checked
+;;;; against the text; the error-code lists below are anchored so, and every code a
+;;;; raise site here names is checked against its version's Appendix B by
+;;;; internal record of 2026-12-10.
 
 ;;; The namespace's symbol home: a package named by the URI, registered
 ;;; with the namespace table (the repository's URI-as-package convention,
@@ -53,13 +59,14 @@
 
 (defpackage #:cl-xml-vocabularies/expath-binary
   (:use #:cl)
-  ;; the coded raise (src/vocab/error-kind.lisp, internal record plan-0640)
+  ;; the coded raise (src/vocab/error-kind.lisp, internal record of 2026-12-01)
   (:import-from #:cl-xml-vocabularies/error-kind #:coded-error)
   (:local-nicknames (#:xt #:cl-xml-vocabularies/types)
                     (#:xn #:cl-xml-vocabularies/xnum)
                     (#:fno #:cl-xml-vocabularies/fn)
                     (#:eval #:cl-xml-vocabularies/eval)
-                    (#:xm #:cl-xml-vocabularies/xdm-map))
+                    (#:xm #:cl-xml-vocabularies/xdm-map)
+                    (#:host #:cl-xml-vocabularies/host))
   (:export #:+binary-namespace+ #:+binary-error-codes+ #:+binary-signatures+
            #:+binary-40-error-codes+ #:+binary-40-signatures+ #:+binary-versions+
            #:registered-version
@@ -76,7 +83,8 @@
     "octet-out-of-range" "non-numeric-character" "unknown-encoding"
     "conversion-error" "unknown-significance-order")
   "EXPath Binary 1.0, Appendix B, Summary of error conditions: the eight
-   codes, verbatim. BIN-ERROR raises nothing else.")
+   codes, verbatim. BIN-ERROR raises nothing else.
+   spec:expath-binary-10#errors “Summary of error conditions”")
 
 (defparameter +binary-40-error-codes+
   '("conversion-error" "differing-length-arguments" "index-out-of-range"
@@ -87,7 +95,8 @@
    unknown-significance-order are gone — an octet is an xs:unsignedByte and
    an order an enum, so a bad one is XPTY0004 (the draft's Appendix F, 2) —
    and integer-too-large and invalid-encoding are new. This processor's
-   integers are unbounded, so integer-too-large is never raised.")
+   integers are unbounded, so integer-too-large is never raised.
+   spec:expath-binary-40#error-summary “Error summary”")
 
 (defparameter +binary-versions+ '("4.0" "1.0")
   "The versions of the module REGISTER can put in the static context, the
@@ -284,7 +293,7 @@
   "bin:to-octets($in as xs:base64Binary) as xs:integer* — EXPath Binary 1.0,
    5.4. 4.0, 4.4: \"The result type is changed from xs:integer to
    xs:unsignedByte\", so under 4.0 each octet is an xs:unsignedByte."
-  ;; an item an octet, asked for first (internal record plan-0470; the port's bin:to-octets)
+  ;; an item an octet, asked for first (internal record of 2026-11-22; the port's bin:to-octets)
   (cl-xml-vocabularies/dom:meter-ask (* 16 (length (octets-of in))) "bin:to-octets")
   (let ((octets (coerce (octets-of in) 'list)))
     (if (binary-40-p)
@@ -369,7 +378,7 @@
   (when in
     (let ((size (integer-of size)))
       (when (minusp size) (bin-error "negative-size" "size ~d is negative" size))
-      ;; the padding and the padded copy asked for first (internal record plan-0470; the
+      ;; the padding and the padded copy asked for first (internal record of 2026-11-22; the
       ;; port's bin:pad-left and bin:pad-right): a vector slot an octet, twice
       (cl-xml-vocabularies/dom:meter-ask (* 16 (+ size (length (octets-of in))))
                                          (if (eq side :left) "bin:pad-left" "bin:pad-right"))
@@ -521,21 +530,28 @@
    the :numeric convention leaves it (an integer or decimal promoted by
    the signature but not converted), so it is made a double here."
   (let ((v (xt:unwrap value)))
-    (cond ((or (eq v :nan) (and (floatp v) (sb-ext:float-nan-p v))) #x7FF8000000000000)
-          ((or (eq v :+inf) (and (floatp v) (sb-ext:float-infinity-p v) (plusp v))) #x7FF0000000000000)
-          ((or (eq v :-inf) (and (floatp v) (sb-ext:float-infinity-p v))) #xFFF0000000000000)
-          (t (let ((d (coerce v 'double-float)))
-               (logior (ash (ldb (byte 32 0) (sb-kernel:double-float-high-bits d)) 32)
-                       (sb-kernel:double-float-low-bits d)))))))
+    (cond ((or (eq v :nan) (and (floatp v) (host:float-nan-p v))) #x7FF8000000000000)
+          ((or (eq v :+inf) (and (floatp v) (host:float-infinity-p v) (plusp v))) #x7FF0000000000000)
+          ((or (eq v :-inf) (and (floatp v) (host:float-infinity-p v))) #xFFF0000000000000)
+          ;; a rational rounded by the engine, INF past the range (internal record of 2026-12-08)
+          (t (let ((d (cl-xml-vocabularies/xnum:promote-to-float v 'double-float)))
+               (if (keywordp d)
+                   (double-bits d)
+                   (logior (ash (ldb (byte 32 0) (host:double-float-high-bits d)) 32)
+                           (host:double-float-low-bits d))))))))
 
 (defun float-bits (value)
   "The 32 bits EXPath Binary 1.0, 8.3 packs for the xs:float VALUE: INF
    0x7f80 0000, -INF 0xff80 0000, NaN the quiet 0x7fc0 0000."
   (let ((v (xt:unwrap value)))
-    (cond ((or (eq v :nan) (and (floatp v) (sb-ext:float-nan-p v))) #x7FC00000)
-          ((or (eq v :+inf) (and (floatp v) (sb-ext:float-infinity-p v) (plusp v))) #x7F800000)
-          ((or (eq v :-inf) (and (floatp v) (sb-ext:float-infinity-p v))) #xFF800000)
-          (t (ldb (byte 32 0) (sb-kernel:single-float-bits (coerce v 'single-float)))))))
+    (cond ((or (eq v :nan) (and (floatp v) (host:float-nan-p v))) #x7FC00000)
+          ((or (eq v :+inf) (and (floatp v) (host:float-infinity-p v) (plusp v))) #x7F800000)
+          ((or (eq v :-inf) (and (floatp v) (host:float-infinity-p v))) #xFF800000)
+          ;; a rational rounded by the engine, INF past the range (internal record of 2026-12-08)
+          (t (let ((f (cl-xml-vocabularies/xnum:promote-to-float v 'single-float)))
+               (if (keywordp f)
+                   (float-bits f)
+                   (ldb (byte 32 0) (host:single-float-bits f))))))))
 
 (defun bin-pack-double (in &optional octet-order)
   "bin:pack-double($in as xs:double[, $octet-order as xs:string]) as
@@ -565,8 +581,8 @@
     (cond ((and (= exponent #x7FF) (zerop mantissa)) (if (logbitp 63 bits) :-inf :+inf))
           ((= exponent #x7FF) :nan)
           (t (let ((hi (ldb (byte 32 32) bits)))
-               (sb-kernel:make-double-float (if (logbitp 31 hi) (- hi (ash 1 32)) hi)
-                                            (ldb (byte 32 0) bits)))))))
+               (host:make-double-float (if (logbitp 31 hi) (- hi (ash 1 32)) hi)
+                                       (ldb (byte 32 0) bits)))))))
 
 (defun bits-float (bits)
   "The xs:float the 32 BITS denote, specials as the engine boxes them."
@@ -575,7 +591,7 @@
     (cond ((and (= exponent #xFF) (zerop mantissa))
            (xt:make-typed-value :type :float :value (if (logbitp 31 bits) :-inf :+inf)))
           ((= exponent #xFF) (xt:make-typed-value :type :float :value :nan))
-          (t (sb-kernel:make-single-float (if (logbitp 31 bits) (- bits (ash 1 32)) bits))))))
+          (t (host:make-single-float (if (logbitp 31 bits) (- bits (ash 1 32)) bits))))))
 
 (defun unpack-bits (in offset size octet-order)
   "The unsigned integer SIZE octets of IN from OFFSET denote, after the
@@ -872,8 +888,8 @@
   (unless (member version +binary-versions+ :test #'equal)
     (error "register: EXPath Binary ~s is not one of ~{~a~^, ~}" version +binary-versions+))
   ;; The home is the namespace's REGISTERED package, never the package a
-  ;; URI's spelling names (internal record plan-0095: the registration is the only way a
-  ;; URI finds a package; internal record plan-0097 S3)
+  ;; URI's spelling names (internal record of 2026-11-06: the registration is the only way a
+  ;; URI finds a package; internal record of 2026-11-06 S3)
   (let ((home (or (cl-xml-xmlns:find-namespace-package +binary-namespace+)
                   (error "register: no namespace home is registered for ~a" +binary-namespace+)))
         (rows (if (string= version "4.0") +binary-40-signatures+ +binary-signatures+)))

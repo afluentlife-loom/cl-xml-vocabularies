@@ -9,7 +9,7 @@
 ;;;; counted repetition and 4.0's look-around. Named explicitly, a backend bypasses routing: :thompson,
 ;;;; :native, or :ppcre (heddle/ppcre, loaded by the regex umbrella, which
 ;;;; :auto never routes to). :pcre2 is gone since 2026-09-24. As measured
-;;;; in internal record plan-0326 S1 (internal record plan-0310 R1).
+;;;; in internal record of 2026-11-16 S1 (internal record of 2026-11-16 R1).
 
 (in-package #:cl-xml-vocabularies/fn)
 
@@ -148,7 +148,7 @@
   (let ((symbol (find-symbol function-name "HEDDLE")))
     (and symbol (fboundp symbol)
          (or (null key)
-             (let ((keys (rest (member '&key (sb-kernel:%fun-lambda-list (fdefinition symbol))))))
+             (let ((keys (rest (member '&key (host:%fun-lambda-list (fdefinition symbol))))))
                (some (lambda (parameter)
                        (let ((name (if (consp parameter) (first parameter) parameter)))
                          (and (symbolp name) (string= (symbol-name name) (symbol-name key)))))
@@ -325,7 +325,7 @@
         (heddle:parse-replacement-parts replacement group-count))))
 
 (defvar *compile-pattern-memo*
-  (make-hash-table :test 'eq :synchronized t :weakness :key)
+  (host:make-hash-table* :test 'eq :synchronized t :weakness :key)
   "Pattern string OBJECT -> ((flags backend captures dialect version unicode . compiled) ...) —
    COMPILE-PATTERN's memo by identity. A one-entry version was tried
    first and missed: a stylesheet with several `matches()` literals
@@ -335,7 +335,7 @@
   "Empty *COMPILE-PATTERN-MEMO*. The Unicode seam (src/text/heddle-unicode.lisp,
    which loads before this file) calls it through TEXT::*PATTERN-MEMO-CLEARER*,
    filled below, when it changes which side answers heddle's Unicode
-   questions (internal record plan-0747, decision 1276; until then it looked the memo up by
+   questions (internal record of 2026-12-04, decision of 2026-12-04; until then it looked the memo up by
    name)."
   (clrhash *compile-pattern-memo*))
 
@@ -422,6 +422,11 @@
                              :quote (getf opts :quote)
                              :captures captures
                              comments))))
+               ;; The run's Unicode version refused (its pack absent,
+               ;; CXUP0001, or refused, CXUP0002; decision of 2026-12-09) is no
+               ;; fault of the pattern: it passes through with its code.
+               ((or text:unicode-version-refused text:unicode-pack-refused) (c)
+                 (error c))
                (error (c)
                  ;; Anything ALREADY carrying a spec code passes through
                  ;; untouched — re-coding a coded error would be worse than

@@ -30,7 +30,7 @@ XSLT's rules of preference choose among those.
 
 Filing the rules that have no plain name by kind of node, as well as the named
 ones by name, took xsltmark's `dbonerow` to 0.709 times its instructions and
-the musicxml cases to between 0.727 and 0.745 (internal record plan-0656; the figures include
+the musicxml cases to between 0.727 and 0.745 (internal record of 2026-11-30; the figures include
 that plan's other repairs). No output changed.
 
 <a id="value-index"></a>
@@ -62,4 +62,4 @@ Record 24(3), 1995, <https://doi.org/10.1145/211990.212001>.
 
 xsltmark's `dbonerow`, with the index and without it in one image: 37.80 ms
 against 44.19 ms, the median of eleven interleaved runs (x86-64 Linux,
-internal record plan-0695).
+internal record of 2026-12-01).

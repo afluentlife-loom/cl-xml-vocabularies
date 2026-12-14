@@ -1,7 +1,7 @@
 ;;;; xforms/test/xe3-note.lisp — XE3 (2026-10-17): the design note
 ;;;; (docs/backlog/xforms-compiler.xhtml) records David's two X4e decisions.
 ;;;; Pins, by XPath over the note: its section 7 decisions — the lens decided, the
-;;;; three-layer rule defined, decision 5's second half still open — each
+;;;; three-layer rule defined, decision of 2026-10-16's second half still open — each
 ;;;; quoting David verbatim; its sections 4.4 and 5.3 carrying the rule each decision
 ;;;; set; the F7 rows the decisions unblock saying so; and every file the
 ;;;; note names as about it existing.
@@ -34,7 +34,7 @@
       return (string(count($d)), $d[7]/*:strong[1]/normalize-space(), $d[7]/*:strong[2]/normalize-space(),
               $d[8]/*:strong[1]/normalize-space(), $d[8]/*:strong[2]/normalize-space())"
      ("8" "How a ValueLens is chosen" "Decided" "The three-layer rule" "Defined"))
-    ("the design note's section 7, decision 7 quotes David verbatim and names xfc:lens"
+    ("the design note's section 7, decision of 2026-11-04 quotes David verbatim and names xfc:lens"
      ,(format nil "let $d := (//*:h2[starts-with(., '7.')]/following-sibling::*:ol)[1]/*:li[7]
                    return (string(contains(normalize-space($d), '~a')), string(contains($d, '2026-10-17')), $d/*:code[1]/string())"
               +xe3-lens-words+)
@@ -44,7 +44,7 @@
                    return (string(contains(normalize-space($d), '~a')), string(contains($d, '2026-10-17')))"
               +xe3-layer-words+)
      ("true" "true"))
-    ("the design note's section 7, decision 5: the IR's publication still open"
+    ("the design note's section 7, decision of 2026-10-16: the IR's publication still open"
      "let $d := (//*:h2[starts-with(., '7.')]/following-sibling::*:ol)[1]/*:li[5]
       return (string(contains($d, 'Whether the IR is published is still')), string(contains($d, 'still open after decisions 7 and 8')))"
      ("true" "true"))
@@ -66,7 +66,7 @@
     ("the F7 rows the decisions unblock name them: Q4 wired, Q6 / Q8 / Q10 / Q12 updated"
      "for $q in ('Q4', 'Q6', 'Q8', 'Q10', 'Q12')
       return let $r := //*:tr[*:td[1] = $q]
-      return concat($q, '=', string(contains($r, if ($q eq 'Q4') then 'The two decisions, wired' else if ($q = ('Q6', 'Q12')) then 'decision 7' else 'decision 8')))"
+      return concat($q, '=', string(contains($r, if ($q eq 'Q4') then 'The two decisions, wired' else if ($q = ('Q6', 'Q12')) then 'decision of 2026-11-04' else 'decision 8')))"
      ("Q4=true" "Q6=true" "Q8=true" "Q10=true" "Q12=true"))
     ("the Q4 row no longer says the lenses wait"
      "string(contains(//*:tr[*:td[1] = 'Q4'], 'wait on two decisions'))"
@@ -82,7 +82,7 @@
         do (check (format nil "xe3 note: ~a" label) expected (xe3-q expr) :test #'equal))
   ;; a link to a spec copy this tree lacks (the public snapshot carries no
   ;; specs/) cannot be judged: then the cell is a skip naming the copies,
-  ;; unless another link already fails it (SPEC-COPIES, internal record plan-0683)
+  ;; unless another link already fails it (SPEC-COPIES, internal record of 2026-12-01)
   (let* ((hrefs (xe3-q "//*:link[@rel = 'about']/@href ! string()"))
          (missing (if (eq (first hrefs) :error)
                       hrefs

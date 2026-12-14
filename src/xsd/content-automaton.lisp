@@ -188,7 +188,7 @@
    EFFECTIVE-CONTENT-MODEL is fixed when its schema is, so the table is
    keyed by the type object (weakly — a recompiled schema's types are new
    objects)."
-  (let ((cache (load-time-value (make-hash-table :test 'eq :weakness :key :synchronized t))))
+  (let ((cache (load-time-value (host:make-hash-table* :test 'eq :weakness :key :synchronized t))))
     (or (gethash type cache)
         (setf (gethash type cache)
               (let* ((model (effective-content-model type))
@@ -239,7 +239,7 @@
   (status :matching :type keyword)
   ;; the substitution-group index of VOCABULARIES, asked once per match
   ;; and kept while the list and the vocabulary scope it was asked under
-  ;; are the same (%CM-SUBST-INDEX; internal record plan-0682)
+  ;; are the same (%CM-SUBST-INDEX; internal record of 2026-12-01)
   (subst-index nil)
   (subst-vocabularies :unasked)
   (subst-scope nil))
@@ -286,7 +286,7 @@
   "STATE's vocabularies' substitution-group index (SUBST-GROUP-INDEX), asked
    once and kept on STATE while its list and the vocabulary scope are those it
    was asked under — not once per missed alternative of a choice, each time
-   through the index cache's weak table and its lock (internal record plan-0682; internal record plan-0672 F2:
+   through the index cache's weak table and its lock (internal record of 2026-12-01; internal record of 2026-11-30 F2:
    with the keys FORMAT made, two-thirds of iTunes's validation)."
   (let ((vocabularies (cm-state-vocabularies state)))
     (if (and (eq (cm-state-subst-vocabularies state) vocabularies)

@@ -83,7 +83,7 @@
 ;;; A.3.2 Terminal Delimitation's two terminal classes, copied. The
 ;;; draft states the separation rule between adjacent terminals over
 ;;; exactly these two lists; NON-DELIMITING-LITERAL-P reads them under
-;;; 4.0 (peg.lisp; internal record plan-0361).
+;;; 4.0 (peg.lisp; internal record of 2026-11-18).
 (register-terminal-classes-40
   ("delimiting"
    (:LIT "!")

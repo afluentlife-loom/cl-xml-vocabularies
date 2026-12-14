@@ -1,5 +1,5 @@
 # tools/upstream-threads/threads.tsv — the QT4CG threads the engine's draft readings follow
-# (internal record plan-0103 S2), each with its state as last checked. tools/upstream-threads/check.sh
+# (internal record of 2026-11-06 S2), each with its state as last checked. tools/upstream-threads/check.sh
 # GETs each and reports CHANGED against these columns; docs/xslt-40-draft-errata.md's
 # Upstream blocks name every URL here, and this file names every one of theirs
 # (the drift guard, in the investigation-records suite). TAB-separated:

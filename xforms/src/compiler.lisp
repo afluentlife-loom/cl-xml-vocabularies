@@ -46,8 +46,8 @@
    is unavailable (a processor without this system's provider). The compiler
    hash is passed in once known for these modules (*COMPILER-HASHES*).
    LANGUAGE-VERSION, :3.1 or :4.0, is the generation the form's expressions
-   are read under for the depend pass (*XFC-LANGUAGE-VERSION*; internal record plan-0349,
-   decision 570) — MAKE-FORM-MODEL passes its profile's; NIL, the default,
+   are read under for the depend pass (*XFC-LANGUAGE-VERSION*; internal record of 2026-11-17,
+   decision of 2026-11-17) — MAKE-FORM-MODEL passes its profile's; NIL, the default,
    reads them as the compiler always has, under XPath 3.1, so a 4.0 text
    depends on everything there."
   (let* ((*xfc-language-version* language-version)
@@ -75,7 +75,7 @@
 
 (defun scene-substrate-to-string (form)
   "FORM — an SVG-hosted XForms document, parsed — split's other half: its
-   default scene substrate (xforms/substrate/scene-substrate.xsl; internal record plan-0251),
+   default scene substrate (xforms/substrate/scene-substrate.xsl; internal record of 2026-11-14),
    the static SVG keyed by IR key, as text. It lives beside the substrate
    documents, not among the compiler's modules: XE2's guard keeps the
    compiler's directory free of any substrate, and the compiler hash
@@ -180,7 +180,7 @@
                      (and select (list (cons "select" "yes"))))))
 
 (defun compose-stylesheet-path ()
-  "The Jetpack Compose emitter, xforms/emit/compose.xsl (internal record plan-0008 C2,
+  "The Jetpack Compose emitter, xforms/emit/compose.xsl (internal record of 2026-10-26 C2,
    2026-10-26): Android, rendering the UIKit emitter's constructs."
   (asdf:system-relative-pathname "cl-xml-vocabularies-xforms" "emit/compose.xsl"))
 

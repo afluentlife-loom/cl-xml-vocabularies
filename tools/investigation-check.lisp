@@ -1,6 +1,6 @@
 ;;;; tools/investigation-check.lisp — the gate's check of the investigation
 ;;;; records (internal record docs/investigations/*.xml, urn:cl-xml-vocabularies:investigation;
-;;;; internal record plan-0001 step S4, 2026-10-24).
+;;;; internal record of 2026-10-24 step S4, 2026-10-24).
 ;;;;
 ;;;;   (load "tools/investigation-check.lisp")
 ;;;;   (investigation-check:check)   ; => (values PASS FAIL SKIP)
@@ -19,7 +19,7 @@
 ;;;; record has a result for every hypothesis; a closed recommendation names
 ;;;; what closed it (closed-by or landed); every record-ref names a record.
 ;;;;
-;;;; TABLES (internal record plan-0376, decision 626). A record commits the DIFF of a table
+;;;; TABLES (internal record of 2026-11-18, decision of 2026-11-18). A record commits the DIFF of a table
 ;;;; against its base, the command that regenerates it and its SHA-256 (a
 ;;;; <table> in <tables>), never per-step snapshots; the full tables live in
 ;;;; the store (tools/table-store.sh). Each declared table is RE-DERIVED here
@@ -35,7 +35,7 @@
 ;;;; one record written in order. Unless every planted defect is found and
 ;;;; the in-order record passes, the suite is red on its own instrument.
 ;;;;
-;;;; THE THREADS A RECORD'S READINGS FOLLOW (internal record plan-0103 S2): the suite also
+;;;; THE THREADS A RECORD'S READINGS FOLLOW (internal record of 2026-11-06 S2): the suite also
 ;;;; runs tools/upstream-threads's offline self-test (its recorded fixtures
 ;;;; read UNCHANGED, each planted change CHANGED) and the drift guard between
 ;;;; its threads.tsv and docs/xslt-40-draft-errata.md's Upstream blocks. Never
@@ -44,7 +44,7 @@
 
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a
-  ;; system loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+  ;; system loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 
@@ -64,9 +64,9 @@
   "The tree this file was loaded from (its tools/ directory's parent).")
 
 (defun root ()
-  "The tree to check: the one this checker was loaded from (internal record plan-0257). A
+  "The tree to check: the one this checker was loaded from (internal record of 2026-11-15). A
    checker loaded from a play worktree into an image whose ASDF resolves the
-   primary checked the primary and passed, in internal record plan-0254 S1. When the two
+   primary checked the primary and passed, in internal record of 2026-11-15 S1. When the two
    differ, say so."
   (let ((asdf (asdf:system-source-directory :cl-xml-vocabularies)))
     (cond ((null *loaded-from*) asdf)
@@ -166,7 +166,7 @@
 (defparameter *table-rule-after* "2026-11-18"
   "A record OPENED after this date (or one that declares a table) commits no
    per-step table snapshot: every .tsv in its directory must be a declared
-   table's base (internal record plan-0376, decision 626). Earlier records keep their tables
+   table's base (internal record of 2026-11-18, decision of 2026-11-18). Earlier records keep their tables
    — none is deleted and no history rewritten.")
 
 (defun sha256-hex (octets)
@@ -191,7 +191,7 @@
   "STREAM's remaining bytes, as octets: a function :OUTPUT processor for
    UIOP:RUN-PROGRAM, which has no octet one — a list :OUTPUT is (PROCESSOR
    . KEYS), so '(:vector (unsigned-byte 8)) applied SLURP-INPUT-STREAM to
-   :VECTOR with the odd keyword list ((UNSIGNED-BYTE 8)) (internal record plan-0394)."
+   :VECTOR with the odd keyword list ((UNSIGNED-BYTE 8)) (internal record of 2026-11-19)."
   (let ((v (make-array 0 :element-type '(unsigned-byte 8) :adjustable t :fill-pointer 0)))
     (loop for b = (read-byte stream nil) while b do (vector-push-extend b v))
     (coerce v '(simple-array (unsigned-byte 8) (*)))))
@@ -234,7 +234,7 @@
           (ignore-errors (delete-file out))))))
 
 (defun table-findings (repo relative record)
-  "The table defects of RECORD at RELATIVE (internal record plan-0376, decision 626): each
+  "The table defects of RECORD at RELATIVE (internal record of 2026-11-18, decision of 2026-11-18): each
    declared table must re-derive — its diff applied to its base — to bytes
    whose SHA-256 is the one declared; and under the rule (opened after
    *TABLE-RULE-AFTER*, or declaring a table) no .tsv in the record's
@@ -347,7 +347,7 @@
 
 (defun planted-tables (id opened tables)
   "A planted open record OPENED on that date declaring TABLES, each (NAME
-   BASE DIFF SHA256) (internal record plan-0376)."
+   BASE DIFF SHA256) (internal record of 2026-11-18)."
   (format nil "<record xmlns=\"urn:cl-xml-vocabularies:investigation\" id=\"~a\" kind=\"plan\" status=\"open\" opened=\"~a\"><title>t</title><hypotheses/><results/>~
 ~@[<tables>~{~{<table name=\"~a\" base=\"~a\" diff=\"~a\" sha256=\"~a\"><command>sh make-table</command></table>~}~}</tables>~]<recommendations/></record>"
           id opened tables))
@@ -394,7 +394,7 @@
       (put "k4-orphan-result.xml" (planted "k4" "open" '("H1") '("H9"))) (commit "orphan")
       ;; K5: a result in the working tree, its hypothesis never committed — found
       (put "k5-uncommitted.xml" (planted "k5" "open" '("H1") '("H1")))
-      ;; TABLES (internal record plan-0376, decision 626): a base, a diff from it, the hash
+      ;; TABLES (internal record of 2026-11-18, decision of 2026-11-18): a base, a diff from it, the hash
       ;; of the table the diff makes
       (let* ((table (format nil "a	b~%1	3~%"))
              (sha (sha256-hex (sb-ext:string-to-octets table :external-format :utf-8)))
@@ -423,7 +423,7 @@
         ;; GT3: the record's own declared base in its directory, an empty diff — passes
         (put "t7-own-base.xml" (planted-tables "t7" "2026-11-19" `(("cells" "t7/s1-base.tsv" "t7.diff" ,sha))))
         (commit "tables")
-        ;; COMMIT:PATH bases at a commit that exists (internal record plan-0394): before
+        ;; COMMIT:PATH bases at a commit that exists (internal record of 2026-11-19): before
         ;; it, every such base signalled `odd number of &KEY arguments'
         (let ((head (string-trim '(#\Newline) (git repo "rev-parse" "HEAD"))))
           ;; GT4: a base named COMMIT:PATH, the path at that commit — passes
@@ -458,12 +458,12 @@
     (values (null misses) (reverse misses))))
 
 (defun upstream-threads-rows (repo)
-  "The re-engagement record's checks (internal record plan-0103 S2), as (OK NAME DETAIL)
+  "The re-engagement record's checks (internal record of 2026-11-06 S2), as (OK NAME DETAIL)
    rows: tools/upstream-threads's own offline self-test on its recorded
    fixtures (no network), and the drift guard between its threads.tsv and
    docs/xslt-40-draft-errata.md's Upstream blocks, with the guard's own
    planted drifts. Here because the errata's Upstream blocks are where a
-   record's open readings are followed (internal record plan-0102's Q3-Q5); a tool that
+   record's open readings are followed (internal record of 2026-11-06's Q3-Q5); a tool that
    does not load is one failing row, never a silent pass."
   (handler-case
       (progn

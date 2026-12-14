@@ -1,5 +1,7 @@
 # The reltable — every source file's related links, built at commit
 
+<!-- audience: contributor -->
+
 `data/reltable.xml` answers, for any file: which systems name it, and which
 `defpackage` governs the package it is read in. It is **generated**: the
 pre-commit hook rebuilds it from the STAGED content (`tools/reltable.lisp`,

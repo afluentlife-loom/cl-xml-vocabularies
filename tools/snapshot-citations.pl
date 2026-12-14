@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 # tools/snapshot-citations.pl — the published tree's citations of the
-# unpublished process record (internal record plan-0661, decision 1124): census, rewrite,
+# unpublished process record (internal record of 2026-11-30, decision of 2026-11-29): census, rewrite,
 # check. tools/public-snapshot.sh runs rewrite and check on its tree.
 #
 #   perl tools/snapshot-citations.pl census  DIR IDS       # form x position x file kind
@@ -8,7 +8,7 @@
 #                                                          # changed file's original under ORIG
 #   perl tools/snapshot-citations.pl check   ORIG DIR IDS  # the rewrite's three checks
 #
-# IDS is a file of record ids (internal record plan-0001, internal record ab-0001 ...) and record file names
+# IDS is a file of record ids (internal record of 2026-10-24, internal record of 2026-10-24 ...) and record file names
 # (plan-0001-slug.xml), one per line: the records the published tree does
 # not carry. A CITATION is one of those ids,
 # or a path into internal record docs/investigations/, internal record docs/rules.md or internal record docs/view/. Each is
@@ -23,6 +23,41 @@
 # an IDENTIFIER, which a reader does not follow and the code may read; it is
 # left as it is and counted (the residue).
 #
+# DATES AND HARDWARE (internal record of 2026-12-08, decision of 2026-12-06). An IDS line may carry a
+# date after a tab ("internal record of 2026-10-24<TAB>2026-10-24", the record's opened date):
+# a record id with a date is then rewritten to "internal record of DATE",
+# the id itself gone. A line "decision-N<TAB>DATE" (the register's row date)
+# makes a decision number in prose — "decision N", "decisions N and M",
+# "decision Na" — read "decision of DATE" (decision of 2026-12-06: public pages show
+# the date, never the number). The host names in tools/snapshot-hardware.txt
+# (beside this script; NAME<TAB>HARDWARE lines) are rewritten in prose to
+# the hardware they name (the precedent of commit 7ed6592ad: "measurement
+# provenance names the hardware, not the host"). Each in prose positions
+# only, as the citations are; a number or host with no entry is left.
+#
+# LINKED DECISION NUMBERS (internal record of 2026-12-08; decision of 2026-12-08). A decision number
+# that is the text of a link to a rev: URI ([decision N](rev:...) in
+# Markdown, <a href="rev:...">decision N</a> in HTML) is left as it is: the
+# reader opens the row. REVMAP then maps each such link to the register at
+# a development commit onto a PUBLISHED repository's commit whose row N is
+# byte-equal (the first found in the REPOs given, newest first), as
+# rev:NAME@COMMIT/..., NAME the repository's directory less .git; a link
+# no published commit carries, or one not at a full SHA, refuses: exit 1,
+# each named, nothing written.
+#
+#   perl tools/snapshot-citations.pl revmap DIR SRC ORIG REPO...
+#   perl tools/snapshot-citations.pl revmap --held DIR SRC ORIG
+#
+# THE REGISTER HELD (decision of 2026-12-14, internal record of 2026-12-14). An IDS line "register<TAB>
+# held" says the register is not published (tools/public-snapshot.sh's
+# REGISTER): a Markdown link [decision N](rev:...register.xml#...row[@n='N'])
+# in prose — a Markdown file, or a prose position of any other kind — is
+# then rewritten, link and all, to "decision of DATE" (N's row date, as for
+# a bare number); a link whose row has no date, whose pointer names another
+# row, or that is an HTML anchor (the markup is the file's code) is left.
+# REVMAP --HELD maps nothing: a register link still in the tree refuses,
+# exit 1, each named.
+#
 # CHECK: (1) every changed Lisp/XML/comment file's code skeleton (the file
 # with its prose positions blanked) is the original's, byte for byte; (2) a
 # second rewrite changes nothing; (3) no prose position still holds a
@@ -31,13 +66,39 @@
 use strict; use warnings; use File::Find; use File::Path qw(make_path);
 
 my ($mode, @a) = @ARGV;
-# IDS lines are record ids (internal record plan-0001) and record file names (plan-0001-slug.xml).
-my (%ID, %RECFILE);
+# IDS lines are record ids (internal record of 2026-10-24) and record file names (plan-0001-slug.xml).
+my (%ID, %RECFILE, %DATE, %DEC, @HW, $HELD);
 my $IDRE = qr/[a-z]+-\d{4}/;
 sub load_ids { my ($f) = @_; open my $h, '<', $f or die "no ids $f\n";
-  while (<$h>) { chomp; if (/^[a-z]+-\d+$/) { $ID{$_} = 1 } elsif (/^([a-z]+-\d+)-.*\.xml$/) { $RECFILE{$_} = $1 } } close $h }
+  while (<$h>) { chomp; my ($k, $d) = split /\t/;
+    if ($k =~ /^decision-(\d+)$/) { $DEC{$1} = $d if defined $d }
+    elsif ($k eq 'register') { $HELD = 1 if ($d // '') eq 'held' }
+    elsif ($k =~ /^[a-z]+-\d+$/) { $ID{$k} = 1; $DATE{$k} = $d if defined $d && $d =~ /^\d{4}-\d\d-\d\d$/ }
+    elsif ($k =~ /^([a-z]+-\d+)-.*\.xml$/) { $RECFILE{$k} = $1 } } close $h;
+  (my $hf = $0) =~ s{[^/]*$}{snapshot-hardware.txt};
+  if (open my $w, '<', $hf) { while (<$w>) { chomp; next if /^#/ || !/\t/; my ($n, $hw) = split /\t/, $_, 2;
+      push @HW, [qr/(?<![\w-])\Q$n\E(?![\w-]|\.[a-z])/, $hw] } close $w } }
 sub cite { my ($id, $rest) = @_; return undef unless $ID{$id};
+  return "internal record of $DATE{$id}" if $DATE{$id};
   return defined $rest ? "internal record $id ($rest)" : "internal record $id" }
+my $DECRE = qr/\b([Dd])ecision(s?)((?: |-)\d+[a-z]?(?![\w-])(?:(?:, | and | or |, and )\d+[a-z]?(?![\w-]))*)/;
+our $NODEC = 0;
+my $URI = qr{rev:[^\s()"<>]*(?:\([^\s()"<>]*\)[^\s()"<>]*)*};
+my $LINKMD = qr{\[[^\]\n]*\]\((?:[^()\s]|\([^()\s]*\))+\)};
+sub unlinked { my ($t) = @_; $t =~ s{\[[Dd]ecision \d+\]\($URI\)}{ }g;
+  $t =~ s{<a\s[^>]*?href="$URI"[^>]*>\s*[Dd]ecision \d+\s*</a>}{ }g; return $t }
+sub revlink_tag { $_[0] =~ /^<a\s[^>]*?href="rev:/ }
+# A held register's Markdown link to row N, as "decision of DATE" (or undef: left).
+my $HELDLINK = qr{\[([Dd])ecision (\d+)\]\(($URI)\)};
+sub held_link { my ($d, $n, $u) = @_;
+  return undef unless $HELD && $DEC{$n} && $u =~ m{/docs/decisions/register\.xml#.*\@n='(\d+)'} && $1 == $n;
+  return "${d}ecision of $DEC{$n}" }
+sub held_text { my ($t) = @_; $t =~ s{$HELDLINK}{ held_link($1, $2, $3) // $& }ge if $HELD; return $t }
+sub decisions_text { my ($t) = @_; return $t unless %DEC && !$NODEC;
+  $t =~ s{$DECRE}{ my ($all, $d, $pl, $list) = ($&, $1, $2, $3); my @n = $list =~ /(\d+)[a-z]?/g;
+    if (grep { !$DEC{$_} } @n) { $all } else { my $j = $list; $j =~ s/^[ -]//; $j =~ s/(\d+)[a-z]?/$DEC{$1}/g; "${d}ecision$pl of $j" } }ge;
+  return $t }
+sub hardware_text { my ($t) = @_; $t =~ s/$_->[0]/$_->[1]/g for @HW; return $t }
 
 # ------------------------------------------------------------ file kinds
 sub kind { my ($rel) = @_; my ($b) = $rel =~ m{([^/]+)$};
@@ -94,13 +155,13 @@ sub segments { my ($kind, $s) = @_;
 # ------------------------------------------------------------ the rewrite
 my $P = qr/(?<!internal record )/;
 my $UP = qr{(?:\.\./)*docs/};
-sub rewrite_text { my ($t) = @_;
+sub rewrite_text { my ($t) = @_; $t = held_text($t);
   $t =~ s{$P$UP(investigations/)($IDRE)/([A-Za-z0-9_*-]+(?:[./][A-Za-z0-9_*-]+)*)}{ cite($2, $3) // $& }ge;
   $t =~ s{$P$UP(investigations/)($IDRE)(?:-[A-Za-z0-9_-]*[A-Za-z0-9])?(?:\.xml)?(?![\w/-])/?}{ cite($2) // $& }ge;
   $t =~ s{$P((?:\.\./)*)(docs/(?:investigations/|rules\.md|view/))}{internal record $2}g;
   $t =~ s{(?<![\w/.-])$P(($IDRE)-[A-Za-z0-9_.-]*\.xml)(?![\w-])}{ $RECFILE{$1} ? cite($RECFILE{$1}) // $& : $& }ge;
   $t =~ s{(?<![\w/.-])$P($IDRE)(?![\w-])}{ cite($1) // $& }ge;
-  return $t }
+  return hardware_text(decisions_text($t)) }
 # Markdown: a link to an unpublished path loses its target, keeping its text.
 sub unpublished_target { my ($from, $target) = @_;
   return undef if $target =~ m{^[a-z]+:}i; (my $p = $target) =~ s/#.*//; return undef if $p eq '';
@@ -108,22 +169,27 @@ sub unpublished_target { my ($from, $target) = @_;
   my $r = join '/', @d;
   return $r if $r =~ m{^docs/(?:investigations(?:/|$)|rules\.md$|view(?:/|$))};
   return undef }
-sub rewrite_md { my ($rel, $t) = @_;
-  $t =~ s{\[([^\]\n]*)\]\(([^)\s]+)\)}{ my ($x, $u) = ($1, $2); my $r = unpublished_target($rel, $u);
+sub rewrite_md { my ($rel, $t) = @_; $t = held_text($t);
+  $t =~ s{\[([^\]\n]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)}{ my ($x, $u) = ($1, $2); my $r = unpublished_target($rel, $u);
     if (defined $r) { my $c = rewrite_text($r); $c = "internal record $r" if $c eq $r; my $x2 = rewrite_text($x);
       ($x2 =~ /\Q$c\E/ ? $x2 : "$x2 ($c)") } else { "[$x]($u)" } }ge;
   # what is left outside the links, link targets kept as they are
-  my @p = split /(\[[^\]\n]*\]\([^)\s]+\))/, $t;
+  my @p = split /($LINKMD)/, $t;
   for my $i (0 .. $#p) { next if $i % 2; $p[$i] = rewrite_text($p[$i]) }
-  for my $i (grep { $_ % 2 } 0 .. $#p) { $p[$i] =~ s{^\[([^\]\n]*)\]}{'[' . rewrite_text($1) . ']'}e }
+  for my $i (grep { $_ % 2 } 0 .. $#p) { local $NODEC = $p[$i] =~ /\]\(rev:/;
+    $p[$i] =~ s{^\[([^\]\n]*)\]}{'[' . rewrite_text($1) . ']'}e }
   return join '', @p }
 # Whether TEXT holds anything a citation could be (most of the tree does not).
 sub candidate { my ($s) = @_; return 1 if $s =~ m{docs/(?:investigations/|rules\.md|view/)};
+  return 1 if $HELD && $s =~ m{/docs/decisions/register\.xml#};
+  if (%DEC) { while ($s =~ /$DECRE/g) { return 1 if grep { $DEC{$_} } $3 =~ /(\d+)/g } }
+  for my $h (@HW) { return 1 if $s =~ $h->[0] }
   while ($s =~ m{(?<![\w/.-])($IDRE)}g) { return 1 if $ID{$1} } return 0 }
 sub rewrite_file { my ($rel, $s) = @_; my $k = kind($rel);
   return $s unless candidate($s);
   return rewrite_md($rel, $s) if $k eq 'md';
-  return join '', map { $_->[0] ? rewrite_text($_->[1]) : $_->[1] } segments($k, $s) }
+  my @g = segments($k, $s);
+  return join '', map { local $NODEC = $_ && revlink_tag($g[$_ - 1][1]); $g[$_][0] ? rewrite_text($g[$_][1]) : $g[$_][1] } 0 .. $#g }
 sub skeleton { my ($rel, $s) = @_; my $k = kind($rel); return '' if $k eq 'md' || $k eq 'text';
   return join '', map { $_->[0] ? "\x{1}$_->[2]\x{1}" : $_->[1] } segments($k, $s) }
 
@@ -174,9 +240,39 @@ if (($mode // '') eq 'census') {
     push @bad, "$r: its code changed (the skeleton differs)" if skeleton($r, $o) ne skeleton($r, $t);
     push @bad, "$r: a second rewrite changes it" if rewrite_file($r, $t) ne $t }
   for my $r (text_files($dir)) { my $s = slurp("$dir/$r"); next unless defined $s; my $k = kind($r);
-    for my $g (segments($k, $s)) { next unless $g->[0]; for my $m (mentions($g->[1])) { $left{$r}++ unless $m->[1] } } }
+    my @g = segments($k, $s);
+    for my $i (0 .. $#g) { my $g = $g[$i]; next unless $g->[0]; for my $m (mentions($g->[1])) { $left{$r}++ unless $m->[1] }
+      my $u = ($i && revlink_tag($g[$i - 1][1])) ? '' : unlinked($g->[1]);
+      $left{$r}++ if decisions_text($u) ne $u || hardware_text($g->[1]) ne $g->[1] } }
   # a Markdown link target is not prose: rewritten links keep none, kept links are shipped paths
   push @bad, "$_: $left{$_} citation(s) left in prose" for sort keys %left;
   print "citations check: $n rewritten files; ", scalar(@bad), " failure(s)\n"; print "  $_\n" for @bad[0 .. ($#bad < 19 ? $#bad : 19)];
   exit(@bad ? 1 : 0);
-} else { die "usage: snapshot-citations.pl census DIR IDS | rewrite DIR IDS ORIG | check ORIG DIR IDS\n" }
+} elsif (($mode // '') eq 'revmap') {
+  my $held = @a && $a[0] eq '--held' ? shift @a : undef;
+  my ($dir, $src, $orig, @repos) = @a; my (%row, %map, @bad, %todo);
+  my $REG = 'docs/decisions/register.xml';
+  my $RE = qr{rev:cl-xml-vocabularies\@([^/\s"<>]+)/\Q$REG\E#[^\s"<>]*?\@n='(\d+)'};
+  my $rowof = sub { my ($x, $n) = @_; defined $x && $x =~ m{(<row n="$n"[\s>].*?</row>)}s ? $1 : undef };
+  for my $r (text_files($dir)) { my $s = slurp("$dir/$r"); next unless defined $s && $s =~ /rev:cl-xml-vocabularies\@/;
+    while ($s =~ /$RE/g) { $todo{$r}{"$1 $2"} = 1 } }
+  if ($held) { # the register is not published: no link to it may be left
+    my @h = map { my $r = $_; map { my ($sha, $n) = split / /; "$r: decision $n at $sha" } sort keys %{$todo{$r}} } sort keys %todo;
+    if (@h) { print "rev links: ", scalar(@h), " left while the register is held (not published; only a Markdown [decision N] link to a dated row is written as its date)\n";
+      print "  HELD $_\n" for @h; exit 1 }
+    print "rev links: none left (the register is held)\n"; exit 0 }
+  my @pub = map { my $g = $_; [($g =~ m{([^/]+?)(?:\.git)?/?$})[0], $g,
+    [split /\n/, `git --git-dir='$g' rev-list --all 2>/dev/null`]] } grep { -d } @repos;
+  for my $k (sort { $a cmp $b } map { keys %$_ } values %todo) { next if exists $map{$k}; my ($sha, $n) = split / /, $k;
+    my $want = $sha =~ /^[0-9a-f]{40}$/ ? $rowof->(scalar `git -C '$src' show '$sha:$REG' 2>/dev/null`, $n) : undef;
+    $map{$k} = undef; next unless defined $want;
+    PUB: for my $p (@pub) { for my $c (@{$p->[2]}) {
+        my $b = $row{"$p->[1] $c"} //= `git --git-dir='$p->[1]' show '$c:$REG' 2>/dev/null`;
+        if (($rowof->($b, $n) // '') eq $want) { $map{$k} = "$p->[0]\@$c"; last PUB } } } }
+  for my $r (sort keys %todo) { push @bad, map { my ($sha, $n) = split / /; "$r: decision $n at $sha" } grep { !defined $map{$_} } sort keys %{$todo{$r}} }
+  if (@bad) { print "rev links: ", scalar(@bad), " unmappable (no published commit holds the row)\n"; print "  UNMAPPABLE $_\n" for @bad; exit 1 }
+  for my $r (sort keys %todo) { my $s = slurp("$dir/$r"); my $o = "$orig/$r";
+    unless (-e $o) { (my $od = $o) =~ s{/[^/]*$}{}; make_path($od); spit($o, $s) }
+    $s =~ s{rev:cl-xml-vocabularies\@([^/\s"<>]+)(/\Q$REG\E#[^\s"<>]*?\@n='(\d+)')}{"rev:" . $map{"$1 $3"} . $2}ge; spit("$dir/$r", $s) }
+  printf "rev links: %d file(s) mapped\n", scalar keys %todo;
+} else { die "usage: snapshot-citations.pl census DIR IDS | rewrite DIR IDS ORIG | check ORIG DIR IDS | revmap DIR SRC ORIG REPO...\n" }

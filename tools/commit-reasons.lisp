@@ -1,10 +1,10 @@
 ;;;; tools/commit-reasons.lisp — every commit names its reason; the gate
-;;;; counts the ones that do not (internal record plan-0001 step S5, 2026-10-25;
+;;;; counts the ones that do not (internal record of 2026-10-24 step S5, 2026-10-25;
 ;;;; docs/backlog/investigation-records.xhtml, "Every edit carries a reason").
 ;;;;
 ;;;;   (load "tools/commit-reasons.lisp")
 ;;;;   (commit-reasons:check)                       ; => (values PASS FAIL SKIP)
-;;;;   (commit-reasons:commits-for "internal record plan-0001#S5")  ; => the commits serving it
+;;;;   (commit-reasons:commits-for "internal record of 2026-10-24#S5")  ; => the commits serving it
 ;;;;
 ;;;; THE TRAILER. A commit names its reason in its message, one line per
 ;;;; reason, in git's trailer form:
@@ -24,7 +24,28 @@
 ;;;;                              standing rule, a ratchet asking to tighten;
 ;;;;                              never a bare `cleanup'
 ;;;; A record reference must resolve: the record exists and holds the id.
-;;;; The other kinds are checked for their shape only.
+;;;; The other kinds are checked for their shape only. A DECISION reference
+;;;; in any kind — `directive decision of 2026-12-05 ...', `directive decision of 2026-12-03'
+;;;; — resolves through tools/reason-resolver.lisp to a row of the
+;;;; decisions register, docs/decisions/register.xml (internal record of 2026-12-06, decision
+;;;; 1469): a number with no row is listed unresolved and held to
+;;;; :unresolved-ceiling with every other unresolved reason.
+;;;;
+;;;; THE DECISION TRAILER (internal record of 2026-12-08). A commit that CARRIES OUT a decision
+;;;; says so in a second trailer, one line a decision, above its Reason:
+;;;;
+;;;;   Decision: N [free text]
+;;;;   Reason: plan-step internal record of 2026-12-08#S2
+;;;;
+;;;; Reason's grammar is untouched: a Decision trailer is a claim about what
+;;;; the commit does, not why it was made. It is resolved by
+;;;; tools/reason-resolver.lisp (RESOLVE-DECISION-TRAILER): N must be a row
+;;;; of the register whose status allows an action (decided,
+;;;; applied-by-default, superseded). One that does not resolve — no number,
+;;;; no row, a row open, deferred or unknown — is a FAIL of its own; one the
+;;;; tree cannot judge (no register: the public snapshot) a SKIP.
+;;;; tools/decision-trace.lisp reads the trailers to answer what a decision
+;;;; changed, and which decisions explain a line.
 ;;;;
 ;;;; THE COMMIT LINK runs both ways: COMMITS-FOR answers, from git, the
 ;;;; commits that name a reason; a commit's trailers answer its reasons.
@@ -47,9 +68,9 @@
 
 (defpackage #:commit-reasons
   (:use #:cl)
-  (:export #:check #:self-test #:commit-reason-lines #:parse-reason
+  (:export #:check #:self-test #:commit-reason-lines #:commit-decision-lines #:parse-reason
            #:commits-for #:window-report #:*window*
-           ;; shared with tools/reason-resolver.lisp (internal record plan-0013)
+           ;; shared with tools/reason-resolver.lisp (internal record of 2026-10-26)
            #:record-ids #:record-reference-problem))
 
 (in-package #:commit-reasons)
@@ -68,7 +89,7 @@
   "The tree this file was loaded from (its tools/ directory's parent).")
 
 (defun root ()
-  "The repository to check: the one this checker was loaded from (internal record plan-0257;
+  "The repository to check: the one this checker was loaded from (internal record of 2026-11-15;
    investigation-check's ROOT says why), with a warning when ASDF resolves
    another."
   (let ((asdf (asdf:system-source-directory :cl-xml-vocabularies)))
@@ -90,6 +111,11 @@
 (defun commit-reason-lines (repo commit)
   "The values of COMMIT's Reason trailers, as git parses its trailers."
   (lines (git repo "log" "-1" "--format=%(trailers:key=Reason,valueonly)" commit)))
+
+(defun commit-decision-lines (repo commit)
+  "The values of COMMIT's Decision trailers (internal record of 2026-12-08: `Decision: N
+   [text]', the commit carries out decision N), as git parses its trailers."
+  (lines (git repo "log" "-1" "--format=%(trailers:key=Decision,valueonly)" commit)))
 
 (defun parse-reason (value)
   "VALUE, a Reason trailer's value, as (KIND REF REST), or NIL if it has no
@@ -178,7 +204,7 @@
 (defun resolver-of (repo)
   "A function of a well-formed reason answering (values STATUS WHY) —
    tools/reason-resolver.lisp's RESOLVE in REPO, the resolver the editors
-   use (internal record plan-0013) — or NIL when there is no resolver beside this file, and
+   use (internal record of 2026-10-26) — or NIL when there is no resolver beside this file, and
    only shapes are checked, as before."
   (let ((file (probe-file (merge-pathnames "reason-resolver.lisp" *here*))))
     (when file
@@ -186,6 +212,15 @@
         (handler-bind ((warning #'muffle-warning)) (load file)))
       (let ((resolve (find-symbol "RESOLVE" "REASON-RESOLVER")))
         (lambda (v) (funcall resolve v :repo repo))))))
+
+(defun decision-resolver-of (repo)
+  "A function of a Decision trailer's value answering (values STATUS WHY) —
+   tools/reason-resolver.lisp's RESOLVE-DECISION-TRAILER in REPO (internal record of 2026-12-08)
+   — or NIL when there is no resolver beside this file."
+  (when (resolver-of repo)
+    (let ((resolve (find-symbol "RESOLVE-DECISION-TRAILER" "REASON-RESOLVER")))
+      (and resolve (fboundp resolve)
+           (lambda (v) (funcall resolve v :repo repo))))))
 
 ;;; ------------------------------------------------------------ the window
 
@@ -197,12 +232,21 @@
    correction — whose reference REPO's resolver (tools/reason-resolver.lisp)
    does not resolve; and a fifth, UNVERIFIABLE, of the same shape: the
    reasons the resolver cannot check on this host because their input is
-   absent here (a gate run no local ledger records, internal record plan-0024 S1). No
-   resolver, no fourth or fifth list."
+   absent here (a gate run no local ledger records, internal record of 2026-10-28 S1). No
+   resolver, no fourth or fifth list. A sixth, DECISIONS (internal record of 2026-12-08): each
+   Decision trailer of a commit in the window as (COMMIT VALUE STATUS . WHY),
+   STATUS the resolver's (RESOLVE-DECISION-TRAILER): :RESOLVED, :UNRESOLVED
+   (no number, no row, or a row not decided) or :UNVERIFIABLE (no register);
+   whether or not the commit names a reason. No resolver, no sixth list."
   (let ((records (record-ids repo))
         (resolve (resolver-of repo))
-        attributed unattributed malformed unresolved unverifiable)
+        (resolve-decision (decision-resolver-of repo))
+        attributed unattributed malformed unresolved unverifiable decisions)
     (dolist (c (lines (git repo "rev-list" "--no-merges" "-n" (princ-to-string window) "HEAD")))
+      (when resolve-decision
+        (dolist (v (commit-decision-lines repo c))
+          (multiple-value-bind (status why) (funcall resolve-decision v)
+            (push (list* c v status why) decisions))))
       ;; a CORRECTION (data/commit-reasons.sexp :corrections) stands in
       ;; for a commit's own trailers: history cannot be amended, so a
       ;; malformed trailer is corrected by a recorded, checked reason
@@ -225,11 +269,11 @@
                                (:unverifiable (push (list* c v why) unverifiable))
                                (t (push (list* c v why) unresolved))))))))))))
     (values (nreverse attributed) (nreverse unattributed) (nreverse malformed) (nreverse unresolved)
-            (nreverse unverifiable))))
+            (nreverse unverifiable) (nreverse decisions))))
 
 (defun commits-for (ref &key (repo (root)))
   "The commits on HEAD whose Reason trailers name REF (for example
-   \"internal record plan-0001#S5\" or \"#43\"), newest first."
+   \"internal record of 2026-10-24#S5\" or \"#43\"), newest first."
   (remove-if-not (lambda (c)
                    (some (lambda (v) (let ((r (parse-reason v))) (and r (string= (second r) ref))))
                          (commit-reason-lines repo c)))
@@ -237,7 +281,7 @@
 
 (defun ceiling-of (repo &optional (key :unattributed-ceiling))
   "KEY's ceiling in REPO's data/commit-reasons.sexp: :UNATTRIBUTED-CEILING,
-   or :UNRESOLVED-CEILING (internal record plan-0013), 0 when the file does not name it."
+   or :UNRESOLVED-CEILING (internal record of 2026-10-26), 0 when the file does not name it."
   (let ((f (merge-pathnames "data/commit-reasons.sexp" repo)))
     (or (getf (with-open-file (s f) (let ((*read-eval* nil)) (read s))) key) 0)))
 
@@ -246,14 +290,14 @@
 (defun self-test (&key (stream *standard-output*) verbose)
   "Plant commits in a throwaway repository and require the window to count
    and judge them exactly. (values OK MISSES SKIPPED), SKIPPED the
-   resolver's rows whose spec copy this tree lacks (internal record plan-0683)."
+   resolver's rows whose spec copy this tree lacks (internal record of 2026-12-01)."
   (let* ((repo (uiop:ensure-directory-pathname
                 (merge-pathnames (format nil "commit-reasons-~d-~d/" (get-universal-time)
                                          (random 1000000 (make-random-state t)))
                                  (uiop:temporary-directory))))
          (misses '())
          (skipped '())
-         ;; internal record plan-0024: the resolver reads a PLANTED gate ledger, so the
+         ;; internal record of 2026-10-28: the resolver reads a PLANTED gate ledger, so the
          ;; window judges a gate run alike on every host
          (ledger (and (resolver-of repo) (find-symbol "*LEDGER-PATH*" "REASON-RESOLVER"))))
     (progv (and ledger (list ledger)) (list (merge-pathnames "ledger.tsv" repo))
@@ -278,38 +322,49 @@
         (put "c" "1") (commit (format nil "bad kind~%~%Reason: tidying everything"))         ; malformed: kind
         (put "d" "1") (commit (format nil "bad ref~%~%Reason: plan-step plan-0009#S7"))      ; malformed: id
         (put "e" "1") (commit (format nil "bad record~%~%Reason: investigation ab-0999#H1")) ; malformed: record
-        (put "f" "1") (commit (format nil "issue~%~%Reason: issue #43"))                     ; attributed
-        ;; internal record plan-0013: well formed, so attributed, but naming nothing that exists
+        (put "f" "1") (commit (format nil "issue~%~%Decision: x7~%Reason: issue #43"))       ; attributed; internal record of 2026-12-08: a Decision naming no number
+        ;; internal record of 2026-10-26: well formed, so attributed, but naming nothing that exists
         (put "f2" "1") (commit (format nil "spec~%~%Reason: spec spec:xforms11#4.4.12"))     ; attributed, unresolved: key
         (put "f3" "1") (commit (format nil "suite~%~%Reason: test-failure gate:nope#nosuite")) ; attributed, unresolved: suite
-        ;; internal record plan-0024: a run the planted ledger does not record is another
+        ;; internal record of 2026-10-28: a run the planted ledger does not record is another
         ;; host's — attributed, unverifiable here, neither unresolved nor resolved
         (put "f4" "1") (commit (format nil "elsewhere~%~%Reason: test-failure gate:elsewhere")) ; attributed, unverifiable
+        ;; internal record of 2026-12-06: a decision reference resolves to a register row, or is unresolved
+        (put "docs/decisions/register.xml"
+             "<register xmlns=\"urn:cl-xml-vocabularies:decisions\"><row n=\"7\" status=\"decided\" kind=\"housekeeping\" authorship=\"david-accepted\" topic=\"other\" action=\"lane\"></row><row n=\"8\" status=\"open\" kind=\"reference-level\" authorship=\"none\" topic=\"other\" action=\"lane\"></row></register>")
+        (commit (format nil "decided~%~%Decision: 7 — planted~%Reason: directive decision of 2026-11-04 — planted"))  ; attributed, resolves; carries out 7
+        (put "f5" "1") (commit (format nil "undecided~%~%Decision: 8 — planted open~%Decision: 9999~%Reason: directive decision-9999 — planted")) ; attributed, unresolved: no row; Decisions open and absent
         (put "g" "1") (commit (format nil "bare housekeeping~%~%Reason: housekeeping"))      ; malformed: no kind+ref
         ;; a merge, not counted
         (git repo "checkout" "-q" "-b" "side")
         (put "h" "1") (commit "side work, no reason")                                          ; unattributed
         (git repo "checkout" "-q" "-")
         (git repo "-c" "user.name=check" "-c" "user.email=check@invalid" "merge" "-q" "--no-ff" "-m" "merge, no reason" "side")
-        (multiple-value-bind (att un mal unres unver) (window-report repo :window 100)
-          (want "attributed commits" (length att) 6)
+        (multiple-value-bind (att un mal unres unver decisions) (window-report repo :window 100)
+          (want "attributed commits" (length att) 8)
+          ;; internal record of 2026-12-08: each Decision trailer judged against the planted register
+          (want "Decision trailers, each with the resolver's status"
+                (mapcar (lambda (d) (list (second d) (third d))) decisions)
+                '(("8 — planted open" :unresolved) ("9999" :unresolved) ("7 — planted" :resolved) ("x7" :unresolved)))
           (want "unattributed commits (the merge not counted)" (length un) 2)
           (want "malformed trailers" (length mal) 4)
           (want "unresolved references, each the resolver's why"
                 (mapcar (lambda (u) (list (second u)
                                           (and (or (search "its key is xforms-11" (cddr u))
-                                                   (search "not on data/gate-roster.sexp" (cddr u)))
+                                                   (search "not on data/gate-roster.sexp" (cddr u))
+                                                   (search "has no row in docs/decisions/register.xml" (cddr u)))
                                                t)))
                         unres)
-                '(("test-failure gate:nope#nosuite" t) ("spec spec:xforms11#4.4.12" t)))
+                '(("directive decision-9999 — planted" t)
+                  ("test-failure gate:nope#nosuite" t) ("spec spec:xforms11#4.4.12" t)))
           (want "unverifiable references, each naming the ledger it is missing from"
                 (mapcar (lambda (u) (list (second u) (and (search "not in this host's gate ledger" (cddr u)) t)))
                         unver)
                 '(("test-failure gate:elsewhere" t)))
           (let ((*here* repo))                ; no reason-resolver.lisp there: shapes only, as before
-            (want "no resolver: the same three lists, and no unresolved or unverifiable"
+            (want "no resolver: the same three lists, and no unresolved, unverifiable or decisions"
                   (multiple-value-list (window-report repo :window 100))
-                  (list att un mal nil nil)))
+                  (list att un mal nil nil nil)))
           (want "a trailer naming a step the record lacks is malformed"
                 (and (find-if (lambda (m) (search "does not hold" (cdr m))) mal) t) t)
           (want "a trailer naming no record is malformed"
@@ -324,7 +379,7 @@
                (format nil "(:unattributed-ceiling 100 :corrections ((~s . \"housekeeping David — planted correction\")))" bad))
           (multiple-value-bind (att un mal) (window-report repo :window 100)
             (declare (ignore un))
-            (want "a corrected commit counts as attributed" (length att) 7)
+            (want "a corrected commit counts as attributed" (length att) 9)
             (want "a correction removes only its own commit's malformed trailer" (length mal) 3))
           ;; a correction is RESOLVED as a trailer is: one naming no suite is unresolved
           (let ((bad-ref (string-trim '(#\Newline) (git repo "log" "--format=%H" "-1" "--grep=bad ref"))))
@@ -335,7 +390,8 @@
               (declare (ignore un))
               (want "a correction that resolves nothing is attributed, and unresolved"
                     (list (length att) (length mal) (mapcar #'second unres))
-                    '(8 2 ("test-failure gate:nope#nosuite" "spec spec:xforms11#4.4.12" "test-failure gate:nope#nosuite2"))))))))
+                    '(10 2 ("directive decision-9999 — planted" "test-failure gate:nope#nosuite" "spec spec:xforms11#4.4.12"
+                            "test-failure gate:nope#nosuite2"))))))))
     (uiop:delete-directory-tree repo :validate t :if-does-not-exist :ignore)
     ;; the resolver's own cells, per kind (tools/reason-resolver.lisp)
     (when (find-package "REASON-RESOLVER")
@@ -344,7 +400,7 @@
         (declare (ignore ok))
         (dolist (m resolver-misses)
           (push (format nil "reason-resolver ~a" m) misses))
-        ;; its rows whose spec copy this tree lacks (internal record plan-0683): skips
+        ;; its rows whose spec copy this tree lacks (internal record of 2026-12-01): skips
         (dolist (s resolver-skipped)
           (push (format nil "reason-resolver ~a" s) skipped))))
     (dolist (m (reverse misses)) (format stream "~&  FAIL  self-test ~a~%" m))
@@ -359,18 +415,29 @@
   "The gate suite: (values PASS FAIL SKIP). The self-test, then HEAD's
    window: each malformed trailer one FAIL; the unattributed count above
    the ceiling one FAIL; below it a TIGHTEN line. UNRESOLVED references
-   (internal record plan-0013) are listed and held the same way to :unresolved-ceiling —
+   (internal record of 2026-10-26) are listed and held the same way to :unresolved-ceiling —
    an unresolved reason is accepted and marked, so only a rise above the
-   ceiling is red. UNVERIFIABLE references (internal record plan-0024: the input that
+   ceiling is red. UNVERIFIABLE references (internal record of 2026-10-28: the input that
    decides them, a gate ledger's run, is absent from this host) are listed
    and are the SKIP count: the same pass and fail on every host."
   (multiple-value-bind (ok misses skipped) (self-test :stream stream :verbose verbose)
-    (multiple-value-bind (att un mal unres unver) (window-report repo)
+    (multiple-value-bind (att un mal unres unver decisions) (window-report repo)
       (let ((ceiling (ceiling-of repo)) (pass (if ok 1 0)) (fail (length misses))
             (unres-ceiling (ceiling-of repo :unresolved-ceiling)))
+        ;; internal record of 2026-12-08: a Decision trailer is a claim that the commit carries
+        ;; the decision out; one naming no row, or a row not decided, is a
+        ;; FAIL of its own (the trailer is new: no history to hold to a
+        ;; ceiling); one the register cannot judge here is a SKIP
+        (dolist (d decisions)
+          (destructuring-bind (c v status . why) d
+            (case status
+              (:resolved)
+              (:unverifiable (push (list* c (format nil "Decision: ~a" v) why) unver))
+              (t (incf fail)
+                 (format stream "~&  FAIL  ~a: Decision: ~a — ~a~%" (subseq c 0 8) v why)))))
         (dolist (u unres)
           (format stream "~&  unresolved  ~a: ~a — ~a~%" (subseq (first u) 0 8) (second u) (cddr u)))
-        ;; internal record plan-0024: a reason whose input is absent from this host is a
+        ;; internal record of 2026-10-28: a reason whose input is absent from this host is a
         ;; SKIP, listed with the input it lacks — neither a fail nor a pass
         (dolist (u unver)
           (format stream "~&  skip  unverifiable here  ~a: ~a — ~a~%" (subseq (first u) 0 8) (second u) (cddr u)))
@@ -394,7 +461,8 @@
                  (when (< (length un) ceiling)
                    (format stream "~&  commit-reasons: TIGHTEN data/commit-reasons.sexp :unattributed-ceiling ~d -> ~d~%"
                            ceiling (length un)))))
-        (format stream "~&  commit-reasons: of the last ~d non-merge commits ~d name a reason, ~d name none (accepted and marked; ceiling ~d), ~d malformed; ~d reason~:p unresolved (accepted and marked; ceiling ~d); ~d unverifiable on this host (skipped, the missing input named)~%"
-                *window* (length att) (length un) ceiling (length mal) (length unres) unres-ceiling (length unver))
-        ;; and the self-test's rows whose spec copy is absent (internal record plan-0683)
+        (format stream "~&  commit-reasons: of the last ~d non-merge commits ~d name a reason, ~d name none (accepted and marked; ceiling ~d), ~d malformed; ~d reason~:p unresolved (accepted and marked; ceiling ~d); ~d unverifiable on this host (skipped, the missing input named); ~d Decision trailer~:p, ~d carrying out a decided row~%"
+                *window* (length att) (length un) ceiling (length mal) (length unres) unres-ceiling (length unver)
+                (length decisions) (count :resolved decisions :key #'third))
+        ;; and the self-test's rows whose spec copy is absent (internal record of 2026-12-01)
         (values pass fail (+ (length unver) (length skipped)))))))

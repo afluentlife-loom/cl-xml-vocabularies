@@ -1,0 +1,1 @@
+<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:p="urn:p" exclude-result-prefixes="#all"><xsl:variable name="r" select="doc('ns.xml')/*"/><xsl:template name="main"><out><xsl:evaluate xpath="'xs:integer(''3'')'" ></xsl:evaluate></out></xsl:template></xsl:stylesheet>

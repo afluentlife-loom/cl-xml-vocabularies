@@ -6,7 +6,7 @@
     version="3.0">
 
   <!-- tools/literate-server/sections.xsl — the section table of a FETCHED
-       specification (internal record plan-0681): one line per numbered heading,
+       specification (internal record of 2026-12-01): one line per numbered heading,
        number TAB anchor TAB title, read from the engine's HTML parse of the
        cached copy (LITERATE-SERVER::CACHED-SECTIONS). It is the shape
        tools/spec-sections.xsl gives a tracked document, read from raw

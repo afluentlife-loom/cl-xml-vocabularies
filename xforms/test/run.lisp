@@ -7,17 +7,17 @@
    host lacks a facility for (REPORT, SKIP-CHECK). The gate's suite \"xforms\"
    (tools/verify-everything.lisp) calls this and nothing else of XForms.
    The suites run watched (CALL-WATCHING-RELOADS, the engine harness's
-   since internal record plan-0599, which RUN-ALL runs every label inside too), and XR1 is
+   since internal record of 2026-11-27, which RUN-ALL runs every label inside too), and XR1 is
    red when the run loaded again a system it had loaded before it began
-   (internal record plan-0589)."
+   (internal record of 2026-11-27)."
   (reset-counts)
   (format t "~%========================================~%")
   (format t "  XForms (xforms/)~%")
   (format t "========================================~%")
   (let ((reloaded (call-watching-reloads #'%run-xforms-suites)))
-    ;; internal record plan-0589 (decision 990): a reload mid-run puts the reloaded files'
+    ;; internal record of 2026-11-27 (decision of 2026-11-27): a reload mid-run puts the reloaded files'
     ;; code back over whatever the run redefined, as XF Q5's runner load
-    ;; did in internal record plan-0571's and internal record plan-0583's images
+    ;; did in internal record of 2026-11-26's and internal record of 2026-11-26's images
     (format t "~%--- XR1: the run reloaded no system it had loaded ---~%")
     (check "XR1 the run loaded no system it had loaded before it began" nil reloaded :test #'equal))
   (format t "~%========================================~%")
@@ -25,7 +25,7 @@
 
 (defun %run-xforms-suites ()
   "Every XForms suite, in order: RUN-XFORMS-TESTS's body, which counts them,
-   watches them for reloads (internal record plan-0589) and reports. Call that, not this."
+   watches them for reloads (internal record of 2026-11-27) and reports. Call that, not this."
   (test-xquery-reader-xl1-separation)
   ;; XF Q2 / Q3, moved from test/xqueryx-tests.lisp with every cell (XL2)
   (test-xquery-reader-xf2-xpath10-idioms)
@@ -54,46 +54,51 @@
   (test-xquery-reader-xe3-note)
   ;; the in-process FormModel over xml-text instances (XF1)
   (test-xquery-reader-xf1-form-model)
-  ;; the scene target's generic scene and canonical frames (XSC1, internal record plan-0250)
+  ;; the scene target's generic scene and canonical frames (XSC1, internal record of 2026-11-14)
   (test-xquery-reader-xsc1-scene-frames)
-  ;; SVG-hosted forms: the XE2 split and the authored scene (XSC2, internal record plan-0251)
+  ;; SVG-hosted forms: the XE2 split and the authored scene (XSC2, internal record of 2026-11-14)
   (test-xquery-reader-xsc2-scene-host)
-  ;; scene substrates that extend (XSC3, internal record plan-0252)
+  ;; scene substrates that extend (XSC3, internal record of 2026-11-14)
   (test-xquery-reader-xsc3-substrate-extends)
-  ;; gesture endings as events from a player (XSC4, internal record plan-0253)
+  ;; gesture endings as events from a player (XSC4, internal record of 2026-11-14)
   (test-xquery-reader-xsc4-gesture-endings)
-  ;; the scene's style element: its CSS subset and restyling (XSC5, internal record plan-0254)
+  ;; the scene's style element: its CSS subset and restyling (XSC5, internal record of 2026-11-15)
   (test-xquery-reader-xsc5-scene-style)
-  ;; the headless scene player and a session (XSC6, internal record plan-0254 H7)
+  ;; the headless scene player and a session (XSC6, internal record of 2026-11-15 H7)
   (test-xquery-reader-xsc6-scene-player)
-  ;; X3D's pointing-device sensors in the scene (XSC7, internal record plan-0572)
+  ;; X3D's pointing-device sensors in the scene (XSC7, internal record of 2026-11-26)
   (test-xquery-reader-xsc7-scene-sensors)
   ;; the Q5 catalogue on the FormModel, as a ratchet (XF2)
   (test-xquery-reader-xf2-catalogue-gate)
   ;; the change feed as an event stream (XF3)
   (test-xquery-reader-xf3-change-feed)
   ;; the actions' edits through the layer XQuery Update stands on, the batch
-  ;; from their change records (XF8, internal record plan-0733)
+  ;; from their change records (XF8, internal record of 2026-12-03)
   (test-xquery-reader-xf8-change-records)
   ;; one delete of several nodes, setvalue to nothing, an insert's IDs (XF9,
-  ;; internal record plan-0736)
+  ;; internal record of 2026-12-03)
   (test-xquery-reader-xf9-mutation-defects)
   ;; setvalue on a text node, text nodes inserted together, id() by the
-  ;; schema (XF10, internal record plan-0739)
+  ;; schema (XF10, internal record of 2026-12-04)
   (test-xquery-reader-xf10-leftover-defects)
-  ;; a form over a live document, told by the change log (XF11, internal record plan-0741)
+  ;; a form over a live document, told by the change log (XF11, internal record of 2026-12-04)
   (test-xquery-reader-xf11-change-log)
-  ;; the order of an insert's clones (XF12, internal record plan-0742)
+  ;; the order of an insert's clones (XF12, internal record of 2026-12-04)
   (test-xquery-reader-xf12-insert-order)
-  ;; an insert's origins as they stood (XF13, internal record plan-0745)
+  ;; an insert's origins as they stood (XF13, internal record of 2026-12-04)
   (test-xquery-reader-xf13-insert-origin-and-root)
-  ;; an insert beside an instance's root element (XF14, internal record plan-0749)
+  ;; an insert beside an instance's root element (XF14, internal record of 2026-12-04)
   (test-xquery-reader-xf14-root-comment-insert)
+  ;; an insert beside an instance's root element, told by the change log
+  ;; (XF15, internal record of 2026-12-05)
+  (test-xquery-reader-xf15-root-sibling-change-set)
+  ;; the feed a view of the edit set it writes in (XF16, internal record of 2026-12-06)
+  (test-xquery-reader-xf16-feed-edit-sets)
   ;; the design note records the IB oracle's Q1 and its rules (QJ1)
   (test-xquery-reader-qj1-ib-oracle)
-  ;; the design note compares decision 3's two options (QJ2)
+  ;; the design note compares decision of 2026-11-18's two options (QJ2)
   (test-xquery-reader-qj2-decision-3)
-  ;; the design note records decision 3 as decided (QJ3)
+  ;; the design note records decision of 2026-11-18 as decided (QJ3)
   (test-xquery-reader-qj3-decision-3-decided)
   ;; the separation guard and nested worktrees (XI1, issue #13)
   (test-xquery-reader-xi1-nested-worktrees)
@@ -125,19 +130,19 @@
   ;; button, an input's Return as its DOMActivate (XUK2)
   (test-xquery-reader-xuk2-uikit-navigation)
   ;; the Jetpack Compose emitter: the UIKit emitter's constructs on Android,
-  ;; the feed contract its runtime decodes (internal record plan-0008 C2)
+  ;; the feed contract its runtime decodes (internal record of 2026-10-26 C2)
   (test-xquery-reader-xco1-compose-emitter)
   ;; a host-facility cell is a named skip, never an absence (intel-gh H1)
   (test-xquery-reader-gh1-host-population)
   ;; the FormModel's expression profile: XPath 3.1 by default, XPath 1.0
-  ;; compatibility named (internal record plan-0015 S1)
+  ;; compatibility named (internal record of 2026-10-27 S1)
   (test-xquery-reader-xf6-expression-profile)
-  ;; XPath 4.0 when the host asks, the port's language_version (internal record plan-0342)
+  ;; XPath 4.0 when the host asks, the port's language_version (internal record of 2026-11-17)
   (test-xquery-reader-xf6-xpath-40-profile)
-  ;; a repeated unreadable text refused with its code (internal record plan-0352)
+  ;; a repeated unreadable text refused with its code (internal record of 2026-11-17)
   (test-xquery-reader-xf6-unreadable-memo)
-  ;; …and the compiler reads its form under that generation (internal record plan-0349)
+  ;; …and the compiler reads its form under that generation (internal record of 2026-11-17)
   (test-xquery-reader-xf6-compile-generation)
   ;; a failed computed expression: XForms 2.0's stand-in under XPath 3.1,
-  ;; XForms 1.1's exception under XPath 1.0 compatibility (internal record plan-0022)
+  ;; XForms 1.1's exception under XPath 1.0 compatibility (internal record of 2026-10-28)
   (test-xquery-reader-xf7-failure-policy))

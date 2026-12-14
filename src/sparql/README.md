@@ -29,8 +29,8 @@ layer — SPARQL composes RDF graphs the way XQuery composes XML trees.
 | `package.lisp` | Public API + nicknames + condition hierarchy |
 | `ast.lisp` | AST constructors + predicates (`select`, `construct`, `bgp`, …) |
 | `builtins.lisp` | SPARQL function library (org-package `sparql-fn`) |
-| `results.lisp` | SRX (XML) + SRJ (JSON, on `fn:parse-json`) Results readers, and the rs: result-set vocabulary (Turtle, RDF/XML), whose rs:index orders and marks a result ordered (internal record plan-0611); TSV is still a stub |
-| `solution-compare.lisp` | Multiset equality with blank-node bijection; in-order equality (`SOLUTIONS-IN-ORDER=`) where an expected result marks its order relevant (rs:index, internal record plan-0611) |
+| `results.lisp` | SRX (XML) + SRJ (JSON, on `fn:parse-json`) Results readers, and the rs: result-set vocabulary (Turtle, RDF/XML), whose rs:index orders and marks a result ordered (internal record of 2026-11-28); TSV is still a stub |
+| `solution-compare.lisp` | Multiset equality with blank-node bijection; in-order equality (`SOLUTIONS-IN-ORDER=`) where an expected result marks its order relevant (rs:index, internal record of 2026-11-28) |
 
 ## Subdirectories — topic boundaries
 
@@ -68,10 +68,10 @@ This module uses two co-operating navigation patterns:
    - `@grammar/Scope-of-AS-in-projection` — lexical scope across
      chained `AS` projections
    - `@grammar/SolutionModifier-every-form` — SPARQL 1.1 Query [18]
-     after ASK, CONSTRUCT and DESCRIBE as after SELECT (internal record plan-0551)
+     after ASK, CONSTRUCT and DESCRIBE as after SELECT (internal record of 2026-11-27)
    - `@grammar/trailing-ValuesClause` — SPARQL 1.1 Query [2] Query's
      [28] ValuesClause after every query form, joined after Group and
-     HAVING (SPARQL 1.1 Query, section 18.2.4.3; internal record plan-0590)
+     HAVING (SPARQL 1.1 Query, section 18.2.4.3; internal record of 2026-11-27)
    - `@grammar/Aggregate-projection-validity` — §18.2.4.1, what an
      aggregate query may project (reads the scope rule above)
    - `@grammar/Per-load-bnode-relabeling` — bnode-label scoping per

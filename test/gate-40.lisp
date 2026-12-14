@@ -12,7 +12,7 @@
 ;;;; test/xslt40-gate.sexp, printed by WRITE-GATE-40-BOOKING from a run of
 ;;;; this file's own outcome collectors. Re-book after a measured change.
 ;;;;
-;;;; WHERE EACH RUNS (measured 2026-10-15 on the M4 Max, base 39bfcf60 +
+;;;; WHERE EACH RUNS (measured 2026-10-15 on the Apple M4 Max machine, base 39bfcf60 +
 ;;;; DQ1-DQ5): QT4 191 s cold at 3,072 MB with fn/duplicate-values hitting a
 ;;;; 120 s timeout (duplicate-values-509, now kept out), peak sampled dynamic
 ;;;; usage 935 MB — it fits the QT3 gate's heap and joins run-all's
@@ -29,7 +29,7 @@
 (in-package #:cl-xml-vocabularies/test)
 
 (defparameter +gate-40-measured+
-  "2026-10-15, the M4 Max, play/afl-dq: base 39bfcf60 + DQ1-DQ5"
+  "2026-10-15, the Apple M4 Max machine, play/afl-dq: base 39bfcf60 + DQ1-DQ5"
   "Where the bookings in test/qt4-gate.sexp and test/xslt40-gate.sexp were
    measured; written into each file by WRITE-GATE-40-BOOKING.")
 
@@ -78,7 +78,7 @@
    the cases that failed as the booking says (booked or :unstable), FAIL the
    red findings, SKIP the skipped cases. PASS + BOOKED is what PASS alone
    was until 2026-11-09, when a booked failure counted as a pass and the
-   gate's total held 881 of them (internal record plan-0144, review H2)."
+   gate's total held 881 of them (internal record of 2026-11-09, review H2)."
   (let* ((rows (getf booking :sets))
          (sets (remove-duplicates (append (mapcar #'first rows) (mapcar #'car outcomes))
                                   :test #'string= :from-end t))
@@ -101,7 +101,7 @@
         (dolist (f findings)
           (format stream "~&  ~a ~(~a~) ~a: ~a~%" label (first f) (second f) (third f))
           ;; a skip under its ceiling is an advisory, counted against
-          ;; RUN-ALL's advisory cap (internal record plan-0144)
+          ;; RUN-ALL's advisory cap (internal record of 2026-11-09)
           (when (eq (first f) :tighten-skip)
             (note-advisory (format nil "~a-gate" label)
                            (format nil "~a ~a" (second f) (third f)))))))
@@ -176,7 +176,7 @@
    returning a further clause or NIL. A set that errored is booked with its
    error as the reason and no row: it stays red until fixed. PATH, when
    given, is printed to instead of test/NAME (the re-booker's pins,
-   internal record plan-0486)."
+   internal record of 2026-11-25)."
   (let ((path (or path (asdf:system-relative-pathname :cl-xml-vocabularies (format nil "test/~a" name)))))
     (with-open-file (out path :direction :output :if-exists :supersede :external-format :utf-8)
       (let ((*print-length* nil) (*print-level* nil) (*print-case* :downcase))
@@ -272,7 +272,7 @@
    OUTCOME: (:run R :pass P :fail F :skip S :failing CASES), the failing
    cases from the two per-case logs, the band's and the XPath route's; a set
    over 300 s or raising is (:error MESSAGE). DESCS as QT4-GATE-OUTCOMES'.
-   Shared by qt4-gate and qt4-31-band (internal record plan-0595)."
+   Shared by qt4-gate and qt4-31-band (internal record of 2026-11-28)."
   (let ((band (list nil)) (xpath (list nil))
         (text (make-string-output-stream)))
     (handler-case
@@ -359,7 +359,7 @@
    reads its OUTCOME; failing cases from the driver's failure log; a set
    over 300 s, out of heap or raising is (:error MESSAGE). CROSS-VERSION is
    the driver's (*CROSS-VERSION*). Shared by xslt40-gate and the XSLT 4.0
-   version bands (internal record plan-0595)."
+   version bands (internal record of 2026-11-28)."
   (let* ((pkg :cl-xml-vocabularies/test)
          (log-sym (find-symbol "*XSLT30-FAILURE-LOG*" pkg))
          (run-set (find-symbol "RUN-XSLT30-TEST-SET" pkg))
@@ -382,12 +382,25 @@
 (defun xslt40-gate-outcomes (&key sets descs)
   "Run each XSLT 4.0 set (all of the catalogue by default) and return the
    alist (SET . OUTCOME) GATE-40-JUDGE reads, one XSLT40-SET-OUTCOME per
-   set. DESCS, a cell, collects ((SET . CASE) . MESSAGE)."
+   set. DESCS, a cell, collects ((SET . CASE) . MESSAGE).
+
+   A full collection before each set (i433): what a set leaves is garbage
+   once it is judged, but a nursery collection in the middle of the next
+   set promotes what is live at that instant, and the older generations
+   then carry it for sets at a time. The suite's peak was that promoted
+   garbage on top of the gate's retained heap, and its size rode on where
+   the collections happened to fall — measured cold at 8 GB on b7778990b
+   and aadeccdc0, identical work (121,909 and 121,911 MB consed over the
+   250 sets, the same per-set peaks, the same retained heap) peaked
+   1,466-1,790 MB on one and 2,241-2,375 MB on the other, and the gate at
+   3,072 MB died of it (i433a). Collected between sets, the peak is the
+   retained heap and the one set's own (array's, ~1.1 GB, the largest)."
   (call-with-xslt40-corpus
    (lambda ()
      (let ((pkg :cl-xml-vocabularies/test))
        (funcall (find-symbol "XSLT30-WARM-ONE-TIME-STATE" pkg))
        (loop for set in (or sets (mapcar #'car (funcall (find-symbol "PARSE-CATALOG" pkg))))
+             do (sb-ext:gc :full t)
              collect (cons set (xslt40-set-outcome set :descs descs)))))))
 
 (defun run-xslt40-gate (&key (booking (read-gate-40-booking "xslt40-gate.sexp")))
@@ -397,7 +410,7 @@
   (gate-40-judge "xslt40" booking (xslt40-gate-outcomes)))
 
 ;;; ===================================================================
-;;; The version bands (internal record plan-0595; David's decisions 1003, 1004)
+;;; The version bands (internal record of 2026-11-28; David's decisions of 2026-11-27, 2026-11-27)
 ;;; ===================================================================
 ;;;
 ;;; A 4.0 corpus's case written for an earlier version than the corpus's is
@@ -411,14 +424,14 @@
 (defparameter +qt4-31-band-version-skips+ '(:other-xpath-version :other-xquery-version)
   "The QT3-CASE-APPLICABILITY answers that say a case was written for
    another XPath or XQuery version. A QT4 case answering one of them at 4.0
-   and neither at 3.1 is a 3.1-only case: qt4-31-band's (decision 1003).")
+   and neither at 3.1 is a 3.1-only case: qt4-31-band's (decision of 2026-11-27).")
 
 (defun read-qt4-31-band-twins ()
   "test/qt4-31-band-twins.sexp: the 3.1-only QT4 cases that are QT3 cases
    too — the same set file and case name — which the QT3 bands run in the
    same gate, as an alist (SET . CASES). qt4-31-band skips them as a route
-   (reason :qt3-twin) so that no case is counted twice (decision 1003:
-   495 at internal record plan-0595's base). NIL when the file is absent."
+   (reason :qt3-twin) so that no case is counted twice (decision of 2026-11-27:
+   495 at internal record of 2026-11-28's base). NIL when the file is absent."
   (let ((path (asdf:system-relative-pathname :cl-xml-vocabularies "test/qt4-31-band-twins.sexp")))
     (and (probe-file path)
          (with-open-file (in path :external-format :utf-8)
@@ -452,7 +465,7 @@
 (defun qt4-31-band-census ()
   "Every QT4 set holding a 3.1-only case, in catalogue order, and second
    the candidates as (SET . CASE) — read, not run (inside
-   CALL-WITH-QT4-CORPUS; 3 s over the catalogue at internal record plan-0595's base)."
+   CALL-WITH-QT4-CORPUS; 3 s over the catalogue at internal record of 2026-11-28's base)."
   (let ((sets '()) (candidates '()))
     (dolist (set (qt4-catalog-sets))
       (let ((*qt3-set-feature-dependencies-memo* (cons nil nil)))
@@ -468,7 +481,7 @@
    hash table on (SET . CASE) of every pass or fail row of corpus qt3 in this
    gate, holds: each a QT3 twin the list does not name, which qt4-31-band
    runs and a QT3 suite runs too — the same case counted twice (decision
-   1036, internal record plan-0614). In candidate order."
+   1036, internal record of 2026-11-29). In candidate order."
   (loop for (set . case) in candidates
         unless (member case (cdr (assoc set twins :test #'string=)) :test #'string=)
           when (gethash (cons set case) qt3-run)
@@ -481,7 +494,7 @@
    cases selected (QT4-31-BAND-SELECTOR). Returns the alist (SET . OUTCOME)
    GATE-40-JUDGE reads; second the TWINS entries that are not candidates — a
    stale route, red; third the candidates that are QT3 twins TWINS does not
-   name (QT4-31-BAND-UNLISTED-TWINS over QT3-RUN, decision 1036), or
+   name (QT4-31-BAND-UNLISTED-TWINS over QT3-RUN, decision of 2026-11-28), or
    :NOT-JUDGED when no QT3-RUN is given."
   (call-with-qt4-corpus
    (lambda ()
@@ -507,11 +520,11 @@
 (defun run-qt4-31-band (&key (booking (read-gate-40-booking "qt4-31-band.sexp"))
                              (stream *standard-output*)
                              qt3-run)
-  "The gate suite qt4-31-band (decision 1003): QT4's 3.1-only cases run at
+  "The gate suite qt4-31-band (decision of 2026-11-27): QT4's 3.1-only cases run at
    3.1 (QT4-31-BAND-OUTCOMES) and judged against test/qt4-31-band.sexp
    (GATE-40-JUDGE); each twin that is no longer a 3.1-only case a further
    red finding, and so is each candidate that is a QT3 twin the twin list
-   does not name (decision 1036, internal record plan-0614): QT3-RUN, a hash table on (SET .
+   does not name (decision of 2026-11-28, internal record of 2026-11-29): QT3-RUN, a hash table on (SET .
    CASE) of this gate's corpus qt3 pass and fail rows (run-all hands it in
    from its results stream); without one that judgement is said and not
    made. (VALUES PASS FAIL SKIP BOOKED); SKIP holds the twins, each itemised
@@ -535,11 +548,11 @@
   "Is CASE, an XSLT 4.0 test-case element, one written for an XSLT 3.0
    processor and not a 4.0 one — its spec values (its own and its set's) all
    admitting an XSLT 3.0 processor and not all a 4.0 one
-   (CASE-SPEC-ADMITS-P)? xslt40-30-band's: 98 at internal record plan-0614's base, the 49
-   3.0-only ones of decision 1004 and the 49 that declare spec XSLT20 XSLT30
-   (written for a 2.0 OR a 3.0 processor), which decision 1035 adds — until
+   (CASE-SPEC-ADMITS-P)? xslt40-30-band's: 98 at internal record of 2026-11-29's base, the 49
+   3.0-only ones of decision of 2026-11-27 and the 49 that declare spec XSLT20 XSLT30
+   (written for a 2.0 OR a 3.0 processor), which decision of 2026-11-28 adds — until
    then a third clause refused any case one of whose values admits 2.0
-   (internal record plan-0595 F2, internal record plan-0614 S1)."
+   (internal record of 2026-11-28 F2, internal record of 2026-11-29 S1)."
   (let ((admits (find-symbol "CASE-SPEC-ADMITS-P" :cl-xml-vocabularies/test)))
     (and (funcall admits case 30)
          (not (funcall admits case 40)))))
@@ -573,14 +586,14 @@
                  collect (cons set (xslt40-set-outcome set :descs descs)))))))))
 
 (defun run-xslt40-30-band (&key (booking (read-gate-40-booking "xslt40-30-band.sexp")))
-  "The gate suite xslt40-30-band (decisions 1004, 1035): XSLT 4.0's cases
+  "The gate suite xslt40-30-band (decisions of 2026-11-27, 2026-11-28): XSLT 4.0's cases
    written for a 3.0 processor run at XSLT 3.0 (XSLT40-30-BAND-OUTCOMES) and judged against
    test/xslt40-30-band.sexp (GATE-40-JUDGE). (VALUES PASS FAIL SKIP BOOKED)."
   (gate-40-judge "xslt40-30" booking (xslt40-30-band-outcomes)))
 
 (defparameter +xslt40-regex20-band-sets+ '("regex-syntax-xslt20")
   "The XSLT 4.0 sets xslt40-regex20-band runs whole under the XPath 2.0
-   regex dialect (decision 1004): regex-syntax-xslt20, 987 cases of the
+   regex dialect (decision of 2026-11-27): regex-syntax-xslt20, 987 cases of the
    patterns regex-syntax tests, asserted against the 2.0 grammar its
    set-level XSLT20 declares — TEST-SET-REGEX-DIALECT binds
    heddle:*REGEX-DIALECT* :xpath-2.0 from that declaration, and
@@ -598,7 +611,7 @@
            collect (cons set (xslt40-set-outcome set :descs descs :cross-version t))))))
 
 (defun run-xslt40-regex20-band (&key (booking (read-gate-40-booking "xslt40-regex20-band.sexp")))
-  "The gate suite xslt40-regex20-band (decision 1004): regex-syntax-xslt20
+  "The gate suite xslt40-regex20-band (decision of 2026-11-27): regex-syntax-xslt20
    under the XPath 2.0 regex dialect (XSLT40-REGEX20-BAND-OUTCOMES), judged
    against test/xslt40-regex20-band.sexp (GATE-40-JUDGE). (VALUES PASS FAIL
    SKIP BOOKED)."
@@ -608,7 +621,7 @@
   "Is CASE, an XSLT 3.0 test-case element, written for an XSLT 1.0
    processor — one of its spec values (its own or its set's) admitting a
    1.0 processor, and not all of them a 3.0 one (CASE-SPEC-ADMITS-P)?
-   xslt30-10-band's (decision 1065, internal record plan-0632: 22 at its base, the
+   xslt30-10-band's (decision of 2026-11-29, internal record of 2026-11-29: 22 at its base, the
    spec=XSLT10 and spec=XSLT10 XSLT20 cases xslt30-conformance skips)."
   (let ((admits (find-symbol "CASE-SPEC-ADMITS-P" :cl-xml-vocabularies/test)))
     (and (funcall admits case 10 :any t)
@@ -640,7 +653,7 @@
             collect (cons set (xslt40-set-outcome set :descs descs :cross-version t))))))
 
 (defun run-xslt30-10-band (&key (booking (read-gate-40-booking "xslt30-10-band.sexp")))
-  "The gate suite xslt30-10-band (decision 1065): XSLT 3.0's XSLT 1.0 cases
+  "The gate suite xslt30-10-band (decision of 2026-11-29): XSLT 3.0's XSLT 1.0 cases
    run at 3.0 under backwards-compatible processing (XSLT30-10-BAND-OUTCOMES)
    and judged against test/xslt30-10-band.sexp (GATE-40-JUDGE), whose
    failures are booked by name — the cases that ask a recoverable error

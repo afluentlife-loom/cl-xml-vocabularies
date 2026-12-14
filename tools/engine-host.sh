@@ -1,5 +1,5 @@
 #!/bin/sh
-# tools/engine-host.sh — the engine host (internal record plan-0371) on a play worktree's
+# tools/engine-host.sh — the engine host (internal record of 2026-11-18) on a play worktree's
 # PINNED warm image: never the shared development image.
 #
 #   tools/engine-host.sh start   NAME   # serve NAME's image (cl-xml-vocabularies/impl, cl-archive-xpath) and load the host

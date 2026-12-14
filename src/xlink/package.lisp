@@ -20,7 +20,7 @@
 ;;;; Simple Conformance permits an application to ignore every link that
 ;;;; is not simple-type; this system classifies every type and checks
 ;;;; the static constraints a document's OWN markup can answer (see
-;;;; src/xlink/xlink.lisp's header), and since internal record plan-0059 also: makes an
+;;;; src/xlink/xlink.lisp's header), and since internal record of 2026-10-30 also: makes an
 ;;;; href absolute by the method of XML Base (XLink 1.1 §5.4), computes
 ;;;; the traversals a link's arcs define (XLink 1.1 §5.1.3, XLink 1.1
 ;;;; §2.3), and — only when the host trusts it to — loads linkbases
@@ -33,7 +33,7 @@
   (:use #:cl)
   (:local-nicknames
    (#:dom #:cl-xml-vocabularies/dom)
-   (#:fn-ns #:|com.afluentlife.fn|)         ; internal record plan-0383: fn-ns:|resolve-uri|
+   (#:fn-ns #:|com.afluentlife.fn|)         ; internal record of 2026-11-19: fn-ns:|resolve-uri|
    (#:xn  #:cl-xml-vocabularies/xml-names))
   (:export
    #:+xlink-namespace-uri+
@@ -72,7 +72,7 @@
    #:check-semantic-identifiers
    #:xlink-violations
    #:xlink-violations-in-tree
-   ;; §5.1.3 / §2.3 — the traversal model (internal record plan-0059 S3)
+   ;; §5.1.3 / §2.3 — the traversal model (internal record of 2026-10-30 S3)
    #:xlink-traversal
    #:xlink-traversal-p
    #:xlink-traversal-start
@@ -88,7 +88,7 @@
    #:extended-link-arcs
    #:simple-link-arcs
    #:link-traversals
-   ;; §5.1.5 — linkbases (internal record plan-0059 S4)
+   ;; §5.1.5 — linkbases (internal record of 2026-10-30 S4)
    #:+linkbase-arcrole+
    #:linkbase-traversal-p
    #:traversal-effective-show

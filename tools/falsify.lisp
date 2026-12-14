@@ -1,6 +1,6 @@
 ;;;; tools/falsify.lisp — the falsification helper: a repair removed in the
-;;;; image, and HELD there past every later load (internal record plan-0350, decision 561;
-;;;; internal record plan-0330 R2).
+;;;; image, and HELD there past every later load (internal record of 2026-11-17, decision of 2026-11-16;
+;;;; internal record of 2026-11-16 R2).
 ;;;;
 ;;;; Usage, in the cold image a falsification runs in, once the systems it measures are loaded:
 ;;;;   (load "tools/falsify.lisp")
@@ -19,7 +19,7 @@
 ;;;; the systems are loaded — is cheap and exact, and it is undone by any
 ;;;; later load that redefines the function: ASDF rebuilding the stack into
 ;;;; the image's FASL cache during a corpus warm-up, or a plain LOAD of a
-;;;; source file. internal record plan-0330 measured three of its five removals on rebuilt
+;;;; source file. internal record of 2026-11-16 measured three of its five removals on rebuilt
 ;;;; code before it saw this (its finding: `AN IN-IMAGE REMOVAL CAN BE UNDONE
 ;;;; BY THE HARNESS'); its harness re-applied the removal before each set by
 ;;;; hand. This file is that harness made one, for every plan.
@@ -33,7 +33,12 @@
 ;;;; MEASURE asks again after its measurement, measuring once more when a
 ;;;; load ASDF does not see (a plain LOAD) undid the removal during it, and
 ;;;; refusing when it is undone again. A measurement is never read on
-;;;; undone code without the report saying so.
+;;;; undone code without the report saying so. Inside MEASURE every LOAD is
+;;;; followed by ENSURE and each undoing is LOGGED as it happens
+;;;; (*UNDOINGS*): a plain LOAD that undid a removal which a later ASDF
+;;;; load then mended before MEASURE asked read "held" twice in internal record of 2026-12-08;
+;;;; now any undoing during a measurement means measured again, or VOID
+;;;; (internal record of 2026-12-08, decision of 2026-12-08).
 ;;;;
 ;;;; WHAT IT IS NOT. Not a mutation tester: what to remove, and which pins
 ;;;; must go red, is the plan's. Not a fresh copy of the tree: a removal
@@ -72,6 +77,12 @@
 (defvar *measurements* '()
   "(LABEL STATUS) for each MEASURE, latest first: STATUS :held, or
    :measured-again when a load undid a removal during it.")
+
+(defvar *undoings* '()
+  "Every undoing ENSURE mended, latest first, logged as it happened: (NAME
+   SYMBOLS VIA), SYMBOLS the functions a load had put back, VIA where it was
+   seen — (:LOAD FILE) right after a LOAD inside MEASURE, (:ASDF FILE) after
+   an ASDF load, :MEASURED at a measurement's end, :ENSURE a caller's own.")
 
 (defvar *loaded-from*
   (let ((file (or *load-truename* *compile-file-truename*)))
@@ -180,40 +191,69 @@
                               collect symbol)
         when symbols collect (cons (getf active :name) symbols)))
 
-(defun ensure ()
-  "Re-apply every applied removal a later load undid (UNDONE), saying so
-   and counting it. Answers how many were re-applied."
+(defun ensure (&optional (via :ensure))
+  "Re-apply every applied removal a later load undid (UNDONE), saying so,
+   counting it and logging it in *UNDOINGS* with VIA, where it was seen.
+   Answers how many were re-applied."
   (let ((n 0))
     (dolist (gone (undone) n)
       (let ((active (find (car gone) *active* :key (lambda (a) (getf a :name)) :test #'equal)))
         (install active)
         (incf (getf active :reapplied))
         (incf n)
-        (format t "~&REAPPLIED ~a: ~{~s~^ ~} undone by a later load~%" (car gone) (cdr gone))))))
+        (push (list (car gone) (cdr gone) via) *undoings*)
+        (format t "~&REAPPLIED ~a: ~{~s~^ ~} undone by a later load, seen ~s~%"
+                (car gone) (cdr gone) via)))))
 
 (defun reapplied (name)
   "How many times the applied removal NAME was re-applied, or NIL."
   (let ((active (find name *active* :key (lambda (a) (getf a :name)) :test #'equal)))
     (and active (getf active :reapplied))))
 
+(defun %ensure-after-load (load &rest args)
+  "LOAD's encapsulation inside MEASURE: the file loaded, then ENSURE, any
+   undoing it made logged as (:LOAD FILE)."
+  (multiple-value-prog1 (apply load args)
+    (when *active* (ensure (list :load (first args))))))
+
+(defun %measured-once (thunk)
+  "THUNK's values as a list, run with LOAD encapsulated so ENSURE follows
+   every LOAD it makes (internal record of 2026-12-08's instrument did this by hand), then ENSURE
+   once more; second value the undoings logged during it, latest first."
+  (let ((mark *undoings*) (mine (not (sb-int:encapsulated-p 'load 'falsify-measure))))
+    (when mine
+      (sb-ext:without-package-locks
+        (sb-int:encapsulate 'load 'falsify-measure #'%ensure-after-load)))
+    (let ((values (unwind-protect (multiple-value-list (funcall thunk))
+                    (when mine
+                      (sb-ext:without-package-locks (sb-int:unencapsulate 'load 'falsify-measure))))))
+      (ensure :measured)
+      (values values (ldiff *undoings* mark)))))
+
 (defun measure (label thunk)
-  "THUNK's values, measured with every applied removal held: ENSURE
-   before; after, when a load THUNK made undid a removal (one ASDF's
-   method did not mend), re-apply it and measure ONCE MORE — its warm-up
-   is then behind it — and refuse when it is undone again. LABEL names the
-   measurement in REPORT."
+  "THUNK's values, measured with every applied removal held: ENSURE before,
+   and inside it every LOAD followed by ENSURE, each undoing logged as it
+   happens (*UNDOINGS*). A measurement during which nothing was undone is
+   :HELD. One during which a removal was undone is never held, even when a
+   later load mended it before the end (internal record of 2026-12-08's two void runs: a plain
+   LOAD undid it, an ASDF load's :AFTER method re-applied it, and it read
+   held): it is measured ONCE MORE, its warm-up then behind it —
+   :MEASURED-AGAIN when nothing is undone that time, else :VOID, printed
+   and refused. LABEL names the measurement in REPORT."
   (ensure)
-  (let ((values (multiple-value-list (funcall thunk))))
-    (cond ((null (undone))
-           (push (list label :held) *measurements*))
-          (t
-           (format t "~&MEASURE ~a: a removal was undone during it; measured again~%" label)
-           (ensure)
-           (setf values (multiple-value-list (funcall thunk)))
-           (when (undone)
-             (error "falsify: ~a undid ~s twice: the measurement is void" label (undone)))
-           (push (list label :measured-again) *measurements*)))
-    (values-list values)))
+  (multiple-value-bind (values undoings) (%measured-once thunk)
+    (let ((status :held))
+      (when undoings
+        (format t "~&MEASURE ~a: ~d undoing(s) during it; measured again~%" label (length undoings))
+        (setf status :measured-again)
+        (multiple-value-setq (values undoings) (%measured-once thunk))
+        (when undoings
+          (push (list label :void) *measurements*)
+          (format t "~&MEASURED ~a: VOID~%" label)
+          (error "falsify: ~a undid ~s again: the measurement is void" label
+                 (mapcar #'first undoings))))
+      (push (list label status) *measurements*)
+      (values-list values))))
 
 (defun report (&optional (stream *standard-output*))
   "Print each applied removal (its functions, whether it holds now, how
@@ -223,13 +263,15 @@
             (getf active :name) (getf active :functions)
             (assoc (getf active :name) (undone) :test #'equal)
             (getf active :reapplied)))
+  (dolist (u (reverse *undoings*))
+    (format stream "~&UNDOING ~a: ~{~s~^ ~}, seen ~s~%" (first u) (second u) (third u)))
   (dolist (m (reverse *measurements*))
     (format stream "~&MEASURED ~a: ~(~a~)~%" (first m) (second m))))
 
 ;;; ASDF: a removal undone by a rebuild is mended as soon as the file that
-;;; undid it is loaded (the warm-up's rebuild, internal record plan-0330)
+;;; undid it is loaded (the warm-up's rebuild, internal record of 2026-11-16)
 (defmethod asdf:perform :after ((o asdf:load-op) (c asdf:cl-source-file))
-  (when *active* (ensure)))
+  (when *active* (ensure (list :asdf (asdf:component-pathname c)))))
 
 ;;; ------------------------------------------------------------ self-test
 
@@ -248,7 +290,7 @@
 (defun self-test (&key verbose)
   "The helper's own pins, in a scratch system: (values PASS FAIL). Each
    pin's form runs under its own handler, so one that raises is red and the
-   pins after it still run (internal record plan-0350 S3: with ENSURE removed, MEASURE's
+   pins after it still run (internal record of 2026-11-17 S3: with ENSURE removed, MEASURE's
    refusal ended the self-test at its fifth pin)."
   (let ((pass 0) (fail 0)
         (dir (uiop:ensure-directory-pathname
@@ -258,6 +300,7 @@
         (*removals* (make-hash-table :test 'equal))
         (*active* '())
         (*measurements* '())
+        (*undoings* '())
         (*standard-output* (if verbose *standard-output* (make-broadcast-stream))))
     (flet ((record-pin (label ok)
              (if ok (incf pass) (incf fail))
@@ -298,6 +341,19 @@
                (asdf:load-system name :force t)
                (pin "an ASDF rebuild (:force) leaves the removal in place, with no call of the caller's"
                     (and (eq (funcall probe) :removed) (null (undone)) (eql (reapplied "probe") 3)))
+               (pin "a plain LOAD then an ASDF load inside one MEASURE is logged and VOID, never held"
+                    ;; internal record of 2026-12-08: the plain LOAD undid it, the ASDF load's :AFTER method
+                    ;; mended it before MEASURE asked, and it read held
+                    (let ((mark *undoings*))
+                      (and (handler-case
+                               (progn (measure "load-then-asdf"
+                                               (lambda () (load src) (asdf:load-system name :force t)
+                                                 (funcall probe)))
+                                      nil)
+                             (error () t))
+                           (equal (first *measurements*) '("load-then-asdf" :void))
+                           (find (list :load src) (ldiff *undoings* mark) :key #'third :test #'equal)
+                           (eq (funcall probe) :removed))))
                (pin "an undefined removal is refused"
                     (handler-case (progn (apply-removal "no-such-removal") nil) (error () t)))
                (register-removal "unbound" :functions (list (intern "SELF-TEST-UNBOUND" '#:falsify))

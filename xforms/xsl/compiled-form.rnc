@@ -3,7 +3,7 @@
 # 2026-10-16): models, instances, binds with their resolved paths and each
 # computed model item property's references, and the static dependency graph.
 #
-# Not yet a published contract (the design note's decision 5, second half, is
+# Not yet a published contract (the design note's decision of 2026-10-16, second half, is
 # David's): no namespace, and the slices' vocabulary only. The form's controls
 # (ui) came with X4a (2026-10-16), containers and templates with X4b, actions
 # and events with X4c, the compiler and source hashes with X4d; each bind's
@@ -130,10 +130,10 @@ warning = element warning { attribute kind { "cycle" }, attribute bind { xsd:NCN
 ## the form's UI elements outside the models, in document order
 ui = element ui { ui-content* }
 
-## what a ui, a container or a repeat's template holds (X4b; host, internal record plan-0251)
+## what a ui, a container or a repeat's template holds (X4b; host, internal record of 2026-11-14)
 ui-content = control | group | switch | repeat | action | host
 
-## a HOST BINDING (internal record plan-0251; XE2's split for SVG-hosted forms, David
+## a HOST BINDING (internal record of 2026-11-14; XE2's split for SVG-hosted forms, David
 ## 2026-11-14): an SVG element's attributes that hold XForms 2.0 attribute
 ## value templates, each as its parts in order — literal text and
 ## expressions with their references — evaluated in the in-scope context of
@@ -305,7 +305,7 @@ action = element action {
                    | "setfocus" | "dispatch" | "rebuild" | "recalculate" | "revalidate"
                    | "refresh" | "reset" | "load" | "send" | "message" },
   attribute id { xsd:NCName }?,
-  ## the scene gesture this action ends (internal record plan-0253; s:ending in the form):
+  ## the scene gesture this action ends (internal record of 2026-11-14; s:ending in the form):
   ## a player's finished gesture runs it with the gesture's result as event
   ## context
   attribute ending { xsd:NCName }?,

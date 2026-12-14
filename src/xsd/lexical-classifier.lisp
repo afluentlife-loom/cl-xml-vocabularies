@@ -175,7 +175,7 @@
   "STRING's type keyword — the convenience entry for callers holding a
    string rather than a byte range. The byte form is the real one; this
    exists so a test or a REPL probe need not build octets by hand."
-  (let ((octets (sb-ext:string-to-octets string :external-format :utf-8)))
+  (let ((octets (cl-xml-vocabularies/text:encode-string string)))
     (lexical-type octets 0 (length octets))))
 
 ;;; ------------------------------------------------------------------

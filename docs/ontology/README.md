@@ -1,7 +1,21 @@
 # Codebase Ontology
 
-The codebase modelled as an RDFS/OWL knowledge graph — queryable by
-the codebase's own SPARQL evaluator.
+The codebase modelled as an RDF knowledge graph with an RDFS vocabulary —
+queryable by the codebase's own SPARQL evaluator, with no inference.
+
+**`:rdfs` is the conformance harness's only binder.** The SPARQL
+evaluator's `:rdfs` entailment regime (`*sparql-entailment-regime*`) is
+bound by the W3C DAWG driver for the manifest entries that declare it, and
+by nothing else in the tree: no query over these files, the citation graph
+or the outcome graph runs under it. Every query here is written for
+`:simple`, with property paths where it walks the class hierarchy
+(internal record of 2026-12-08, decision of 2026-12-08). RDFS domain and range infer types rather than
+check them, so over this ontology inference is used for one thing only — a
+lint (`tools/ontology-lint.lisp`, the `ontology-freshness` suite's
+`inference-lint` cell) that saturates the three files once and fails on any
+type it invents (decision of 2026-12-08); its `inference-lint-citation-graph` cell does
+the same over the citation graph, read from the Turtle the `terms-defined`
+cell already rendered (internal record of 2026-12-08, decision of 2026-12-08).
 
 ## What's here
 
@@ -9,7 +23,19 @@ the codebase's own SPARQL evaluator.
 |---|---|---|
 | `patterns.ttl` | Hand-written | TBox (Pattern / ArchitecturalPattern / MethodologyPattern classes + properties) + ABox (instances of each pattern: EqualityDispatcher, EbvDispatcher, etc.) |
 | `specs.ttl` | **Generated** by `spec-cohesion:emit-ontology-ttl` | TBox: every term the project's emitters write, each defined once with its emitter (`spec-cohesion:*link-vocabulary*`) + ABox: Spec / SpecSection populated from `src/spec-cohesion/corpus.lisp` |
-| `queries.rq` | Hand-written | Example SPARQL queries — patterns, arcs |
+| `anchors.ttl` | **Generated** by `tools/spec-anchor-graph-ttl.sh` | The anchor graph: every id of the SPARQL 1.1 Query REC that a cross-reference joins, as `:SpecSection` / `:SpecAnchor` under `:SpecTarget`, and the REC's `:crossReferences` |
+
+The example queries that were `queries.rq` (retired by internal record of 2026-12-08,
+decision of 2026-12-08: every query in it was commented out, and its claim that
+each "works under :rdfs" held only because none ran) are named queries
+now, each run by the `ontology-freshness` suite's `pattern-queries` cell
+under `:simple`: its Q1, Q3, Q5 and Q7 are the outcome graph's
+`pattern-instances`, `strict-mode-toggles`, `pattern-instance-counts` and
+`arcs-by-impact` (`tools/outcome-graph/queries/`, over
+`(outcome-graph:store :patterns t)`); its Q6 is the citation graph's
+`:by-section`. Q2 (Q1 for one file) and Q4 (`:composesWith`, which needs
+the symmetry only `:owl-rl` derives — ask both directions with a `UNION`)
+were not carried over.
 
 **The citation graph is not a file here.** Every spec citation in the
 source, as `:Citation` triples, is built ON DEMAND from the source by
@@ -22,6 +48,10 @@ and emitted, about 1.4 s for the whole tree. Until 2026-10-02 it was
 the gate for staleness; those were retired (narrative
 citation-graph-on-edit-2026-10). `(citation-graph:write-views)` renders all
 four into the gitignored `build/citation-views/` for a reader who wants files.
+A citation of a project page by key (`spec:doc-joins#hash-join`,
+`tools/doc-copies.lisp`) names a `:ProjectDocument` through
+`:declaresDocument`, not a `:Spec`: the graph declares each page it cites
+beside the edges (internal record of 2026-12-08, decision of 2026-12-08).
 
 The hand-written `patterns.ttl` is the conceptual heart.
 
@@ -49,9 +79,8 @@ From the REPL:
              (cl-xml-vocabularies/rdf:triple-predicate tr)
              (cl-xml-vocabularies/rdf:triple-object tr))))))
 
-;; Build a dataset and run queries under :rdfs regime
+;; Build a dataset and run a query (no inference: the :simple regime)
 (let ((ds (cl-xml-vocabularies/rdf:make-dataset :default-graph *g*))
-      (cl-xml-vocabularies/sparql::*sparql-entailment-regime* :rdfs)
       (q (cl-xml-vocabularies/sparql:parse-sparql
           "PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
            SELECT ?inst ?var WHERE {
@@ -87,11 +116,11 @@ every `§N.N` citation in any source file to a `:SpecSection`
 instance, and to the definition that holds it. SPARQL queries like "show me every site citing
 SPARQL §17.3" work against the graph rather than requiring grep.
 
-**RDFS entailment integration.** Pattern subclass hierarchies use
-`rdfs:subClassOf`; queries under the `:rdfs` entailment regime
-automatically traverse the class hierarchy. Asking for instances of
-`:Pattern` returns instances of any subclass (including the
-specific pattern classes like `:DecisionTableConsolidation`).
+**The class hierarchy, by property path.** Pattern subclass hierarchies
+use `rdfs:subClassOf`; a query walks it with `rdfs:subClassOf+`, as
+`pattern-instances.rq` does, rather than under the `:rdfs` regime. Under
+`:rdfs` the domains and ranges would also type things — until internal record of 2026-12-08 the
+four pattern classes came back as `:Pattern` instances that way.
 
 **Self-referential metadata.** Session arcs (`:ArcEqualityConsolidation`,
 `:ArcEntailmentRegime`, etc.) are themselves graph nodes with
@@ -166,7 +195,7 @@ own view renders the same rows rather than a second copy.
 declared vocabularies — `reltable:+terms+`, the literate server's
 `+arcroles+` — and the rest from their text) and the `ontology-freshness`
 suite's `terms-defined` cell fails on a term no file here defines, one
-defined twice, or one without its definition or emitter (internal record plan-0714).
+defined twice, or one without its definition or emitter (internal record of 2026-12-02).
 
 The link kind `tests` is the test-outcome graph's `:testsSpecAnchor` (a
 catalogue's test set to the anchor it tests); the literate server's
@@ -197,11 +226,11 @@ When pattern definitions or instances change, hand-edit `patterns.ttl`.
 
 ## What this DOESN'T require
 
-- **OWL reasoning**: every query in `queries.rq` works under `:rdfs`
-  regime. OWL features like `owl:TransitiveProperty`,
-  `owl:SymmetricProperty`, `owl:Restriction`, etc. would unlock
-  richer queries (Tier 2 in the project plan), but Tier 1 lands
-  without them.
+- **Inference**: every query runs under `:simple`. OWL features like
+  `owl:TransitiveProperty`, `owl:SymmetricProperty`, `owl:Restriction`
+  would unlock richer queries (Tier 2 in the project plan);
+  `src/rdf/owl-rl.lisp` holds a partial OWL 2 RL saturator, but nothing
+  in the tree selects it (its header says so).
 - **External tools**: no Protégé, no Apache Jena, no Virtuoso. The
   same code that passes 420/430 of the SPARQL DAWG corpus is
   evaluating these queries.

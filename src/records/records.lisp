@@ -21,6 +21,8 @@
 
 (defpackage #:cl-xml-vocabularies/records
   (:use #:cl)
+  ;; the implementation layer (internal record of 2026-12-09): RECORD='s hash-table test
+  (:local-nicknames (#:host #:cl-xml-vocabularies/host))
   (:export #:define-record #:*record-mode*
            #:record #:record-p
            #:record= #:record-hash #:make-record-table
@@ -161,13 +163,13 @@
              (setf h (%mix h (record-hash (aref x i)))))))
         (t (sxhash x))))
 
-(sb-ext:define-hash-table-test record= record-hash)
+(host:define-hash-table-test record= record-hash)
 
 (defun make-record-table (&rest args)
   "A hash table keyed by RECORD=. The only door for record-keyed tables:
    :TEST 'EQUALP would mean slotwise in release and content-of-table in
    development — the representation leaking into the answer."
-  (apply #'make-hash-table :test 'record= args))
+  (apply #'host:make-hash-table* :test 'record= args))
 
 (defun record-slot-names (name)
   (mapcar #'slot-spec-name (getf (gethash name *records*) :slots)))
@@ -323,7 +325,7 @@
 (defmethod slot-missing ((class t) (r dev-record) slot-name operation &optional new-value)
   "SLOT-VALUE (and its SETF and SLOT-BOUNDP) by a declared slot's NAME on a
    dev record, as a release struct answers it: a caller may read a record
-   so (internal record plan-0418: the Rust stylesheet printer reads the compiled
+   so (internal record of 2026-11-21: the Rust stylesheet printer reads the compiled
    XSLT-STYLESHEET by name). A dev record's one real slot is its table, so
    every declared name arrives here as `missing', and is answered through
    the generated reader and writer — the default filled for a slot added

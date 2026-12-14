@@ -1,8 +1,8 @@
 ;;;; test/qt4-31-band.sexp — the qt4 corpus booked for the gate (test/gate-40.lisp).
-;;;; Measured 2026-11-29, the Intel, play/intel-x1b: base 5d7b799e + internal record plan-0614 S2. Printed by WRITE-GATE-40-BOOKING; do not edit by hand —
+;;;; Measured 2026-11-29, the x86-64 Intel Mac, play/intel-x1b: base 5d7b799e + internal record of 2026-11-29 S2. Printed by WRITE-GATE-40-BOOKING; do not edit by hand —
 ;;;; re-measure and re-print. (SET :fail CASES :skip CEILING :reason R [:unstable CASES])
 (:corpus "qt4"
- :measured "2026-11-29, the Intel, play/intel-x1b: base 5d7b799e + internal record plan-0614 S2"
+ :measured "2026-11-29, the x86-64 Intel Mac, play/intel-x1b: base 5d7b799e + internal record of 2026-11-29 S2"
  :sets
  (
   ("fn/analyze-string.xml" :fail nil :skip 1
@@ -58,7 +58,7 @@
   ("fn/min.xml" :fail nil :skip 19
    :reason "clean")
   ("fn/namespace-uri-for-prefix.xml" :fail ("fn-namespace-uri-for-prefix-24") :skip 0
-   :reason "1 failing when booked (2026-11-29, the Intel, play/intel-x1b: base 5d7b799e + internal record plan-0614 S2): 1 a wrong answer; at 3.1 (internal record plan-0614): fn-namespace-uri-for-prefix-24 fn-namespace-uri-for-prefix-24 [xr]: assert-empty (got \"\") [gap unexplained/qt4/fn/namespace-uri-for-prefix.xml]")
+   :reason "1 failing when booked (2026-11-29, the x86-64 Intel Mac, play/intel-x1b: base 5d7b799e + internal record of 2026-11-29 S2): 1 a wrong answer; at 3.1 (internal record of 2026-11-29): fn-namespace-uri-for-prefix-24 fn-namespace-uri-for-prefix-24 [xr]: assert-empty (got \"\") [gap unexplained/qt4/fn/namespace-uri-for-prefix.xml]")
   ("fn/normalize-space.xml" :fail nil :skip 1
    :reason "clean")
   ("fn/normalize-unicode.xml" :fail nil :skip 1
@@ -167,8 +167,8 @@
    :reason "clean")
   ("prod/AxisStep.preceding-sibling.xml" :fail nil :skip 1
    :reason "clean")
-  ("prod/CastableExpr.xml" :fail ("CastableAs653a" "CastableAs654a") :skip 6
-   :reason "2 failing when booked (2026-11-29, the Intel, play/intel-x1b: base 5d7b799e + internal record plan-0614 S2): 2 a wrong answer; at 3.1 (internal record plan-0614): CastableAs653a CastableAs653a [xr]: assert-false (got :TRUE) [gap unexplained/qt4/prod/CastableExpr.xml]; CastableAs654a CastableAs654a [xr]: assert-false (got :TRUE) [gap unexplained/qt4/prod/CastableExpr.xml]")
+  ("prod/CastableExpr.xml" :fail nil :skip 6
+   :reason "clean; CastableAs653a and 654a pass since internal record of 2026-12-04 (a number cast to a pattern type is matched by its canonical form)")
   ("prod/CastExpr.xml" :fail nil :skip 31
    :reason "clean")
   ("prod/CastExpr.derived.xml" :fail nil :skip 1
@@ -236,7 +236,7 @@
   ("prod/ValidateExpr.xml" :fail nil :skip 1
    :reason "clean")
   ("prod/VarDecl.xml" :fail ("vardeclerr-3") :skip 1
-   :reason "1 failing when booked (2026-11-29, the Intel, play/intel-x1b: base 5d7b799e + internal record plan-0614 S2): 1 an error the case expects is not raised; at 3.1 (internal record plan-0614): vardeclerr-3 vardeclerr-3 [xr]: error XPST0008 (skipped) — undeclared missing refusal (got 2) [gap unexplained/qt4/prod/VarDecl.xml]")
+   :reason "1 failing when booked (2026-11-29, the x86-64 Intel Mac, play/intel-x1b: base 5d7b799e + internal record of 2026-11-29 S2): 1 an error the case expects is not raised; at 3.1 (internal record of 2026-11-29): vardeclerr-3 vardeclerr-3 [xr]: error XPST0008 (skipped) — undeclared missing refusal (got 2) [gap unexplained/qt4/prod/VarDecl.xml]")
   ("prod/VarDecl.external.xml" :fail nil :skip 8
    :reason "clean")
   ("prod/VarDefaultValue.xml" :fail nil :skip 0

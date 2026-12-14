@@ -52,7 +52,7 @@
    that cites the old one refuses to load, which is the difference
    between a citation and a comment.
 
-   THE GRAMMAR IS NAMED, NOT INHERITED (internal record plan-0058 S2). NUMBER is the XQuery
+   THE GRAMMAR IS NAMED, NOT INHERITED (internal record of 2026-10-30 S2). NUMBER is the XQuery
    3.1 REC's, so the check reads PRODUCTION under :3.1 and the XQuery
    grammar, whatever the loading extent binds. Gate i41 (9701393d): the
    first load of cl-xml-vocabularies/xquery-update happens inside
@@ -88,7 +88,7 @@
 
 (defmacro define-action-xpath-31 ((number name) (node) &body body)
   "Register the action for production [NUMBER] NAME of the XPath 3.1 REC —
-   one the XQuery grammar does not name (grammar-xpath-31.lisp; internal record plan-0031,
+   one the XQuery grammar does not name (grammar-xpath-31.lisp; internal record of 2026-10-28,
    2026-10-28). The number is checked against the extracted XPath grammar,
    as DEFINE-ACTION's is against grammar-31. A production both grammars
    name keeps its DEFINE-ACTION, which reads whichever shape it is handed."
@@ -122,7 +122,7 @@
    static checks. What it answers is a setter entry (KEY VALUE …) that
    PROLOG-DECLARATIONS keeps beside PROLOG-SETTER's, or NIL: XQUF's
    revalidation declaration answers (:revalidation MODE), a component of
-   the static context (XQUF 3.0 §3.1; internal record plan-0480 — until then nothing was
+   the static context (XQUF 3.0 §3.1; internal record of 2026-11-23 — until then nothing was
    kept).")
 
 (defun register-declaration-annotation-reader (production reader)
@@ -146,7 +146,7 @@
    answering the setter entries it adds, a list: an optional extension's
    prolog declaration is read by that extension
    (*PROLOG-DECLARATION-READERS*), and its answer, a setter entry or NIL,
-   is the list's one member (internal record plan-0480); anything else is walked through,
+   is the list's one member (internal record of 2026-11-23); anything else is walked through,
    WALK being the walk's own function — whose arms push their own entries
    — and the list is empty. A list, so PROLOG-DECLARATIONS appends it with
    no branch of its own: its CC sits at the ratchet's edge."
@@ -212,7 +212,7 @@
          ;; `catch * { $err:code }' was XPST0008 on this route only
          ;; (2026-10-07) — and IR-EQUAL, which equates a string and a
          ;; symbol naming the same name, kept the differential blind to it.
-         ;; THE XPATH MODE (internal record plan-0035 S4) resolves through the host's
+         ;; THE XPATH MODE (internal record of 2026-10-28 S4) resolves through the host's
          ;; namespaces alone. XPath has no predeclared prefixes: XPath 3.1
          ;; §2.1.1 Static Context gives the statically known namespaces no
          ;; value of its own (appendix C.1 lists the component, global, and
@@ -288,7 +288,7 @@
   ;; to right through the owner PARSER:BUT-WITH-EXPRESSION; with one operand
   ;; and no keyword REDUCE answers the operand unchanged. Read under
   ;; the adopted IntersectExceptExpr, in both of the reader's grammars
-  ;; (internal record plan-0209 S2)
+  ;; (internal record of 2026-11-12 S2)
   (reduce #'cl-xml-vocabularies/parser:but-with-expression
           (mapcar #'transform (sub-nodes n))))
 
@@ -730,7 +730,7 @@
    REC's [116] StringLiteral and [118] BracedURILiteral have no
    PredefinedEntityRef or CharRef (grammar-xpath-31), so XPath reads
    `\"&amp;\"' as five characters and `\"&\"' as one, where XQuery reads
-   one and refuses (internal record plan-0031 S3; internal record plan-0027 H1's 26 + 5 rows)."
+   one and refuses (internal record of 2026-10-28 S3; internal record of 2026-10-28 H1's 26 + 5 rows)."
   (with-output-to-string (out)
     (let ((i 0))
       (loop while (< i (length body))
@@ -770,7 +770,7 @@
    spec:xquery-40#extra-grammatical-constraints “Extra-grammatical Constraints”
    says `It is RECOMMENDED that implementations should follow the XML 1.1
    rules in this respect' — and
-   XDM 4.0 requires (PERMITTED-UNDER-40-P, internal record plan-0227). Until 2026-10-07 `&#0;' read as U+0000, a surrogate
+   XDM 4.0 requires (PERMITTED-UNDER-40-P, internal record of 2026-11-14). Until 2026-10-07 `&#0;' read as U+0000, a surrogate
    as itself, and `&#x110000;' as a Lisp TYPE-ERROR, in string literals
    and direct constructor content alike."
   (let* ((hex (char-equal (char ref 2) #\x))
@@ -948,7 +948,7 @@
    (loop for (axis) in cl-xml-vocabularies/parser:+or-self-axes+
          collect (cons (string-downcase axis) axis))
    ;; and the item axis, which the draft's Axis production also offers
-   ;; only under :4.0 (internal record plan-0197; until then AXIS-STEP's `unknown axis')
+   ;; only under :4.0 (internal record of 2026-11-12; until then AXIS-STEP's `unknown axis')
    '(("item" . :item)))
   "[113] ForwardAxis and [116] ReverseAxis, in the engine's IR spelling;
    under 4.0 the draft's Axis (spec:xquery-40#axes “Axes”), which adds
@@ -984,7 +984,7 @@
    NOT UNDER *GRAMMAR* :XPATH-31 either. XPath has no DirectConstructor, so
    no `<' can start its RelativePathExpr, and the XPath 3.1 REC's
    leading-lone-slash names only `*' and keywords: `/ < 5' is a comparison
-   with the root (QT3 PathExpr-5p/7p/8p/9p; internal record plan-0031 S3)."
+   with the root (QT3 PathExpr-5p/7p/8p/9p; internal record of 2026-10-28 S3)."
   (let* ((*length* (length *source*))
          (p (skip-whitespace-and-comments (pnode-end n))))
     (when (and (not (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0))
@@ -1061,7 +1061,7 @@
     ;; it (XPath 3.1 §A.2.4.1 Default Whitespace Handling; XQuery 3.1
     ;; §A.2.4.1 the same) — `child :: a', `attribute (: c :) :: x'. The
     ;; text right-trimmed of `:' kept them, and refused every such step
-    ;; until internal record plan-0345 (cl internal record plan-0334 R2).
+    ;; until internal record of 2026-11-17 (cl internal record of 2026-11-16 R2).
     (list (cond (axis-node (or (cdr (assoc (first (tokens axis-node))
                                            +axis-ir+ :test #'string-equal))
                                (error "unknown axis ~S" (op-text axis-node))))
@@ -1084,7 +1084,7 @@
     (cond ((member which '("AttributeTest" "SchemaAttributeTest") :test #'equal) :attribute)
           ;; XPath 3.1 §3.3.5: `if the NodeTest in an axis step is a
           ;; NamespaceNodeTest then the default axis is namespace' — under
-          ;; *GRAMMAR* :XPATH-31 the namespace axis (internal record plan-0031 S3, QT3 Axes113)
+          ;; *GRAMMAR* :XPATH-31 the namespace axis (internal record of 2026-10-28 S3, QT3 Axes113)
           ((and (equal which "NamespaceNodeTest") (eq *grammar* :xpath-31))
            :namespace)
           ;; …and XQuery's under 4.0: spec:xquery-40#abbrev (draft of 11
@@ -1092,7 +1092,7 @@
           ;; NamespaceNodeTest then the default axis is namespace', where
           ;; `XQuery supports the namespace axis' (spec:xquery-40#axes,
           ;; Issue 2897), and XQST0134 is no longer defined. Read so since
-          ;; internal record plan-0329 S2, whose re-extracted grammar reads `namespace::'
+          ;; internal record of 2026-11-16 S2, whose re-extracted grammar reads `namespace::'
           ;; under 4.0 (the draft's Axis)
           ((and (equal which "NamespaceNodeTest")
                 (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0))
@@ -1114,7 +1114,7 @@
    PARSER:DYNAMIC-NODE-TEST (2026-10-15, J3c); and the draft's JNodeType as
    a step's type test, read by its own action (MATCH-SIMPLE-NODE-TEST has
    the sentences; 2026-10-18, QI1); and its AnyXNodeType, `xnode()', the
-   same way (internal record plan-0209 S2)."
+   same way (internal record of 2026-11-12 S2)."
   (let ((members (children test "NodeTest"))
         (enclosed (child test "EnclosedExpr"))
         (kind (or (child test "KindTest") (child test "JNodeType")
@@ -1399,7 +1399,7 @@
    two updating function assertions, XQUF 3.0 §2.3.2's XUST0034, and
    carries the rest. The Annotations were read past until 2026-10-08, so
    `() instance of %xs:x function(*)' answered false; their constants
-   until internal record plan-0455 (2026-11-22), so `%updating(\"required\")' read as
+   until internal record of 2026-11-22 (2026-11-22), so `%updating(\"required\")' read as
    `%updating'."
   (annotated-function-test (transform (or (child n "AnyFunctionTest") (child n "TypedFunctionTest")))
                            (mapcar #'annotation-ir (children n "Annotation"))))
@@ -1452,7 +1452,7 @@
    otherwise'). A declaration's LabeledFieldDecl is read through to its
    FieldNameAndType ::= NCName (\"as\" SequenceType)?, whose name is an
    NCName only. Added 2026-10-14 (R1); the draft of 11 November 2026's
-   names since internal record plan-0329 S2 (FieldDeclaration and ExtendedFieldDeclaration
+   names since internal record of 2026-11-16 S2 (FieldDeclaration and ExtendedFieldDeclaration
    until then)."
   (loop for field in (or (children n "FieldDecl")
                          (mapcar (lambda (e) (child e "FieldNameAndType"))
@@ -1549,7 +1549,7 @@
   ;; CoerceExpr ::= CastableExpr ("coerce" "as" SequenceType)?, read under
   ;; the adopted TreatExpr (whose 4.0 production names CoerceExpr where
   ;; 3.1's names CastableExpr), in both of the reader's grammars; built by
-  ;; the owner src/parser's grammar uses, PARSER:COERCE-EXPRESSION (internal record plan-0329
+  ;; the owner src/parser's grammar uses, PARSER:COERCE-EXPRESSION (internal record of 2026-11-16
   ;; S2). Without the keyword the node is its CastableExpr.
   (let ((operand (transform (first (sub-nodes n))))
         (st (child n "SequenceType")))
@@ -1655,7 +1655,7 @@
    ExprSingle, an XQuery ForBinding or LetBinding without its options — is
    read by FOR-BINDING or LET-BINDING-CLAUSES, and the whole by
    CANONICAL-FLWOR, as FLWORExpr's. A DEFUN, so the citation has a named
-   definition to belong to (internal record plan-0035 S0: the action forms are anonymous
+   definition to belong to (internal record of 2026-10-28 S0: the action forms are anonymous
    to the citation document, form(N))."
   (canonical-flwor
    (append (list :flwor)
@@ -1664,9 +1664,9 @@
 
 ;;; XPath 3.1 [8] ForExpr ::= SimpleForClause "return" ExprSingle and
 ;;; [11] LetExpr ::= SimpleLetClause "return" ExprSingle — the XPath
-;;; grammar's two FLWOR forms (internal record plan-0031), each read by SIMPLE-FLWOR.
+;;; grammar's two FLWOR forms (internal record of 2026-10-28), each read by SIMPLE-FLWOR.
 ;;; Under :4.0 the XPath 4.0 draft's ForExpr ::= ForClause ForLetReturn and
-;;; LetExpr ::= LetClause ForLetReturn, read by XPATH-40-FOR-LET (internal record plan-0037
+;;; LetExpr ::= LetClause ForLetReturn, read by XPATH-40-FOR-LET (internal record of 2026-10-29
 ;;; S2).
 (define-action-xpath-31 (8 "ForExpr") (n)
   (if (child n "SimpleForClause")
@@ -1679,7 +1679,7 @@
       (xpath-40-for-let n)))
 
 ;;; XPath 3.1 [1] XPath ::= Expr, and under :4.0 the draft's XPath ::=
-;;; (DefaultElementNamespaceDecl ";")? (NamespaceDecl ";")* Expr (internal record plan-0037
+;;; (DefaultElementNamespaceDecl ";")? (NamespaceDecl ";")* Expr (internal record of 2026-10-29
 ;;; S4), read by XPATH-NAMESPACE-PROLOG.
 (define-action-xpath-31 (1 "XPath") (n)
   (if (or (child n "DefaultElementNamespaceDecl") (child n "NamespaceDecl"))
@@ -1706,7 +1706,7 @@
    A declared prefix is taken out of the host's namespaces while the
    expression is read (*READER-NAMESPACES*), so VAR-SYMBOL leaves a
    variable it prefixes lexical, for the evaluator to resolve inside the
-   declarations, as src/parser's IR has it. Added 2026-10-29 (internal record plan-0037 S4)."
+   declarations, as src/parser's IR has it. Added 2026-10-29 (internal record of 2026-10-29 S4)."
   (let* ((default (child n "DefaultElementNamespaceDecl"))
          (bindings (loop for d in (children n "NamespaceDecl")
                          collect (cons (op-text (child d "NCName"))
@@ -1741,7 +1741,7 @@
    VarName ::= \"$\" EQName, where the delta answers VarName by the 3.1
    REC's VarName ::= EQName (every 3.1 production writes \"$\" VarName), so
    `for $x at $i in …' is XPST0003 here, as it is in src/parser, whose
-   XPath IR has no positional variable (internal record plan-0037 S2, R-item)."
+   XPath IR has no positional variable (internal record of 2026-10-29 S2, R-item)."
   (flet ((name-and-type (v)
            (let ((td (and v (child v "TypeDeclaration"))))
              (values (and v (var-symbol (child v "EQName"))) (and td (transform td))))))
@@ -1779,7 +1779,7 @@
    (a destructuring one its expansion), each a PARSER:BINDING-FORM. Not the
    XQuery FLWOR: CANONICAL-FLWOR keeps a typed binding a general clause,
    where the XPath IR, src/parser's, types the in-clause. Added 2026-10-29
-   (internal record plan-0037 S2)."
+   (internal record of 2026-10-29 S2)."
   (let* ((flr (child n "ForLetReturn"))
          (body (transform (or (child flr "ForExpr") (child flr "LetExpr")
                               (child flr "ExprSingle"))))
@@ -1848,7 +1848,7 @@
    draft's own expansion, built by the owner the XPath grammar builds it
    through (PARSER:LET-DESTRUCTURING) — spec:xquery-40#id-flwor-expressions “FLWOR Expressions”:
    `Each variable Ai … is effectively replaced by a LetValueBinding'. Added
-   2026-10-12 (Z4) as LET-BINDING-CLAUSES' body; read apart since internal record plan-0037
+   2026-10-12 (Z4) as LET-BINDING-CLAUSES' body; read apart since internal record of 2026-10-29
    S2 (2026-10-29), where the XPath 4.0 mode builds XPath in-clauses of
    the same bindings (XPATH-40-FOR-LET)."
   (flet ((name-and-type (v)
@@ -2253,7 +2253,7 @@
                    (when (plusp mark) (add (subseq whole 0 mark)))
                    ;; an EnclosedExpr's IR: an element constructor there
                    ;; is marked, its element a copy (ENCLOSED-CONTENT-ITEM,
-                   ;; internal record plan-0631), unlike the nested one below
+                   ;; internal record of 2026-11-29), unlike the nested one below
                    (cond ((stringp part) (add part (subseq whole mark)))
                          (t (flush) (push (enclosed-content-item part) out)))))
                 ;; [147]'s arm is [141] DirectConstructor, whose own arms
@@ -2422,7 +2422,7 @@
    \"#)\"', `Whitespace is now required after the opening (# of a pragma'
    [Issue 1981 PR 1982], so under 4.0 `(#xs:a#){-5}' is no pragma
    (K2-ExtensionExpression-18a), where 3.1 reads it as one (-18). Added
-   2026-10-27 (internal record plan-0017 S10)."
+   2026-10-27 (internal record of 2026-10-27 S10)."
   (let* ((open (position #\( *source* :start (pnode-start pragma)))
          (after (and open (< (+ open 2) (length *source*)) (char *source* (+ open 2))))
          (text (op-text (child pragma "EQName"))))
@@ -2619,7 +2619,7 @@
 ;;; [157] CompElemConstructor ::= "element" (EQName | ("{" Expr "}")) EnclosedContentExpr
 ;;; Content is a list of one expression, or none when the braces are empty;
 ;;; an element constructor there is marked (ENCLOSED-CONTENT-ITEM): the
-;;; content is an enclosed expression's, its element a copy (internal record plan-0631).
+;;; content is an enclosed expression's, its element a copy (internal record of 2026-11-29).
 (define-action (157 "CompElemConstructor") (n)
   (let ((content (child (child (child n "EnclosedContentExpr") "EnclosedExpr") "Expr")))
     (multiple-value-bind (name namespace) (computed-name-ir n)
@@ -2908,9 +2908,9 @@
    field's name is inside its FieldNameAndType child, so a FIELD named
    `fixed' is not one. The modifier the drafts until 28 October 2026 spelt
    `%static' (ExtendedFieldDeclaration ::= \"%static\"? FieldDeclaration
-   (\":=\" ExprSingle)?), read under that name until internal record plan-0329 S2
+   (\":=\" ExprSingle)?), read under that name until internal record of 2026-11-16 S2
    re-extracted the grammar; RECORD-FIELD-STATIC-P, and the engine's tables
-   called such a field static, until internal record plan-0330 (decision 525) named it by
+   called such a field static, until internal record of 2026-11-16 (decision of 2026-11-16) named it by
    the text's term."
   (let ((own (tokens e)))
     (and (or (member "%fixed" own :test #'string=)
@@ -2920,7 +2920,7 @@
 (defun record-declaration-node-p (n)
   "Is N a [26] AnnotatedDecl read under :4.0 as the draft's
    LabeledRecordTypeDecl (notes.lisp)? Split out of RECORD-DECLARATION-NODE
-   by internal record plan-0330, which asks it of every declaration of a prolog
+   by internal record of 2026-11-16, which asks it of every declaration of a prolog
    (PROLOG-RECORD-BASES)."
   (and (string= (pnode-name n) "AnnotatedDecl")
        (member "record" (tokens n) :test #'string=)
@@ -2934,7 +2934,7 @@
    DEFAULT-NAMESPACE when unprefixed: spec:xquery-40#id-record-extension
    “Extending Labeled Record Types”, of the base, `The name is expanded
    using the default type namespace rule'. PREFIX the prefix it was written
-   with, or NIL. Split out of RECORD-DECLARATION-NODE by internal record plan-0330."
+   with, or NIL. Split out of RECORD-DECLARATION-NODE by internal record of 2026-11-16."
   (multiple-value-bind (kind qualifier local) (eqname-parts eqname)
     (when (eq kind :prefix)
       (option-expanded-name local :prefix qualifier :namespaces *reader-namespaces*
@@ -2956,8 +2956,8 @@
    spec:xquery-40#id-record-extension “Extending Labeled Record Types”,
    `The rule that a field with an initializing expression must only be
    followed by fields with an initializing expression [err:XQST0148]
-   applies to the fields in the declaration only'. Added by internal record plan-0330
-   (decision 525); until then the constructor's parameters asked it
+   applies to the fields in the declaration only'. Added by internal record of 2026-11-16
+   (decision of 2026-11-16); until then the constructor's parameters asked it
    (DECLARE-FUNCTION)."
   (let ((specs (loop for (name type) in (record-field-declarations n)
                      for e in (children n "LabeledFieldDecl")
@@ -2994,7 +2994,7 @@
    inherited field' — any other repeated name is the distinct-names rule's
    XPST0021. That a declared type is a subtype of the inherited one
    (XQST0155) is asked once the types are expanded (LINK-RECORD-DECLARATIONS).
-   Added by internal record plan-0330 (decision 525)."
+   Added by internal record of 2026-11-16 (decision of 2026-11-16)."
   (let* ((own (record-own-fields n))
          (base (second (children n "EQName")))
          (where (child n "ExprSingle"))
@@ -3032,8 +3032,8 @@
    “Extending Labeled Record Types”: `The fields of the derived record type
    are the fields of the base record type, in their declared order
    (including fields that the base record type itself inherits)'. Refused
-   XPST0003 as not built by internal record plan-0330 when it had either (QT4
-   recordTypeDecl-140 … -142 have neither); built by internal record plan-0350 (decision
+   XPST0003 as not built by internal record of 2026-11-16 when it had either (QT4
+   recordTypeDecl-140 … -142 have neither); built by internal record of 2026-11-17 (decision
    559)."
   (let ((modes (cl-xml-vocabularies/parser:named-record-type-field-modes named)))
     (values (loop for (name type) in (rest (cl-xml-vocabularies/parser:named-record-type-definition named))
@@ -3053,9 +3053,9 @@
    (LIBRARY-MODULE-RECORD-BASES) — or NIL when none is found. Asked only for
    a base in a library a cycle of imports keeps the importer's types from
    (QT4 recordTypeDecl-140: module5 and module6 import each other and each
-   extends a record type of the other). Added by internal record plan-0330 (decision 525)."
+   extends a record type of the other). Added by internal record of 2026-11-16 (decision of 2026-11-16)."
   (loop for truename in (library-module-truenames uri hints)
-        for resolver = (let ((*reading-library-file* truename)) ; its hints beside it (internal record plan-0358)
+        for resolver = (let ((*reading-library-file* truename)) ; its hints beside it (internal record of 2026-11-18)
                          (library-module-record-bases (uiop:read-file-string truename) uri))
         when resolver return resolver))
 
@@ -3068,10 +3068,10 @@
    type with its names expanded where it was declared
    (ITEM-TYPE-NAMES-EXPANDED) — or NIL for another tree. Its own imports are
    read the same way (PROLOG-RECORD-BASES), so a cycle of bases across
-   modules is XQST0155. Added by internal record plan-0330 (decision 525). A base found so
+   modules is XQST0155. Added by internal record of 2026-11-16 (decision of 2026-11-16). A base found so
    with an initializing expression or an integrity constraint was NOT
    BUILT there, XPST0003: their expressions would be evaluated in a module
-   that does not declare them. Since internal record plan-0350 (decision 559) they are not
+   that does not declare them. Since internal record of 2026-11-17 (decision of 2026-11-16) they are not
    carried at all: an initialized field's INIT and the base's constraint
    ask the base, by name in this reading's module instance, as its own
    module installs it (:record-inherited-default, :record-inherited-
@@ -3094,7 +3094,7 @@
                     (*default-function-namespace* function-namespace))
                 (multiple-value-bind (fields ancestors constraints) (funcall resolve name visiting)
                   ;; the base by name, in this reading's module instance:
-                  ;; what its module installs is asked of it (internal record plan-0350)
+                  ;; what its module installs is asked of it (internal record of 2026-11-17)
                   (let ((base (cl-xml-vocabularies/parser::make-named-record-type name)))
                     (values (loop for (field type init fixed-p) in fields
                                   collect (list field
@@ -3126,11 +3126,11 @@
    Labeled Record Types”: `It must identify a labeled record type in the
    static context [err:XQST0155]'; `A labeled record type must not extend
    itself, either directly or indirectly [err:XQST0155]' — VISITING, carried
-   across modules, is what finds a cycle. Added by internal record plan-0330 (decision 525)."
+   across modules, is what finds a cycle. Added by internal record of 2026-11-16 (decision of 2026-11-16)."
   (let ((own (make-hash-table :test 'equal))
         (imports '())
         (libraries (make-hash-table :test 'equal))
-        ;; its hints read beside its `declare base-uri' (internal record plan-0363)
+        ;; its hints read beside its `declare base-uri' (internal record of 2026-11-18)
         (base-uri (prolog-setter-value prolog "BaseURIDecl")))
     (labels ((walk (n)
                (cond ((record-declaration-node-p n)
@@ -3176,7 +3176,7 @@
    a %fixed field redeclared, `otherwise, its declared type must be a
    subtype of the declared type of the inherited field [err:XQST0155]'. A
    base this reading does not hold (a library in a cycle of imports) is
-   asked when that library is read itself. Added by internal record plan-0330 (decision
+   asked when that library is read itself. Added by internal record of 2026-11-16 (decision
    525)."
   (flet ((named (name)
            (let ((ref (cdr (or (assoc name types :test #'equal)
@@ -3210,12 +3210,12 @@
    unprefixed (RECORD-DECLARATION-NAME). A field's name is an NCName by the
    grammar since the draft of 11 November 2026 (FieldNameAndType ::= NCName
    (\"as\" SequenceType)?), so a string literal there is the parser's
-   XPST0003, where until internal record plan-0329 S2 this function refused it
+   XPST0003, where until internal record of 2026-11-16 S2 this function refused it
    (spec:xquery-40@2026-10-28#named-records-as-functions “Constructor
    Functions for Labeled Record Types”: `the names must not be written as
    string literals [err:XPST0003]'). Added 2026-10-14 (R2).
 
-   BUILT BY PLAN-0330 (decision 525), refused XPST0003 as not built until
+   BUILT BY PLAN-0330 (decision of 2026-11-16), refused XPST0003 as not built until
    then: a DERIVED record type's fields are its base's and its own
    (RECORD-COMBINED-FIELDS, the base found by BASES, the module's
    PROLOG-RECORD-BASES: one that knows no other declaration when NIL); and
@@ -3310,7 +3310,7 @@
    here')."
   (when (and prolog (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0))
     (let ((imported '())
-          ;; its hints read beside its `declare base-uri' (internal record plan-0363)
+          ;; its hints read beside its `declare base-uri' (internal record of 2026-11-18)
           (base-uri (prolog-setter-value prolog "BaseURIDecl")))
       (labels ((walk (n)
                  (if (string= (pnode-name n) "ModuleImport")
@@ -3320,7 +3320,7 @@
                          (dolist (truename (library-module-truenames uri hints))
                            (setf imported
                                  (append imported
-                                         ;; the library's own hints beside it (internal record plan-0358)
+                                         ;; the library's own hints beside it (internal record of 2026-11-18)
                                          (let ((*reading-library-file* truename))
                                            (library-module-item-types
                                             (uiop:read-file-string truename) uri (cons uri importing))))))))
@@ -3374,7 +3374,7 @@
    Annotations, imports and EXPORTED 2026-10-20 (day2 item 02). A derived
    record declaration's base is found among the declarations and the
    imported types (PROLOG-RECORD-BASES), and each record type is completed
-   once the types are expanded (LINK-RECORD-DECLARATIONS): internal record plan-0330."
+   once the types are expanded (LINK-RECORD-DECLARATIONS): internal record of 2026-11-16."
   (let* ((default-namespace (prolog-setter-value prolog "DefaultNamespaceDecl" "element"))
          (imported (imported-item-types prolog importing))
          (bases (prolog-record-bases prolog default-namespace imported))
@@ -3422,8 +3422,8 @@
    2026-10-19 (afl-i82 I5), unchanged, to take that function back out of
    the complexity band. The one place a module reads each declaration
    once, so the one place %constructor, the 13 October 2026 draft's
-   annotation, is read past (XQ:READ-CONSTRUCTOR-ANNOTATION, internal record plan-0083 S1).
-   BASES as RECORD-DECLARATION-NODE's (internal record plan-0330)."
+   annotation, is read past (XQ:READ-CONSTRUCTOR-ANNOTATION, internal record of 2026-11-05 S1).
+   BASES as RECORD-DECLARATION-NODE's (internal record of 2026-11-16)."
   (multiple-value-bind (type constructor defaults)
       (record-declaration-node node default-element-namespace bases)
     (when (member '("http://www.w3.org/2012/xquery" . "constructor")
@@ -3436,8 +3436,8 @@
     ;; meaning as for declared item types', and spec:xquery-40#id-item-type-declaration
     ;; “Item Type Declarations”, `Any %public or %private annotations apply
     ;; both to the item type declaration and to the constructor function' —
-    ;; as ITEM-TYPE-DECL-CONSTRUCTOR's constructor has it (decision 520,
-    ;; internal record plan-0324: QT4 fn-load-xquery-module-561)
+    ;; as ITEM-TYPE-DECL-CONSTRUCTOR's constructor has it (decision of 2026-11-15,
+    ;; internal record of 2026-11-15: QT4 fn-load-xquery-module-561)
     (remove nil (list defaults
                       (if (and constructor (item-type-decl-private-p node))
                           (private-declaration constructor)
@@ -3473,7 +3473,7 @@
             (function-namespace (prolog-default-function-namespace prolog))
             ;; a `declare record' name is in it (RECORD-DECLARATION-NODE)
             (default-element-namespace (prolog-setter-value prolog "DefaultNamespaceDecl" "element"))
-            ;; …and a derived one's base among these (internal record plan-0330)
+            ;; …and a derived one's base among these (internal record of 2026-11-16)
             (bases nil))
         (setf bases (prolog-record-bases prolog default-element-namespace item-types))
         (refuse-repeated-prolog-declarations (prolog-declaration-kinds prolog))
@@ -3497,7 +3497,7 @@
                            ;; the record's constructor function (2026-10-14)
                            ;; …and its fields' initializers (2026-10-19); the
                            ;; constructor only with %constructor from then until
-                           ;; 2026-11-05, always again since (internal record plan-0083 S1)
+                           ;; 2026-11-05, always again since (internal record of 2026-11-05 S1)
                            ((record-declaration-node-p n)
                             (setf out (revappend (record-declaration-forms
                                                   n default-element-namespace bases)
@@ -3517,7 +3517,7 @@
                            ((string= name "OptionDecl") (push (option-declaration n) options))
                            ;; …or an optional extension's own prolog
                            ;; declaration (WALK-PROLOG-OTHER), whose setter
-                           ;; entry joins SETTINGS (internal record plan-0480)
+                           ;; entry joins SETTINGS (internal record of 2026-11-23)
                            ;; (the walk runs before SETTERS is read: the
                            ;; walked-through setters it pushes are kept)
                            (t (setf setters (append (walk-prolog-other n prolog #'walk) setters))))))
@@ -3668,7 +3668,7 @@
                 when (and (eq (first d) :import-schema) (fourth d)) return (second d))
           ;; …and whether that declaration said `fixed' (2026-10-15; an
           ;; import's, SCHEMA-IMPORT-DECLARATION's FIXED-P, since
-          ;; internal record plan-0204, 2026-11-12 — NIL until then)
+          ;; internal record of 2026-11-12, 2026-11-12 — NIL until then)
           :element-namespace-fixed
           (loop for d in setters
                 when (eq (first d) :default-element-namespace) return (third d)
@@ -3676,7 +3676,7 @@
           :default-order-empty (value :default-order-empty)
           :copy-namespaces (value :copy-namespaces)
           ;; XQUF 3.0 §4.1's revalidation declaration, read by the update
-          ;; facility's reader (WALK-PROLOG-OTHER; internal record plan-0480)
+          ;; facility's reader (WALK-PROLOG-OTHER; internal record of 2026-11-23)
           :revalidation (value :revalidation)
           ;; every `declare decimal-format', in prolog order (2026-10-08)
           :decimal-formats (decimal-format-declarations
@@ -3714,8 +3714,8 @@
    PREFIX NAMESPACE LOCATIONS), the entry EVAL-MODULE loads the library
    for. Split out of PROLOG-DECLARATIONS on 2026-10-07. Each location is
    MODULE-LOCATION-HINT's: a relative hint resolved against the module's
-   `declare base-uri', DECLARED-BASE (internal record plan-0363), else a library's own
-   file (internal record plan-0358). The evaluator's prolog and the reader's two walks
+   `declare base-uri', DECLARED-BASE (internal record of 2026-11-18), else a library's own
+   file (internal record of 2026-11-18). The evaluator's prolog and the reader's two walks
    over a prolog's imports (IMPORTED-ITEM-TYPES, PROLOG-RECORD-BASES) all
    take their hints from here, each giving its prolog's declaration."
   (let ((uris (mapcar #'uri-literal-text (children n "URILiteral")))
@@ -3742,9 +3742,9 @@
    importing module's `declare base-uri' as written, or NIL. A hint left
    as written — an absolute one, or a main module's with no declaration —
    is resolved later against the query's base (SCHEMA-LOCATION-PATHNAME).
-   Until internal record plan-0358 (decision 587, internal record plan-0350 R3) a library's relative hint
-   was resolved against the query's base too; until internal record plan-0363 (decision
-   602, internal record plan-0358 R1) a `declare base-uri' was consulted for no hint, a
+   Until internal record of 2026-11-18 (decision of 2026-11-17, internal record of 2026-11-17 R3) a library's relative hint
+   was resolved against the query's base too; until internal record of 2026-11-18 (decision
+   602, internal record of 2026-11-18 R1) a `declare base-uri' was consulted for no hint, a
    main module's nor a library's."
   (let ((base (and (plusp (length hint))
                    (null (cl-xml-vocabularies/fn::parse-uri-scheme hint))
@@ -3765,8 +3765,8 @@
    for a main module, or a library given as text, the base the query is
    read under (DECLARED-STATIC-BASE-URI, which the module's expressions
    are evaluated under too). With no declaration, a library file's own
-   URI (internal record plan-0358), and NIL for a main module, whose hints are the
-   query's base's at evaluation. Added by internal record plan-0363 (decision 602)."
+   URI (internal record of 2026-11-18), and NIL for a main module, whose hints are the
+   query's base's at evaluation. Added by internal record of 2026-11-18 (decision of 2026-11-18)."
   (let ((file (and *reading-library-file*
                    (cl-xml-vocabularies/fn:path-to-file-uri *reading-library-file*))))
     (cond ((null declared) file)
@@ -3787,7 +3787,7 @@
    `If the keyword \"fixed\", is present, the default namespace for
    elements and types is fixed throughout the module, and is not affected
    by default namespace declarations (xmlns=\"\") appearing on direct
-   element constructors.' internal record plan-0204, 2026-11-12 (QT4 qischema017)."
+   element constructors.' internal record of 2026-11-12, 2026-11-12 (QT4 qischema017)."
   (let ((uris (mapcar #'uri-literal-text (children n "URILiteral")))
         (prefix (child n "SchemaPrefix")))
     (list :import-schema (first uris) (rest uris)
@@ -3863,7 +3863,7 @@
    answered true.
 
    The XPath 4.0 draft's QuantifiedExpr, which the XPath mode reads under
-   :4.0 (internal record plan-0037 S3), groups each clause as a QuantifierBinding ::=
+   :4.0 (internal record of 2026-10-29 S3), groups each clause as a QuantifierBinding ::=
    VarNameAndType \"in\" ExprSingle; spec:xpath-40#id-quantified-expressions “Quantified Expressions”
    gives its in-clauses the type declaration XQuery's always had."
   (let ((clauses '()) (var nil) (type nil))
@@ -4095,20 +4095,20 @@
  ;; afl-lz L3 (2026-10-15) — `declare fixed default element namespace'
  ;; (PROLOG-SETTER's :element-namespace-fixed)
  "DefaultNamespaceDecl"
- ;; internal record plan-0204 (2026-11-12) — `import schema fixed default element
+ ;; internal record of 2026-11-12 (2026-11-12) — `import schema fixed default element
  ;; namespace': the same keyword on [21] SchemaImport's prefix
  ;; (SCHEMA-IMPORT-DECLARATION's FIXED-P). Left out with
  ;; DefaultNamespaceDecl, the 3.1 SchemaPrefix answered under :4.0 and
  ;; `fixed' was XPST0003 (QT4 qischema017)
  "SchemaPrefix"
- ;; internal record plan-0209 (2026-11-12) — `A but with B', the record update (the
+ ;; internal record of 2026-11-12 (2026-11-12) — `A but with B', the record update (the
  ;; anchor is cited by its owner, PARSER:BUT-WITH-EXPRESSION): the draft's
  ;; IntersectExceptExpr names ButWithExpr where 3.1's names InstanceofExpr,
  ;; and the ButWithExpr action builds PARSER:BUT-WITH-EXPRESSION's IR, which
  ;; EVAL::EVAL-BUT-WITH evaluates. The XPath draft's two productions are the
  ;; same, so the reader's XPath mode reads it too
  "IntersectExceptExpr" "ButWithExpr"
- ;; internal record plan-0329 (2026-11-16, decision 525) — `E coerce as T' (the anchor
+ ;; internal record of 2026-11-16 (2026-11-16, decision of 2026-11-16) — `E coerce as T' (the anchor
  ;; is cited by its owner, PARSER:COERCE-EXPRESSION): the draft's TreatExpr names
  ;; CoerceExpr where 3.1's names CastableExpr, and the CoerceExpr action
  ;; builds PARSER:COERCE-EXPRESSION's IR, which EVAL::EVAL-COERCE evaluates.
@@ -4128,14 +4128,14 @@
 ;;; ForLetReturn …) is the draft's without adoption (BASE-PRODUCTION).
 
 (adopt-xpath-40-productions
- ;; internal record plan-0037 S2 (2026-10-29) — typed for and let bindings, for member /
+ ;; internal record of 2026-10-29 S2 (2026-10-29) — typed for and let bindings, for member /
  ;; key / value, destructuring let, and a for or let followed by another:
  ;; XPATH-40-FOR-LET
  "ForExpr" "LetExpr"
- ;; internal record plan-0037 S3 — a quantifier's typed bindings, QuantifierBinding:
+ ;; internal record of 2026-10-29 S3 — a quantifier's typed bindings, QuantifierBinding:
  ;; QUANTIFIED-IN-CLAUSES. XQuery keeps its 3.1 QuantifiedExpr, which has
  ;; the TypeDeclaration already, so the name is the XPath mode's alone.
  "QuantifiedExpr"
- ;; internal record plan-0037 S4 — the namespace prolog, DefaultElementNamespaceDecl and
+ ;; internal record of 2026-10-29 S4 — the namespace prolog, DefaultElementNamespaceDecl and
  ;; NamespaceDecl before the Expr: XPATH-NAMESPACE-PROLOG
  "XPath")

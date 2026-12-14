@@ -1,4 +1,4 @@
-;;;; xforms/test/xsc3-substrate-extends.lisp — XSC3 (internal record plan-0252, 2026-11-14):
+;;;; xforms/test/xsc3-substrate-extends.lisp — XSC3 (internal record of 2026-11-14, 2026-11-14):
 ;;;; scene substrates that extend. The fixtures are written at test time into
 ;;;; a fresh directory — the compiler's default for the node graph, an
 ;;;; override of the nodes glyph, a three-document chain, a two-document
@@ -51,8 +51,8 @@
                      :test #'string=))
 
 (defun test-xquery-reader-xsc3-substrate-extends ()
-  "XSC3 (internal record plan-0252): the merge rule, chains, cycles, validity."
-  (format t "~%--- XSC3: scene substrates that extend (internal record plan-0252) ---~%")
+  "XSC3 (internal record of 2026-11-14): the merge rule, chains, cycles, validity."
+  (format t "~%--- XSC3: scene substrates that extend (internal record of 2026-11-14) ---~%")
   (let* ((dir (xsc3-fixtures))
          (base (xsc3-scene (xf:load-scene-substrate (merge-pathnames "default.xml" dir))))
          (b (xsc3-scene (xf:load-scene-substrate (merge-pathnames "b.xml" dir))))

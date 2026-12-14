@@ -26,19 +26,19 @@
 ;;;;   F6 XPath      XPATH-FORMS over the lossless DOM: the documented
 ;;;;                 example, heads and qualifiers, an owned comment, and the
 ;;;;                 refusals (a comment between forms, the file, a value)
-;;;;   F7 end to end  the review of 2026-11-18's cells (internal record plan-0377): an
+;;;;   F7 end to end  the review of 2026-11-18's cells (internal record of 2026-11-18): an
 ;;;;                 address or a name on a fixture file reaches ONE form or
 ;;;;                 is refused — a pointer naming several definitions, an
 ;;;;                 XPath `pkg::sym' — at the resolvers' code-DOM half
 ;;;;                 always, and through the tool's %RESOLVE-TARGET when the
 ;;;;                 editors are loaded (skipped otherwise)
-;;;;   F8 end to end  internal record plan-0378, the same two tiers: a qualifier read with
+;;;;   F8 end to end  internal record of 2026-11-18, the same two tiers: a qualifier read with
 ;;;;                 the reading package's nicknames and in its reader case,
 ;;;;                 a |barred| name; a name or address the code DOM matches
 ;;;;                 to nothing REFUSED, never answered by cl-mcp's
 ;;;;                 SYMBOL-NAME matcher; lisp-intent-edit's subset beside
 ;;;;                 XPATH-FORMS
-;;;;   F9 reading     internal record plan-0380: RESOLVE-NAME on an unread file interns
+;;;;   F9 reading     internal record of 2026-11-19: RESOLVE-NAME on an unread file interns
 ;;;;                 nothing into the caller's package (:TOOL tier only)
 ;;;; F1-F6 need no editor (cl-mcp): NAME-MATCHES is the code-DOM half of
 ;;;; RESOLVE-NAME, and the offset mapping is the editors' own.
@@ -99,7 +99,7 @@
                            (push (list rel type name :matches (length matches)) f1)))
                     ;; F2: an unprefixed name, qualified with the package of
                     ;; the IN-PACKAGE in force where the form stands (the
-                    ;; file's first until internal record plan-0377 — one src file has two)
+                    ;; file's first until internal record of 2026-11-18 — one src file has two)
                     (let ((pkg (or (fa::%form-package n fnode) pkg)))
                       (when (and (plusp (length pkg))
                                  (char/= (char name 0) #\()
@@ -222,7 +222,7 @@
      (list "nothing" nil (reach "src/xsd/mop.lisp" "nothing-here")))))
 
 ;;; ---------------------------------------------------------------------------
-;;; F7 — end to end (internal record plan-0377; review editor-addressing 2026-11-18 §4): an
+;;; F7 — end to end (internal record of 2026-11-18; review editor-addressing 2026-11-18 §4): an
 ;;; address, a name, on a fixture file, through the resolvers, to the form
 ;;; reached — its first line — or (:REFUSED message). Two tiers, one table:
 ;;; :RESOLVER (always) asks the resolvers' code-DOM / rev-uri half
@@ -286,7 +286,7 @@
 
  (defun |camelCase| () 8)
 "
-  "F8's fixture (internal record plan-0378), read in FORM-ADDRESS-FIXTURE-3, whose
+  "F8's fixture (internal record of 2026-11-18), read in FORM-ADDRESS-FIXTURE-3, whose
    defpackage gives FORM-ADDRESS-FIXTURE the local nickname FX: a
    definition written with the nickname, one unprefixed, and a |barred|
    name.")
@@ -382,7 +382,7 @@
     ("E3 function(p::h) inside eval-when reaches the eval-when"
      "(eval-when (:compile-toplevel :load-toplevel :execute)"
      :address "function(form-address-fixture::h)")
-    ;; internal record plan-0378 R-PROGN: refused loudly (`identifies nothing') until then
+    ;; internal record of 2026-11-18 R-PROGN: refused loudly (`identifies nothing') until then
     ("E3p function(p::pr) inside progn reaches the progn (CLHS 3.2.3.1, as an eval-when)"
      "(progn"
      :address "function(form-address-fixture::pr)")
@@ -459,7 +459,7 @@
      :address "//defun[@name='K']" :intent t :tiers (:tool))
     ("I3' XPATH-FORMS, //defun[@name='K']: refused" (:refused "reaches 2")
      :address "//defun[@name='K']" :tiers (:resolver)))
-  "F8's cells (internal record plan-0378), as +E2E-ROWS+: per-form packages (P: a nickname,
+  "F8's cells (internal record of 2026-11-18), as +E2E-ROWS+: per-form packages (P: a nickname,
    a |barred| name or qualifier), no rescue of a code-DOM non-match by
    cl-mcp's SYMBOL-NAME matcher (N), and lisp-intent-edit's subset beside
    XPATH-FORMS (I). FIXTURE :PLN is +FIXTURE-3+.")
@@ -521,7 +521,7 @@
     (values (nreverse rows) skipped)))
 
 (defun reading-package-cells ()
-  "F9 (internal record plan-0380, decision 632): RESOLVE-NAME, the editors' route, on a
+  "F9 (internal record of 2026-11-19, decision of 2026-11-18): RESOLVE-NAME, the editors' route, on a
    file the image has not read interns nothing into the caller's package —
    the code DOM's projection and the editors' own reader of the file
    (FILE-EXPRESSIONS) both read in packages of their own. ((label ok
@@ -540,7 +540,7 @@
                                           (do-symbols (s caller) (when (eq (symbol-package s) caller) (incf n)))
                                           n))
                               (delete-package caller))))
-                    (list (format nil "F9 RESOLVE-NAME on ~A interns nothing into the caller's package (~D at internal record plan-0380's base) [tool]"
+                    (list (format nil "F9 RESOLVE-NAME on ~A interns nothing into the caller's package (~D at internal record of 2026-11-19's base) [tool]"
                                   rel base)
                           (zerop n) (list :interned n))))))
 

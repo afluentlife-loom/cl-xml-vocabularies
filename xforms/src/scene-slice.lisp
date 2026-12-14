@@ -1,13 +1,13 @@
-;;; xforms/src/scene-slice.lisp — a live drag's dependency slice (internal record plan-0261 S2).
+;;; xforms/src/scene-slice.lisp — a live drag's dependency slice (internal record of 2026-11-15 S2).
 ;;;
 ;;; What a player needs to compute, on the device and per touch sample, what a
 ;;; live drag (s:live) changes, with nothing written per gesture: the form is
 ;;; the controller. For each scene item whose s:live names "drag", and each
-;;; PlaneSensor or CylinderSensor whose s:live is "true" (internal record plan-0572):
+;;; PlaneSensor or CylinderSensor whose s:live is "true" (internal record of 2026-11-26):
 ;;;   - the WRITES: its drag ending's action (a sensor's s:ending), when every action in it is a
 ;;;     setvalue, as each setvalue's ref and value expressions, with the
 ;;;     item's repeat-item node (what event('s:item') is); a PlaneSensor's
-;;;     twice, through the s:track alias (decision 973, DEPRECATED): for the
+;;;     twice, through the s:track alias (decision of 2026-11-26, DEPRECATED): for the
 ;;;     sensor, event('s:x') and event('s:y') read as its trackPoint, and for
 ;;;     its parent, the write a player reading s:track keys, trackPoint read
 ;;;     from $event-x and $event-y (SCENE-TRACK-ALIAS-EXPRESSION);
@@ -32,13 +32,13 @@
   "XForms 1.1 functions (§7): after the rewrite, a call to one refuses the item.
    avg, min and max among them: XForms's (§7.7, over a node-set) shadow
    XPath's of the same name, so a plain XPath engine would compute another
-   value (internal record plan-0262: min((100, 50)) is NaN to the producer, 50 to fn:min).")
+   value (internal record of 2026-11-16: min((100, 50)) is NaN to the producer, 50 to fn:min).")
 
 (defun slice-rewrite (expr)
   "EXPR for a plain XPath 3.1 engine: instance('N') as $instance-N, event('s:N')
    as $event-N (N an NCName's letters, digits, hyphens and underscores: an
    X3D output, event('s:trackPoint_changed'), as $event-trackPoint_changed;
-   internal record plan-0572). (values TEXT INSTANCES REFUSED): INSTANCES the names it reads,
+   internal record of 2026-11-26). (values TEXT INSTANCES REFUSED): INSTANCES the names it reads,
    REFUSED the first XForms function still called, or NIL."
   (let* ((instances '())
          (text (cl-ppcre:regex-replace-all
@@ -98,7 +98,7 @@
         (destructuring-bind (id parent local attrs text) item
           (declare (ignore text))
           (let* ((live (uiop:split-string (or (a attrs "s:live") "")))
-                 ;; a live drag's ending, or a live drag sensor's (internal record plan-0572:
+                 ;; a live drag's ending, or a live drag sensor's (internal record of 2026-11-26:
                  ;; s:live "true" on a PlaneSensor or CylinderSensor)
                  (ending (if (member local '("s:PlaneSensor" "s:CylinderSensor") :test #'string=)
                              (and (equal (a attrs "s:live") "true") (a attrs "s:ending"))
@@ -125,7 +125,7 @@
                          (if entries
                              ;; the item's repeat-item node, event('s:item');
                              ;; none for an item in no repeat (a control's
-                             ;; face: internal record plan-0262), whose gesture sends none
+                             ;; face: internal record of 2026-11-16), whose gesture sends none
                              (let ((item (let ((n (handler-case (scene-id-item-node fm id) (scene-event-refused () nil))))
                                            (if n (node-ref n) (cons "" ""))))
                                    (alias (lambda (direction)
@@ -135,7 +135,7 @@
                                                              (cddr e)))
                                                     entries))))
                                (if (string= local "s:PlaneSensor")
-                                   ;; the s:track alias (decision 973): the
+                                   ;; the s:track alias (decision of 2026-11-26): the
                                    ;; sensor's write, s:x and s:y read as its
                                    ;; trackPoint, and, DEPRECATED, its
                                    ;; parent's, as an s:track player keys it

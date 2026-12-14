@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0951">
+  <description>internal record of 2026-12-09's text-derived cells (10 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0951-docmap-40-empty" ccx:spec-anchor="spec:xslt-40#func-document">
+    <description>internal record of 2026-12-09: internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-DOCUMENT-OPTIONS-BY-REGION; s1-cells.txt, column 4.0), decision of 2026-12-08; an empty options map in a version 4.0 stylesheet on the 4.0 processor, read as options: XSLT 4.0 func-document: Signature fn:document($uri-sequence as item()*, $options as (map(*)|node())? := map{}); The second argument, if present, may be either a node, or an options map; cl=meets</description>
+    <created by="plan-0951" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0951-docmap-40-empty.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0951-docmap-40-base-uri" ccx:spec-anchor="spec:xslt-40#func-document">
+    <description>internal record of 2026-12-09: internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-DOCUMENT-OPTIONS-BY-REGION; s1-cells.txt, column 4.0), decision of 2026-12-08; the 4.0 twin of plan-0937-docmap-30-base-uri: XSLT 4.0 func-document: Signature fn:document($uri-sequence as item()*, $options as (map(*)|node())? := map{}); The second argument, if present, may be either a node, or an options map; option base-uri: Determines the base URI used to resolve any relative URI supplied in the first argument; cl=meets</description>
+    <created by="plan-0951" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0951-docmap-40-base-uri.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0951-docmap-40-strip-space-all" ccx:spec-anchor="spec:xslt-40#func-document">
+    <description>internal record of 2026-12-09: internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-DOCUMENT-OPTIONS-BY-REGION; s1-cells.txt, column 4.0), decision of 2026-12-08 (its strip-space all cell, over ws.xml); XSLT 4.0 func-document: Signature fn:document($uri-sequence as item()*, $options as (map(*)|node())? := map{}); The second argument, if present, may be either a node, or an options map; XSLT 4.0 func-document's option strip-space: all — All whitespace-only text nodes are stripped; none — All whitespace-only text nodes are preserved; ws.xml is &lt;r&gt; &lt;a/&gt; &lt;/r&gt;, two whitespace-only text nodes; cl=meets</description>
+    <created by="plan-0951" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0951-docmap-40-strip-space-all.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0951-docmap-40-strip-space-none" ccx:spec-anchor="spec:xslt-40#func-document">
+    <description>internal record of 2026-12-09: internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-DOCUMENT-OPTIONS-BY-REGION; s1-cells.txt, column 4.0), decision of 2026-12-08 (its strip-space none cell, over ws.xml); XSLT 4.0 func-document: Signature fn:document($uri-sequence as item()*, $options as (map(*)|node())? := map{}); The second argument, if present, may be either a node, or an options map; XSLT 4.0 func-document's option strip-space: all — All whitespace-only text nodes are stripped; none — All whitespace-only text nodes are preserved; ws.xml is &lt;r&gt; &lt;a/&gt; &lt;/r&gt;, two whitespace-only text nodes; cl=meets</description>
+    <created by="plan-0951" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0951-docmap-40-strip-space-none.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>2</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0951-docmap-40-control-node" ccx:spec-anchor="spec:xslt-40#func-document">
+    <description>internal record of 2026-12-09: internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-DOCUMENT-OPTIONS-BY-REGION; s1-cells.txt, column 4.0), decision of 2026-12-08; the control: one node as the second argument at 4.0: XSLT 4.0 func-document: Signature fn:document($uri-sequence as item()*, $options as (map(*)|node())? := map{}); The second argument, if present, may be either a node, or an options map; Supplying a node is allowed for backwards compatibility; cl=meets</description>
+    <created by="plan-0951" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0951-docmap-40-control-node.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0951-docempty-40" ccx:spec-anchor="spec:xslt-40#func-document">
+    <description>internal record of 2026-12-09: internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-ONE-DOT-OH-UNDER-40; s2-falsify.txt), decision of 2026-12-08; document($u, ()) in a version 4.0 stylesheet on the 4.0 processor is admitted, the second argument optional: XSLT 4.0 func-document: Signature fn:document($uri-sequence as item()*, $options as (map(*)|node())? := map{}); The second argument, if present, may be either a node, or an options map; cl=meets</description>
+    <created by="plan-0951" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0951-docempty-40.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0951-docempty-10-stylesheet" ccx:spec-anchor="spec:xslt-40#func-document spec:xslt-40#backwards-1.0 spec:xslt-40#static-context">
+    <description>internal record of 2026-12-09: internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-ONE-DOT-OH-UNDER-40; s2-falsify.txt), decision of 2026-12-08; document($u, ()) in a version 1.0 stylesheet on the 4.0 processor: XSLT 4.0 func-document: it is a type error if the supplied value of the second argument is anything other than a single node. If XPath 1.0 compatibility mode is enabled, then a sequence of nodes may be supplied, and the first node in the sequence will be used; XSLT 4.0 static-context: XPath 1.0 compatibility mode is set to true if and only if the containing element is processed with XSLT 1.0 behavior (backwards-1.0); () has no first node; cl=meets</description>
+    <created by="plan-0951" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0951-docempty-10-stylesheet.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0951-docempty-10-region" ccx:spec-anchor="spec:xslt-40#func-document spec:xslt-40#backwards-1.0 spec:xslt-40#static-context">
+    <description>internal record of 2026-12-09: internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-ONE-DOT-OH-UNDER-40; s2-falsify.txt), decision of 2026-12-08; document($u, ()) in a version 1.0 region (xsl:value-of version 1.0) of a 4.0 stylesheet on the 4.0 processor: XSLT 4.0 func-document: it is a type error if the supplied value of the second argument is anything other than a single node. If XPath 1.0 compatibility mode is enabled, then a sequence of nodes may be supplied, and the first node in the sequence will be used; XSLT 4.0 static-context: XPath 1.0 compatibility mode is set to true if and only if the containing element is processed with XSLT 1.0 behavior (backwards-1.0); () has no first node; cl=meets</description>
+    <created by="plan-0951" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0951-docempty-10-region.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0951-docempty-10-stylesheet-control-node" ccx:spec-anchor="spec:xslt-40#func-document spec:xslt-40#backwards-1.0 spec:xslt-40#static-context">
+    <description>internal record of 2026-12-09: internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-ONE-DOT-OH-UNDER-40; s2-falsify.txt), decision of 2026-12-08; the control: one node in a version 1.0 stylesheet on the 4.0 processor: XSLT 4.0 func-document: it is a type error if the supplied value of the second argument is anything other than a single node. If XPath 1.0 compatibility mode is enabled, then a sequence of nodes may be supplied, and the first node in the sequence will be used; XSLT 4.0 static-context: XPath 1.0 compatibility mode is set to true if and only if the containing element is processed with XSLT 1.0 behavior (backwards-1.0); () has no first node; cl=meets</description>
+    <created by="plan-0951" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0951-docempty-10-stylesheet-control-node.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0951-docempty-10-region-control-node" ccx:spec-anchor="spec:xslt-40#func-document spec:xslt-40#backwards-1.0 spec:xslt-40#static-context">
+    <description>internal record of 2026-12-09: internal record of 2026-12-08's pin (test/engine-gaps.lisp TEST-PLAN-0937-ONE-DOT-OH-UNDER-40; s2-falsify.txt), decision of 2026-12-08; the control: one node in a version 1.0 region of a 4.0 stylesheet on the 4.0 processor: XSLT 4.0 func-document: it is a type error if the supplied value of the second argument is anything other than a single node. If XPath 1.0 compatibility mode is enabled, then a sequence of nodes may be supplied, and the first node in the sequence will be used; XSLT 4.0 static-context: XPath 1.0 compatibility mode is set to true if and only if the containing element is processed with XSLT 1.0 behavior (backwards-1.0); () has no first node; cl=meets</description>
+    <created by="plan-0951" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="backwards_compatibility"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0951-docempty-10-region-control-node.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+</test-set>

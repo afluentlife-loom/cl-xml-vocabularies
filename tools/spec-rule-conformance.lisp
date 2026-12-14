@@ -20,12 +20,37 @@
 ;;;; is the constraint doing its job — the judgment-census skill's
 ;;;; standing rule is that a rule you can restate in your own words is
 ;;;; a rule you have not read.
+;;;;
+;;;; WHAT EACH IMAGE GIVES (internal record of 2026-12-07). RUN completes in any image that
+;;;; holds the EVAL subsystem. A check whose instrument the image lacks is a
+;;;; SKIP in RUN's third value, each with its own `-' line naming what is
+;;;; missing; an instrument that IS loaded and cannot answer (its package
+;;;; without its function, a load that signalled) is a FAILURE (see
+;;;; *INSTRUMENTS*). Nothing is tallied beside the count.
+;;;;   THE GATE (tools/verify-everything.lisp loads XSLT, XQuery, the code
+;;;;     graph and spec-code-conformance before this suite): every check
+;;;;     reaches a verdict; no skip.
+;;;;   THE EVAL SUBSYSTEM ALONE — the system cl-xml-vocabularies/xpath
+;;;;     loaded, then this file (internal record of 2026-12-07/instruments/standalone.lisp):
+;;;;     no failure, and these skips:
+;;;;       the linkage checks and the 4 linkage cells — no code graph;
+;;;;       the :TRANSFORMS entailments, and the :IMPLEMENTED-BY strings and
+;;;;         :EVALUATES rows that need XSLT (fn:transform) — no XSLT;
+;;;;       the :QUERIES entailments, and the :IMPLEMENTED-BY strings and
+;;;;         :EVALUATES rows that need XQuery (fn:load-xquery-module) —
+;;;;         no XQuery;
+;;;;       the fragment-scoped quote — spec-queries needs XPOINTER;
+;;;;       the :CODE-OWED and :CODE-UNOWED entailments — no raise-site
+;;;;         scanner; load tools/spec-code-conformance.lisp first to judge
+;;;;         them.
+;;;;     The figures for both images, at the plan that wrote this, are in
+;;;;     internal record of 2026-12-07.
 
 (unless (find-package "CL-XML-VOCABULARIES/SPEC-PROSE")
   (load (merge-pathnames "spec-prose.lisp"
                          (or *load-truename* *default-pathname-defaults*))))
 
-;; SPEC-COPIES (tools/spec-copies.lisp, internal record plan-0683): a rule whose cited copy
+;; SPEC-COPIES (tools/spec-copies.lisp, internal record of 2026-12-01): a rule whose cited copy
 ;; this tree lacks skips its reading cells by the copy's name
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "SPEC-COPIES")
@@ -69,14 +94,6 @@
   (let ((sym (find-symbol "+SPEC-ERROR-CODES+" "CL-XML-VOCABULARIES/EVAL")))
     (and sym (boundp sym) (mapcar #'first (symbol-value sym)))))
 
-(defun %raise-sites ()
-  "CODE -> list of file:line, from the raise-site scanner. Reused rather
-   than re-derived: a second scanner is a second thing to drift."
-  (let ((f (find-symbol "SCAN-SOURCES" "CL-XML-VOCABULARIES/SPEC-CODE-CONFORMANCE")))
-    (if (and f (fboundp f))
-        (funcall f)
-        (make-hash-table :test 'equal))))
-
 (defvar *xslt-host* nil
   "True while an XSLT rule's entailments are discharged: its :EVALUATES
    rows are XPath in an XSLT host, where the XSLT-defined functions
@@ -91,25 +108,96 @@
         (let ((m (cl-ppcre:scan-to-strings "[A-Z]{4}[0-9]{4}" (princ-to-string c))))
           (format nil "ERR:~a" (or m "?")))))))
 
-(defvar +transform-unavailable+ "XSLT-ABSENT"
-  "What %TRANSFORM answers when the XSLT system is not in the image.
+(defvar *instruments*
+  '((:spec-queries "SPEC-QUERIES" "POINTER" "spec-queries (tools/spec-queries.lisp)"
+     ("CL-XML-VOCABULARIES/XPOINTER"))
+    (:xslt "CL-XML-VOCABULARIES/XSLT" "TRANSFORM-STRING" "the XSLT system")
+    (:xquery "CL-XML-VOCABULARIES/XQUERY" "EVALUATE-XQUERY" "the XQuery system")
+    (:raise-sites "CL-XML-VOCABULARIES/SPEC-CODE-CONFORMANCE" "SCAN-SOURCES"
+     "spec-code-conformance's raise-site scanner (tools/spec-code-conformance.lisp)"))
+  "KIND -> (PACKAGE FUNCTION WHAT [REQUIRES]): the instruments this suite's checks
+   need and this file cannot name at read time, because it loads beneath them —
+   the fragment-scoped quotes (SPEC-QUERIES:POINTER), the :TRANSFORMS
+   entailments (XSLT's TRANSFORM-STRING) and the :QUERIES entailments
+   (XQuery's EVALUATE-XQUERY); since internal record of 2026-12-07 also the :CODE-OWED and
+   :CODE-UNOWED entailments (spec-code-conformance's SCAN-SOURCES, through
+   %RAISE-SITES), the :IMPLEMENTED-BY strings naming an instrument's package
+   (%IMPLEMENTED-BY-VERDICT) and the :EVALUATES rows naming a function an
+   instrument provides (*EVALUATES-INSTRUMENTS*). Resolved by %INSTRUMENT at check time; a
+   special variable so the suite's own cells (%SELF-CELLS) can stand an
+   instrument in absent, or present and unable to answer. REQUIRES names the
+   packages the function needs loaded beside it, which it resolves at call
+   time: POINTER answers `the xpointer module is not loaded' without
+   CL-XML-VOCABULARIES/XPOINTER (measured in the EVAL-only image, internal record of 2026-12-07
+   S2), a fact about the image like the instrument's own absence.
 
-   A distinguished value rather than a failure: this file is
-   documented as runnable standalone against the EVAL subsystem, and
-   an entailment that needs a stylesheet cannot be discharged there.
-   Reported as UNCHECKED, never as a pass — the same posture the
-   linkage check takes when the code graph is absent, and for the same
-   reason: a check that goes quietly inert when its instrument is
-   missing is worse than one that fails.")
+   Until internal record of 2026-12-07 each was resolved where it was used, and an instrument the
+   image lacked was tallied UNCHECKED — a count on the summary line that no
+   verdict read (the shape internal record of 2026-12-07 removed from the linkage check). Worse,
+   a package present without its function (a renamed API) read the same as
+   no package at all.")
+
+(defvar *instrument-load-errors* '()
+  "KIND -> the text of the condition a load of that instrument signalled
+   (RUN's load of tools/spec-queries.lisp). A tracked instrument that does
+   not load is present and cannot answer, not absent: %INSTRUMENT says so.")
+
+(defun %instrument (kind)
+  "The instrument KIND names in *INSTRUMENTS*, as three answers (internal record of 2026-12-07):
+     (values FUNCTION :PRESENT)
+     (values NIL :ABSENT WHY)   its package, or a package its REQUIRES names,
+                                is not in this image: a fact about
+                                the IMAGE (this file is documented as runnable
+                                standalone against the EVAL subsystem), so its
+                                checks are SKIPS, in RUN's third value;
+     (values NIL :REFUSED WHY)  its package is loaded without the function, or
+                                its load signalled: the instrument is there and
+                                cannot answer, a defect, so its checks FAIL.
+   A call that signals is the caller's to judge (a fragment the pointer cannot
+   resolve fails; an engine error in a transform is an answer, ERR:CODE)."
+  (destructuring-bind (package-name function-name what &optional requires)
+      (rest (assoc kind *instruments*))
+    (let* ((pkg (find-package package-name))
+           (sym (and pkg (find-symbol function-name pkg)))
+           (load-error (cdr (assoc kind *instrument-load-errors*)))
+           (missing (remove-if #'find-package requires)))
+      (cond
+        ((and sym (fboundp sym) missing)
+         (values nil :absent (format nil "~a needs ~{~a~^, ~}, not loaded in this image"
+                                     what missing)))
+        ((and sym (fboundp sym)) (values (symbol-function sym) :present nil))
+        (pkg (values nil :refused (format nil "~a is loaded but ~a::~a is not a function"
+                                          what package-name function-name)))
+        (load-error (values nil :refused (format nil "~a did not load: ~a" what load-error)))
+        (t (values nil :absent (format nil "~a is not loaded in this image" what)))))))
+
+(defun %raise-sites ()
+  "CODE -> list of file:line, from the raise-site scanner. Reused rather
+   than re-derived: a second scanner is a second thing to drift.
+
+   Or, when the scanner cannot be used, (:ABSENT . WHY) or (:REFUSED . WHY)
+   from %INSTRUMENT :RAISE-SITES (internal record of 2026-12-07), which DISCHARGE's :CODE-OWED
+   and :CODE-UNOWED skip and fail as it does :TRANSFORMS. Until then this
+   called FIND-SYMBOL on spec-code-conformance's package unguarded, which
+   SIGNALS when the package does not exist: RUN could not complete in the
+   EVAL-only image (internal record of 2026-12-07, question 2). And a package present without
+   SCAN-SOURCES answered an EMPTY table, under which every :CODE-UNOWED
+   passed for the wrong reason and every :CODE-OWED failed for it."
+  (multiple-value-bind (f state why) (%instrument :raise-sites)
+    (if (eq state :present)
+        (funcall f)
+        (cons state why))))
 
 (defun %transform (stylesheet source)
   "SOURCE transformed by STYLESHEET through the live engine, as a
-   string — or +TRANSFORM-UNAVAILABLE+ when XSLT is not loaded.
+   string — or, when the XSLT instrument cannot be used, (:ABSENT . WHY)
+   or (:REFUSED . WHY) from %INSTRUMENT (internal record of 2026-12-07): DISCHARGE skips the
+   first and fails the second.
 
-   The XSLT counterpart of %EVALUATE, and resolved the same way: by
-   FIND-SYMBOL at call time, because this tool loads beneath the layer
-   it measures. Errors are rendered `ERR:CODE` exactly as %EVALUATE
-   renders them, so a rule can entail a REFUSAL as readily as a result.
+   The XSLT counterpart of %EVALUATE, and resolved the same way: at call
+   time, because this tool loads beneath the layer it measures. Errors are
+   rendered `ERR:CODE` exactly as %EVALUATE renders them, so a rule can
+   entail a REFUSAL as readily as a result.
 
    NO NORMALISATION. The result is returned as the engine serialised
    it, trimmed only of surrounding whitespace — the XML declaration
@@ -118,40 +206,42 @@
    whose subject IS the declaration (the serialization defaults, F55
    to F58) can assert on it. Stripping it here would have made the
    second kind unwritable to spare the first kind a line."
-  (let ((f (and (find-package "CL-XML-VOCABULARIES/XSLT")
-                (find-symbol "TRANSFORM-STRING" "CL-XML-VOCABULARIES/XSLT"))))
-    (cond
-      ((not (and f (fboundp f))) +transform-unavailable+)
-      (t (handler-case
-             (string-trim '(#\Space #\Tab #\Newline #\Return)
-                          (funcall f stylesheet source))
-           (error (c)
-             (let ((m (cl-ppcre:scan-to-strings "[A-Z]{4}[0-9]{4}"
-                                                (princ-to-string c))))
-               (format nil "ERR:~a" (or m "?")))))))))
+  (multiple-value-bind (f state why) (%instrument :xslt)
+    (if (not (eq state :present))
+        (cons state why)
+        (handler-case
+            (string-trim '(#\Space #\Tab #\Newline #\Return)
+                         (funcall f stylesheet source))
+          (error (c)
+            (let ((m (cl-ppcre:scan-to-strings "[A-Z]{4}[0-9]{4}"
+                                               (princ-to-string c))))
+              (format nil "ERR:~a" (or m "?"))))))))
 
 (defun %query (query)
   "QUERY, an XQuery main module, evaluated through the live engine and
-   rendered as %EVALUATE renders an XPath — or +TRANSFORM-UNAVAILABLE+'s
-   twin, the string XQUERY-ABSENT, when the XQuery system is not loaded.
+   rendered as %EVALUATE renders an XPath — or, as %TRANSFORM answers,
+   (:ABSENT . WHY) or (:REFUSED . WHY) when the XQuery instrument cannot be
+   used (internal record of 2026-12-07).
 
    The XQuery counterpart of %EVALUATE, added 2026-10-21 (afl-cq C4) for
    the appendix entries about XQuery's SURFACE syntax — pragmas, option
    declarations, annotations, err:additional — which no XPath can write.
-   Resolved by FIND-SYMBOL at call time for the same load-order reason as
-   %TRANSFORM. A singleton renders as itself; errors as `ERR:CODE'."
-  (let ((f (and (find-package "CL-XML-VOCABULARIES/XQUERY")
-                (find-symbol "EVALUATE-XQUERY" "CL-XML-VOCABULARIES/XQUERY")))
-        (str (find-symbol "TO-XPATH-STRING" "CL-XML-VOCABULARIES/FN")))
-    (cond
-      ((not (and f (fboundp f))) "XQUERY-ABSENT")
-      (t (handler-case (princ-to-string (funcall str (funcall f query)))
-           (error (c)
-             (let ((m (cl-ppcre:scan-to-strings "[A-Z]{4}[0-9]{4}" (princ-to-string c))))
-               (format nil "ERR:~a" (or m "?")))))))))
+   Resolved at call time for the same load-order reason as %TRANSFORM. A
+   singleton renders as itself; errors as `ERR:CODE'."
+  (multiple-value-bind (f state why) (%instrument :xquery)
+    (if (not (eq state :present))
+        (cons state why)
+        (let ((str (find-symbol "TO-XPATH-STRING" "CL-XML-VOCABULARIES/FN")))
+          (handler-case (princ-to-string (funcall str (funcall f query)))
+            (error (c)
+              (let ((m (cl-ppcre:scan-to-strings "[A-Z]{4}[0-9]{4}" (princ-to-string c))))
+                (format nil "ERR:~a" (or m "?")))))))))
 
 (defun %resolve-implemented-by (impl)
-  "IMPL as a symbol, or (values NIL REASON) when it cannot be resolved.
+  "IMPL as a symbol, or (values NIL REASON) when it cannot be resolved —
+   or (values NIL WHY :ABSENT) when its package is an instrument's package
+   (*INSTRUMENTS*: XSLT, XQuery) and that instrument is absent from the
+   image (internal record of 2026-12-07; judged by %IMPLEMENTED-BY-VERDICT).
 
    A STRING is accepted as well as a symbol, and that is a LOAD-ORDER
    accommodation rather than a convenience. `spec-rules.lisp` is
@@ -183,11 +273,45 @@
             (pkg-name (string-upcase (subseq impl 0 colon1)))
             (sym-name (string-upcase (subseq impl (+ colon1 (if colon 2 1)))))
             (pkg (find-package pkg-name)))
-       (cond ((null pkg) (values nil (format nil "package ~a does not exist" pkg-name)))
+       (cond ((null pkg)
+              ;; internal record of 2026-12-07: a package that is an instrument's (XSLT,
+              ;; XQuery), absent from this image, is a fact about the
+              ;; image — a third value, :ABSENT, which RUN skips. Any other
+              ;; package that does not exist is a defect (a typo, a rename).
+              (let ((kind (first (find pkg-name *instruments* :key #'second
+                                                              :test #'string=))))
+                (multiple-value-bind (f state why) (and kind (%instrument kind))
+                  (declare (ignore f))
+                  (if (eq state :absent)
+                      (values nil why :absent)
+                      (values nil (format nil "package ~a does not exist" pkg-name))))))
              (t (let ((sym (find-symbol sym-name pkg)))
                   (if sym (values sym nil)
                       (values nil (format nil "~a not found in ~a" sym-name pkg-name))))))))))
 
+(defun %implemented-by-verdict (id impl)
+  "Rule ID's :IMPLEMENTED-BY, resolved: (values IMPL VERDICT). VERDICT is NIL
+   when IMPL needs no verdict here (NIL, a symbol, or a string that resolves:
+   IMPL is then the symbol, for RUN's liveness check); for a string that does
+   not resolve IMPL comes back as given and VERDICT is
+     :SKIP — its package is an absent instrument's (internal record of 2026-12-07), a fact about
+             the image, counted in RUN's third value;
+     :FAIL — any other: a pointer the image cannot resolve is exactly what
+             the liveness check is for.
+   Prints the line for either. Until internal record of 2026-12-07 both were :FAIL, so the 4
+   strings naming the XSLT and XQuery packages failed in the EVAL-only image."
+  (if (null impl)
+      (values nil nil)
+      (multiple-value-bind (resolved why absent) (%resolve-implemented-by impl)
+        (cond
+          (resolved (values resolved nil))
+          (absent
+           (format t "  -  ~a: :IMPLEMENTED-BY ~s SKIPPED — ~a~%" id impl why)
+           (values impl :skip))
+          (t
+           (format t "  FAIL ~a: :IMPLEMENTED-BY ~s cannot be resolved — ~a~%"
+                   id impl why)
+           (values impl :fail))))))
 
 (defun %parse-entry-list (text pos)
   "Integers following POS in TEXT, separated by commas, whitespace and
@@ -235,8 +359,29 @@
     (not (and (>= (length p) 19)
               (string= "CL-XML-VOCABULARIES" p :end2 19)))))
 
-(defun %callers-of (sym)
-  "Callers of SYM per the code graph, or :UNAVAILABLE.
+(defun %graph-name (designator)
+  "DESIGNATOR as the code graph is asked for it: a symbol as PKG::NAME, its
+   HOME package's name and its own (internal record of 2026-12-07); a string as it is given.
+
+   Never the bare name. CG:CALLERS matches a bare name against every
+   project function's symbol-name and REFUSES one that more than one
+   package defines (CODE-GRAPH:AMBIGUOUS-NAME, decision of 2026-11-21). In the gate
+   image XForms is loaded, and both src/datetime/types.lisp and
+   xforms/src/form-functions.lisp define PARSE-DURATION, so the bare name
+   left FO30-8.1-DURATION-T-DESIGNATOR's linkage unanswered (internal record of 2026-12-07 F2).
+   A qualified name is resolved to that function directly and cannot be
+   ambiguous."
+  (etypecase designator
+    (symbol (format nil "~a::~a" (package-name (symbol-package designator))
+                    (symbol-name designator)))
+    (string designator)))
+
+(defun %callers-of (designator)
+  "Callers of DESIGNATOR (a symbol, asked as PKG::NAME — %GRAPH-NAME — or a
+   string, asked as given) per the code graph: a list (empty when nothing
+   calls it), :UNAVAILABLE when no code graph is loaded, or
+   (:REFUSED . WHY) when the graph is loaded and the query signalled — a
+   name it refuses as ambiguous, or a build that failed.
 
    The graph is built ONCE per image and cached in CG:*GRAPH*; the
    build is ~9 s and every query after it is sub-millisecond
@@ -251,19 +396,58 @@
   (let* ((pkg (find-package "CG"))
          (callers (and pkg (find-symbol "CALLERS" pkg))))
     (if (and callers (fboundp callers))
-        ;; AN ERROR IS NOT AN EMPTY ANSWER. The first version wrote
-        ;; `(or (ignore-errors …) \'())` — collapsing a query that
-        ;; SIGNALLED into `no callers`, which the caller then reports
-        ;; as `fbound but NOTHING CALLS IT`. A build failure inside
-        ;; cg:build (the first query triggers it) would have accused
-        ;; all fourteen checked rules of naming dead code at once.
-        ;; The one-sided-oracle shape: the direction the check cannot
-        ;; see is the direction a defect is rewarded — found by this
-        ;; review reading the code, not by it happening.
-        (multiple-value-bind (result condition)
-            (ignore-errors (values (funcall callers (symbol-name sym))))
-          (if condition :unavailable (or result '())))
+        ;; AN ERROR IS NOT AN EMPTY ANSWER, AND NOT AN ABSENT GRAPH EITHER.
+        ;; The first version collapsed a query that SIGNALLED into `no
+        ;; callers`, which accused the rule of naming dead code; the second
+        ;; collapsed it into :UNAVAILABLE, which the caller reported as `the
+        ;; code graph is not loaded` — untrue in the gate image, where the
+        ;; graph was loaded and refused the bare name PARSE-DURATION as
+        ;; ambiguous (internal record of 2026-12-07 F2, internal record of 2026-12-07). A refusal is its own answer.
+        (handler-case (or (values (funcall callers (%graph-name designator))) '())
+          (error (c) (cons :refused (substitute #\Space #\Newline (princ-to-string c)))))
         :unavailable)))
+
+(defun %check-linkage (id designator verbose)
+  "The LINKAGE check of rule ID: is the function DESIGNATOR names still
+   called? Prints its line and returns :PASS, :FAIL or :SKIP.
+
+   THREE ANSWERS, AND NONE OF THEM SILENT (internal record of 2026-12-07). Until then a query
+   the graph could not answer was tallied UNCHECKED, a count on the summary
+   line that no verdict reads: the rule passed its other checks and its
+   linkage simply went missing, so the suite read one check LIGHTER and
+   still green (FO30-8.1-DURATION-T-DESIGNATOR, 405 for 406). Now:
+     callers          :PASS
+     no callers       :FAIL — the rule names dead code
+     REFUSED          :FAIL — the graph is loaded and cannot say which
+                      function the name means (or could not answer at
+                      all): a name that no longer resolves is a defect in
+                      the rule or the graph, and must be seen as one
+     no code graph    :SKIP — the instrument is absent from this IMAGE (a
+                      child without cl-xml-vocabularies/graph, internal record of 2026-12-07's
+                      child0), which says nothing about the rule; counted
+                      in RUN's skips, its third value, so the gate shows it."
+  (let ((callers (%callers-of designator)))
+    (cond
+      ((eq callers :unavailable)
+       (format t "  -  ~a: linkage SKIPPED — no code graph in this image ~
+                  (CG:CALLERS absent)~%" id)
+       :skip)
+      ((and (consp callers) (eq (car callers) :refused))
+       (format t "  FAIL ~a: linkage REFUSED — the code graph cannot answer for ~a: ~a~%"
+               id (%graph-name designator) (cdr callers))
+       :fail)
+      ((null callers)
+       ;; not `is fbound': a string designator may name no function at
+       ;; all, and a qualified name is not checked for existence by the
+       ;; graph — it answers no callers for it (internal record of 2026-12-07 S1)
+       (format t "  FAIL ~a: NOTHING CALLS ~a in the code graph — ~
+                  the rule names dead code, or no function~%" id (%graph-name designator))
+       :fail)
+      (t
+       (when verbose
+         (format t "  +  ~a: ~a has ~d caller~:p~%"
+                 id (%graph-name designator) (length callers)))
+       :pass))))
 
 (defvar *doc* ""
   "The stripped text of the document the rule under check cites — bound
@@ -409,6 +593,28 @@
         (t (incf pass))))
     (values pass fail)))
 
+(defvar *evaluates-instruments*
+  '(("transform" . :xslt) ("load-xquery-module" . :xquery))
+  "fn:NAME -> the instrument (*INSTRUMENTS*) that provides it (internal record of 2026-12-07):
+   an :EVALUATES row naming one of these functions is about a layer above
+   the EVAL subsystem, so in an image without that instrument it is a SKIP,
+   and with the instrument refused a FAILURE (DISCHARGE). fn:transform is
+   the XSLT system's, fn:load-xquery-module the XQuery system's: without
+   them FUNCTION-LOOKUP answers the empty sequence, which the EVAL-only
+   image read as 4 FO31 failures (internal record of 2026-12-07, question 2). A row names a
+   function when its text holds `fn:NAME' not continued by a name
+   character — a call or a QName string alike; an unprefixed or Q{}-written
+   name is not routed (no row is written so).")
+
+(defun %evaluates-instrument (expr)
+  "The instrument kind an :EVALUATES row's EXPR needs beyond the EVAL
+   subsystem (*EVALUATES-INSTRUMENTS*), or NIL."
+  (loop for (name . kind) in *evaluates-instruments*
+        when (cl-ppcre:scan (format nil "(?<![\\w:-])fn:~a(?![\\w.-])"
+                                    (cl-ppcre:quote-meta-chars name))
+                            expr)
+          return kind))
+
 (defun discharge (id entail sites declared)
   "Try to discharge one entailment. Returns (values pass fail).
 
@@ -441,23 +647,35 @@
                          declaration, an annotation): Q is a main module,
                          V its rendered value (afl-cq C4, 2026-10-21).
 
-   Returns a THIRD value, UNCHECKED, for an entailment whose instrument
-   is absent from the image — :TRANSFORMS when XSLT is not loaded,
-   :QUERIES when XQuery is not. Counted and reported separately; never folded into
-   pass."
+   Returns a THIRD value, SKIPPED, for an entailment whose instrument is
+   ABSENT from the image — :TRANSFORMS when XSLT is not loaded, :QUERIES
+   when XQuery is not (%INSTRUMENT): RUN counts it in its own third value,
+   the gate's skip column. An instrument PRESENT and unable to answer (its
+   package loaded without its function) is a FAILURE. Until internal record of 2026-12-07 both
+   were one UNCHECKED tally on the summary line that no verdict read.
+   internal record of 2026-12-07 sent three more through the same rule: :CODE-OWED and
+   :CODE-UNOWED when SITES is the raise-site scanner's absent or refused
+   answer (%RAISE-SITES), and an :EVALUATES row naming fn:transform or
+   fn:load-xquery-module when XSLT or XQuery is absent or refused
+   (*EVALUATES-INSTRUMENTS*)."
   (flet ((ok (fmt &rest args)
            (declare (ignore fmt args)) (values 1 0 0))
          (no (fmt &rest args)
            (format t "  FAIL ~a: ~?~%" id fmt args) (values 0 1 0))
-         (un (fmt &rest args)
-           (format t "  ?  ~a: ~?~%" id fmt args) (values 0 0 1)))
-    (declare (ignorable #'un))
+         (sk (fmt &rest args)
+           (format t "  -  ~a: ~?~%" id fmt args) (values 0 0 1)))
     (ecase (first entail)
+      ;; SITES is (:ABSENT . WHY) or (:REFUSED . WHY) when the raise-site
+      ;; scanner cannot be used (%RAISE-SITES, internal record of 2026-12-07): a skip or a
+      ;; failure, never a judgment against an empty table
       (:code-unowed
        (let* ((code (second entail))
               (dec (member code declared :test #'equal))
-              (used (gethash code sites)))
-         (cond (dec (no "entails ~a is UNOWED, but it is declared in ~
+              (used (and (hash-table-p sites) (gethash code sites))))
+         (cond ((and (consp sites) (eq (car sites) :absent))
+                (sk "entailment :CODE-UNOWED SKIPPED — ~a" (cdr sites)))
+               ((consp sites) (no "entailment :CODE-UNOWED REFUSED — ~a" (cdr sites)))
+               (dec (no "entails ~a is UNOWED, but it is declared in ~
                          +SPEC-ERROR-CODES+" code))
                (used (no "entails ~a is UNOWED, but it is raised at ~{~a~^, ~} ~
                           — the choice has changed" code used))
@@ -465,31 +683,48 @@
       (:code-owed
        (let* ((code (second entail))
               (dec (member code declared :test #'equal))
-              (used (gethash code sites)))
-         (cond ((not dec) (no "entails ~a is OWED, but it is not declared" code))
+              (used (and (hash-table-p sites) (gethash code sites))))
+         (cond ((and (consp sites) (eq (car sites) :absent))
+                (sk "entailment :CODE-OWED SKIPPED — ~a" (cdr sites)))
+               ((consp sites) (no "entailment :CODE-OWED REFUSED — ~a" (cdr sites)))
+               ((not dec) (no "entails ~a is OWED, but it is not declared" code))
                ((null used) (no "entails ~a is OWED, but nothing raises it" code))
                (t (ok "")))))
+      ;; a row naming a function a layer above EVAL provides
+      ;; (*EVALUATES-INSTRUMENTS*, internal record of 2026-12-07) is evaluated only with that
+      ;; layer's instrument present: absent a skip, refused a failure
       (:evaluates
-       (let* ((expr (second entail)) (want (third entail)) (got (%evaluate expr)))
-         (if (equal got want)
-             (ok "")
-             (no "entails ~s = ~s, got ~s" expr want got))))
+       (let* ((expr (second entail)) (want (third entail))
+              (kind (%evaluates-instrument expr)))
+         (multiple-value-bind (f state why) (if kind (%instrument kind) (values nil :present))
+           (declare (ignore f))
+           (case state
+             (:absent (sk "entailment :EVALUATES SKIPPED — ~a, which the row needs: ~s"
+                          why expr))
+             (:refused (no "entailment :EVALUATES REFUSED — ~a, which the row needs: ~s"
+                           why expr))
+             (t (let ((got (%evaluate expr)))
+                  (if (equal got want)
+                      (ok "")
+                      (no "entails ~s = ~s, got ~s" expr want got))))))))
       (:transforms
        (destructuring-bind (stylesheet source want) (rest entail)
          (let ((got (%transform stylesheet source)))
            (cond
-             ((equal got +transform-unavailable+)
-              (un "entailment :TRANSFORMS UNCHECKED — the XSLT system is ~
-                   not loaded in this image"))
+             ((and (consp got) (eq (car got) :absent))
+              (sk "entailment :TRANSFORMS SKIPPED — ~a" (cdr got)))
+             ((consp got)
+              (no "entailment :TRANSFORMS REFUSED — ~a" (cdr got)))
              ((equal got want) (ok ""))
              (t (no "entails a transform yielding ~s, got ~s" want got))))))
       (:queries
        (destructuring-bind (query want) (rest entail)
          (let ((got (%query query)))
            (cond
-             ((equal got "XQUERY-ABSENT")
-              (un "entailment :QUERIES UNCHECKED — the XQuery system is ~
-                   not loaded in this image"))
+             ((and (consp got) (eq (car got) :absent))
+              (sk "entailment :QUERIES SKIPPED — ~a" (cdr got)))
+             ((consp got)
+              (no "entailment :QUERIES REFUSED — ~a" (cdr got)))
              ((equal got want) (ok ""))
              (t (no "entails the query ~s = ~s, got ~s" query want got))))))
       ;; A cited delegation must name a real section. Cheap, and it
@@ -516,7 +751,8 @@
       ;; is a value the earlier stage ACCEPTS and the later one
       ;; REFUSES, which demonstrates the losing branch is live.
       ;; The two delegating arms pad to three values: their helpers
-      ;; predate the UNCHECKED counter and answer (values pass fail),
+      ;; predate the third value (UNCHECKED, a skip since internal record of 2026-12-07) and
+      ;; answer (values pass fail),
       ;; which would leave the third slot NIL rather than 0.
       (:law-holds
        (if (null *law*)
@@ -548,6 +784,96 @@
                       the discriminator above proves nothing"
                      ctrl later g2))
                 (t (ok "")))))))))))
+
+(defun %discharge-all (id entails sites declared verbose)
+  "Discharge every entailment in ENTAILS for rule ID, in the caller's
+   bindings of *DOC*, *IFF-TABLE*, *LAW* and *XSLT-HOST*. Returns
+   (values pass fail skip): the SKIP is DISCHARGE's third value, an
+   entailment whose instrument is absent from the image, and RUN adds it to
+   its own third value, the gate's skip column (internal record of 2026-12-07). Until then RUN
+   added it to an UNCHECKED tally that only the summary line printed; this is
+   the routing the suite's cells check (%SELF-CELLS)."
+  (let ((pass 0) (fail 0) (skip 0))
+    (dolist (e entails)
+      (multiple-value-bind (p f s) (discharge id e sites declared)
+        (incf pass p) (incf fail f) (incf skip (or s 0))
+        (when (and verbose (plusp p))
+          (format t "  +  ~a: entailment ~a discharged~%" id (first e)))))
+    (values pass fail skip)))
+
+(defun %load-spec-queries ()
+  "Load tools/spec-queries.lisp when its package is absent and no earlier
+   load of it signalled; a load that signals is recorded in
+   *INSTRUMENT-LOAD-ERRORS*, so the fragment-scoped quotes FAIL naming it
+   rather than reading as an instrument this image never had (internal record of 2026-12-07).
+   The fragment-scoped quotes need it, and in the gate this suite runs
+   BEFORE that one loads (gate 2 of the xlink arc booked the pair as
+   UNCHECKED, 333 -> 332): so it is loaded here, as citation-targets does."
+  (unless (or (find-package (second (assoc :spec-queries *instruments*)))
+              (assoc :spec-queries *instrument-load-errors*))
+    (handler-case
+        (load (merge-pathnames "tools/spec-queries.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies)))
+      (error (c)
+        (push (cons :spec-queries (substitute #\Space #\Newline (princ-to-string c)))
+              *instrument-load-errors*)))))
+
+(defun %check-fragment-quote (id spec fragment text verbose)
+  "The fragment-scoped R2 for rule ID: is TEXT inside what FRAGMENT resolves
+   to in SPEC (a sentence from the wrong section cannot certify the right
+   code)? Prints its line and returns :PASS, :FAIL or :SKIP (internal record of 2026-12-07).
+     the quote is in the fragment     :PASS
+     it is not, or FRAGMENT does not
+       resolve in SPEC                :FAIL
+     spec-queries cannot answer — its
+       package loaded without POINTER,
+       its load signalled, or POINTER
+       signalled for this fragment    :FAIL — the instrument is there and
+                                      broken, a defect
+     spec-queries not in the image    :SKIP — a fact about the image; counted
+                                      in RUN's third value
+   Until internal record of 2026-12-07 the last two were one UNCHECKED tally that no verdict
+   read.
+
+   THREE STATES, NOT TWO, for the pointer — the same distinction this file
+   draws for :IMPLEMENTED-BY. `(ignore-errors (funcall pointer ...))' gave
+   NIL both when the document genuinely has no such anchor and when
+   spec-queries could not answer at all, and reported the second as the
+   first — \"fragment #extension does not resolve in XSLT30\", a sentence
+   about the REC, when the truth was \"the xpointer module is not loaded\",
+   a sentence about the image. Measured 2026-09-07: that message sent an arc
+   looking for a migration defect in a document that was correct. An oracle
+   that cannot answer must say so, never answer NO."
+  (multiple-value-bind (pointer state why) (%instrument :spec-queries)
+    (let* ((needle (collapse-whitespace text))
+           (signalled nil)
+           (target (and pointer
+                        (handler-case (funcall pointer spec fragment)
+                          (error (c) (setf signalled (princ-to-string c)) nil)))))
+      (cond
+        ((eq state :absent)
+         (format t "  -  ~a: fragment-scoped quote SKIPPED — ~a~%" id why)
+         :skip)
+        ((eq state :refused)
+         (format t "  FAIL ~a: fragment #~a REFUSED — ~a~%" id fragment why)
+         :fail)
+        (signalled
+         (format t "  FAIL ~a: fragment #~a REFUSED — spec-queries could not answer: ~a~%"
+                 id fragment (substitute #\Space #\Newline signalled))
+         :fail)
+        ((null target)
+         (format t "  FAIL ~a: fragment #~a does not resolve in ~a~%" id fragment spec)
+         :fail)
+        ((search (remove #\Space needle)
+                 (remove #\Space (collapse-whitespace
+                                  (if (listp target) (format nil "~{~a ~}" target) target))))
+         (when verbose
+           (format t "  +  ~a: quote present in #~a (~d chars)~%" id fragment (length needle)))
+         :pass)
+        (t
+         (format t "  FAIL ~a: quote NOT found in fragment #~a of ~a~%       ~s~%"
+                 id fragment spec (subseq needle 0 (min 90 (length needle))))
+         :fail)))))
 
 (defun %check-section-citations (rules verbose)
   "Does every §-number a rule DECLARES exist in the document it cites?
@@ -692,9 +1018,245 @@
                    derived section table~%" (reverse uncheckable))))
     (values pass fail reported)))
 
+;;; ── THE SUITE'S OWN CELLS (internal record of 2026-12-07, decisions of 2026-12-07 and 2026-12-07) ─────────
+;;;
+;;; Each check above that consults an instrument has three answers, and the
+;;; gate image only ever exercises one of them (everything is loaded, nothing
+;;; is ambiguous but what XForms happens to collide with). These cells stand
+;;; the instruments in each state and assert the verdict, so an edit that
+;;; returns a check to the posture internal record of 2026-12-07 and internal record of 2026-12-07 removed — a bare
+;;; name asked of the graph, a refusal folded into a skip, an absent or
+;;; broken instrument tallied where no verdict reads it — turns the suite red
+;;; in the gate image itself. Each cell is one pass or one fail of RUN.
+
+(defun %cell (name expected thunk verbose)
+  "One cell: THUNK's value, its output captured, against EXPECTED (EQUAL).
+   Prints one line (a FAIL with the captured lines beneath it) and returns
+   :PASS or :FAIL; a THUNK that signals is a value, (:SIGNALLED TEXT)."
+  (let* ((captured (make-string-output-stream))
+         (got (handler-case (let ((*standard-output* captured)) (funcall thunk))
+                (error (c) (list :signalled (substitute #\Space #\Newline (princ-to-string c))))))
+         (lines (get-output-stream-string captured))
+         ;; one line per cell: the pretty printer broke a list after a
+         ;; long name across lines (internal record of 2026-12-07's first run)
+         (*print-pretty* nil))
+    (cond
+      ((equal got expected)
+       (when verbose (format t "  +  CELL ~a: ~s~%" name got))
+       :pass)
+      (t
+       (format t "  FAIL CELL ~a: expected ~s, got ~s~%" name expected got)
+       (with-input-from-string (s lines)
+         (loop for line = (read-line s nil) while line
+               do (format t "       | ~a~%" line)))
+       :fail))))
+
+(defun %cell-signalling-instrument (&rest args)
+  "An instrument that is present and signals: the cells' stand-in for a
+   SPEC-QUERIES:POINTER that cannot answer (reached by name, through
+   *INSTRUMENTS*, never called directly)."
+  (error "internal record of 2026-12-07 cell: an instrument that signals (~s)" args))
+
+(defun %linkage-fixture ()
+  "A bare name the code graph refuses as ambiguous, and one of the functions
+   it names that has callers: (values BARE SYMBOL), or NIL.
+
+   FOUND, NOT WRITTEN. internal record of 2026-12-07's fixture was PARSE-DURATION, which is
+   ambiguous only while XForms defines one beside the datetime package's; a
+   cell naming it would go red the day XForms renames its own, and say
+   nothing about this file. So the image's project functions are grouped by
+   name, as CG:CALLERS' %RESOLVE groups them to refuse a bare name, and the
+   first ambiguous name (in STRING< order) with a candidate the graph gives
+   callers is taken. Asked of CG:CALLERS directly, qualified, never through
+   %CALLERS-OF: the cells judge that function, so they must not choose their
+   fixture with it."
+  (let* ((cg (find-package "CG"))
+         (functions (and cg (find-symbol "PROJECT-FUNCTIONS" cg)))
+         (callers (and cg (find-symbol "CALLERS" cg)))
+         (by-name (make-hash-table :test 'equal)))
+    (when (and functions (fboundp functions) callers (fboundp callers))
+      (dolist (s (funcall functions))
+        (push s (gethash (string-upcase (symbol-name s)) by-name)))
+      (let ((names (sort (loop for name being the hash-keys of by-name using (hash-value syms)
+                               when (rest syms) collect name)
+                         #'string<)))
+        (dolist (name names)
+          (dolist (s (sort (copy-list (gethash name by-name)) #'string<
+                           :key (lambda (s) (package-name (symbol-package s)))))
+            (when (ignore-errors
+                   (plusp (length (funcall callers (format nil "~a::~a"
+                                                           (package-name (symbol-package s))
+                                                           (symbol-name s))))))
+              (return-from %linkage-fixture (values (symbol-name s) s)))))))))
+
+(defun %self-cells (verbose)
+  "The suite's own cells; returns (values pass fail skip), which RUN adds to
+   its own (internal record of 2026-12-07; 14 cells, and 9 more at internal record of 2026-12-07).
+
+   LINKAGE (decision of 2026-12-07; internal record of 2026-12-07's fixture made permanent), on the
+   bare name %LINKAGE-FIXTURE finds: %CHECK-LINKAGE handed the bare name is
+   REFUSED and FAILS; the same function qualified, and the symbol itself,
+   PASS; a qualified name of no function FAILS. Red if %CALLERS-OF returns
+   to bare names (the symbol cell) or folds a refusal into a skip (the bare
+   cell). With no code graph in the image the four are SKIPS.
+   FRAGMENT-SCOPED QUOTES (decision of 2026-12-07): spec-queries absent, or a
+   package it requires absent -> :SKIP; loaded without POINTER, or its load
+   signalled, or POINTER signalling -> :FAIL.
+   ENTAILMENTS (decision of 2026-12-07): :TRANSFORMS and :QUERIES each with the
+   engine instrument absent -> one skip, (0 0 1); present without its
+   function -> one failure, (0 1 0); and the routing, %DISCHARGE-ALL of
+   both with both absent -> (0 0 2), the two skips RUN adds to its third
+   value. The entailments are true of the live engine, so a check that
+   ignored *INSTRUMENTS* would PASS them, and still go red here.
+   THE ROUTES (decision of 2026-12-07, internal record of 2026-12-07), 3 cells each: the raise-site
+   scanner absent -> :CODE-OWED and :CODE-UNOWED (0 0 1), its package loaded
+   without SCAN-SOURCES -> :CODE-UNOWED (0 1 0) (the base's empty table
+   PASSED it); an :IMPLEMENTED-BY string in an absent instrument's package
+   -> :SKIP, in a package of no instrument -> :FAIL, in a loaded
+   instrument's package naming no symbol -> :FAIL; an :EVALUATES row naming
+   fn:transform with XSLT absent -> (0 0 1), naming fn:load-xquery-module
+   with XQuery refused -> (0 1 0), and a row naming neither (fn:transformer)
+   with both absent still evaluated -> (1 0 0)."
+  (let ((pass 0) (fail 0) (skip 0)
+        (here "CL-XML-VOCABULARIES/SPEC-RULE-CONFORMANCE")
+        (nowhere "CL-XML-VOCABULARIES/SPEC-RULE-CONFORMANCE/NO-SUCH-PACKAGE-P844")
+        (transform '(:transforms
+                     "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output method=\"text\"/><xsl:template match=\"/\">ok</xsl:template></xsl:stylesheet>"
+                     "<a/>" "ok"))
+        (query '(:queries "1 + 1" "2")))
+    (labels ((tally (verdict)
+               (ecase verdict (:pass (incf pass)) (:fail (incf fail))))
+             (cell (name expected thunk)
+               (tally (%cell name expected thunk verbose)))
+             (standing (kind package function thunk &optional load-error)
+               ;; THUNK with instrument KIND stood in as PACKAGE::FUNCTION
+               (let ((*instruments* (cons (list kind package function
+                                                (format nil "the cell's ~(~a~)" kind))
+                                          *instruments*))
+                     (*instrument-load-errors* (and load-error
+                                                    (list (cons kind load-error)))))
+                 (funcall thunk))))
+      ;; LINKAGE
+      (let ((cg (find-package "CG")))
+        (if (not (and cg (find-symbol "CALLERS" cg) (fboundp (find-symbol "CALLERS" cg))))
+            (progn (incf skip 4)
+                   (format t "  -  CELL linkage: 4 cells SKIPPED — no code graph in this ~
+                              image (CG:CALLERS absent)~%"))
+            (multiple-value-bind (bare sym) (%linkage-fixture)
+              (if (null bare)
+                  (progn (incf fail)
+                         (format t "  FAIL CELL linkage: the code graph is loaded and no bare ~
+                                    name is ambiguous with a candidate it gives callers — the ~
+                                    fixture cannot be built (CG::PROJECT-FUNCTIONS renamed?)~%"))
+                  (let ((qualified (format nil "~a::~a" (package-name (symbol-package sym))
+                                           (symbol-name sym))))
+                    (cell (format nil "linkage, bare ambiguous ~s refused" bare) '(:fail :refused)
+                          (lambda ()
+                            (list (%check-linkage "CELL" bare nil)
+                                  (let ((c (%callers-of bare))) (if (consp c) (car c) c)))))
+                    (cell (format nil "linkage, qualified ~a" qualified) :pass
+                          (lambda () (%check-linkage "CELL" qualified nil)))
+                    (cell (format nil "linkage, the symbol ~s" sym) :pass
+                          (lambda () (%check-linkage "CELL" sym nil)))
+                    (cell "linkage, a qualified name of no function" :fail
+                          (lambda ()
+                            (%check-linkage "CELL" (format nil "~a::NO-SUCH-FUNCTION-P844" here)
+                                            nil))))))))
+      ;; FRAGMENT-SCOPED QUOTES
+      (flet ((fragment () (%check-fragment-quote "CELL" :xslt30 "extension" "cell" nil)))
+        (cell "fragment quote, spec-queries absent" :skip
+              (lambda () (standing :spec-queries nowhere "POINTER" #'fragment)))
+        (cell "fragment quote, spec-queries without POINTER" :fail
+              (lambda () (standing :spec-queries here "NO-SUCH-FUNCTION-P844" #'fragment)))
+        (cell "fragment quote, POINTER signals" :fail
+              (lambda () (standing :spec-queries here "%CELL-SIGNALLING-INSTRUMENT" #'fragment)))
+        (cell "fragment quote, spec-queries' load signalled" :fail
+              (lambda () (standing :spec-queries nowhere "POINTER" #'fragment
+                                   "the cell's load that signalled")))
+        ;; a POINTER that would signal, beside a package it requires that is
+        ;; absent: a skip, never the failure the call would give
+        (cell "fragment quote, a package spec-queries requires absent" :skip
+              (lambda ()
+                (let ((*instruments* (cons (list :spec-queries here "%CELL-SIGNALLING-INSTRUMENT"
+                                                 "the cell's spec-queries" (list nowhere))
+                                           *instruments*))
+                      (*instrument-load-errors* '()))
+                  (fragment)))))
+      ;; ENTAILMENTS
+      (let ((sites (make-hash-table :test 'equal)))
+        (flet ((discharged (entail)
+                 (lambda () (multiple-value-list (discharge "CELL" entail sites '())))))
+          (cell ":TRANSFORMS, XSLT absent" '(0 0 1)
+                (lambda () (standing :xslt nowhere "TRANSFORM-STRING" (discharged transform))))
+          (cell ":TRANSFORMS, XSLT without TRANSFORM-STRING" '(0 1 0)
+                (lambda () (standing :xslt here "NO-SUCH-FUNCTION-P844" (discharged transform))))
+          (cell ":QUERIES, XQuery absent" '(0 0 1)
+                (lambda () (standing :xquery nowhere "EVALUATE-XQUERY" (discharged query))))
+          (cell ":QUERIES, XQuery without EVALUATE-XQUERY" '(0 1 0)
+                (lambda () (standing :xquery here "NO-SUCH-FUNCTION-P844" (discharged query))))
+          (cell "entailment skips routed to RUN's third value" '(0 0 2)
+                (lambda ()
+                  (standing :xslt nowhere "TRANSFORM-STRING"
+                            (lambda ()
+                              (standing :xquery nowhere "EVALUATE-XQUERY"
+                                        (lambda ()
+                                          (multiple-value-list
+                                           (%discharge-all "CELL" (list transform query)
+                                                           sites '() nil))))))))))
+      ;; THE ROUTES (internal record of 2026-12-07): the raise-site scanner, an :IMPLEMENTED-BY
+      ;; string in an instrument's package, an :EVALUATES row naming a
+      ;; function an instrument provides
+      (flet ((owed (kind)
+               (lambda ()
+                 (multiple-value-list
+                  (discharge "CELL" (list kind "XPTY0004") (%raise-sites) '()))))
+             (verdict (impl)
+               (lambda () (nth-value 1 (%implemented-by-verdict "CELL" impl))))
+             (evaluated (expr want)
+               ;; :EVALUATES reads no raise sites: NIL for SITES
+               (lambda ()
+                 (multiple-value-list
+                  (discharge "CELL" (list :evaluates expr want) nil '())))))
+        (cell ":CODE-OWED, raise-site scanner absent" '(0 0 1)
+              (lambda () (standing :raise-sites nowhere "SCAN-SOURCES" (owed :code-owed))))
+        (cell ":CODE-UNOWED, raise-site scanner absent" '(0 0 1)
+              (lambda () (standing :raise-sites nowhere "SCAN-SOURCES" (owed :code-unowed))))
+        (cell ":CODE-UNOWED, spec-code-conformance without SCAN-SOURCES" '(0 1 0)
+              (lambda () (standing :raise-sites here "NO-SUCH-FUNCTION-P848" (owed :code-unowed))))
+        (cell ":IMPLEMENTED-BY in an absent instrument's package" :skip
+              (lambda () (standing :xslt nowhere "TRANSFORM-STRING"
+                                   (verdict (format nil "~a::EXEC-ASSERT" nowhere)))))
+        (cell ":IMPLEMENTED-BY in a package of no instrument" :fail
+              (verdict "cl-xml-vocabularies/no-such-package-p848::exec-assert"))
+        (cell ":IMPLEMENTED-BY in a loaded instrument's package, no such symbol" :fail
+              (lambda () (standing :xslt here "%CELL"
+                                   (verdict (format nil "~a::NO-SUCH-SYMBOL-P848" here)))))
+        (cell ":EVALUATES naming fn:transform, XSLT absent" '(0 0 1)
+              (lambda ()
+                (standing :xslt nowhere "TRANSFORM-STRING"
+                          (evaluated "count(fn:function-lookup(xs:QName('fn:transform'),1))" "1"))))
+        (cell ":EVALUATES naming fn:load-xquery-module, XQuery without its function" '(0 1 0)
+              (lambda ()
+                (standing :xquery here "NO-SUCH-FUNCTION-P848"
+                          (evaluated "count(fn:function-lookup(xs:QName('fn:load-xquery-module'),1))"
+                                     "1"))))
+        (cell ":EVALUATES naming neither (fn:transformer), XSLT and XQuery absent" '(1 0 0)
+              (lambda ()
+                (standing :xslt nowhere "TRANSFORM-STRING"
+                          (lambda ()
+                            (standing :xquery nowhere "EVALUATE-XQUERY"
+                                      (evaluated "string-length('fn:transformer')" "14"))))))))
+    (values pass fail skip)))
+
 (defun run (&key (verbose t))
   "Check every declared spec rule. Returns (values passed failed), and
-   the skips third when a cited spec copy is absent (internal record plan-0683).
+   the skips third when a cited spec copy is absent (internal record of 2026-12-01), the
+   image has no code graph for the linkage checks (internal record of 2026-12-07), or no
+   spec-queries, XSLT or XQuery for the checks that need them (internal record of 2026-12-07),
+   or no raise-site scanner (spec-code-conformance) for :CODE-OWED and
+   :CODE-UNOWED (internal record of 2026-12-07). See the file's header: WHAT EACH IMAGE GIVES.
+   Nothing is tallied apart from a verdict: every check is a pass, a
+   failure or a skip, the suite's own cells included (%SELF-CELLS).
 
    Three checks per rule, and the third is the one that keeps this
    honest rather than decorative:
@@ -707,7 +1269,8 @@
                whose implementation has been renamed or deleted is a
                declaration about nothing, which is the failure mode
                `spec-codes.lisp`'s own header calls out for the codes."
-  (let ((pass 0) (fail 0) (skipped 0) (unlocated 0) (outside-options 0) (unchecked 0)
+  (let ((pass 0) (fail 0) (skipped 0) (unlocated 0) (outside-options 0)
+        (linkage-skipped 0) (instrument-skipped 0)
         (mislabelled-sections 0) (rules (%rules))
         (sites (%raise-sites)) (declared (%declared-codes)))
     (when (null rules)
@@ -722,7 +1285,7 @@
              (impl (%slot rule "SPEC-RULE-IMPLEMENTED-BY"))
              (entry (assoc spec (prose:spec-files)))
              ;; the copy spec-prose registers for SPEC, when this tree
-             ;; lacks it (internal record plan-0683): its quotes and the entailments that
+             ;; lacks it (internal record of 2026-12-01): its quotes and the entailments that
              ;; read it are skips naming it, never a pass or a fail
              (absent (and (null entry)
                           (let ((registered (assoc spec (prose:spec-files :all t))))
@@ -739,67 +1302,22 @@
            (format t "  FAIL ~a: cites ~a, which spec-prose does not carry — ~
                       unverifiable, not passing~%" id spec))
           (t
-           (let ((doc (prose:stripped-text (cdr entry)))
-                 (pointer (progn
-                            ;; The fragment-scoped quotes need spec-queries;
-                            ;; in the gate this suite runs BEFORE that one
-                            ;; loads (gate 2 of the xlink arc booked the
-                            ;; pair as UNCHECKED, 333 -> 332), so load it
-                            ;; here when absent, as citation-targets does.
-                            (unless (find-package "SPEC-QUERIES")
-                              (ignore-errors
-                               (load (merge-pathnames "tools/spec-queries.lisp"
-                                                      (asdf:system-source-directory :cl-xml-vocabularies)))))
-                            (let ((p (find-package "SPEC-QUERIES")))
-                              (and p (find-symbol "POINTER" p))))))
+           (let ((doc (prose:stripped-text (cdr entry))))
+             (%load-spec-queries)
              (dolist (q quotes)
                ;; A quote is a string, checked anywhere in the document
                ;; (R2), or a (FRAGMENT TEXT) pair, checked inside the
                ;; text FRAGMENT resolves to (the fragment-scoped R2:
                ;; a sentence from the wrong section cannot certify the
-               ;; right code). The pair needs spec-queries; without it
-               ;; the pair is UNCHECKED and says so, never a pass.
+               ;; right code). The pair needs spec-queries: without it
+               ;; the pair is a SKIP, and with it unable to answer a
+               ;; FAILURE (%CHECK-FRAGMENT-QUOTE, internal record of 2026-12-07), never a pass.
                (if (consp q)
                    (destructuring-bind (fragment text) q
-                     ;; THREE STATES, NOT TWO — the same distinction this
-                     ;; file draws for :IMPLEMENTED-BY, and it was missing
-                     ;; here. `(ignore-errors (funcall pointer …))` gave
-                     ;; NIL both when the document genuinely has no such
-                     ;; anchor and when spec-queries could not answer at
-                     ;; all, and reported the second as the first —
-                     ;; "fragment #extension does not resolve in XSLT30",
-                     ;; a sentence about the REC, when the truth was
-                     ;; "the xpointer module is not loaded", a sentence
-                     ;; about the image. Measured 2026-09-07: that message
-                     ;; sent this arc looking for a migration defect in a
-                     ;; document that was correct. An oracle that cannot
-                     ;; answer must say so, never answer NO.
-                     (let* ((needle (collapse-whitespace text))
-                            (why nil)
-                            (target (and pointer
-                                         (handler-case (funcall pointer spec fragment)
-                                           (error (c) (setf why (princ-to-string c)) nil)))))
-                       (cond
-                         ((null pointer)
-                          (incf unchecked)
-                          (format t "  ?  ~a: fragment-scoped quote UNCHECKED — spec-queries not loaded~%" id))
-                         (why
-                          (incf unchecked)
-                          (format t "  ?  ~a: fragment #~a UNCHECKED — spec-queries could not answer: ~a~%"
-                                  id fragment why))
-                         ((null target)
-                          (incf fail)
-                          (format t "  FAIL ~a: fragment #~a does not resolve in ~a~%" id fragment spec))
-                         ((search (remove #\Space needle)
-                                  (remove #\Space (collapse-whitespace
-                                                    (if (listp target) (format nil "~{~a ~}" target) target))))
-                          (incf pass)
-                          (when verbose
-                            (format t "  +  ~a: quote present in #~a (~d chars)~%" id fragment (length needle))))
-                         (t
-                          (incf fail)
-                          (format t "  FAIL ~a: quote NOT found in fragment #~a of ~a~%       ~s~%"
-                                  id fragment spec (subseq needle 0 (min 90 (length needle))))))))
+                     (ecase (%check-fragment-quote id spec fragment text verbose)
+                       (:pass (incf pass))
+                       (:fail (incf fail))
+                       (:skip (incf instrument-skipped))))
                    (let ((needle (collapse-whitespace q)))
                      (if (search needle doc)
                          (progn (incf pass)
@@ -818,13 +1336,13 @@
         ;; declaration as a defect and hide a real one among them.
         ;; A string :IMPLEMENTED-BY is resolved here, not at read time
         ;; (see %RESOLVE-IMPLEMENTED-BY); an unresolvable one FAILS
-        ;; rather than passing as unlocated.
-        (multiple-value-bind (resolved why) (and impl (%resolve-implemented-by impl))
-          (when (and impl (null resolved))
-            (incf fail)
-            (format t "  FAIL ~a: :IMPLEMENTED-BY ~s cannot be resolved — ~a~%"
-                    id impl why))
-          (setf impl (if (and impl resolved) resolved impl)))
+        ;; rather than passing as unlocated — unless its package is an
+        ;; absent instrument's, a SKIP (%IMPLEMENTED-BY-VERDICT, internal record of 2026-12-07).
+        (multiple-value-bind (resolved verdict) (%implemented-by-verdict id impl)
+          (case verdict
+            (:fail (incf fail))
+            (:skip (incf instrument-skipped)))
+          (setf impl resolved))
         (cond
           ((null impl)
            (incf unlocated)
@@ -859,26 +1377,17 @@
                 (format t "  ·  ~a: ~a is GENERIC — the call graph ~
                            cannot see its call sites~%" id impl)))
              (t
-              (let ((callers (%callers-of impl)))
-                (cond
-                  ((eq callers :unavailable)
-                   ;; LOUD, never silent. `boundary-control` wraps the
-                   ;; same query in `(when callers …)` inside
-                   ;; IGNORE-ERRORS, so its inverse-door check goes
-                   ;; quietly inert when the graph is absent — the
-                   ;; failure mode this one is written to avoid.
-                   (incf unchecked)
-                   (format t "  ?  ~a: linkage UNCHECKED — the code graph ~
-                              is not loaded~%" id))
-                  ((null callers)
-                   (incf fail)
-                   (format t "  FAIL ~a: ~a is fbound but NOTHING CALLS IT — ~
-                              the rule names dead code~%" id impl))
-                  (t
-                   (incf pass)
-                   (when verbose
-                     (format t "  +  ~a: ~a has ~d caller~:p~%"
-                             id impl (length callers)))))))))
+              ;; LOUD, never silent. `boundary-control` wraps the same
+              ;; query in `(when callers …)` inside IGNORE-ERRORS, so its
+              ;; inverse-door check goes quietly inert when the graph is
+              ;; absent — the failure mode this one is written to avoid.
+              ;; Since internal record of 2026-12-07 a linkage the graph cannot answer is no
+              ;; longer a tally beside a green count: a refused name FAILS
+              ;; and an absent graph is a SKIP (see %CHECK-LINKAGE).
+              (ecase (%check-linkage id impl verbose)
+                (:pass (incf pass))
+                (:fail (incf fail))
+                (:skip (incf linkage-skipped))))))
           (t
            (incf fail)
            (format t "  FAIL ~a: :IMPLEMENTED-BY names ~a, which is not ~
@@ -900,26 +1409,28 @@
             (incf outside-options)
             (format t "  ·  ~a: :OURS ~s is outside :OPTIONS ~s — ~
                        check the note explains why~%" id ours options))
-          (dolist (e (if absent
-                         (let ((reading (remove :section-exists entails :key #'first :test-not #'eq)))
-                           (when reading
-                             (incf skipped (length reading))
-                             (format t "  -  ~a: ~d :section-exists entailment~:p skipped — ~a~%"
-                                     id (length reading) (spec-copies:absent-reason absent)))
-                           (remove :section-exists entails :key #'first))
-                         entails))
-            (multiple-value-bind (p f u)
-                (let ((*doc* (if entry (prose:stripped-text (cdr entry)) ""))
-                      (*iff-table* (%slot rule "SPEC-RULE-IFF-TABLE"))
-                      (*law* (%slot rule "SPEC-RULE-LAW"))
-                      ;; an XSLT rule's :EVALUATES rows ask as an XSLT host
-                      (*xslt-host* (and (member (%slot rule "SPEC-RULE-SPEC")
-                                                '(:xslt30 :xslt20 :xslt40))
-                                        t)))
-                  (discharge id e sites declared))
-              (incf pass p) (incf fail f) (incf unchecked (or u 0))
-              (when (and verbose (plusp p))
-                (format t "  +  ~a: entailment ~a discharged~%" id (first e))))))))
+          (multiple-value-bind (p f s)
+              (let ((*doc* (if entry (prose:stripped-text (cdr entry)) ""))
+                    (*iff-table* (%slot rule "SPEC-RULE-IFF-TABLE"))
+                    (*law* (%slot rule "SPEC-RULE-LAW"))
+                    ;; an XSLT rule's :EVALUATES rows ask as an XSLT host
+                    (*xslt-host* (and (member (%slot rule "SPEC-RULE-SPEC")
+                                              '(:xslt30 :xslt20 :xslt40))
+                                      t)))
+                (%discharge-all
+                 id
+                 (if absent
+                     (let ((reading (remove :section-exists entails :key #'first :test-not #'eq)))
+                       (when reading
+                         (incf skipped (length reading))
+                         (format t "  -  ~a: ~d :section-exists entailment~:p skipped — ~a~%"
+                                 id (length reading) (spec-copies:absent-reason absent)))
+                       (remove :section-exists entails :key #'first))
+                     entails)
+                 sites declared verbose))
+            ;; S: entailments whose instrument is absent from the image —
+            ;; skips, in RUN's third value (internal record of 2026-12-07)
+            (incf pass p) (incf fail f) (incf instrument-skipped s)))))
     ;; SECTION CITATIONS — every §-number a rule declares, against the
     ;; section table of the document it cites. See the docstring of
     ;; %CHECK-SECTION-CITATIONS for what this caught and why a number
@@ -977,16 +1488,32 @@
                    (when verbose
                      (format t "  +  appendix ~a: all ~d entries claimed~%"
                              appendix total))))))))
+    ;; THE SUITE'S OWN CELLS (internal record of 2026-12-07): each instrument's three answers,
+    ;; stood in and asserted — see %SELF-CELLS. Their skips (no code graph:
+    ;; the linkage cells) are linkage skips.
+    (multiple-value-bind (cp cf cs) (%self-cells verbose)
+      (incf pass cp) (incf fail cf) (incf linkage-skipped cs))
     (format t "~&  spec-rule-conformance: ~d rule~:p, ~d pass, ~d fail~
                ~[~:;, ~:*~d unlocated (choice with no single site)~]~
                ~[~:;, ~:*~d outside declared options (see notes)~]~
-               ~[~:;, ~:*~d linkage UNCHECKED~]~
                ~[~:;, ~:*~d §-number under another heading~]~%"
-            (length rules) pass fail unlocated outside-options unchecked
+            (length rules) pass fail unlocated outside-options
             mislabelled-sections)
-    ;; a skip only when a copy was absent (internal record plan-0683): with every copy
-    ;; present the answer is the two values it always was
-    (if (plusp skipped)
-        (progn (format t "~&  spec-rule-conformance: ~d skipped — a cited spec copy is absent~%" skipped)
-               (values pass fail skipped))
-        (values pass fail))))
+    ;; a skip only when a copy was absent (internal record of 2026-12-01), the image has no
+    ;; code graph for the linkage checks (internal record of 2026-12-07), or no spec-queries,
+    ;; XSLT or XQuery for the fragment-scoped quotes and the :TRANSFORMS and
+    ;; :QUERIES entailments (internal record of 2026-12-07): with every copy present and every
+    ;; instrument loaded the answer is the two values it always was
+    (when (plusp skipped)
+      (format t "~&  spec-rule-conformance: ~d skipped — a cited spec copy is absent~%" skipped))
+    (when (plusp linkage-skipped)
+      (format t "~&  spec-rule-conformance: ~d linkage check~:p skipped — no code graph in this image~%"
+              linkage-skipped))
+    (when (plusp instrument-skipped)
+      (format t "~&  spec-rule-conformance: ~d check~:p skipped — an instrument is not in this ~
+                 image (spec-queries, spec-code-conformance, XSLT or XQuery)~%"
+              instrument-skipped))
+    (let ((skips (+ skipped linkage-skipped instrument-skipped)))
+      (if (plusp skips)
+          (values pass fail skips)
+          (values pass fail)))))

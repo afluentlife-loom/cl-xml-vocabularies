@@ -2,7 +2,7 @@
 <!--
   tools/xquery-grammar.xsl — the XQuery 3.1 EBNF, lifted out of the
   W3C REC's own markup. And, with $prefix='prod-xpath31-', the XPath 3.1
-  REC's (internal record plan-0031 S2, 2026-10-28): the two RECs' scrap rows are the same
+  REC's (internal record of 2026-10-28 S2, 2026-10-28): the two RECs' scrap rows are the same
   shape, so the one stylesheet reads both (tools/xquery-grammar.sh
   xpath-rec31 -> src/xquery/grammar-xpath-31.xml).
 
@@ -69,7 +69,7 @@
   <!-- The canonical rows: a production is DEFINED where its id is, and
        an id is unique, so this selects each production exactly once
        even though scrap tables repeat productions 563 times over. -->
-  <!-- THE ONE PARAMETERIZATION (internal record plan-0031 S2, 2026-10-28): the same
+  <!-- THE ONE PARAMETERIZATION (internal record of 2026-10-28 S2, 2026-10-28): the same
        extraction reads the XPath 3.1 REC, whose scrap rows have the same
        shape and whose production ids differ only by this prefix. The
        defaults are the XQuery 3.1 REC's, so tools/xquery-grammar.sh

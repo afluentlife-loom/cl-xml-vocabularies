@@ -1,0 +1,11 @@
+# strict-mode-toggles.rq — every instance of the Strict-Mode Toggle pattern, with its variable
+# and location: docs/ontology/queries.rq's Q3, retired by plan-0906 (decision 1794). Needs no
+# inference. Over patterns.ttl (outcome-graph:store :patterns t).
+PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
+SELECT ?inst ?var ?location
+WHERE {
+  ?inst a :StrictModeToggle ;
+        :forVariable ?var ;
+        :locatedAt ?location .
+}
+ORDER BY ?inst

@@ -1,5 +1,7 @@
 # Changesets between sessions — typed references as the message
 
+<!-- audience: contributor -->
+
 Every session's worktree shares one git object store, so a commit-pinned
 revision URI — `rev:<repo>@<sha>/<path>#function(p::f)` — resolves in any of
 them. A **changeset** is the set of definitions that changed between two

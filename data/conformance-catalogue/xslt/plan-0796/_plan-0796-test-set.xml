@@ -1,0 +1,1228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0796">
+  <description>internal record of 2026-12-06's text-derived cells (72 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0796-V-home-pub-pub" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-pub-pub (internal record of 2026-12-06 line 5); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-pub-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-pub-fin" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-pub-fin (internal record of 2026-12-06 line 6); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-02bd652f13cb.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-pub-fin.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-pub-ovr" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-pub-ovr (internal record of 2026-12-06 line 7); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-pub-ovr.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-pub-nm" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-pub-nm (internal record of 2026-12-06 line 8); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-pub-nm.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-pub-loc" ccx:spec-anchor="spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-pub-loc (internal record of 2026-12-06 line 9); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-pub-loc.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-pub-ovrinq" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-pub-ovrinq (internal record of 2026-12-06 line 10); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-pub-ovrinq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-pub-inq" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-pub-inq (internal record of 2026-12-06 line 11); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-pub-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-homonym-pub-pub" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-homonym-pub-pub (internal record of 2026-12-06 line 12); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-homonym-pub-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-homonym-pub-fin" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-homonym-pub-fin (internal record of 2026-12-06 line 13); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-02bd652f13cb.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-homonym-pub-fin.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-homonym-pub-ovr" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-homonym-pub-ovr (internal record of 2026-12-06 line 14); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-homonym-pub-ovr.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-homonym-pub-nm" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-homonym-pub-nm (internal record of 2026-12-06 line 15); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-homonym-pub-nm.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-homonym-pub-ovrinq" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-homonym-pub-ovrinq (internal record of 2026-12-06 line 16); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-homonym-pub-ovrinq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-homonym-pub-inq" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-homonym-pub-inq (internal record of 2026-12-06 line 17); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-homonym-pub-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-override-pub-pub" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-override-pub-pub (internal record of 2026-12-06 line 18); expected as its cells give it: VALUE [h][h]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-override-pub-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][h]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-override-pub-fin" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-override-pub-fin (internal record of 2026-12-06 line 19); expected as its cells give it: VALUE [h][h]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-02bd652f13cb.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-override-pub-fin.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][h]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-override-pub-ovr" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-override-pub-ovr (internal record of 2026-12-06 line 20); expected as its cells give it: VALUE [h][h]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-override-pub-ovr.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][h]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-override-pub-nm" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-override-pub-nm (internal record of 2026-12-06 line 21); expected as its cells give it: VALUE [h][h]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-override-pub-nm.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][h]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-override-pub-ovrinq" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-override-pub-ovrinq (internal record of 2026-12-06 line 22); expected as its cells give it: VALUE [h][h]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-override-pub-ovrinq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][h]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-override-pub-inq" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-override-pub-inq (internal record of 2026-12-06 line 23); expected as its cells give it: VALUE [h][h]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-122d60d2f0d7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-override-pub-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][h]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-priv-pub" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-priv-pub (internal record of 2026-12-06 line 24); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-85789f9e6d8e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-priv-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-priv-fin" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-priv-fin (internal record of 2026-12-06 line 25); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-667b956bba0e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-priv-fin.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-priv-ovr" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-priv-ovr (internal record of 2026-12-06 line 26); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-85789f9e6d8e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-priv-ovr.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-priv-nm" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-priv-nm (internal record of 2026-12-06 line 27); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-85789f9e6d8e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-priv-nm.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-priv-loc" ccx:spec-anchor="spec:xslt-30#scope-of-variables">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-priv-loc (internal record of 2026-12-06 line 28); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-85789f9e6d8e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-priv-loc.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-priv-ovrinq" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-priv-ovrinq (internal record of 2026-12-06 line 29); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-85789f9e6d8e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-priv-ovrinq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-home-priv-inq" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-home-priv-inq (internal record of 2026-12-06 line 30); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-85789f9e6d8e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-home-priv-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-homonym-priv-pub" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-homonym-priv-pub (internal record of 2026-12-06 line 31); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-85789f9e6d8e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-homonym-priv-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-homonym-priv-fin" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-homonym-priv-fin (internal record of 2026-12-06 line 32); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-667b956bba0e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-homonym-priv-fin.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-homonym-priv-ovr" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-homonym-priv-ovr (internal record of 2026-12-06 line 33); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-85789f9e6d8e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-homonym-priv-ovr.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-homonym-priv-nm" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-homonym-priv-nm (internal record of 2026-12-06 line 34); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-85789f9e6d8e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-homonym-priv-nm.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-homonym-priv-ovrinq" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-homonym-priv-ovrinq (internal record of 2026-12-06 line 35); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-85789f9e6d8e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-homonym-priv-ovrinq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-homonym-priv-inq" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-homonym-priv-inq (internal record of 2026-12-06 line 36); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-85789f9e6d8e.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-homonym-priv-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-P-rule-own-private-pub" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate P-rule-own-private-pub (internal record of 2026-12-06 line 37); expected as its cells give it: VALUE [Ph][Ph]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-625bf64b66d9.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-P-rule-own-private-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[Ph][Ph]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-P-rule-own-private-ovrinq" ccx:spec-anchor="spec:xslt-30#named-components">
+    <description>internal record of 2026-12-06's catalogue candidate P-rule-own-private-ovrinq (internal record of 2026-12-06 line 38); expected as its cells give it: VALUE [Ph][Ph]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-625bf64b66d9.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-P-rule-own-private-ovrinq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[Ph][Ph]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-undeclared-in-home-pub" ccx:spec-anchor="spec:xpath-31#ERRXPST0008">
+    <description>internal record of 2026-12-06's catalogue candidate V-undeclared-in-home-pub (internal record of 2026-12-06 line 39); expected as its cells give it: XPST0008</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-579e1af45dab.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-undeclared-in-home-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-V-undeclared-in-home-inq" ccx:spec-anchor="spec:xpath-31#ERRXPST0008">
+    <description>internal record of 2026-12-06's catalogue candidate V-undeclared-in-home-inq (internal record of 2026-12-06 line 40); expected as its cells give it: XPST0008</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-579e1af45dab.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-V-undeclared-in-home-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-F-home-priv-pub" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate F-home-priv-pub (internal record of 2026-12-06 line 41); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-cc5cbea494be.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-F-home-priv-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-F-home-priv-nm" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate F-home-priv-nm (internal record of 2026-12-06 line 42); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-cc5cbea494be.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-F-home-priv-nm.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-F-home-priv-inq" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate F-home-priv-inq (internal record of 2026-12-06 line 43); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-cc5cbea494be.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-F-home-priv-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-F-homonym-priv-pub" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate F-homonym-priv-pub (internal record of 2026-12-06 line 44); expected as its cells give it: VALUE [p][p][p]; replaced by a project decision: error XTSE0770</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-cc5cbea494be.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-F-homonym-priv-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0770"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-F-homonym-priv-nm" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate F-homonym-priv-nm (internal record of 2026-12-06 line 45); expected as its cells give it: VALUE [p][p][p]; replaced by a project decision: error XTSE0770</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-cc5cbea494be.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-F-homonym-priv-nm.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0770"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-F-homonym-priv-inq" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate F-homonym-priv-inq (internal record of 2026-12-06 line 46); expected as its cells give it: VALUE [p][p][p]; replaced by a project decision: error XTSE0770</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-cc5cbea494be.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-F-homonym-priv-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0770"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-F-homonym-pub-pub" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate F-homonym-pub-pub (internal record of 2026-12-06 line 47); expected as its cells give it: VALUE [p][p][p]; replaced by a project decision: error XTSE0770</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-518929ab0a6c.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-F-homonym-pub-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0770"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-F-homonym-pub-nm" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate F-homonym-pub-nm (internal record of 2026-12-06 line 48); expected as its cells give it: VALUE [p][p][p]; replaced by a project decision: error XTSE0770</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-518929ab0a6c.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-F-homonym-pub-nm.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0770"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-F-homonym-pub-inq" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate F-homonym-pub-inq (internal record of 2026-12-06 line 49); expected as its cells give it: VALUE [p][p][p]; replaced by a project decision: error XTSE0770</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-518929ab0a6c.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-F-homonym-pub-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0770"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-F-override-pub-pub" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate F-override-pub-pub (internal record of 2026-12-06 line 50); expected as its cells give it: VALUE [h][h]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-518929ab0a6c.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-F-override-pub-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][h]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-F-override-pub-nm" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate F-override-pub-nm (internal record of 2026-12-06 line 51); expected as its cells give it: VALUE [h][h]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-518929ab0a6c.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-F-override-pub-nm.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][h]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-F-override-pub-inq" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate F-override-pub-inq (internal record of 2026-12-06 line 52); expected as its cells give it: VALUE [h][h]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-518929ab0a6c.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-F-override-pub-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][h]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-K-home-pub-pub" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate K-home-pub-pub (internal record of 2026-12-06 line 53); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-970aa7309ae7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-K-home-pub-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-K-home-pub-inq" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate K-home-pub-inq (internal record of 2026-12-06 line 54); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-970aa7309ae7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-K-home-pub-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-K-homonym-priv-pub" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate K-homonym-priv-pub (internal record of 2026-12-06 line 55); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-898359b89bb2.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-K-homonym-priv-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-K-homonym-priv-inq" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate K-homonym-priv-inq (internal record of 2026-12-06 line 56); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-898359b89bb2.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-K-homonym-priv-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-K-override-pub-pub" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate K-override-pub-pub (internal record of 2026-12-06 line 57); expected as its cells give it: VALUE [h][h]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-970aa7309ae7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-K-override-pub-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][h]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-K-override-pub-inq" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate K-override-pub-inq (internal record of 2026-12-06 line 58); expected as its cells give it: VALUE [h][h]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-970aa7309ae7.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-K-override-pub-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][h]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-K-p-key-too-pub" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate K-p-key-too-pub (internal record of 2026-12-06 line 59); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-898359b89bb2.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-K-p-key-too-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-K-p-key-too-inq" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate K-p-key-too-inq (internal record of 2026-12-06 line 60); expected as its cells give it: VALUE [p][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-898359b89bb2.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-K-p-key-too-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-body-home-priv-pub" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate A-body-home-priv-pub (internal record of 2026-12-06 line 61); expected as its cells give it: VALUE [0][1][2][2][3]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-7b39730d05e8.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-body-home-priv-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[0][1][2][2][3]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-pat-home-priv-pub" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate A-pat-home-priv-pub (internal record of 2026-12-06 line 62); expected as its cells give it: VALUE [p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-1b16973879f2.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-pat-home-priv-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-body-home-priv-inq" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate A-body-home-priv-inq (internal record of 2026-12-06 line 63); expected as its cells give it: VALUE [0][1][2][2][3]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-7b39730d05e8.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-body-home-priv-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[0][1][2][2][3]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-pat-home-priv-inq" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate A-pat-home-priv-inq (internal record of 2026-12-06 line 64); expected as its cells give it: VALUE [p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-1b16973879f2.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-pat-home-priv-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-body-homonym-priv-pub" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate A-body-homonym-priv-pub (internal record of 2026-12-06 line 65); expected as its cells give it: VALUE [0][1][2][2][3]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-7b39730d05e8.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-body-homonym-priv-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[0][1][2][2][3]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-pat-homonym-priv-pub" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate A-pat-homonym-priv-pub (internal record of 2026-12-06 line 66); expected as its cells give it: VALUE [p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-1b16973879f2.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-pat-homonym-priv-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-body-homonym-priv-inq" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate A-body-homonym-priv-inq (internal record of 2026-12-06 line 67); expected as its cells give it: VALUE [0][1][2][2][3]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-7b39730d05e8.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-body-homonym-priv-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[0][1][2][2][3]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-pat-homonym-priv-inq" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate A-pat-homonym-priv-inq (internal record of 2026-12-06 line 68); expected as its cells give it: VALUE [p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-1b16973879f2.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-pat-homonym-priv-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-body-override-pub-pub" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate A-body-override-pub-pub (internal record of 2026-12-06 line 69); expected as its cells give it: VALUE [1][1][1][2][2]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-cef1cdb71e91.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-body-override-pub-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1][2][2]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-pat-override-pub-pub" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate A-pat-override-pub-pub (internal record of 2026-12-06 line 70); expected as its cells give it: VALUE [h][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-fd8640feb0dd.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-pat-override-pub-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-body-override-pub-inq" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate A-body-override-pub-inq (internal record of 2026-12-06 line 71); expected as its cells give it: VALUE [1][1][1][2][2]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-cef1cdb71e91.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-body-override-pub-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1][2][2]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-pat-override-pub-inq" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate A-pat-override-pub-inq (internal record of 2026-12-06 line 72); expected as its cells give it: VALUE [h][p][p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-fd8640feb0dd.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-pat-override-pub-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[h][p][p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-body-p-acc-too-pub" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate A-body-p-acc-too-pub (internal record of 2026-12-06 line 73); expected as its cells give it: VALUE [0][1][2][2][3]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-7b39730d05e8.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-body-p-acc-too-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[0][1][2][2][3]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-pat-p-acc-too-pub" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate A-pat-p-acc-too-pub (internal record of 2026-12-06 line 74); expected as its cells give it: VALUE [p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-1b16973879f2.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-pat-p-acc-too-pub.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-body-p-acc-too-inq" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate A-body-p-acc-too-inq (internal record of 2026-12-06 line 75); expected as its cells give it: VALUE [0][1][2][2][3]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-7b39730d05e8.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-body-p-acc-too-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[0][1][2][2][3]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0796-A-pat-p-acc-too-inq" ccx:spec-anchor="spec:xslt-30#package-local-declarations">
+    <description>internal record of 2026-12-06's catalogue candidate A-pat-p-acc-too-inq (internal record of 2026-12-06 line 76); expected as its cells give it: VALUE [p]</description>
+    <created by="plan-0796" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-1b16973879f2.xsl" uri="urn:q" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0796-A-pat-p-acc-too-inq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[p]</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

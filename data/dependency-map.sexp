@@ -419,7 +419,7 @@
    :own-seconds 0.06d0 :closure-seconds 36.84d0 :own-fasl-bytes 65606 :closure-fasl-bytes 39871947)
   (:system "cl-xml-vocabularies/literate-server" :repo "cl-xml-vocabularies" :asd
    "cl-xml-vocabularies-tools.asd" :license "MIT" :description
-   "The code as literate views on localhost (internal record plan-0674, decision
+   "The code as literate views on localhost (internal record of 2026-11-30, decision
    1151): a file as literate XHTML, the system map as a DITA map, a form's
    page — each an XSLT stylesheet (tools/literate-server/) over one
    projection of a source file — and the spec citations as an XLink
@@ -2204,7 +2204,7 @@
    :closure-implementation ("sb-cltl2" "sb-posix" "uiop") :own-seconds 0.0d0 :closure-seconds
    11.79d0 :own-fasl-bytes 0 :closure-fasl-bytes 13780325)
   (:system "dfx" :repo "cl-xml-vocabularies" :asd "experiments/discoverability/fixtures/dfx.asd"
-   :license "MIT" :description "Discoverability fixtures (internal record plan-0155): a planted tree, not code."
+   :license "MIT" :description "Discoverability fixtures (internal record of 2026-11-09): a planted tree, not code."
    :direct-project nil :direct-repos nil :direct-external nil :closure-project nil :closure-repos
    nil :closure-external nil :closure-implementation nil :own-seconds 0.02d0 :closure-seconds
    0.02d0 :own-fasl-bytes 43489 :closure-fasl-bytes 43489)
@@ -2408,7 +2408,7 @@
    :own-seconds 0.01d0 :closure-seconds 40.17d0 :own-fasl-bytes 31486 :closure-fasl-bytes 47254597)
   (:system "cl-xml-vocabularies-scxml/machine" :repo "cl-xml-vocabularies" :asd
    "scxml/cl-xml-vocabularies-scxml.asd" :license "MIT" :description
-   "Reference-driven machines (internal record plan-0625; David's handover of 2026-11-28): a machine's configuration projected by a fold of its log entries through the definition version in force, a parent's reference, the error as a shortest path, unviable-p, the state-legality, conflict and deployment gates, migrate-by-event, the vocabulary urn:loom:machine and its XSD."
+   "Reference-driven machines (internal record of 2026-11-29; David's handover of 2026-11-28): a machine's configuration projected by a fold of its log entries through the definition version in force, a parent's reference, the error as a shortest path, unviable-p, the state-legality, conflict and deployment gates, migrate-by-event, the vocabulary urn:loom:machine and its XSD."
    :direct-project ("cl-xml-vocabularies-scxml" "cl-xml-vocabularies-scxml/form-instance")
    :direct-repos nil :direct-external nil :closure-project
    ("cl-xml-vocabularies-scxml" "cl-xml-vocabularies" "cl-xml-vocabularies/xquery-update"

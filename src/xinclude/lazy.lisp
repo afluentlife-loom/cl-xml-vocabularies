@@ -1,17 +1,17 @@
 ;;;; lazy.lisp — the LAZY ASSEMBLY: XInclude as memory management, a policy
-;;;; over the core (internal record plan-0556; decisions 917, 918, 919 and 921; internal record plan-0518's
+;;;; over the core (internal record of 2026-11-26; decisions of 2026-11-25, 2026-11-25, 2026-11-25 and 2026-11-25; internal record of 2026-11-25's
 ;;;; prototype, its F1-F9, made an engine API).
 ;;;;
 ;;;; An assembly is a SKELETON — the source copied by PROCESS-DOCUMENT under
 ;;;; a processor whose INCLUDE-WANTED-P answers NIL, so every xi:include
-;;;; stays in it as it stands, xi:fallback and all (internal record plan-0541 R1) — and one
+;;;; stays in it as it stands, xi:fallback and all (internal record of 2026-11-25 R1) — and one
 ;;;; PART per skeleton include, built on first REACH by PROCESS-INCLUDE on
 ;;;; that one include into a piece document of its own, under a processor
 ;;;; that retains nothing: exactly the top-level included items eager
 ;;;; resolution splices there, fixups and all (XInclude 1.0 §4.5.5,
 ;;;; XInclude 1.0 §4.5.6). Eviction is above the core.
 ;;;;
-;;;; ── What a query sees (decision 918)
+;;;; ── What a query sees (decision of 2026-11-25)
 ;;;;
 ;;;; A part is MOUNTED at its include (DOM:MOUNT-PIECE-DOCUMENT): its
 ;;;; top-level nodes answer the include's parent as theirs, so fn:root and
@@ -22,11 +22,11 @@
 ;;;; through this API (REACH, WITH-PART), never by a query's descent, and
 ;;;; across parts through ASSEMBLY-ID and ASSEMBLY-XPOINTER.
 ;;;;
-;;;; ── What is held, and what is charged (decisions 919, 921)
+;;;; ── What is held, and what is charged (decisions of 2026-11-25, 2026-11-25)
 ;;;;
 ;;;; A part's CHARGE is DOM:PIECE-DOCUMENT-BYTES's bound, computed from its
 ;;;; records when it is built: what its columns hold plus the most that
-;;;; navigating it can add (internal record plan-0556 S1: a queried document's growth is its
+;;;; navigating it can add (internal record of 2026-11-26 S1: a queried document's growth is its
 ;;;; wrappers and cached strings, one of each a record at most). The
 ;;;; assembly's RESIDENT sum is the charges of the parts resident now; when a
 ;;;; part would carry it past the BUDGET, or would not fit the evaluation's
@@ -65,7 +65,7 @@
 
 (defclass skeleton-processor (xinclude-processor) ()
   (:documentation "WHEN: never, while the skeleton is copied — every
-   xi:include stays in it as it stands, xi:fallback and all (internal record plan-0541
+   xi:include stays in it as it stands, xi:fallback and all (internal record of 2026-11-25
    R1), for its part to be built when it is reached."))
 
 (defmethod include-wanted-p ((processor skeleton-processor) include)
@@ -75,7 +75,7 @@
 (defclass part-processor (xinclude-processor) ()
   (:documentation "The specification's processor for ONE part, retaining
    nothing: the acquired document is garbage once the part is copied
-   (internal record plan-0518 F1), so the part's document is its only life in memory."))
+   (internal record of 2026-11-25 F1), so the part's document is its only life in memory."))
 
 (defmethod retain-document ((processor part-processor) location loader)
   (declare (ignore location))
@@ -135,7 +135,7 @@
    (counts :initform (list :builds 0 :revivals 0 :evictions 0 :spills 0)
            :accessor assembly-counts))
   (:documentation "A skeleton and its parts, held to a BUDGET of charged
-   bytes (internal record plan-0556)."))
+   bytes (internal record of 2026-11-26)."))
 
 (defun note-event (assembly event part)
   "Count EVENT (:BUILD, :REVIVE, :EVICT or :SPILL) of PART, and log it when
@@ -183,7 +183,7 @@
                    :spill-directory
                    (or spill-directory
                        (merge-pathnames
-                        (format nil "cxv-lazy-assembly-~d-~d/" (sb-unix:unix-getpid)
+                        (format nil "cxv-lazy-assembly-~d-~d/" (host:unix-getpid)
                                 (random 1099511627776 (make-random-state t)))
                         (uiop:temporary-directory))))))
 
@@ -235,7 +235,7 @@
       document)))
 
 (defun build-part (assembly part)
-  "A new life of PART, MOUNTED at its include (decision 918): from its
+  "A new life of PART, MOUNTED at its include (decision of 2026-11-25): from its
    spill file once it has one, charged what EVICT set from the life it
    wrote out; else by the core, charged the bound DOM:PIECE-DOCUMENT-BYTES
    gives its records — the same for every core build of one include."
@@ -248,7 +248,7 @@
     document))
 
 (defun evict (assembly part)
-  "THE DECLARED RELEASE POINT (decision 919 (c)): PART's document dropped —
+  "THE DECLARED RELEASE POINT (decision of 2026-11-25 (c)): PART's document dropped —
    written to its spill file first when an update edited it or no file
    backs it — kept only by a weak pointer, its charge taken off the
    assembly's resident sum and credited to the ledger that was charged for
@@ -266,13 +266,13 @@
         (when (part-charged part)
           (dom:meter-release (part-charged part) (part-charge part) "a lazy part"))
         (setf (part-charged part) nil
-              (part-weak part) (sb-ext:make-weak-pointer document)
+              (part-weak part) (host:make-weak-pointer document)
               (part-document part) nil)
         (decf (assembly-resident assembly) (part-charge part))
         (note-event assembly :evict part)
         ;; The next life, revived or read back from the spill, is charged
         ;; the bound of the life written out — one charge either way
-        ;; (decision 919 (c), condition 3).
+        ;; (decision of 2026-11-25 (c), condition 3).
         (when spill
           (setf (part-charge part) (nth-value 1 (dom:piece-document-bytes document))))))
     nil))
@@ -280,7 +280,7 @@
 (defun eviction-victim (assembly keep &optional ledger)
   "The resident part reached least recently that is neither KEEP nor
    pinned — charged to LEDGER, when one is given — or NIL. One clock tick a
-   reach, so the order is total and the same on every run (decision 919
+   reach, so the order is total and the same on every run (decision of 2026-11-25
    (c), condition 1)."
   (let ((victim nil))
     (loop for part across (assembly-parts assembly)
@@ -293,7 +293,7 @@
     victim))
 
 (defun make-room (assembly keep bytes)
-  "Room for KEEP's BYTES, by sums alone (decision 919 (c), condition 1):
+  "Room for KEEP's BYTES, by sums alone (decision of 2026-11-25 (c), condition 1):
    victims evicted (EVICTION-VICTIM) while the resident sum and BYTES pass
    the budget, then, when KEEP is to be charged to the evaluation's ledger,
    victims that ledger was charged for while it has no room for BYTES.
@@ -320,14 +320,14 @@
 (defun reach (assembly index)
   "Part INDEX's document, mounted at its include: resident; else REVIVED
    from its last copy while anything still holds it, or BUILT — either way
-   charged its build's charge (decision 919 (c), condition 3), room made
+   charged its build's charge (decision of 2026-11-25 (c), condition 3), room made
    for it first (MAKE-ROOM). Charged to the evaluation's ledger once a
    life, and once more to each further evaluation that reaches it."
   (let ((part (aref (assembly-parts assembly) index)))
     (setf (part-tick part) (incf (assembly-clock assembly)))
     (let ((document (part-document part)))
       (unless document
-        (let ((revived (and (part-weak part) (sb-ext:weak-pointer-value (part-weak part)))))
+        (let ((revived (and (part-weak part) (host:weak-pointer-value (part-weak part)))))
           (setf document (or revived (build-part assembly part)))
           (note-event assembly (if revived :revive :build) part)
           (make-room assembly part (part-charge part))
@@ -341,7 +341,7 @@
 (defmacro with-part ((var assembly index) &body body)
   "BODY with VAR bound to part INDEX's document (REACH), the part PINNED
    for BODY's extent: whatever BODY reaches meanwhile, it is not evicted
-   nor its charge credited (decision 919 (c), condition 2). The host's
+   nor its charge credited (decision of 2026-11-25 (c), condition 2). The host's
    declaration of what it holds; pins nest."
   (let ((a (gensym "ASSEMBLY")) (part (gensym "PART")) (k (gensym "INDEX")))
     `(let* ((,a ,assembly)
@@ -368,7 +368,7 @@
 (defun ensure-id-index (assembly)
   "The assembly's xml:id index, ID -> the skeleton's element or a part's
    index, the first in document order winning: built once, by reaching
-   every part in turn, each pinned only while it is read (internal record plan-0518 F2's
+   every part in turn, each pinned only while it is read (internal record of 2026-11-25 F2's
    cost: one reach of every part)."
   (or (assembly-id-index assembly)
       (let ((index (make-hash-table :test 'equal)))
@@ -409,7 +409,7 @@
    Scheme §3, `element(/1/2/1)') identifies in the merged document, walked
    through the skeleton and into each part it crosses (reached), or NIL.
    XPOINTER:RESOLVE-POINTER-STRING over the skeleton would see the
-   xi:include instead (internal record plan-0518 C7(b))."
+   xi:include instead (internal record of 2026-11-25 C7(b))."
   (let* ((open (position #\( pointer))
          (close (position #\) pointer :from-end t))
          (steps (and open close (string= "element" (string-trim " " (subseq pointer 0 open)))

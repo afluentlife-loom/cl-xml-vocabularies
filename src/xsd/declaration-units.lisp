@@ -55,13 +55,13 @@
   ":ID, :IDREF, :IDREFS, :BY-VALUE or NIL for a simple TYPE. Whether a value
    of TYPE can put anything in the ID/IDREF table at all is the validator's
    one type-level answer, ID-TABLE-TYPE-P (XSD 1.1 Part 1 §3.17.5.2, through
-   a list's items and a union's members; internal record plan-0495, decision 805). What
+   a list's items and a union's members; internal record of 2026-11-23, decision of 2026-11-23). What
    this function keeps of its own is the KIND: :ID, :IDREF or :IDREFS when
    TYPE's base chain names it (XS-ID-TYPE-P, XS-IDREF-KIND), the types every
    value of which is one ID, the type-level image of XDM 3.1 §6.2.4's
    singleton rule for is-id; else :BY-VALUE, a list or union whose values
    decide (ID-TABLE-VALUES), the word EVAL::%ID-KIND-OF-ANNOTATION uses for
-   the same case. Until internal record plan-0495 such a type named no obligation."
+   the same case. Until internal record of 2026-11-23 such a type named no obligation."
   (cond ((not (id-table-type-p type)) nil)
         ((xs-id-type-p type) :id)
         ((xs-idref-kind type))
@@ -81,7 +81,7 @@
               when kind collect (list kind (qname-local (attribute-decl-qname adecl)))))
    ;; simple content read as the validator reads it
    ;; (SIMPLE-CONTENT-VALIDATION-TYPE): an extension has no content type of
-   ;; its own (internal record plan-0495)
+   ;; its own (internal record of 2026-11-23)
    (let ((simple (cond ((typep type 'xsd-complex-type)
                         (and (eq (xsd-complex-type-content-type type) :simple)
                              (simple-content-validation-type type)))

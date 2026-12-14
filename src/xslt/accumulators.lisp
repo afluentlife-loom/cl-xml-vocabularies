@@ -189,7 +189,9 @@
   (let ((colon (and (not (%eqname-spelling-p name)) (position #\: name))))
     (if colon
         (let* ((prefix (subseq name 0 colon))
-               (uri (or (nav:resolve-name-test-prefix prefix nil)
+               ;; the calling expression's in-scope namespaces only
+               ;; (NAV:RESOLVE-LEXICAL-QNAME-PREFIX; internal record of 2026-12-13)
+               (uri (or (values (nav:resolve-lexical-qname-prefix prefix))
                         (xslt-error
                          "XTDE3340 — accumulator name prefix ~s is not bound"
                          prefix))))
@@ -243,6 +245,22 @@
            "accumulator rule (held back to the next reference, XSLT 3.0 §18.2.5)" c)
           (make-accumulator-poison c)))))
 
+(defun declaration-context (ctx)
+  "CTX with the global variables (*XSLT-GLOBAL-VARS*) alone in scope: the
+   context an xsl:accumulator's initial-value and its rules' match and
+   select are evaluated in, whichever context reached them. XSLT 3.0 §9.9
+   Scope of Variables: no local binding is visible on a declaration; XSLT
+   3.0 §18.2.1 Declaring an Accumulator: a rule's select has `a static
+   context that follows the normal rules for expressions in stylesheets',
+   $value added. The tree walk is handed the transform's top-level context,
+   whose variables are the globals already; a STREAMED document's taps are
+   installed by the xsl:source-document instruction that reads it, with
+   that instruction's context, and until internal record of 2026-12-05 its rules read the
+   locals in scope there."
+  (let ((sub (copy-transform-context ctx)))
+    (setf (transform-context-vars sub) *xslt-global-vars*)
+    sub))
+
 (defun make-accumulator-stepper (decl ctx &optional root)
   "The accumulator DECL's transition as a function of (NODE PHASE),
    PHASE :start or :end: the LAST declared matching rule of that phase
@@ -263,8 +281,10 @@
    tap (ACCUMULATOR-TAP) and its two drivers: the tree walk
    (RUN-ACCUMULATOR-WALK, NAV:TREE-DRIVE-FOLD-TAP) and the stream
    (INSTALL-STREAMED-ACCUMULATORS, NAV:STREAM-ADD-FOLD-TAP) — the same
-   calls in the same order."
-  (let* ((env (xpath-env-from-context ctx))
+   calls in the same order. Both evaluate in DECLARATION-CONTEXT, the
+   global variables alone, never the locals of the context that asked."
+  (let* ((ctx (declaration-context ctx))
+         (env (xpath-env-from-context ctx))
          (as-type (xslt-accumulator-as-type decl))
          ;; XSLT 3.0 §18.2.1: \"The expression in the initial-value
          ;; attribute is evaluated with a singleton focus based on the
@@ -340,9 +360,9 @@
    accumulator that reads the accumulator's own value at a node already
    visited (the REC's `accumulator-before' inside an accumulator-rule —
    evaluate-046's preprocessor) finds it in the tap instead of a cycle.
-   The walk's evaluation context is the TRANSFORM's top-level one — rules
-   see globals, not any template's locals, which is §18.2.2's static
-   context for accumulator rules. The transition itself is
+   The rules see the globals, not any template's locals
+   (MAKE-ACCUMULATOR-STEPPER's DECLARATION-CONTEXT; XSLT 3.0 §18.2.1
+   Declaring an Accumulator). The transition itself is
    MAKE-ACCUMULATOR-STEPPER's, shared with the streamed tap."
   (let ((tap (or tap (make-instance 'accumulator-tap :retain :all))))
     (unless (accumulator-tap-step tap)

@@ -15,8 +15,12 @@
 ;;;; raw form stays recoverable by offset; nothing materialises at read
 ;;;; time. The map references, the buffers own.
 ;;;;
-;;;; SOURCE-SIDE ONLY: result trees are built (STP), stylesheets are
-;;;; compiled from STP; the scaffold serves documents the engine READS.
+;;;; READ-SIDE: the scaffold serves every document the engine READS —
+;;;; sources, and stylesheets, which PARSE-STYLESHEET-FILE / -TEXT parse
+;;;; here and the compiler walks (since 2026-08-19). Result trees are
+;;;; built on the piece table (piece.lisp; since 2026-08-18), which
+;;;; xsl:copy-of fills by blitting scaffold slices. STP is an optional
+;;;; boundary format only (the dom-stp and xslt-stp systems).
 ;;;; The evaluator reaches it through the navigator generics — the seam
 ;;;; design_clos_navigator exists for, carrying its fourth backend.
 ;;;;
@@ -40,6 +44,51 @@
 ;;; VECTOR-HAIRY-DATA-VECTOR-REF, which a transform profile put at 6.6%.
 (deftype i32simple () '(simple-array (signed-byte 32) (*)))
 
+;;; THE RECORD INDEX (internal record of 2026-12-08, decision of 2026-12-07): the width of an in-memory
+;;; tree's record indexes lives behind this ONE name. Every column that holds
+;;; a record index or a count of records (the parsed scaffold's PARENTS,
+;;; NEXT-SIBLINGS, ATTR-COUNTS — no FIRST-CHILDREN since internal record of 2026-12-08 — and its element chain and
+;;; same-name columns; the piece document's PARENTS, NEXT-SIBLINGS,
+;;; FIRST-CHILDREN, ATTR-COUNTS and RUN-ENDS; PB-BLIT's record map) is made of
+;;; and declared as it, and the limit, +RECORD-INDEX-LIMIT+, is read off it.
+;;; Widening the tree is changing this one definition, (signed-byte 32) to
+;;; (signed-byte 64), and recompiling; NOT ADOPTED (decision of 2026-12-06 (a): a raise
+;;; needs an A/B on the calibrated host; internal record of 2026-12-08 S4 measured its cost). The
+;;; byte-offset columns (internal record of 2026-12-07's second quantity), the name and type ids
+;;; stay I32VEC: other quantities, with widths of their own. Signed: -1 is
+;;; the columns' none.
+(deftype record-index () '(signed-byte 32))
+
+(deftype record-index-vector ()
+  "A growing column of RECORD-INDEXes: I32VEC's shape for the record index."
+  '(array record-index (*)))
+
+(deftype record-index-simple ()
+  "A column of RECORD-INDEXes as a simple vector: I32SIMPLE's shape for the
+   record index, so an AREF on it open-codes."
+  '(simple-array record-index (*)))
+
+(defconstant +record-index-bits+
+  (loop for bits from 1
+        while (typep (ash 1 bits) 'record-index)
+        finally (return (1+ bits)))
+  "RECORD-INDEX's width in bits, sign included, read off the type: 32 while it
+   is (signed-byte 32). The refusal's text names it (IN-MEMORY-TREE-LIMIT-
+   EXCEEDED).")
+
+(defconstant +record-index-limit+
+  (min (1- (ash 1 (1- +record-index-bits+)))
+       (1- array-dimension-limit))
+  "The most records one in-memory tree can hold: the largest RECORD-INDEX,
+   2^31−1 at the default width, the same on x86-64 and arm64 — and never
+   past ARRAY-DIMENSION-LIMIT, the second bound a wider index meets (a
+   column is an array). The wide build's limit is read off the platform's
+   ARRAY-DIMENSION-LIMIT, far below a (signed-byte 64)'s 2^63−1, and two
+   are measured on SBCL 2.6.9: 2^44−1 = 17,592,186,044,415 on x86-64
+   (internal record of 2026-12-08) and 2^45−1 = 35,184,372,088,831 on arm64 (internal record of 2026-12-08;
+   decision of 2026-12-08). The default of *IN-MEMORY-TREE-RECORD-LIMIT*, which a
+   cell may lower and nothing raises.")
+
 (defmacro with-i32-column-data (bindings &body body)
   "BODY with each VAR of BINDINGS, (VAR COLUMN-FORM), bound to the SIMPLE
    data vector behind the i32 column COLUMN-FORM, declared I32SIMPLE so
@@ -50,13 +99,17 @@
    is VECTOR-HAIRY-DATA-VECTOR-REF; the data vector behind it is simple
    and starts at 0, which the expansion asserts. A record index below the
    column's fill pointer is a valid index into it. Added 2026-10-10 for
-   SCAFFOLD-INTERN-NAMES, whose pass reads six columns per record."
+   SCAFFOLD-INTERN-NAMES, whose pass reads six columns per record.
+
+   A binding (VAR COLUMN-FORM TYPE) declares VAR TYPE instead:
+   RECORD-INDEX-SIMPLE for a column of record indexes (internal record of 2026-12-08), whose
+   width is RECORD-INDEX's, not the i32 columns'."
   (if (null bindings)
       `(progn ,@body)
-      (destructuring-bind (var form) (first bindings)
+      (destructuring-bind (var form &optional (type 'i32simple)) (first bindings)
         (let ((start (gensym "START")) (end (gensym "END")))
-          `(sb-kernel:with-array-data ((,var ,form) (,start) (,end))
-             (declare (ignore ,end) (type i32simple ,var))
+          `(host:with-array-data ((,var ,form) (,start) (,end))
+             (declare (ignore ,end) (type ,type ,var))
              (assert (zerop ,start))
              (with-i32-column-data ,(rest bindings) ,@body))))))
 
@@ -86,7 +139,7 @@
 ;;; sequence a 1.0 octet sink must write as a character reference — 7F,
 ;;; C2 80 to C2 9F, or E2 80 A8 (%SOURCE-REFERENCES-P) — so its octets may
 ;;; not be copied verbatim (NODE-SOURCE-REFERENCES-P; the octet sink's copy
-;;; blit, internal record plan-0223, decisions 346-347). Set once, when the scan finishes.
+;;; blit, internal record of 2026-11-14, decisions 346-347). Set once, when the scan finishes.
 (defconstant +sd-flag-source-references+ 16)
 
 (defvar *document-creation-counter* 0
@@ -125,10 +178,13 @@
                        :adjustable t :fill-pointer 0))
   (flagbits (make-array 0 :element-type '(unsigned-byte 8)
                           :adjustable t :fill-pointer 0))
-  (parents (make-i32) :type i32vec)
-  (next-siblings (make-i32) :type i32vec)
-  (first-children (make-i32) :type i32vec)
-  (attr-counts (make-i32) :type i32vec)
+  ;; the record-index columns: RECORD-INDEX's width (internal record of 2026-12-08). No
+  ;; FIRST-CHILDREN (internal record of 2026-12-08, decision of 2026-12-08): a parsed record's first
+  ;; child is DERIVED, i + 1 + its attribute count when that record's
+  ;; parent is i (SD-FIRST-CHILD). The piece document keeps its column.
+  (parents (make-record-index-column) :type record-index-vector)
+  (next-siblings (make-record-index-column) :type record-index-vector)
+  (attr-counts (make-record-index-column) :type record-index-vector)
   (prefix-offs (make-i32) :type i32vec) (prefix-lens (make-i32) :type i32vec)
   (local-offs (make-i32) :type i32vec)  (local-lens (make-i32) :type i32vec)
   (uri-offs (make-i32) :type i32vec)    (uri-lens (make-i32) :type i32vec)
@@ -146,9 +202,19 @@
   ;; benchmark document (~30 root bindings × 88k elements). Empty for a document with
   ;; no declarations.
   (ns-scopes (make-hash-table :test 'eql))
-  ;; Lazy wrappers and lazy content strings, one slot per record.
+  ;; Lazy wrappers and lazy content strings, one slot per record. Both
+  ;; are WEAK vectors once the scan finishes (SCAFFOLD-WRAPPER-CACHE,
+  ;; SCAFFOLD-CONTENT-CACHE, internal record of 2026-12-07 R2): an entry lives exactly as
+  ;; long as something else holds it, so a walked tree keeps nothing the
+  ;; walk built, and two references that exist at once are still EQ.
   (wrappers #() :type simple-vector)
   (content-strings #() :type simple-vector)
+  ;; The DOCUMENT NODE (record 0's wrapper), held STRONGLY: the side
+  ;; tables that hold a document's base URI, unparsed entities,
+  ;; document-uri and validation state key it weakly (navigator.lisp,
+  ;; fn/runtime.lisp, fn/uri-schemes.lisp), so it must not be collected
+  ;; and made again while its scaffold lives. Set by SCAFFOLD-NODE.
+  (document-node nil)
   ;; EVENT-PATH NAME CACHE — hash of the raw name bytes to the ONE
   ;; string object handed out for them. Created only when the scan is
   ;; driving an event handler, and only ever holding names, which are
@@ -213,8 +279,8 @@
   ;; which still exist.
   ;;
   ;; The precedent is already here: attributes live at indices
-  ;; i+1..i+attr-count and are NOT linked into first-children /
-  ;; next-siblings, yet they are addressable and carry their slices.
+  ;; i+1..i+attr-count and are NOT on the child chain (first child /
+  ;; next-siblings), yet they are addressable and carry their slices.
   ;; This does the same for the element-only view, so a consumer that
   ;; wants structure rather than content walks a chain instead of
   ;; filtering a sequence it rebuilds per query.
@@ -257,7 +323,13 @@
   (type-ids nil)
   (type-names (make-array 1 :adjustable t :fill-pointer 1
                             :initial-element nil))
-  (type-name-ids (make-hash-table :test 'equal)))
+  (type-name-ids (make-hash-table :test 'equal))
+  ;; The XML version the document's declaration gave, "1.0" or "1.1" —
+  ;; *SCAN-XML-VERSION* as SCAFFOLD-SCAN bound it from %DOCUMENT-XML-VERSION,
+  ;; kept because the source octets that hold the declaration are not (a
+  ;; windowed scan replaces them). Read by NODE-DECLARED-XML-VERSION: a
+  ;; principal input declaring 1.1 makes its run 1.1 (internal record of 2026-12-08, decision of 2026-12-07).
+  (xml-version "1.0" :type simple-string))
 
 (defun make-i32 ()
   ;; A small initial capacity: every piece document's first act is to
@@ -265,6 +337,24 @@
   ;; vector per column — a dozen regrowths per temporary tree. The
   ;; scaffold reserves its columns from the source length anyway.
   (make-array 8 :element-type '(signed-byte 32) :adjustable t :fill-pointer 0))
+
+(defun make-record-index-column ()
+  "MAKE-I32 for a column of RECORD-INDEXes (internal record of 2026-12-08): the same small
+   adjustable column, its element type the record index's."
+  (make-array 8 :element-type 'record-index :adjustable t :fill-pointer 0))
+
+;;; THE LINK READERS (internal record of 2026-12-08 S1, decision of 2026-12-08). Every read of the parsed
+;;; scaffold's PARENTS, NEXT-SIBLINGS, FIRST-CHILDREN and ATTR-COUNTS goes
+;;; through one of these, so the hybrid layout (internal record of 2026-12-08: parent absolute,
+;;; next sibling 16-bit relative with an escape, attribute count 8 bits with an
+;;; escape, first child derived) changes how a link is READ in one place each.
+;;; SD-* take the document and read its adjustable column, as the open-coded
+;;; AREFs they replace did. RD-* take the column's simple data vector, bound
+;;; by the caller (WITH-I32-COLUMN-DATA, always with RECORD-INDEX-SIMPLE
+;;; spelled out: internal record of 2026-12-08), for a loop that reads many records. The piece
+;;; document has its own columns and readers; these are the scaffold's.
+(declaim (inline sd-parent sd-next-sibling sd-attr-count sd-first-child
+                 rd-parent rd-next-sibling rd-attr-count rd-first-child))
 
 (defstruct (slice-node (:conc-name sn-)
                        (:print-function
@@ -275,6 +365,64 @@
                                     (ignore-errors (local-name n)))))))
   (document nil :type scaffold-document)
   (index 0 :type fixnum))
+
+(defun sd-parent (doc i)
+  "Record I's parent in DOC, -1 for the document record. Absolute in every
+   layout internal record of 2026-12-08 weighed (decision of 2026-12-08): a parent escapes on every child
+   of a wide container once relative."
+  (aref (sd-parents doc) i))
+
+(defun sd-next-sibling (doc i)
+  "Record I's next sibling in DOC, -1 for none (an attribute has none)."
+  (aref (sd-next-siblings doc) i))
+
+(defun sd-attr-count (doc i)
+  "How many attribute records follow record I in DOC (records I+1 ..
+   I+count): 0 for any record but an element."
+  (aref (sd-attr-counts doc) i))
+
+(defun sd-first-child (doc i)
+  "Record I's first child in DOC, -1 for none (attributes are not children).
+   DERIVED, not stored (internal record of 2026-12-08, decision of 2026-12-08): a parsed record's
+   attributes are records I+1 .. I+count, and its first child, when it has
+   one, is the record right after them — records are in document order and
+   a subtree is the contiguous range after its root. So the candidate is
+   C = I + 1 + attribute count, and it is I's child exactly when its parent
+   is I; otherwise C is I's next sibling, an ancestor's, or past the last
+   record, and I has no child. Held on every record of 1,054 suite
+   documents and internal record of 2026-12-08's 15 (internal record of 2026-12-08/s2-derivation.txt). The PIECE
+   document keeps its stored column: late attributes and mutation break the
+   derivation there (PIECE-DOCUMENT's FIRST-CHILDREN)."
+  (declare (type fixnum i))
+  (let ((parents (sd-parents doc))
+        (c (+ i 1 (aref (sd-attr-counts doc) i))))
+    (declare (type fixnum c))
+    (if (and (< c (fill-pointer parents)) (= (aref parents c) i)) c -1)))
+
+(defun rd-parent (parents i)
+  "SD-PARENT over the PARENTS column's simple data vector."
+  (declare (type record-index-simple parents) (type fixnum i))
+  (aref parents i))
+
+(defun rd-next-sibling (nexts i)
+  "SD-NEXT-SIBLING over the NEXT-SIBLINGS column's simple data vector."
+  (declare (type record-index-simple nexts) (type fixnum i))
+  (aref nexts i))
+
+(defun rd-attr-count (counts i)
+  "SD-ATTR-COUNT over the ATTR-COUNTS column's simple data vector."
+  (declare (type record-index-simple counts) (type fixnum i))
+  (aref counts i))
+
+(defun rd-first-child (counts parents count i)
+  "SD-FIRST-CHILD over the ATTR-COUNTS and PARENTS columns' simple data
+   vectors, COUNT the document's records: the derivation, I + 1 + attribute
+   count when that record's parent is I, else -1. COUNT bounds it, not the
+   data vectors' length, which runs past the records until the scan's trim."
+  (declare (type record-index-simple counts parents) (type fixnum count i))
+  (let ((c (+ i 1 (aref counts i))))
+    (declare (type fixnum c))
+    (if (and (< c count) (= (aref parents c) i)) c -1)))
 
 (defun node-source-octets (node)
   "The source octets NODE's document was parsed from, or NIL when this
@@ -293,6 +441,21 @@
    that would have to be kept correct."
   (when (slice-node-p node)
     (sd-source (sn-document node))))
+
+(defun node-declared-xml-version (node)
+  "The XML version NODE's document declared when it was parsed — \"1.0\" or
+   \"1.1\", as %DOCUMENT-XML-VERSION read it (XML 1.1 sec-version-info: `The
+   version declaration appearing in the document entity determines the
+   version of the document as a whole') — or NIL when NODE is no scaffold
+   node (a streamed document; a backend that keeps no declaration). A
+   scaffold the engine built rather than read answers the slot's default,
+   \"1.0\".
+
+   The principal input's half of a run's XML version (FN::RUN-XML-VERSION,
+   internal record of 2026-12-08, decision of 2026-12-07): a run whose principal input declares 1.1 is a
+   1.1 run."
+  (when (slice-node-p node)
+    (sd-xml-version (sn-document node))))
 
 (defun sd-source-verbatim-p (doc)
   "NIL when this scan dropped whitespace-only text, so the source
@@ -343,9 +506,9 @@
         (j index)
         (stop -1))
     (loop
-      (let ((sibling (aref (sd-next-siblings doc) j)))
+      (let ((sibling (sd-next-sibling doc j)))
         (when (>= sibling 0) (setf stop sibling) (return))
-        (let ((parent (aref (sd-parents doc) j)))
+        (let ((parent (sd-parent doc j)))
           (when (minusp parent) (return))
           (setf j parent))))
     (let ((last (if (minusp stop) (1- n) (1- stop))))
@@ -383,7 +546,7 @@
 
 (defun sd-depth (doc index)
   (let ((d 0) (j index))
-    (loop for parent = (aref (sd-parents doc) j)
+    (loop for parent = (sd-parent doc j)
           while (>= parent 0)
           do (incf d) (setf j parent))
     d))
@@ -402,7 +565,7 @@
 ;;; change live consumers would need an image restart for (CLAUDE.md's
 ;;; warm-image hazard) — a memo table sidesteps that entirely.
 
-(defvar *sd-line-index-cache* (make-hash-table :test 'eq :weakness :key)
+(defvar *sd-line-index-cache* (host:make-hash-table* :test 'eq :weakness :key)
   "SCAFFOLD-DOCUMENT → sorted vector of byte offsets, one past each
    0x0A in SD-SOURCE. Memoized per document; see SD-LINE-INDEX.")
 
@@ -472,7 +635,7 @@
            (index (sn-index node)))
       (when (and (= (aref (sd-kinds doc) index) +kind-element+)
                  (sd-source-verbatim-p doc)
-                 (>= (aref (sd-first-children doc) index) 0))
+                 (>= (sd-first-child doc index) 0))
         (let ((start (sd-start-tag-end doc index))
               (last (sd-last-record-in-subtree doc index)))
           (when start
@@ -506,9 +669,9 @@
    80…80 is zero, the sum carrying no octet into the next — holds none of
    the three and is passed whole; only a word holding one is read an octet
    at a time. Run once per document, over its whole source, when the scan
-   finishes (%NOTE-SOURCE-REFERENCES); until internal record plan-0223 the octet sink
+   finishes (%NOTE-SOURCE-REFERENCES); until internal record of 2026-11-14 the octet sink
    scanned each range it was about to copy, for C2 80-9F only
-   (%O-SOURCE-C1-P, internal record plan-0210, decision 313), +2.2 to 3 ms a copy of a
+   (%O-SOURCE-C1-P, internal record of 2026-11-13, decision of 2026-11-12), +2.2 to 3 ms a copy of a
    7.75 MB document."
   (declare (type octets octets) (type fixnum start end) (optimize speed))
   (let ((k start))
@@ -528,7 +691,7 @@
                (incf k))
       ;; whole words: one with no octet of 7F or above is passed at once
       (loop while (<= (+ k 8) end)
-            do (let ((w (sb-kernel:%vector-raw-bits octets (ash k -3))))
+            do (let ((w (host:%vector-raw-bits octets (ash k -3))))
                  (declare (type (unsigned-byte 64) w))
                  (when (logtest (logior w (+ (logand w #x7F7F7F7F7F7F7F7F) #x0101010101010101))
                                 #x8080808080808080)
@@ -547,7 +710,7 @@
    line ends, the DTD made whole), which is what a copy would blit. A
    WINDOWED scan (WINDOW non-NIL) keeps only its last window, so its flag
    is set unread: a copy from it is walked, never blitted from octets this
-   pass did not see. Since internal record plan-0307 (decision 474) SCAFFOLD-PARSE refuses
+   pass did not see. Since internal record of 2026-11-15 (decision of 2026-11-14) SCAFFOLD-PARSE refuses
    a window with indexing, so no scan that reaches here has one; the arm
    stays as the flag's own guard."
   (when (or window
@@ -564,7 +727,7 @@
    PER DOCUMENT, not per range: one such character anywhere in the source —
    a comment, another subtree — answers T for every node of it, so a copy
    from that document is walked, writing the same octets more slowly
-   (internal record plan-0223, decision 346)."
+   (internal record of 2026-11-14, decision of 2026-11-09)."
   (and (slice-node-p node)
        (logtest (aref (sd-flagbits (sn-document node)) 0) +sd-flag-source-references+)))
 
@@ -593,7 +756,7 @@
         (cond ((or (= kind +kind-text+) (= kind +kind-attribute+))
                (record index))
               ((= kind +kind-element+)
-               (let ((from (+ index 1 (aref (sd-attr-counts doc) index)))
+               (let ((from (+ index 1 (sd-attr-count doc index)))
                      (end (sn-subtree-end node)))
                  (cond ((= end from) (values (sd-source doc) 0 0))
                        ;; one text child — and not one a validation
@@ -617,8 +780,8 @@
    only one it ever got. Any other backend is asked that way still."
   (if (slice-node-p node)
       (let ((doc (sn-document node)))
-        (loop for c = (aref (sd-first-children doc) (sn-index node))
-                then (aref (sd-next-siblings doc) c)
+        (loop for c = (sd-first-child doc (sn-index node))
+                then (sd-next-sibling doc c)
               while (/= c -1)
               thereis (= (aref (sd-kinds doc) c) +kind-element+)))
       (and (find :element (child-nodes node) :key #'node-type) t)))
@@ -641,11 +804,38 @@
                (string-value node)))))
 
 (defun scaffold-node (doc index)
-  "The wrapper for a record, created once — EQ is index identity,
-   which the document-order cache, dedup and pattern memos rely on."
+  "The wrapper for a record — EQ is index identity, which the
+   document-order cache, dedup and pattern memos rely on. Made when no
+   wrapper of the record is held anywhere: the cache is weak (internal record of 2026-12-07
+   R2), so while any reference to a record's wrapper exists this answers
+   that object, and once none does a new one is indistinguishable from
+   it (a SLICE-NODE is its document and index, nothing else). Record 0's
+   is held by the document (SD-DOCUMENT-NODE), never made twice."
   (or (svref (sd-wrappers doc) index)
-      (setf (svref (sd-wrappers doc) index)
-            (make-slice-node :document doc :index index))))
+      (let ((node (make-slice-node :document doc :index index)))
+        (when (zerop index)
+          (setf (sd-document-node doc) node))
+        (setf (svref (sd-wrappers doc) index) node))))
+
+(defun scaffold-wrapper-cache (count)
+  "The wrapper cache of a scaffold of COUNT records: one slot a record, WEAK
+   (HOST:MAKE-WEAK-VECTOR, a SIMPLE-VECTOR whose entries the collector
+   clears when nothing else holds them; through the facade, whose home
+   moved at SBCL 2.6.11, internal record of 2026-12-08). internal record of 2026-12-07 R2: a strong cache kept a
+   32-byte SLICE-NODE for every record a walk handed out, for the document's
+   life — 32 B a record of count(//node()), the largest cost of a walked tree
+   after the column trim (M5). Weak, a walked tree holds what a fresh one
+   does, and identity holds (SCAFFOLD-NODE)."
+  (host:make-weak-vector count :initial-element nil))
+
+(defun scaffold-content-cache (count)
+  "The content-string cache of a scaffold of COUNT records: one slot a
+   record, WEAK like SCAFFOLD-WRAPPER-CACHE (internal record of 2026-12-07 R2). An entry is the
+   record's text decoded from the source (SD-CONTENT-AT), which a later ask
+   decodes again once nothing holds it: 4 B a character kept for the
+   document's life before. A COPY that writes values the source cannot give
+   (SCAFFOLD-WITH-ATTRIBUTE-VALUES) COPY-SEQs it, which is strong."
+  (host:make-weak-vector count :initial-element nil))
 
 ;;; ------------------------------------------------------------------
 ;;; Slices back to strings (lazily, cached per record)
@@ -708,7 +898,7 @@
   "The string the UTF-8 octets BUFFER[START, END) spell, or NIL when they
    are not well-formed UTF-8 — a sequence cut short, a stray
    continuation, an overlong form, a surrogate, a code past Unicode:
-   SB-EXT:OCTETS-TO-STRING's to judge, as it always was (SD-STRING).
+   TEXT:DECODE-OCTETS's to judge (SD-STRING; internal record of 2026-12-10).
 
    WHY. Every string read from a scaffold is made here, and
    OCTETS-TO-STRING builds one by VECTOR-PUSH-EXTEND into an adjustable
@@ -740,7 +930,7 @@
    BUFFER may be SD-DECODED, adjustable with a fill pointer: its data
    vector is read."
   (declare (type fixnum start end))
-  (sb-kernel:with-array-data ((octets buffer) (start start) (end end) :check-fill-pointer nil)
+  (host:with-array-data ((octets buffer) (start start) (end end) :check-fill-pointer nil)
     (declare (type (simple-array (unsigned-byte 8) (*)) octets) (optimize speed))
     (let ((count 0) (high 0))
       (declare (type fixnum count) (type (unsigned-byte 64) high))
@@ -756,7 +946,7 @@
           (let* ((k (ash start -3))
                  (lo (- start (ash k 3)))
                  (n (min (- 8 lo) (- end start)))
-                 (w (ash (sb-kernel:%vector-raw-bits octets k) (* -8 lo))))
+                 (w (ash (host:%vector-raw-bits octets k) (* -8 lo))))
             (declare (type fixnum k) (type (integer 0 7) lo) (type (integer 1 8) n)
                      (type (unsigned-byte 64) w))
             ;; the word START is in: from START, and no further than END
@@ -764,12 +954,12 @@
             (incf k)
             ;; whole words
             (loop while (<= (ash (1+ k) 3) end)
-                  do (word (sb-kernel:%vector-raw-bits octets k) 8)
+                  do (word (host:%vector-raw-bits octets k) 8)
                      (incf k))
             ;; the word END is in, up to END, when the slice reaches it
             (let ((rest (- end (ash k 3))))
               (when (plusp rest)
-                (word (logand (sb-kernel:%vector-raw-bits octets k)
+                (word (logand (host:%vector-raw-bits octets k)
                               (1- (ash 1 (* 8 (the (integer 1 7) rest)))))
                       rest))))))
       (let ((out (make-string count)))
@@ -795,10 +985,83 @@
       ""
       (let ((buffer (if decodedp (sd-decoded doc) (sd-source doc))))
         ;; decoded here (%UTF8-SLICE-STRING); a slice that is not
-        ;; well-formed is OCTETS-TO-STRING's, as every slice was
+        ;; well-formed is the meet's to refuse (XML 1.0 §4.3.3; internal record of 2026-12-10)
         (or (%utf8-slice-string buffer off (+ off len))
-            (sb-ext:octets-to-string buffer :start off :end (+ off len)
-                                            :external-format :utf-8)))))
+            (cl-xml-vocabularies/text:decode-octets buffer :start off :end (+ off len)
+                                                           :errorp t)))))
+
+(defun %ns-slice-hash (buffer off len hash)
+  "FNV-1a over the octets BUFFER[OFF, OFF+LEN), continuing HASH (32 bits),
+   the length folded in last so that (\"ab\" . \"c\") and (\"a\" . \"bc\")
+   hash apart. BUFFER is the source or the decode buffer; read in place,
+   nothing made (%SCAN-SHARED-NS-PAIR)."
+  (declare (type fixnum off len) (type (unsigned-byte 32) hash) (optimize speed))
+  (host:with-array-data ((v buffer) (start) (end) :check-fill-pointer nil)
+    (declare (ignore end) (type octets v) (type fixnum start))
+    (loop for i of-type fixnum from (+ start off) below (+ start off len)
+          do (setf hash (logand #xFFFFFFFF (* (logxor hash (aref v i)) 16777619))))
+    (logand #xFFFFFFFF (* (logxor hash (logand len #xFF)) 16777619))))
+
+(defun %ns-slice-equal-p (buffer off len stored)
+  "Do the octets BUFFER[OFF, OFF+LEN) equal STORED? Read in place."
+  (declare (type fixnum off len) (type octets stored) (optimize speed))
+  (and (= len (length stored))
+       (host:with-array-data ((v buffer) (start) (end) :check-fill-pointer nil)
+         (declare (ignore end) (type octets v) (type fixnum start))
+         (loop for i of-type fixnum below len
+               always (= (aref v (+ start off i)) (aref stored i))))))
+
+(defun %ns-slice-copy (buffer off len)
+  "A fresh octet vector holding BUFFER[OFF, OFF+LEN)."
+  (declare (type fixnum off len))
+  (replace (make-array len :element-type '(unsigned-byte 8)) buffer
+           :start2 off :end2 (+ off len)))
+
+(defun %scan-shared-ns-pair (box doc doff dlen ddec uoff ulen udec)
+  "The ONE (prefix . uri) cons this parse uses for a declaration whose
+   prefix is the span (DOFF, DLEN) and URI the span (UOFF, ULEN) — of the
+   decode buffer when DDEC / UDEC, else the source, as SD-STRING reads
+   them. Made the first time the pair is declared and handed back for
+   every later declaration of it. BOX: a cons local to one SCAFFOLD-SCAN,
+   dropped with it, whose CAR this fills at the first declaration with an
+   EQL hash table from the spans' octet hash (%NS-SLICE-HASH) to entries
+   (pair prefix-octets . uri-octets) — so the scan pays no branch for it,
+   and a document declaring nothing no table (the scan's cyclomatic
+   complexity stays at its ceiling, crap-cc-ratchet). A repeat
+   is recognised IN PLACE — hashed and compared against the first
+   occurrence's octets, nothing decoded or made — so only a pair never
+   seen before is decoded. A declaring element's list in
+   SD-NS-DECLARATIONS is still its own; only the pairs are shared.
+
+   WHY (internal record of 2026-12-08, from internal record of 2026-12-08 F1/F3): before this every declaration
+   held two fresh strings and a fresh cons, 164 B a declared pair — 60% of
+   a namespace-heavy tree (ns-100mb: 4.9 M strings for 40 URIs and 7
+   prefixes). Measured on copies against internal record of 2026-12-07 R3's source offsets,
+   shared pairs cost the same (20.5 B a pair against 20.4) and leave every
+   reader a string to read rather than a slice to decode at each read.
+   The first cut decoded both strings and looked the pair up in an EQUAL
+   table: ns-10mb parsed 9-11% slower (about 40 ns a declaration); read in
+   place, a repeat costs a hash and a compare.
+
+   SAFE BECAUSE no reader of the table mutates a pair or its strings
+   (scope lists already shared the pairs with every descendant), and none
+   compares pairs or namespace strings by identity: the identity tests
+   the code graph finds among the readers compare scope LISTS, which stay
+   one per declaring element (internal record of 2026-12-08 S2, instruments/readers.lisp)."
+  (let* ((table (or (car box) (setf (car box) (make-hash-table :test 'eql))))
+         (pbuf (if ddec (sd-decoded doc) (sd-source doc)))
+         (ubuf (if udec (sd-decoded doc) (sd-source doc)))
+         (hash (%ns-slice-hash ubuf uoff ulen (%ns-slice-hash pbuf doff dlen 2166136261))))
+    (or (loop for entry in (gethash hash table)
+              when (and (%ns-slice-equal-p pbuf doff dlen (cadr entry))
+                        (%ns-slice-equal-p ubuf uoff ulen (cddr entry)))
+                return (car entry))
+        (let ((pair (cons (sd-string doc doff dlen ddec) (sd-string doc uoff ulen udec))))
+          (push (list* pair
+                       (%ns-slice-copy pbuf doff dlen)
+                       (%ns-slice-copy ubuf uoff ulen))
+                (gethash hash table))
+          pair))))
 
 ;;; Names are interned at scan end (see SCAFFOLD-INTERN-NAMES), so these
 ;;; are pure reads — no decode, no allocation, and nothing written back
@@ -847,17 +1110,23 @@
 (defun sn-content (node)
   (sd-content-at (sn-document node) (sn-index node)))
 
+(defun sd-subtree-end (doc index)
+  "SN-SUBTREE-END of record INDEX of DOC, read from the columns with no
+   wrapper: the next sibling of INDEX or of its nearest ancestor that has
+   one, else the end of the records (internal record of 2026-12-07: the column tally walks
+   ranges by index)."
+  (loop for probe = index
+          then (sd-parent doc probe)
+        while (/= probe -1)
+        do (let ((next (sd-next-sibling doc probe)))
+             (when (/= next -1) (return next)))
+        finally (return (fill-pointer (sd-kinds doc)))))
+
 (defun sn-subtree-end (node)
   "Descendants are the CONTIGUOUS record range from past this node's
    attributes to its next sibling (or the nearest ancestor's) — the
    flat layout's gift, and why string-value needs no recursion."
-  (let ((doc (sn-document node)))
-    (loop for probe = (sn-index node)
-            then (aref (sd-parents doc) probe)
-          while (/= probe -1)
-          do (let ((next (aref (sd-next-siblings doc) probe)))
-               (when (/= next -1) (return next)))
-          finally (return (fill-pointer (sd-kinds doc))))))
+  (sd-subtree-end (sn-document node) (sn-index node)))
 
 ;;; ------------------------------------------------------------------
 ;;; The navigator backend — ten methods, same as every other backend
@@ -892,21 +1161,26 @@
         (concatenate 'string prefix ":" (sn-local n)))))
 
 (defmethod parent-node ((n slice-node))
-  (let ((p (aref (sd-parents (sn-document n)) (sn-index n))))
+  (let ((p (sd-parent (sn-document n) (sn-index n))))
     (if (= p -1) nil (scaffold-node (sn-document n) p))))
 
 (defmethod child-nodes ((n slice-node))
   (let ((doc (sn-document n))
         (out '()))
-    (loop for c = (aref (sd-first-children doc) (sn-index n))
-            then (aref (sd-next-siblings doc) c)
+    (loop for c = (sd-first-child doc (sn-index n))
+            then (sd-next-sibling doc c)
           while (/= c -1)
           do (push (scaffold-node doc c) out))
     (nreverse out)))
 
+(defmethod element-children ((n slice-node))
+  "The element children by their records' kinds: the default asks CHILD-NODES
+   and drops every other child's wrapper (SLICE-AXIS-NODES, internal record of 2026-12-07 R6)."
+  (slice-axis-nodes n :element-children))
+
 (defmethod attributes ((n slice-node))
   (let* ((doc (sn-document n)) (i (sn-index n))
-         (count (aref (sd-attr-counts doc) i)))
+         (count (sd-attr-count doc i)))
     (loop for a from (1+ i) to (+ i count)
           collect (scaffold-node doc a))))
 
@@ -928,17 +1202,17 @@
    only to read a slice back out of the same document. SD-CONTENT-AT
    goes by index.
 
-   Nor a STREAM (internal record plan-0695 R3): the walk keeps the text records' own
+   Nor a STREAM (internal record of 2026-12-01 R3): the walk keeps the text records' own
    strings (SD-CONTENT-AT's, cached on the document) and their summed
    length, and the answer is one string of that length filled from them —
    no string output stream, its buffers and the copy GET-OUTPUT-STREAM-STRING
    makes of them (about 30% of XT-Speedo xmark-q14-4's transform,
-   internal record plan-0685 F6). Still one walk of the range; the kinds column read
+   internal record of 2026-12-01 F6). Still one walk of the range; the kinds column read
    through its data vector, as SLICE-MATCHING-DESCENDANTS reads it."
   (let ((kinds (sd-kinds doc))
         (ids (sd-type-ids doc)))
     ;; the copy asked for first, by a measuring pass made only while a
-    ;; ledger is kept (internal record plan-0470; the port's `a node's string value')
+    ;; ledger is kept (internal record of 2026-11-22; the port's `a node's string value')
     (meter-ask (* 4 (loop for k of-type fixnum from from below end
                           when (and (= (aref kinds k) +kind-text+)
                                     (not (and ids (= (aref ids k) +insignificant-whitespace-type-id+))))
@@ -947,7 +1221,7 @@
     (let ((parts '())
           (total 0))
       (declare (fixnum total))
-      (sb-kernel:with-array-data ((kinds kinds) (kinds-start) (kinds-end))
+      (host:with-array-data ((kinds kinds) (kinds-start) (kinds-end))
         (declare (ignore kinds-end) (type octets kinds))
         (assert (zerop kinds-start))
         (loop for k of-type fixnum from from below end
@@ -968,7 +1242,7 @@
   (let* ((doc (sn-document n)) (i (sn-index n))
          (kind (aref (sd-kinds doc) i)))
     (if (or (= kind +kind-document+) (= kind +kind-element+))
-        (let ((from (+ i 1 (aref (sd-attr-counts doc) i)))
+        (let ((from (+ i 1 (sd-attr-count doc i)))
               (end (sn-subtree-end n)))
           ;; The commonest element by far — <initial>12.5</initial> —
           ;; has exactly one text child. Its string value is that
@@ -989,8 +1263,8 @@
 
 (defmethod document-element ((n slice-node))
   (let ((doc (sn-document n)))
-    (loop for c = (aref (sd-first-children doc) 0)
-            then (aref (sd-next-siblings doc) c)
+    (loop for c = (sd-first-child doc 0)
+            then (sd-next-sibling doc c)
           while (/= c -1)
           when (= (aref (sd-kinds doc) c) 1)
             return (scaffold-node doc c))))
@@ -999,9 +1273,8 @@
   "The nearest ancestor-or-self of record INDEX that declares a
    namespace, or -1. An integer walk up the parents column with one
    EQL hash probe per step — depth-bounded, allocation-free."
-  (let ((declarations (sd-ns-declarations doc))
-        (parents (sd-parents doc)))
-    (loop for probe of-type fixnum = index then (aref parents probe)
+  (let ((declarations (sd-ns-declarations doc)))
+    (loop for probe of-type fixnum = index then (sd-parent doc probe)
           while (/= probe -1)
           when (gethash probe declarations) return probe
           finally (return -1))))
@@ -1020,13 +1293,12 @@
    no consumer sees a different list — only the same list object again."
   (let* ((declarations (sd-ns-declarations doc))
          (scopes (sd-ns-scopes doc))
-         (parents (sd-parents doc))
          (keys (sort (loop for k being the hash-keys of declarations collect k)
                      #'<)))
     (clrhash scopes)
     (dolist (record keys)
       (let* ((own (gethash record declarations))
-             (parent (aref parents record))
+             (parent (sd-parent doc record))
              (above (if (= parent -1) -1 (%scaffold-nearest-declaring doc parent)))
              (inherited (if (= above -1) '() (gethash above scopes))))
         (setf (gethash record scopes)
@@ -1055,7 +1327,7 @@
   "The generic's raw answer over the shared scope list: the nearest
    declaration, else \"\" for the default prefix and the XML and xmlns
    namespaces for xml and xmlns (RAW-NAMESPACE-URI-FOR-PREFIX). The ASSOC
-   alone answered NIL for those three until internal record plan-0177."
+   alone answered NIL for those three until internal record of 2026-11-10."
   (raw-namespace-uri-for-prefix prefix (in-scope-namespace-bindings n)))
 
 ;;; ------------------------------------------------------------------
@@ -1088,11 +1360,11 @@
 
 (defun %typed-value-table ()
   "Scaffold document -> (TYPE-IDS . VALUES): the typed values a schema-compiled validation made
-   (internal record plan-0672, XSD:SCHEMA-COMPILED-VALIDATE), VALUES one entry per record, :NO-TYPED-VALUE where none
+   (internal record of 2026-11-30, XSD:SCHEMA-COMPILED-VALIDATE), VALUES one entry per record, :NO-TYPED-VALUE where none
    was kept. Weak on the document; an entry stands only while TYPE-IDS is still the document's
    annotation column (a stripped copy has another). Not a slot of SCAFFOLD-DOCUMENT: its slot list is
-   churning (decisions 658, 665)."
-  (load-time-value (make-hash-table :test 'eq :weakness :key :synchronized t)))
+   churning (decisions of 2026-11-20, 2026-11-20)."
+  (load-time-value (host:make-hash-table* :test 'eq :weakness :key :synchronized t)))
 
 (defun keep-typed-values (doc values)
   "VALUES (a simple vector, one entry per record of DOC, :NO-TYPED-VALUE where none) kept as DOC's
@@ -1107,7 +1379,7 @@
   "The typed value a schema-compiled validation kept for NODE (KEEP-TYPED-VALUES), or NIL: NODE is
    not a scaffold's, its document is unannotated or kept none, its annotation column has been
    replaced since, or none was kept for its record. Asks the table only while it holds a document:
-   its lock cost every validated node's atomization 5% when nothing was ever kept (internal record plan-0672 S2,
+   its lock cost every validated node's atomization 5% when nothing was ever kept (internal record of 2026-11-30 S2,
    big-transactions and iTunes)."
   (when (and (slice-node-p node) (plusp (hash-table-count (%typed-value-table))))
     (let* ((doc (sn-document node)) (ids (sd-type-ids doc)))
@@ -1138,8 +1410,11 @@
           (setf (sd-type-ids copy) (%strip-annotation-column ids (sd-type-names doc)
                                                           ;; a node of DOC, the typed original
                                                           (lambda (index) (scaffold-node doc index)))
-                (sd-wrappers copy) (make-array (length (sd-wrappers doc)) :initial-element nil))
-          (scaffold-node copy (sn-index node))))))
+                (sd-wrappers copy) (scaffold-wrapper-cache (length (sd-wrappers doc)))
+                (sd-document-node copy) nil)
+          ;; a new document node: the side tables keyed on the old one
+          ;; follow it (internal record of 2026-12-07, internal record of 2026-12-07 F3)
+          (carry-stripped-document-properties node (scaffold-node copy (sn-index node)))))))
 
 (defun mark-slice-node-id-kind (node kind)
   "The slice mirror of MARK-PIECE-NODE-ID-KIND."
@@ -1152,16 +1427,48 @@
     (setf (aref (sd-type-ids doc) (sn-index node))
           (ecase kind (:id +is-id-type-id+) (:idref +is-idrefs-type-id+)))))
 
+(defvar *dtd-id-declarations-sink* nil
+  "NIL, or a function SCAFFOLD-SCAN calls, once its tree is built, with the
+   scan's ATTLIST kinds ((element-name attribute-name kind) ...), newest
+   first, as %MARK-DTD-ID-ATTRIBUTES receives them. Bound by the stream
+   door's prolog read (%STREAM-PROLOG-UNPARSED-ENTITIES), which scans the
+   DOCTYPE before the first start tag and keeps them for the streamed
+   attributes (internal record of 2026-12-08); NIL everywhere else, a null test per scan.")
+
+(defun %offer-dtd-id-declarations (declarations)
+  "Hand DECLARATIONS, a finished scan's ATTLIST kinds, to
+   *DTD-ID-DECLARATIONS-SINK* when one is bound. Its own function so the
+   test is not a branch of SCAFFOLD-SCAN, whose CC is at its ceiling."
+  (when *dtd-id-declarations-sink*
+    (funcall *dtd-id-declarations-sink* declarations)))
+
+(defun dtd-declared-id-kind (ordered element-name attribute-name)
+  "The is-id / is-idrefs kind — :ID, :IDREF or NIL — the DTD gives the
+   attribute ATTRIBUTE-NAME of an element ELEMENT-NAME (both qualified names
+   as written: a DTD is not namespace-aware). ORDERED is the scan's
+   ((element-name attribute-name kind) ...) for every AttDef, OLDEST FIRST:
+   XML 1.0 §3.3, \"the first declaration is binding\", so a first
+   declaration of kind NIL (CDATA, say) leaves the attribute unmarked
+   whatever follows — SaxonJ-HE 13.0's answer.
+   spec:xslt-30#id-in-data-model “4.5”: `Attributes with a DTD-derived type
+   of ID, IDREF, or IDREFS will be marked in the XDM tree as having the
+   is-id or is-idrefs properties.' The ONE rule: the tree route
+   (%MARK-DTD-ID-ATTRIBUTES) and a streamed attribute (%STREAM-ATTRIBUTE-ID-KIND,
+   internal record of 2026-12-08) both ask it."
+  (let ((decl (find-if (lambda (d)
+                         (and (string= (first d) element-name)
+                              (string= (second d) attribute-name)))
+                       ordered)))
+    (and decl (third decl))))
+
 (defun %mark-dtd-id-attributes (doc declarations)
   "Mark every attribute DECLARATIONS types — ((element-name attribute-name
    kind) ...) for EVERY AttDef, KIND :id / :idref / NIL, both names as
    WRITTEN in the internal subset, since a DTD is not namespace-aware —
    with its KIND through MARK-SLICE-NODE-ID-KIND, the carrier fn:id and
    fn:idref already read first (NODE-ID-KIND, before any schema
-   annotation). XML 1.0 §3.3: \"the first declaration is binding\", so
-   DECLARATIONS (pushed, newest first) is consulted from its oldest end,
-   and a first declaration of kind NIL (CDATA, say) leaves the attribute
-   unmarked whatever follows — SaxonJ-HE 13.0's answer. A no-op for every
+   annotation). Each attribute is decided by DTD-DECLARED-ID-KIND, the rule
+   a streamed attribute is decided by too (internal record of 2026-12-08). A no-op for every
    document whose DTD declares no ID type — nearly all of them."
   (when (some #'third declarations)
     (let ((ordered (reverse declarations)))
@@ -1169,12 +1476,9 @@
                  (when (eq (node-type node) :element)
                    (let ((element-name (qualified-name node)))
                      (dolist (attr (attributes node))
-                       (let ((decl (find-if (lambda (d)
-                                              (and (string= (first d) element-name)
-                                                   (string= (second d) (qualified-name attr))))
-                                            ordered)))
-                         (when (and decl (third decl))
-                           (mark-slice-node-id-kind attr (third decl)))))))
+                       (let ((kind (dtd-declared-id-kind ordered element-name (qualified-name attr))))
+                         (when kind
+                           (mark-slice-node-id-kind attr kind))))))
                  (dolist (c (child-nodes node)) (walk c))))
         (walk (scaffold-node doc 0))))))
 
@@ -1242,20 +1546,20 @@
    "SCAFFOLD-PARSE was given a WINDOW together with :INDEX-P true. A
     windowed scan refills one buffer and keeps only its last window
     (SCAFFOLD-SCAN), so an index built over it named the last window's
-    names and text and lost the rest (internal record plan-0231 S1: `<w><z>zzzz</z>…', its
+    names and text and lost the rest (internal record of 2026-11-14 S1: `<w><z>zzzz</z>…', its
     first window gone) — a tree that is never right. The only windowed
     caller, the stream producer, indexes nothing. Refused before any scan
-    (internal record plan-0307, decision 474; internal record plan-0231 R4 / QUESTIONS Q3)."))
+    (internal record of 2026-11-15, decision of 2026-11-14; internal record of 2026-11-14 R4 / QUESTIONS Q3)."))
 
 (defun %read-file-octets (path)
   "The octets of the file PATH, whole, as SCAFFOLD-PARSE's pathname door
    reads them.
 
-   BY THE SYSTEM CALLS THEMSELVES (internal record plan-0686 R6, decision 1174): open,
+   BY THE SYSTEM CALLS THEMSELVES (internal record of 2026-12-01 R6, decision of 2026-12-01): open,
    fstat, read into the octet vector, close. A Lisp stream (WITH-OPEN-FILE,
    FILE-LENGTH, READ-SEQUENCE) cost a 45-octet document about 25,000 of its
    290,000 instructions over the same calls — 8% of a tiny parse, a fixed
-   cost of every parse of a file (internal record plan-0686 S1). Anything else takes the
+   cost of every parse of a file (internal record of 2026-12-01 S1). Anything else takes the
    stream's path, so its refusal is the one it always was: a wild or
    logical pathname, a name the system cannot open, what is not a regular
    file (a directory opens; FSTAT says what it is), a read that comes up
@@ -1267,25 +1571,25 @@
                buffer))))
     (let ((name (and (not (wild-pathname-p path))
                      (not (typep path 'logical-pathname))
-                     (ignore-errors (sb-ext:native-namestring (merge-pathnames path) :as-file t)))))
+                     (ignore-errors (host:native-namestring (merge-pathnames path) :as-file t)))))
       (or (and name
-               (let ((fd (sb-unix:unix-open name sb-unix:o_rdonly 0)))
+               (let ((fd (host:unix-open name host:o_rdonly 0)))
                  (when fd
                    (unwind-protect
                         (multiple-value-bind (ok dev ino mode nlink uid gid rdev size)
-                            (sb-unix:unix-fstat fd)
+                            (host:unix-fstat fd)
                           (declare (ignore dev ino nlink uid gid rdev))
-                          (when (and ok (= (logand mode sb-unix:s-ifmt) sb-unix:s-ifreg))
+                          (when (and ok (= (logand mode host:s-ifmt) host:s-ifreg))
                             (let ((buffer (make-array size :element-type '(unsigned-byte 8)))
                                   (got 0))
                               (declare (type fixnum got))
-                              (sb-sys:with-pinned-objects (buffer)
+                              (host:with-pinned-objects (buffer)
                                 (loop while (< got size)
-                                      do (let ((k (sb-unix:unix-read fd (sb-sys:sap+ (sb-sys:vector-sap buffer) got)
+                                      do (let ((k (host:unix-read fd (host:sap+ (host:vector-sap buffer) got)
                                                                      (- size got))))
                                            (if (and k (plusp k)) (incf got k) (return)))))
                               (and (= got size) buffer))))
-                     (sb-unix:unix-close fd)))))
+                     (host:unix-close fd)))))
           (by-stream)))))
 
 (defun scaffold-parse (input &key strip-whitespace-only-text handler (index-p t) symbols location prepared window)
@@ -1305,7 +1609,7 @@
 
    A WINDOW with :INDEX-P true is refused, SCAFFOLD-WINDOW-INDEXED, before
    anything is read: a windowed scan keeps only its last window, so its
-   index would be that window's tree (internal record plan-0307, decision 474). The
+   index would be that window's tree (internal record of 2026-11-15, decision of 2026-11-14). The
    technique, its prior art and its measurement:
    spec:doc-source-tree#columns (implements) “A document is columns over its octets”."
   (when (and window index-p)
@@ -1322,10 +1626,10 @@
                  ;; A string's declared encoding has no meaning (F&O 3.1
                  ;; §14.7.1): its UTF-8, the declaration rewritten to say
                  ;; so, a surrogate refused — STRING-DOCUMENT-OCTETS, the
-                 ;; one place every string door makes its octets (internal record plan-0300).
+                 ;; one place every string door makes its octets (internal record of 2026-11-15).
                  (string (string-document-octets input))
                  ((vector (unsigned-byte 8)) (coerce input 'octets))
-                 ;; by the system calls, not a stream (%READ-FILE-OCTETS, internal record plan-0686 R6)
+                 ;; by the system calls, not a stream (%READ-FILE-OCTETS, internal record of 2026-12-01 R6)
                  (pathname (%read-file-octets input)))))
     ;; Only the pathname branch has a name worth carrying; a string or
     ;; octet vector arrived from somewhere this function cannot see —
@@ -1680,7 +1984,7 @@
    the start, so its octet offsets are its character offsets. Until X46
    (2026-10-17) this searched for the literal text `encoding=' after a bare
    `<?xml', the defect %DECLARED-ENCODING had."
-  (let ((octets (sb-ext:string-to-octets text :external-format :utf-8)))
+  (let ((octets (cl-xml-vocabularies/text:encode-string text)))
     (multiple-value-bind (pairs next spans) (read-xml-declaration octets)
       (declare (ignore pairs))
       (let ((span (and next (cdr (assoc "encoding" spans :test #'string=)))))
@@ -1696,7 +2000,7 @@
    reader of a string reads: UTF-8, with the XML declaration's encoding (if
    it names one) rewritten to UTF-8 (%AS-UTF8-DOCUMENT, the rewrite the
    engine's own transcode makes). THE ONE PLACE A STRING BECOMES OCTETS
-   (internal record plan-0300, decision 447): SCAFFOLD-PARSE's string branch, the streamed
+   (internal record of 2026-11-15, decision of 2026-11-14): SCAFFOLD-PARSE's string branch, the streamed
    reader's (%STREAM-READ-OCTETS, %STREAM-OPEN-INPUT) and
    XSD:PARSE-TO-SYMBOL-TREE's call it.
 
@@ -1706,7 +2010,7 @@
    meaning. If the XML parser accepts input only in the form of a sequence
    of octets, then the processor must ensure that the string is encoded as
    octets in a way that is consistent with rules used by the XML parser to
-   detect the encoding.' Until internal record plan-0300 each door encoded the string as
+   detect the encoding.' Until internal record of 2026-11-15 each door encoded the string as
    UTF-8 and left the declaration as written, so a string declaring
    ISO-8859-1 had its UTF-8 read as Latin-1 (`é' became `Ã©'), and one
    declaring UTF-16 or an encoding the scanner does not read was refused.
@@ -1722,10 +2026,10 @@
       (error 'scaffold-error
              :message (format nil "character #x~X is not a Char (XML 1.0 §2.2)"
                               (char-code (char text bad)))
-             :position (length (sb-ext:string-to-octets text :end bad :external-format :utf-8)))))
+             :position (length (cl-xml-vocabularies/text:encode-string text :end bad)))))
   (if (and (plusp (length text)) (char= (char text 0) (code-char #xFEFF)))
       (concatenate '(simple-array (unsigned-byte 8) (*))
-                   (sb-ext:string-to-octets text :end 1 :external-format :utf-8)
+                   (cl-xml-vocabularies/text:encode-string text :end 1)
                    (%as-utf8-document (subseq text 1)))
       (%as-utf8-document text)))
 
@@ -1756,7 +2060,7 @@
   "Refuse BYTES, an entity's octets as written, when its declared encoding
    is one the scaffold would refuse it for, with the scaffold's own
    SCAFFOLD-ERROR (SOURCE naming it); else return BYTES. THE SCAFFOLD'S
-   JUDGMENT FOR A READER THAT IS NOT THE SCAFFOLD (internal record plan-0318, decision 509):
+   JUDGMENT FOR A READER THAT IS NOT THE SCAFFOLD (internal record of 2026-11-16, decision of 2026-11-15):
    XSD:PARSE-TO-SYMBOL-TREE asks it of a file and an octet vector before
    cxml reads them, since cxml read UTF-8 octets declaring UTF-16 or EUC-JP
    as UTF-8.
@@ -1777,13 +2081,13 @@
                 (= (aref head 0) #xEF) (= (aref head 1) #xBB) (= (aref head 2) #xBF))
            (%require-declared-encoding-agrees (%declared-encoding (subseq head 3)) :utf-8))
           (order
-           (let ((text (sb-ext:octets-to-string
+           (let ((text (cl-xml-vocabularies/text:decode-octets
                         head :start (if (member (aref head 0) '(#xFF #xFE)) 2 0)
-                             :external-format (list (if (eq order :le) :utf-16le :utf-16be)
-                                                    :replacement #\?))))
+                             :encoding (if (eq order :le) :utf-16le :utf-16be)
+                             :replacement #\?)))
              (%require-declared-encoding-agrees
-              (%declared-encoding (sb-ext:string-to-octets
-                                   text :external-format '(:latin-1 :replacement #\?)))
+              (%declared-encoding (cl-xml-vocabularies/text:encode-string
+                                   text :encoding :latin-1 :replacement #\?))
               :utf-16)))
           (t
            (let ((declared (%declared-encoding head)))
@@ -1802,14 +2106,14 @@
    Latin-1 and returned as UTF-8 with its declaration rewritten
    (%AS-UTF8-DOCUMENT), as %TO-UTF8 returns it; any other is returned as it
    is, the same vector, for the reader's own decoding (cxml reads UTF-8 and
-   UTF-16 itself). THE ONE OWNER beside REQUIRE-DECLARED-ENCODING (internal record plan-0326,
-   decision 537): XSD:PARSE-TO-SYMBOL-TREE asks it of a file and an octet
+   UTF-16 itself). THE ONE OWNER beside REQUIRE-DECLARED-ENCODING (internal record of 2026-11-16,
+   decision of 2026-11-16): XSD:PARSE-TO-SYMBOL-TREE asks it of a file and an octet
    vector before cxml reads them, since cxml refused UTF-8 octets declaring
    ISO-8859-1 (`Bad nesting') that the scaffold reads as Latin-1 — the
    octets are what the declaration names them (XML 1.0 §4.3.3)."
   (require-declared-encoding bytes source)
   (if (eq (%document-encoding (subseq bytes 0 (min 400 (length bytes)))) :latin-1)
-      (%as-utf8-document (sb-ext:octets-to-string bytes :external-format :latin-1))
+      (%as-utf8-document (cl-xml-vocabularies/text:decode-octets bytes :encoding :latin-1))
       bytes))
 
 (defun %document-encoding (bytes)
@@ -1841,11 +2145,24 @@
   "BYTES from START decoded as ENCODING (:UTF-16LE or :UTF-16BE), a
    SCAFFOLD-ERROR when they are not legal UTF-16 (XML 1.0 §4.3.3) — the
    decode %TO-UTF8 runs on a whole document and %ENCODING-CHUNK-TO-UTF8 on
-   each later chunk of a bounded one."
-  (handler-case (sb-ext:octets-to-string bytes :start start :external-format encoding)
-    (error ()
-      (error 'scaffold-error :message "byte sequence is not legal UTF-16 (XML 1.0 §4.3.3)"
-                             :position 0))))
+   each later chunk of a bounded one.
+
+   U+FFFE and U+FFFF are legal UTF-16 but not Chars (XML 1.0 §2.2), the
+   UTF-16 half of %UTF8-NONCHARACTER's refusal: SBCL's decoder refused
+   them as it decoded, the meet (TEXT:DECODE-OCTETS, internal record of 2026-12-10) reads them,
+   as Unicode does, so they are refused here (xmlconf o-p02fail30/31)."
+  (let ((text (handler-case (cl-xml-vocabularies/text:decode-octets bytes :start start :encoding encoding :errorp t)
+                (error ()
+                  (error 'scaffold-error :message "byte sequence is not legal UTF-16 (XML 1.0 §4.3.3)"
+                                         :position 0)))))
+    (let ((bad (position-if (lambda (c) (member (char-code c) '(#xFFFE #xFFFF))) text)))
+      (when bad
+        (error 'scaffold-error
+               :message (format nil "character #x~X is not a Char (XML 1.0 §2.2)"
+                                (char-code (char text bad)))
+               :position (+ start (* 2 (+ bad (count-if (lambda (c) (> (char-code c) #xFFFF))
+                                                        text :end bad)))))))
+    text))
 
 (defun %encoding-chunk-to-utf8 (bytes encoding source)
   "BYTES, a run of an entity whose encoding %DOCUMENT-ENCODING decided as
@@ -1857,10 +2174,10 @@
    boundaries (%WINDOW-CHARACTER-CUT), so a sequence is never split across
    two calls."
   (ecase encoding
-    (:latin-1 (sb-ext:string-to-octets (sb-ext:octets-to-string bytes :external-format :latin-1)
-                                       :external-format :utf-8))
+    (:latin-1 (cl-xml-vocabularies/text:encode-string
+               (cl-xml-vocabularies/text:decode-octets bytes :encoding :latin-1)))
     ((:utf-16le :utf-16be)
-     (sb-ext:string-to-octets (%utf16-text bytes 0 encoding) :external-format :utf-8))
+     (cl-xml-vocabularies/text:encode-string (%utf16-text bytes 0 encoding)))
     ((:utf-8 :ascii) (%require-utf8-chars (coerce bytes 'octets) source (eq encoding :ascii)))
     (:unchecked bytes)))
 
@@ -1901,20 +2218,151 @@
       (%require-declared-encoding-agrees (%declared-encoding (subseq bytes 3 (min 203 (length bytes)))) :utf-8))
     (case encoding
       (:latin-1
-       (%as-utf8-document (sb-ext:octets-to-string bytes :external-format :latin-1)))
+       (%as-utf8-document (cl-xml-vocabularies/text:decode-octets bytes :encoding :latin-1)))
       ((:utf-16le :utf-16be)
        (let ((text (%utf16-text bytes (if (member (aref bytes 0) '(#xFF #xFE)) 2 0) encoding)))
          (%require-declared-encoding-agrees
-          (%declared-encoding (sb-ext:string-to-octets (subseq text 0 (min 200 (length text)))
-                                                       :external-format '(:latin-1 :replacement #\?)))
+          (%declared-encoding (cl-xml-vocabularies/text:encode-string
+                               text :end (min 200 (length text)) :encoding :latin-1 :replacement #\?))
           :utf-16)
          (%as-utf8-document text)))
       (t
        (%encoding-chunk-to-utf8 bytes encoding source)
        bytes))))
 
+;;; THE IN-MEMORY TREE'S RECORD LIMIT (internal record of 2026-12-07). Both in-memory trees —
+;;; the scaffold a parse builds, the piece document a builder makes — number
+;;; their records with (signed-byte 32) indexes (their parent, sibling, child
+;;; and run-end columns), so one document holds at most 2^31−1 records. The
+;;; limit is the in-memory tree builder's, a sink's, not the engine's: a
+;;; streaming parse keeps one scratch row (SCAFFOLD-SCAN's ADD-RECORD under
+;;; INDEX-P NIL) and never meets it. The builder refuses the record past it
+;;; by name, IN-MEMORY-TREE-LIMIT-EXCEEDED, at its two doors: the scaffold's
+;;; column growth (SCAFFOLD-COLUMNS-GROW, reached only when the columns are
+;;; full, so a parsed record pays nothing) and PD-ADD-RECORD (one compare a
+;;; record). Before, the first index of 2^31 or more stored into a column was
+;;; a bare TYPE-ERROR from inside the builder (internal record of 2026-12-07 S1).
+(defvar *in-memory-tree-record-limit* +record-index-limit+
+  "The most records one in-memory tree (a parsed scaffold, a constructed
+   piece document) holds: +RECORD-INDEX-LIMIT+, 2^31−1, set by its
+   RECORD-INDEX record indexes (internal record of 2026-12-08: the width behind one name). Never
+   raised: the columns could not hold the index. A cell
+   lowers it (a binding, or SETF around a producer thread) to reach the
+   refusal without building two billion records.")
+
+(defvar *in-memory-tree-byte-limit* (1- (expt 2 31))
+  "The most bytes one parsed tree's source, and its decoded side buffer, may
+   hold: 2^31−1, set by the (signed-byte 32) offset and length columns that
+   index them (internal record of 2026-12-07, decision of 2026-12-07). The second quantity of
+   IN-MEMORY-TREE-LIMIT-EXCEEDED: the source is checked once a document, before
+   its scan (SCAFFOLD-COLUMNS-RESERVE), the side buffer at each of its growths
+   (%DECODED-GROW). Never raised: the columns could not hold the offset. A cell
+   lowers it to reach the refusal without a 2 GiB file.")
+
+(define-condition in-memory-tree-limit-exceeded (error)
+  ((tree :initarg :tree :reader in-memory-tree-limit-exceeded-tree
+         :documentation "Which in-memory tree refused: :PARSED (the scaffold a
+   parse builds) or :CONSTRUCTED (a piece document a builder makes).")
+   (quantity :initarg :quantity :initform :records
+             :reader in-memory-tree-limit-exceeded-quantity
+             :documentation "What passed its limit: :RECORDS (the tree's record count,
+   *IN-MEMORY-TREE-RECORD-LIMIT*), :SOURCE-BYTES (a parsed document's source) or
+   :DECODED-BYTES (its decoded side buffer), both *IN-MEMORY-TREE-BYTE-LIMIT*
+   (internal record of 2026-12-07).")
+   (limit :initarg :limit :reader in-memory-tree-limit-exceeded-limit
+          :documentation "The quantity's limit: the records, or the bytes, the tree holds at most."))
+  (:report (lambda (c stream)
+             (let ((limit (in-memory-tree-limit-exceeded-limit c)))
+               (format stream "err:XPDY0130 — in-memory tree builder: ~?; stream it instead of building it in memory (a streaming parse, SCAFFOLD-EMIT-EVENTS or OPEN-STREAM-DOCUMENT, or xsl:source-document with streamable=\"yes\")"
+                       (case (in-memory-tree-limit-exceeded-quantity c)
+                         (:source-bytes "a parsed document's source holds at most ~:d bytes (32-bit source offsets) and this one has more")
+                         (:decoded-bytes "a parsed document's decoded text (entity replacements, character references, normalized values) holds at most ~:d bytes (32-bit offsets) and this one needs more")
+                         (t "a ~a document holds at most ~:d records (~d-bit record indexes) and this one needs more"))
+                       (if (member (in-memory-tree-limit-exceeded-quantity c) '(:source-bytes :decoded-bytes))
+                           (list limit)
+                           (list (if (eq (in-memory-tree-limit-exceeded-tree c) :constructed)
+                                     "constructed"
+                                     "parsed")
+                                 limit
+                                 ;; the width, the one name's (internal record of 2026-12-08)
+                                 +record-index-bits+))))))
+  (:documentation "The in-memory tree builder's refusal of a tree past one of its
+   limits. RECORDS (internal record of 2026-12-07): one document's records are numbered by RECORD-INDEX
+   indexes, (signed-byte 32) (internal record of 2026-12-08: the width behind one name), so it holds at
+   most *IN-MEMORY-TREE-RECORD-LIMIT* (+RECORD-INDEX-LIMIT+, 2^31−1). BYTES
+   (internal record of 2026-12-07, decision of 2026-12-07): a parsed document's records index its source and its
+   decoded side buffer by (signed-byte 32) offsets and lengths, so each holds at most
+   *IN-MEMORY-TREE-BYTE-LIMIT* (2^31−1) bytes. The limits are that sink's, not the
+   engine's — a streaming parse never meets them — and the remedy the message names
+   is streaming. Its code is XPath 3.1 §2.3.1's XPDY0130 (\"limitations may exist on
+   the maximum numbers or sizes of various objects. An error must be raised if such a
+   limitation is exceeded\"), led into the message as QUOTA-EXCEEDED's is."))
+
+(defun in-memory-tree-limit-exceeded-code (condition)
+  "The error code of the in-memory tree builder's refusal: XPDY0130."
+  (declare (ignore condition))
+  "XPDY0130")
+
+(defun refuse-past-in-memory-tree-limit (tree &optional (quantity :records))
+  "Signal IN-MEMORY-TREE-LIMIT-EXCEEDED for TREE (:PARSED or :CONSTRUCTED): its
+   builder is asked for a record past *IN-MEMORY-TREE-RECORD-LIMIT*, or (QUANTITY
+   :SOURCE-BYTES or :DECODED-BYTES, internal record of 2026-12-07) a byte past
+   *IN-MEMORY-TREE-BYTE-LIMIT*."
+  (error 'in-memory-tree-limit-exceeded
+         :tree tree :quantity quantity
+         :limit (if (eq quantity :records)
+                    *in-memory-tree-record-limit*
+                    *in-memory-tree-byte-limit*)))
+
+(defvar *scan-decoded-limit* nil
+  "The bytes the decoded side buffer of the tree being built may hold, or NIL
+   when no tree is built: bound per scan by SCAFFOLD-SCAN (its INDEX-P's
+   *IN-MEMORY-TREE-BYTE-LIMIT*, NIL for a streaming scan, which keeps no offset
+   past its scratch row) and by SCAFFOLD-WITH-ATTRIBUTE-VALUES. Read only when
+   the buffer is full (%DECODED-GROW), so a byte pays nothing for it.")
+
+(defun %scan-decoded-limit (index-p)
+  "The decoded side buffer's limit for a scan: *IN-MEMORY-TREE-BYTE-LIMIT* when it
+   builds a tree (INDEX-P), NIL when it streams. Out of SCAFFOLD-SCAN so the scan's
+   complexity stays under its ceiling (crap-cc-ratchet; internal record of 2026-12-07 S4)."
+  (and index-p *in-memory-tree-byte-limit*))
+
+(defun %decoded-grow (out)
+  "OUT, a parsed document's decoded side buffer, is full: refuse when a tree is
+   being built and it already holds *SCAN-DECODED-LIMIT*'s bytes
+   (IN-MEMORY-TREE-LIMIT-EXCEEDED, :DECODED-BYTES); otherwise double it, never
+   past that limit, so a tree's buffer holds at most the limit's bytes and every
+   offset and length into it fits its (signed-byte 32) column.
+
+   THE SIDE BUFFER'S DOOR (internal record of 2026-12-07, decision of 2026-12-07). Its length is not known
+   before the scan — entity expansion (up to the entity budget), character
+   references, line ends, normalized values and the `xml' URI all write it as
+   the scan goes — so the source's once-a-document check cannot cover it. Here,
+   and not at each byte or each record's store, because this runs only when the
+   buffer is full: a compare a doubling, some thirty in a buffer's whole life."
+  (let ((limit *scan-decoded-limit*)
+        (size (array-total-size out)))
+    (when (and limit (>= (fill-pointer out) limit))
+      (refuse-past-in-memory-tree-limit :parsed :decoded-bytes))
+    (adjust-array out (let ((wanted (max 64 (* 2 size))))
+                        (if limit (min limit wanted) wanted)))))
+
+(declaim (inline %decoded-push))
+
+(defun %decoded-push (byte out)
+  "Append BYTE to OUT, a parsed document's decoded side buffer: VECTOR-PUSH-EXTEND,
+   its growth through %DECODED-GROW (the side buffer's limit, internal record of 2026-12-07). Every
+   writer of the buffer during and after a scan goes through it — SCAFFOLD-SCAN's
+   DEC, %SPACE-COLLAPSED and SCAFFOLD-WITH-ATTRIBUTE-VALUES — but the windowed
+   stream's compaction, which only shrinks it."
+  (unless (vector-push byte out)
+    (%decoded-grow out)
+    (vector-push byte out)))
+
 (defun scaffold-columns-reserve (doc byte-count)
-  "Pre-size the record columns from the source length.
+  "Pre-size the record columns from the source length: the scan's FIRST
+   reserve, which SCAFFOLD-COLUMNS-GROW replaces once the scan has seen how
+   dense the document is.
 
    Every column starts at length 0 (MAKE-I32), and ADD-RECORD pushes
    into FOURTEEN of them per record, so a 295k-record document pays
@@ -1923,26 +2371,166 @@
    one record per ~16 source bytes. Measured here on the same corpus,
    the real figure is 23 bytes/record, so /16 over-reserves by ~40% —
    the cheap direction, since the overshoot costs address space and the
-   undershoot costs another doubling of everything."
-  (let ((n (max 16 (floor byte-count 16))))
-    (dolist (column (list (sd-kinds doc) (sd-flagbits doc)
-                          (sd-parents doc) (sd-next-siblings doc)
-                          (sd-first-children doc) (sd-attr-counts doc)
-                          (sd-prefix-offs doc) (sd-prefix-lens doc)
-                          (sd-local-offs doc) (sd-local-lens doc)
-                          (sd-uri-offs doc) (sd-uri-lens doc)
-                          (sd-content-offs doc) (sd-content-lens doc)))
-      ;; destructive on an :adjustable array; fill-pointer is preserved
-      (adjust-array column n))
-    ;; The nine columns a record's push MOVES over rather than writes
-    ;; (%SCAFFOLD-PUSH-RECORD, internal record plan-0686 R4) start zero past their fill
-    ;; pointers — written here, not assumed of the allocator.
-    (dolist (column (list (sd-attr-counts doc)
-                          (sd-prefix-offs doc) (sd-prefix-lens doc)
-                          (sd-local-offs doc) (sd-local-lens doc)
-                          (sd-uri-offs doc) (sd-uri-lens doc)
-                          (sd-content-offs doc) (sd-content-lens doc)))
-      (fill (the i32simple (sb-kernel:%array-data column)) 0 :start (fill-pointer column)))))
+   undershoot costs another doubling of everything. The overshoot lasts
+   only as long as the scan: SCAFFOLD-COLUMNS-TRIM cuts every column to the
+   record count when it finishes (internal record of 2026-12-07 R1).
+
+   AT MOST 262,144 RECORDS (internal record of 2026-12-07 R3, section 4). Past that the guess
+   is not needed: the columns fill, and SCAFFOLD-COLUMNS-GROW sizes them
+   from the records made per byte read. Uncapped, the guess was the parse's
+   whole excess on text-heavy input — 312 MB of columns for text-100mb's
+   49,803 records, 3.1 bytes a byte (M5) — and on dense input the start of
+   a doubling sequence whose dropped copies outlived the scan (S15). Under
+   4 MB of input (16 × 262,144 bytes) the reserve is what it was. NOT LOWER:
+   at 65,536 (S17's first head) xmark4 (4.8 MB, 206,670 records, no
+   collection during its parse) grew twice where the guess had fitted, and
+   every dropped vector stayed in its peak, 7.4 → 9.1 bytes a byte.
+
+   NEVER PAST THE RECORD LIMIT (internal record of 2026-12-07): the reserve is at most
+   *IN-MEMORY-TREE-RECORD-LIMIT*, so the columns are full, and
+   SCAFFOLD-COLUMNS-GROW refuses, exactly at the limit.
+
+   THE SOURCE'S DOOR (internal record of 2026-12-07, decision of 2026-12-07): BYTE-COUNT, the source's
+   whole length, is known here, before the scan — a tree is built only from
+   whole octets (a WINDOW with indexing is refused, SCAFFOLD-WINDOW-INDEXED) —
+   and every source offset and length a record stores is below it. One compare
+   a document: past *IN-MEMORY-TREE-BYTE-LIMIT*, IN-MEMORY-TREE-LIMIT-EXCEEDED,
+   :SOURCE-BYTES, before a record is made."
+  (when (> byte-count *in-memory-tree-byte-limit*)
+    (refuse-past-in-memory-tree-limit :parsed :source-bytes))
+  (scaffold-columns-resize doc (min *in-memory-tree-record-limit*
+                                    (max 16 (min (floor byte-count 16) 262144)))))
+
+(defun scaffold-columns-resize (doc capacity)
+  "Each of DOC's thirteen record columns (fourteen until internal record of 2026-12-08 dropped
+   FIRST-CHILDREN) to CAPACITY entries, its records
+   kept (ADJUST-ARRAY on the adjustable column: a new data vector, the old
+   one garbage), and the nine columns a record's push MOVES over rather than
+   writes (%SCAFFOLD-PUSH-RECORD, internal record of 2026-12-01 R4) zero past their fill
+   pointers — written here, not assumed of the allocator. All thirteen share
+   one capacity, so a push never meets a full column (ADD-RECORD grows them
+   together first)."
+  (dolist (column (list (sd-kinds doc) (sd-flagbits doc)
+                        (sd-parents doc) (sd-next-siblings doc)
+                        (sd-attr-counts doc)
+                        (sd-prefix-offs doc) (sd-prefix-lens doc)
+                        (sd-local-offs doc) (sd-local-lens doc)
+                        (sd-uri-offs doc) (sd-uri-lens doc)
+                        (sd-content-offs doc) (sd-content-lens doc)))
+    ;; destructive on an :adjustable array; fill-pointer is preserved
+    (adjust-array column capacity))
+  (dolist (column (list (sd-attr-counts doc)
+                        (sd-prefix-offs doc) (sd-prefix-lens doc)
+                        (sd-local-offs doc) (sd-local-lens doc)
+                        (sd-uri-offs doc) (sd-uri-lens doc)
+                        (sd-content-offs doc) (sd-content-lens doc)))
+    ;; ATTR-COUNTS a record-index column, the eight spans i32 (internal record of 2026-12-08)
+    (fill (the (or i32simple record-index-simple) (host:%array-data column)) 0
+          :start (fill-pointer column)))
+  doc)
+
+(defun scaffold-columns-grow (doc bytes-read byte-count)
+  "DOC's columns are full: grow all fourteen at once to the records the scan's
+   density so far predicts for its whole input — the records made over
+   BYTES-READ of BYTE-COUNT, scaled, plus an eighth — and never by less than
+   an eighth nor more than 64-fold, so growth stays geometric and one
+   unrepresentative start cannot reserve without bound in a step. BYTES-READ
+   NIL (unknown) doubles. Returns DOC.
+
+   64, NOT 16 (S17, M5): from the first reserve's 262,144 records a 16-fold
+   step stops at 4.2 M, so a 100 MB dense document grew twice and its first
+   growth's 210 MB of columns, promoted before it was dropped, stayed in its
+   peak (deep-100mb 13.5 → 14.5 bytes a byte, attrs-100mb 8.3 → 10.2). 64-fold
+   reaches 16.8 M records in one step, past every document measured.
+
+   internal record of 2026-12-07 R3 (section 4, S15's census, M5). Grown by VECTOR-PUSH-EXTEND,
+   each column doubled on its own: a dense document (deep-100mb, a record per
+   6.5 bytes) outran the reserve twice, ended its scan with 25 M records of
+   capacity for 15.3 M, and kept the 22 vectors the doublings dropped — 725
+   MB, promoted before they died, so no young collection took them — beside
+   the 485 MB the trim cuts but returns only at an old collection. Those two
+   were the parse peak's whole excess over the tree (2,565 MB peak, 1,355 MB
+   fresh). Sized from the density instead, the first growth lands within an
+   eighth of the record count on uniform input, and what it drops is the
+   first reserve, a few MB.
+
+   THE RECORD LIMIT'S DOOR (internal record of 2026-12-07): the columns full at
+   *IN-MEMORY-TREE-RECORD-LIMIT* records, the next record is refused,
+   IN-MEMORY-TREE-LIMIT-EXCEEDED; below it, no growth passes it. Here, and
+   not at each record's push, because this is reached only when the columns
+   are full: a parsed record pays nothing for the limit."
+  (let ((records (fill-pointer (sd-kinds doc)))
+        (capacity (array-total-size (sd-kinds doc)))
+        (limit *in-memory-tree-record-limit*))
+    (when (>= records limit)
+      (refuse-past-in-memory-tree-limit :parsed))
+    (scaffold-columns-resize
+     doc
+     (min limit
+          (if (and bytes-read (plusp bytes-read))
+              (let ((estimate (ceiling (* records byte-count) bytes-read)))
+                (max (+ capacity (ceiling capacity 8))
+                     (min (* 64 capacity) (+ estimate (ceiling estimate 8)))))
+              (* 2 capacity))))))
+
+(declaim (inline scaffold-columns-room))
+
+(defun scaffold-columns-room (doc input-stack i n)
+  "Before a record's push: if DOC's columns are full, grow all fourteen
+   together (SCAFFOLD-COLUMNS-GROW), sized from the records made per DOCUMENT
+   byte read — inside an entity, the place the outermost one suspended the
+   document (its INPUT-STACK frame's I and N), else the scan's own I of N.
+   Out of SCAFFOLD-SCAN so the scan's complexity stays under its ceiling
+   (internal record of 2026-12-07 S18, crap-cc-ratchet); inline, so a record pays no call.
+   Returns nothing useful."
+  (let ((kinds (sd-kinds doc)))
+    (when (= (fill-pointer kinds) (array-total-size kinds))
+      (let ((outer (car (last input-stack))))
+        (scaffold-columns-grow doc (if outer (second outer) i)
+                               (if outer (third outer) n))))))
+
+(defun scaffold-columns-trim (doc)
+  "Cut each of DOC's thirteen record columns to its fill pointer, the record
+   count, IN PLACE: the scan is over (FINISH-SCAFFOLD), so the capacity past
+   it is the reserve's guess and the doubling's slack, and the scaffold is
+   read-only from here (the mutable document is a piece document, which
+   copies). Returns DOC.
+
+   internal record of 2026-12-07 R1 (internal record of 2026-12-07 F1, decision of 2026-12-07). Untrimmed, every document paid
+   SCAFFOLD-COLUMNS-RESERVE's one record per 16 input bytes — 3.1 bytes a
+   byte, 30 MB of columns for text-10mb's 4,999 records — and a denser one
+   its last doubling's slack, 2.5 M entries for 1.5 M records (80 of a
+   record's 122 bytes where 48 are used).
+
+   IN PLACE, NOT A COPY. ADJUST-ARRAY to the count allocates each exact data
+   vector and copies into it, and no collection lands between the fourteen
+   (internal record of 2026-12-07 S1, M5): 50 bytes a record at once at the end of the parse,
+   733 MB on small-100mb beside its 1.82 GB tree, where internal record of 2026-12-07 found the
+   parse's peak is what a 100 MB document dies of. So each column's data
+   vector is shrunk where it lies (HOST:%SHRINK-VECTOR, its tail returned
+   at the next collection) and its header told its new capacity and
+   dimension: nothing is allocated. Each column stays what it was —
+   adjustable, fill-pointered, I32VEC or octets — so every reader, the typed
+   pushes and VECTOR-PUSH-EXTEND see an ordinary full column. A column with
+   no slack is left alone; a displaced one (none is) is copied, and so is
+   every column on a host with no trim in place (HOST:+SHRINKS-IN-PLACE+
+   false: Clozure CL, internal record of 2026-12-12), which pays the copy's peak."
+  (dolist (column (list (sd-kinds doc) (sd-flagbits doc)
+                        (sd-parents doc) (sd-next-siblings doc)
+                        (sd-attr-counts doc)
+                        (sd-prefix-offs doc) (sd-prefix-lens doc)
+                        (sd-local-offs doc) (sd-local-lens doc)
+                        (sd-uri-offs doc) (sd-uri-lens doc)
+                        (sd-content-offs doc) (sd-content-lens doc)))
+    (let ((count (fill-pointer column)))
+      (when (< count (array-total-size column))
+        (if (or (not host:+shrinks-in-place+) (host:%array-displaced-p column))
+            (adjust-array column count)
+            (let ((data (host:%array-data column)))
+              (assert (eq data (host:%shrink-vector data count)))
+              (setf (host:%array-available-elements column) count)
+              (host:%set-array-dimension column 0 count))))))
+  doc)
 
 (declaim (inline %push-i32-column %push-u8-column))
 
@@ -1955,12 +2543,12 @@
    itself. Returns the index written."
   (declare (type (and (array (signed-byte 32) (*)) (not simple-array)) column)
            (type (signed-byte 32) value) (optimize speed))
-  (let ((k (sb-kernel:%array-fill-pointer column)))
+  (let ((k (host:%array-fill-pointer column)))
     (declare (type fixnum k))
-    (if (and (< k (sb-kernel:%array-available-elements column))
-             (not (sb-kernel:%array-displaced-p column)))
-        (progn (setf (aref (the i32simple (sb-kernel:%array-data column)) k) value
-                     (sb-kernel:%array-fill-pointer column) (1+ k))
+    (if (and (< k (host:%array-available-elements column))
+             (not (host:%array-displaced-p column)))
+        (progn (setf (aref (the i32simple (host:%array-data column)) k) value
+                     (host:%array-fill-pointer column) (1+ k))
                k)
         (vector-push-extend value column))))
 
@@ -1968,12 +2556,12 @@
   "%PUSH-I32-COLUMN for an octet column (the kinds, the flag bits)."
   (declare (type (and (array (unsigned-byte 8) (*)) (not simple-array)) column)
            (type (unsigned-byte 8) value) (optimize speed))
-  (let ((k (sb-kernel:%array-fill-pointer column)))
+  (let ((k (host:%array-fill-pointer column)))
     (declare (type fixnum k))
-    (if (and (< k (sb-kernel:%array-available-elements column))
-             (not (sb-kernel:%array-displaced-p column)))
-        (progn (setf (aref (the octets (sb-kernel:%array-data column)) k) value
-                     (sb-kernel:%array-fill-pointer column) (1+ k))
+    (if (and (< k (host:%array-available-elements column))
+             (not (host:%array-displaced-p column)))
+        (progn (setf (aref (the octets (host:%array-data column)) k) value
+                     (host:%array-fill-pointer column) (1+ k))
                k)
         (vector-push-extend value column))))
 
@@ -1986,43 +2574,76 @@
    pointer over it is the push. Full, or displaced (no column is), it takes
    VECTOR-PUSH-EXTEND and zeroes the grown tail. Returns the index pushed."
   (declare (type (and (array (signed-byte 32) (*)) (not simple-array)) column) (optimize speed))
-  (let ((k (sb-kernel:%array-fill-pointer column)))
+  (let ((k (host:%array-fill-pointer column)))
     (declare (type fixnum k))
-    (if (and (< k (sb-kernel:%array-available-elements column))
-             (not (sb-kernel:%array-displaced-p column)))
-        (setf (sb-kernel:%array-fill-pointer column) (1+ k))
+    (if (and (< k (host:%array-available-elements column))
+             (not (host:%array-displaced-p column)))
+        (setf (host:%array-fill-pointer column) (1+ k))
         (progn (vector-push-extend 0 column)
-               (fill (the i32simple (sb-kernel:%array-data column)) 0 :start (1+ k))))
+               (fill (the i32simple (host:%array-data column)) 0 :start (1+ k))))
+    k))
+
+(declaim (inline %push-record-index %bump-record-index))
+
+(defun %push-record-index (value column)
+  "%PUSH-I32-COLUMN for a RECORD-INDEX column (internal record of 2026-12-08): VALUE, a record
+   index, onto COLUMN's simple data vector while it has room, else
+   VECTOR-PUSH-EXTEND. Returns the index written."
+  (declare (type (and record-index-vector (not simple-array)) column)
+           (type record-index value) (optimize speed))
+  (let ((k (host:%array-fill-pointer column)))
+    (declare (type fixnum k))
+    (if (and (< k (host:%array-available-elements column))
+             (not (host:%array-displaced-p column)))
+        (progn (setf (aref (the record-index-simple (host:%array-data column)) k) value
+                     (host:%array-fill-pointer column) (1+ k))
+               k)
+        (vector-push-extend value column))))
+
+(defun %bump-record-index (column)
+  "%BUMP-I32-COLUMN for a RECORD-INDEX column (internal record of 2026-12-08): a push of 0
+   without the write, the tail past the fill pointer being zero already; full
+   or displaced, VECTOR-PUSH-EXTEND and the grown tail zeroed. Returns the
+   index pushed."
+  (declare (type (and record-index-vector (not simple-array)) column) (optimize speed))
+  (let ((k (host:%array-fill-pointer column)))
+    (declare (type fixnum k))
+    (if (and (< k (host:%array-available-elements column))
+             (not (host:%array-displaced-p column)))
+        (setf (host:%array-fill-pointer column) (1+ k))
+        (progn (vector-push-extend 0 column)
+               (fill (the record-index-simple (host:%array-data column)) 0 :start (1+ k))))
     k))
 
 (defun %scaffold-push-record (doc kind flags parent)
-  "Append one record to DOC's fourteen columns — KIND, FLAGS, PARENT, no
-   sibling or child yet, no attributes, every span empty — and return its
-   index: SCAFFOLD-SCAN's ADD-RECORD, once a record.
+  "Append one record to DOC's thirteen columns — KIND, FLAGS, PARENT, no
+   sibling yet, no attributes, every span empty — and return its index:
+   SCAFFOLD-SCAN's ADD-RECORD, once a record. No first child is stored
+   (internal record of 2026-12-08, decision of 2026-12-08: SD-FIRST-CHILD derives it); the history
+   below counts the fourteen columns there were.
 
-   TYPED PUSHES (internal record plan-0680 R1, decision 1165). The columns are adjustable
+   TYPED PUSHES (internal record of 2026-12-01 R1, decision of 2026-11-30). The columns are adjustable
    vectors with fill pointers, so each of the fourteen VECTOR-PUSH-EXTENDs
    this replaces was a full call down the generic array path — about 515
    instructions of a 3,077-instruction record on xmark4, the largest single
-   site of the parse (the parse 0.833x without them, internal record plan-0680 S1). Each
+   site of the parse (the parse 0.833x without them, internal record of 2026-12-01 S1). Each
    push here writes the column's simple data vector and moves its header's
    fill pointer, so every column, fill pointer and growth is what
    VECTOR-PUSH-EXTEND would have made it.
 
-   FIVE WRITES, NINE MOVES (internal record plan-0686 R4, decision 1174). Nine of the
+   FIVE WRITES, NINE MOVES (internal record of 2026-12-01 R4, decision of 2026-12-01). Nine of the
    fourteen start a record at zero — the attribute count and the four
    spans — and their tails past the fill pointer are zero already
    (SCAFFOLD-COLUMNS-RESERVE, %BUMP-I32-COLUMN), so those nine only move
    their fill pointers: xmark4's parse 0.6% fewer instructions but 7% less
-   wall time (internal record plan-0686 S1 round 3), the nine stores a record being memory
+   wall time (internal record of 2026-12-01 S1 round 3), the nine stores a record being memory
    traffic more than instructions."
   (declare (type scaffold-document doc) (optimize speed))
   (%push-u8-column kind (sd-kinds doc))
   (%push-u8-column flags (sd-flagbits doc))
-  (%push-i32-column parent (sd-parents doc))
-  (%push-i32-column -1 (sd-next-siblings doc))
-  (%push-i32-column -1 (sd-first-children doc))
-  (%bump-i32-column (sd-attr-counts doc))
+  (%push-record-index parent (sd-parents doc))
+  (%push-record-index -1 (sd-next-siblings doc))
+  (%bump-record-index (sd-attr-counts doc))
   (%bump-i32-column (sd-prefix-offs doc))
   (%bump-i32-column (sd-prefix-lens doc))
   (%bump-i32-column (sd-local-offs doc))
@@ -2092,8 +2713,8 @@
                     return (cdddr entry))
             ;; :START/:END, not a displaced array — see SD-STRING for
             ;; the quadratic a displaced array over one buffer costs.
-            (let ((s (sb-ext:octets-to-string bytes :start off :end (+ off len)
-                                                    :external-format :utf-8)))
+            (let ((s (cl-xml-vocabularies/text:decode-octets bytes :start off :end (+ off len)
+                                                                   :errorp t)))
               ;; the name's own octets, not the buffer they were seen in:
               ;; a bounded reader's buffers are dropped as it moves on
               ;; (OCTET-WINDOW, 2026-10-21), and an entry holding one held
@@ -2237,9 +2858,9 @@
                                  ""
                                  ;; :START/:END, not a displaced array —
                                  ;; see SD-STRING.
-                                 (sb-ext:octets-to-string
+                                 (cl-xml-vocabularies/text:decode-octets
                                   bytes :start voff :end (+ voff vlen)
-                                  :external-format :utf-8))))))
+                                  :errorp t))))))
                raw)
        symbol)
       symbol)))
@@ -2257,11 +2878,11 @@
                      (%event-uri bytes scopes doc poff plen nil)
                      symbol)))
 
-;;; THE GUARDS (internal record plan-0686 R5, decision 1174). Each emit point of SCAFFOLD-
+;;; THE GUARDS (internal record of 2026-12-01 R5, decision of 2026-12-01). Each emit point of SCAFFOLD-
 ;;; SCAN calls one of these, INLINE: a scan with no handler pays one NIL
 ;;; test and no call — the calls to the global bodies above, each passing
 ;;; up to ten arguments only to return at its own NIL test, were 2.5% of a
-;;; parse of xmark4 (internal record plan-0686 S1 round 3; internal record plan-0680 F4 measured them a
+;;; parse of xmark4 (internal record of 2026-12-01 S1 round 3; internal record of 2026-12-01 F4 measured them a
 ;;; floor of 1.5% to 2.5%). The bodies stay global functions for the reason
 ;;; the note above gives: an inline guard evaluates its arguments only past
 ;;; its test and closes over nothing, so the scan's state stays out of any
@@ -2380,10 +3001,12 @@
 
 (defun %window-reader (input)
   "(values READ CLOSE LENGTH) over INPUT, a pathname (an open file, closed
-   by CLOSE) or an octet vector (read from in place)."
+   by CLOSE) or an octet vector (read from in place). The file is opened
+   for any thread (HOST:OPEN-SHARED): a streaming parse's producer thread
+   reads and closes it."
   (etypecase input
     (pathname
-     (let ((in (open input :element-type '(unsigned-byte 8))))
+     (let ((in (host:open-shared input :element-type '(unsigned-byte 8))))
        (values (lambda (buffer start end) (read-sequence buffer in :start start :end end))
                (lambda () (close in))
                (file-length in))))
@@ -2718,7 +3341,7 @@
                  (loop for k from off below (+ off len)
                        do (vector-push-extend (aref bytes k) live)))))
         (dolist (f stack)
-          ;; an open element's frame, a simple vector (internal record plan-0686 R2):
+          ;; an open element's frame, a simple vector (internal record of 2026-12-01 R2):
           ;; its name spans at 3 to 6, their buffer at 7
           (when (eq (svref f 7) bytes)
             (setf (svref f 3) (move (svref f 3) (svref f 4))
@@ -2851,7 +3474,7 @@
    §2.3), judged by the one implementation of those productions
    (CL-XML-VOCABULARIES/XML-NAMES). Malformed UTF-8 has already been
    refused at the door (%REQUIRE-UTF8-CHARS)."
-  (let ((s (sb-ext:octets-to-string bytes :start start :end end :external-format :utf-8)))
+  (let ((s (cl-xml-vocabularies/text:decode-octets bytes :start start :end end :errorp t)))
     (loop for c across s
           for first = t then nil
           unless (if first
@@ -2935,7 +3558,7 @@
    (NameChar)*'), %REQUIRE-XML-NAME: true when it holds an octet the table
    does not vouch for, or does not start with a NameStartChar.
 
-   ONE WALK, ONE TABLE (internal record plan-0686 R1, decision 1174). SCAFFOLD-SCAN's QNAME
+   ONE WALK, ONE TABLE (internal record of 2026-12-01 R1, decision of 2026-12-01). SCAFFOLD-SCAN's QNAME
    walked the name testing each octet against eight delimiters with MEMBER,
    then %REQUIRE-XML-NAME walked it again through +ASCII-NAME-CLASS+: 5% of
    a parse of xmark4, the name octets read twice. +NAME-OCTET-CLASS+ answers
@@ -2945,7 +3568,7 @@
    NameChar, a first octet no NameStartChar) goes to %REQUIRE-XML-NAME
    whole (%REQUIRE-JUDGED-XML-NAME), its refusal, message and position as
    before. Route A's scan takes the name's end by memchr3 and never asks the
-   second question at all (internal record plan-0680 s1-route-a.txt); this asks it, of the
+   second question at all (internal record of 2026-12-01 s1-route-a.txt); this asks it, of the
    octets it concerns, in the walk that finds the end."
   (declare (type octets bytes) (type fixnum i n) (optimize speed))
   (let ((tbl +name-octet-class+) (start i) (colon -1) (judge nil))
@@ -3111,7 +3734,7 @@
    end tag needs no scan and no validation; anything else — a mismatch, an
    entity's buffer, a window's edge, nothing open — answers NIL and the
    scan takes QNAME's full path and its errors. A call, so SCAFFOLD-SCAN's
-   branches stay at its ceiling (internal record plan-0676 R1: the scan, the re-validation
+   branches stay at its ceiling (internal record of 2026-11-30 R1: the scan, the re-validation
    and the comparison were all paid at every end tag)."
   (declare (type octets bytes) (type fixnum i n))
   (let ((frame (first stack)))
@@ -3136,7 +3759,7 @@
    (OPEN-POFF..OPEN-LLEN in OPEN-BUFFER)? XML 1.0 §3 [WFC: Element Type
    Match]. CONFIRMED: %CONFIRMED-CLOSE-END answered, comparing these very
    octets, and the spans are the open element's own — true without a
-   compare (internal record plan-0686 R3, internal record plan-0680 R2: SCAN-CLOSE-TAG's two SLICES-EQUAL
+   compare (internal record of 2026-12-01 R3, internal record of 2026-12-01 R2: SCAN-CLOSE-TAG's two SLICES-EQUAL
    after the confirmation were 0.6% of xmark4's parse). A call, so
    SCAFFOLD-SCAN's own branches do not grow."
   (or confirmed
@@ -3147,7 +3770,7 @@
   "Refuse a reference that would open a forty-first nested entity
    (INPUT-STACK the entities open), through FAIL. SCAFFOLD-SCAN's PUSH-INPUT
    asked it inline; a call keeps that function's branches at its ceiling,
-   which internal record plan-0676 R1's end-tag confirmation needed one of."
+   which internal record of 2026-11-30 R1's end-tag confirmation needed one of."
   (when (> (length input-stack) 40)
     (funcall fail "entity nesting too deep")))
 
@@ -3267,8 +3890,8 @@
               for b = (aref buffer k)
               do (if (= b 32)
                      (setf pending (> (fill-pointer out) start))
-                     (progn (when pending (vector-push-extend 32 out) (setf pending nil))
-                            (vector-push-extend b out))))
+                     (progn (when pending (%decoded-push 32 out) (setf pending nil))
+                            (%decoded-push b out))))
         (values start (- (fill-pointer out) start) t))))
 
 (defun %xml-id-normalized (doc bytes apoff aplen aloff allen voff vlen vdec)
@@ -3432,7 +4055,7 @@
   (declare (type (simple-array (unsigned-byte 8) (*)) bytes) (type fixnum i n))
   (let ((k (+ i 5)) (pairs '()) (spans '()))
     (flet ((skip-ws () (loop while (and (< k n) (member (aref bytes k) '(32 10 9 13))) do (incf k)))
-           (text (s e) (sb-ext:octets-to-string bytes :start s :end e :external-format :latin-1)))
+           (text (s e) (cl-xml-vocabularies/text:decode-octets bytes :start s :end e :encoding :latin-1)))
       (loop
         (let ((ws-start k))
           (skip-ws)
@@ -3564,7 +4187,7 @@
    or NIL when none is declared)? UTF-8 and its ASCII subset, and
    ISO-8859-1, under their aliases; every other name is refused by
    %SCAN-XML-DECLARATION (`declared encoding … is not supported'). The one
-   list (internal record plan-0318, decision 509): the scanner asks it, and so does
+   list (internal record of 2026-11-16, decision of 2026-11-15): the scanner asks it, and so does
    REQUIRE-DECLARED-ENCODING, the judgment a reader other than the scanner
    borrows."
   (or (null name)
@@ -3682,7 +4305,7 @@
    the DTD-default helpers beside it can share it."
   (declare (type fixnum off1 len1 off2 len2))
   ;; the SAME span is equal without a byte read — an end tag confirmed
-  ;; against its open element compares the element's own spans (internal record plan-0676 R1)
+  ;; against its open element compares the element's own spans (internal record of 2026-11-30 R1)
   (and (= len1 len2)
        (or (and (eq buf1 buf2) (= off1 off2))
            (loop for k of-type fixnum below len1
@@ -3735,7 +4358,7 @@
           (when (= start end) (bad "an empty item"))
           (if (eq kind :name)
               (%require-xml-name bytes start end fail)
-              (loop for c across (sb-ext:octets-to-string bytes :start start :end end :external-format :utf-8)
+              (loop for c across (cl-xml-vocabularies/text:decode-octets bytes :start start :end end :errorp t)
                     unless (cl-xml-vocabularies/xml-names:name-char-p c)
                       do (bad (format nil "U+~4,'0X, which is not a NameChar, in a Nmtoken" (char-code c)))))
           (when *dtd-model* (push (%dtd-source-string bytes start (- end start)) items))
@@ -3912,7 +4535,7 @@
    to one is EXTERNAL-RESOURCE-UNTRUSTED. A caller GRANTS it by binding it T
    around the parse, as fn:put's writes are granted through
    *TRUST-EXPATH-FILE* — the conformance harnesses do, and the engine's own
-   CLDR data is parsed at T (decision 716, internal record plan-0442, closing internal record plan-0433's
+   CLDR data is parsed at T (decision of 2026-11-21, internal record of 2026-11-21, closing internal record of 2026-11-21's
    external-entity door; T by default until then). The doors with a
    trust-external option bind it — fn:doc,
    fn:doc-available, fn:parse-xml, XSLT's fn:document (spec:fn-40#func-doc “fn:doc” and
@@ -3925,11 +4548,11 @@
   "True inside an ENGINE door that turns a refused fetch
    (EXTERNAL-RESOURCE-UNTRUSTED) into its own error — FN::%WITH-EXTERNAL-TRUST,
    fn:doc's, fn:parse-xml's, document()'s and XLink's, binds it, and so does
-   fn:collection's member read (FN::%COLLECTION-MEMBER-NODE, internal record plan-0460,
-   decision 738). A host door
+   fn:collection's member read (FN::%COLLECTION-MEMBER-NODE, internal record of 2026-11-22,
+   decision of 2026-11-22). A host door
    (CALL-WITH-REFUSAL-AS-ERROR: DOM:PARSE-XML among them) reached inside one
    lets the refusal go on to it as itself; outside every one, it raises
-   err:FODC0016 (internal record plan-0453, decision 726).")
+   err:FODC0016 (internal record of 2026-11-22, decision of 2026-11-21).")
 
 (defvar *trust-expath-file* nil
   "Whether the optional EXPath File module (cl-xml-vocabularies/expath-file)
@@ -3964,7 +4587,7 @@
    or opt-in (delivery needs :DELIVER-RESULTS) and open by the project's
    written policy (SECURITY.md); the cell is what a host closes them with.
    fn:transform and fn:load-xquery-module bind it NIL for untrusted nested
-   code (their 4.0 `trusted' option). internal record plan-0147, review decision 35
+   code (their 4.0 `trusted' option). internal record of 2026-11-09, review decision of 2026-11-09
    (David, 2026-11-09).")
 
 (defvar *trust-environment* t
@@ -3980,8 +4603,8 @@
    functions such as environment-variable, available-environment-variables'
    among the external-resource capabilities, and untrusted code has `No
    external resources … other than those in the caller's resource
-   allow-list' (decision 519, internal record plan-0324, reversing the environment half of
-   decision 77a: QT4 fn-load-xquery-module-524, -525).")
+   allow-list' (decision of 2026-11-15, internal record of 2026-11-15, reversing the environment half of
+   decision of 2026-11-09: QT4 fn-load-xquery-module-524, -525).")
 
 (defun %normalized-path-string (absolute)
   "The absolute native path string ABSOLUTE with empty and `.' components
@@ -4042,7 +4665,7 @@
     message reads it as before, and a caller that turns ANY error into an
     answer — SPARQL FROM's loader, whose unloadable IRI is an empty graph —
     can tell a trust refusal from a missing file and let it through
-    (internal record plan-0161, decision 78)."))
+    (internal record of 2026-11-09, decision of 2026-11-10)."))
 
 (defun refuse-untrusted-path (trust path function cell)
   "THE PATH TRUST DOOR, shared by the NIL / T / directory trust cells
@@ -4052,8 +4675,8 @@
    naming FUNCTION and CELL. Called before the file system is touched for
    that path; returns PATH. The report names the reference as the caller
    gave it and the cell, never the trusted root: it can reach a remote
-   caller (internal record plan-0147, review decisions 35 and 38). The condition is
-   PATH-UNTRUSTED, a SIMPLE-ERROR (internal record plan-0161)."
+   caller (internal record of 2026-11-09, review decisions of 2026-11-09 and 2026-11-09). The condition is
+   PATH-UNTRUSTED, a SIMPLE-ERROR (internal record of 2026-11-09)."
   (unless (trust-admits-path-p trust path)
     (error 'path-untrusted
            :format-control "err:FODC0016 — ~a: ~a"
@@ -4074,13 +4697,13 @@
    *TRUST-EXPATH-FILE* and *TRUST-ENVIRONMENT* all NIL. What the caller made
    available — its resolver, its mirror, its available documents — is asked
    before any cell, and stays available. Binding NIL can only narrow, so
-   trust is never widened, however deep the nesting (internal record plan-0147, review
-   decision 36). The ENVIRONMENT is narrowed with the rest: untrusted code
-   sees no environment variables (*TRUST-ENVIRONMENT*; decision 519,
-   internal record plan-0324, which reverses decision 77a's `the environment is kept'). A
+   trust is never widened, however deep the nesting (internal record of 2026-11-09, review
+   decision of 2026-11-09). The ENVIRONMENT is narrowed with the rest: untrusted code
+   sees no environment variables (*TRUST-ENVIRONMENT*; decision of 2026-11-15,
+   internal record of 2026-11-15, which reverses decision of 2026-11-09's `the environment is kept'). A
    function item the nested code hands back is marked by its caller's door
    (FN::MARK-UNTRUSTED-FUNCTION-ITEMS), so it runs here too whenever it is
-   invoked (decision 77b)."
+   invoked (decision of 2026-11-09)."
   (if trusted
       (funcall thunk)
       (let ((*trust-local-files* nil)
@@ -4092,20 +4715,20 @@
 (defun current-code-trust ()
   "The trust the executing code holds, as CALL-WITH-CODE-TRUST restores it:
    the four cells CALL-WITH-NESTED-CODE-TRUST narrows, as they stand — the
-   environment's among them since decision 519 (internal record plan-0324). The key the
+   environment's among them since decision of 2026-11-15 (internal record of 2026-11-15). The key the
    execution-scope document cache files a document under carries it
-   (FN::DOCUMENTS-BY-URI-KEY, decision 518).
+   (FN::DOCUMENTS-BY-URI-KEY, decision of 2026-11-15).
    spec:xquery-40#id-security-resources “External Resources and Security”:
    `The static context includes a boolean property called trusted' — trust
    belongs to the code, so a door between trusted and untrusted code takes
-   the caller's with a function item the caller hands in (internal record plan-0316)."
+   the caller's with a function item the caller hands in (internal record of 2026-11-15)."
   (list *trust-local-files* *trust-external* *trust-expath-file* *trust-environment*))
 
 (defun call-with-code-trust (trust thunk)
   "THUNK run with the cells as CURRENT-CODE-TRUST answered TRUST: the trust
    of the code that made a function item, restored when that item runs
    inside code another door narrowed. Never wider than the caller that
-   captured it held (internal record plan-0316). An engine entry point (internal record plan-0384):
+   captured it held (internal record of 2026-11-15). An engine entry point (internal record of 2026-11-19):
    outside every engine scope it re-enters itself inside WITH-ENGINE-SCOPE."
   (enter-engine-scope call-with-code-trust (call-with-code-trust trust thunk))
   (destructuring-bind (local external expath environment) trust
@@ -4119,7 +4742,7 @@
   ((what :initarg :what :reader external-resource-untrusted-what)
    (path :initarg :path :reader external-resource-untrusted-path)
    ;; the code a door raises it under: FODC0016, or a subclass's own
-   ;; (SYSTEM-IDENTIFIER-UNBASED's FODC0002; internal record plan-0460)
+   ;; (SYSTEM-IDENTIFIER-UNBASED's FODC0002; internal record of 2026-11-22)
    (code :initarg :code :initform "FODC0016" :reader external-resource-refusal-code))
   (:report (lambda (c s)
              (format s "the ~a ~s is an external resource, and trust-external is not true"
@@ -4147,11 +4770,11 @@
   (:documentation "A RELATIVE system identifier read where there is no base
    URI — a string or octets parsed with no LOCATION, an XPath whose static
    base is absent — so %RESOLVE-SYSTEM-ID answered it as written: nothing
-   to resolve it against, and nothing opened. Until internal record plan-0460 it was opened
+   to resolve it against, and nothing opened. Until internal record of 2026-11-22 it was opened
    against *DEFAULT-PATHNAME-DEFAULTS*, the process's directory, which is
    no document's (granted, a document read a file beside the PROCESS), or
    fell back unnamed (an external subset, a parameter entity). Refused by
-   name at every trust (decision 737), err:FODC0002 at the door — the code
+   name at every trust (decision of 2026-11-22), err:FODC0002 at the door — the code
    F&O 3.1 §14.6.1 (fn:doc) gives a relative URI reference `supplied, and
    the base-URI property in the static context is absent'. A subclass of
    EXTERNAL-RESOURCE-UNTRUSTED, so it takes that refusal's road to its door
@@ -4167,7 +4790,7 @@
    SYSTEM-IDENTIFIER-UNBASED, before any trust is asked (what cannot be
    located is no question of trust) and after the scheme (what is never
    fetched is no question of a base). An empty identifier is left to the
-   caller's own fallback, as before (internal record plan-0460, decision 737)."
+   caller's own fallback, as before (internal record of 2026-11-22, decision of 2026-11-22)."
   (when (and (plusp (length path))
              (not (%uri-scheme-p path))
              (char/= (char path 0) #\/))
@@ -4186,14 +4809,14 @@
    is asked FIRST: what is never fetched is no question of trust, so an
    XHTML DOCTYPE naming an http: DTD is the same fallback at every trust —
    asked second, it made every such document unparseable once the trust's
-   default was closed (internal record plan-0442 S0). Between the two, a RELATIVE path —
+   default was closed (internal record of 2026-11-21 S0). Between the two, a RELATIVE path —
    an identifier with no base to resolve against — is refused by name,
    SYSTEM-IDENTIFIER-UNBASED (FODC0002 at its door), granted or not: it
-   was opened against the process's directory (internal record plan-0460, decision 737)."
+   was opened against the process's directory (internal record of 2026-11-22, decision of 2026-11-22)."
   (when (%uri-scheme-p path)
     (funcall fail (format nil "~a ~s is not a local file — not fetched" what path)))
   ;; a relative PATH had no base to resolve against: refused by name at
-  ;; every trust, never opened against the process's directory (internal record plan-0460)
+  ;; every trust, never opened against the process's directory (internal record of 2026-11-22)
   (refuse-unbased-system-id path)
   (unless *trust-external*
     (error 'external-resource-untrusted :what what :path path))
@@ -4246,14 +4869,14 @@
    not supported'); otherwise under *TRUST-EXTERNAL* NIL the fetch is
    refused, EXTERNAL-RESOURCE-UNTRUSTED naming the file by its name only;
    granted, NIL. SYSTEM-ID is read by its printed form (cxml hands a
-   PURI:URI), so this layer carries no XML library (internal record plan-0453, decision
+   PURI:URI), so this layer carries no XML library (internal record of 2026-11-22, decision
    726: XSD:PARSE-TO-SYMBOL-TREE and NAV:PARSE-FILE-TO-STP fetched an
    external subset whatever the trust said)."
   (declare (ignore public-id))
   ;; a relative one cxml would open against the process's directory —
   ;; asked of the identifier as cxml prints it, before the file: prefix is
   ;; taken off: cxml's file URI has the host `+' (file://+/abs/path), which
-  ;; would read as relative without its scheme (internal record plan-0460)
+  ;; would read as relative without its scheme (internal record of 2026-11-22)
   (refuse-unbased-system-id (princ-to-string system-id))
   (let ((path (%resolve-system-id (princ-to-string system-id) nil)))
     (unless (or (%uri-scheme-p path) *trust-external*)
@@ -4270,15 +4893,15 @@
    the trust-external option is not set to true'). Raised from the handler,
    where the condition is signalled, so no error-to-fallback handler inside
    the parse sees it; inside the parse it stays the SERIOUS-CONDITION it is
-   (internal record plan-0442). Inside an ENGINE door (*ENGINE-REFUSAL-DOOR*: fn:doc's
+   (internal record of 2026-11-21). Inside an ENGINE door (*ENGINE-REFUSAL-DOOR*: fn:doc's
    FN::%WITH-EXTERNAL-TRUST) the refusal goes on to that door as itself,
    past the error-to-fallback handlers between — XLink's linkbase parse
    has one, and an ERROR raised here would be swallowed there as `not
-   well-formed'. internal record plan-0453, decision 726: DOM:PARSE-XML, a transform's
+   well-formed'. internal record of 2026-11-22, decision of 2026-11-21: DOM:PARSE-XML, a transform's
    principal source and the cxml parses let it escape as itself, past
    every handler for ERROR. An unbased system identifier
    (SYSTEM-IDENTIFIER-UNBASED) is raised under its own code,
-   `err:FODC0002 — DOOR: REPORT' (internal record plan-0460, decision 737)."
+   `err:FODC0002 — DOOR: REPORT' (internal record of 2026-11-22, decision of 2026-11-22)."
   (if *engine-refusal-door*
       (funcall thunk)
       (handler-bind ((external-resource-untrusted
@@ -4295,7 +4918,7 @@
          (keyword-p (w) (and (<= (+ i (length w)) n)
                              (loop for c across w for k from i
                                    always (= (aref bytes k) (char-code c)))))
-         (text (start end) (sb-ext:octets-to-string bytes :start start :end end :external-format :utf-8)))
+         (text (start end) (cl-xml-vocabularies/text:decode-octets bytes :start start :end end :errorp t)))
     (flet ((literal ()
              (unless (and (< i n) (member (aref bytes i) '(34 39)))
                (funcall fail "entity declaration: a quoted system or public identifier expected"))
@@ -4526,7 +5149,7 @@
         (cons (list uri start end) ranges)
         ranges)))
 
-(defvar *slice-entity-bases* (make-hash-table :test 'eq :weakness :key)
+(defvar *slice-entity-bases* (host:make-hash-table* :test 'eq :weakness :key)
   "Scaffold document → (record index → absolute URI) for each element or
    processing instruction an EXTERNAL entity began — ENTITY-BASE-URI's
    answer for a slice node. Weak on the document, like every side table
@@ -4546,7 +5169,7 @@
         (destructuring-bind (uri start end) range
           (loop for k from start below (min end (fill-pointer (sd-kinds doc)))
                 when (and (member (aref (sd-kinds doc) k) (list +kind-element+ +kind-pi+))
-                          (< (aref (sd-parents doc) k) start))
+                          (< (sd-parent doc k) start))
                   do (setf (gethash k table) uri))))
       (setf (gethash doc *slice-entity-bases*) table))))
 
@@ -4566,7 +5189,7 @@
    copies them (SD-SOURCE-VERBATIM-P). What the document has in a side table it
    has too: its base URI, its unparsed entities, its entities' bases, and the
    typed values the validation kept, each already its normalized value's
-   (internal record plan-0682). internal record plan-0753."
+   (internal record of 2026-12-01). internal record of 2026-12-04."
   (let* ((doc (sn-document node))
          (copy (copy-structure doc))
          (kept (gethash doc (%typed-value-table)))
@@ -4581,15 +5204,22 @@
             (sd-flagbits copy) (own (sd-flagbits doc))
             (sd-content-strings copy) (copy-seq (sd-content-strings doc))
             (sd-type-ids copy) (copy-seq (sd-type-ids doc))
-            (sd-wrappers copy) (make-array (length (sd-wrappers doc)) :initial-element nil)))
+            ;; The content strings above stay STRONG (COPY-SEQ of the weak
+            ;; cache is a plain vector): the validated values below are kept as
+            ;; the copy's own strings for its life, as before internal record of 2026-12-07 R2. Its
+            ;; wrappers are weak like the document's, its document node its own.
+            (sd-wrappers copy) (scaffold-wrapper-cache (length (sd-wrappers doc)))
+            (sd-document-node copy) nil))
     (loop for (attribute . string) in values
           for i = (sn-index attribute)
-          for octets = (sb-ext:string-to-octets string :external-format :utf-8)
+          for octets = (cl-xml-vocabularies/text:encode-string string)
           do (setf (aref (sd-content-offs copy) i) (fill-pointer decoded)
                    (aref (sd-content-lens copy) i) (length octets)
                    (aref (sd-flagbits copy) i) (logior (aref (sd-flagbits copy) i) +sd-flag-decoded-content+)
                    (svref (sd-content-strings copy) i) string)
-             (loop for o across octets do (vector-push-extend o decoded)))
+             ;; through the side buffer's door: the copy is a parsed tree too (internal record of 2026-12-07)
+             (let ((*scan-decoded-limit* *in-memory-tree-byte-limit*))
+               (loop for o across octets do (%decoded-push o decoded))))
     (setf (aref (sd-flagbits copy) 0) (logior (aref (sd-flagbits copy) 0) +sd-flag-stripped+))
     (when (and kept (eq (car kept) (sd-type-ids doc)))
       (keep-typed-values copy (cdr kept)))
@@ -4622,8 +5252,8 @@
            (element-only (and (< spec end) (= (aref bytes spec) 40)               ; (
                               (let ((k (skip-ws (1+ spec))))
                                 (not (and (< k end) (= (aref bytes k) 35))))))   ; #PCDATA
-           (name (sb-ext:octets-to-string bytes :start name-start :end name-end
-                                                :external-format :utf-8))
+           (name (cl-xml-vocabularies/text:decode-octets bytes :start name-start :end name-end
+                                                               :errorp t))
            (table (or table (make-hash-table :test 'equal))))
       (setf (gethash name table)
             (cond ((nth-value 1 (gethash name table)) :multiple)
@@ -4656,9 +5286,9 @@
                   (poff (svref frame 3)) (plen (svref frame 4)) (loff (svref frame 5))
                   (llen (svref frame 6)) (buffer (svref frame 7)))
              (eq :element-only
-                 (gethash (sb-ext:octets-to-string buffer :start (if (zerop plen) loff poff)
-                                                          :end (+ loff llen)
-                                                          :external-format :utf-8)
+                 (gethash (cl-xml-vocabularies/text:decode-octets buffer :start (if (zerop plen) loff poff)
+                                                                         :end (+ loff llen)
+                                                                         :errorp t)
                           element-decls))))))
 
 (defun %attlist-remember (table bytes noff nlen apoff aplen aloff allen quote-pos tokenized)
@@ -4842,7 +5472,7 @@
                             ((and hex (<= 97 b 102)) (- b 87))
                             (t (funcall fail "malformed character reference"))))))
     (%require-xml-1.0-char value hex fail)
-    (sb-ext:string-to-octets (string (code-char value)) :external-format :utf-8)))
+    (cl-xml-vocabularies/text:encode-string (string (code-char value)))))
 
 (defun %find-semicolon (buffer from limit)
   "The `;' ending an entity or character reference whose name begins at
@@ -4860,7 +5490,7 @@
 (defun %entity-name-string (start end buffer)
   "The entity name at START..END of BUFFER, as a string.
    MOVED-FROM rev:cl-xml-vocabularies@837121bdbaded79056e04ae5cf24c26bedad34c0/src/dom/scaffold.lisp#local(cl-xml-vocabularies/dom::scaffold-scan entity-name-string)"
-  (sb-ext:octets-to-string (coerce (subseq buffer start end) 'octets) :external-format :utf-8))
+  (cl-xml-vocabularies/text:decode-octets buffer :start start :end end :errorp t))
 
 (defstruct (dtd-cursor (:conc-name dc-))
   "Where the DOCTYPE scan is: the document's BYTES, the position I, the end
@@ -4897,7 +5527,7 @@
                      (source (dc-source ,c)) (decls (dc-decls ,c)))
      (macrolet ((matches (pattern)
                   (check-type pattern string)
-                  (list '%dtd-matches ',c (sb-ext:string-to-octets pattern :external-format :utf-8))))
+                  (list '%dtd-matches ',c (cl-xml-vocabularies/text:encode-string pattern))))
        (flet ((fail (message) (%dtd-fail ,c message)))
          (declare (ignorable #'fail))
          ,@body))))
@@ -5101,7 +5731,7 @@
               (%dtd-model-note :entity
                                (make-dtd-entity-decl
                                 :name name :origin (%dtd-model-origin)
-                                :value (sb-ext:octets-to-string replacement :external-format :utf-8))))
+                                :value (cl-xml-vocabularies/text:decode-octets replacement :errorp t))))
             ;; §4.2 @first-declaration-wins: the FIRST declaration of a
             ;; name wins; a later one for the same name is not an error and
             ;; is simply ignored.
@@ -5120,7 +5750,7 @@
    read it through)."
   (if (zerop len)
       ""
-      (sb-ext:octets-to-string bytes :start off :end (+ off len) :external-format :utf-8)))
+      (cl-xml-vocabularies/text:decode-octets bytes :start off :end (+ off len) :errorp t)))
 
 (defun %dtd-require-ws (c what &optional (section "§3.3"))
   "Step past white space at cursor C, refusing when there is none: the
@@ -5164,7 +5794,7 @@
         while k
         unless (and (< (1+ k) end) (= (aref bytes (1+ k)) 35))  ; &# is a character reference
           do (let* ((semi (or (position 59 bytes :start k :end end) end))
-                    (name (sb-ext:octets-to-string bytes :start (1+ k) :end semi :external-format :utf-8)))
+                    (name (cl-xml-vocabularies/text:decode-octets bytes :start (1+ k) :end semi :errorp t)))
                (cond ((member name '("amp" "lt" "gt" "apos" "quot") :test #'string=))
                      ((or (assoc name (decls-external-uris decls) :test #'string=)
                           (assoc name (decls-unusable decls) :test #'string=))
@@ -5507,7 +6137,7 @@
                           (return-from %decl-text
                             (if (stringp seq)
                                 (subseq seq start end)
-                                (sb-ext:octets-to-string seq :start start :end end :external-format :utf-8)))))))
+                                (cl-xml-vocabularies/text:decode-octets seq :start start :end end :errorp t)))))))
                (incf k)))
     nil))
 
@@ -5717,7 +6347,7 @@
    (`</'), :PI (`<?'), :COMMENT, :CDATA or :DOCTYPE (`<!--', `<![CDATA[',
    `<!DOCTYPE'), else :START — a start tag, or what SCAN-OPEN-TAG refuses.
 
-   TOLD BY THE OCTET AFTER THE `<' (internal record plan-0680 R2, decision 1165). The scan's
+   TOLD BY THE OCTET AFTER THE `<' (internal record of 2026-12-01 R2, decision of 2026-11-30). The scan's
    loop asked four MATCHES in turn — comment, CDATA, DOCTYPE, PI — and the
    end tag fifth, so the commonest markup of all, a start tag, paid all five
    before its dispatch: 5.0% of a parse of xmark4. The second octet decides
@@ -5727,7 +6357,7 @@
   (declare (type octets bytes) (type fixnum i n) (optimize speed))
   (macrolet ((at (pattern)
                ;; PATTERN's octets, a constant, at I
-               `(let ((p ,(sb-ext:string-to-octets pattern :external-format :utf-8)))
+               `(let ((p ,(cl-xml-vocabularies/text:encode-string pattern)))
                   (declare (type octets p))
                   (and (<= (+ i (length p)) n)
                        (loop for j of-type fixnum below (length p)
@@ -5748,7 +6378,7 @@
    `<' opening no CDATA section the run would read on into, and the run in
    the source, not an entity's text (INPUT-STACK empty) — else NIL.
 
-   SUCH A RUN IS ONE CLEAN SLICE OF THE SOURCE (internal record plan-0680 R4, decision 1165),
+   SUCH A RUN IS ONE CLEAN SLICE OF THE SOURCE (internal record of 2026-12-01 R4, decision of 2026-11-30),
    so SCAN-TEXT records it at once; it built a piece list for it (four conses,
    a NREVERSE, a DESTRUCTURING-BIND) and read it back, 7.6% of a parse of
    xmark4, where most runs are such. Every other run takes the piece path as
@@ -5767,7 +6397,7 @@
    is not white space between I and the next `<' in BYTES: XML 1.0 §2.1,
    `document ::= prolog element Misc*', admits only Misc there. SCAFFOLD-
    SCAN's test before each text run, a call rather than its own loop so the
-   scan's complexity stays at its ceiling (internal record plan-0680 R4)."
+   scan's complexity stays at its ceiling (internal record of 2026-12-01 R4)."
   (declare (type octets bytes) (type fixnum i n))
   (when (null stack)
     (loop for k of-type fixnum from i below n
@@ -5798,14 +6428,17 @@
    refills from it (%WINDOW-REFILL) rather than ending — the input bounded
    (docs/backlog/full-streaming.xhtml G1, 2026-10-21).
 
-   An engine entry point (internal record plan-0384): outside every engine scope it
+   An engine entry point (internal record of 2026-11-19): outside every engine scope it
    re-enters itself inside WITH-ENGINE-SCOPE."
   (declare (type octets bytes))
   (enter-engine-scope scaffold-scan (scaffold-scan bytes strip source handler index-p symbols window))
   (let* ((*scan-xml-version* (%document-xml-version bytes))   ; the one door
          (*scan-standalone* nil)        ; … or standalone="yes"
+         ;; the side buffer's limit, only when a tree is built (internal record of 2026-12-07)
+         (*scan-decoded-limit* (%scan-decoded-limit index-p))
          (doc (make-scaffold-document
                 :source bytes
+                :xml-version *scan-xml-version*
                 ;; Only when emitting — the tree path never consults it.
                 :event-names (when handler (make-hash-table :test 'eql))
                 :event-symbols (when (and handler symbols)
@@ -5820,6 +6453,11 @@
          ;; outside it.
          (root-seen nil)
          (scopes '())         ; (prefix-off prefix-len uri-off uri-len uri-decoded-p)
+         ;; a box whose CAR %SCAN-SHARED-NS-PAIR fills, at the first
+         ;; declaration, with the table from a declaration's octet hash to
+         ;; the pairs this parse declares — so a document that declares
+         ;; none pays one cons, and this function no branch (internal record of 2026-12-08)
+         (ns-pairs (list nil))
          (xml-uri-off -1)
          ;; ── WHAT THE DOCTYPE DECLARES (XML 1.0 §2.8, §3.2, §3.3, §4) ──
          ;; A DTD-DECLARATIONS: general entities (NAME -> replacement
@@ -5882,7 +6520,7 @@
                  ;; measured at 24% of the whole scan on the benchmark document
                  ;; (2026-08-18) — STRING-TO-OCTETS runs at every `<`.
                  (check-type pattern string)
-                 `(matches-octets ,(sb-ext:string-to-octets pattern :external-format :utf-8))))
+                 `(matches-octets ,(cl-xml-vocabularies/text:encode-string pattern))))
     (labels
         ((fail (message) (error 'scaffold-error :message message
                                                 :position (%scan-error-position window input-stack i)
@@ -5971,7 +6609,6 @@
                (vector-push-extend flags (sd-flagbits doc))
                (vector-push-extend parent (sd-parents doc))
                (vector-push-extend -1 (sd-next-siblings doc))
-               (vector-push-extend -1 (sd-first-children doc))
                (vector-push-extend 0 (sd-attr-counts doc))
                (vector-push-extend 0 (sd-prefix-offs doc))
                (vector-push-extend 0 (sd-prefix-lens doc))
@@ -5984,16 +6621,21 @@
              (return-from add-record 0))
            ;; Unrolled: the two LIST forms this once looped over consed
            ;; eleven cells per record — 2.2M for a 3 MB document. Typed
-           ;; (internal record plan-0680 R1): the fourteen pushes write the columns' data
+           ;; (internal record of 2026-12-01 R1): the fourteen pushes write the columns' data
            ;; vectors, %SCAFFOLD-PUSH-RECORD.
+           ;; FULL: all fourteen grow together, sized from the records
+           ;; made per DOCUMENT byte read, rather than doubled one by one
+           ;; (SCAFFOLD-COLUMNS-ROOM, internal record of 2026-12-07 R3).
+           (scaffold-columns-room doc input-stack i n)
            (%scaffold-push-record doc kind flags parent))
          (add-child (kind flags)
            (let* ((parent (if stack (svref (first stack) 0) 0))
                   (record (add-record kind flags parent))
                   (previous (if stack (svref (first stack) 2) doc-last-child)))
-             (if (= previous -1)
-                 (setf (aref (sd-first-children doc) parent) record)
-                 (setf (aref (sd-next-siblings doc) previous) record))
+             ;; the first child is not stored: it is the record after the
+             ;; parent's attributes (SD-FIRST-CHILD, internal record of 2026-12-08)
+             (unless (= previous -1)
+               (setf (aref (sd-next-siblings doc) previous) record))
              (if stack
                  (setf (svref (first stack) 2) record)
                  (setf doc-last-child record))
@@ -6009,7 +6651,7 @@
          (qname ()
            ;; `?` ends a name — learned when `<?pi?>` ate its own
            ;; terminator in the Swift differential. Delimited and judged
-           ;; in one walk (%SCAN-QNAME-END, internal record plan-0686 R1).
+           ;; in one walk (%SCAN-QNAME-END, internal record of 2026-12-01 R1).
            (let ((start i) (colon -1) (judge nil))
              (multiple-value-setq (i colon judge) (%scan-qname-end bytes i n))
              (when (= i start) (fail "empty name"))
@@ -6018,7 +6660,7 @@
              (if (= colon -1)
                  (values start 0 start (- i start))
                  (values start (- colon start) (1+ colon) (- i colon 1)))))
-         (dec (b) (vector-push-extend b (sd-decoded doc)))
+         (dec (b) (%decoded-push b (sd-decoded doc)))
          ;; APPEND-ENTITY reads the name from an arbitrary BUFFER, not
          ;; just the source. That generality is what lets an entity's
          ;; replacement text — which is an owned vector, not a slice of
@@ -6027,7 +6669,7 @@
          ;; can never drift apart.
          (append-entity (start end &optional (buffer bytes) (attributep nil))
            (flet ((is (text)
-                    (let ((p (sb-ext:string-to-octets text)))
+                    (let ((p (cl-xml-vocabularies/text:encode-string text)))
                       (and (= (- end start) (length p))
                            (loop for j below (length p)
                                  always (= (aref buffer (+ start j)) (aref p j)))))))
@@ -6252,7 +6894,7 @@
              ((%xml-prefix-p bytes prefix-off prefix-len)
               (when (= xml-uri-off -1)
                 (setf xml-uri-off (fill-pointer (sd-decoded doc)))
-                (loop for b across (sb-ext:string-to-octets
+                (loop for b across (cl-xml-vocabularies/text:encode-string
                                     "http://www.w3.org/XML/1998/namespace")
                       do (dec b)))
               (setf (aref (sd-uri-offs doc) record) xml-uri-off
@@ -6334,7 +6976,7 @@
            ;; node: a single clean piece slices the SOURCE, anything
            ;; else is assembled once into the decode buffer. The run that
            ;; needs nothing (%CLEAN-TEXT-RUN-END) is that slice at once,
-           ;; without the piece list (internal record plan-0680 R4).
+           ;; without the piece list (internal record of 2026-12-01 R4).
            (let ((stop (%clean-text-run-end bytes i n input-stack)))
              (if stop
                  (clean-text (shiftf i stop) stop
@@ -6647,8 +7289,8 @@
                                       (push (list doff dlen uoff ulen udec ddec)
                                             scopes)
                                       (incf frames)
-                                      (push (cons (sd-string doc doff dlen ddec)
-                                                  (sd-string doc uoff ulen udec))
+                                      (push (%scan-shared-ns-pair
+                                             ns-pairs doc doff dlen ddec uoff ulen udec)
                                             declarations))))
                                 (push (%xml-id-normalized doc bytes apoff aplen aloff allen
                                                           voff vlen vdec)
@@ -6678,8 +7320,8 @@
                                (multiple-value-bind (uoff ulen udec) (value-span voff vlen vdec)
                                  (push (list doff dlen uoff ulen udec ddec) scopes)
                                  (incf frames)
-                                 (push (cons (sd-string doc doff dlen ddec)
-                                             (sd-string doc uoff ulen udec))
+                                 (push (%scan-shared-ns-pair
+                                        ns-pairs doc doff dlen ddec uoff ulen udec)
                                        declarations)))
                              (push (%xml-id-normalized doc bytes apoff aplen aloff allen
                                                        voff vlen vdec)
@@ -6773,7 +7415,7 @@
                      ;; those positions must not move.
                      ;; …and the element's SYMBOL, so the close tag
                      ;; does not intern the same name a second time.
-                     ;; A SIMPLE VECTOR, not a list of nine (internal record plan-0686
+                     ;; A SIMPLE VECTOR, not a list of nine (internal record of 2026-12-01
                      ;; R2): one allocation an element, its fields read
                      ;; by index — 4.4% of a parse of xmark4.
                      (push (vector record frames -1 poff plen loff llen bytes
@@ -6783,7 +7425,7 @@
            (incf i 2)
            ;; the name CONFIRMED against the open element's where it can
            ;; be (%CONFIRMED-CLOSE-END: its spans, then), scanned and
-           ;; checked by QNAME where not (internal record plan-0676 R1)
+           ;; checked by QNAME where not (internal record of 2026-11-30 R1)
            (multiple-value-bind (poff plen loff llen confirmed)
                (let ((end (%confirmed-close-end stack bytes i n)))
                  (if end
@@ -6875,7 +7517,7 @@
       ;; measurably on a document with a hundred thousand elements.
       (loop while (or (< i n) (input-available-p) (refill-window))
             do (if (= (aref bytes i) 60)
-                   ;; told by the octet after the `<' (%MARKUP-AT, internal record plan-0680 R2)
+                   ;; told by the octet after the `<' (%MARKUP-AT, internal record of 2026-12-01 R2)
                    (case (%markup-at bytes i n)
                      (:comment (scan-comment))
                      (:cdata (scan-text))
@@ -6919,11 +7561,12 @@
       ;; element chain — both meaningless without columns, and the
       ;; document node it would be built for does not exist either.
       ;; …and whether the source holds what a 1.0 copy may not blit
-      ;; (%NOTE-SOURCE-REFERENCES; internal record plan-0223)
+      ;; (%NOTE-SOURCE-REFERENCES; internal record of 2026-11-14)
       (when index-p
         (finish-scaffold doc)
         (%note-source-references doc window)
         (%mark-dtd-id-attributes doc (decls-attlist-id-types decls))
+        (%offer-dtd-id-declarations (decls-attlist-id-types decls))
         (%finish-dtd-extras doc decls entity-ranges)
         (return-from scaffold-scan (scaffold-node doc 0)))
       nil))))
@@ -7099,7 +7742,8 @@
                              when (and (= (aref (ne-hashes ne) found) h)
                                        (%name-entry-same-p ne found buffer poff len))
                                return found)))
-              (setf (aref (ne-cache ne) key) id))))))
+              ;; HOST:SETF-VALUE: the caller stores this value again (internal record of 2026-12-12)
+              (host:setf-value (aref (ne-cache ne) key) id))))))
 
 (declaim (inline %name-pair-symbol-id))
 
@@ -7118,8 +7762,10 @@
                         (vector-push-extend lid sym-local)
                         (vector-push-extend uid sym-uri)
                         (setf (gethash key pair-ids) new)))))
-        (setf (aref (ne-pair-uids ne) lid) uid
-              (aref (ne-pair-sids ne) lid) sid))))
+        ;; HOST:SETF-VALUE, not SETF: the value is stored again by the
+        ;; caller, which ARM CCL miscompiles (internal record of 2026-12-12)
+        (host:setf-value (aref (ne-pair-uids ne) lid) uid
+                         (aref (ne-pair-sids ne) lid) sid))))
 
 (defun scaffold-intern-names (doc count)
   "Map every record's local / URI / prefix byte slice to a small id,
@@ -7166,13 +7812,13 @@
    SD-STRING decodes from SD-DECODED unchanged; DEC-START is added only
    for hashing and comparison. The technique, its prior art and its
    measurement: spec:doc-source-tree#octet-names (implements) “A name test compares without making strings”."
-  (sb-kernel:with-array-data ((dec (sd-decoded doc)) (dec-start) (dec-end))
+  (host:with-array-data ((dec (sd-decoded doc)) (dec-start) (dec-end))
     (declare (ignore dec-end) (type octets dec) (type fixnum dec-start))
     (let* ((ne (%make-name-entries (sd-source doc) dec dec-start))
            ;; the flag column's data vector, as the i32 columns' below:
            ;; read through the adjustable column, two reads a record took
-           ;; the generic array path, 3.2% of a parse (internal record plan-0680 R3)
-           (flags (the octets (sb-kernel:with-array-data ((v (sd-flagbits doc)) (start) (end))
+           ;; the generic array path, 3.2% of a parse (internal record of 2026-12-01 R3)
+           (flags (the octets (host:with-array-data ((v (sd-flagbits doc)) (start) (end))
                                 (declare (ignore end))
                                 (assert (zerop start))
                                 v)))
@@ -7256,7 +7902,7 @@
    columns: (values NEXT-ELEMENT-SIBLINGS FIRST-ELEMENT-CHILDREN). It
    writes no slot of DOC — SCAFFOLD-LINK-ELEMENT-CHAIN publishes them — so
    an error or a non-local exit inside it leaves DOC as it found it
-   (internal record plan-0657).
+   (internal record of 2026-11-29).
 
    ONE REVERSE PASS, O(1) per record, because a sibling always has a
    HIGHER index than the node pointing at it — document order
@@ -7269,27 +7915,28 @@
    This is why the chain is cheap enough to be worth precomputing
    rather than filtering per query.
 
-   TYPED (internal record plan-0636 R3, decision 1072): the three columns it reads are
+   TYPED (internal record of 2026-11-29 R3, decision of 2026-11-29): the three columns it reads are
    the scanner's adjustable ones, so an AREF on them was the generic
    array path — 142 to 149 instructions a record over XT-Speedo's xmark
-   documents (internal record plan-0636 S1), the whole of the small queries' first-run
-   surplus (internal record plan-0621 F2). It reads their simple data vectors: about 50
-   a record (internal record plan-0657 S1: 15.7 M over scan-tags' 312,006 records)."
-  (let ((enext (make-array count :element-type '(signed-byte 32)))
-        (efirst (make-array count :element-type '(signed-byte 32))))
-    (declare (type i32simple enext efirst))
-    (sb-kernel:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
+   documents (internal record of 2026-11-29 S1), the whole of the small queries' first-run
+   surplus (internal record of 2026-11-29 F2). It reads their simple data vectors: about 50
+   a record (internal record of 2026-11-29 S1: 15.7 M over scan-tags' 312,006 records)."
+  (let ((enext (make-array count :element-type 'record-index))
+        (efirst (make-array count :element-type 'record-index)))
+    (declare (type record-index-simple enext efirst))
+    (host:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
       (declare (ignore kinds-end) (type (simple-array (unsigned-byte 8) (*)) kinds))
       (assert (zerop kinds-start))
-      (with-i32-column-data ((next (sd-next-siblings doc))
-                             (first (sd-first-children doc)))
+      (with-i32-column-data ((next (sd-next-siblings doc) record-index-simple)
+                             (counts (sd-attr-counts doc) record-index-simple)
+                             (parents (sd-parents doc) record-index-simple))
         (loop for i of-type fixnum from (1- count) downto 0
-              do (let ((s (aref next i)))
+              do (let ((s (rd-next-sibling next i)))
                    (setf (aref enext i)
                          (cond ((= s -1) -1)
                                ((= +kind-element+ (aref kinds s)) s)
                                (t (aref enext s))))
-                   (let ((c (aref first i)))
+                   (let ((c (rd-first-child counts parents count i)))
                      (setf (aref efirst i)
                            (cond ((= c -1) -1)
                                  ((= +kind-element+ (aref kinds c)) c)
@@ -7301,10 +7948,10 @@
    (SCAFFOLD-ELEMENT-CHAIN-COLUMNS) and publish it: FIRST-ELEMENT-CHILDREN,
    a write barrier, then NEXT-ELEMENT-SIBLINGS.
 
-   THE ORDER IS THE THREAD SAFETY (internal record plan-0657, decision 1119). The door,
+   THE ORDER IS THE THREAD SAFETY (internal record of 2026-11-29, decision of 2026-11-29). The door,
    ENSURE-ELEMENT-CHAIN, tests NEXT-ELEMENT-SIBLINGS, and every reader
    past it reads FIRST-ELEMENT-CHILDREN too; stored the other way round
-   (internal record plan-0636's, NEXT first), a second thread could pass the door between
+   (internal record of 2026-11-29's, NEXT first), a second thread could pass the door between
    the two stores and read a NIL column. Two threads that both find the
    door shut each build and publish columns EQUAL element for element, so
    whichever lands last, every reading agrees: no lock, and no thread ever
@@ -7312,23 +7959,27 @@
    (the compute writes no slot), so the next walk builds it again."
   (multiple-value-bind (enext efirst) (scaffold-element-chain-columns doc count)
     (setf (sd-first-element-children doc) efirst)
-    (sb-thread:barrier (:write))
+    (host:barrier (:write))
     (setf (sd-next-element-siblings doc) enext)))
 
 (defun finish-scaffold (doc)
   "Size the lazy caches and intern the names — all of it needs the record
    count, which only exists once the scan has finished.
 
-   THE ELEMENT CHAIN IS NOT LINKED HERE, at any size (internal record plan-0657, decision
-   1119). internal record plan-0636 R3 linked it here for a document of 16,384 records or
+   THE ELEMENT CHAIN IS NOT LINKED HERE, at any size (internal record of 2026-11-29, decision
+   1119). internal record of 2026-11-29 R3 linked it here for a document of 16,384 records or
    more, and a parse nobody walks paid for it: perf-ratchet's scan-tags
    (312,006 records) 1.4% of its instructions, past its ceiling at i368.
    ENSURE-ELEMENT-CHAIN builds it on the first walk that asks, in one
    typed pass (about 50 instructions a record), so only a workload that
    walks it pays."
+  ;; FIRST, before anything here allocates: the columns' slack is garbage
+  ;; for the next collection rather than beside the id columns made below
+  ;; (SCAFFOLD-COLUMNS-TRIM, internal record of 2026-12-07 R1).
+  (scaffold-columns-trim doc)
   (let ((count (fill-pointer (sd-kinds doc))))
-    (setf (sd-wrappers doc) (make-array count :initial-element nil)
-          (sd-content-strings doc) (make-array count :initial-element nil))
+    (setf (sd-wrappers doc) (scaffold-wrapper-cache count)
+          (sd-content-strings doc) (scaffold-content-cache count))
     (scaffold-intern-names doc count)
     (scaffold-resolve-scopes doc)))
 
@@ -7344,7 +7995,7 @@
    So it follows the TYPE-IDS precedent three slots up: absent until
    someone needs it, and the cost lands on the consumer that asked.
 
-   AT EVERY SIZE (internal record plan-0657, decision 1119): internal record plan-0636 R3 linked it at
+   AT EVERY SIZE (internal record of 2026-11-29, decision of 2026-11-29): internal record of 2026-11-29 R3 linked it at
    parse from 16,384 records, and scan-tags, which never walks it, paid
    1.4%; the threshold is gone with it. A thread past this door sees both
    columns: the build publishes FIRST-ELEMENT-CHILDREN before
@@ -7352,7 +8003,7 @@
    and the read barrier here orders this thread's later reads after the
    test (SCAFFOLD-LINK-ELEMENT-CHAIN says why no lock)."
   (let ((next (sd-next-element-siblings doc)))
-    (cond (next (sb-thread:barrier (:read))
+    (cond (next (host:barrier (:read))
                 next)
           (t (scaffold-link-element-chain doc (fill-pointer (sd-kinds doc)))
              (sd-next-element-siblings doc)))))
@@ -7384,7 +8035,7 @@
    identity is global. A per-document table could never have served
    this, which is why the id-primary first cut had to be corrected.
 
-   CONFIRMED BY IDENTITY (internal record plan-0676 R7). A step asks once per
+   CONFIRMED BY IDENTITY (internal record of 2026-11-30 R7). A step asks once per
    evaluation, a kind test or a rule once per node, nearly always with
    the very strings it asked with before (the expression's own, the
    bindings' URI): the last eight answers are kept with the two strings
@@ -7397,7 +8048,7 @@
    (EQNAME::HOME-READS-NOTED-P) always takes the door, which notes the
    home it reads (NOTE-HOME-READ).
 
-   DIRECT-MAPPED (internal record plan-0685 R3): an answer is kept in the one entry of
+   DIRECT-MAPPED (internal record of 2026-12-01 R3): an answer is kept in the one entry of
    sixty-four its local name's length and end characters choose
    (%NAME-TEST-SLOT), replacing the entry there. The eight entries were
    filled in turn, so more than eight names asked in turn per item — the
@@ -7479,12 +8130,12 @@
    not this function's."
   (let ((doc (sn-document node)))
     (ensure-element-chain doc)
-    (let ((next (the i32simple (sd-next-element-siblings doc)))
+    (let ((next (the record-index-simple (sd-next-element-siblings doc)))
           (ids (the i32simple (sd-symbol-ids doc)))
           (symbols (the simple-vector (sd-name-symbols doc))))
       (%collecting-in-order (collect)
         (loop for c of-type fixnum
-                = (aref (the i32simple (sd-first-element-children doc))
+                = (aref (the record-index-simple (sd-first-element-children doc))
                         (sn-index node))
                   then (aref next c)
               while (/= c -1)
@@ -7499,12 +8150,12 @@
   (ensure-element-chain doc)
   (let* ((count (fill-pointer (sd-kinds doc)))
          (kinds (sd-kinds doc))
-         (first (the i32simple (sd-first-element-children doc)))
-         (next (the i32simple (sd-next-element-siblings doc)))
+         (first (the record-index-simple (sd-first-element-children doc)))
+         (next (the record-index-simple (sd-next-element-siblings doc)))
          (ids (the i32simple (sd-symbol-ids doc)))
-         (positions (make-array count :element-type '(signed-byte 32)
+         (positions (make-array count :element-type 'record-index
                                       :initial-element 1))
-         (counts (make-array count :element-type '(signed-byte 32)
+         (counts (make-array count :element-type 'record-index
                                    :initial-element 1))
          (tally (make-hash-table :test 'eql)))
     (dotimes (parent count)
@@ -7532,8 +8183,8 @@
     (unless (sd-same-name-positions doc)
       (scaffold-count-same-name-siblings doc))
     (let ((i (sn-index node)))
-      (values (aref (the i32simple (sd-same-name-positions doc)) i)
-              (aref (the i32simple (sd-same-name-counts doc)) i)))))
+      (values (aref (the record-index-simple (sd-same-name-positions doc)) i)
+              (aref (the record-index-simple (sd-same-name-counts doc)) i)))))
 
 (defun slice-nth-matching-child (node symbol k)
   "The K-th (1-based) element child of NODE with exactly this name, as
@@ -7546,13 +8197,13 @@
   (when (plusp k)
     (let ((doc (sn-document node)))
       (ensure-element-chain doc)
-      (let ((next (the i32simple (sd-next-element-siblings doc)))
+      (let ((next (the record-index-simple (sd-next-element-siblings doc)))
             (ids (the i32simple (sd-symbol-ids doc)))
             (symbols (the simple-vector (sd-name-symbols doc)))
             (seen 0))
         (declare (type fixnum seen))
         (loop for c of-type fixnum
-                = (aref (the i32simple (sd-first-element-children doc))
+                = (aref (the record-index-simple (sd-first-element-children doc))
                         (sn-index node))
                   then (aref next c)
               while (/= c -1)
@@ -7578,7 +8229,7 @@
    still costs the pointer compare alone."
   (let* ((doc (sn-document node))
          (i (sn-index node))
-         (count (aref (sd-attr-counts doc) i))
+         (count (sd-attr-count doc i))
          (ids (the i32simple (sd-symbol-ids doc)))
          (symbols (the simple-vector (sd-name-symbols doc)))
          (written (%collecting-in-order (collect)
@@ -7587,14 +8238,14 @@
                                (collect (scaffold-node doc a)))))))
     (if (or written (null *default-attribute-materializer*))
         written
-        ;; a DEFAULT-ATTRIBUTE-NODE stores its NAME (internal record plan-0381): EQ on it,
-        ;; the one name matcher's comparison (internal record plan-0385), not a symbol
+        ;; a DEFAULT-ATTRIBUTE-NODE stores its NAME (internal record of 2026-11-19): EQ on it,
+        ;; the one name matcher's comparison (internal record of 2026-11-19), not a symbol
         ;; re-derived from its strings
         (remove-if-not (lambda (a) (eq symbol (name a)))
                        (funcall *default-attribute-materializer* node nil)))))
 
 (defvar *sd-local-id-memo*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Scaffold document -> (EQUAL table: local name -> id or :none). The
    walkers by local name ask for the same few names on every origin —
    `open_auction/initial` is 4,800 origins per person in xmark-q11 —
@@ -7614,7 +8265,7 @@
   (let* ((doc (sn-document node)))
     (when symbol
       (ensure-element-chain doc)
-      (let ((next (the i32simple (sd-next-element-siblings doc)))
+      (let ((next (the record-index-simple (sd-next-element-siblings doc)))
             (ids (the i32simple (sd-symbol-ids doc)))
             (symbols (the simple-vector (sd-name-symbols doc))))
         (if k
@@ -7632,31 +8283,158 @@
                     do (when (eq symbol (svref symbols (aref ids c)))
                          (collect (scaffold-node doc c))))))))))
 
+(declaim (inline %previous-sibling-record))
+
+(defun %previous-sibling-record (parents kinds i)
+  "The climb over the PARENTS and KINDS columns' data vectors: record I's
+   previous sibling, or -1. SD-PREVIOUS-SIBLING says why it holds. Declared
+   INLINE (above): a walk of many siblings binds the vectors once and climbs
+   from each. PARENTS is a RECORD-INDEX-SIMPLE: its width is the record
+   index's (internal record of 2026-12-08), not the i32 columns' (internal record of 2026-12-08)."
+  (declare (type record-index-simple parents) (type octets kinds) (type fixnum i))
+  (let ((p (rd-parent parents i)))
+    (if (or (< p 0) (= (aref kinds i) +kind-attribute+))
+        -1
+        (loop for j of-type fixnum = (1- i) then (rd-parent parents j)
+              do (cond ((= j p) (return -1))
+                       ((= (rd-parent parents j) p)
+                        (return (if (= (aref kinds j) +kind-attribute+) -1 j))))))))
+
+(defun sd-previous-sibling (doc i)
+  "THE CLIMB: record I's previous sibling in DOC, or -1 — with no column and
+   no forward walk (internal record of 2026-12-08, decision of 2026-12-08; internal record of 2026-12-08 measured it: 1.5
+   steps on average, about 6 ns, agreeing with a previous-sibling column on
+   all 15.4 M records asked). The climb itself is %PREVIOUS-SIBLING-RECORD,
+   over the columns' data vectors, which a walk of many siblings binds once.
+
+   WHY IT HOLDS. Records are in document order and a node's subtree is the
+   contiguous range after it (SN-SUBTREE-END), so record I-1 is one of three:
+   I's parent P; one of P's attributes (records P+1.. P+attr-count, whose
+   parent is P); or the last record of the previous sibling's subtree. Every
+   record between P and I lies in P's subtree, so climbing parents from I-1
+   meets either a record whose parent is P — the previous sibling, unless it
+   is an attribute (I is then P's first child) — or P itself (likewise). An
+   attribute, and the document record, have no siblings. The climb is O(the
+   depth of the previous sibling's subtree), whatever the parent's width."
+  (declare (type fixnum i))
+  (with-i32-column-data ((parents (sd-parents doc) record-index-simple))
+    (host:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
+      (declare (ignore kinds-end) (type octets kinds))
+      (assert (zerop kinds-start))
+      (%previous-sibling-record parents kinds i))))
+
 (defun slice-preceding-siblings (node symbol &optional k)
   "Element siblings BEFORE NODE matching the name, NEAREST FIRST — the
    order a reverse axis presents to its predicates, so
-   `preceding-sibling::x[1]` is the nearest x. Walks the parent's
-   element chain up to NODE."
+   `preceding-sibling::x[1]` is the nearest x. Walks BACKWARDS from NODE by
+   the climb (%PREVIOUS-SIBLING-RECORD, the columns bound once), and with K
+   stops at the K-th match. Until internal record of 2026-12-08 (decision of 2026-12-08) it walked the
+   parent's element chain FORWARD from its first element child up to NODE,
+   O(NODE's position) for `preceding-sibling::x[1]' too: 19.5 µs from the
+   last of 10,000 children (internal record of 2026-12-08/s1-cells.txt)."
+  (let* ((doc (sn-document node))
+         (i (sn-index node)))
+    (when symbol
+      (let ((ids (the i32simple (sd-symbol-ids doc)))
+            (symbols (the simple-vector (sd-name-symbols doc)))
+            (acc '())
+            (seen 0))
+        (declare (type fixnum seen))
+        (with-i32-column-data ((parents (sd-parents doc) record-index-simple))
+          (host:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
+            (declare (ignore kinds-end) (type octets kinds))
+            (assert (zerop kinds-start))
+            (loop for c of-type fixnum = (%previous-sibling-record parents kinds i)
+                    then (%previous-sibling-record parents kinds c)
+                  while (/= c -1)
+                  do (when (and (= (aref kinds c) +kind-element+)
+                                (eq symbol (svref symbols (aref ids c))))
+                       (if k
+                           (when (= (incf seen) k)
+                             (return-from slice-preceding-siblings (list (scaffold-node doc c))))
+                           (push (scaffold-node doc c) acc))))))
+        ;; ACC was pushed nearest first, so it is farthest first
+        (and (null k) (nreverse acc))))))
+
+(defmethod map-preceding-siblings (function (node slice-node))
+  "The scaffold's backward sibling walk: by the climb from each sibling
+   (%PREVIOUS-SIBLING-RECORD), nearest first, wrapping only what it hands on
+   — never the parent's whole child list (internal record of 2026-12-08, decision of 2026-12-08). An
+   attribute has none (the climb answers -1 for it)."
+  (let ((doc (sn-document node)))
+    (with-i32-column-data ((parents (sd-parents doc) record-index-simple))
+      (host:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
+        (declare (ignore kinds-end) (type octets kinds))
+        (assert (zerop kinds-start))
+        (loop for c of-type fixnum = (%previous-sibling-record parents kinds (sn-index node))
+                then (%previous-sibling-record parents kinds c)
+              while (/= c -1)
+              do (funcall function (scaffold-node doc c)))))))
+
+(defmethod map-preceding (function (node slice-node) &optional ancestors)
+  "The scaffold's backward document walk: the records before NODE, from
+   the nearest, in reverse document order — records ARE in document order —
+   skipping attribute records, and NODE's ancestors (the parent chain, met
+   in descending order) unless ANCESTORS. Of an attribute, its element is the
+   first ancestor met and its element's other attributes are skipped, so the
+   walk is that of its element (XPath 3.1 §3.3.2.1). No child list is built,
+   no wrapper made but for the nodes handed on (internal record of 2026-12-08, decision of 2026-12-08)."
+  (let* ((doc (sn-document node))
+         (i (sn-index node)))
+    (declare (type fixnum i))
+    (with-i32-column-data ((parents (sd-parents doc) record-index-simple))
+      (host:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
+        (declare (ignore kinds-end) (type octets kinds))
+        (assert (zerop kinds-start))
+        (let ((a (rd-parent parents i)))
+          (declare (type fixnum a))
+          (loop for r of-type fixnum from (1- i) downto 0
+                do (cond ((= r a)
+                          (setf a (rd-parent parents r))
+                          (when ancestors (funcall function (scaffold-node doc r))))
+                         ((= (aref kinds r) +kind-attribute+))
+                         (t (funcall function (scaffold-node doc r))))))))))
+
+(defun slice-same-name-count-before (node &key siblings)
+  "How many ELEMENT records before element NODE carry NODE's own expanded
+   name (its name SYMBOL, internal record of 2026-11-19's one identity), counted on the columns
+   with no wrapper and no pattern: with SIBLINGS, among NODE's preceding
+   siblings (by the climb); else among every record before it, which are its
+   preceding nodes and its ancestors.
+
+   The two counts xsl:number asks with its DEFAULT count pattern — one that
+   matches an element exactly when it has the context node's expanded name
+   (XSLT 3.0 §12.3) — at level=single and multiple (1 + the siblings') and at
+   level=any with no from (1 + every one before, the root resetting nothing
+   it would have counted); and the count fn:path's [n] is for an element
+   (its step is its EQName and its position among like siblings). internal record of 2026-12-08 (decision of 2026-12-08):
+   until then each was asked of the parent's whole child list, a wrapper and
+   a pattern match a node — 2.3 s to number every child of 10,000
+   (internal record of 2026-12-08/s1-cells.txt)."
   (let* ((doc (sn-document node))
          (i (sn-index node))
-         (parent (aref (sd-parents doc) i)))
-    (when (and symbol (/= parent -1))
-      (ensure-element-chain doc)
-      (let ((next (the i32simple (sd-next-element-siblings doc)))
-            (ids (the i32simple (sd-symbol-ids doc)))
-            (symbols (the simple-vector (sd-name-symbols doc)))
-            (acc '()))
-        (loop for c of-type fixnum
-                = (aref (the i32simple (sd-first-element-children doc)) parent)
-                  then (aref next c)
-              while (and (/= c -1) (< c i))
-              do (when (eq symbol (svref symbols (aref ids c)))
-                   (push (scaffold-node doc c) acc)))
-        ;; ACC is nearest-first; the K-th nearest is its K-th item.
-        (if k
-            (let ((tail (nthcdr (1- k) acc)))
-              (and tail (list (car tail))))
-            acc)))))
+         (ids (the i32simple (sd-symbol-ids doc)))
+         (symbols (the simple-vector (sd-name-symbols doc)))
+         (symbol (svref symbols (aref ids i)))
+         (count 0))
+    (declare (type fixnum i count))
+    (with-i32-column-data ((parents (sd-parents doc) record-index-simple))
+      (host:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
+        (declare (ignore kinds-end) (type octets kinds))
+        (assert (zerop kinds-start))
+        (flet ((same-p (r)
+                 (declare (type fixnum r))
+                 (and (= (aref kinds r) +kind-element+)
+                      (eq symbol (svref symbols (aref ids r))))))
+          (declare (inline same-p))
+          (if siblings
+              (loop for c of-type fixnum = (%previous-sibling-record parents kinds i)
+                      then (%previous-sibling-record parents kinds c)
+                    while (/= c -1)
+                    do (when (same-p c) (incf count)))
+              (loop for r of-type fixnum from (1- i) downto 0
+                    do (when (same-p r) (incf count)))))))
+    count))
 
 (defun slice-matching-descendants (node symbol)
   "Every descendant element with exactly this name — the layout's
@@ -7668,7 +8446,7 @@
    column is VECTOR-HAIRY-DATA-VECTOR-REF and its value an untyped
    integer, so each record of the range paid a generic read and a generic
    = — 42% of XT-Speedo regex-tokenize2-1's transform samples, 0.641x of
-   its instructions once typed (internal record plan-0685 R2). A record index below the
+   its instructions once typed (internal record of 2026-12-01 R2). A record index below the
    column's fill pointer is a valid index into the data vector."
   (let* ((doc (sn-document node))
          (i (sn-index node))
@@ -7676,7 +8454,7 @@
          (ids (the i32simple (sd-symbol-ids doc)))
          (symbols (the simple-vector (sd-name-symbols doc))))
     (declare (fixnum i end))
-    (sb-kernel:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
+    (host:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
       (declare (ignore kinds-end) (type octets kinds))
       (assert (zerop kinds-start))
       ;; The kind test STAYS here, unlike the two walkers above. This is a
@@ -7685,17 +8463,227 @@
       ;; so carry symbols that would match.
       (%collecting-in-order (collect)
         (loop for k of-type fixnum
-                from (+ i 1 (the fixnum (aref (sd-attr-counts doc) i))) below end
+                from (+ i 1 (the fixnum (sd-attr-count doc i))) below end
               do (when (and (= (aref kinds k) +kind-element+)
                             (eq symbol (svref symbols (aref ids k))))
                    (collect (scaffold-node doc k))))))))
+
+(defun slice-axis-nodes (node axis)
+  "NODE's nodes on AXIS, wrapped, in document order — a wrapper made only
+   for a record handed on (internal record of 2026-12-07 R6). AXIS is :DESCENDANT (every record
+   of NODE's subtree range but the attributes), :ELEMENT-DESCENDANTS (the
+   elements of that range) or :ELEMENT-CHILDREN (the elements of NODE's
+   child chain).
+
+   WHY HERE. The walks that serve every backend ask CHILD-NODES, which wraps
+   every child, and keep what they need: NAV:ELEMENT-CHILDREN's default keeps
+   the elements, so over a scaffold each text, comment and PI child's wrapper
+   was made to be dropped — by `//*', by `//@*''s context set and by
+   `//node()''s — and, the wrapper cache being weak (internal record of 2026-12-07 R2), made again
+   by the step after it: count(//node()) made 15.3 M wrappers for 10.2 M nodes
+   on deep-100mb. The columns say a record's kind before any wrapper exists.
+
+   THE RANGE. Past NODE's attributes to SN-SUBTREE-END lie NODE's descendants
+   and their attributes, in record order, which is document order: every
+   record but an attribute is linked as its parent's child when the scan adds
+   it (SCAFFOLD-SCAN's ADD-CHILD), and an attribute record follows its element
+   (ADD-RECORD). So the range less its attributes is the recursive CHILD-NODES
+   walk, with no recursion. An attribute has no descendants and no children.
+   The kinds column is read through its simple data vector, as
+   SLICE-MATCHING-DESCENDANTS reads it."
+  (let ((doc (sn-document node))
+        (i (sn-index node)))
+    (declare (fixnum i))
+    (host:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
+      (declare (ignore kinds-end) (type octets kinds))
+      (assert (zerop kinds-start))
+      (unless (= (aref kinds i) +kind-attribute+)
+        (%collecting-in-order (collect)
+          (ecase axis
+            (:element-children
+             (loop for c of-type fixnum = (sd-first-child doc i)
+                     then (sd-next-sibling doc c)
+                   while (/= c -1)
+                   do (when (= (aref kinds c) +kind-element+)
+                        (collect (scaffold-node doc c)))))
+            ((:descendant :element-descendants)
+             (let ((elements-only (eq axis :element-descendants))
+                   (end (sn-subtree-end node)))
+               (declare (fixnum end))
+               (loop for k of-type fixnum
+                       from (+ i 1 (the fixnum (sd-attr-count doc i))) below end
+                     do (let ((kind (aref kinds k)))
+                          (when (if elements-only
+                                    (= kind +kind-element+)
+                                    (/= kind +kind-attribute+))
+                            (collect (scaffold-node doc k)))))))))))))
+
+(defun %slice-kind-word (word axis)
+  "The record kind the one-word kind test WORD (:NODE, :ELEMENT, :ATTRIBUTE,
+   :TEXT, :COMMENT, :PROCESSING-INSTRUCTION) selects on AXIS, :ANY for node()
+   on an axis whose principal kind is element, or NIL when AXIS never holds
+   that kind (SLICE-COLUMN-TEST)."
+  (let ((attribute-axis-p (eq axis :attribute)))
+    (case word
+      (:node (if attribute-axis-p +kind-attribute+ :any))
+      (:attribute (and attribute-axis-p +kind-attribute+))
+      (t (and (not attribute-axis-p)
+              (case word
+                (:element +kind-element+)
+                (:text +kind-text+)
+                (:comment +kind-comment+)
+                (:processing-instruction +kind-pi+)))))))
+
+(defun %slice-name-test (test principal)
+  "SLICE-COLUMN-TEST's (WANT . NAME) for a resolved NAME test on an axis of
+   PRINCIPAL kind: a QName (:QNAME-URI U L) its symbol, `p:*' (:NAMESPACE-URI
+   U) (:URI . U), `*:l' (:WILDCARD-LOCAL L) (:LOCAL . L); NIL for any other
+   test."
+  (case (car test)
+    (:qname-uri (and (stringp (third test))
+                     (cons principal (slice-name-test-symbol (second test) (third test)))))
+    (:namespace-uri (and (stringp (second test))
+                         (cons principal (cons :uri (second test)))))
+    (:wildcard-local (and (stringp (second test))
+                          (cons principal (cons :local (second test)))))))
+
+(defun slice-column-test (test axis)
+  "The record test (WANT . NAME) that selects on AXIS what the RESOLVED node
+   TEST selects there (NODE-TEST-MATCHES-P's reading of it), or NIL when the
+   columns cannot say (internal record of 2026-12-07). WANT is a record kind, or :ANY for every
+   kind but attribute — node() on an axis whose principal kind is element.
+   NAME is NIL (any name), the name's SYMBOL (a resolved QName: one EQ, as
+   SLICE-NAME-MATCHES-P), (:URI . U) for `p:*', or (:LOCAL . L) for `*:l'.
+   AXIS :ATTRIBUTE has principal kind attribute; every other axis this is
+   asked for (child, descendant, descendant-or-self) element.
+
+   Only a kind test of ONE word is taken — node(), text(), comment(),
+   processing-instruction(), element(), attribute() — and only on an axis
+   where it can match: a kind test with a name or type, a PI target, a
+   document-node() or schema test, a dynamic test, and a kind the axis
+   never holds are NIL, and the step is evaluated as it always was."
+  (let ((principal (if (eq axis :attribute) +kind-attribute+ +kind-element+)))
+    (cond ((eq test :node) (list (%slice-kind-word :node axis)))
+          ((eq test '*) (list principal))
+          ((atom test) nil)
+          ;; one word: (:KIND-TEST K) as written, (:KIND-TEST K NIL) resolved
+          ((eq (car test) :kind-test)
+           (let ((want (and (consp (cdr test))
+                            (equal (cddr test) (if (cddr test) '(nil) '()))
+                            (%slice-kind-word (second test) axis))))
+             (and want (list want))))
+          (t (%slice-name-test test principal)))))
+
+(defun slice-column-origins (nodes attributes-p)
+  "The record indices of NODES, ascending and each once, when every one is
+   an element or document record of ONE scaffold — the origins the column
+   tally (SLICE-AXIS-TALLY) can walk — else NIL. ATTRIBUTES-P: the step
+   reads attributes, which the columns hold only when no schema default can
+   be added to them: ATTRIBUTES' :AROUND appends *DEFAULT-ATTRIBUTE-
+   MATERIALIZER*'s nodes to a validated element's, so a document with a
+   type column (SD-TYPE-IDS) is refused while that hook is installed
+   (internal record of 2026-12-07)."
+  (when (and nodes (slice-node-p (first nodes)))
+    (let ((doc (sn-document (first nodes)))
+          (out '()))
+      (unless (and attributes-p *default-attribute-materializer* (sd-type-ids doc))
+        (let ((kinds (sd-kinds doc)))
+          ;; sorted first, then each index kept once by its neighbour: DELETE-DUPLICATES
+          ;; over the list compared every pair, quadratic in the origins — count(//row/@code)
+          ;; over 12,000 rows took 15 times as long as over 3,000 (internal record of 2026-12-08)
+          (dolist (n nodes (loop for (k . rest) on (sort out #'<)
+                                 unless (and rest (= k (first rest)))
+                                   collect k))
+            (unless (and (slice-node-p n) (eq (sn-document n) doc)
+                         (<= (aref kinds (sn-index n)) +kind-element+))
+              (return nil))
+            (push (sn-index n) out)))))))
+
+(defun slice-record-matches-p (doc kinds k want name)
+  "Does record K of DOC (KINDS its kind column) pass the record test (WANT .
+   NAME) of SLICE-COLUMN-TEST: of kind WANT (:ANY, any but attribute) and,
+   when NAME is given, of that name (a symbol: SLICE-NAME-MATCHES-P), that
+   namespace URI (:URI . U) or that local name (:LOCAL . L)?"
+  (declare (fixnum k))
+  (let ((kind (aref kinds k)))
+    (and (if (eq want :any) (/= kind +kind-attribute+) (= kind want))
+         (cond ((null name) t)
+               ((symbolp name) (slice-name-matches-p doc k name))
+               (t (string= (cdr name)
+                           (svref (sd-name-strings doc)
+                                  (aref (if (eq (car name) :uri) (sd-uri-ids doc) (sd-local-ids doc))
+                                        k))))))))
+
+(defun slice-axis-tally (doc origins axis test &key limit collect)
+  "(values COUNT NODES): how many records of DOC the step AXIS::TEST selects
+   from the record indices ORIGINS (SLICE-COLUMN-ORIGINS: ascending,
+   distinct, elements or the document), counted from the columns with no
+   wrapper made — or, with COLLECT, also those records wrapped, in document
+   order, a wrapper made only for a record handed on (internal record of 2026-12-07). LIMIT
+   stops the walk at that many (an emptiness test asks 1). TEST is
+   SLICE-COLUMN-TEST's.
+
+   AXIS is :CHILD (the child chain), :ATTRIBUTE (the attribute range
+   I+1..I+attr-count), :DESCENDANT or :DESCENDANT-OR-SELF (the subtree
+   range, SLICE-AXIS-NODES's, less its attributes, which TEST's kind
+   refuses), or :SUBTREE-ATTRIBUTES — descendant-or-self::node()/attribute::
+   T, the attribute records of each origin and of every element below it,
+   which lie in the same range: an attribute record follows its element
+   (SCAFFOLD-SCAN's ADD-RECORD), so the range in record order is document
+   order (internal record of 2026-12-07 R9).
+
+   UNION, NOT SUM. For child and attribute, distinct origins have disjoint
+   results (a node has one parent). For the three range axes an origin
+   inside an earlier origin's range is skipped whole: its range lies inside
+   that one's, so each record is counted once, as the path's union is."
+  (let* ((kinds (sd-kinds doc))
+         (want (car test))
+         (name (cdr test))
+         (count 0)
+         (head nil) (tail nil))
+    (declare (fixnum count))
+    (block walk
+      (flet ((visit (k)
+               (declare (fixnum k))
+               (when (slice-record-matches-p doc kinds k want name)
+                 (when collect
+                   (let ((cell (list (scaffold-node doc k))))
+                     (if tail (setf (cdr tail) cell) (setf head cell))
+                     (setf tail cell)))
+                 (incf count)
+                 (when (and limit (>= count limit))
+                   (return-from walk)))))
+        (ecase axis
+          (:child
+           (dolist (o origins)
+             (loop for c of-type fixnum = (sd-first-child doc o)
+                     then (sd-next-sibling doc c)
+                   while (/= c -1)
+                   do (visit c))))
+          (:attribute
+           (dolist (o origins)
+             (loop for k of-type fixnum from (1+ o) to (+ o (sd-attr-count doc o))
+                   do (visit k))))
+          ((:descendant :descendant-or-self :subtree-attributes)
+           (let ((covered -1))
+             (declare (fixnum covered))
+             (dolist (o origins)
+               (declare (fixnum o))
+               (when (>= o covered)
+                 (when (eq axis :descendant-or-self) (visit o))
+                 (let ((end (sd-subtree-end doc o)))
+                   (declare (fixnum end))
+                   (loop for k of-type fixnum from (1+ o) below end
+                         do (visit k))
+                   (setf covered end)))))))))
+    (values count head)))
 
 (defun slice-document-named-nodes (node symbol kind)
   "Every node of NODE's document of KIND (:ELEMENT or :ATTRIBUTE) named
    SYMBOL, in document order: one typed scan of the whole record range, the
    kinds column read through its data vector as SLICE-MATCHING-DESCENDANTS
    reads it. NIL for any other KIND. The candidates of a per-document index
-   over one name (internal record plan-0695: an equality predicate in a match pattern,
+   over one name (internal record of 2026-12-01: an equality predicate in a match pattern,
    XSLT:PREDICATES-MATCH-P)."
   (let* ((doc (sn-document node))
          (code (case kind (:element +kind-element+) (:attribute +kind-attribute+)))
@@ -7704,7 +8692,7 @@
          (symbols (the simple-vector (sd-name-symbols doc))))
     (declare (fixnum end))
     (when code
-      (sb-kernel:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
+      (host:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
         (declare (ignore kinds-end) (type octets kinds))
         (assert (zerop kinds-start))
         (%collecting-in-order (collect)
@@ -7712,3 +8700,54 @@
                 do (when (and (= (aref kinds k) code)
                               (eq symbol (svref symbols (aref ids k))))
                      (collect (scaffold-node doc k)))))))))
+
+(defun slice-document-child-value-bits (node symbol child-symbol literals)
+  "A bit a record of NODE's document, set for each element named SYMBOL
+   with an element child named CHILD-SYMBOL whose string value is one of
+   LITERALS (strings, compared by code point) — or NIL when the document
+   carries type annotations (SD-TYPE-IDS): only an UNTYPED document's
+   element child atomizes to its string value as xs:untypedAtomic, the one
+   reading this answers for. One scan of the records, the element chain
+   walked for each candidate's children, a child's string value read as
+   STRING-VALUE reads it (its one text record's own string, else the
+   contiguous descendant range) — no wrapper made and no expression
+   evaluated. The value index of `row[id = 'lit']' (XSLT::%VALUE-INDEX-BUILD)
+   built from the records (internal record of 2026-12-05 R3): internal record of 2026-12-01's build evaluated the
+   key by the interpreter at every candidate into a table of every key,
+   13.5% of xsltmark-dbonerow's transform on a fresh source."
+  (let* ((doc (sn-document node))
+         (end (fill-pointer (sd-kinds doc))))
+    (declare (fixnum end))
+    (unless (sd-type-ids doc)
+      (ensure-element-chain doc)
+      (let ((first (the record-index-simple (sd-first-element-children doc)))
+            (next (the record-index-simple (sd-next-element-siblings doc)))
+            (ids (the i32simple (sd-symbol-ids doc)))
+            (symbols (the simple-vector (sd-name-symbols doc)))
+            (bits (make-array end :element-type 'bit :initial-element 0)))
+        (flet ((child-string (c)
+                 ;; record C's string value, an element's (STRING-VALUE's
+                 ;; reading when no record is annotated)
+                 (let ((from (+ c 1 (sd-attr-count doc c)))
+                       (stop (loop for probe = c then (sd-parent doc probe)
+                                   while (/= probe -1)
+                                   do (let ((s (sd-next-sibling doc probe)))
+                                        (when (/= s -1) (return s)))
+                                   finally (return end))))
+                   (if (and (= stop (1+ from))
+                            (= (aref (sd-kinds doc) from) +kind-text+))
+                       (sd-content-at doc from)
+                       (%slice-text-content doc from stop)))))
+          (host:with-array-data ((kinds (sd-kinds doc)) (kinds-start) (kinds-end))
+            (declare (ignore kinds-end) (type octets kinds))
+            (assert (zerop kinds-start))
+            (loop for k of-type fixnum from 0 below end
+                  do (when (and (= (aref kinds k) +kind-element+)
+                                (eq symbol (svref symbols (aref ids k))))
+                       (loop for c of-type fixnum = (aref first k) then (aref next c)
+                             while (/= c -1)
+                             do (when (and (eq child-symbol (svref symbols (aref ids c)))
+                                           (member (child-string c) literals :test #'string=))
+                                  (setf (sbit bits k) 1)
+                                  (return))))))
+          bits)))))

@@ -1,0 +1,1 @@
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:p" xmlns:q="urn:q" exclude-result-prefixes="#all" version="3.0"><xsl:accumulator name="acc" initial-value="0"><xsl:accumulator-rule match="*[name()=$z:v]" select="1"/></xsl:accumulator><xsl:template name="main"><out/></xsl:template></xsl:stylesheet>

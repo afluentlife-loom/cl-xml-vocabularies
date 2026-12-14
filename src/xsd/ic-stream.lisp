@@ -327,7 +327,7 @@
 (defun make-ic-validator (vocabularies &key resolver key)
   "An IC-VALIDATOR for documents governed by VOCABULARIES — handed over, so
    a keyref still pending on them is judged first (JUDGE-HANDED-OVER-
-   KEYREFS; internal record plan-0226, decision 358)."
+   KEYREFS; internal record of 2026-11-14, decision of 2026-11-09)."
   (judge-handed-over-keyrefs vocabularies)
   (apply #'make-instance 'ic-validator
          :resolver (or resolver (default-ic-resolver vocabularies))

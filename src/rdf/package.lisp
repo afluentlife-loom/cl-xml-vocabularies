@@ -116,6 +116,12 @@
    #:plain-literal
    #:typed-literal
    #:lang-literal
+   ;; RDF 1.2 base direction (internal record of 2026-12-08)
+   #:+rdf-dirLangString+
+   #:literal-direction
+   #:split-lang-dir
+   #:check-literal-datatype
+   #:same-lang-dir-p
 
    ;; ─── Dataset (RDF 1.1 §4) ────────────────────────────────────
    #:dataset
@@ -151,6 +157,7 @@
    ;; ─── N-Triples I/O ───────────────────────────────────────────
    #:read-ntriples
    #:read-ntriples-from-string
+   #:read-nquads                        ; internal record of 2026-12-08
    #:write-ntriples
    #:write-ntriples-to-string
    #:emit-triple
@@ -159,6 +166,7 @@
    ;; ─── Turtle I/O ──────────────────────────────────────────────
    #:read-turtle
    #:read-turtle-from-string
+   #:read-trig
    #:write-turtle
    #:write-turtle-to-string
 
@@ -183,11 +191,15 @@
    #:rdfs-saturate
    #:rdfs-saturated-copy
    #:rdfs-saturation-pass
+   ;; RDF entailment, the :rdf regime's closure (internal record of 2026-12-08, decision of 2026-12-08)
+   #:rdf-saturated-copy
+   #:rdf-saturation-pass
    #:rdfs-error
    #:rdfs-saturation-bound-exceeded
 
    ;; ─── OWL 2 RL inference (Phase 2.1 + 2.2 + 2.3) ───────────────
-   ;; W3C OWL 2 Profiles §4.3 — rule-based entailment subset.
+   ;; spec:owl2-profiles#Reasoning_in_OWL_2_RL_and_RDF_Graphs_using_Rules “Reasoning in OWL 2 RL and RDF Graphs using Rules”
+   ;; — rule-based entailment subset.
    ;; Phase 2.1: prp-symp, prp-inv1, prp-inv2.
    ;; Phase 2.2: prp-eqp1/2, cax-eqc1/2, prp-trp.
    ;; Phase 2.3: cls-svf1/2, cls-hv1/2, cls-avf (owl:Restriction shapes).

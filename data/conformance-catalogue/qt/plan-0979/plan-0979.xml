@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2010/09/qt-fots-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0979">
+  <description>internal record of 2026-12-09's text-derived cells (20 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0979-group-by-RD" ccx:spec-anchor="spec:xquery-31#id-group-by">
+    <description>internal record of 2026-12-09 pins, XQuery group by RD: 3.12.7, the two keys are deep-equal, so one group; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>count(for $x in (xs:decimal('1.00000005960464477539062500001'), 1.0000000596046448e0) let $k := $x group by $k return $k)</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-distinct-RD" ccx:spec-anchor="spec:fn-31#func-distinct-values">
+    <description>internal record of 2026-12-09 pins, fn:distinct-values RD: the two values are eq, so one is returned; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XP31"/>
+    <test>count(distinct-values((xs:decimal('1.00000005960464477539062500001'), 1.0000000596046448e0)))</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-group-by-DR" ccx:spec-anchor="spec:xquery-31#id-group-by">
+    <description>internal record of 2026-12-09 pins, XQuery group by DR: 3.12.7, the two keys are deep-equal, so one group; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>count(for $x in (1.0000000596046448e0, xs:decimal('1.00000005960464477539062500001')) let $k := $x group by $k return $k)</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-distinct-DR" ccx:spec-anchor="spec:fn-31#func-distinct-values">
+    <description>internal record of 2026-12-09 pins, fn:distinct-values DR: the two values are eq, so one is returned; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XP31"/>
+    <test>count(distinct-values((1.0000000596046448e0, xs:decimal('1.00000005960464477539062500001'))))</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-group-by-RF" ccx:spec-anchor="spec:xquery-31#id-group-by">
+    <description>internal record of 2026-12-09 pins, XQuery group by RF: 3.12.7, the two keys are deep-equal, so one group; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>count(for $x in (xs:decimal('1.00000005960464477539062500001'), xs:float('1.0000001')) let $k := $x group by $k return $k)</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-distinct-RF" ccx:spec-anchor="spec:fn-31#func-distinct-values">
+    <description>internal record of 2026-12-09 pins, fn:distinct-values RF: the two values are eq, so one is returned; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XP31"/>
+    <test>count(distinct-values((xs:decimal('1.00000005960464477539062500001'), xs:float('1.0000001'))))</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-group-by-FR" ccx:spec-anchor="spec:xquery-31#id-group-by">
+    <description>internal record of 2026-12-09 pins, XQuery group by FR: 3.12.7, the two keys are deep-equal, so one group; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>count(for $x in (xs:float('1.0000001'), xs:decimal('1.00000005960464477539062500001')) let $k := $x group by $k return $k)</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-distinct-FR" ccx:spec-anchor="spec:fn-31#func-distinct-values">
+    <description>internal record of 2026-12-09 pins, fn:distinct-values FR: the two values are eq, so one is returned; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XP31"/>
+    <test>count(distinct-values((xs:float('1.0000001'), xs:decimal('1.00000005960464477539062500001'))))</test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-group-by-RDF" ccx:spec-anchor="spec:xquery-31#id-group-by">
+    <description>internal record of 2026-12-09 pins, XQuery group by RDF: 3.12.7, the triple is not transitive, the number of groups implementation-dependent within (a) and (b): one or two; cl=meets (first match: 1)</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>count(for $x in (xs:decimal('1.00000005960464477539062500001'), 1.0000000596046448e0, xs:float('1.0000001')) let $k := $x group by $k return $k)</test>
+    <result>
+      <any-of><assert-string-value>1</assert-string-value><assert-string-value>2</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-distinct-RDF" ccx:spec-anchor="spec:fn-31#func-distinct-values">
+    <description>internal record of 2026-12-09 pins, fn:distinct-values RDF: F&amp;O 14.2.1, implementation-dependent within (a) and (b): {R} or {D, F}; cl=meets (1)</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XP31"/>
+    <test>count(distinct-values((xs:decimal('1.00000005960464477539062500001'), 1.0000000596046448e0, xs:float('1.0000001'))))</test>
+    <result>
+      <any-of><assert-string-value>1</assert-string-value><assert-string-value>2</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-group-by-RFD" ccx:spec-anchor="spec:xquery-31#id-group-by">
+    <description>internal record of 2026-12-09 pins, XQuery group by RFD: 3.12.7, the triple is not transitive, the number of groups implementation-dependent within (a) and (b): one or two; cl=meets (first match: 1)</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>count(for $x in (xs:decimal('1.00000005960464477539062500001'), xs:float('1.0000001'), 1.0000000596046448e0) let $k := $x group by $k return $k)</test>
+    <result>
+      <any-of><assert-string-value>1</assert-string-value><assert-string-value>2</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-distinct-RFD" ccx:spec-anchor="spec:fn-31#func-distinct-values">
+    <description>internal record of 2026-12-09 pins, fn:distinct-values RFD: F&amp;O 14.2.1, implementation-dependent within (a) and (b): {R} or {D, F}; cl=meets (1)</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XP31"/>
+    <test>count(distinct-values((xs:decimal('1.00000005960464477539062500001'), xs:float('1.0000001'), 1.0000000596046448e0)))</test>
+    <result>
+      <any-of><assert-string-value>1</assert-string-value><assert-string-value>2</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-group-by-DRF" ccx:spec-anchor="spec:xquery-31#id-group-by">
+    <description>internal record of 2026-12-09 pins, XQuery group by DRF: 3.12.7, the triple is not transitive, the number of groups implementation-dependent within (a) and (b): one or two; cl=meets (first match: 2)</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>count(for $x in (1.0000000596046448e0, xs:decimal('1.00000005960464477539062500001'), xs:float('1.0000001')) let $k := $x group by $k return $k)</test>
+    <result>
+      <any-of><assert-string-value>1</assert-string-value><assert-string-value>2</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-distinct-DRF" ccx:spec-anchor="spec:fn-31#func-distinct-values">
+    <description>internal record of 2026-12-09 pins, fn:distinct-values DRF: F&amp;O 14.2.1, implementation-dependent within (a) and (b): {R} or {D, F}; cl=meets (2)</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XP31"/>
+    <test>count(distinct-values((1.0000000596046448e0, xs:decimal('1.00000005960464477539062500001'), xs:float('1.0000001'))))</test>
+    <result>
+      <any-of><assert-string-value>1</assert-string-value><assert-string-value>2</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-group-by-DFR" ccx:spec-anchor="spec:xquery-31#id-group-by">
+    <description>internal record of 2026-12-09 pins, XQuery group by DFR: 3.12.7, the triple is not transitive, the number of groups implementation-dependent within (a) and (b): one or two; cl=meets (first match: 2)</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>count(for $x in (1.0000000596046448e0, xs:float('1.0000001'), xs:decimal('1.00000005960464477539062500001')) let $k := $x group by $k return $k)</test>
+    <result>
+      <any-of><assert-string-value>1</assert-string-value><assert-string-value>2</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-distinct-DFR" ccx:spec-anchor="spec:fn-31#func-distinct-values">
+    <description>internal record of 2026-12-09 pins, fn:distinct-values DFR: F&amp;O 14.2.1, implementation-dependent within (a) and (b): {R} or {D, F}; cl=meets (2)</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XP31"/>
+    <test>count(distinct-values((1.0000000596046448e0, xs:float('1.0000001'), xs:decimal('1.00000005960464477539062500001'))))</test>
+    <result>
+      <any-of><assert-string-value>1</assert-string-value><assert-string-value>2</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-group-by-FRD" ccx:spec-anchor="spec:xquery-31#id-group-by">
+    <description>internal record of 2026-12-09 pins, XQuery group by FRD: 3.12.7, the triple is not transitive, the number of groups implementation-dependent within (a) and (b): one or two; cl=meets (first match: 2)</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>count(for $x in (xs:float('1.0000001'), xs:decimal('1.00000005960464477539062500001'), 1.0000000596046448e0) let $k := $x group by $k return $k)</test>
+    <result>
+      <any-of><assert-string-value>1</assert-string-value><assert-string-value>2</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-distinct-FRD" ccx:spec-anchor="spec:fn-31#func-distinct-values">
+    <description>internal record of 2026-12-09 pins, fn:distinct-values FRD: F&amp;O 14.2.1, implementation-dependent within (a) and (b): {R} or {D, F}; cl=meets (2)</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XP31"/>
+    <test>count(distinct-values((xs:float('1.0000001'), xs:decimal('1.00000005960464477539062500001'), 1.0000000596046448e0)))</test>
+    <result>
+      <any-of><assert-string-value>1</assert-string-value><assert-string-value>2</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-group-by-FDR" ccx:spec-anchor="spec:xquery-31#id-group-by">
+    <description>internal record of 2026-12-09 pins, XQuery group by FDR: 3.12.7, the triple is not transitive, the number of groups implementation-dependent within (a) and (b): one or two; cl=meets (first match: 2)</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>count(for $x in (xs:float('1.0000001'), 1.0000000596046448e0, xs:decimal('1.00000005960464477539062500001')) let $k := $x group by $k return $k)</test>
+    <result>
+      <any-of><assert-string-value>1</assert-string-value><assert-string-value>2</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-distinct-FDR" ccx:spec-anchor="spec:fn-31#func-distinct-values">
+    <description>internal record of 2026-12-09 pins, fn:distinct-values FDR: F&amp;O 14.2.1, implementation-dependent within (a) and (b): {R} or {D, F}; cl=meets (2)</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependency type="spec" value="XP31"/>
+    <test>count(distinct-values((xs:float('1.0000001'), 1.0000000596046448e0, xs:decimal('1.00000005960464477539062500001'))))</test>
+    <result>
+      <any-of><assert-string-value>1</assert-string-value><assert-string-value>2</assert-string-value></any-of>
+    </result>
+  </test-case>
+</test-set>

@@ -53,7 +53,7 @@
 (defun roster-bands (root)
   "The QT bands the roster under ROOT marks, each (BAND . SUITE), in roster
    order: an entry (SUITE … :band BAND) says SUITE's <cases> are BAND's
-   (internal record plan-0214, decision 323) — qt3's XPath band (qt3-implemented), qt3's
+   (internal record of 2026-11-13, decision of 2026-11-12) — qt3's XPath band (qt3-implemented), qt3's
    XQuery band (qt3-xquery-band-booked), qt4 (qt4-gate). The complement
    pass refuses gate files in which a band's suite holds no <cases>."
   (loop for e in (%read-roster-forms root)
@@ -78,7 +78,7 @@
   "The LABELS — those RUN-ALL hands RUN-SUITE-FN, read from its source — on
    no ROSTER entry (READ-ROSTER's) and no pseudo-suite. Such a suite is asked
    for by nothing: a whole gate's roster does not expect it, no shard lists
-   it, so a guard that drops it drops it in silence (internal record plan-0747 S1 found
+   it, so a guard that drops it drops it in silence (internal record of 2026-12-04 S1 found
    code-graph-roots so)."
   (remove-if (lambda (l) (or (assoc l roster :test #'string=)
                              (member l +pseudo-suites+ :test #'string=)))

@@ -77,7 +77,7 @@
    DecimalLiteral and DoubleLiteral). A name runs on through its own name
    characters, so nothing non-delimiting can follow it unseparated; a run
    of digits stops at the first letter, and `10div 3' read as 10 div 3
-   until 2026-10-28 (internal record plan-0031 H3).
+   until 2026-10-28 (internal record of 2026-10-28 H3).
 
    DELIMITATION-COMPARISON reports where the guess and the stated rule
    disagree over every literal in the grammar. Keeping that number
@@ -122,7 +122,7 @@
    characters, but a run of digits stops at the first letter, so nothing
    asked what followed it. The reader read `10div 3' as 10 div 3 until
    2026-10-28 (QT3 K-NumericDivide-37, K-NumericIntegerDivide-43,
-   K-NumericMod-22; internal record plan-0027 H1's class (d)), where the XPath parser
+   K-NumericMod-22; internal record of 2026-10-28 H1's class (d)), where the XPath parser
    refuses it (PARSER::%REFUSE-UNDELIMITED-NUMBER, the same rule).
 
    The NameStartChar, not the NameChar: `10-3' is IntegerLiteral then the
@@ -394,10 +394,10 @@
        (member (string-trim +xml-space+ text)
                (cond ((and (eq *grammar* :xpath-31)
                            (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0))
-                      ;; the XPath 4.0 draft's A.4 (internal record plan-0035 S5)
+                      ;; the XPath 4.0 draft's A.4 (internal record of 2026-10-28 S5)
                       (getf *grammar-xpath-40* :reserved))
                      ((eq *grammar* :xpath-31)
-                      ;; the XPath 3.1 REC's A.3 (internal record plan-0031)
+                      ;; the XPath 3.1 REC's A.3 (internal record of 2026-10-28)
                       (getf *grammar-xpath-31* :reserved))
                      ((eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
                       *reserved-function-names-40*)
@@ -613,7 +613,7 @@
 
    …and the draft's AnyXNodeType, `xnode()', an XNodeType the 3.1
    KindTest does not spell: `xnode() matches any XNode' (the same
-   section's examples of type tests in a path). Until 2026-11-12 (internal record plan-0209
+   section's examples of type tests in a path). Until 2026-11-12 (internal record of 2026-11-12
    S2) only JNodeType was offered, and `$e/xnode()' was XPST0003 — `xnode'
    is a reserved function name of the draft, so not a call either."
   (multiple-value-bind (end kids) (match-term (production-term production) pos)
@@ -735,7 +735,7 @@
   ;; read it; 2026-10-14, R2).
   ;; (the draft of 13 October 2026 renames it NominativeRecordTypeDecl, and
   ;; that of 28 October LabeledRecordTypeDecl: a name derived from the
-  ;; grammar, so it follows the draft; internal record plan-0080 S2)
+  ;; grammar, so it follows the draft; internal record of 2026-11-04 S2)
   (install-draft-alternative "AnnotatedDecl" "ItemTypeDecl" "LabeledRecordTypeDecl")
   ;; [186] ItemType by the draft's JNodeType, `jnode(K, T)': the 3.1
   ;; production reads the name `jnode' as an AtomicOrUnionType and stops at
@@ -841,7 +841,7 @@
    underscores given back. The 3.1 production of the same name
    (`[0-9]+') is matched as written. The XPath 4.0 draft's production of
    the name is the same rule (spec:xpath-40#id-numeric-literals “Numeric Literals”) and is scanned the same
-   way: until internal record plan-0035 S5 only the XQuery draft's object was recognised,
+   way: until internal record of 2026-10-28 S5 only the XQuery draft's object was recognised,
    and the XPath 4.0 mode read `(1, 2)' as XPST0003."
   (setf (gethash name *overrides*)
         (lambda (production pos)
@@ -936,7 +936,7 @@
 
 (defun xml-char-p (ch)
   "[2] Char as query text may hold it RAW: FN::QUERY-TEXT-CHAR-P, the one
-   owner (internal record plan-0246), with references when the grammar is XQuery's. Until
+   owner (internal record of 2026-11-15), with references when the grammar is XQuery's. Until
    2026-11-15 this was XML 1.0's Char whatever the version — a C0 control
    refused under 1.1 and 4.0 too, a C1 admitted everywhere — and it was
    never asked of string literals or comments, which PARSE-XQUERY's

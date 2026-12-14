@@ -37,7 +37,7 @@
   :document)
 
 (defmethod nav:admit-node ((pkg archive-xml-package))
-  "The package admitted at an engine door (internal record plan-0382) is its main part's
+  "The package admitted at an engine door (internal record of 2026-11-19) is its main part's
    document admitted: the FXML tree it delegates to, copied once into a
    piece tree. The package itself, and the parts the archive edits and
    saves, stay FXML; the copy is what the evaluator reads."

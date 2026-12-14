@@ -1,8 +1,8 @@
-;;;; xforms/test/xf12-insert-order.lisp — XF12 (internal record plan-0742, decision 1268): the
+;;;; xforms/test/xf12-insert-order.lisp — XF12 (internal record of 2026-12-04, decision of 2026-12-04): the
 ;;;; clones of one insert stand in the order they were cloned, after a location
 ;;;; and in a context as before a location. Each expected value is the
 ;;;; specifications', its sentence in the label; the census the cells were drawn
-;;;; from is internal record plan-0742 (instruments/census.lisp).
+;;;; from is internal record of 2026-12-04.
 
 (in-package #:cl-xml-vocabularies-xforms/test)
 
@@ -71,7 +71,7 @@
   (format nil "{\"kind\":\"~a\",\"path\":[~{~d~^,~}],\"content\":\"<content>~a</content>\",\"merge\":false}" kind path content))
 
 (defun test-xf12-log ()
-  "The change log's records of a multiple insert (internal record plan-0741), and a client that
+  "The change log's records of a multiple insert (internal record of 2026-12-04), and a client that
    applies them."
   (loop for (label instance place records text)
           in `(("into an element with text" "<d:r xmlns:d='urn:d'><d:a>one</d:a></d:r>" "context='d:a'"
@@ -91,7 +91,7 @@
                     :test #'equal))))
 
 (defun test-xquery-reader-xf12-insert-order ()
-  "XF12 (internal record plan-0742, decision 1268)."
+  "XF12 (internal record of 2026-12-04, decision of 2026-12-04)."
   (format t "~%--- XF12: the order of an insert's clones ---~%")
   (test-xf12-order)
   (test-xf12-repeat)

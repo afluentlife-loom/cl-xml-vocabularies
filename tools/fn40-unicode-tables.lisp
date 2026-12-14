@@ -12,7 +12,7 @@
 ;;;;   entities.json               HTML's named character references
 ;;;;   multipage/xhtml.html        HTML Standard §14.2's public identifiers and the DTD
 ;;;;                               (a data: URL) they name — checked to declare
-;;;;                               exactly entities.json's references (WSL E
+;;;;                               exactly entities.json's references (the x86-64 Linux machine E
 ;;;;                               queue, 2026-10-15)
 ;;;; Every UCD line has the one shape `CP[..CP] ; VALUE [; VALUE2] # comment',
 ;;;; so one line reader serves all three. entities.json is one key per line,
@@ -25,7 +25,7 @@
 
 (defpackage #:fn40-unicode-tables
   (:use #:cl)
-  (:export #:emit #:emit-ucd))
+  (:export #:emit))
 
 (in-package #:fn40-unicode-tables)
 
@@ -206,7 +206,7 @@
   "Write PATH (the Unicode tables, for fn:graphemes) and DOM-PATH (HTML's
    named character references and the public identifiers that select them,
    for the XML reader and fn:char). The references moved to the DOM layer
-   on 2026-10-15 (WSL E queue): the reader below fn needs them, and one
+   on 2026-10-15 (the x86-64 Linux machine E queue): the reader below fn needs them, and one
    table serves both."
   (let ((gcb (gcb-rows dir)) (pict (extpict-rows dir))
         (incb (incb-rows dir)) (ents (entity-rows dir)))
@@ -312,169 +312,11 @@
       (format t "~&wrote ~A: ~D gcb, ~D pict, ~D incb~%wrote ~A: ~D names, ~D public ids~%"
               path (length gcb) (length pict) (length incb) dom-path (length ents) (length ids)))))
 
-;;; ── The Unicode Character Database per version (U1, 2026-10-22) ──────────
+;;; ── The Unicode Character Database per version ─────────────────────────────
 ;;;
-;;; One table set per row of tools/unicode-pins.tsv, written to
-;;; src/text/ucd/<version>.sexp and read lazily by the seam
-;;; (src/text/unicode-database.lisp). SOURCE FACTS ONLY, as the Swift port's
-;;; generator writes them: general-category runs, Blocks.txt's ranges and
-;;; names, nonzero canonical combining classes, decomposition mappings, and
-;;; the exclusions CompositionExclusions.txt lists, and CaseFolding.txt's
-;;; simple folding (statuses C and S; internal record plan-0468, the regex i flag's
-;;; case-variants). What UAX #15 derives from
-;;; them — the full composition exclusion, the composition pairs — is the
-;;; seam's, so one derivation serves every version.
-
-(defparameter +category-names+
-  #("Lu" "Ll" "Lt" "Lm" "Lo" "Mn" "Mc" "Me" "Nd" "Nl" "No" "Pc" "Pd" "Ps" "Pe"
-    "Pi" "Pf" "Po" "Zs" "Zl" "Zp" "Sm" "Sc" "Sk" "So" "Cc" "Cf" "Cs" "Co" "Cn")
-  "The general categories in the order a run's id indexes — the Swift port's
-   categoryNames order, so an id means the same thing on both sides.")
-
-(defun unicode-data-rows (path)
-  "UnicodeData.txt as (CODE CATEGORY CCC DECOMPOSITION-FIELD), a
-   `<…, First>' / `<…, Last>' pair expanded to (FIRST LAST CATEGORY) ranges
-   returned second. Fields 0, 2, 3 and 5 of the file's fifteen."
-  (let ((rows '()) (ranges '()) (first nil))
-    (dolist (line (read-lines path))
-      (when (plusp (length (trim line)))
-        (let* ((f (loop with start = 0
-                        for semi = (position #\; line :start start)
-                        collect (subseq line start semi)
-                        while semi do (setf start (1+ semi))))
-               (code (parse-integer (first f) :radix 16))
-               (name (second f)))
-          (cond ((search ", First>" name) (setf first code))
-                ((search ", Last>" name)
-                 (push (list first code (third f)) ranges)
-                 (setf first nil))
-                (t (push (list code (third f) (parse-integer (fourth f)) (sixth f)) rows))))))
-    (values (nreverse rows) (nreverse ranges))))
-
-(defun category-runs (rows ranges)
-  "Every code point's category, as a flat vector START ID START ID …: each
-   run of one category from its first code point; a code point no line and
-   no range names is Cn."
-  (let ((ids (make-array #x110000 :element-type '(unsigned-byte 8)
-                                  :initial-element (position "Cn" +category-names+ :test #'string=))))
-    (flet ((id (cat) (or (position cat +category-names+ :test #'string=)
-                         (error "UnicodeData: unknown general category ~s" cat))))
-      (loop for (lo hi cat) in ranges do (fill ids (id cat) :start lo :end (1+ hi)))
-      (loop for (code cat) in rows do (setf (aref ids code) (id cat))))
-    (let ((out '()))
-      (dotimes (cp #x110000 (coerce (nreverse out) 'vector))
-        (when (or (zerop cp) (/= (aref ids cp) (aref ids (1- cp))))
-          (push cp out) (push (aref ids cp) out))))))
-
-(defun read-hex-token (in)
-  "The next space-separated hexadecimal number on IN, or NIL."
-  (loop for c = (peek-char nil in nil) while (and c (char= c #\Space)) do (read-char in))
-  (let ((chars (loop for c = (peek-char nil in nil)
-                     while (and c (digit-char-p c 16))
-                     collect (read-char in))))
-    (and chars (parse-integer (coerce chars 'string) :radix 16))))
-
-(defun decomposition-rows (rows)
-  "(CODE COMPAT-P C1 …) for every code point with a decomposition mapping;
-   COMPAT-P 1 when the mapping carries a <tag>, 0 for a canonical one."
-  (loop for (code nil nil field) in rows
-        for text = (trim field)
-        when (plusp (length text))
-          collect (let* ((tagged (char= (char text 0) #\<))
-                         (body (if tagged (subseq text (1+ (position #\> text))) text)))
-                    (list* code (if tagged 1 0)
-                           (with-input-from-string (in body)
-                             (loop for tok = (read-hex-token in) while tok collect tok))))))
-
-(defun pins-row (pins version)
-  "VERSION's row of tools/unicode-pins.tsv as a list of its fields."
-  (or (loop for line in (read-lines pins)
-            for f = (and (plusp (length line)) (char/= (char line 0) #\#)
-                         (loop with start = 0
-                               for tab = (position #\Tab line :start start)
-                               collect (subseq line start tab)
-                               while tab do (setf start (1+ tab))))
-            when (and f (string= (first f) version)) return f)
-      (error "tools/unicode-pins.tsv has no row for Unicode ~a" version)))
-
-(defun write-integers (out vector &key (per-line 16))
-  "VECTOR's integers, PER-LINE to a line, in decimal."
-  (loop for x across vector for i from 0
-        do (cond ((zerop i))
-                 ((zerop (mod i per-line)) (format out "~%  "))
-                 (t (write-char #\Space out)))
-           (format out "~D" x)))
-
-(defun emit-ucd (dir pins version path)
-  "Write PATH, Unicode VERSION's table set, from DIR's
-   UnicodeData-VERSION.txt, CompositionExclusions-VERSION.txt,
-   Blocks-VERSION.txt and CaseFolding-VERSION.txt (fetched and hash-checked against PINS by
-   tools/fn40-unicode-tables.sh; the set records the hashes). A plist the
-   seam reads with *READ-EVAL* off: integers, strings and vectors of them."
-  (flet ((src (name) (format nil "~a~a-~a.txt" dir name version)))
-    (multiple-value-bind (rows ranges) (unicode-data-rows (src "UnicodeData"))
-      (let* ((row (pins-row pins version))
-             (runs (category-runs rows ranges))
-             (blocks (loop for (lo hi name) in (ucd-rows (src "Blocks")) collect (list lo hi name)))
-             (ccc (loop for (code nil class) in rows unless (zerop class) append (list code class)))
-             (decomp (decomposition-rows rows))
-             (excl (sort (remove-duplicates
-                          (loop for (lo hi) in (ucd-rows (src "CompositionExclusions"))
-                                append (loop for cp from lo to hi collect cp)))
-                         #'<))
-             ;; CaseFolding's simple folding, statuses C and S (internal record plan-0468):
-             ;; the i flag's case-variants; F and T are full and Turkic
-             (folds (coerce (loop for (code nil status folded) in (sort (ucd-rows (src "CaseFolding")) #'< :key #'first)
-                                  when (member status '("C" "S") :test #'string=)
-                                    append (list code (parse-integer folded :radix 16)))
-                            'vector)))
-        (with-open-file (out path :direction :output :if-exists :supersede :external-format :utf-8)
-          (let ((*print-pretty* nil))
-            (format out ";;;; src/text/ucd/~a.sexp — GENERATED FILE, DO NOT HAND-EDIT.
-;;;;
-;;;; The Unicode ~a Character Database tables the engine's Unicode seam reads
-;;;; (src/text/unicode-database.lisp). Re-generate with
-;;;; tools/fn40-unicode-tables.sh, which fetches its sources from
-;;;; https://www.unicode.org/Public/~a/ and refuses any whose SHA-256 is not
-;;;; the one pinned in tools/unicode-pins.tsv (retrieved 2026-10-22):
-;;;;   UnicodeData.txt            sha256 ~a
-;;;;   CompositionExclusions.txt  sha256 ~a
-;;;;   Blocks.txt                 sha256 ~a
-;;;;   CaseFolding.txt            sha256 ~a
-;;;; ~D category runs, ~D blocks, ~D nonzero combining classes,
-;;;; ~D decomposition mappings, ~D listed composition exclusions,
-;;;; ~D simple case foldings (statuses C and S).
-;;;;
-;;;; Derived from the Unicode Character Database. Copyright © 1991-2026
-;;;; Unicode, Inc. Distributed under the Unicode License v3
-;;;; (https://www.unicode.org/license.txt), which grants permission to deal in
-;;;; the Data Files without restriction provided that this copyright and
-;;;; permission notice appear with all copies or in associated documentation.
-;;;; Changes: the files' fields read into the vectors below, nothing else.
-
-(:version ~s
- :sources #(~s ~s ~s ~s)
- :category-names #(~{~s~^ ~})
- :category-runs #("
-                    version version (second row) (third row) (fourth row) (fifth row) (eighth row)
-                    (/ (length runs) 2) (length blocks) (/ (length ccc) 2) (length decomp) (length excl)
-                    (/ (length folds) 2)
-                    version (third row) (fourth row) (fifth row) (eighth row) (coerce +category-names+ 'list))
-            (write-integers out runs)
-            (format out ")~% :blocks #(")
-            (loop for (lo hi name) in blocks for i from 0
-                  do (when (plusp i) (format out "~%   "))
-                     (format out "(~D ~D ~s)" lo hi name))
-            (format out ")~% :combining-classes #(")
-            (write-integers out (coerce ccc 'vector))
-            (format out ")~% :decompositions #(")
-            (loop for d in decomp for i from 0
-                  do (when (plusp i) (format out "~%   "))
-                     (format out "(~{~D~^ ~})" d))
-            (format out ")~% :composition-exclusions #(")
-            (write-integers out (coerce excl 'vector))
-            (format out ")~% :case-folds #(")
-            (write-integers out folds)
-            (format out "))~%")))
-        (format t "~&wrote ~A: ~D runs, ~D blocks, ~D ccc, ~D decompositions, ~D exclusions~%"
-                path (/ (length runs) 2) (length blocks) (/ (length ccc) 2) (length decomp) (length excl))))))
+;;; EMIT-UCD, the per-version table sets (U1, 2026-10-22), moved to
+;;; tools/ucd-tables.lisp (internal record of 2026-12-08 slice 1, decisions of 2026-12-08, 2026-12-08): ONE
+;;; generator of every version's Unicode tables, beside the owned version's.
+;;; tools/fn40-unicode-tables.sh called it there (UCD-TABLES:COMPILE-VERSION)
+;;; until internal record of 2026-12-08 slice 3 removed the in-repo sets; an older version is now
+;;; a pack, built by tools/ucd-tables.sh pack.

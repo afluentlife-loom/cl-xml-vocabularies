@@ -1,5 +1,5 @@
 ;;;; tools/doc-copies.lisp — the project's own pages as a citable source
-;;;; (internal record plan-0714, decision 1220; internal record plan-0708 R3, internal record plan-0710's design).
+;;;; (internal record of 2026-12-02, decision of 2026-12-02; internal record of 2026-12-02 R3, internal record of 2026-12-02's design).
 ;;;;
 ;;;; A docs/techniques/ page states a technique the code rests on, and each
 ;;;; of its sections carries an explicit id written above its heading
@@ -58,7 +58,7 @@
    (NAME ROOT COPIES), or NIL: the port's name (`rust'), its checkout, and a
    directory its pages' XML forms are rendered to. The page joins of it is
    the key doc-rust-joins, so one key names one page whichever of the three
-   trees cites it (internal record plan-0716, decision 1226). Bound by tools/port-citations.lisp
+   trees cites it (internal record of 2026-12-03, decision of 2026-12-02). Bound by tools/port-citations.lisp
    while a port is judged; a port's pages have no tracked copy here.")
 
 (defun port-page (page)
@@ -210,7 +210,7 @@
             (t (push line para)))))
       (close-blocks)
       (when in-section (format body "</section>~%")))
-    (format nil "<?xml version=\"1.0\" encoding=\"UTF-8\"?>~%<!-- ~A as XML, for the citation layer: spec:~A#ID names a section by its id. Rendered by tools/doc-copies.lisp (internal record plan-0714); re-render it when the page changes, as the spec-links cell compares the two. -->~%<html xmlns=\"http://www.w3.org/1999/xhtml\">~%<head><title>~A</title></head>~%<body>~%~A</body>~%</html>~%"
+    (format nil "<?xml version=\"1.0\" encoding=\"UTF-8\"?>~%<!-- ~A as XML, for the citation layer: spec:~A#ID names a section by its id. Rendered by tools/doc-copies.lisp (internal record of 2026-12-02); re-render it when the page changes, as the spec-links cell compares the two. -->~%<html xmlns=\"http://www.w3.org/1999/xhtml\">~%<head><title>~A</title></head>~%<body>~%~A</body>~%</html>~%"
             (published-path page) (page-key page) (escape (or title page)) (get-output-stream-string body))))
 
 (defun write-copy (page path)
@@ -251,7 +251,7 @@
 (defun published-commit ()
   "The commit of the published tree a link names: data/published-engine.txt's
    one row (`cl-xml-vocabularies COMMIT'), recorded when a point update is
-   pushed (decision 1241). The published repository carries no release
+   pushed (decision of 2026-12-02). The published repository carries no release
    tag, so a link at `v' and the .asd's :version answered 404; a commit
    names the text the published tree carries, as a dated TR URL does a
    specification's. Refused when the file has no such row."

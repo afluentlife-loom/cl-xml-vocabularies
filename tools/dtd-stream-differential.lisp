@@ -28,11 +28,12 @@
 ;;;; disagree on them.
 ;;;;
 ;;;; (The usage line below named only impl until 2026-10-19; xmlconf.lisp
-;;;; needs xslt-stp and the corpus cache loaded first.)
+;;;; needs the STP navigator and the corpus cache loaded first: dom-stp,
+;;;; which xslt-stp brought until internal record of 2026-12-06 retired it.)
 ;;;;
 ;;;;   sbcl --dynamic-space-size 3072 --non-interactive \
 ;;;;        --eval '(asdf:load-system :cl-xml-vocabularies/impl)' \
-;;;;        --eval '(asdf:load-system :cl-xml-vocabularies/xslt-stp)' \
+;;;;        --eval '(asdf:load-system :cl-xml-vocabularies/dom-stp)' \
 ;;;;        --load tools/corpus-cache.lisp \
 ;;;;        --load tools/xmlconf.lisp \
 ;;;;        --load tools/dtd-stream-differential.lisp \

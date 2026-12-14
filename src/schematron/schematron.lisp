@@ -15,17 +15,30 @@
 
 (defparameter *stage-files* '(:include "include.xsl" :expand "expand.xsl" :compile "compile.xsl"))
 
-(defvar *stages* (make-hash-table :synchronized t)
-  "Stage keyword -> compiled stylesheet, compiled on first use. Synchronized:
+(defvar *stages* (host:make-hash-table* :synchronized t)
+  "Stage keyword -> a list of (READING-PROFILE . compiled stylesheet), one
+   per profile it was asked under (STAGE), each compiled on first use. Synchronized:
    two threads compiling their first schemas fill it at once, and an
-   unsynchronized table so written is corrupted (internal record plan-0514).")
+   unsynchronized table so written is corrupted (internal record of 2026-11-24).")
 
 (defun stage (key)
-  (or (gethash key *stages*)
-      (setf (gethash key *stages*)
-            (let ((path (asdf:system-relative-pathname :cl-xml-vocabularies
-                                                       (concatenate 'string "src/schematron/" (getf *stage-files* key)))))
-              (xslt:compile-stylesheet (nav:parse-file-with-base-uri path))))))
+  "The stage KEY's stylesheet compiled under the readings in force
+   (NAV:*READING-PROFILE*), compiled on first use under them. A prepared
+   stylesheet runs only under the readings it was compiled under
+   (READINGS-DIFFER, decision of 2026-12-11), so one compiled under another profile
+   is not reused: each profile that reads differently (NAV:SAME-READINGS-P)
+   has its own (internal record of 2026-12-11: xqueryx-tests runs under reading T after a suite
+   had filled the cache under none)."
+  (let ((profile nav:*reading-profile*))
+    (cdr (or (find-if (lambda (entry) (nav:same-readings-p (car entry) profile))
+                      (gethash key *stages*))
+             (let ((entry (cons profile
+                                (let ((path (asdf:system-relative-pathname
+                                             :cl-xml-vocabularies
+                                             (concatenate 'string "src/schematron/" (getf *stage-files* key)))))
+                                  (xslt:compile-stylesheet (nav:parse-file-with-base-uri path))))))
+               (push entry (gethash key *stages*))
+               entry)))))
 
 (defmacro refusing-as (stage &body body)
   `(handler-case (progn ,@body)

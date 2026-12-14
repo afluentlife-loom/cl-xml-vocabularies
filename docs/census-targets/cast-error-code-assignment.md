@@ -6,7 +6,7 @@ Scoped 2026-08-28 on `feeeffb` from a full QT3 frontier survey
 
 ## THE "FORG0001 PAIR" IS NO LONGER A PAIR — read this before planning
 
-`docs/tractability-datasheet.md` records two mirrored mechanisms,
+`docs/history/tractability-datasheet.md` records two mirrored mechanisms,
 "missing refusal -> expected FORG0001" (109) and "code-mismatch ->
 raised FORG0001" (93), and calls them the same grid read from two
 sides. **That was true when measured; it is not true now.** Re-measured

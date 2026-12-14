@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- tools/literate-server/coverage.xsl — the linkbase's coverage (internal record plan-0674):
+<!-- tools/literate-server/coverage.xsl — the linkbase's coverage (internal record of 2026-11-30):
      how many spec citations resolve to an anchor, by kind and status; per
      specification with a derived section table, how many of its sections an
      implementing form links; and every citation that did not resolve,

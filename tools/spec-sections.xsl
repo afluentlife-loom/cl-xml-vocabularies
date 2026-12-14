@@ -25,9 +25,9 @@
        accumulates plausible guesses; this one cannot, because nobody
        writes it.
 
-       LETTERED APPENDIX SECTIONS (A.1, F.2) ARE COVERED since internal record plan-0179.
+       LETTERED APPENDIX SECTIONS (A.1, F.2) ARE COVERED since internal record of 2026-11-10.
        They were left out while every §-id cited in src/ was numeric
-       (1,468 of 1,468, measured); internal record plan-0176 taught the extractor to read
+       (1,468 of 1,468, measured); internal record of 2026-11-10 taught the extractor to read
        "XPath 3.1 §B.1", and 66 citations of frozen Recommendations then
        had no row to be judged against.
 
@@ -41,10 +41,21 @@
 
   <xsl:variable name="nl" select="'&#10;'"/>
 
-  <!-- The heading that titles a section, and the number it starts with. -->
+  <!-- The heading that titles a section, and the number it starts with.
+
+       A heading INSIDE A NESTED SECTION titles that section, not this one
+       (internal record of 2026-12-09, decision of 2026-12-09): OWL 2 Profiles' change log is
+       <div id="changelog"> round MediaWiki's flat §7, which the semantic
+       form nests as section#changelog round section#Appendix:_Change_Log…
+       Both had the heading `7 Appendix: Change Log', and the number-to-
+       anchor map below refused the document. An id-bearing wrapper whose
+       only heading belongs to the section it contains has no heading of
+       its own, so it is unnumbered, and §7 is the section the heading
+       starts. -->
   <xsl:function name="ss:heading" as="element()?">
     <xsl:param name="s" as="element()"/>
-    <xsl:sequence select="($s/descendant::*[matches(local-name(),'^h[1-6]$')])[1]"/>
+    <xsl:sequence select="($s/descendant::*[matches(local-name(),'^h[1-6]$')]
+                                            [ancestor::section[1] is $s])[1]"/>
   </xsl:function>
 
   <!-- A TRAILING DOT is part of the generator's rendering, not of the
@@ -67,10 +78,10 @@
          MARKDOWN-HEADING and this), and the first three each dropped
          the suffix independently. §14bis's ten decisions were invisible
          here and their twenty citations resolved to `14. Vocabulary'. -->
-    <!-- A LETTERED APPENDIX is numbered too, since internal record plan-0179 (David's
-         decision 199): `A.2.3 End-of-Line Handling', `H.1
+    <!-- A LETTERED APPENDIX is numbered too, since internal record of 2026-11-10 (David's
+         decision of 2026-11-10): `A.2.3 End-of-Line Handling', `H.1
          Incompatibilities relative to XPath 3.1'. The extractor has read
-         "XQuery 3.1 §A.2.3" as a section edge since internal record plan-0176, and with no
+         "XQuery 3.1 §A.2.3" as a section edge since internal record of 2026-11-10, and with no
          row to judge it against 66 such citations were abstained. The
          letter alternative is spec-queries' own heading reading. -->
     <xsl:sequence select="if (matches($tok,'^([0-9]+(bis|ter)?(\.[0-9]+)*|[A-Z](\.[0-9]+)*)$')) then $tok else ()"/>

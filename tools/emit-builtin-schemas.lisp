@@ -30,7 +30,7 @@
     ("src/xsd/schema-for-analyze-string.xsd" :fn-31 "schema-for-analyze-string")
     ;; …and the draft's, F&O 4.0 D.1, for a 4.0 result: its match-type
     ;; admits fn:lookahead-group (XSD:ANALYZE-STRING-SCHEMA-PATHNAME under
-    ;; :|4.0|); added 2026-10-29 (internal record plan-0045 S6)
+    ;; :|4.0|); added 2026-10-29 (internal record of 2026-10-29 S6)
     ("src/xsd/schema-for-analyze-string-40.xsd" :fn-40 "schema-for-analyze-string")
     ;; the schema F&O 4.0 (the 15 September 2026 draft, appendix D.3)
     ;; publishes for fn:csv-to-xml's result (XSD:CSV-SCHEMA-PATHNAME);

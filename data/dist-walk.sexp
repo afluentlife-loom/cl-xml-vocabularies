@@ -1,5 +1,5 @@
 ;;;; data/dist-walk.sexp — the third-party part of the index Quicklisp's client
-;;;; walks (internal record plan-0719): what tools/dist-readiness.lisp's walk cells read.
+;;;; walks (internal record of 2026-12-02): what tools/dist-readiness.lisp's walk cells read.
 ;;;; Written by MAKE-WALK-DATA there, from the systems.txt of the dists named.
 (:dists (("the seven repositories' .asd files" "2026-12-02") ("ultralisp" "20261202052000") ("quicklisp" "2026-11-29"))
  :found ("asdf" "uiop")

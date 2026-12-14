@@ -230,7 +230,7 @@ repeat needed a slug, for the committed TTL's per-mention identity."
   "The graph as Turtle: the specs and their sections, the citations — one
 edge per anchor a definition cites (GRAPH-EDGES), its mentions counted.
 Every term it uses is defined by the first part, specs.ttl's TBox (spec-cohesion's
-*LINK-VOCABULARY*); until internal record plan-0714 this file carried a TBox of its own for the
+*LINK-VOCABULARY*); until internal record of 2026-12-02 this file carried a TBox of its own for the
 placement terms, beside the ontology rather than in it."
   (with-output-to-string (s)
     (sc::emit-specs-ttl s)
@@ -244,8 +244,8 @@ placement terms, beside the ontology rather than in it."
 (defparameter *queries*
   '((:by-section
      "Every citation of a section, with its site — SPARQL 1.1 Query §17.3,
-the example docs/ontology/queries.rq has carried since the graph was
-first prototyped (its Q6, then by line)."
+the example docs/ontology/queries.rq carried from the graph's first
+prototype (its Q6, then by line) until internal record of 2026-12-08 retired that file."
      "PREFIX : <https://afluentlife.com/cl-xml-vocabularies/ontology/>
       SELECT ?file ?site ?carrier WHERE {
         ?c :citesSpecSection ?s ; :fromFile ?file ; :carrier ?carrier .
@@ -301,7 +301,7 @@ the pathnames written."
              path)))
     (list (out "cohesion.ttl" (lambda (s) (sc::emit-cohesion-ttl s (graph-edges edges))
                                 ;; the placement terms a document's edges add, from the
-                                ;; one vocabulary (internal record plan-0714): its :Citation rows the
+                                ;; one vocabulary (internal record of 2026-12-02): its :Citation rows the
                                 ;; line scan's view does not carry
                                 (sc::emit-link-vocabulary
                                  s (remove-if-not (lambda (row) (and (equal (fourth row) ":Citation")

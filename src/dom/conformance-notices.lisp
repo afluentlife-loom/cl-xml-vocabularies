@@ -1,5 +1,5 @@
 ;;;; conformance-notices.lisp — what the engine is known to answer wrongly,
-;;;; said where a run meets it (internal record plan-0727, decision 1247)
+;;;; said where a run meets it (internal record of 2026-12-03, decision of 2026-12-03)
 ;;;;
 ;;;; A conformance notice never changes a result. Each cause is a row of
 ;;;; *CONFORMANCE-CAUSES*; its site calls NOTE-CONFORMANCE, which does nothing
@@ -47,18 +47,16 @@
    NOTICE."))
 
 (defparameter *conformance-causes*
-  '((:type-of-record "type-of-record" "spec:fn-40#func-type-of"
-     "fn:type-of named a record as a map")
-    (:year-below-one "year-below-one" "spec:fn-40#date-picture-string"
-     "a year below 1 was written with an era as if there were no year zero")
+  '(;; type-of-record left with its cause (internal record of 2026-12-04: fn:type-of names a
+    ;; record's label); constructed-in-any (internal record of 2026-12-04: the element is named
+    ;; in no namespace); year-below-one (internal record of 2026-12-04: the AD calendar has no
+    ;; year zero)
     (:opaque-base-uri "opaque-base-uri" "spec:fn-40#func-resolve-uri"
      "a reference was resolved against a base URI that is not hierarchical")
     (:prefix-with-whitespace "prefix-with-whitespace" "F&O 3.1 §10.2.5"
      "fn:namespace-uri-for-prefix answered for a prefix with whitespace at an edge, which is no prefix in scope")
     (:adaptive-datetimestamp "adaptive-datetimestamp" "spec:ser-40#adaptive-output"
-     "the adaptive method wrote an xs:dateTimeStamp as an xs:dateTime")
-    (:constructed-in-any "constructed-in-any" "spec:xquery-40#id-default-namespace"
-     "an unprefixed element constructed under the default element namespace ##any was named in it"))
+     "the adaptive method wrote an xs:dateTimeStamp as an xs:dateTime"))
   "Each cause, (KEYWORD NAME SPEC WHAT): what a site names, what a notice
    prints, the section the engine departs from, and what it does.")
 
@@ -90,11 +88,53 @@
   "THUNK called with the conformance notices of its extent collected: the
    list of them, in the order met, one a cause, then THUNK's own values.
    LOCATION names the module they are at. With STRICT, a notice is an error,
-   NONCONFORMING-RESULT, in place of the values."
+   NONCONFORMING-RESULT, in place of the values — but a READING-APPLIED notice
+   (NOTE-READING-APPLIED) is not one: a reading the caller chose is no wrong answer."
   (let* ((*conformance-collector* (list '()))
          (*conformance-location* (or location *conformance-location*))
          (values (multiple-value-list (funcall thunk)))
-         (notices (remove nil (mapcar #'cdr (reverse (car *conformance-collector*))))))
-    (when (and strict notices)
-      (error 'nonconforming-result :notice (first notices)))
+         (notices (remove nil (mapcar #'cdr (reverse (car *conformance-collector*)))))
+         (wrong (remove "reading-applied" notices :key #'conformance-notice-cause :test #'equal)))
+    (when (and strict wrong)
+      (error 'nonconforming-result :notice (first wrong)))
     (values-list (cons notices values))))
+
+(defun note-reading-applied (switch value &optional location)
+  "The reading SWITCH=VALUE (reading-profiles.lisp) decided an answer here: a READING-APPLIED
+   notice through NOTE-CONFORMANCE, one a switch, naming the value, the other values and the
+   switch's first section — nothing where no caller collects, never a change of result
+   (internal record of 2026-12-09, decision of 2026-12-06). Its cause is its own keyword
+   (:READING-APPLIED/SWITCH=VALUE, so a caller that outlives the profile's binding still
+   reads the value), its name `reading-applied'. Where no profile was asked
+   (*READING-PROFILE* NIL) nothing is said: the engine is as it was. Answers NIL."
+  (when (and *conformance-collector* *reading-profile*)
+    (let* ((row (find-reading-switch switch))
+           (key (intern (format nil "READING-APPLIED/~a=~a" switch value) :keyword))
+           (section (first (reading-switch-sections row)))
+           (*conformance-causes*
+             (cons (list key "reading-applied"
+                         (if section (format nil "spec:~(~a~)#~a" (first section) (second section)) "")
+                         (format nil "the reading ~(~a=~a~) decided this answer (the profile ~a; the other value~p: ~(~{~a~^, ~}~))"
+                                 switch value (reading-profile-description)
+                                 (length (remove value (reading-switch-values row)))
+                                 (remove value (reading-switch-values row))))
+                   *conformance-causes*)))
+      (note-conformance key location)))
+  nil)
+
+(defun reading-decides (switch value &optional differs)
+  "Is the reading SWITCH at VALUE (READING) — asked at a site where SWITCH may decide the answer.
+   It is said (NOTE-READING-APPLIED) whichever value it has, but only where the other value(s)
+   would have answered differently (internal record of 2026-12-09, decision of 2026-12-09): DIFFERS, a function of no
+   arguments the site gives, says so, asked only where a notice could be said (a profile asked
+   for and a caller collecting, or an API door recording); NIL, the site always decides. Where it
+   decides, the API door's record (*READINGS-DECIDED*) keeps SWITCH=VALUE too, so an error the
+   run then raises can name it (decision of 2026-12-09). A read site calls this, or READING where nothing
+   is decided yet; the drift guard counts both."
+  (let ((reading (reading switch)))
+    (when (and *reading-profile* (or *conformance-collector* *readings-decided*)
+               (or (null differs) (funcall differs)))
+      (note-reading-applied switch reading)
+      (when *readings-decided*
+        (pushnew (cons switch reading) (car *readings-decided*) :test #'equal)))
+    (eq reading value)))

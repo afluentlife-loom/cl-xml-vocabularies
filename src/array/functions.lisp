@@ -272,7 +272,7 @@
     (coerce (cl-xml-vocabularies/fn:sort-by-key-specs
              (coerce arr 'list)
              ;; a key the call door's wrapper converted is only shaped
-             ;; (internal record plan-0159 S2, CONVERTED-KEY-P)
+             ;; (internal record of 2026-11-09 S2, CONVERTED-KEY-P)
              (list (list kfn strength nil
                          (and key-fn (cl-xml-vocabularies/fn:converted-key-p key-fn)))))
             'vector)))
@@ -283,7 +283,7 @@
    member is an item, not a vector to descend into (the gap-23
    item/carrier class — vectorp catches strings).
    The pending items are a stack on the heap, an array's members pushed
-   last first so the leaves come out in order: until internal record plan-0605 (decision
+   last first so the leaves come out in order: until internal record of 2026-11-28 (decision
    1022) a recursive walk took a frame a level and 28,262 nested arrays
    ended the image."
   (let ((result '())

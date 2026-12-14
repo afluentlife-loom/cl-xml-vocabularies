@@ -1,5 +1,7 @@
 # The complete reject machine — scope
 
+<!-- audience: contributor -->
+
 **Stage A, 2026-08-20.** Narrative:
 `memory/narrative/reject-machine-2026-08.md`. The filed follow-on from
 the typed-delivery HOLD verdict, and the only mechanism that can

@@ -27,7 +27,7 @@
         ("src/fn/round.lisp round-half-to-even" . 24)
         ("src/xnum/xnum.lisp XNUM/" . 24)
         ("src/xsd/s-xml-emit.lisp GATHER-NAMESPACES" . 24)
-        ("src/rdf/rdfxml.lisp EMIT-STP-ELEMENT-INTO" . 22)
+        ("src/rdf/rdfxml.lisp EMIT-LITERAL-ELEMENT-INTO" . 22)
         ("src/sparql/eval/update.lisp OP-MODIFY" . 22)
         ("src/sparql/parser/main.lisp SP-PARSE-GROUP-PATTERN" . 22)
         ("src/sparql/parser/main.lisp SP-PARSE-TERM" . 22)

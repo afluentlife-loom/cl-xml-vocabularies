@@ -1,6 +1,6 @@
 ;;;; xforms/test/qj1-ib-oracle.lisp — QJ1 (2026-10-18): the design note
 ;;;; (docs/backlog/xforms-compiler.xhtml) records the IB oracle's Q1 and its
-;;;; second round (the catalogue's "Q2"), run on the M5 by the Selvedge
+;;;; second round (the catalogue's "Q2"), run on the Apple M5 Max machine by the Selvedge
 ;;;; Development session. Pins, by XPath over the note: section 3.6 names the
 ;;;; catalogue and cites its anchors; the binding shapes the runtime
 ;;;; confirmed; the emitter's rules R1–R10 in the catalogue's order; the
@@ -66,7 +66,7 @@
       "doubleClickTarget -> trigger, and the DOMActivate it dispatches"))
     ("section 3.3: the controller spelling is no longer unverified"
      "let $p := //*:h3[starts-with(., '3.3')]/following-sibling::*:p[contains(., 'Not verified on this machine')]
-      return (string(contains($p, 'Done on the M5')), string(exists($p/*:code[. = 'treeController'])))"
+      return (string(contains($p, 'Done on the Apple M5 Max machine')), string(exists($p/*:code[. = 'treeController'])))"
      ("true" "true"))
     ("F7: Q1 done, citing the catalogue by anchor; Q2 not the catalogue's Q2"
      "(let $q1 := //*:tr[*:td[1] = 'Q1']/*:td[3]
@@ -76,9 +76,9 @@
                string(contains($q1, codepoints-to-string((167, 51, 46, 54))))),
        string(contains(//*:tr[*:td[1] = 'Q2']/*:td[3], 'is not this row')))"
      ("true" "true" "true" "true" "true"))
-    ("F7: Q8 has decision 3 decided (QJ3) and waits only on the M5; decision 8 still named"
+    ("F7: Q8 has decision of 2026-11-18 decided (QJ3) and waits only on the Apple M5 Max machine; decision 8 still named"
      "let $r := normalize-space(//*:tr[*:td[1] = 'Q8']/*:td[3])
-      return (string(contains($r, 'Decision 3 is decided')), string(contains($r, 'waits only on the M5')),
+      return (string(contains($r, 'Decision of 2026-11-18 is decided')), string(contains($r, 'waits only on the Apple M5 Max machine')),
               string(contains($r, 'sidecar')), string(contains($r, 'decision 8')))"
      ("true" "true" "true" "true")))
   "QJ1: (LABEL XPATH EXPECTED) over the design note.")
@@ -118,7 +118,7 @@
   (loop for (label expr expected) in +qj1-cells+
         do (check (format nil "qj1 note: ~a" label) expected (xe3-q expr) :test #'equal))
   ;; each quote is checked against XForms 1.1's copy: without it, a skip
-  ;; naming the copy (SPEC-COPIES, internal record plan-0683)
+  ;; naming the copy (SPEC-COPIES, internal record of 2026-12-01)
   (loop for (sentence section) in +qj1-spec-quotes+
         for name = (format nil "qj1 note: XForms 1.1 §~a quoted verbatim, under its section: ~a" section sentence)
         do (if (spec-copies:copy-present-p "xforms-11")

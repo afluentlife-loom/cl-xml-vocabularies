@@ -8,16 +8,19 @@ tracked files:
 - specs/xslt-40.xml: XSLT 4.0, Editor's Draft 15 September 2026, https://qt4cg.org/specifications/xslt-40/
 - specs/xslt-streaming-40.xml: XSLT Streaming 4.0, Editor's Draft 13 October 2026.
 - specs/xpath-40.xml: XPath 4.0, Editor's Draft 15 September 2026.
+- specs/functions-and-operators-40.xml: XPath and XQuery Functions and Operators 4.0, Editor's Draft 11 November
+  2026 (items 25, 27 and 31).
+- specs/serialization-40.xml: XSLT and XQuery Serialization 4.0, Editor's Draft 11 November 2026 (item 30).
 
 Quotations are verbatim from the tracked files. Where the engine had to choose a reading, the item says which
 one it took and where.
 
-Items 12 to 17 quote the XSLT 4.0 Editor's Draft of 28 October 2026 (specs/xslt-40.xml as tracked since that
-adoption; xslt-40@2026-10-28 through spec-queries). Each has an **Upstream** block: the QT4CG thread that decides
-it, as last checked, and what to change here when it resolves. `tools/upstream-threads` re-checks every thread in
-one command (internal record plan-0103). Item 18 quotes the F&O 4.0 and XPath 4.0 drafts of 28 October 2026 (fn-40@2026-10-28,
-xpath-40@2026-10-28), internal record plan-0107. Item 19 quotes the XSLT 4.0 draft of 11 November 2026, recorded here only
-(decision 523, internal record plan-0326); later F&O 4.0 items are in docs/fo-40-draft-errata.md.
+Items 12 to 17 quote XSL Transformations (XSLT) Version 4.0, Editor's Draft of 28 October 2026. Each has an
+**Upstream** block: the QT4CG thread that decides it, as last checked, and what to change here when it resolves.
+`tools/upstream-threads` re-checks every thread in one command. Item 18 quotes XPath and XQuery Functions and
+Operators 4.0 and XML Path Language (XPath) 4.0, both Editor's Drafts of 28 October 2026. Item 19 quotes the XSLT
+4.0 Editor's Draft of 11 November 2026 and is recorded on this page only; later Functions and Operators 4.0 items
+are in docs/fo-40-draft-errata.md.
 
 ## 1. spec:xslt-streaming-40#classifying-built-in-functions “Classifying Calls to Built-In Functions” `#classifying-built-in-functions`: two entries say "See" with no target
 
@@ -96,16 +99,16 @@ match `~record(longitude, latitude)`, and the note says that it does. The XSLT 4
 Nine cases apply `~record(…)` patterns to map constructors, fn:parse-json or fn:json-doc results: record-010,
 -011, -012, -022, type-alias-010, -013, arrays-024, next-match-420 and transform-401. A tenth, mode-4002, applies
 `~record(red)` and similar patterns to the single-entry maps that on-no-match="shallow-copy-all" makes with
-map:entries, which are plain maps too (found once the test driver delivered its raw result, X45b).
+map:entries, which are plain maps too (found once the test driver delivered its raw result).
 
-Engine reading: the rule. A plain map is not an instance of any record type. The ten cases are booked
-(+RECORD-ANNOTATION-BOOKINGS+: nine in X44b, mode-4002 in X45b).
+Engine reading: the rule. A plain map is not an instance of any record type. The ten cases were listed as
+expected failures (+RECORD-ANNOTATION-BOOKINGS+).
 
-Resolved by the draft of 28 October 2026 (internal record plan-0091, 2026-11-06): "A map M matches a simple record type T if and
+Resolved by the draft of 28 October 2026 (as checked on 2026-11-06): "A map M matches a simple record type T if and
 only if the following conditions are satisfied" (xpath-40 #id-simple-record-types), so the rule now agrees with the
 note. The engine follows it; the nine cases pass and +RECORD-ANNOTATION-BOOKINGS+ is gone. mode-4002 now matches its
 patterns but still fails: shallow-copy-all copies the entry `green: 13` as the string "13"
-(+SHALLOW-COPY-ALL-ATOMIC-VALUE-BOOKINGS+, a gap).
+(an engine gap, listed as an expected failure in +SHALLOW-COPY-ALL-ATOMIC-VALUE-BOOKINGS+).
 
 ## 7. XSLT 4.0 `#element-record-type` (draft of 13 October 2026): a link to an error code the draft does not define
 
@@ -190,7 +193,7 @@ record type).
 
 ## 12. spec:xslt-40#id-shallow-copy-jnode “Shallow Copy: JNodes”: a Map JNode's copy admits only maps, where the worked example keeps a string-valued entry
 
-internal record plan-0102 Q3. The rule for a Map JNode builds the new map "as if by evaluating the instruction `<xsl:map
+The rule for a Map JNode builds the new map "as if by evaluating the instruction `<xsl:map
 select="S" duplicates="'use-last'"/>`", and its note says: "This means that each item in S must either be a map, or
 a JNode whose ·jvalue· is a map; the entries in these maps are merged to form the new map."
 
@@ -207,8 +210,8 @@ whose ·jvalue· is an array into xsl:map.
 
 Engine reading: the example's. A keyed JNode in S (a child, or a parentless copy of one) contributes the entry
 {jkey: jvalue}; a JNode with no ·jkey· (a root) contributes its ·jvalue·, whose items must be maps; any other item
-is XTTE3375 (XSLT::%JNODE-MAP-CONTENT, src/xslt/instructions.lisp, internal record plan-0102 S2). This applies to xsl:copy only.
-xsl:map's own content is coerced as its section says (internal record plan-0103 S4), so a keyed JNode there contributes its
+is XTTE3375 (XSLT::%JNODE-MAP-CONTENT, src/xslt/instructions.lisp). This applies to xsl:copy only.
+xsl:map's own content is coerced as its section says (item 17), so a keyed JNode there contributes its
 ·jvalue·.
 
 **Upstream** (checked 2026-11-06):
@@ -240,18 +243,18 @@ xsl:map's own content is coerced as its section says (internal record plan-0103 
   - If ruv's conversion is adopted, change nothing here except to cite the new text.
   - If the note stands as printed, change %JNODE-MAP-CONTENT's keyed arm so that a keyed JNode contributes its
     ·jvalue·, which must be maps.
-  - The pinned check is xqueryx-tests TEST-PLAN-0102-JNODE-BUILT-INS. Its checks "internal record plan-0102 shallow-copy: … is
-    copied as a new parentless JNode" (and shallow-copy-all) for a root map, a root array of maps, a nested root, a
-    map entry and a map member, and "internal record plan-0102 #built-in-templates-shallow-copy `Deleting Entries from a JTree'",
-    would move.
-  - The cells that would move, in internal record plan-0102 (s1-cells-after.tsv): root-map, root-array-of-maps,
-    root-nested, entry-map and member-map under shallow-copy and shallow-copy-all, and ex-deleting-entries. Each
-    would become XTTE3375, because each holds a non-map-valued entry at some depth. root-empty-map would not move.
-  - Record: internal record plan-0102 Q3 (internal record plan-0102).
+  - The pinned check is `TEST-PLAN-0102-JNODE-BUILT-INS` in test/xqueryx-tests.lisp. Its checks
+    ``internal record of 2026-11-06 shallow-copy: … is copied as a new parentless JNode`` (and shallow-copy-all) for a root map, a root
+    array of maps, a nested root, a map entry and a map member, and
+    ``internal record of 2026-11-06 #built-in-templates-shallow-copy `Deleting Entries from a JTree'``, would move.
+  - The check's cases that would move: root-map, root-array-of-maps, root-nested, entry-map and member-map under
+    shallow-copy and shallow-copy-all, and ex-deleting-entries. Each would become XTTE3375, because each holds a
+    non-map-valued entry at some depth. root-empty-map would not move.
+- Our report: drafted, not sent; sending it is the project maintainer's call.
 
 ## 13. spec:xslt-40#id-shallow-copy-jnode “Shallow Copy: JNodes”: a Sequence JNode's equivalence and its example disagree
 
-internal record plan-0102 Q4. The rule says: "If J0 is a Sequence JNode (that is, if its ·jvalue· V0 is a sequence of two or more
+The rule says: "If J0 is a Sequence JNode (that is, if its ·jvalue· V0 is a sequence of two or more
 items), then the ·jvalue· of J1 is the result of the instruction: `<xsl:for-each select="V0"> <xsl:copy> SC
 </xsl:copy> </xsl:for-each>`". For an inner xsl:copy of an atomic item or an array, spec:xslt-40#shallow-copy “Shallow
 Copy” `#shallow-copy` says: "In all other cases (that is, where the selected item is an atomic item, or a function
@@ -268,7 +271,7 @@ select="self::element()/@*"`, which is a type error on an atomic context item, s
 identity template total over a sequence-valued entry.
 
 Engine reading: the equivalence. An item that is not a JNode is unchanged, and a JNode item is copied by the same
-rule with its own focus (XSLT::%COPY-JNODE's Sequence arm, src/xslt/instructions.lisp, internal record plan-0102 S2).
+rule with its own focus (XSLT::%COPY-JNODE's Sequence arm, src/xslt/instructions.lisp).
 
 **Upstream** (checked 2026-11-06):
 - Thread: https://github.com/qt4cg/qtspecs/issues/2926, the same thread as item 12, in its second and third comments
@@ -294,21 +297,21 @@ rule with its own focus (XSLT::%COPY-JNODE's Sequence arm, src/xslt/instructions
     the result J1's ·jvalue·.
   - Its built-in use (ON-NO-MATCH-JNODE) would then apply templates to the Sequence JNode's children, which needs
     the engine's j-children of a Sequence JNode (DOM::%J-CHILDREN) to be one child per item first, as
-    xdm-40@2026-10-28 has them (internal record plan-0102 S0's data-model note).
-  - The pinned check is xqueryx-tests TEST-PLAN-0102-JNODE-BUILT-INS. Its check "internal record plan-0102 `Shallow Copy of an
-    JNode representing a Sequence': each item's xsl:copy returns it unchanged (Q4)", and "internal record plan-0102 shallow-copy: a
-    sequence entry is copied as a new parentless JNode" (and shallow-copy-all), would move.
-  - The cells that would move, in internal record plan-0102 (s1-cells-after.tsv): ex-copy-sequence; entry-seq and
-    entry-seq-maps under shallow-copy and shallow-copy-all; entry-seq+leaf-template and
-    entry-seq-maps+leaf-template under shallow-copy.
-  - Record: internal record plan-0102 Q4 (internal record plan-0102).
+    xdm-40@2026-10-28 has them.
+  - The pinned check is `TEST-PLAN-0102-JNODE-BUILT-INS` in test/xqueryx-tests.lisp. Its check ``internal record of 2026-11-06 `Shallow Copy of an
+    JNode representing a Sequence': each item's xsl:copy returns it unchanged (Q4)``, and ``internal record of 2026-11-06 shallow-copy: a
+    sequence entry is copied as a new parentless JNode`` (and shallow-copy-all), would move.
+  - The check's cases that would move: ex-copy-sequence; entry-seq and entry-seq-maps under shallow-copy and
+    shallow-copy-all; entry-seq+leaf-template and entry-seq-maps+leaf-template under shallow-copy.
+- Our report: drafted, not sent; sending it is the project maintainer's call.
 
 ## 14. spec:xslt-40#built-in-templates-shallow-copy “Built-in Templates: Shallow Copy”: `Renaming Elements in a JTree` is not well-formed, and read literally it does not do what it says
 
-internal record plan-0102 Q5. David decided on 2026-11-06 to record it as an erratum. As printed, the example's stylesheet is not
+Recorded as an erratum on 2026-11-06, by the project maintainer's decision. As printed, the example's stylesheet is not
 well-formed XML, for two reasons:
 - `<xsl:mode on-no-match="shallow-copy" streamable="true">` is never closed. The previous example writes
-  `<xsl:mode on-no-match="shallow-copy"/>`. internal record plan-0102 missed this one, because its cell supplies its own xsl:mode.
+  `<xsl:mode on-no-match="shallow-copy"/>`. The engine's first check of the example missed this one, because the check
+  supplies its own xsl:mode.
 - `</xsl:map:entry>` closes `<xsl:map-entry key="'Remark'">`.
 
 It also declares `streamable="true"` for a mode that is applied to the result of `parse-json`.
@@ -334,16 +337,16 @@ Engine reading: the literal rules, with the two tags repaired.
 - Our reading is the literal one, because an example is not normative and there is nothing to decide.
 - Expected direction: none.
 - When the example is corrected upstream:
-  - The pinned check is xqueryx-tests TEST-PLAN-0102-JNODE-BUILT-INS, "internal record plan-0102 `Renaming Elements in a JTree' as
-    printed: the root array copied whole, Remark () (Q5)". Re-run it with the corrected example, which should then
+  - The pinned check is `TEST-PLAN-0102-JNODE-BUILT-INS` in test/xqueryx-tests.lisp, ``internal record of 2026-11-06 `Renaming Elements in a JTree' as
+    printed: the root array copied whole, Remark () (Q5)``. Re-run it with the corrected example, which should then
     give the previous example's result with "Note" renamed.
-  - The cell that would move is ex-renaming-entries in internal record plan-0102 (s1-cells-after.tsv).
-  - Record: internal record plan-0102 Q5 (internal record plan-0102). This erratum is ours to report.
-    Upstream is read-only from here, so it waits for David.
+  - The check's case that would move is ex-renaming-entries.
+  - This erratum is ours to report. It is drafted, not sent: nothing is posted upstream from here, and sending it is
+    the project maintainer's call.
 
 ## 15. spec:xslt-40#id-shallow-copy-jnode “Shallow Copy: JNodes”: a parentless copy keeps its ·jkey·, which the data model excludes for a root
 
-internal record plan-0102 S0's smaller contradiction. The rule says: "The ·jparent· property of J1 is absent. The ·jkey· property
+A smaller contradiction in the same section. The rule says: "The ·jparent· property of J1 is absent. The ·jkey· property
 of J1 is the same as the ·jkey· property of J0." spec:xdm-40#id-JNodes “JNodes” says: "For a JNode representing the
 root of a JTree, the ·jparent· and ·jkey· properties will always be absent." The section's own editorial note says
 that it assumes the data model introduced by PR #2878.
@@ -363,21 +366,22 @@ XSLT::%COPY-JNODE passes; xqueryx-tests' J1c, J3a and J6 census of the root cons
 - When it resolves:
   - If the XSLT rule changes so that a copy has no ·jkey·, DOM:MAKE-JTREE's optional argument goes, and item 12's
     keyed arm needs another source for the key.
-  - The pinned checks are xqueryx-tests J1c, J3a and J6 (the census of MAKE-JTREE's callers), and the
-    TEST-PLAN-0102-JNODE-BUILT-INS keyed cells.
-  - The cells that would move, in internal record plan-0102 (s1-cells-after.tsv): every shallow-copy and
-    shallow-copy-all cell of a keyed kind (entry-*, member-*), which shows `J[key]` on a copy without a parent.
+  - The pinned checks are xqueryx-tests J1c, J3a and J6 (the census of MAKE-JTREE's callers), and the keyed cases
+    of `TEST-PLAN-0102-JNODE-BUILT-INS`.
+  - The cases that would move: every shallow-copy and shallow-copy-all case of a keyed kind (entry-*, member-*),
+    which shows `J[key]` on a copy without a parent.
+- Our report: drafted, not sent; sending it is the project maintainer's call.
 
 ## 16. Not errata: the readings that follow the text as printed
 
 These are recorded so that every thread in `tools/upstream-threads` has a block here, and so that a reader does not
 take them for open questions.
-- Q2 (internal record plan-0102): text-only-copy of a JTree gives nothing. spec:xslt-40#built-in-templates-text-only-copy
+- Text-only-copy of a JTree gives nothing. spec:xslt-40#built-in-templates-text-only-copy
   “Built-in Templates: Text-only Copy” says: "The built-in rule for document nodes, element nodes, and JNodes is
   equivalent to calling xsl:apply-templates with no select attribute". A Leaf JNode has no children, so no value
-  becomes text. This departs from no sentence. David decided on 2026-11-06 to keep the literal reading. No thread
-  is tracked for it.
-- R2 (internal record plan-0103 S3): xsl:apply-templates with no select on a map or array. spec:xslt-40#applying-templates “Applying
+  becomes text. This departs from no sentence. The project maintainer decided on 2026-11-06 to keep the literal
+  reading. No thread is tracked for it.
+- xsl:apply-templates with no select on a map or array. spec:xslt-40#applying-templates “Applying
   Template Rules” says: "If the context item is a map or array, the default is jtree(.)/child::*."
 
   **Upstream** (checked 2026-11-06): https://github.com/qt4cg/qtspecs/issues/2695 “XSLT: apply-templates with maps,
@@ -385,7 +389,7 @@ take them for open questions.
   meeting 174, https://qt4cg.org/meeting/minutes/2026/07-28.html. The thread is settled and tracked only for a
   reopening. When it changes, look at EXEC-APPLY-TEMPLATES' no-select door (4.0 runs only; a version="3.0"
   stylesheet keeps XSLT 3.0's XTTE0510) and its pinned check, TEST-PLAN-0103-DEFAULTS.
-- R3 (internal record plan-0103 S4): xsl:map's content is coerced to map(*)*, so a JNode whose ·jvalue· is a map contributes that
+- xsl:map's content is coerced to map(*)*, so a JNode whose ·jvalue· is a map contributes that
   map (spec:xslt-40#id-xsl-map-and-entry, and spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”). No thread
   of its own. https://github.com/qt4cg/qtspecs/issues/2615 (closed 2026-09-04) is its background: xsl:map-entry
   keeps returning a map. When it changes, look at %COERCE-MAP-CONTENT and TEST-PLAN-0103-DEFAULTS. The draft's own
@@ -393,7 +397,7 @@ take them for open questions.
 
 ## 17. spec:xslt-40#id-xsl-map-and-entry: `Constructing a map using template rules` does not run as printed, and under the coercion rule it is XTTE3375
 
-Found in internal record plan-0103 S4, when xsl:map's coercion of its content was implemented. The section says: "The result of
+Found when xsl:map's coercion of its content was implemented. The section says: "The result of
 evaluating the input sequence is coerced to the required type map(*)* (a sequence of maps): call this $maps." Its
 note says the input "may contain JNodes whose ·jvalue· is a sequence of maps". spec:xpath-40#id-item-coercion-rules
 “Item Coercion Rules” says: "If J is a JNodeDM and does not match R, then each item in the ·jvalue· of J is coerced to
@@ -423,21 +427,21 @@ this and is unchanged.
   map.
 - Our reading is the printed coercion, because xsl:map's own note expects the JNodes in its input to be "JNodes whose
   ·jvalue· is a sequence of maps", which is what coercion delivers. Extending item 12's reading to xsl:map would
-  depart from the printed text a second time, with no thread asking for it (internal record plan-0103 QUESTIONS Q6).
+  depart from the printed text a second time, with no thread asking for it.
 - Expected direction: none shown.
 - When it resolves:
   - If the WG makes a keyed JNode an entry wherever a map is built, change %COERCE-MAP-CONTENT to take
     %JNODE-MAP-CONTENT's keyed arm.
-  - The pinned check is xqueryx-tests TEST-PLAN-0103-DEFAULTS, "internal record plan-0103 xsl:map content: …". Its checks "a keyed
-    JNode whose jvalue is a map is that map", "… two maps is both", "array members that are maps are their maps"
-    and "jtree(map{'a': 1})/* is not a map (XTTE3375)" would move.
-  - The cells that would move, in internal record plan-0103 (cells-after.tsv): r3-keyed-map-jnode,
-    r3-keyed-maps-jnode, r3-member-map-jnode, r3-keyed-integer-jnode, r3-keyed-array-jnode and
-    r3-ex-constructing-engine-patterns.
+  - The pinned check is `TEST-PLAN-0103-DEFAULTS` in test/xqueryx-tests.lisp, ``internal record of 2026-11-06 xsl:map content: …``. Its
+    checks "a keyed JNode whose jvalue is a map is that map", "… two maps is both", "array members that are maps are
+    their maps" and "jtree(map{'a': 1})/* is not a map (XTTE3375)" would move.
+  - The check's cases that would move: r3-keyed-map-jnode, r3-keyed-maps-jnode, r3-member-map-jnode,
+    r3-keyed-integer-jnode, r3-keyed-array-jnode and r3-ex-constructing-engine-patterns.
+- Our report: drafted, not sent; sending it is the project maintainer's call.
 
 ## 18. F&O 4.0 spec:fn-40#func-replace “fn:replace”: an example the function-coercion rule refuses
 
-Found in internal record plan-0107 S2, when the 4.0 call door began to read fn:replace's `$replacement as (xs:string |
+Found when the engine's XSLT 4.0 function calls began to read fn:replace's `$replacement as (xs:string |
 fn($match as xs:untypedAtomic, $groups as map((xs:integer | xs:string), xs:untypedAtomic)) as item()?)?`. The
 section's Examples include `replace("abracadabra", "bra", upper-case#1)` with the result `"aBRAcadaBRA"` (fn-40@2026-10-28),
 and its Rules say "The first argument, $match, is the string to be replaced, provided as xs:untypedAtomic".
@@ -455,13 +459,14 @@ spec:fn-40#compiled-regex-record says is "the same as the result of fn:replace($
 
 spec:fn-40#id-function-signatures-examples says "Where the proforma includes a section headed Examples, these are
 non-normative." So the rule decides. The example is the kind of pair, bridged at the call by the untyped cast, that
-internal record plan-0089 found six QT4 cases expect to pass.
+six QT4 test cases were found to expect to pass.
 
-Engine reading: the rule, as David decided for internal record plan-0089 Q1 (the literal reading). EVAL::%FN-40-CHECKABLE-TYPE reads a
-choice with a function type in it, so the door coerces a supplied function to it (COERCE-ITEM-TO-CHOICE). QT4
-fn-replace-117, fn-replace-270 and fo-test-fn-replace-011 (the example, generated from F&O) are booked against the
-draft (+FUNCTION-COERCION-DISJOINT-BOOKINGS+). internal record plan-0107 QUESTIONS Q1 asks David to confirm, because here the draft
-contradicts itself rather than a test.
+Engine reading: the rule, read literally, as the project maintainer decided for those six QT4 cases.
+EVAL::%FN-40-CHECKABLE-TYPE reads a choice with a function type in it, so the call coerces a supplied function to it
+(COERCE-ITEM-TO-CHOICE). QT4 fn-replace-117, fn-replace-270 and fo-test-fn-replace-011 (the example, generated from
+F&O) are recorded as expected failures against the draft (+FUNCTION-COERCION-DISJOINT-BOOKINGS+). Whether this
+reading also holds here is a question still open to the project maintainer, because here the draft contradicts
+itself rather than a test.
 
 **Upstream** (checked 2026-11-07):
 - Thread: none raises it. A search of qt4cg/qtspecs issues for "substantively disjoint", "upper-case#1" and fn:replace's
@@ -475,21 +480,20 @@ contradicts itself rather than a test.
   discuss disjointness, but a change to function coercion there could reach this rule.
 - Expected direction: none shown.
 - When it resolves:
-  - If the rule is relaxed for pairs that a call would bridge (internal record plan-0089's coercion-aware reading), change
-    SEQUENCE-TYPES-SUBSTANTIVELY-DISJOINT-P, which both paths share, and unbook all nine
+  - If the rule is relaxed for pairs that a call would bridge (the coercion-aware reading), change
+    SEQUENCE-TYPES-SUBSTANTIVELY-DISJOINT-P, which both paths share, and remove all nine expected failures in
     +FUNCTION-COERCION-DISJOINT-BOOKINGS+. Keep %FN-40-CHECKABLE-TYPE's function-choice arm, so that fn:replace's
     parameter and the regex record's field still agree.
   - If the example is corrected (for example to `fn { upper-case(.) }`), change nothing here.
   - The pinned checks are xqueryx-tests TEST-D06A-FUNCTION-COERCION ("D06a choice": the three fn:replace refusals) and
     TEST-FUNCTION-COERCION-DISJOINT-BOOKINGS (9 rows).
-  - The cells that would move, in internal record plan-0107 (s2-cells-after.tsv): fn:replace#3/3 D, D-format-integer,
-    D-upper-case, D-lower-case, fn:replace#4/3 D-upper-case, and the three controls.
-  - Record: internal record plan-0107 (internal record plan-0107).
+  - The cases that would move: fn:replace#3/3 D, D-format-integer, D-upper-case, D-lower-case, fn:replace#4/3
+    D-upper-case, and the three controls.
+- Our report: drafted, not sent; sending it is the project maintainer's call.
 
 ## 19. spec:xslt-40#func-stream-available “fn:stream-available” and spec:xslt-40#func-document “fn:document”: a link to an error code the draft does not define
 
-Found in internal record plan-0306 S2, adopting the XSLT 4.0 Editor's Draft of 11 November 2026, and recorded here by decision 523
-(internal record plan-0326), locally only (decision 319). Both sections gained a Security paragraph. fn:stream-available's reads: "If
+Found when the XSLT 4.0 Editor's Draft of 11 November 2026 was adopted, and recorded on this page only. Both sections gained a Security paragraph. fn:stream-available's reads: "If
 function evaluation is sandboxed then a dynamic error is raised [see ERR XTDC0016] if the resolved value of the
 supplied URI is not on the resource allow-list." fn:document's reads: "If function evaluation is sandboxed then a
 dynamic error is raised [see ERR XTDC0016] if either (a) the resolved value of the $source URI is not on the resource
@@ -501,4 +505,323 @@ Engine reading: none yet, because the engine does not sandbox function evaluatio
 dangling link by name (`err-XTDC0016`, the xslt-40 entry's :dangling-links), so a later draft that defines the code
 or drops the link turns the check red.
 
-**Upstream**: not raised, by decision (decision 319: draft defects are recorded here, not posted).
+**Upstream**: drafted, not sent. Draft defects are recorded on this page and not posted; sending one is the
+project maintainer's call.
+
+## 20. Test-suite note: si-apply-templates-013 lacks the `schema_aware satisfied="false"` dependency (XSLT 3.0 and 4.0 suites)
+
+A suite note, not a draft defect: notes on the W3C test suites are kept here, in a test-suite section of this
+list. The engine follows the text, so the case is recorded as an expected failure. The note cites the suite's own
+evidence, set out below.
+
+- **The case.** si-apply-templates-013 (byte-identical in the 3.0 and 4.0 suites), "Non-Schema-aware built-in
+  shallow-copy drops type annotation", asserts that an element copied by the shallow-copy built-in rule is
+  `element(*, xs:untyped)`. It declares no `schema_aware` dependency.
+- **The text.** The built-in shallow-copy rule is equivalent to `xsl:copy validation="preserve"`
+  (spec:xslt-30#built-in-templates-shallow-copy). For an element, spec:xslt-30#validating-using-validation-attribute
+  says "the copied element will have a type annotation of xs:anyType". Only a non-schema-aware processor "must
+  treat any [xsl:]validation attribute with a value of preserve or lax … as if the value were strip"
+  (spec:xslt-30#schema-aware-conformance).
+- **The suite's own precedent.** built-in-templates-0301 (same author, 2021) tests the same rule on the same kind of
+  input and carries `schema_aware satisfied="false"`. Its schema-aware twin, built-in-templates-0302, carries
+  `schema_aware`.
+- **The contradiction.** On a schema-aware processor, 013 contradicts import-schema-076 row `r`. That row copies an
+  untyped element with `xsl:copy validation="preserve"` and expects `is-anyType="true"`. The only difference between
+  the two cases is that 076 imports a schema, and the rule does not make that difference relevant.
+- **Proposed change.** Add `<feature value="schema_aware" satisfied="false"/>` to si-apply-templates-013's
+  dependencies, as 0301 has.
+
+Engine reading: the text (xs:anyType); the case is recorded as an expected failure in
+test/xslt30-driver.lisp's ceiling cases and in test/xslt40-gate.sexp.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 21. Test-suite note: evaluate-042 expects XPST0008 where its own set expects XTDE3160 (XSLT 3.0 and 4.0 suites)
+
+A suite note, not a draft defect. Where the suite and the specification disagree, the engine follows the
+specification: it raises the text's code, and the case is recorded as an expected failure. Every quotation below
+was read through tools/spec-queries.lisp.
+
+- **The case.** evaluate-042 (tests/insn/evaluate, byte-identical in both suites): on its second iteration the
+  target `$p1 + $p2` refers to `$p2`, which neither `with-params` nor `xsl:with-param` supplies. It expects
+  XPST0008 alone.
+- **The text.** spec:xslt-30#dynamic-xpath, kept word for word in spec:xslt-40#dynamic-xpath: "[ERR XTDE3160] It is
+  a dynamic error if the target expression is not a valid expression (that is, if a static error occurs when
+  analyzing the string according to the rules of the XPath specification)." An undeclared variable is XPath's
+  static error XPST0008, so the instruction's error is XTDE3160.
+- **The suite's own precedent.** evaluate-012 and evaluate-013 were changed in 2017 "from XPST0051 to XTDE3160": the
+  suite moved a target's static errors to XTDE3160 and left this case behind.
+- **Proposed change.** Expect XTDE3160, or accept `XTDE3160 | XPST0008` if the suite wants to admit processors
+  that report the underlying XPath code.
+
+Engine reading: the text (XTDE3160); the case is recorded as an expected failure in
+test/xslt30-driver.lisp's ceiling cases and in test/xslt40-gate.sexp, and listed under "W3C test cases this engine
+fails on purpose" on docs/conformance-beyond-the-w3c-suites.md.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 22. Test-suite note: error-0600a and function-40-903 expect XSLT 2.0's XTTE0600 (XSLT 3.0 and 4.0 suites)
+
+A suite note. The engine raises XSLT 3.0's code for an explicit parameter default that does not convert, and the
+cases are recorded as expected failures. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The cases.** error-0600a (tests/misc/error, both suites, marked XSLT20+, a `version="2.0"` stylesheet): a
+  template parameter `as="xs:integer"` whose default does not convert. function-40-903 (tests/decl/function,
+  xslt40-test only, 2022, "Default value invalid for type"): an optional `xsl:function` parameter
+  `as="xs:integer*"` with the default `1e7`. Both expect XTTE0600 alone.
+- **The text.** XTTE0600 is XSLT 2.0's ("If a default value is given explicitly ... it is a type error if the
+  default value cannot be converted to the required type"); spec-queries finds no definition of it in XSLT 3.0
+  or the 4.0 draft. spec:xslt-30#parameter-type: "If no value was supplied by the caller, and if the parameter is
+  not mandatory, then the default value is used as the supplied value as described in 9.2.2 Default Values of
+  Parameters." and "[ERR XTTE0590] It is a type error if the conversion of the supplied value of a parameter to
+  its required type fails." spec:xslt-40#parameter-type keeps the first sentence, and its XTTE0590 reads "the
+  conversion of the supplied value of a parameter, or of the context item, does not match the required type".
+  spec:xslt-40#default-values-of-parameters covers "a stylesheet parameter, template parameter, or function
+  parameter".
+- **Proposed change.** error-0600a: accept `XTTE0590 | XTTE0600`, or mark it XSLT20 only. function-40-903, a 4.0
+  test: expect XTTE0590.
+
+Engine reading: the text (XTTE0590); recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 23. Test-suite note: override-f-020 does not accept XTSE3055, the error written for it (XSLT 3.0 and 4.0 suites)
+
+A suite note. The engine raises XTSE3055, the code the text writes for this case, and the case is recorded as an
+expected failure. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The case.** override-f-020 (tests/decl/override, both suites), "Override conflicts with locally-declared
+  function": the package overrides `p:f` inside `xsl:override` and also declares its own top-level `p:f` of the
+  same arity. It accepts XTSE0770 or XTSE3050.
+- **The text.** spec:xslt-30#package-overriding-components (4.0 the same): "[ERR XTSE3055] It is a static error if
+  a component declaration appearing as a child of xsl:override is homonymous with any other declaration in the
+  using package, regardless of import precedence, including any other overriding declaration in the package
+  manifest of the using package." That is this case. XTSE3050 (spec:xslt-30#accepting-components) needs "two or
+  more homonymous components to be accepted", and nothing is accepted twice here. XTSE0770 needs two functions
+  with "the same import precedence", which holds only if an overriding declaration shares the package's import
+  precedence; the text does not say so, and XTSE3055's "regardless of import precedence" points the other way.
+- **Proposed change.** Add XTSE3055 to the case's any-of (or make it the expected code).
+
+Engine reading: the text (XTSE3055); recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 24. Test-suite note: error-0720a to -d expect XSLT 2.0's static XTSE0720 for an attribute set that uses itself (XSLT 3.0 and 4.0 suites)
+
+A suite note. The engine follows XSLT 3.0's treatment of an attribute set that uses itself, and the cases are
+recorded as expected failures. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The cases.** error-0720a to -d (tests/misc/error, byte-identical in both suites, each marked XSLT20+ with a
+  `version="2.0"` stylesheet). In 0720a a set names itself in its own use-attribute-sets; in 0720b two sets name
+  each other; 0720c is a set naming itself; 0720d a cycle of three. Each set is used by an instruction the
+  transformation executes (xsl:copy in the template matching `doc`, or xsl:element in the template matching `/`).
+  Each expects XTSE0720 alone.
+- **The text.** XTSE0720 is XSLT 2.0's ("It is a static error if an xsl:attribute-set element directly or
+  indirectly references itself via the names contained in the use-attribute-sets attribute"); spec-queries
+  finds no definition of it in XSLT 3.0 or the 4.0 draft. spec:xslt-30#circularity: "However, because such
+  self-references have no practical utility, any requirement to evaluate an attribute set in the course of its
+  own evaluation is considered an error." Its Note: "In previous versions of this specification, self-reference
+  among attribute sets was defined as a static error. In XSLT 3.0 it is not always detectable statically,
+  because attribute sets can bind to each other across package boundaries." The error is the general
+  circularity, "[ERR XTDE0640] In general, a circularity in a stylesheet is a dynamic error." The 4.0 draft
+  keeps all three (spec:xslt-40#circularity).
+- **Proposed change.** Accept `XTDE0640 | XTSE0720` (each case evaluates the set, so a 3.0 processor raises
+  XTDE0640), or mark the four XSLT20 only.
+
+Engine reading: the text (XTDE0640 when the set is evaluated, whatever the stylesheet's declared version; a
+cycle no instruction uses draws a warning); recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+
+## 25. Test-suite note: seven streaming cases compare a double with a decimal as XPath 3.1 did (XSLT 4.0 suite)
+
+A suite note. An XSLT 4.0 processor reads these cases' version 2.0 and 3.0 stylesheets by XSLT 4.0's rules
+(spec:xslt-40#backwards-3.0: "In this specification, no differences are defined for XSLT 3.0 behavior"), and
+the cases keep an expectation that XPath 4.0 changes. The engine gives the 4.0 answer and the cases are
+recorded as expected failures. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The cases.** sx-gc-eq-016, -020, -021, -116, -120 and -121 (tests/strm/sx-GeneralComp-eq) and sx-if-213
+  (tests/strm/sx-IfExpr). Each compares a computed xs:double with a decimal literal, for example
+  `(@value*2) = 8.64` or `(PRICE ! (.+1)) = 5.95`, and expects the comparison to be true.
+- **The text.** spec:fn-40#comp.numeric: "Comparison of mixed numeric types (for example xs:double and
+  xs:decimal) now generally converts both values to xs:decimal." The double nearest 8.64 is not the decimal
+  8.64, so the comparison is false.
+- **Proposed change.** Mark the seven XSLT30 only, or write the 4.0 expectation beside the 3.0 one.
+
+Engine reading: the text; recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 26. Test-suite note: five cases expect XPTY0019 or XPTY0020, which XPath 4.0 replaces by XPTY0004 (XSLT 4.0 suite)
+
+A suite note, read as item 25's cases are. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The cases.** error-XPTY0019a, error-XPTY0020a and error-XPTY0020b (tests/misc/error), context-item-911
+  (tests/decl/context-item) and analyze-string-085 (tests/insn/analyze-string). Each applies a path step to an
+  item that is not a node, and expects XPTY0019 or XPTY0020.
+- **The text.** spec:xpath-40#id-path-operator: "Error code XPTY0019 is replaced by XPTY0004."
+  spec:xpath-40#id-axis-steps: "Error code XPTY0020 is replaced by XPTY0004." The engine raises XPTY0004.
+- **Proposed change.** Accept XPTY0004 beside the 3.0 code.
+
+Engine reading: the text; recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 27. Test-suite note: six cases read external entities or an external DTD without asking to (XSLT 4.0 suite)
+
+A suite note, read as item 25's cases are. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The cases.** base-uri-051a and base-uri-051b (tests/fn/base-uri) read a document with an external entity,
+  through fn:doc and fn:document. catalog-004 and catalog-012 (tests/misc/catalog) read stylesheets that use
+  external entities. docbook-001 and docbook-002 (tests/misc/docbook) read a document with an external DTD.
+  None sets the trust-external option. catalog-005 reads eight such stylesheets among the many it checks, and
+  fails for another reason as well.
+- **The text.** spec:fn-40#func-doc, the trust-external option: "Indicates whether processing the document may
+  cause other external resources to be fetched (including, for example, external entities, an external DTD,
+  …) Type: xs:boolean Default: fn:false()", and "A dynamic error is raised [err:FODC0016] if external
+  resources are required (for example, external entities) that are not available because the trust-external
+  option is not set to true." fn:document takes fn:doc's options. The engine raises FODC0016.
+- **Proposed change.** Pass trust-external true where a case needs the entity or DTD, or accept FODC0016.
+
+Engine reading: the text; recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 28. Test-suite note: evaluate-015 relies on xsl:evaluate being trusted (XSLT 4.0 suite)
+
+A suite note, read as item 25's cases are. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The case.** evaluate-015 (tests/insn/evaluate): an xsl:evaluate with no `trusted` attribute evaluates an
+  expression that calls a stylesheet function, which itself uses xsl:evaluate.
+- **The text.** spec:xslt-40#dynamic-xpath gives the attribute as `trusted? = { boolean }〔'no'〕`.
+  spec:xslt-40#incompatibilities: "The trusted attribute of xsl:evaluate is new in XSLT 4.0, and its default
+  value is no. The target expression therefore has no access to external resources unless the stylesheet
+  specifies trusted="yes"." Under spec:xslt-40#evaluate-static-context the security-sensitive functions the
+  target expression refers to are then sandboxed, and the engine refuses the inner evaluation, XTDE3175.
+- **Proposed change.** Add `trusted="yes"` to the case's xsl:evaluate, or mark it XSLT30 only.
+
+Engine reading: the text; recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 29. Test-suite note: two cases expect XTDE3365 for a duplicate map key (XSLT 4.0 suite)
+
+A suite note, read as item 25's cases are. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The cases.** si-fork-814 (tests/strm/si-fork) and sx-MapExpr-007 (tests/strm/sx-MapExpr) build a map with
+  two equal keys and expect XSLT 3.0's XTDE3365.
+- **The text.** spec:xpath-40#id-map-constructors: "If two or more entries have the same key value then a
+  dynamic error is raised [err:XQDY0137]." The XSLT 4.0 draft gives the map constructor no rule of its own.
+  The engine raises XQDY0137.
+- **Proposed change.** Accept XQDY0137 beside XTDE3365.
+
+Engine reading: the text; recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 30. Test-suite note: two cases expect the adaptive method to write `map{…}` (XSLT 4.0 suite)
+
+A suite note, read as item 25's cases are. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The cases.** character-map-026 (tests/decl/character-map) and result-document-0304
+  (tests/insn/result-document) serialize a map by the adaptive method and expect `map{"a":22}`.
+- **The text.** spec:ser-40#adaptive-output: "A map item is serialized using the syntax of a [XPath 4.0]
+  section MapConstructor without the optional map keyword, that is in the format {key:value, key:value,
+  ...}." The engine writes `{"a":22}`.
+- **Proposed change.** Expect the form without `map`, or accept both.
+
+Engine reading: the text; recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 31. Test-suite note: format-date-en-029 reads a negative year with no year zero (XSLT 4.0 suite)
+
+A suite note, read as item 25's cases are. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The case.** format-date-en-029 (tests/fn/format-date-en) formats the year -0055 with an era and expects it
+  to be read as XSD 1.0 reads it, with no year zero.
+- **The text.** spec:fn-40#date-time-duration-conformance: "In the 4.0 version of this specification, the
+  value space includes values with year zero, and casting from xs:string accepts year zero in the lexical
+  representation." So -0055 is the year 56 BC, as the engine formats it.
+- **Proposed change.** Expect the 4.0 year, or mark the case XSLT30 only.
+
+Engine reading: the text; recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 32. Test-suite note: variable-0120 expects a global variable not to be in scope in its own definition (XSLT 4.0 suite)
+
+A suite note, read as item 25's cases are. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The case.** variable-0120 (tests/decl/variable): a global variable that overrides an imported one refers to
+  its own name in its select, and the case expects XPST0008.
+- **The text.** spec:xslt-40#global-variables: "In XSLT 4.0, a global variable is in scope within its own
+  definition." The reference is then to the variable itself, a circularity, which the engine raises as
+  XTDE0640.
+- **Proposed change.** Accept XTDE0640 beside XPST0008, or mark the case XSLT30 only.
+
+Engine reading: the text; recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 33. Test-suite note: function-1018 expects xsl:sequence to have no `as` attribute (XSLT 4.0 suite)
+
+A suite note, read as item 25's cases are. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The case.** function-1018 (tests/decl/function): a function's `xsl:sequence as="xs:integer"` returns the
+  string `banana`. The case accepts XTSE0090 or an empty result; its own description says the attribute is no
+  longer allowed.
+- **The text.** spec:xslt-40#constructing-sequences: "An as attribute is available on the xsl:sequence
+  instruction." The value then fails its type, and the engine raises XPTY0004.
+- **Proposed change.** Accept XPTY0004, or mark the case XSLT30 only.
+
+Engine reading: the text; recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 34. Test-suite note: match-286 lists six patterns that XSLT 4.0 allows as invalid (XSLT 4.0 suite)
+
+A suite note, read as item 25's cases are. Every quotation below was read through tools/spec-queries.lisp.
+
+- **The case.** match-286 (tests/attr/match) compiles each line of match-invalid-patterns.txt as a pattern in
+  a version 2.0 stylesheet, and expects every one to be refused.
+- **The text.** spec:xslt-40#node-patterns gives `ArgumentP ::= VarRefXP | ConstantXP`, and XPath 4.0's
+  Constant includes a negative number and `true()` (spec:xpath-40#id-constants). So `key('k', -1)`,
+  `key('k', true())` and `doc(true())` are patterns. The same section: "If two functions are called, for
+  example doc('a.xml')/id('abc'), it is no longer necessary to put the second call in parentheses", so
+  `$v/id('aa')` and `doc('a.xml')/id('x')` are patterns. And `{}` is an empty map pattern
+  (spec:xslt-40#id-map-patterns).
+- **Proposed change.** Remove those six lines from the file, or move them to a 3.0-only case.
+
+Engine reading: the text. The file's other lines, `` key('k', `a`) `` among them (a string template is no
+Constant), are refused; recorded and listed as item 21's case is.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.
+
+## 35. spec:xslt-streaming-40#classifying-built-in-functions “Classifying Calls to Built-In Functions”: the list says it shows the equivalence for a defaulted argument, and does not show it
+
+Found in the XSLT Streaming 4.0 Editor's Draft of 13 October 2026, in the same list as item 1. Every quotation
+below was read through tools/spec-queries.lisp.
+
+- **The text.** The section's introduction says: "For functions that default one of their arguments (typically
+  to the context item), the relevant entry shows the equivalence, and the posture and sweep can in these cases
+  be computed by filling in the default value for the relevant argument."
+- **The list.** Each function appears once, at its longest form: `fn:data(A)`, `fn:name(I)`, `fn:path(N, A)`.
+  No entry shows an equivalence. There is no entry for `fn:data()`, `fn:name()` or `fn:path()`, and the phrase
+  "Equivalent to" does not occur in the list.
+- **The 3.0 list.** XSLT 3.0's version of the same list, under the same sentence, has the rows the sentence
+  describes, for example "fn:data() – Equivalent to fn:data(.)", "fn:name() – Equivalent to fn:name(.)" and
+  "fn:path() – Equivalent to fn:path(.)".
+- **Why it matters.** A reader who looks up `data()` finds only `fn:data(A)`, with nothing to say which value
+  the missing argument takes. Read without the equivalence, a call with the argument left out uses no operand at
+  all, and is grounded and motionless. With the equivalence, `data()` is `data(.)`, which absorbs the context
+  item, and a streamable pattern or an absorbing function that uses it on a streamed node is not streamable.
+- **Proposed change.** Either restore the equivalence rows, as XSLT 3.0 has them, or change the sentence to say
+  that the default is taken from the function's signature in Functions and Operators 4.0.
+
+Engine reading: the sentence's second half. A call that leaves out a defaulted argument is assessed as if the
+default, as the function's signature declares it, were written (`%STREAM-40-DEFAULTED-ARGS` in
+src/eval/stream-type.lisp). Under this reading the engine gives the same answers as under XSLT 3.0's list.
+
+**Upstream**: drafted, not sent. Sending it is the project maintainer's call.

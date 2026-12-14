@@ -53,7 +53,7 @@
     "implementation-of" "evidences" "plans" "considers" "declines" "assesses")
   "Every role and arcrole the table writes (under +NAMESPACE+), and the only
    ones %TERM writes: each is defined in docs/ontology/specs.ttl (spec-cohesion's
-   *LINK-VOCABULARY*), which tools/ontology-terms.lisp holds (internal record plan-0714). A
+   *LINK-VOCABULARY*), which tools/ontology-terms.lisp holds (internal record of 2026-12-02). A
    new kind of link is a row here and a definition there.")
 
 (defun %term (s)

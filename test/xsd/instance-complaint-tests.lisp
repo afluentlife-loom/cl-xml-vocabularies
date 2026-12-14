@@ -55,7 +55,7 @@
    paths are kept through the walk and printed after it — the text 7bb60ecb
    gave, before CHILD-PATH's string was deferred (2026-10-10, afl-pf PF4).
    The first item's <k>a1</k> is no duplicate of its own id='a1' since
-   internal record plan-0495 (decision 807): an element's content ID binds its parent, the
+   internal record of 2026-11-23 (decision of 2026-11-23): an element's content ID binds its parent, the
    same item (XSD 1.1 Part 1 §3.17.5.2 [binding]; the W3C XSD suite's saxon
    id003.v01, valid); b1 is carried by two items, a duplicate.")
 

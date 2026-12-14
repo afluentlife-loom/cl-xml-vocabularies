@@ -36,7 +36,8 @@
 (defpackage #:cl-xml-vocabularies/typed-math
   (:use #:cl)
   (:local-nicknames
-   (#:xn #:cl-xml-vocabularies/xnum))
+   (#:xn #:cl-xml-vocabularies/xnum)
+   (#:host #:cl-xml-vocabularies/host))
   (:shadow #:+ #:- #:* #:/ #:mod #:abs
            ;; Comparison operators (XPath general-comparison;
            ;; semantic divergence from CL's numeric-only `=` etc.
@@ -61,6 +62,14 @@
    #:sqrt #:exp #:log #:expt
    #:sin #:cos #:tan #:asin #:acos #:atan
    #:floor #:ceiling #:round #:truncate
+
+   ;; The xs:decimal division rounding, for a quotient computed
+   ;; elsewhere (the duration operators' seconds, internal record of 2026-12-08)
+   #:round-to-decimal-division
+
+   ;; A float pair's operation under IEEE 754's rules, the modes switched
+   ;; only when a trap could fire (internal record of 2026-12-02 R3), for fn:sum's fold (internal record of 2026-12-09)
+   #:with-ieee-arithmetic-on
 
    ;; Deprecation tripwire infrastructure (consumed by legacy
    ;; wrappers in xnum / eval that delegate here).

@@ -34,7 +34,7 @@
     rdfs:comment "An addressable point in a spec document that is not a numbered section — a definition, a grammar production, a function anchor." .
 
 :anchorId a rdf:Property ;
-    rdfs:domain :SpecAnchor ; rdfs:range xsd:string ;
+    rdfs:domain :SpecTarget ; rdfs:range xsd:string ;
     :emittedBy "tools/spec-anchor-graph-ttl.xsl" ;
     rdfs:comment "The @id as written in the document, i.e. the URL fragment." .
 

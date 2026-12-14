@@ -25,24 +25,16 @@
 #   page is edited in place upstream, so a re-fetch will be refused: the
 #   cached copy is the pinned one.
 #
-#   THE UNICODE CHARACTER DATABASE PER VERSION (U1, 2026-10-22): every row
-#   of tools/unicode-pins.tsv — UnicodeData, CompositionExclusions, Blocks,
-#   NormalizationTest and CaseFolding (internal record plan-0468) of one version, by the
-#   same fetch and the same refusal — generates src/text/ucd/<version>.sexp,
-#   the table set the
-#   Unicode seam (src/text/unicode-database.lisp) reads lazily.
-#   NormalizationTest is fetched and checked here but read only by the
-#   occasional tier (tools/unicode-tier2.lisp).
+#   THE UNICODE CHARACTER DATABASE PER VERSION left this script in
+#   internal record of 2026-12-08 slice 3 (it wrote src/text/ucd/<version>.sexp, with a
+#   --ucd-only mode, from U1 on 2026-10-22): the stock 18.0.0 tables ship as
+#   src/unicode/ucd/unicode-18.0.0.tsv (tools/ucd-tables.lisp GENERATE), and an
+#   older version is a pack an admin builds outside the tree,
+#   `tools/ucd-tables.sh pack VERSION', from its row of tools/unicode-pins.tsv.
 #
-# Writes src/text/ucd/<version>.sexp per pinned version, then TWO files:
-# src/fn/fn40-unicode-tables.lisp (the Unicode tables) and
+# Writes TWO files: src/fn/fn40-unicode-tables.lisp (the Unicode tables) and
 # src/dom/html5-character-references.lisp (the references and the
 # identifiers, in the DOM layer the reader and fn:char both reach).
-#
-#   tools/fn40-unicode-tables.sh            all of it
-#   tools/fn40-unicode-tables.sh --ucd-only the per-version sets alone — on a
-#                                           host whose cache lacks the WHATWG
-#                                           page (re-fetching it is refused)
 set -e
 cd "$(dirname "$0")/.."
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/cl-xml-vocabularies/sources"
@@ -53,33 +45,8 @@ fetch() {  # URL FILE SHA256
   got=$(shasum -a 256 "$CACHE/$2" | cut -d' ' -f1)
   [ "$got" = "$3" ] || { echo "REFUSING: $2 has sha256 $got, expected $3 (upstream moved?)" >&2; exit 2; }
 }
-# The per-version Unicode Character Database, one row of the pins per version.
-UCD_VERSIONS=""
-while IFS='	' read -r version directory data exclusions blocks normtest names casefolding; do
-  case "$version" in ''|'#'*) continue ;; esac
-  if [ "$names" = "-" ]; then
-    names="UnicodeData.txt,CompositionExclusions.txt,Blocks.txt,NormalizationTest.txt,CaseFolding.txt"
-  fi
-  i=0
-  for pair in "UnicodeData:$data" "CompositionExclusions:$exclusions" "Blocks:$blocks" "NormalizationTest:$normtest" "CaseFolding:$casefolding"; do
-    i=$((i + 1))
-    upstream=$(echo "$names" | cut -d, -f$i)
-    fetch "https://www.unicode.org/Public/$directory/$upstream" "${pair%%:*}-$version.txt" "${pair#*:}"
-  done
-  UCD_VERSIONS="$UCD_VERSIONS $version"
-done < tools/unicode-pins.tsv
-mkdir -p src/text/ucd
 CL_SOURCE_REGISTRY="$(pwd -P)//:${CL_SOURCE_REGISTRY:-}"
 export CL_SOURCE_REGISTRY
-UCD_FORMS=""
-for v in $UCD_VERSIONS; do
-  UCD_FORMS="$UCD_FORMS (fn40-unicode-tables:emit-ucd \"$CACHE/\" \"tools/unicode-pins.tsv\" \"$v\" \"src/text/ucd/$v.sexp\")"
-done
-sbcl --dynamic-space-size 3072 --non-interactive \
-     --eval '(require :asdf)' \
-     --load tools/fn40-unicode-tables.lisp \
-     --eval "(progn $UCD_FORMS)"
-[ "${1:-}" = "--ucd-only" ] && exit 0
 
 U=https://www.unicode.org/Public/15.1.0/ucd
 fetch $U/auxiliary/GraphemeBreakProperty.txt GraphemeBreakProperty-15.1.0.txt \

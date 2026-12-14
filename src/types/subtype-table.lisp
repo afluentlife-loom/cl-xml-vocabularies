@@ -59,7 +59,8 @@
     ;; node()'; refined inside the kind by EVAL::JNODE-TYPE-SUBTYPE-P
     (:jnode                 . :node)
     (:node                  . :item)
-    ;; Maps and arrays ARE function items (§2.5.5.3 / §2.5.5.5-6) —
+    ;; Maps and arrays ARE function items (XPath 3.1 §2.5.5.7 Function
+    ;; Test / XPath 3.1 §2.5.5.8 Map Test, XPath 3.1 §2.5.5.9 Array Test) —
     ;; confirmed live 2026-08-25: `map{} instance of function(*)`
     ;; and `[1] instance of function(*)` both answer TRUE.
     (:map                   . :function)

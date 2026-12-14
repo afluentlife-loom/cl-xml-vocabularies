@@ -682,9 +682,9 @@
         (cond
           ((rx-text-p c) (write-string (nav:string-value c) s))
           ((rx-element-p c)
-           (emit-stp-element-into s c inherited)))))))
+           (emit-literal-element-into s c inherited)))))))
 
-(defun emit-stp-element-into (s elt &optional inherited-namespaces)
+(defun emit-literal-element-into (s elt &optional inherited-namespaces)
   "Emit ELT into S as XML. If INHERITED-NAMESPACES is non-NIL, those
    xmlns:prefix=\"uri\" decls are inlined on this element's open tag
    (used for the top element of an XMLLiteral)."
@@ -735,7 +735,7 @@
                   (t (write-char ch s)))))
              ((rx-element-p c)
               ;; Inner elements don't re-inherit — only top of literal
-              (emit-stp-element-into s c nil))))
+              (emit-literal-element-into s c nil))))
          (write-string "</" s) (write-string open s) (write-string ">" s))))))
 
 (defun resolve-iri-string (iri base)

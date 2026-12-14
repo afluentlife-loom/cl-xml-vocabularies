@@ -14,6 +14,8 @@ Also settled:
 
 - The licence is MIT (`LICENSE`); a contribution would be under it.
 - Security problems are not reported in public: see `SECURITY.md`.
+- Published pages follow
+  [the writing standard](docs/contributing/writing-standard.md).
 
 ## The clean room
 

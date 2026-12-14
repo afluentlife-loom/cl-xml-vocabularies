@@ -1,0 +1,1 @@
+<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'><xs:element name='a' type='xs:anyType'/><xs:element name='int' type='xs:integer'/><xs:element name='bool' type='xs:boolean'/></xs:schema>

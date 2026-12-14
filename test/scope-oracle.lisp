@@ -111,7 +111,7 @@
    WIDENED at review from string(.)/data(.) to any `(.)` — because
    normalize-space(.), xs:string(.) and every other single-argument
    content read would have evaded the narrow spelling, and an evasion
-   route in the M4 detector is a hole in the only check behaviour
+   route in the Apple M4 Max machine detector is a hole in the only check behaviour
    cannot duplicate. Over-matching is the safe direction here: a false
    fire makes an author look at a rule; a false pass ships a consuming
    rule as motionless. DECLARED LIMIT: a bare `.` used alone (not as a

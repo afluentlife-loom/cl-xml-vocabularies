@@ -1,5 +1,7 @@
 # Corpora as a service — scope (play/corpus-service, 2026-09-30)
 
+<!-- audience: contributor -->
+
 **Idea.** The externally-owned test corpora provide a service; a copy on
 any one machine is a cache that saves network traffic, not state to keep
 in sync. Fill a read-only, version-keyed cache on first use from the
@@ -98,7 +100,7 @@ coupling that lets a worktree read the wrong tree.
   `path`), dependency-free. Digests recorded in `data/corpora.sexp`.
 - Transport verified: qt3tests from codeload (18 MB, 1.7 s) has the same
   30,499 files and digest (`789e8982…`) as the checkout. All seven filled
-  in 17 s here; on the M4 Max from its own clones, same digests.
+  in 17 s here; on the Apple M4 Max machine from its own clones, same digests.
 - Falsified: a write into the cache is denied; a fill against a wrong
   manifest digest is refused and leaves nothing behind; `verify` reports
   a mismatch after one `.ttl` changes.

@@ -134,7 +134,7 @@
   <xsl:variable name="navigation" select="$ir/ui/switch[1]"/>
 
   <!-- The selvedge rendering vocabulary, the segmented select1 and the
-       served keys' spelling, shared with compose.xsl (internal record plan-0008 C2,
+       served keys' spelling, shared with compose.xsl (internal record of 2026-10-26 C2,
        2026-10-26: moved there unchanged, one owner for both native
        emitters). -->
   <xsl:include href="selvedge-rendering.xsl"/>

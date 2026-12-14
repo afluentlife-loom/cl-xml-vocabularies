@@ -1,4 +1,4 @@
-# date=2026-12-03; host=an Apple silicon Mac, 18 cores, 48 GiB, macOS 27.0.1; cl=19663355f; port=0de9eb0; jdk=27.0.1; saxonc=12.9; runs=5; record=internal record plan-0729
+# date=2026-12-03; host=an Apple silicon Mac, 18 cores, 48 GiB, macOS 27.0.1; cl=19663355f; port=0de9eb0; jdk=27.0.1; saxonc=12.9; runs=5; record=internal record of 2026-12-03
 case	declined	cl	cl_ms	cl_compile	cl_parse	cl_transform	cl_serialise	saxonc	saxonc_ms	saxonj	saxonj_ms	saxonj_compile	saxonj_parse	saxonj_transform_serialise	port	port_ms	port_compile	port_parse	port_transform	port_serialise
 docbook-tests-001	-	success	409.984	359.006	0.190	50.447	0.341	success	212.198	success	283.416	258.058	0.716	24.642	success	309.470	259.800	0.220	49.220	0.230
 docbook-tests-002	-	success	7.318	0.680	0.141	6.050	0.447	success	12.321	success	12.051	1.017	0.346	10.688	success	4.060	0.250	0.080	3.480	0.250

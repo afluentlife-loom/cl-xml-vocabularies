@@ -179,7 +179,7 @@
   "The open suite's <result>, then close it — and flush, so a reader
    tailing the file sees the suite the moment it finished. BOOKED, the
    failures a booking accounts for (counted apart from PASS since
-   internal record plan-0144), is written only for a suite that books them."
+   internal record of 2026-11-09), is written only for a suite that books them."
   (emitting (r)
     (when (r-open-suite r)
       (%leaf r "result"
@@ -208,7 +208,7 @@
 
 (defun runtime-crash (attempt &key status log reason retried (r *results*))
   "One death of a suite's CHILD SBCL inside the open suite (verify-
-   everything's RUN-SUITE-IN-CHILD-RETRYING, WSL day9 item 00): which
+   everything's RUN-SUITE-IN-CHILD-RETRYING, the x86-64 Linux machine day9 item 00): which
    ATTEMPT, its exit STATUS, the LOG kept as evidence, RETRIED when the
    next attempt passed; REASON — the fatal line — as text. Counting them
    across gates is the runtime's crash rate."
@@ -229,11 +229,11 @@
    OUTCOME one of :pass :fail :refused :skipped :excluded, each non-pass
    record optionally followed by its CLASS and CAUSE (test/cause-classes.lisp,
    afl-tog T2), written as class= and cause=, and its DIGEST, the wrong
-   value's (written digest=; internal record plan-0638). A passing name
+   value's (written digest=; internal record of 2026-11-29). A passing name
    with whitespace in it (none in the four corpora; 754 of xsd-test's 758
-   and 167 of xsd-migration-test's 237, internal record plan-0195) is written as a <case>, so the
+   and 167 of xsd-migration-test's 237, internal record of 2026-11-11) is written as a <case>, so the
    list stays lossless; so is a pass recorded with its CODE (a raise no
-   comparison fixed, internal record plan-0638). Outside a suite it is dropped, as a CHECK is."
+   comparison fixed, internal record of 2026-11-29). Outside a suite it is dropped, as a CHECK is."
   (emitting (r)
     (when (r-open-suite r)
       ;; a passing case may be recorded as its name alone (the harness's
@@ -291,7 +291,7 @@
 
 (defun total (pass fail skip &key booked (r *results*))
   "The gate's <total>, then close <gate> and the file. BOOKED, the run's
-   booked failures (apart from PASS since internal record plan-0144), when it has any."
+   booked failures (apart from PASS since internal record of 2026-11-09), when it has any."
   (emitting (r)
     (%leaf r "total" "pass" (princ-to-string pass) "fail" (princ-to-string fail)
            "skip" (princ-to-string skip)

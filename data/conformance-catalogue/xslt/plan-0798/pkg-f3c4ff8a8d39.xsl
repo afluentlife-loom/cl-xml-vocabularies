@@ -1,0 +1,1 @@
+<xsl:package name="urn:p" package-version="1.0.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:p" xmlns:m="urn:m" version="3.0"><xsl:template name="p:t" visibility="abstract"/><xsl:template name="p:t2" visibility="public"><xsl:call-template name="p:t"/></xsl:template></xsl:package>

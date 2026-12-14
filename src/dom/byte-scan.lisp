@@ -23,7 +23,7 @@
 ;;;;
 ;;;; OPTIONAL, as heddle does it (heddle src/simd.lisp, read not imported):
 ;;;; sb-simd is an SBCL contrib not every SBCL has — the MacPorts SBCL 2.6.8
-;;;; on the Intel machine answers "Don't know how to REQUIRE SB-SIMD". So
+;;;; on the x86-64 Intel Mac machine answers "Don't know how to REQUIRE SB-SIMD". So
 ;;;; the REQUIRE is tried, and :CL-XML-VOCABULARIES-SIMD pushed only when
 ;;;; it loads, on arm64 only (the x86 TBL is SSSE3's PSHUFB, which no x86
 ;;;; machine here has loaded to check); every form below naming sb-simd is

@@ -289,7 +289,7 @@
 (defun predict-literal-pair-order (a b row)
   "The fixed order for a pair in one of the declared rows whose :LESS is
    `not equal', not an order (:lang-one-side, :lang-diff, :date-cross),
-   SPARQL 1.1 Query, section 15.1 leaving it undefined (internal record plan-0641, decision
+   SPARQL 1.1 Query, section 15.1 leaving it undefined (internal record of 2026-11-30, decision
    1083): an untagged literal, then a tagged one, then a date-family value
    (date, dateTime, time, by that name ignoring case); two tags by their
    string ignoring case. Read from the declared row and RDF-TERM-SHAPE, not
@@ -319,11 +319,11 @@
    IRIs, RDF literals: KIND-RANK with a literal and any other value as one
    rank), then, for a pair of one kind, the declared verdict, falling back
    to the cross-kind rank+lex rule on INCOMP exactly as
-   SPARQL-ORDER-COMPARE does. Before internal record plan-0633 (decision 1067) it read the
+   SPARQL-ORDER-COMPARE does. Before internal record of 2026-11-29 (decision of 2026-10-06) it read the
    declared verdict first, so its :cross-kind cells predicted the
    verdict's `not equal' :LESS as an order, as the engine answered. Within
    one kind, a pair in a row whose :LESS is `not equal' takes
-   PREDICT-LITERAL-PAIR-ORDER's fixed order (internal record plan-0641, decision 1083);
+   PREDICT-LITERAL-PAIR-ORDER's fixed order (internal record of 2026-11-30, decision of 2026-11-29);
    before, its :lang-one-side, :literal-mixed and two :date-cross cells
    predicted that :LESS too."
   (let ((ra (min (kind-rank a) 3)) (rb (min (kind-rank b) 3)))

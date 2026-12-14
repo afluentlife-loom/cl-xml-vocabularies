@@ -41,7 +41,7 @@
 ;;;; named by %NODE-KEY (kind, expanded name, a text node's string), since a
 ;;;; stream's nodes are not the tree's. The caller still gets the frames'
 ;;;; result. A call whose stream tap left a :SCOPE obligation unjudged — an
-;;;; identity constraint, which step K (WSL) judges over events — is printed
+;;;; identity constraint, which step K (the x86-64 Linux machine) judges over events — is printed
 ;;;; as XFD-SEAM and counted apart: its streamed verdict is partial by
 ;;;; design.
 ;;;;
@@ -324,7 +324,7 @@
    and REAL then runs for the caller alone."
   (let ((annotate (getf keys :annotate))
         (mark (getf keys :mark-insignificant-whitespace))
-        ;; the caller's alone: the reference walk hands no value (internal record plan-0753)
+        ;; the caller's alone: the reference walk hands no value (internal record of 2026-12-04)
         (normalize (getf keys :normalize))
         (rest (%without keys '(:annotate :mark-insignificant-whitespace :normalize)))
         (na '()) (nm '()) (condition nil))
@@ -383,7 +383,7 @@
 
 (defun %judging (thunk)
   "THUNK with every XSD:VALIDATE-INSTANCE call judged — the FRAMES' calls: the schema-compiled pass,
-   VALIDATE-INSTANCE's default first answer since internal record plan-0682, is bound off here, so the frames are what
+   VALIDATE-INSTANCE's default first answer since internal record of 2026-12-01, is bound off here, so the frames are what
    is held to the reference walk (the pass is held to the frames by tools/schema-compiled-differential.lisp)."
   (let ((cl-xml-vocabularies/xsd::*schema-compiled-validation* nil))
     (%with-wrapped (cl-xml-vocabularies/xsd:validate-instance

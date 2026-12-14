@@ -1,7 +1,7 @@
-;;;; scxml/test/cells.lisp — internal record plan-0545's census charts and the core's own
-;;;; cells, on this system (internal record plan-0560 H2 b).
+;;;; scxml/test/cells.lisp — internal record of 2026-11-25's census charts and the core's own
+;;;; cells, on this system (internal record of 2026-11-26 H2 b).
 ;;;;
-;;;; K3 a to d are internal record plan-0545's known-bad charts, the ones selvedge-scxml fails
+;;;; K3 a to d are internal record of 2026-11-25's known-bad charts, the ones selvedge-scxml fails
 ;;;; (its loop guard a lifetime bound, a SIMPLE-ERROR): here (a) a terminating
 ;;;; macrostep of 2,100 eventless microsteps signals MACROSTEP-LIMIT-EXCEEDED
 ;;;; under the default cap, at exactly 2,000 microsteps every time, and
@@ -11,7 +11,7 @@
 ;;;; (d) a runaway eventless loop stops with the named condition, never a raw
 ;;;; error. Then the null data model (SCXML 1.0 Appendix B.1), the core
 ;;;; driven through its builder with no SCXML document at all, and a host
-;;;; that lives in time (RUN-DUE-BY, internal record plan-0586).
+;;;; that lives in time (RUN-DUE-BY, internal record of 2026-11-27).
 
 (in-package #:cl-xml-vocabularies-scxml/test)
 
@@ -80,7 +80,7 @@
   (and condition (macrostep-limit-exceeded-microsteps condition)))
 
 (defun test-census-charts ()
-  (format t "~&  -- internal record plan-0545's census charts (K3 a-d) --~%")
+  (format t "~&  -- internal record of 2026-11-25's census charts (K3 a-d) --~%")
   ;; (a) under the default cap: the named condition, at 2,000, every time
   (multiple-value-bind (s c done other) (run-chart +count-to-2100+)
     (declare (ignore done))
@@ -170,14 +170,14 @@
            (session-outcome (run-chart combined)))))
 
 (defun test-engine-state ()
-  "internal record plan-0584: the XPath data model binds the engine state it depends on.
+  "internal record of 2026-11-26: the XPath data model binds the engine state it depends on.
    In an image where the XQuery Update Facility's system is loaded and its
    key is OFF in the global EVAL::*LOADED-EXTENSIONS* — what a QT4 suite's
    ENSURE-QT4-OPTIONAL-EXTENSIONS leaves, and what made the label 67/174 at
    i333 — a session still builds its document, binds its system variables
    and does each <assign> (update expressions, XQUF 3.0 §2.4), and leaves
    the key as it found it."
-  (format t "~&  -- the engine state the XPath data model binds (internal record plan-0584) --~%")
+  (format t "~&  -- the engine state the XPath data model binds (internal record of 2026-11-26) --~%")
   (let ((chart (chart-text "<state id='s'>
                               <onentry><assign location='$n' expr='$n + 1'/>
                                        <assign location='$n' type='addattribute' attr='seen' expr='1'/></onentry>
@@ -192,18 +192,18 @@
                   (adjoin :xquery-update eval::*loaded-extensions*))))
         (multiple-value-bind (s c done other) (run-chart chart)
           (declare (ignore c done))
-          (check (format nil "internal record plan-0584: the facility's key ~a in the image — a session's updates done, pass" state)
+          (check (format nil "internal record of 2026-11-26: the facility's key ~a in the image — a session's updates done, pass" state)
                  '("pass" nil) (list (and s (session-outcome s)) (and other (princ-to-string other))))
-          (check (format nil "internal record plan-0584: the facility's key ~a in the image — left ~:*~a by the session" state)
+          (check (format nil "internal record of 2026-11-26: the facility's key ~a in the image — left ~:*~a by the session" state)
                  (eq state :on) (and (member :xquery-update eval::*loaded-extensions*) t)))))))
 
 (defun test-host-in-time ()
-  "internal record plan-0586: RUN-DUE-BY, the core's call for a host that lives in time. A
+  "internal record of 2026-11-27: RUN-DUE-BY, the core's call for a host that lives in time. A
    120 ms delayed send (SCXML 1.0 §6.2) set at 1000 is not fired by a sample
    at 1010 or 1119 and is fired at 1120; a send made when it fires is timed
    from 1120; a real clock's call at its own now fires nothing that is not
-   due; RUN-UNTIL-IDLE still moves the clock to the timer (internal record plan-0575 F9)."
-  (format t "~&  -- a host that lives in time (internal record plan-0586) --~%")
+   due; RUN-UNTIL-IDLE still moves the clock to the timer (internal record of 2026-11-26 F9)."
+  (format t "~&  -- a host that lives in time (internal record of 2026-11-27) --~%")
   (flet ((start (&key chained (clock (make-instance 'virtual-clock)) (at 1000))
            (advance-clock-to clock at)
            (let* ((host (make-statechart-host :clock clock))
@@ -223,27 +223,27 @@
                  (sort (mapcar #'first (host-timers host)) #'<))))
     (multiple-value-bind (host session) (start)
       (run-due-by host 1010)
-      (check "internal record plan-0586 D1: a 120 ms send set at 1000, sampled at 1010 — not fired, queued, the clock at 1010"
+      (check "internal record of 2026-11-27 D1: a 120 ms send set at 1000, sampled at 1010 — not fired, queued, the clock at 1010"
              '(("s") 1010 (1120)) (state host session))
       (run-due-by host 1119)
-      (check "internal record plan-0586 D1b: sampled at 1119 — not fired" '(("s") 1119 (1120)) (state host session))
+      (check "internal record of 2026-11-27 D1b: sampled at 1119 — not fired" '(("s") 1119 (1120)) (state host session))
       (run-due-by host 1120)
-      (check "internal record plan-0586 D3: sampled at 1120 — fired, the session in pass" '((() 1120 ()) "pass")
+      (check "internal record of 2026-11-27 D3: sampled at 1120 — fired, the session in pass" '((() 1120 ()) "pass")
              (list (state host session) (session-outcome session))))
     (multiple-value-bind (host session) (start :chained t)
       (run-due-by host 1169)
-      (check "internal record plan-0586 D4a: a 50 ms send made when the first fires, at 1120 — queued for 1170"
+      (check "internal record of 2026-11-27 D4a: a 50 ms send made when the first fires, at 1120 — queued for 1170"
              '(("mid") 1169 (1170)) (state host session))
       (run-due-by host 1200)
-      (check "internal record plan-0586 D4b: both fired by 1200" '((() 1200 ()) "pass")
+      (check "internal record of 2026-11-27 D4b: both fired by 1200" '((() 1200 ()) "pass")
              (list (state host session) (session-outcome session))))
     (multiple-value-bind (host session) (start :clock (make-instance 'real-clock) :at 0)
       (run-due-by host (clock-now (host-clock host)))
-      (check "internal record plan-0586 D5: a real clock's host, at its now — the 120 ms send not fired" '(("s") 1)
+      (check "internal record of 2026-11-27 D5: a real clock's host, at its now — the 120 ms send not fired" '(("s") 1)
              (list (session-active-ids session) (length (host-timers host)))))
     (multiple-value-bind (host session) (start)
       (run-until-idle host)
-      (check "internal record plan-0586 D2: RUN-UNTIL-IDLE after the 1010 sample moves the clock to the timer, 1120"
+      (check "internal record of 2026-11-27 D2: RUN-UNTIL-IDLE after the 1010 sample moves the clock to the timer, 1120"
              '((() 1120 ()) "pass") (list (state host session) (session-outcome session))))))
 
 (defun test-core-builder ()

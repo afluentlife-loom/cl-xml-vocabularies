@@ -1,5 +1,7 @@
 # Scaffold Mutation Substrate — Specification
 
+<!-- audience: contributor -->
+
 **Status:** specification + differential test suite, 2026-08-16. **No
 implementation.** Executable half: `tools/mutation-differential.lisp`
 (wired into the gate with skip semantics — §10). Design of record it

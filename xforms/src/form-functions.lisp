@@ -176,7 +176,7 @@
 (defun fn-random (site env &optional seed)
   "XForms 1.1 §7.7.7: [0.0, 1.0); random(true) reseeds first. The generator
    is the form's, seeded by the host at model creation (MAKE-FORM-MODEL's
-   RANDOM-SEED, decision 461); random(true) reseeds it from its own next
+   RANDOM-SEED, decision of 2026-11-14); random(true) reseeds it from its own next
    draw, so a host's fixed seed fixes every value the form draws."
   (let ((fm (xpath-site-form-model site)))
     (when (and seed (arg-boolean seed env))
@@ -467,7 +467,7 @@
    the context node's), with an ID that is one of OBJECT's IDREFs — an xml:id,
    or an attribute or the element's content that the type model item property,
    xsi:type or the model's schema makes an xsd:ID (ELEMENT-IDS; the schema
-   since internal record plan-0739)."
+   since internal record of 2026-12-04)."
   (let* ((fm (xpath-site-form-model site))
          (ids (idrefs object env))
          (roots (remove-duplicates

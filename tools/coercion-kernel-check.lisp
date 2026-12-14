@@ -301,7 +301,7 @@
 
     ;; --- CONVERSION TO A NAMED TYPE: 4.0's Implicit Casting moves -----
     ;; xs:string to xs:anyURI is refused by 3.1's function conversion
-    ;; rules and cast by 4.0's coercion rules (internal record plan-0090 S4: the XSLT 4.0
+    ;; rules and cast by 4.0's coercion rules (internal record of 2026-11-06 S4: the XSLT 4.0
     ;; as= door refused it at run time). Derived from the pair differing,
     ;; as the comparison cell above is; xs:integer to xs:string, in no
     ;; row of the table, is the control both versions refuse.
@@ -479,20 +479,20 @@
        $position) and an xs:integer* argument (fn:codepoints-to-string's
        $values), both relabeled by EVAL::RELABEL-ATOMIC at the 4.0
        signature door, and an operand of `to' (EVAL::RELABELED-INTEGER at
-       ATOMIZE-FOR-RANGE, internal record plan-0434);
+       ATOMIZE-FOR-RANGE, internal record of 2026-11-22);
      - R = xs:positiveInteger, P = xs:decimal (an xs:integer 3 is an
        xs:decimal): an inline function's declared parameter, relabeled by
        RELABEL-ATOMIC (CONVERT-FN-ITEM) — the REC's own example of the
        rule; 0 is outside the value space;
      - R = xs:token, P = xs:string: the same door; `a  b' (two spaces) is
        no token.
-   Measured (internal record plan-0478 S3, internal record plan-0494 S1): with RELABELED-INTEGER answering
+   Measured (internal record of 2026-11-23 S3, internal record of 2026-11-23 S1): with RELABELED-INTEGER answering
    NIL the argument cells still move, and its own argument clauses
    (COERCE-INTEGER-ARG, COERCE-INTEGER-LIST-ARG) decide only XSLT's
    signature-less xs:integer parameters and XPath 1.0 compatibility, which
    EVALUATE-XPATH does not reach. The rule counts as exercised only when
-   EVERY door moves between :3.1 and :4.0 (internal record plan-0478, decision 770;
-   internal record plan-0494, decision 804): a door that lost the rule turns its own cell
+   EVERY door moves between :3.1 and :4.0 (internal record of 2026-11-23, decision of 2026-11-23;
+   internal record of 2026-11-23, decision of 2026-11-23): a door that lost the rule turns its own cell
    red and the meet with it. The controls move at no door.
 
    Needs the ENGINE; skips in the kernel-alone tier."
@@ -556,7 +556,7 @@
    binding is still restored after. See CK:LANGUAGE-VERSION-FOR, whose
    DECLARED argument now decides, and XSLT::STYLESHEET-LANGUAGE-VERSION,
    which reads the stylesheet through XSLT-40-COMPILE-P. Since decision
-   1078 (internal record plan-0639) that is so at the 4.0 processor level; at the 3.0
+   1078 (internal record of 2026-12-01) that is so at the 4.0 processor level; at the 3.0
    level a version 4.0 stylesheet is forwards compatible and keeps 3.1.
 
    Needs the ENGINE; skips in the kernel-alone tier."
@@ -583,7 +583,7 @@
                    serialize output-spec parse-xml)
         (incf *skips*) (return-from check-host-doors nil))
       (labels ((at-40 (thunk)
-                 ;; the processor's XSLT level switched to 4.0 (internal record plan-0639)
+                 ;; the processor's XSLT level switched to 4.0 (internal record of 2026-12-01)
                  (progv (list (find-symbol "*XSLT-PROCESSOR-VERSION*" ev)) (list :4.0)
                    (funcall thunk)))
                (verdict (s)
@@ -634,7 +634,7 @@
         ;; until then this cell was the control that it did NOT). A 3.0
         ;; stylesheet keeps 3.1 — the cell above — and a 4.0 one asked for
         ;; :3.1 still runs 4.0: the declaration selects, nothing deselects.
-        ;; …AT THE 4.0 PROCESSOR LEVEL (decision 1078, internal record plan-0639): at the
+        ;; …AT THE 4.0 PROCESSOR LEVEL (decision of 2026-11-29, internal record of 2026-12-01): at the
         ;; 3.0 level, the default, this is an XSLT 3.0 processor, and a
         ;; version 4.0 stylesheet is processed forwards compatibly (XSLT
         ;; 3.0 §3.10 Forwards Compatible Processing), in XPath 3.1
@@ -643,7 +643,7 @@
         (expect (at-40 (lambda () (xf "4.0" :language-version :3.1))) "FALSE"
                 "XSLT: version='4.0' selects 4.0 whatever the caller asked (the 4.0 level)")
         (expect (xf "4.0") "TRUE"
-                "XSLT: version='4.0' at the 3.0 level is forwards compatible, 3.1 (decision 1078)")
+                "XSLT: version='4.0' at the 3.0 level is forwards compatible, 3.1 (decision of 2026-11-29)")
         (expect ck:*language-version* :3.1
                 "XSLT door: the global is as it was, after a version='4.0' transform")
 
@@ -670,7 +670,7 @@
           (expect (at-40 (lambda () (pre "4.0"))) "FALSE"
                   "TRANSFORM-PREPARED: version='4.0' on the stylesheet selects 4.0 (the 4.0 level)")
           (expect (pre "4.0") "TRUE"
-                  "TRANSFORM-PREPARED: version='4.0' at the 3.0 level is forwards compatible, 3.1 (decision 1078)"))
+                  "TRANSFORM-PREPARED: version='4.0' at the 3.0 level is forwards compatible, 3.1 (decision of 2026-11-29)"))
 
         ;; --- XQuery door ------------------------------------------------
         ;; The third host of the same kernel. It skips separately: the
@@ -716,7 +716,7 @@
       (let ((declared (mapcar #'car ck:*implemented-40-rules*)))
         ;; Said whether green or red (the gate prints the report only when
         ;; red): the rules the meet saw moving, so a rule added to the list
-        ;; is visibly seen (internal record plan-0478, decision 770).
+        ;; is visibly seen (internal record of 2026-11-23, decision of 2026-11-23).
         (format t "~&coercion-kernel: 4.0 rules seen moving, ~d of ~d declared~{~%    ~a~}~%"
                 (count-if (lambda (rule) (member rule *exercised-40-rules* :test #'equal)) declared)
                 (length declared) (reverse *exercised-40-rules*))

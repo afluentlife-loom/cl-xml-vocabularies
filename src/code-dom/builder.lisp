@@ -157,7 +157,7 @@
   "The number parse node PN, whose text is TEXT, reads as, or NIL. It is
    read only when it can be nothing else — a token NUMERIC-TOKEN-P admits,
    or a radix leaf LEX-DISPATCH would read — so reading it interns nothing
-   (internal record plan-0380, decision 632: the projection read every candidate token,
+   (internal record of 2026-11-19, decision of 2026-11-18: the projection read every candidate token,
    symbols too, into the caller's *PACKAGE*; 45 names of
    src/dom/scaffold.lisp into COMMON-LISP-USER)."
   (let ((name (or (sp:node-name pn) "")))
@@ -263,7 +263,7 @@
    first IN-PACKAGE, in a file with none, or after one naming a package
    the image lacks — is read as the compiler reads such a form under ASDF,
    in COMMON-LISP-USER's syntax, but never INTO COMMON-LISP-USER nor the
-   caller's package (internal record plan-0380, decision 632): see CALL-IN-DEFAULT-PACKAGE.
+   caller's package (internal record of 2026-11-19, decision of 2026-11-18): see CALL-IN-DEFAULT-PACKAGE.
    Refusing such a form was measured and rejected: 398 of 716 files of
    src/, tools/ and test/ have one in an ordinary image."
   (package-use-list (find-package "COMMON-LISP-USER")))
@@ -272,7 +272,7 @@
   "Call THUNK with *PACKAGE* a SCRATCH package that uses
    (DEFAULT-PACKAGE-USES), made for this read and deleted after it, so
    a name the read interns is left homeless, as an uninterned symbol, and
-   nothing is interned into a live package (internal record plan-0380, decision 632; until
+   nothing is interned into a live package (internal record of 2026-11-19, decision of 2026-11-18; until
    then such a form was read in the caller's *PACKAGE*, which kept every
    new name). FILE (a LEX-FILE) keeps those symbols, and the next read of
    its forms imports them first, so one name is one symbol in the file as
@@ -297,7 +297,7 @@
    reader in the top-level form's package, the one its preceding IN-PACKAGE
    names, as the compiler reads it; with none, or one the image lacks, in
    the DEFAULT package (CALL-IN-DEFAULT-PACKAGE) — never the caller's
-   *PACKAGE*, which until internal record plan-0380 (decision 632) kept every name such a
+   *PACKAGE*, which until internal record of 2026-11-19 (decision of 2026-11-18) kept every name such a
    form held. A token the image cannot resolve warns
    (CODE-DOM-READ-WARNING) and stands as an uninterned symbol: one token
    is lost, not the rest of the file."
@@ -337,10 +337,9 @@
   (let ((text (pnode-text pn file))
         (kind (sp:node-kind pn)))
     (handler-case
-        (let ((v (let (#+sbcl (sb-impl::*backquote-depth*
-                                (if (member kind '(:unquote :unquote-splicing))
-                                    1
-                                    sb-impl::*backquote-depth*)))
+        (let ((v (host:with-backquote-depth ((if (member kind '(:unquote :unquote-splicing))
+                                                 1
+                                                 host:*backquote-depth*))
                    (read-from-string text nil '%absent))))
           (if (eq v '%absent) nil v))
       (error (e)
@@ -886,8 +885,8 @@
   "Build children for (if test then [else] extra...). An argument past the
    third is no Common Lisp, but the text can hold one, and a query must see
    what it calls: each is an `extra' element of its own, after else, in
-   order (internal record plan-0581, decision 969; until then it had no node, and a call
-   written there was invisible to the separation guards, internal record plan-0560 F9)."
+   order (internal record of 2026-11-27, decision of 2026-11-26; until then it had no node, and a call
+   written there was invisible to the separation guards, internal record of 2026-11-26 F9)."
   (let ((test-node (make-instance 'code-form :tag "test")))
     (when (cdr form) (form-to-dom (second form) test-node))
     (add-child node test-node))

@@ -1,5 +1,5 @@
 ;;;; data/name-grammar-base.sexp — the frozen BASE of the name-grammar
-;;;; label (decision 676, internal record plan-0412; tools/name-grammar.lisp): every name
+;;;; label (decision of 2026-11-20, internal record of 2026-11-21; tools/name-grammar.lisp): every name
 ;;;; a src/ form defines that data/name-grammar.sexp did not read as
 ;;;; regular when it was emitted, by subsystem. The label REPORTS a name
 ;;;; not regular and not here; it never fails on one. Emitted by

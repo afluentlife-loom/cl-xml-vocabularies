@@ -191,6 +191,164 @@
      param: visibility(5) export(1)
 ")
 
+;;;; XSLT 4.0's ATTRIBUTE ADDITIONS (internal record of 2026-12-10, decision of 2026-12-06). GENERATED from the W3C's
+;;;; schema for XSLT 4.0 stylesheets as the xslt40-test corpus ships it
+;;;; (tests/misc/catalog/schema-for-xslt40.xsd), by the same resolution as the rows above
+;;;; (extension and restriction chains, attributeGroup refs, substitution-group heads), set
+;;;; against schema-for-xslt30.xsd beside it: per element the unqualified attributes XSLT 4.0's
+;;;; schema permits and XSLT 3.0's does not. 4.0 removes none (the same derivation, reversed, is
+;;;; empty). Read only where a region of effective version 3.0 or below is given XSLT 4.0's
+;;;; rules (VALIDATING-UNDER-XSLT-40-RULES-P): there the 3.0 row and these are the element's
+;;;; model, and a region asking for 4.0 itself is still not judged.
+(defparameter +xslt-40-attribute-additions+
+  '(
+    ("accept" "_schema-role" "schema-role")
+    ("accumulator" "_schema-role" "schema-role")
+    ("accumulator-rule" "_capture" "_schema-role" "capture" "schema-role")
+    ("analyze-string" "_schema-role" "schema-role")
+    ("apply-imports" "_schema-role" "schema-role")
+    ("apply-templates" "_schema-role" "_separator" "schema-role" "separator")
+    ("assert" "_schema-role" "schema-role")
+    ("attribute" "_schema-role" "schema-role")
+    ("attribute-set" "_schema-role" "schema-role")
+    ("break" "_schema-role" "schema-role")
+    ("call-template" "_schema-role" "schema-role")
+    ("catch" "_schema-role" "schema-role")
+    ("character-map" "_schema-role" "schema-role")
+    ("choose" "_schema-role" "schema-role")
+    ("comment" "_schema-role" "schema-role")
+    ("context-item" "_schema-role" "schema-role")
+    ("copy" "_schema-role" "schema-role")
+    ("copy-of" "_schema-role" "schema-role")
+    ("decimal-format" "_schema-role" "schema-role")
+    ("declaration" "_schema-role" "schema-role")
+    ("document" "_schema-role" "schema-role")
+    ("element" "_schema-role" "schema-role")
+    ("evaluate" "_schema-role" "_trusted" "schema-role" "trusted")
+    ("expose" "_schema-role" "schema-role")
+    ("fallback" "_schema-role" "schema-role")
+    ("for-each" "_schema-role" "_separator" "schema-role" "separator")
+    ("for-each-group" "_schema-role" "_split-when" "schema-role" "split-when")
+    ("fork" "_schema-role" "schema-role")
+    ("function" "_schema-role" "schema-role")
+    ("global-context-item" "_schema-role" "schema-role")
+    ("if" "_else" "_schema-role" "_then" "else" "schema-role" "then")
+    ("import" "_schema-role" "schema-role")
+    ("import-schema" "_role" "_schema-role" "role" "schema-role")
+    ("include" "_schema-role" "schema-role")
+    ("instruction" "_schema-role" "schema-role")
+    ("iterate" "_schema-role" "schema-role")
+    ("key" "_schema-role" "schema-role")
+    ("map" "_duplicates" "_schema-role" "_select" "duplicates" "schema-role" "select")
+    ("map-entry" "_schema-role" "schema-role")
+    ("matching-substring" "_schema-role" "_select" "schema-role" "select")
+    ("merge" "_schema-role" "schema-role")
+    ("merge-action" "_schema-role" "schema-role")
+    ("merge-key" "_schema-role" "schema-role")
+    ("merge-source" "_schema-role" "schema-role")
+    ("message" "_schema-role" "schema-role")
+    ("mode" "_as" "_copy-namespaces" "_schema-role" "as" "copy-namespaces" "schema-role")
+    ("namespace" "_schema-role" "schema-role")
+    ("namespace-alias" "_schema-role" "schema-role")
+    ("next-iteration" "_schema-role" "schema-role")
+    ("next-match" "_schema-role" "schema-role")
+    ("non-matching-substring" "_schema-role" "_select" "schema-role" "select")
+    ("number" "_schema-role" "schema-role")
+    ("on-completion" "_schema-role" "schema-role")
+    ("on-empty" "_schema-role" "schema-role")
+    ("on-non-empty" "_schema-role" "schema-role")
+    ("otherwise" "_schema-role" "_select" "schema-role" "select")
+    ("output" "_allow-duplicate-names" "_build-tree" "_canonical" "_escape-solidus" "_json-lines" "_json-node-output-method" "_schema-role" "canonical" "escape-solidus" "json-lines" "schema-role")
+    ("output-character" "_schema-role" "schema-role")
+    ("override" "_schema-role" "schema-role")
+    ("package" "_fixed-namespaces" "_schema-role" "fixed-namespaces" "schema-role")
+    ("param" "_schema-role" "schema-role")
+    ("perform-sort" "_schema-role" "_select" "schema-role")
+    ("preserve-space" "_schema-role" "schema-role")
+    ("processing-instruction" "_schema-role" "schema-role")
+    ("result-document" "_allow-duplicate-names" "_build-tree" "_canonical" "_escape-solidus" "_json-lines" "_json-node-output-method" "_schema-role" "_select" "canonical" "escape-solidus" "json-lines" "schema-role" "select")
+    ("sequence" "_as" "_schema-role" "as" "schema-role")
+    ("sort" "_schema-role" "schema-role")
+    ("source-document" "_schema-role" "schema-role")
+    ("strip-space" "_schema-role" "schema-role")
+    ("stylesheet" "_fixed-namespaces" "_schema-role" "fixed-namespaces" "schema-role")
+    ("template" "_schema-role" "schema-role")
+    ("text" "_cdata" "_schema-role" "_select" "_separator" "cdata" "schema-role" "select" "separator")
+    ("transform" "_fixed-namespaces" "_schema-role" "fixed-namespaces" "schema-role")
+    ("try" "_schema-role" "schema-role")
+    ("use-package" "_schema-role" "schema-role")
+    ("value-of" "_cdata" "_schema-role" "cdata" "schema-role")
+    ("variable" "_schema-role" "schema-role")
+    ("when" "_schema-role" "_select" "schema-role" "select")
+    ("where-populated" "_schema-role" "schema-role")
+    ("with-param" "_schema-role" "schema-role")
+   )
+  "Per XSLT element, the unqualified attributes the XSLT 4.0 schema permits beyond the XSLT
+   3.0 schema's (+XSLT-ELEMENT-ATTRIBUTES+): XTSE0090's model, where a region of version 3.0
+   or below is judged by XSLT 4.0's static rules (internal record of 2026-12-10).")
+
+;;;; …and the rest of XSLT 4.0's static rules where they RELAX XSLT 3.0's (internal record of 2026-12-10), each
+;;;; from the same pair of schemas or the tracked draft's element-syntax boxes (specs/xslt-40.xml
+;;;; against specs/xslt-rec30.xml), each read only where VALIDATING-UNDER-XSLT-40-RULES-P. A rule
+;;;; XSLT 4.0 NARROWS (xsl:evaluate, xsl:next-iteration and xsl:output lose mixed content; the
+;;;; visibility of a named declaration excludes hidden) is kept in its 3.0 form: loose is the
+;;;; safe direction, and the narrowings are the plan's question, not its build.
+
+(defparameter +xslt-40-relaxed-attribute-values+
+  '(("decimal-format"
+     ("decimal-separator" . :char-optionally-expanded)
+     ("exponent-separator" . :char-optionally-expanded)
+     ("grouping-separator" . :char-optionally-expanded)
+     ("minus-sign" . :string)
+     ("per-mille" . :char-optionally-expanded)
+     ("percent" . :char-optionally-expanded))
+    ("function" ("name" . :eqname))
+    ("mode" ("on-no-match" . :on-no-match-type-40)))
+  "(ELEMENT (ATTRIBUTE . TYPE) …): the attributes of +XSLT-ATTRIBUTE-VALUE-TYPES+ whose value
+   space XSLT 4.0's schema widens, each with XSLT 4.0's type — decimal-format's characters
+   xsl:char-optionally-expanded (`.(:.*)?') and minus-sign xs:string, xsl:function's name
+   xsl:EQName (3.0: EQName-in-namespace; XTSE0740's 4.0 form decides the namespace), xsl:mode's
+   on-no-match the 3.0 tokens and shallow-copy-all. In a region judged by XSLT 4.0's rules
+   XTSE0020 asks the 4.0 type in place of the 3.0 one — WIDER, never absent: decimal-separator=
+   \"must-be-a-char\" and xsl:function name=\"foo:test?\" stay XTSE0020 under XSLT 4.0 too
+   (XSLT30TS error-0020a, function-2102; internal record of 2026-12-10's measure).")
+
+(defparameter +xslt-40-relaxed-content-models+
+  '(("mode" :choice (("template" 0 nil) ("fallback" 0 nil)))
+    ("text")
+    ("use-package" :choice (("package-location" 0 nil) ("accept" 0 nil) ("override" 0 nil))))
+  "(ELEMENT . MODEL): the elements of +XSLT-CONTENT-MODELS+ whose content XSLT 4.0's schema
+   widens, each with XSLT 4.0's model in +XSLT-CONTENT-MODELS+' form — xsl:mode enclosing
+   template rules and xsl:fallback, xsl:use-package gaining xsl:package-location, xsl:text a
+   sequence constructor or select (an open model: NIL, nothing to decide). In a region judged
+   by XSLT 4.0's rules XTSE0010 judges the 4.0 model in place of the 3.0 one — WIDER, never
+   absent: an xsl:apply-templates inside xsl:mode stays XTSE0010 under XSLT 4.0 too (XSLT30TS
+   mode-1108; internal record of 2026-12-10's measure).")
+
+(defparameter +xslt-40-empty-elements+
+  '("accept" "context-item" "copy-of" "decimal-format" "expose" "global-context-item" "import"
+    "include" "item-type" "namespace-alias" "number" "output" "output-character"
+    "package-location" "preserve-space" "strip-space")
+  "The XSLT 4.0 elements whose element syntax declares no content (the tracked draft's
+   element-syntax boxes with no Content comment that close with `/>', as spec-queries'
+   :empty-elements reads the REC): XSLT 3.0's set without xsl:mode, which may enclose template
+   rules in 4.0, and with 4.0's xsl:item-type and xsl:package-location. XTSE0260's set in a
+   region judged by XSLT 4.0's rules.")
+
+(defparameter +xslt-40-declaration-additions+
+  '("item-type" "record-type")
+  "The declarations XSLT 4.0 adds to +XSLT-DECLARATION-ELEMENTS+: xsl:item-type (the tracked
+   draft's element-syntax box, Category: declaration) and xsl:record-type (the corpus's
+   schema-for-xslt40.xsd, substitutionGroup xsl:declaration). XTSE0010's top-level list, with
+   the 3.0 one, in a region judged by XSLT 4.0's rules.")
+
+(defparameter +xslt-40-lre-attribute-additions+
+  '("schema-role")
+  "The attributes in the XSLT namespace XSLT 4.0 adds to a literal result element's
+   (+LRE-XSL-ATTRIBUTES+): the standard attribute [xsl:]schema-role (spec:xslt-40#standard-attributes “Standard Attributes”: `The
+   standard attribute [xsl:]schema-role is introduced'). XTSE0805's list, with the 3.0 one, in
+   a region judged by XSLT 4.0's rules.")
+
 ;;;; ATTRIBUTE VALUE TYPES. GENERATED from the same schema and the same
 ;;;; walk as +XSLT-ELEMENT-ATTRIBUTES+ above, and cross-checked against
 ;;;; it: the walk reproduces that table's element/attribute sets
@@ -265,7 +423,11 @@
     ("on-empty" ("default-mode" . :default-mode-type) ("default-validation" . :validation-strip-or-preserve) ("expand-text" . :yes-or-no) ("version" . :decimal))
     ("on-non-empty" ("default-mode" . :default-mode-type) ("default-validation" . :validation-strip-or-preserve) ("expand-text" . :yes-or-no) ("version" . :decimal))
     ("otherwise" ("default-mode" . :default-mode-type) ("default-validation" . :validation-strip-or-preserve) ("expand-text" . :yes-or-no) ("version" . :decimal))
-    ("output" ("allow-duplicate-names" . :yes-or-no) ("build-tree" . :yes-or-no) ("byte-order-mark" . :yes-or-no) ("default-mode" . :default-mode-type) ("default-validation" . :validation-strip-or-preserve) ("escape-uri-attributes" . :yes-or-no) ("expand-text" . :yes-or-no) ("html-version" . :decimal) ("include-content-type" . :yes-or-no) ("indent" . :yes-or-no) ("name" . :eqname) ("omit-xml-declaration" . :yes-or-no) ("undeclare-prefixes" . :yes-or-no))
+    ("output" ("allow-duplicate-names" . :yes-or-no) ("build-tree" . :yes-or-no) ("byte-order-mark" . :yes-or-no) ("default-mode" . :default-mode-type) ("default-validation" . :validation-strip-or-preserve) ("escape-uri-attributes" . :yes-or-no) ("expand-text" . :yes-or-no) ("html-version" . :decimal) ("include-content-type" . :yes-or-no) ("indent" . :yes-or-no) ("name" . :eqname) ("omit-xml-declaration" . :yes-or-no) ("undeclare-prefixes" . :yes-or-no)
+     ;; internal record of 2026-12-06 (decision of 2026-12-06), by hand: the serialization version is
+     ;; `version? = nmtoken' (XSLT 3.0 §26 Serialization), not the standard
+     ;; attribute's decimal; outside it, `a b' reached the serializer (SESU0013)
+     ("version" . :nmtoken))
     ("output-character" ("character" . :char) ("default-mode" . :default-mode-type) ("default-validation" . :validation-strip-or-preserve) ("expand-text" . :yes-or-no) ("version" . :decimal))
     ("override" ("default-mode" . :default-mode-type) ("default-validation" . :validation-strip-or-preserve) ("expand-text" . :yes-or-no) ("version" . :decimal))
     ("package" ("declared-modes" . :yes-or-no) ("default-mode" . :default-mode-type) ("default-validation" . :validation-strip-or-preserve) ("expand-text" . :yes-or-no) ("id" . :id) ("input-type-annotations" . :input-type-annotations-type) ("version" . :decimal))
@@ -303,9 +465,11 @@
 ;;;; (function-0118) or level="every" passed unremarked.
 ;;;;
 ;;;; Deliberately NOT carried, measured by the gate the same day:
-;;;; xsl:output's method / json-node-output-method / standalone (a bad
-;;;; serialization parameter is SEPM0016, or XTSE1570 for method, never a
-;;;; generic XTSE0020), and xsl:accept / xsl:expose @component and
+;;;; xsl:output's method / json-node-output-method / standalone (judged
+;;;; by the serialization parameters' one domain instead:
+;;;; CHECK-OUTPUT-METHOD's XTSE1570 for method, and since internal record of 2026-12-06
+;;;; SERIALIZATION-ATTRIBUTE-DOMAIN-CODE's XTSE0020 for the rest, where
+;;;; this note said SEPM0016), and xsl:accept / xsl:expose @component and
 ;;;; @visibility (CHECK-EXPOSE-ACCEPT-SYNTAX already judges those, and a
 ;;;; second door reported the one error twice).
 (defparameter +xslt-enumerated-value-types+

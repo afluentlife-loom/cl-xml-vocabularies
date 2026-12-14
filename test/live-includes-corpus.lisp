@@ -1,13 +1,13 @@
 ;;;; test/live-includes-corpus.lisp — a document, its includes' pointers of
 ;;;; every kind, and a seeded run of edits of every kind DOM:APPLY-CHANGE has
-;;;; (internal record plan-0734).
+;;;; (internal record of 2026-12-04).
 ;;;;
 ;;;; THE ORACLE the live includes are held to is FRAGMENT-TEXT: what the
 ;;;; fragment endpoint answers for a pointer, asked again after every change
 ;;;; set. It knows no change record and no containment. The edits are drawn by
 ;;;; a generator of its own (NEXT-RANDOM), so a seed is the same run on every
 ;;;; host. Used by test/live-includes-tests.lisp and by the record's S1
-;;;; instrument (internal record plan-0734 (instruments/oracle.lisp)).
+;;;; instrument (internal record of 2026-12-04).
 
 (defpackage #:live-includes-corpus
   (:use #:cl)
@@ -54,7 +54,8 @@
   (handler-case
       (let ((result (if pointer
                         (xpointer:resolve-pointer-string pointer document)
-                        (dom:document-element document))))
+                        ;; the document's top-level items (internal record of 2026-12-06)
+                        (cl-xml-vocabularies/xinclude:top-level-items document))))
         (and result (web::serialize-result result)))
     (xpointer:xpointer-unresolved () nil)))
 

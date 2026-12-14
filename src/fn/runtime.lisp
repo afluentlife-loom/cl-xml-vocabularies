@@ -30,7 +30,7 @@
    operator: `with the context value set to S'); FOCUS-ITEM-REQUIRED
    answers it as the empty sequence. EVAL:+EMPTY-CONTEXT-VALUE+ is this
    value, so the environment's slot and the runtime's hold one marker.
-   Owned here since 2026-10-27 (internal record plan-0017 S3): the fn layer loads first.")
+   Owned here since 2026-10-27 (internal record of 2026-10-27 S3): the fn layer loads first.")
 
 (declaim (inline %copied-xpath-runtime))
 
@@ -48,7 +48,7 @@
    the global. XSLT instructions rebind through WITH-XPATH-CONTEXT.
 
    Copied by COPY-XPATH-RUNTIME, slot by slot through the positional
-   %COPIED-XPATH-RUNTIME (internal record plan-0685 R7): a slot added here is added to
+   %COPIED-XPATH-RUNTIME (internal record of 2026-12-01 R7): a slot added here is added to
    both, and the engine-gap cell that copies every slot reads it."
   ;; --- XPath 3.1 dynamic context (§2.1.2) ---
   ;; Slot default is +ABSENT+ (no focus). Empty sequence `()` is a
@@ -105,7 +105,7 @@
    Copied at every WITH-XPATH-CONTEXT — a template dispatch, a focus, a
    predicate application — and the generic COPY-STRUCTURE the defstruct's
    own copier called (allocation, then a walk of the layout's slots) cost
-   about 265 instructions a copy (internal record plan-0685 R7, with COPY-TRANSFORM-CONTEXT
+   about 265 instructions a copy (internal record of 2026-12-01 R7, with COPY-TRANSFORM-CONTEXT
    xsltmark-dbonerow 0.962x A/B)."
   (%copied-xpath-runtime
    (xpath-runtime-context-item runtime) (xpath-runtime-context-position runtime)
@@ -121,10 +121,10 @@
 (defun refill-xpath-runtime (runtime from)
   "RUNTIME with every slot set to FROM's, slot by slot as COPY-XPATH-RUNTIME
    copies them; RUNTIME is returned. What a template dispatch loop does to
-   the one runtime it owns at each item (XSLT::%DISPATCH-RUNTIME, internal record plan-0700
+   the one runtime it owns at each item (XSLT::%DISPATCH-RUNTIME, internal record of 2026-12-02
    R1): the item sees exactly what a fresh copy would have shown it, and the
    loop allocates one runtime instead of one an item. Safe only for a
-   runtime nothing keeps past the item it was refilled for — internal record plan-0700's
+   runtime nothing keeps past the item it was refilled for — internal record of 2026-12-02's
    census of what a dispatch's runtime can reach. A slot added to the
    struct is added here too, and the engine-gap cell that copies every slot
    reads it."
@@ -155,7 +155,7 @@
 (defvar *fixed-current-value-p* nil
   "Is the host one whose CURRENT VALUE is fixed when evaluation starts —
    XPath or XQuery — rather than XSLT's, which every instruction sets?
-   OUR READING, NOT THE CURRENT DRAFTS' RULE (David, 2026-10-31; internal record plan-0066;
+   OUR READING, NOT THE CURRENT DRAFTS' RULE (David, 2026-10-31; internal record of 2026-10-31;
    EVAL::INITIAL-CURRENT-VALUE has the whole of it): the tracked drafts of
    28 October 2026, as those of 13 October before them, define fn:current
    in XSLT alone, spec:xslt-40#func-current (cites). The rule is F&O 4.0's
@@ -177,8 +177,9 @@
    it again in the dynamic state the item was made in, so far as a later
    call needs it; INVOKE-FUNCTION-ITEM calls the item through it. What it
    carries is the evaluator's to say (EVAL::INSTALLED-RECORD-TYPES-SCOPE:
-   the labeled record types the query installed). Added by internal record plan-0358
-   (decision 586, internal record plan-0350 R2).")
+   the labeled record types the query installed, and since internal record of 2026-12-08 the
+   language the item was made under, 3.1 as well as 4.0). Added by internal record of 2026-11-18
+   (decision of 2026-11-17, internal record of 2026-11-17 R2).")
 
 ;;; ===================================================================
 ;;; XPath 3.1 function-item — first-class function value
@@ -228,7 +229,7 @@
                  %simple (the walker's `:updating t' on its :inline-fn
                  form) — and copied by a partial application and a
                  coercion. Apart from ANNOTATIONS, which hold only what
-                 the query wrote. Added internal record plan-0362 (decision 595, internal record plan-0354
+                 the query wrote. Added internal record of 2026-11-18 (decision of 2026-11-18, internal record of 2026-11-17
                  R1): until then the mark was a %updating written into the
                  annotations, which fn:function-annotations reported.
    EQUIVALENCE — for an item whose BODY is a CL closure (a named
@@ -249,7 +250,7 @@
                 called by INVOKE-FUNCTION-ITEM. An item that escapes its
                 query — returned, and called by the host or a later query
                 — keeps the labeled record types its query installed
-                (internal record plan-0358, decision 586). Not part of the item's identity
+                (internal record of 2026-11-18, decision of 2026-11-17). Not part of the item's identity
                 (EVAL::FUNCTION-ITEMS-EQUIVALENT-P does not read it)."
   name
   (arity 0 :type integer)
@@ -288,8 +289,13 @@
 (defvar *evaluator-loaded-p* nil
   "True once the evaluator (cl-xml-vocabularies/xpath-eval), which loads after
    this layer, has loaded: it sets this. %UNINSTALLED-HOOK-ERROR reads it to
-   say which of its two causes holds. Until internal record plan-0747 (decision 1276) it
+   say which of its two causes holds. Until internal record of 2026-12-04 (decision of 2026-12-04) it
    looked EVAL::EVALUATE-XPATH up by name.")
+(defvar *partial-argument-hook* nil
+  "(FUNCTION TARGET POSITION VALUE) => VALUE converted to TARGET's declared
+   parameter type at POSITION, installed by the eval package
+   (EVAL::COERCE-PARTIAL-ARGUMENT), which owns the coercion rules:
+   FN:|partial-apply| binds its arguments through it (internal record of 2026-12-04).")
 
 (defun %uninstalled-hook-error (context hook-name)
   "Signal the error for a late-bound hook that is NIL, naming the cause
@@ -366,7 +372,7 @@
                      (format nil "invoke-function-item: no invoker for ~S" fi)
                      "fn::*function-invoke-hook*"))))
              ;; …in the scope the item was made in, when it keeps one
-             ;; (*FUNCTION-ITEM-SCOPE*; internal record plan-0358)
+             ;; (*FUNCTION-ITEM-SCOPE*; internal record of 2026-11-18)
              (invoke ()
                (let ((scope (xpath-function-item-scope fi)))
                  (if scope (funcall scope #'call) (call)))))
@@ -391,7 +397,7 @@
   "The evaluator's EVAL::CONVERT-RECORD-FIELD-ARGUMENTS, (RECORD FIELD ARGS)
    to ARGS converted to the field's declared types: its symbol, filled by
    the evaluator, which loads after this layer; NIL without it, when the
-   arguments pass unconverted. Until internal record plan-0747 (decision 1276) looked up by
+   arguments pass unconverted. Until internal record of 2026-12-04 (decision of 2026-12-04) looked up by
    name.")
 
 (defun record-field-arguments (record field args)
@@ -408,7 +414,7 @@
    *SAFETY* is and whether or not function coercion wrapped the item: the
    coercion's wrap decision (EVAL::%MATCHING-FUNCTION-WRAPPED-P) leaves an
    item unwrapped when it declares the expected types itself, and
-   BUILTIN-RESULT-DOOR wraps nothing at *SAFETY* 0. Until internal record plan-0112,
+   BUILTIN-RESULT-DOOR wraps nothing at *SAFETY* 0. Until internal record of 2026-11-08,
    random-number-generator(1)?take('x') reached %RNG-TAKE and was a Lisp
    TYPE-ERROR, by every route. The evaluator loads after this layer and
    fills *RECORD-FIELD-CONVERTER*; without it the arguments pass unconverted."
@@ -586,11 +592,11 @@
    we return NIL and the message falls back to generic — never wrong,
    occasionally silent. Error path only, so the walk's cost is moot."
   (let ((fnpkg (cl-xml-vocabularies/eqname:fn-home)))
-    (loop for frame = (sb-di:top-frame) then (sb-di:frame-down frame)
+    (loop for frame = (host:top-frame) then (host:frame-down frame)
           for i from 0 below 32
           while frame
           for name = (ignore-errors
-                       (sb-di:debug-fun-name (sb-di:frame-debug-fun frame)))
+                       (host:debug-fun-name (host:frame-debug-fun frame)))
           ;; a method's calls are named (SB-PCL::…-METHOD gf . rest) —
           ;; credit the generic (same normalization as the code graph).
           for sym = (cond ((symbolp name) name)
@@ -619,7 +625,7 @@
    labelled with the nearest fn: caller) when the focus is absent. An
    EMPTY context value (+EMPTY-CONTEXT-VALUE+) is the empty sequence, so a
    `$node as node()? := .' parameter receives () — F&O 4.0 fn:siblings
-   after `() -> siblings()' (2026-10-27, internal record plan-0017 S3)."
+   after `() -> siblings()' (2026-10-27, internal record of 2026-10-27 S3)."
   (ensure-focus)
   (let ((item (focus-item)))
     (if (eq item +empty-context-value+) nil item)))
@@ -634,7 +640,7 @@
   "fn:number's omitted argument VALUE (NOUN: an array, a sequence) coerced to
    xs:anyAtomicType? by atomization (FN:|DATA|): its one atomic item, NIL for
    none, XPTY0004 for more. A member that cannot be atomized is XPTY0004
-   under 4.0 (V40) and keeps fn:data's own FOTY0013 under 3.1 (internal record plan-0202)."
+   under 4.0 (V40) and keeps fn:data's own FOTY0013 under 3.1 (internal record of 2026-11-12)."
   (let ((atoms (if v40
                    (handler-case (fn:|data| value)
                      (error () (refuse-context-value
@@ -651,15 +657,15 @@
    zero-argument fn:number, fn:string-length, fn:normalize-space and
    fn:trim-space, the four whose omitted argument is the context value
    taken as a value — refused under 4.0 with the tracked draft's code
-   (decision 254, internal record plan-0192).
+   (decision of 2026-11-11, internal record of 2026-11-11).
 
    spec:fn-40#func-number “fn:number” and its three siblings, Error
-   Conditions (the tracked draft since internal record plan-0306): `a type error is raised
+   Conditions (the tracked draft since internal record of 2026-11-15): `a type error is raised
    [err:XPTY0004] if the context value is a sequence of more than one
    item, and a type error is raised [err:FOTY0014] if it is a function
    item (this includes maps and arrays)'. So a map or a function item is
    FOTY0014, and an array for the three that default to fn:string(.)
-   (internal record plan-0429, QT4 trim-space-038 to -040; internal record plan-0192 to internal record plan-0429 the
+   (internal record of 2026-11-23, QT4 trim-space-038 to -040; internal record of 2026-11-11 to internal record of 2026-11-23 the
    draft before said XPTY0004 for a value that `cannot be atomized').
    fn:number's omitted argument is `.' coerced to
    xs:anyAtomicType?, and the coercion ATOMIZES an array
@@ -668,7 +674,7 @@
    other three default to fn:string(.), which takes no function item at
    all, so every array is refused.
 
-   A CONTEXT VALUE OF SEVERAL ITEMS (decision 278, internal record plan-0203) — XQuery
+   A CONTEXT VALUE OF SEVERAL ITEMS (decision of 2026-11-12, internal record of 2026-11-12) — XQuery
    4.0's `declare context value', the pipeline operator, a focus function
    (spec:xpath-40#eval_context “Dynamic Context”: `it is no longer
    constrained to be a single item') — is the same judgment over the whole
@@ -679,11 +685,11 @@
    that item; none is the empty sequence, as before.
 
    THE TRACKED DRAFT MOVED: the editor's draft of 10 November 2026 said
-   FOTY0014 (internal record plan-0187) while the one tracked then said XPTY0004; internal record plan-0306
-   adopted the drafts of 11 November 2026, which say FOTY0014, and internal record plan-0429
+   FOTY0014 (internal record of 2026-11-11) while the one tracked then said XPTY0004; internal record of 2026-11-15
+   adopted the drafts of 11 November 2026, which say FOTY0014, and internal record of 2026-11-23
    follows them.
 
-   UNDER 3.1 (decision 275, internal record plan-0202) each function has its own 3.1 text.
+   UNDER 3.1 (decision of 2026-11-12, internal record of 2026-11-12) each function has its own 3.1 text.
    spec:fn-31#func-string-length “fn:string-length”: `Calling the
    zero-argument version of the function is equivalent to calling
    fn:string-length(fn:string(.))'; spec:fn-31#func-normalize-space
@@ -691,7 +697,7 @@
    using fn:string) of the context item'; and spec:fn-31#func-string
    “fn:string”: `A type error is raised [err:FOTY0014] if $arg is a
    function item (this includes maps and arrays)' — so a map, array or
-   function item is FOTY0014 for those (until internal record plan-0202 the body's
+   function item is FOTY0014 for those (until internal record of 2026-11-12 the body's
    atomization answered FOTY0013). spec:fn-31#func-number “fn:number”:
    `fn:number() is equivalent to fn:number(.)', and `a type error occurs if
    the context item cannot be atomized, or if the result of atomizing the
@@ -699,7 +705,7 @@
    array is atomized as under 4.0 ([1] 1, [] NaN, [1, 2] XPTY0004), a
    member that cannot be atomized keeping atomization's FOTY0013
    (spec:xpath-31#id-atomization “Atomization”), as a map or function item
-   does in the body (until internal record plan-0202 every array was NaN).
+   does in the body (until internal record of 2026-11-12 every array was NaN).
 
    Every door reaches this through the body — a static
    call, F#0, fn:function-lookup — because it is the default form of the
@@ -754,13 +760,13 @@
    and fn:collection answers them as they stand (%COLLECTION-RESOURCES,
    2026-10-09).")
 
-(defvar *doc-by-uri-cache* (make-hash-table :test 'equal :synchronized t)
+(defvar *doc-by-uri-cache* (host:make-hash-table* :test 'equal :synchronized t)
   "fn:doc stability cache: uri -> document node, so doc($u) is
    doc($u) within an execution scope. Cleared when the override
    binding changes shape is the caller's concern; entries are also
    how document-uri answers (see *document-uris*). Synchronized because
    nothing binds it, so evaluations on several threads fill one table
-   (internal record plan-0507).")
+   (internal record of 2026-11-24).")
 
 (defvar *retrieved-documents* nil
   "URI string -> the document node fn:document / fn:doc returned for it,
@@ -789,10 +795,10 @@
    before its body runs (XSLT::%CLAIM-RESULT-URI, XTDE1490 when it is there
    already), and fn:doc, fn:document and fn:unparsed-text refuse a read of
    one (REFUSE-READ-OF-WRITTEN-RESOURCE). A secondary result is delivered
-   after the transformation, so until internal record plan-0665 such a read answered
+   after the transformation, so until internal record of 2026-11-30 such a read answered
    FODC0002 or FOUT1170, and a.xml beside ./a.xml delivered one file.")
 
-(defvar *document-uris* (make-hash-table :test 'eq :weakness :key)
+(defvar *document-uris* (host:make-hash-table* :test 'eq :weakness :key)
   "document node -> the URI it was retrieved from. fn:document-uri
    consults this before falling back to the node's base URI.
 
@@ -889,7 +895,7 @@
    preprocessing in force (*SOURCE-DOCUMENT-SCOPE*) when there is any:
    ((TRUST . SCOPE) . KEY), the URI still the CDR.
 
-   KEYED BY TRUST (decision 518, internal record plan-0324): a document trusted code has
+   KEYED BY TRUST (decision of 2026-11-15, internal record of 2026-11-15): a document trusted code has
    read is not answered to untrusted code. spec:xquery-40#id-security-resources
    “External Resources and Security”: untrusted code has `No external
    resources … other than those in the caller's resource allow-list', and
@@ -900,7 +906,7 @@
    untrusted code's fn:doc of it misses here and meets the door; a function
    item the trusted caller made runs at that trust again
    (DOM:CALL-WITH-CODE-TRUST), so it finds the caller's document, and
-   `doc($u) is doc($u)' holds within one trust. Until internal record plan-0324 the key was
+   `doc($u) is doc($u)' holds within one trust. Until internal record of 2026-11-15 the key was
    KEY, or (SCOPE . KEY) under preprocessing.
 
    THE CODE'S TRUST, NOT A CALL'S: TRUST is CURRENT-CODE-TRUST without
@@ -911,7 +917,7 @@
    widen, the limits set by the trust level of the code'. Keyed with it, a
    collection's document filed outside a fetch door and fn:doc of its
    document-uri() inside one were two documents (QT4 collection-009,
-   measured at internal record plan-0324 S2)."
+   measured at internal record of 2026-11-15 S2)."
   (let ((scope (and *source-document-scope* (funcall *source-document-scope*))))
     (destructuring-bind (local external expath environment)
         (cl-xml-vocabularies/dom:current-code-trust)

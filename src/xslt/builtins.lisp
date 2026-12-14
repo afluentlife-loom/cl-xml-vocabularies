@@ -29,9 +29,9 @@
        (return-from apply-builtin-template
          (streamed-on-no-match node ctx (transform-context-mode ctx) :default)))
      ;; one runtime and one sub-context for the children's dispatches,
-     ;; refilled per child (internal record plan-0700 R1): the frame of this loop's depth,
+     ;; refilled per child (internal record of 2026-12-02 R1): the frame of this loop's depth,
      ;; which every loop at it shares, a one-child loop too (DISPATCH-FRAME,
-     ;; internal record plan-0701 R1)
+     ;; internal record of 2026-12-02 R1)
      (let* ((children (nav:child-nodes node))
             (mode (transform-context-mode ctx))
             (size (length children))

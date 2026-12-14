@@ -1,5 +1,5 @@
 ;;;; scxml/test/form-instance-cells.lisp — the XForms-instance data model:
-;;;; a form and a statechart on one instance (internal record plan-0560 H2 b).
+;;;; a form and a statechart on one instance (internal record of 2026-11-26 H2 b).
 ;;;;
 ;;;; An order form (amount, status) and a chart (editing, ready, submitted).
 ;;;; The user's input reaches the chart as xforms-value-changed; the chart's

@@ -7,7 +7,7 @@
 (defun math:|pi| ()    (coerce cl:pi 'double-float))
 (defun math:|exp| (x)  (xn:xnum-exp x))
 (defun math:|exp10| (x)
-  (let ((x (xn:xnum-real-operand x)))
+  (let ((x (xn:xnum-double-operand x)))
     (cond ((null x) nil)
           ((xn:nan-p x) xn:+nan+)
           ((eq x xn:+positive-infinity+) xn:+positive-infinity+)
@@ -25,9 +25,11 @@
    the last bit: (log 1d3 10) is 2.9999999999999996d0, (log 1d15 10)
    14.999999999999998d0, (log 0.1d0 10) -0.9999999999999998d0; the libm
    function answers 3, 15 and -1 (measured 2026-10-11, SBCL 2.6.9 on
-   macOS/arm64). Another Lisp keeps the quotient, which is the old answer."
-  #+sbcl (sb-kernel:%log10 x)
-  #-sbcl (cl:log x 10d0))
+   macOS/arm64). Every Lisp asks the host layer (internal record of 2026-12-12): Clozure CL's
+   backend binds the same libm function (CCL:EXTERNAL-CALL), and the
+   quotient it was given here missed QT3's fo-test-math-log10-003..005 on CCL
+   (3.0e0, -3.0e0, 0.3010299956639812e0); SBCL reads the form it read."
+  (host:%log10 x))
 
 (defun math:|log10| (x)
   "F&O 3.1 §4.8.5 math:log10: `the base-10 logarithm of $arg, as defined
@@ -39,13 +41,13 @@
    the last bit (gap report lead L6)."
   ;; An xs:decimal operand is the XPATH-DECIMAL struct; promote it
   ;; before the NUMBERP door and the COERCE, as the xnum wrappers do.
-  (let ((x (xn:xnum-real-operand x)))
+  (let ((x (xn:xnum-double-operand x)))
     (cond ((null x) nil)
           ((xn:nan-p x) xn:+nan+)
           ((and (numberp x) (minusp x)) xn:+nan+)
           ((and (numberp x) (zerop x)) xn:+negative-infinity+)
           ((eq x xn:+positive-infinity+) xn:+positive-infinity+)
-          (t (handler-case (%base-10-log (coerce x 'double-float))
+          (t (handler-case (xn:with-host-float (%base-10-log (coerce x 'double-float)))
                (error () xn:+nan+))))))
 (defun math:|pow| (x y) (xn:xnum-pow x y))
 (defun math:|sqrt| (x)  (xn:xnum-sqrt x))
@@ -100,20 +102,18 @@
    sinh(±INF) is ±INF. The draft's Notes say `If $value is positive or
    negative infinity, or NaN, the result is NaN', which is what this
    answered until 2026-10-28 (QT4 math-sinh-008/-009 expect INF and
-   -INF; internal record plan-0029 S9); spec:fn-40#id-function-signatures-notes “Notes”: `Where the proforma
+   -INF; internal record of 2026-10-28 S9); spec:fn-40#id-function-signatures-notes “Notes”: `Where the proforma
    includes a section headed Notes, these are non-normative', so the
    Rules decide. cosh (+INF either way) and tanh (±1) agree with IEEE
    and with their notes alike."
-  (let ((x (xn:xnum-real-operand x)))
+  (let ((x (xn:xnum-double-operand x)))
     (cond ((null x) nil)
           ((xn:nan-p x) xn:+nan+)
           ((eq x xn:+positive-infinity+) xn:+positive-infinity+)
           ((eq x xn:+negative-infinity+) xn:+negative-infinity+)
-          (t (handler-case (cl:sinh (coerce x 'double-float))
-               ;; The REC defers overflow to F&O 3.1 §4.2, which is this
-               ;; engine's infinity; CL signals instead.
-               (floating-point-overflow ()
-                 (if (minusp x) xn:+negative-infinity+ xn:+positive-infinity+))
+          ;; The REC defers overflow to F&O 3.1 §4.2, which is this engine's
+          ;; infinity: XN:WITH-HOST-FLOAT's, not a caught trap (internal record of 2026-12-09).
+          (t (handler-case (xn:with-host-float (cl:sinh (coerce x 'double-float)))
                (error () xn:+nan+))))))
 
 (defun math:|cosh| (x)
@@ -122,13 +122,12 @@
    Empty in, empty out. NaN in, NaN out. EITHER infinity returns +INF,
    not NaN — cosh is even, which is the whole of the difference from
    sinh above. Zero of either sign returns 1."
-  (let ((x (xn:xnum-real-operand x)))
+  (let ((x (xn:xnum-double-operand x)))
     (cond ((null x) nil)
           ((xn:nan-p x) xn:+nan+)
           ((eq x xn:+positive-infinity+) xn:+positive-infinity+)
           ((eq x xn:+negative-infinity+) xn:+positive-infinity+)
-          (t (handler-case (cl:cosh (coerce x 'double-float))
-               (floating-point-overflow () xn:+positive-infinity+)
+          (t (handler-case (xn:with-host-float (cl:cosh (coerce x 'double-float)))
                (error () xn:+nan+))))))
 
 (defun math:|tanh| (x)
@@ -137,10 +136,10 @@
    Empty in, empty out. NaN in, NaN out. The infinities SATURATE
    rather than returning NaN: +INF gives +1.0 and -INF gives -1.0, and
    every other result is inside that range."
-  (let ((x (xn:xnum-real-operand x)))
+  (let ((x (xn:xnum-double-operand x)))
     (cond ((null x) nil)
           ((xn:nan-p x) xn:+nan+)
           ((eq x xn:+positive-infinity+) 1.0d0)
           ((eq x xn:+negative-infinity+) -1.0d0)
-          (t (handler-case (cl:tanh (coerce x 'double-float))
+          (t (handler-case (xn:with-host-float (cl:tanh (coerce x 'double-float)))
                (error () xn:+nan+))))))

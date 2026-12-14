@@ -85,7 +85,7 @@
   (unless (find-package "SPEC-COPIES")
     (asdf:load-system "cl-xml-vocabularies/spec-copies")))
 
-;; The form above loads SPEC-COPIES (tools/spec-copies.lisp, internal record plan-0683): the
+;; The form above loads SPEC-COPIES (tools/spec-copies.lisp, internal record of 2026-12-01): the
 ;; tracked-document cells skip by the copies' names when this tree lacks them.
 (defpackage #:cl-xml-vocabularies/ncname-production
   (:nicknames #:ncname-production)
@@ -98,7 +98,7 @@
 (defvar *checks* 0)
 
 (defvar *skips* 0
-  "Cells not run because a spec copy is absent, each named (internal record plan-0683).")
+  "Cells not run because a spec copy is absent, each named (internal record of 2026-12-01).")
 
 (defun fail (label fmt &rest args)
   (push (cons label (apply #'format nil fmt args)) *failures*))
@@ -547,7 +547,7 @@
 (defun check-tracked-document ()
   "Assert src/vocab/xml-names.lisp against specs/, in both directions. Its
    six cells, when XML 1.0's or Namespaces in XML's copy is absent, are six
-   skips naming it (SPEC-COPIES, internal record plan-0683) — the population the same with
+   skips naming it (SPEC-COPIES, internal record of 2026-12-01) — the population the same with
    or without specs/, never a cell that vanishes."
   ;; the predicate decides alone: a copy it calls present is read (and a
   ;; read that fails is red), one it calls absent is skipped by its name
@@ -655,14 +655,14 @@
                            (format nil "NCName is defined under ~S; §4 is ~S" in s4)))))))))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 
 (defun run ()
   "Returns (values pass fail), and the skips third when a spec copy is
-   absent (internal record plan-0683)."
+   absent (internal record of 2026-12-01)."
   (let ((*failures* nil) (*checks* 0) (*skips* 0))
     (dolist (system '("cl-xml-vocabularies" "cl-xml-vocabularies/regex"
                       "cl-xml-vocabularies/xpath-syntax"

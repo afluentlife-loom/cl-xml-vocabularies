@@ -1,4 +1,4 @@
-;;;; xforms/test/xsc5-scene-style.lisp — XSC5 (internal record plan-0254 H2, 2026-11-15):
+;;;; xforms/test/xsc5-scene-style.lisp — XSC5 (internal record of 2026-11-15 H2, 2026-11-15):
 ;;;; presentation by class through one contract addition, an SVG style
 ;;;; element in the scene's CSS subset (scene-style.lisp). The node graph's
 ;;;; classes take their look from its style element; a frame that sets a
@@ -24,7 +24,7 @@
     ".a { stroke-width: wide }" ".a { fill }"
     ;; refused by the !important rule alone: a text value would pass
     ".a { font-family: Helvetica !important }"
-    ;; decision 510: url() in each letter case, one cell each, refused by name
+    ;; decision of 2026-11-15: url() in each letter case, one cell each, refused by name
     ".a { fill: url(#g) }" ".a { fill: URL(#g) }" ".a { fill: Url(#g) }" ".a { fill: uRl(#g) }"
     ".a { font-family: url(x) }")
   "Sheets outside the subset, one reason each.")
@@ -46,12 +46,12 @@
   "An integrator's look: paper-yellow nodes and brown edges.")
 
 (defun test-xquery-reader-xsc5-scene-style ()
-  "XSC5 (internal record plan-0254 H2): the style element, its subset, and restyling."
-  (format t "~%--- XSC5: the scene's style element (internal record plan-0254 H2) ---~%")
+  "XSC5 (internal record of 2026-11-15 H2): the style element, its subset, and restyling."
+  (format t "~%--- XSC5: the scene's style element (internal record of 2026-11-15 H2) ---~%")
   ;; the subset: what it refuses and how it cascades
   (check "xsc5 subset: every sheet outside the subset is refused by scene-style-refused"
          (length +xsc5-outside+) (count-if #'xsc5-refused-p +xsc5-outside+))
-  (check "xsc5 decision 510: url() in every letter case gets the same named refusal (one cell per case form), never a colour misreading"
+  (check "xsc5 decision of 2026-11-15: url() in every letter case gets the same named refusal (one cell per case form), never a colour misreading"
          '("fill: url() is outside the subset" "fill: url() is outside the subset"
            "fill: url() is outside the subset" "fill: url() is outside the subset"
            "font-family: url() is outside the subset")

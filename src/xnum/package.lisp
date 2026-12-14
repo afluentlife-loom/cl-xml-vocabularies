@@ -2,6 +2,8 @@
 
 (defpackage #:cl-xml-vocabularies/xnum
   (:use #:cl)
+  ;; the SBCL facade: the one place src/ names SBCL's internals (internal record of 2026-12-06)
+  (:local-nicknames (#:host #:cl-xml-vocabularies/host))
   (:export
    ;; Type
    #:xnum
@@ -17,6 +19,9 @@
    #:positive-p
    #:negative-p
    #:negative-zero-p
+   ;; a host float's infinity or NaN as the engine's, by its bits (internal record of 2026-12-09)
+   #:host-float-xnum
+   #:with-host-float
    ;; xs:decimal — exact precision
    #:xpath-decimal
    #:xpath-decimal-p
@@ -39,6 +44,13 @@
    ;; Reader / printer
    #:parse-xnum
    #:parse-xnum-double
+   #:parse-xnum-float
+   ;; the engine's own decimal -> double / float rounding (internal record of 2026-12-08)
+   #:rational-to-float
+   #:decimal-to-float
+   ;; ... and its numeric promotion (internal record of 2026-12-08)
+   #:promote-to-float
+   #:xnum-double-operand
    ;; Legacy hand-written impl + pluggable dispatcher — exported so
    ;; the reader module can route through a validated path while
    ;; keeping the public parse-xnum contract stable. See

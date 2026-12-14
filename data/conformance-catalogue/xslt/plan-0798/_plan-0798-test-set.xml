@@ -1,0 +1,1522 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0798">
+  <description>internal record of 2026-12-06's text-derived cells (91 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0798-F12-abstract1-not-overridden-is-hidden" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate F12-abstract1-not-overridden-is-hidden (internal record of 2026-12-06 line 5); expected as its cells give it: XPST0017</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-21d953281e25.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-F12-abstract1-not-overridden-is-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-F12s-single-abstract-not-overridden-is-hidden" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate F12s-single-abstract-not-overridden-is-hidden (internal record of 2026-12-06 line 6); expected as its cells give it: XPST0017</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-F12s-single-abstract-not-overridden-is-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-F12r-control-abstract2-last-hidden" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate F12r-control-abstract2-last-hidden (internal record of 2026-12-06 line 7); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-81d08767bb74.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-F12r-control-abstract2-last-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-F12c-accept-abstract1-as-abstract-in-top-level" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate F12c-accept-abstract1-as-abstract-in-top-level (internal record of 2026-12-06 line 8); expected as its cells give it: XTSE3080</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-21d953281e25.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-F12c-accept-abstract1-as-abstract-in-top-level.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3080"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-F0-abstract0-unaccepted-call" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-F0-abstract0-unaccepted-call (internal record of 2026-12-06 line 9); expected as its cells give it: XPST0017</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-53324cd7df32.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-F0-abstract0-unaccepted-call.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-F2-abstract2-unaccepted-call" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-F2-abstract2-unaccepted-call (internal record of 2026-12-06 line 10); expected as its cells give it: XPST0017</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-b014d697dc45.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-F2-abstract2-unaccepted-call.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-template-abstract-unaccepted-reference" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-template-abstract-unaccepted-reference (internal record of 2026-12-06 line 11); expected as its cells give it: XTSE0650</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-dac397029eb5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-template-abstract-unaccepted-reference.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0650"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-template-abstract-accepted-hidden" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-template-abstract-accepted-hidden (internal record of 2026-12-06 line 12); expected as its cells give it: XTSE0650</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-dac397029eb5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-template-abstract-accepted-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0650"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-template-abstract-overridden" ccx:spec-anchor="spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-template-abstract-overridden (internal record of 2026-12-06 line 13); expected as its cells give it: VALUE Ot</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-dac397029eb5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-template-abstract-overridden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Ot</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-variable-abstract-unaccepted-reference" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-variable-abstract-unaccepted-reference (internal record of 2026-12-06 line 14); expected as its cells give it: XPST0008</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f3a31f4325c7.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-variable-abstract-unaccepted-reference.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-variable-abstract-accepted-hidden" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-variable-abstract-accepted-hidden (internal record of 2026-12-06 line 15); expected as its cells give it: XPST0008</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f3a31f4325c7.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-variable-abstract-accepted-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-variable-abstract-overridden" ccx:spec-anchor="spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-variable-abstract-overridden (internal record of 2026-12-06 line 16); expected as its cells give it: VALUE Ov</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f3a31f4325c7.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-variable-abstract-overridden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Ov</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-attribute-set-abstract-unaccepted-reference" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-attribute-set-abstract-unaccepted-reference (internal record of 2026-12-06 line 17); expected as its cells give it: XTSE0710</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-522c1e163ef8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-attribute-set-abstract-unaccepted-reference.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0710"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-attribute-set-abstract-accepted-hidden" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-attribute-set-abstract-accepted-hidden (internal record of 2026-12-06 line 18); expected as its cells give it: XTSE0710</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-522c1e163ef8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-attribute-set-abstract-accepted-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0710"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-attribute-set-abstract-overridden" ccx:spec-anchor="spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-attribute-set-abstract-overridden (internal record of 2026-12-06 line 19); expected as its cells give it: VALUE &lt;e x=&quot;Oa&quot;/&gt;</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-522c1e163ef8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-attribute-set-abstract-overridden.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;e x=&quot;Oa&quot;/&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-mode-abstract-declared" ccx:spec-anchor="spec:xslt-30#declaring-modes">
+    <description>internal record of 2026-12-06's catalogue candidate H-mode-abstract-declared (internal record of 2026-12-06 line 20); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-d5cd1e54abf0.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-mode-abstract-declared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-wildcard-public-over-abstract" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-wildcard-public-over-abstract (internal record of 2026-12-06 line 21); expected as its cells give it: XPST0017</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-wildcard-public-over-abstract.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-wildcard-public-keeps-sibling" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-wildcard-public-keeps-sibling (internal record of 2026-12-06 line 22); expected as its cells give it: VALUE G1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-wildcard-public-keeps-sibling.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>G1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-star-star-public-over-abstract" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-star-star-public-over-abstract (internal record of 2026-12-06 line 23); expected as its cells give it: XPST0017</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-star-star-public-over-abstract.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-wildcard-hidden-over-abstract" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-wildcard-hidden-over-abstract (internal record of 2026-12-06 line 24); expected as its cells give it: XPST0017</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-wildcard-hidden-over-abstract.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-accept-hidden-by-name" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-accept-hidden-by-name (internal record of 2026-12-06 line 25); expected as its cells give it: XPST0017</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-accept-hidden-by-name.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-accept-abstract-as-public" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-accept-abstract-as-public (internal record of 2026-12-06 line 26); expected as its cells give it: XTSE3040</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-accept-abstract-as-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3040"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-accept-abstract-as-private" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-accept-abstract-as-private (internal record of 2026-12-06 line 27); expected as its cells give it: XTSE3040</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-accept-abstract-as-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3040"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-accept-abstract-as-final" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-accept-abstract-as-final (internal record of 2026-12-06 line 28); expected as its cells give it: XTSE3040</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-accept-abstract-as-final.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3040"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-local-homonym-beside-unaccepted-abstract" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-local-homonym-beside-unaccepted-abstract (internal record of 2026-12-06 line 29); expected as its cells give it: VALUE L1; replaced by a project decision: error XTSE0770</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-local-homonym-beside-unaccepted-abstract.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0770"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-local-homonym-beside-accepted-abstract" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-local-homonym-beside-accepted-abstract (internal record of 2026-12-06 line 30); expected as its cells give it: XTSE3050</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-local-homonym-beside-accepted-abstract.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3050"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-local-variable-beside-unaccepted-abstract" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-local-variable-beside-unaccepted-abstract (internal record of 2026-12-06 line 31); expected as its cells give it: VALUE Lv</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f3a31f4325c7.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-local-variable-beside-unaccepted-abstract.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Lv</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-two-uses-abstract-and-public" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-two-uses-abstract-and-public (internal record of 2026-12-06 line 32); expected as its cells give it: VALUE R1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+      <package role="secondary" file="pkg-7acd7f337201.xsl" uri="urn:q2" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-two-uses-abstract-and-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>R1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-function-available-unaccepted-abstract" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-function-available-unaccepted-abstract (internal record of 2026-12-06 line 33); expected as its cells give it: VALUE false true</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-function-available-unaccepted-abstract.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>false true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-function-lookup-unaccepted-abstract" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-function-lookup-unaccepted-abstract (internal record of 2026-12-06 line 34); expected as its cells give it: VALUE false</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-function-lookup-unaccepted-abstract.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>false</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-indirect-invocation-through-public" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-indirect-invocation-through-public (internal record of 2026-12-06 line 35); expected as its cells give it: XTDE3052</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4d37fef742dc.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-indirect-invocation-through-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-indirect-invocation-overridden" ccx:spec-anchor="spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-indirect-invocation-overridden (internal record of 2026-12-06 line 36); expected as its cells give it: VALUE O1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4d37fef742dc.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-indirect-invocation-overridden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-template-indirect-invocation-through-public" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-template-indirect-invocation-through-public (internal record of 2026-12-06 line 37); expected as its cells give it: XTDE3052</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f3c4ff8a8d39.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-template-indirect-invocation-through-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-variable-indirect-invocation-through-public" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-variable-indirect-invocation-through-public (internal record of 2026-12-06 line 38); expected as its cells give it: XTDE3052</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-81769eb362f3.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-variable-indirect-invocation-through-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-attribute-set-indirect-invocation-through-public" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-attribute-set-indirect-invocation-through-public (internal record of 2026-12-06 line 39); expected as its cells give it: XTDE3052</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-339890fbcf36.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-attribute-set-indirect-invocation-through-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-top-level-unreferenced-abstract-is-no-XTSE3080" ccx:spec-anchor="spec:xslt-30#component-references">
+    <description>internal record of 2026-12-06's catalogue candidate H-top-level-unreferenced-abstract-is-no-XTSE3080 (internal record of 2026-12-06 line 40); expected as its cells give it: VALUE G1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-c9277da3df36.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-top-level-unreferenced-abstract-is-no-XTSE3080.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>G1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-override-abstract-single" ccx:spec-anchor="spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-override-abstract-single (internal record of 2026-12-06 line 41); expected as its cells give it: VALUE O1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-override-abstract-single.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-library-accepts-abstract-principal-overrides" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-library-accepts-abstract-principal-overrides (internal record of 2026-12-06 line 42); expected as its cells give it: VALUE O1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4d37fef742dc.xsl" uri="urn:p" package-version="1.0.0"/>
+      <package role="secondary" file="pkg-e80564355e46.xsl" uri="urn:m" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-library-accepts-abstract-principal-overrides.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-library-unaccepted-abstract-principal-overrides" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-library-unaccepted-abstract-principal-overrides (internal record of 2026-12-06 line 43); expected as its cells give it: XTSE3060|XTSE3058</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4d37fef742dc.xsl" uri="urn:p" package-version="1.0.0"/>
+      <package role="secondary" file="pkg-2d435717f0cf.xsl" uri="urn:m" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-library-unaccepted-abstract-principal-overrides.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="XTSE3060"/><error code="XTSE3058"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-library-unaccepted-abstract-principal-calls" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-library-unaccepted-abstract-principal-calls (internal record of 2026-12-06 line 44); expected as its cells give it: XTDE3052</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4d37fef742dc.xsl" uri="urn:p" package-version="1.0.0"/>
+      <package role="secondary" file="pkg-2d435717f0cf.xsl" uri="urn:m" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-library-unaccepted-abstract-principal-calls.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-H-library-accepts-abstract-principal-leaves-it" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate H-library-accepts-abstract-principal-leaves-it (internal record of 2026-12-06 line 45); expected as its cells give it: XTDE3052</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4d37fef742dc.xsl" uri="urn:p" package-version="1.0.0"/>
+      <package role="secondary" file="pkg-e80564355e46.xsl" uri="urn:m" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-H-library-accepts-abstract-principal-leaves-it.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3052"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-template-public-unaccepted" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate C-template-public-unaccepted (internal record of 2026-12-06 line 46); expected as its cells give it: VALUE Pt</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-43eb69b27891.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-template-public-unaccepted.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Pt</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-template-final-unaccepted" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate C-template-final-unaccepted (internal record of 2026-12-06 line 47); expected as its cells give it: VALUE Pt</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-993957ce9ad8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-template-final-unaccepted.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Pt</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-template-private-unaccepted" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate C-template-private-unaccepted (internal record of 2026-12-06 line 48); expected as its cells give it: XTSE0650</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-5ff5a3e33fd5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-template-private-unaccepted.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0650"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-variable-public-unaccepted" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate C-variable-public-unaccepted (internal record of 2026-12-06 line 49); expected as its cells give it: VALUE Pv</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-00820f1e550b.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-variable-public-unaccepted.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Pv</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-variable-final-unaccepted" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate C-variable-final-unaccepted (internal record of 2026-12-06 line 50); expected as its cells give it: VALUE Pv</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-d4dfc24f5fc4.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-variable-final-unaccepted.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>Pv</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-variable-private-unaccepted" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate C-variable-private-unaccepted (internal record of 2026-12-06 line 51); expected as its cells give it: XPST0008</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-b6b689fb89e4.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-variable-private-unaccepted.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-attribute-set-public-unaccepted" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate C-attribute-set-public-unaccepted (internal record of 2026-12-06 line 52); expected as its cells give it: VALUE &lt;e x=&quot;Pa&quot;/&gt;</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-fa65347ae254.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-attribute-set-public-unaccepted.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;e x=&quot;Pa&quot;/&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-attribute-set-final-unaccepted" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate C-attribute-set-final-unaccepted (internal record of 2026-12-06 line 53); expected as its cells give it: VALUE &lt;e x=&quot;Pa&quot;/&gt;</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-b4ad177956cd.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-attribute-set-final-unaccepted.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;e x=&quot;Pa&quot;/&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-attribute-set-private-unaccepted" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate C-attribute-set-private-unaccepted (internal record of 2026-12-06 line 54); expected as its cells give it: XTSE0710</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-1a8f6227cd41.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-attribute-set-private-unaccepted.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0710"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-function-public-unaccepted" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate C-function-public-unaccepted (internal record of 2026-12-06 line 55); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-d6459cc7e0e3.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-function-public-unaccepted.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-function-final-unaccepted" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate C-function-final-unaccepted (internal record of 2026-12-06 line 56); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f77ba3859d57.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-function-final-unaccepted.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-function-private-unaccepted" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate C-function-private-unaccepted (internal record of 2026-12-06 line 57); expected as its cells give it: XPST0017</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-7405efebe4c2.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-function-private-unaccepted.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-function-declared-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate C-function-declared-hidden (internal record of 2026-12-06 line 58); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-5e2a942faab9.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-function-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-template-declared-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate C-template-declared-hidden (internal record of 2026-12-06 line 59); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-1bdcf8e0241e.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-template-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-variable-declared-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate C-variable-declared-hidden (internal record of 2026-12-06 line 60); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-93bd5d2650e6.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-variable-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-attribute-set-declared-hidden" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate C-attribute-set-declared-hidden (internal record of 2026-12-06 line 61); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f6e27fa552b8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-attribute-set-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-C-mode-declared-hidden" ccx:spec-anchor="spec:xslt-30#declaring-modes">
+    <description>internal record of 2026-12-06's catalogue candidate C-mode-declared-hidden (internal record of 2026-12-06 line 62); expected as its cells give it: XTSE0020</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-e9e1503acd95.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-C-mode-declared-hidden.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-F11-override-abstract1-beside-public2" ccx:spec-anchor="spec:xslt-30#package-overriding-components">
+    <description>internal record of 2026-12-06's catalogue candidate F11-override-abstract1-beside-public2 (internal record of 2026-12-06 line 63); expected as its cells give it: VALUE O1 P2</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-21d953281e25.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-F11-override-abstract1-beside-public2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O1 P2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-F11b-original-of-abstract1" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate F11b-original-of-abstract1 (internal record of 2026-12-06 line 64); expected as its cells give it: XTSE3075</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-21d953281e25.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-F11b-original-of-abstract1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-F11s-single-abstract-original" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate F11s-single-abstract-original (internal record of 2026-12-06 line 65); expected as its cells give it: XTSE3075</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-6f3ba9fa7c5d.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-F11s-single-abstract-original.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-function-original-ref" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-function-original-ref (internal record of 2026-12-06 line 66); expected as its cells give it: XTSE3075</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-function-original-ref.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-function-original-unreached" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-function-original-unreached (internal record of 2026-12-06 line 67); expected as its cells give it: XTSE3075</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-function-original-unreached.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-function-original-uncalled-override" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-function-original-uncalled-override (internal record of 2026-12-06 line 68); expected as its cells give it: XTSE3075</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4335dd021ac8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-function-original-uncalled-override.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-function-original-of-public2-beside-abstract1" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-function-original-of-public2-beside-abstract1 (internal record of 2026-12-06 line 69); expected as its cells give it: VALUE O1 O(P2)</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-21d953281e25.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-function-original-of-public2-beside-abstract1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O1 O(P2)</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-function-original-of-public" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-function-original-of-public (internal record of 2026-12-06 line 70); expected as its cells give it: VALUE O(P1)</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-d6459cc7e0e3.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-function-original-of-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O(P1)</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-template-original-of-abstract" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-template-original-of-abstract (internal record of 2026-12-06 line 71); expected as its cells give it: XTSE3075</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-dac397029eb5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-template-original-of-abstract.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-template-original-of-public" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-template-original-of-public (internal record of 2026-12-06 line 72); expected as its cells give it: VALUE O(Pt)</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-43eb69b27891.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-template-original-of-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O(Pt)</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-variable-original-of-abstract" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-variable-original-of-abstract (internal record of 2026-12-06 line 73); expected as its cells give it: XTSE3075</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f3a31f4325c7.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-variable-original-of-abstract.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-variable-original-unreached" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-variable-original-unreached (internal record of 2026-12-06 line 74); expected as its cells give it: XTSE3075</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f3a31f4325c7.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-variable-original-unreached.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-variable-original-of-public" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-variable-original-of-public (internal record of 2026-12-06 line 75); expected as its cells give it: VALUE O(Pv)</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-00820f1e550b.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-variable-original-of-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O(Pv)</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-attribute-set-original-of-abstract" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-attribute-set-original-of-abstract (internal record of 2026-12-06 line 76); expected as its cells give it: XTSE3075</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-522c1e163ef8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-attribute-set-original-of-abstract.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-attribute-set-original-of-public" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-attribute-set-original-of-public (internal record of 2026-12-06 line 77); expected as its cells give it: VALUE &lt;e x=&quot;Pa&quot; y=&quot;Oa&quot;/&gt;</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-fa65347ae254.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-attribute-set-original-of-public.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;e x=&quot;Pa&quot; y=&quot;Oa&quot;/&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-attribute-set-original-on-descendant" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-attribute-set-original-on-descendant (internal record of 2026-12-06 line 78); expected as its cells give it: XTSE3075</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-522c1e163ef8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-attribute-set-original-on-descendant.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-template-original-in-public-override-beside-abstract" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-template-original-in-public-override-beside-abstract (internal record of 2026-12-06 line 79); expected as its cells give it: VALUE O(Pu)</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-2ce5d3f24755.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-template-original-in-public-override-beside-abstract.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>O(Pu)</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-O-library-accepted-abstract-original" ccx:spec-anchor="spec:xslt-30#refer-to-overridden">
+    <description>internal record of 2026-12-06's catalogue candidate O-library-accepted-abstract-original (internal record of 2026-12-06 line 80); expected as its cells give it: XTSE3075</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-4d37fef742dc.xsl" uri="urn:p" package-version="1.0.0"/>
+      <package role="secondary" file="pkg-e80564355e46.xsl" uri="urn:m" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-O-library-accepted-abstract-original.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3075"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-public1-private2-public1-first-call1" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-public1-private2-public1-first-call1 (internal record of 2026-12-06 line 81); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0798-E-public1-private2-public1-first-call1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-public1-private2-public1-first-call2" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-public1-private2-public1-first-call2 (internal record of 2026-12-06 line 82); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0798-E-public1-private2-public1-first-call2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-public1-private2-private2-first-call1" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-public1-private2-private2-first-call1 (internal record of 2026-12-06 line 83); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0798-E-public1-private2-private2-first-call1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-public1-private2-private2-first-call2" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-public1-private2-private2-first-call2 (internal record of 2026-12-06 line 84); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0798-E-public1-private2-private2-first-call2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-private1-public2-private1-first-call1" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-private1-public2-private1-first-call1 (internal record of 2026-12-06 line 85); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0798-E-private1-public2-private1-first-call1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-private1-public2-private1-first-call2" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-private1-public2-private1-first-call2 (internal record of 2026-12-06 line 86); expected as its cells give it: VALUE P2</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0798-E-private1-public2-private1-first-call2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-private1-public2-public2-first-call1" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-private1-public2-public2-first-call1 (internal record of 2026-12-06 line 87); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0798-E-private1-public2-public2-first-call1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-private1-public2-public2-first-call2" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-private1-public2-public2-first-call2 (internal record of 2026-12-06 line 88); expected as its cells give it: VALUE P2</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0798-E-private1-public2-public2-first-call2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P2</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-final1" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-final1 (internal record of 2026-12-06 line 89); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0798-E-final1.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-undeclared-visibility-is-private" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-undeclared-visibility-is-private (internal record of 2026-12-06 line 90); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0798-E-undeclared-visibility-is-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-expose-public-no-attribute" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-expose-public-no-attribute (internal record of 2026-12-06 line 91); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-E-expose-public-no-attribute.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-accepted-unaccepted-is-private" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-accepted-unaccepted-is-private (internal record of 2026-12-06 line 92); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-c7bb9d5d9bd8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-E-accepted-unaccepted-is-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-accepted-as-public" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-accepted-as-public (internal record of 2026-12-06 line 93); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-c7bb9d5d9bd8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0798-E-accepted-as-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-eqname-private2" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-eqname-private2 (internal record of 2026-12-06 line 94); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0798-E-eqname-private2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0798-E-named-ref-private2" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate E-named-ref-private2 (internal record of 2026-12-06 line 95); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0798" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0798-E-named-ref-private2.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+</test-set>

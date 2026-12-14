@@ -1,6 +1,6 @@
 ;;;; size-contracts.lisp — declared exact counts, checked at a boundary
 ;;;;
-;;;; STREAMED VALIDATION, STEP W: THE SIZE CONTRACT (WSL day10 item 01,
+;;;; STREAMED VALIDATION, STEP W: THE SIZE CONTRACT (the x86-64 Linux machine day10 item 01,
 ;;;; 2026-10-22; docs/backlog/size-contracts.xhtml, its "As built" section,
 ;;;; which is this file's public API). Every boundary can carry a request
 ;;;; with contract: the consumer states a counting CONVENTION, the producer
@@ -377,14 +377,17 @@
          ,@body)
        (%size-claims ,counts ,names))))
 
-(defun %merged-text-records (kinds next-siblings lens start end)
+(defun %merged-text-records (kinds next-sibling lens start end)
   "The text records in [START, END) that continue a text node begun by an
    earlier sibling: a non-empty text whose previous non-empty sibling,
-   with only empty texts between, is text. A hash, or NIL when none."
+   with only empty texts between, is text. A hash, or NIL when none.
+   NEXT-SIBLING, a function of a record, is the backend's own reader of
+   that link (internal record of 2026-12-08: the scaffold's SD-NEXT-SIBLING)."
+  (declare (type function next-sibling))
   (let ((merged nil))
     (loop for i from start below end
           when (and (= (aref kinds i) 3) (plusp (aref lens i)))
-            do (loop for n = (aref next-siblings i) then (aref next-siblings n)
+            do (loop for n = (funcall next-sibling i) then (funcall next-sibling n)
                      while (and (/= n -1) (= (aref kinds n) 3))
                      do (when (plusp (aref lens n))
                           (setf (gethash n (or merged (setf merged (make-hash-table)))) t)
@@ -402,7 +405,7 @@
    (kinds, names, content lengths), never through the navigator."
   (let ((kinds (sd-kinds doc)) (lens (sd-content-lens doc))
         (strings (sd-name-strings doc)) (uris (sd-uri-ids doc)) (locals (sd-local-ids doc)))
-    (let ((merged (%merged-text-records kinds (sd-next-siblings doc) lens start end)))
+    (let ((merged (%merged-text-records kinds (lambda (i) (sd-next-sibling doc i)) lens start end)))
       (%with-size-counts (add name)
         (loop for i from start below end
               for kind = (aref kinds i)
@@ -430,7 +433,7 @@
       (values nil "an edited piece document: its columns hold records no longer in the tree")))
   (let* ((kinds (pd-kinds doc)) (lens (pd-content-lens doc)) (ids (pd-name-ids doc))
          (qnames (pd-qnames doc)) (count (pd-record-count doc))
-         (merged (%merged-text-records kinds (pd-next-siblings doc) lens 0 count)))
+         (merged (%merged-text-records kinds (lambda (i) (aref (pd-next-siblings doc) i)) lens 0 count)))
     (%with-size-counts (add name)
       (loop for i from 0 below count
             for kind = (aref kinds i)

@@ -4,7 +4,7 @@
 ;;;; dispatches on equals the set of element names the `xsl` vocabulary
 ;;;; declares (the :EXPORTS of src/vocab/xslt-elements.lisp, read from
 ;;;; the file: not the package's externals, which schema walks for the
-;;;; XSL namespace grow — internal record plan-0119), bidirectionally. This is the structural guard against the
+;;;; XSL namespace grow — internal record of 2026-11-08), bidirectionally. This is the structural guard against the
 ;;;; divergence found 2026-05: the XSLT engine string-dispatched on
 ;;;; element names while the namespace-as-package vocabulary for XSLT
 ;;;; didn't exist at all. Had this test existed, it would have failed
@@ -44,7 +44,7 @@
 (in-package #:xslt-vocab-conformance)
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -249,7 +249,7 @@
    the file by emit-swift's VOCABULARY-DECLARED-NAMES (loaded on first
    use) for the package registered for the XSL namespace.
 
-   READ FROM THE SOURCE, NOT THE PACKAGE (internal record plan-0119, internal record plan-0113 R2). The
+   READ FROM THE SOURCE, NOT THE PACKAGE (internal record of 2026-11-08, internal record of 2026-11-08 R2). The
    package's external symbols are these AND every name a schema walk for
    the XSL namespace has exported since the image started — scoped or
    not, through xsl:import-schema too: the W3C corpus's
@@ -257,7 +257,7 @@
    import, adds its 35 type and group names, and this guard went from
    84 = 84 to 35 orphans. It was green in the gate only because run-all
    calls it before xslt30-conformance. The source's list is the same in
-   every image, whatever ran before; internal record plan-0058 S2 made the same move for
+   every image, whatever ran before; internal record of 2026-10-30 S2 made the same move for
    emit-swift's DECLARED-NOT-IMPLEMENTED, and the reader is shared, not
    copied. The xmlns marker DEFINE-XML-VOCABULARY imports is no :EXPORTS
    entry, so it needs no exclusion here."
@@ -501,6 +501,42 @@
                   (push (list el :missing missing :unknown unknown) bad))))))
         (nreverse bad)))))
 
+(defparameter *schema-40*
+  "tests/misc/catalog/schema-for-xslt40.xsd"
+  "The W3C schema for XSLT 4.0 stylesheets the xslt40-test corpus ships beside
+   *CURRENT-SCHEMA*: the source of +XSLT-40-ATTRIBUTE-ADDITIONS+ (internal record of 2026-12-10). Relative to
+   the xslt40-test corpus root.")
+
+(defun stale-40-addition-rows ()
+  "Rows of +XSLT-40-ATTRIBUTE-ADDITIONS+ that disagree with the XSLT 4.0 schema, as
+   (element :missing (attrs) :unknown (attrs)), STALE-ATTRIBUTE-ROWS' test with *SCHEMA-40*:
+
+     :missing — attributes the 4.0 schema declares directly on the element that neither its
+                3.0 row (+XSLT-ELEMENT-ATTRIBUTES+) nor its addition row has
+     :unknown — an addition whose NAME the 4.0 schema declares on no element at all
+
+   NIL when the schema is not on disk (an absence, as STALE-ATTRIBUTE-ROWS says). internal record of 2026-12-10:
+   the additions are the 4.0 model of a lower-version region judged by XSLT 4.0's rules."
+  (let ((schema (let ((*current-schema* *schema-40*)) (%schema-direct-attributes))))
+    (when schema
+      (let* ((x (find-package "CL-XML-VOCABULARIES/XSLT"))
+             (rows (symbol-value (find-symbol "+XSLT-ELEMENT-ATTRIBUTES+" x)))
+             (additions (symbol-value (find-symbol "+XSLT-40-ATTRIBUTE-ADDITIONS+" x)))
+             (all-schema-attrs (gethash :all-attribute-names schema))
+             (bad '()))
+        (dolist (row rows)
+          (let* ((el (car row))
+                 (added (cdr (assoc el additions :test #'equal)))
+                 (known (append (cdr row) added))
+                 (direct (and (stringp el) (gethash el schema))))
+            (let ((missing (remove-if (lambda (a) (member a known :test #'equal)) direct))
+                  (unknown (remove-if (lambda (a) (or (char= (char a 0) #\_)
+                                                     (member a all-schema-attrs :test #'equal)))
+                                      added)))
+              (when (or missing unknown)
+                (push (list el :missing missing :unknown unknown) bad)))))
+        (nreverse bad)))))
+
 (defun check ()
   "Compare the compiler's dispatch set with the xsl vocabulary.
    Returns (values PASS-P REPORT) where REPORT is a plist:
@@ -509,7 +545,9 @@
      :orphan-in-vocab     (vocab symbol, compiler never dispatches)"
   (let* ((unsound (self-test))
          (unmodelled (unmodelled-vocabulary-elements))
-         (stale (stale-attribute-rows))
+         (stale (append (stale-attribute-rows)
+                        ;; internal record of 2026-12-10: XSLT 4.0's additions held to the 4.0 schema the same way
+                        (mapcar (lambda (row) (cons :xslt-40 row)) (stale-40-addition-rows))))
          (compiler (if unsound '() (harvest-compiler-element-names)))
          (vocab    (xsl-vocabulary-element-names))
          ;; Case-insensitive set comparison: vocabulary symbol-names may

@@ -112,11 +112,11 @@ extension only when the table is no longer `EQ` to the engine's own
 (`*engine-fn-arg-conventions*`, its one-`EQ` fast path) and the
 function's row is not one of the engine's. An extension is handed the
 caller's own nodes at its `:node` positions and what it answers is
-admitted into the evaluator (internal record plan-0390). A function with no row — or a
+admitted into the evaluator (internal record of 2026-11-19). A function with no row — or a
 row spliced into the engine's list in place (`nconc`) — cannot be told
 from a built-in, so a foreign node it answers (an `stp:element` of a
-document it was handed) enters the evaluator unadmitted (internal record plan-0390 R3,
-internal record plan-0392).
+document it was handed) enters the evaluator unadmitted (internal record of 2026-11-19 R3,
+internal record of 2026-11-19).
 
 ## Verifying a new backend
 

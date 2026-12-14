@@ -1,5 +1,5 @@
 ;;;; tools/name-grammar.lisp — the declared name grammar as an instrument
-;;;; (decisions 675 and 676, internal record plan-0412): data/name-grammar.sexp read and
+;;;; (decisions of 2026-11-20 and 2026-11-20, internal record of 2026-11-21): data/name-grammar.sexp read and
 ;;;; checked, every name a src/ form defines parsed by it, and the
 ;;;; REPORT-ONLY label over new names, in the crap-cc-ratchet mould.
 ;;;;
@@ -12,10 +12,10 @@
 ;;;;                            :lexicon (name-grammar:source-lexicon))
 ;;;;   (name-grammar:report-new :since "/tmp/past/")  ; names new since a past tree (its src/), not regular
 ;;;;   (name-grammar:emit-base :write t)             ; freeze today's not-regular names (data/name-grammar-base.sexp)
-;;;;   (name-grammar:parameter-roles :report t)      ; every defparameter's role by its bindings (decision 708)
+;;;;   (name-grammar:parameter-roles :report t)      ; every defparameter's role by its bindings (decision of 2026-11-15)
 ;;;;   (name-grammar:check)                          ; the gate's label: (values PASS FAIL)
 ;;;;
-;;;; WHAT IT IS. The grammar is a read-only ABILITY (decision 675): it never
+;;;; WHAT IT IS. The grammar is a read-only ABILITY (decision of 2026-11-20): it never
 ;;;; changes how CL reads, interns or compares a name, and nothing is renamed
 ;;;; to fit it. A name is read in four layers — SCOPE marker, ROLE affix,
 ;;;; DOMAIN, then SUBJECT / VERB / ASPECT in a declared SHAPE — and is
@@ -28,22 +28,22 @@
 ;;;; the data file DECLARES, each only in the files it is declared for. A
 ;;;; registration — a definer call whose name is not a symbol, or a name
 ;;;; homed in a spec-named function library the data file declares by its
-;;;; namespace (decision 709) — is outside the grammar (answer (d)) and is
+;;;; namespace (decision of 2026-11-15) — is outside the grammar (answer (d)) and is
 ;;;; never parsed.
 ;;;;
-;;;; THE ROLES (answer (a), decision 708). A defparameter's role is read
+;;;; THE ROLES (answer (a), decision of 2026-11-15). A defparameter's role is read
 ;;;; from its BINDINGS across src/ and tools/, not from its spelling: rebound
 ;;;; by LET, LET* or PROGV (special, *x*), set but never rebound (tunable,
 ;;;; *x*), only read (constant-in-fact, +x+), never read (dead). The data
 ;;;; file declares the roles, their spellings and the classes; PARAMETER-
 ;;;; ROLES classes every defparameter SYMBOL and reports those spelled
 ;;;; against their role. Reported, never failed, nothing renamed. Decision
-;;;; 780 (internal record plan-0484): the host tunables the data file lists are tunables by
+;;;; 780 (internal record of 2026-11-25): the host tunables the data file lists are tunables by
 ;;;; declaration; test/'s bindings are read apart and reported as
 ;;;; test-rebound, never as rebound; an INCF or DECF whose value is used
 ;;;; (its parent a call, a binding, a test) reads the place it sets.
 ;;;;
-;;;; THE LABEL (`name-grammar', decision 676). Like crap-cc-ratchet it holds
+;;;; THE LABEL (`name-grammar', decision of 2026-11-20). Like crap-cc-ratchet it holds
 ;;;; a FROZEN BASE — every name not regular when the base was emitted — and
 ;;;; reads the tree against it; unlike it, it never fails on a name: a name
 ;;;; not regular and not in the base is REPORTED, per subsystem, and a base
@@ -53,14 +53,14 @@
 ;;;; its files, or names a file that does not exist), the base missing or
 ;;;; unreadable, or a tree it cannot see (too few names read: a ratchet that
 ;;;; cannot see the tree must say so rather than agree). Whether it ever
-;;;; gates is David's question (internal record plan-0412 R1).
+;;;; gates is David's question (internal record of 2026-11-21 R1).
 ;;;;
-;;;; WHAT IT IS NOT. Not the census: internal record plan-0403's and internal record plan-0412's census reads
+;;;; WHAT IT IS NOT. Not the census: internal record of 2026-11-20's and internal record of 2026-11-21's census reads
 ;;;; the IMAGE too (the accessors, constructors and predicates a class or
 ;;;; structure defines beside its own name, and what macros make) and the
 ;;;; type graph's classes; this reads source only, so its population is the
 ;;;; names a defining form spells, and its share differs from the census's
-;;;; (internal record plan-0412's record gives both).
+;;;; (internal record of 2026-11-21's record gives both).
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "CL-XML-VOCABULARIES/CODE-DOM")
@@ -163,16 +163,16 @@
 (defparameter +binding-predicates+ '(:bound :set :defined-again :host-tunable :read :otherwise)
   "What a :BINDING-CLASSES entry's :WHEN may name (PARAMETER-ROLES).
    :HOST-TUNABLE holds for a symbol the grammar's :HOST-TUNABLES lists
-   (decision 780).")
+   (decision of 2026-11-23).")
 
 (defun role-problems (g file)
-  "The problems of grammar G's parameter roles (decision 708): each
+  "The problems of grammar G's parameter roles (decision of 2026-11-15): each
    :PARAMETER-ROLES entry a (ROLE \"what it is\") pair; each role spelled
    once in :ROLE-SPELLING by a marker :SCOPE declares; each
    :SETTING-OPERATORS entry (OPERATOR :PAIRS | :LIST | N); each
    :BINDING-CLASSES entry (CLASS :ROLE ROLE-OR-:NONE :WHEN (PREDICATE ...)),
    its role declared, its predicates among +BINDING-PREDICATES+; each
-   :REBINDING-TABLES entry (FILE VARIABLE), FILE existing. Decision 780:
+   :REBINDING-TABLES entry (FILE VARIABLE), FILE existing. Decision of 2026-11-23:
    each :HOST-TUNABLES entry a plist naming a *x* :NAME and the src/ :FILE
    (existing) that defines it, listed once; :TEST-REBINDING-SCOPE a list of
    directories; each :VALUE-READING-OPERATORS one of :SETTING-OPERATORS;
@@ -213,7 +213,7 @@
         (unless (and (consp tb) (stringp (first tb)) (stringp (second tb))
                      (probe-file (merge-pathnames (first tb) (root))))
           (bad "a :REBINDING-TABLES entry is not (FILE VARIABLE) with FILE existing: ~s" tb)))
-      ;; decision 780
+      ;; decision of 2026-11-23
       (let ((hosts (getf g :host-tunables)))
         (unless (listp hosts) (bad ":HOST-TUNABLES is not a list"))
         (when (listp hosts)
@@ -239,7 +239,7 @@
     (nreverse problems)))
 
 (defun library-problems (g file)
-  "The problems of grammar G's spec-named libraries (decision 709, the
+  "The problems of grammar G's spec-named libraries (decision of 2026-11-15, the
    :OUTSIDE rule's :LIBRARIES): each a plist naming its :SPEC, its
    :EVIDENCE (FILE:LINE, FILE existing) and its :NAMESPACE — a URI, or
    :NONE with the :HOME package and :WHY. Whether src/ registers each is
@@ -420,7 +420,7 @@
   "NAME (a symbol's name) holding ROLES (strings: \"function\",
    \"parameter\", ...), defined in FILE, read by LEXICON's grammar. A plist:
    :SCOPE :SCOPE-OK :AFFIX :DOMAIN :SUBJECT :VERB :SHAPE :REGULAR, and
-   :DECLARED, the declared head the reading used, if any. internal record plan-0403's
+   :DECLARED, the declared head the reading used, if any. internal record of 2026-11-20's
    PARSE-NAME, the declared heads added (LEXICON-AT); a head that is a verb
    reads as the verb, never as a nickname spelled the same (answer (c))."
   (let* ((g (lexicon-grammar lexicon))
@@ -482,7 +482,7 @@
     ("define-setf-expander" . "setf-expander")
     ("define-method-combination" . "method-combination") ("defpackage" . "package"))
   "The code DOM's definer elements and the role each one's name takes
-   (internal record plan-0403's census-src.lisp).")
+   (internal record of 2026-11-20's census-src.lisp).")
 
 (defparameter +not-definers+
   '("DEFAULT" "DEFER" "DEFINED" "DEFINITION" "DEFINITE" "DEFLATE" "DEFINE-"
@@ -591,7 +591,7 @@
    symbol name :FILE-PACKAGE and :PREFIX, its qualifier as written);
    SUBJECTS the names of the classes, structures, records and conditions it
    defines and their conc-names; DOMAINS what its defpackage forms name;
-   HOMES what resolves a qualifier to a home (decision 709): a plist
+   HOMES what resolves a qualifier to a home (decision of 2026-11-15): a plist
    :NICKNAMES ((PACKAGE NICK TARGET) ...) from its defpackage forms,
    :PACKAGES the packages they define, :VOCABULARIES one (:NAME :FULL-NAME
    :URI) per define-xml-vocabulary form outside a backquote."
@@ -689,7 +689,7 @@
       tree)))
 
 (defun library-homes (grammar tree)
-  "The homes of GRAMMAR's spec-named libraries (decision 709) in TREE
+  "The homes of GRAMMAR's spec-named libraries (decision of 2026-11-15) in TREE
    (READ-TREE): (values HOMES PROBLEMS), HOMES ((HOME . LIBRARY) ...) —
    LIBRARY the namespace URI, or the :HOME of a :NONE library — and
    PROBLEMS a string for each library src/ does not register: a namespace
@@ -721,7 +721,7 @@
    name is a symbol, defpackage left out. Second value: the registrations
    (forms whose name is not a symbol, and names homed in one of LIBRARIES,
    LIBRARY-HOMES's ((HOME . LIBRARY) ...): outside the grammar, answer (d)
-   and decision 709) as ((OPERATOR-OR-LIBRARY . COUNT) ...), a library's
+   and decision of 2026-11-15) as ((OPERATOR-OR-LIBRARY . COUNT) ...), a library's
    names counted once each."
   (let ((table (make-hash-table :test 'equal)) (order '()) (outside (make-hash-table :test 'equal))
         (registered (make-hash-table :test 'equal)))
@@ -765,7 +765,7 @@
    library) :LIBRARIES (the libraries src/ registers) :LIBRARY-PROBLEMS
    (LIBRARY-HOMES's). DECLARED NIL reads without the declared heads. The
    lexicon's segment counts are read over every name a form spells, a
-   library's among them, as before decision 709."
+   library's among them, as before decision of 2026-11-15."
   (let* ((tree (read-tree root))
          (lexicon (source-lexicon :tree tree :grammar grammar :declared declared)))
     (multiple-value-bind (libraries library-problems) (library-homes grammar tree)
@@ -815,7 +815,7 @@
       (flet ((emit (o)
                (let ((*print-pretty* nil) (*print-case* :downcase))
                  (format o ";;;; data/name-grammar-base.sexp — the frozen BASE of the name-grammar~%~
-                            ;;;; label (decision 676, internal record plan-0412; tools/name-grammar.lisp): every name~%~
+                            ;;;; label (decision of 2026-11-20, internal record of 2026-11-21; tools/name-grammar.lisp): every name~%~
                             ;;;; a src/ form defines that data/name-grammar.sexp did not read as~%~
                             ;;;; regular when it was emitted, by subsystem. The label REPORTS a name~%~
                             ;;;; not regular and not here; it never fails on one. Emitted by~%~
@@ -899,13 +899,13 @@
          name)))
 
 (defun spelled-forms-text (path names)
-  "Decision 884's prefilter of a file of the :TEST-REBINDING-SCOPE: the
+  "Decision of 2026-11-25's prefilter of a file of the :TEST-REBINDING-SCOPE: the
    top-level forms of PATH that spell one of NAMES (an EQUAL table of bare
    names, src/'s defparameters) as a symbol, and every IN-PACKAGE form, as
    one text; NIL when no form spells one, so that file's code DOM is never
    built. Read by the lexical parse alone (SP:PARSE-FILE): of
    test/xqueryx-tests.lisp it takes 0.2 s where the code DOM takes 21 s
-   (internal record plan-0530 S1). A form dropped spells none of NAMES, so it holds no
+   (internal record of 2026-11-25 S1). A form dropped spells none of NAMES, so it holds no
    binding of one; the IN-PACKAGE forms keep each kept form's package."
   (let* ((source (sp:parse-file path))
          (text (sp:source-text source))
@@ -937,13 +937,13 @@
    LET* binding, or a symbol in the first argument of another of GRAMMAR's
    :REBINDING-OPERATORS, PROGV); :SET (the place of one of its
    :SETTING-OPERATORS); :READ (any other spelling of the symbol, or a
-   string that is its name: the symbol read by name — and, decision 780,
+   string that is its name: the symbol read by name — and, decision of 2026-11-23,
    the place of one of its :VALUE-READING-OPERATORS whose form's parent
    element is one of its :VALUE-USING-PARENTS: (FORMAT NIL \"~D\" (INCF
    *X*)) sets *X* and reads it, a statement (INCF *X*) only sets it).
    WRITTEN-PACKAGE is the qualifier a symbol is written with, or NIL.
    TEXT, when given, is read in place of the file (SPELLED-FORMS-TEXT's
-   forms of it, decision 884)."
+   forms of it, decision of 2026-11-25)."
   (let* ((dom (handler-bind ((warning #'muffle-warning))
                 (if text (cd:text-to-dom text) (cd:file-to-dom path))))
          (rebinders (getf grammar :rebinding-operators))
@@ -1008,7 +1008,7 @@
   "NAME's events (TABLE: name -> (KIND FILE FILE-PACKAGE WRITTEN) ...) that
    are the symbol PKG::NAME's: all of them when every defining form of NAME
    is in one package; when NAME is defined in more than one — two symbols,
-   a bare-name collision (internal record plan-0437 S1: four) — those written with a
+   a bare-name collision (internal record of 2026-11-23 S1: four) — those written with a
    qualifier naming PKG (its name, or the segment after its last /) or,
    unqualified, met in a file in PKG."
   (let* ((events (gethash name table))
@@ -1044,7 +1044,7 @@
 
 (defun parameter-roles (&key (grammar (read-grammar)) report (stream *standard-output*))
   "Every defparameter SYMBOL src/ defines, given its ROLE by its bindings
-   (answer (a), decision 708): GRAMMAR's :BINDING-CLASSES tried in order
+   (answer (a), decision of 2026-11-15): GRAMMAR's :BINDING-CLASSES tried in order
    over the events BINDING-EVENTS reads in its :REBINDING-SCOPE (and the
    names its :REBINDING-TABLES list, bound by name), the first class whose
    :WHEN holds; that class's :ROLE spelled as :ROLE-SPELLING says. (values
@@ -1054,11 +1054,11 @@
    :FAILED. REPORT prints the counts and the names spelled against their
    role. A report: nothing fails and nothing is renamed.
 
-   Decision 780: a symbol its :HOST-TUNABLES lists (by name and defining
+   Decision of 2026-11-23: a symbol its :HOST-TUNABLES lists (by name and defining
    file) satisfies :HOST-TUNABLE; the files of its :TEST-REBINDING-SCOPE
    are read into a table of their own, and a symbol one of them binds is
    marked :TEST-REBOUND on its row and reported under that heading — never
-   :BOUND, never its class. STATS gives :TEST-FILES too. Decision 884: of
+   :BOUND, never its class. STATS gives :TEST-FILES too. Decision of 2026-11-25: of
    each such file only the forms that spell a src/ defparameter's name are
    read (SPELLED-FORMS-TEXT), and a file with none is not read at all —
    STATS' :TEST-FILES-READ.
@@ -1086,7 +1086,7 @@
           (dolist (e (binding-events (namestring (merge-pathnames file root)) grammar))
             (push (list (second e) file (third e) (fourth e)) (gethash (first e) table)))
         (error (c) (push (cons file (princ-to-string c)) failed))))
-    ;; decision 780 (b): test/'s events, in a table of their own — decision
+    ;; decision of 2026-11-23 (b): test/'s events, in a table of their own — decision
     ;; 884: of each file only the forms that spell a src/ defparameter
     (let ((names (make-hash-table :test 'equal)))
       (loop for name being the hash-keys of table using (hash-value events)
@@ -1165,7 +1165,7 @@
                 (when these
                   (format stream "    against: ~:[+x+~;*x*~] ~(~a~) ~d:~{ ~a~}~%" (eq marker :special) (first c)
                           (length these) (mapcar (lambda (r) (getf r :name)) these))))))
-          ;; decision 780: its own headings, never a class
+          ;; decision of 2026-11-23: its own headings, never a class
           (let ((tested (remove-if-not (lambda (r) (getf r :test-rebound)) rows))
                 (declared (remove-if-not (lambda (r) (and (eq (getf r :class) :tunable)
                                                           (find-if (lambda (h) (and (equal (getf h :name) (getf r :name))
@@ -1181,15 +1181,15 @@
 
 (defparameter +min-names+ 1000
   "Fewer names than this read from src/ is a tree the label cannot see
-   (10,500 at internal record plan-0412's base): a failure, never a quiet pass.")
+   (10,500 at internal record of 2026-11-21's base): a failure, never a quiet pass.")
 
 (defun check (&key (stream *standard-output*))
-  "The gate's label `name-grammar' (decision 676): (values PASS FAIL).
+  "The gate's label `name-grammar' (decision of 2026-11-20): (values PASS FAIL).
    FAILS only on itself — each problem of the data file (GRAMMAR-PROBLEMS),
    a missing or unreadable base, a tree it cannot see (fewer than
    +MIN-NAMES+ names, or a src/ file that did not read), a declared
    spec-named library src/ does not register (LIBRARY-HOMES), a declared
-   host tunable that is no defparameter of its file (decision 780). Passes
+   host tunable that is no defparameter of its file (decision of 2026-11-23). Passes
    the data file, each declared head, the base, the tree, each library and
    each host tunable. A
    name not regular and not in the base is REPORTED per subsystem, never
@@ -1216,7 +1216,7 @@
                        (getf stats :names) (getf stats :files) (length (getf stats :failed))
                        (mapcar #'car (getf stats :failed))))
               (t (incf pass)))
-        ;; decision 709: each declared spec-named library src/ registers
+        ;; decision of 2026-11-15: each declared spec-named library src/ registers
         (dolist (p (getf stats :library-problems))
           (incf fail)
           (format stream "~&  name-grammar: ~a~%" p))
@@ -1237,9 +1237,9 @@
               (when (plusp room)
                 (format stream "~&  name-grammar: ~d base names now regular or gone — room to re-emit ~
                                 (name-grammar:emit-base :write t)~%" room)))))))
-    ;; decision 708: the parameter roles, REPORTED
+    ;; decision of 2026-11-15: the parameter roles, REPORTED
     (let ((rows (parameter-roles :report t :stream stream)))
-      ;; decision 780: each declared host tunable a defparameter src/ defines
+      ;; decision of 2026-11-23: each declared host tunable a defparameter src/ defines
       (dolist (h (getf (read-grammar) :host-tunables))
         (if (find-if (lambda (r) (and (equal (getf r :name) (getf h :name)) (equal (getf r :file) (getf h :file))))
                      rows)

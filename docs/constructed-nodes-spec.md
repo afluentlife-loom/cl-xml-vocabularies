@@ -1,5 +1,7 @@
 # Constructed nodes — a representation fit for built trees
 
+<!-- audience: contributor -->
+
 **Status:** DESIGN, 2026-08-18. Nothing built.
 **Context:** [narrative/stp-removal-2026-08](../.claude/…/narrative/stp-removal-2026-08.md),
 [backlog_dependency_free_core](../.claude/…/backlog_dependency_free_core.md)

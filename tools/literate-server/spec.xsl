@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- tools/literate-server/spec.xsl — a spec anchor's page (internal record plan-0674; warp
+<!-- tools/literate-server/spec.xsl — a spec anchor's page (internal record of 2026-11-30; warp
      catalogue xlink-linkbase): its canonical URL and the forms that cite or
      implement it, read from the linkbase by traversing its arcs, anchor →
      code (implemented-by). The page links to the specification where it is

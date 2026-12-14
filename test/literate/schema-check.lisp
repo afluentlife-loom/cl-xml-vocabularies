@@ -79,7 +79,7 @@
    and holding every one of its definitions. Moved from 7ac0f539 when PINS-P
    learned the closed registry (2026-10-24): all eleven re-pinned to the one
    commit, so the pin cycle below still reproduces the file byte for byte.
-   Moved from 6adf26d0 when PINS-P learned the derived registry (internal record plan-0428,
+   Moved from 6adf26d0 when PINS-P learned the derived registry (internal record of 2026-11-22,
    2026-11-22): all twelve, DERIVED-REGISTRY-P the twelfth.")
 
 (defun %unpin (xhtml)
@@ -97,7 +97,7 @@
     (literate::%xsl "absorb.xsl" xhtml "edits" edits)))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "../../tools/load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -108,8 +108,8 @@
    URI-scheme handlers, fragid under parse=\"text/x-lisp\" through rev-uri's
    fragment interpreter. Independent of tangle.xsl, which resolves a pin
    with unparsed-text. The resolved document is the engine's own (a piece
-   document since internal record plan-0541), walked by the navigator in document order;
-   it was read through fxml.dom until internal record plan-0555."
+   document since internal record of 2026-11-25), walked by the navigator in document order;
+   it was read through fxml.dom until internal record of 2026-11-25."
   (load-without-reload:load-without-reload "cl-xml-vocabularies/xinclude")
   (let ((doc (uiop:symbol-call :cl-xml-vocabularies/xinclude :resolve-file xhtml-path))
         (texts '()))

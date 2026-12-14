@@ -5,4 +5,5 @@
   (:local-nicknames
     (#:math #:|com.afluentlife.math|)
     (#:xs   #:|com.afluentlife.xs|)
-    (#:xn   #:cl-xml-vocabularies/xnum)))
+    (#:xn   #:cl-xml-vocabularies/xnum)
+    (#:host #:cl-xml-vocabularies/host)))

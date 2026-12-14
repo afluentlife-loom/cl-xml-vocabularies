@@ -37,11 +37,11 @@
 ;;; Counters — what streamed, what degraded, and why
 ;;; ------------------------------------------------------------------
 
-(defvar *stream-degrades* (make-hash-table :test 'equal :synchronized t)
+(defvar *stream-degrades* (host:make-hash-table* :test 'equal :synchronized t)
   "Reason string -> count of consuming operands evaluated on a subtree
    snapshot instead of the stream.")
 
-(defvar *stream-door-counts* (make-hash-table :test 'equal :synchronized t)
+(defvar *stream-door-counts* (host:make-hash-table* :test 'equal :synchronized t)
   "Door keyword -> count of consuming operands that streamed.")
 
 (defun note-stream-degrade (reason)
@@ -100,7 +100,7 @@
    load, since that file follows this one; STREAM-CLASSIFY binds it as
    XEVAL::*STREAM-USER-FUNCTION-RULE* for the door's question.")
 
-(defvar *stream-sweep-memo* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *stream-sweep-memo* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "IR object -> a plist, the context node's kind -> (POSTURE . SWEEP)
    under a striding context of that kind (STREAM-CLASSIFY). A property of
    the IR and the kind; compiled once per stylesheet.")
@@ -182,7 +182,7 @@
   "IR with every fn:last() written as a number — the size it reads, known
    — made once per IR (kept in *STREAM-SWEEP-MEMO* beside its sweeps), so
    its classification is memoised too: the IR STREAM-FOCUS-SWEEP asks the
-   typing kernel about (internal record plan-0721 H9)."
+   typing kernel about (internal record of 2026-12-02 H9)."
   (let ((cached (getf (gethash ir *stream-sweep-memo*) :last-as-size :none)))
     (if (not (eq cached :none))
         cached
@@ -198,7 +198,7 @@
 (defun %stream-accumulator-calls-as-names (ir)
   "IR with every fn:accumulator-after call written as its argument, the
    accumulator's name — what is left to read once the drain has stepped
-   the accumulators over the context node (internal record plan-0731 H12). A list's
+   the accumulators over the context node (internal record of 2026-12-03 H12). A list's
    elements are rewritten, a dotted tail kept as it is."
   (cond ((not (consp ir)) ir)
         ((and (xeval:call-ir-p ir) (%stream-call-named-p ir "accumulator-after"))
@@ -221,13 +221,13 @@
    Function makes free-ranging only because a striding selection's size
    is unknown until its end; an instruction iterating a list it holds (an
    xsl:for-each over ancestor-or-self::node(), climbing) knows it. Until
-   internal record plan-0721 H9 `position() != last()' there took the whole-document
+   internal record of 2026-12-02 H9 `position() != last()' there took the whole-document
    snapshot as `free-ranging /=' (streamable-137 -138 -139). And a
    free-ranging IR that consumes only through fn:accumulator-after calls
    (each written as its name, %STREAM-ACCUMULATOR-CALLS-AS-NAMES, it is
    motionless) is consuming: the door's drain answers it, one pass —
    XSLT 3.0 §19.8.9.1 makes a call after a consuming sibling motionless,
-   which the typing kernel does not see (internal record plan-0731 H12:
+   which the typing kernel does not see (internal record of 2026-12-03 H12:
    accumulator-008s's `accumulator-after('sum') div
    accumulator-after('count')', `free-ranging accumulator-after')."
   (let ((sweep (stream-sweep ir ctx)))
@@ -237,7 +237,7 @@
                 (eq (stream-sweep (%stream-last-as-size ir) ctx) :motionless))
            :motionless)
           ;; consuming through fn:accumulator-after alone: one drain
-          ;; (internal record plan-0731 H12)
+          ;; (internal record of 2026-12-03 H12)
           ((and (eq sweep :free-ranging)
                 (%stream-accumulator-after-p ir)
                 (eq (stream-sweep (%stream-accumulator-calls-as-names ir) ctx) :motionless))
@@ -288,7 +288,20 @@
 (defparameter +stream-focus-absorbers+ '("string" "data" "normalize-space" "string-length" "number")
   "Zero-argument calls that read the context item by absorption
    (F&O: string() is string(.)). Written with the explicit argument so
-   the kernel has a place to stand.")
+   the kernel has a place to stand: f(.) for string, data and number,
+   f(string(.)) for string-length and normalize-space
+   (+STREAM-FOCUS-STRING-READERS+).")
+
+(defparameter +stream-focus-string-readers+ '("normalize-space" "string-length")
+  "The +STREAM-FOCUS-ABSORBERS+ whose zero-argument form reads the context
+   item's STRING VALUE, not its typed value: F&O 3.1 §5.4.4 fn:string-length,
+   `Calling the zero-argument version of the function is equivalent to
+   calling fn:string-length(fn:string(.)).'; F&O 3.1 §5.4.5 fn:normalize-space,
+   `If no argument is supplied, then $arg defaults to the string value
+   (calculated using fn:string) of the context item (.).' Written f(.) until
+   internal record of 2026-12-05, the one-argument form, which atomizes: a streamed
+   `* ! string-length()' raised XPTY0004 at an xs:integer element, as F&O
+   3.1 §5.4.4's own note says string-length(.) does.")
 
 (defun %stream-opaque-ir-p (ir)
   "Is IR something %STREAM-NORMALIZE-FOCUS-CALLS must not look inside: an
@@ -311,7 +324,7 @@
    predicates the walk decides one after another (G12, P3). A lookup among
    either's postfixes is left alone: it is no predicate. fn:head, fn:tail
    and fn:subsequence written as their filters made `head(P)[p]' one
-   (internal record plan-0712: until then `a filter of a filter', the whole-document
+   (internal record of 2026-12-02: until then `a filter of a filter', the whole-document
    snapshot)."
   (let ((base (and (consp ir) (eq (car ir) :filter) (second ir))))
     (loop while (and (consp base) (eq (car base) :paren) (= (length base) 2))
@@ -336,7 +349,7 @@
    return boolean(C)))[.]) and empty((…)[not(.)]). XSLT 3.0 §19.8.8.1 and
    §19.8.8.2 type S under usage navigation and R or C as higher-order
    operands, so S must be grounded and R or C motionless: the cases this
-   rewrite takes (internal record plan-0712 H6: until then FIND-STREAM-KERNEL could not see
+   rewrite takes (internal record of 2026-12-02 H6: until then FIND-STREAM-KERNEL could not see
    into a binding, `no single consuming kernel under for …', the
    whole-document snapshot)."
   (when (and (consp ir) (member (car ir) '(:for :some :every))
@@ -361,11 +374,11 @@
    its way down to the form it is normalizing, innermost first, each
    (HEAD VALUE): an argument moved into an inlined function body is wrapped
    in them again, so its names resolve as they did at the call
-   (%STREAM-INLINED-CALL, internal record plan-0717 H7).")
+   (%STREAM-INLINED-CALL, internal record of 2026-12-02 H7).")
 
 (defparameter +stream-stamp-heads+
   '(:default-element-namespace :in-scope-namespaces :xpath-1.0-compat :default-collation
-    :static-base-uri)
+    :static-base-uri :xpath-language-version)
   "COMPILE-XPATH's stamps: a sub-form of an instruction with one of these
    heads IS an XPath operand, whole — the fan-out finds a branch's
    operands by them without knowing every instruction's shape.")
@@ -374,7 +387,7 @@
   "IR with each sub-form X for which (REPLACE X) answers non-NIL replaced
    by that answer, wherever X's focus is IR's own: not inside a path's
    later steps, a map's right-hand operands, a filter's predicates, an
-   axis step or an inline function, whose focus is another (internal record plan-0721 H8,
+   axis step or an inline function, whose focus is another (internal record of 2026-12-02 H8,
    H11). Data that is no expression — a namespace alist, a name — is left
    as it is, and a stamp keeps its value."
   (labels ((walk (x)
@@ -402,11 +415,11 @@
    IR's own, the door's open streamed node: XPath 3.1 §3.3.2.1 Axes, `the
    self axis contains just the context node itself', so with a node as the
    context item the two are one value, and the walk takes a self step at
-   its context where it cannot stand on `.' (internal record plan-0717 H6) — fn:copy-of
+   its context where it cannot stand on `.' (internal record of 2026-12-02 H6) — fn:copy-of
    over a walked kernel (G13). Not inside a path's later steps, a map's
    right-hand operands, a filter's predicates or an inline function, whose
    focus may be an atomic value: there self::node() raises XPTY0020 where
-   `.' does not (%STREAM-AT-OUTER-FOCUS; internal record plan-0721 H8)."
+   `.' does not (%STREAM-AT-OUTER-FOCUS; internal record of 2026-12-02 H8)."
   (%stream-at-outer-focus
    ir (lambda (x)
         (and (%stream-fn-copy-kind x)
@@ -425,7 +438,7 @@
    where the expression's own focus is read (%STREAM-AT-OUTER-FOCUS).
    Asked of the runtime each time, never cached: an instruction's select
    meets it, the current item its context item (sf-current-003 -004,
-   `shape current'; internal record plan-0721 H11)."
+   `shape current'; internal record of 2026-12-02 H11)."
   (if (and (%stream-ir-mentions-p ir (lambda (x) (xeval::%call-named-p x "current")))
            (eq (cl-xml-vocabularies/fn:xpath-runtime-xslt-current-node cl-xml-vocabularies/fn:*xpath-runtime*)
                (transform-context-context-node ctx)))
@@ -456,7 +469,9 @@
                     ;; fn:copy-of() and fn:snapshot() read the context item too
                     ;; (F&O / XSLT 3.0 §18.4); their usage is :copy
                     (member name '("copy-of" "snapshot") :test #'string=)))
-           (xeval:make-call-ir name '(:context-item)))
+           (xeval:make-call-ir name (if (member name +stream-focus-string-readers+ :test #'string=)
+                                        (xeval:make-call-ir "string" '(:context-item))
+                                        '(:context-item))))
           ;; fn:head, fn:tail, fn:subsequence with literal bounds
           ((and call-p (%stream-position-filter-call name args)))
           (call-p
@@ -475,9 +490,9 @@
           ;; every streamed kernel it touched (gate 11, 2026-09-17).
           ;; A path ending in an atomic step is then the map it equals
           ;; (%STREAM-PATH-AS-MAP, G4); a filter of a filter the one
-          ;; filter it is (%STREAM-MERGED-FILTER, internal record plan-0712).
+          ;; filter it is (%STREAM-MERGED-FILTER, internal record of 2026-12-02).
           ;; An inlined body's path from `.' is spliced into the path that
-          ;; holds it (%STREAM-SPLICED-DOT-PATHS, internal record plan-0721 H15).
+          ;; holds it (%STREAM-SPLICED-DOT-PATHS, internal record of 2026-12-02 H15).
           (t (%stream-merged-filter
               (%stream-path-as-map
                (%stream-spliced-dot-paths
@@ -493,18 +508,18 @@
      a namespace stamp  crossed, its namespaces bound — a stylesheet
                         function's prefix resolves through them, and an
                         argument inlined into a body is wrapped in them
-                        again (%STREAM-INLINED-CALL, internal record plan-0717 H7);
+                        again (%STREAM-INLINED-CALL, internal record of 2026-12-02 H7);
      a call (CALL-P)    on a stylesheet function of one expression: its
-                        body, the arguments substituted (internal record plan-0717 H7);
+                        body, the arguments substituted (internal record of 2026-12-02 H7);
      `[M1, …, Mn]?*'    the comma it equals (A1);
      for, some, every   over a grounded binding, the simple map it is
-                        (internal record plan-0712 H6);
+                        (internal record of 2026-12-02 H6);
      let                over a constant binding, its return expression
-                        with the binding written in (internal record plan-0721 H10);
-     S ! copy-of(.)     fn:copy-of(S), and so for fn:snapshot (internal record plan-0721
+                        with the binding written in (internal record of 2026-12-02 H10);
+     S ! copy-of(.)     fn:copy-of(S), and so for fn:snapshot (internal record of 2026-12-02
                         H14);
      a set operator     with `.' beside a branch the walk takes, `.' as
-                        self::node() (%STREAM-SELF-SET, internal record plan-0717 H6)."
+                        self::node() (%STREAM-SELF-SET, internal record of 2026-12-02 H6)."
   (cond ((member (car ir) '(:in-scope-namespaces :default-element-namespace))
          (let ((*stream-normalize-stamps* (cons (list (car ir) (second ir)) *stream-normalize-stamps*))
                (nav:*static-namespace-bindings* (if (eq (car ir) :in-scope-namespaces)
@@ -512,7 +527,7 @@
                                                     nav:*static-namespace-bindings*)))
            (list (car ir) (second ir) (%stream-normalize-focus-calls (third ir)))))
         ((and call-p (%stream-inlined-call ir)))
-        ;; a conversion (internal record plan-0731 H5): its operand, not its type
+        ;; a conversion (internal record of 2026-12-03 H5): its operand, not its type
         ((eq (car ir) :xslt-convert)
          (list* :xslt-convert (%stream-normalize-focus-calls (second ir)) (cddr ir)))
         ((%stream-square-lookup-sequence ir)
@@ -533,7 +548,7 @@
    `.' is; as a branch it is matched at the context like any other, so
    the set operator is two branches of one walker (G20), each node
    decided once by which branches select it (XPath 3.1 §3.4.2 Combining
-   Node Sequences). Until internal record plan-0717 H6 `(. | *) ! local-name()' was `usage
+   Node Sequences). Until internal record of 2026-12-02 H6 `(. | *) ! local-name()' was `usage
    navigation of a kernel under union', a snapshot of the context's
    subtree."
   (when (and (consp ir) (member (car ir) '(:intersect :except :union)) (= (length ir) 3))
@@ -558,7 +573,7 @@
   "Is X an expression whose value is the same wherever it is evaluated in
    one execution and which builds no node: a literal, a variable reference,
    an arithmetic, comparison or concatenation of such, or a call on one of
-   +STREAM-CONSTANT-FUNCTIONS+ with such arguments (internal record plan-0721 H10)?"
+   +STREAM-CONSTANT-FUNCTIONS+ with such arguments (internal record of 2026-12-02 H10)?"
   (and (consp x)
        (cond ((member (car x) '(:literal :number :variable)) t)
              ((xeval:call-ir-p x)
@@ -580,7 +595,7 @@
    and focus-independent, no node built, so no identity to tell apart), so
    E reading G where it read $v is the same value — and the walk takes E,
    where it cannot stand on the let (si-for-each-013: `let $y :=
-   current-dateTime() return *[…]', `shape let'; internal record plan-0721 H10). E binds
+   current-dateTime() return *[…]', `shape let'; internal record of 2026-12-02 H10). E binds
    nothing, so no variable of G is captured and $v is shadowed nowhere."
   (when (and (consp ir) (eq (car ir) :let) (= (length ir) 3)
              (consp (second ir)) (null (cdr (second ir))))
@@ -604,7 +619,7 @@
    is equivalent to $input ! internal:snapshot-item(.)' — read backwards,
    the map is the call, which the walk takes over a kernel (G13, S1) where
    it found two consuming operands under the map (si-group-064:
-   `current-group()!copy-of()'; internal record plan-0721 H14)."
+   `current-group()!copy-of()'; internal record of 2026-12-02 H14)."
   (when (and (consp ir) (eq (car ir) :simple-map) (= (length ir) 3))
     (let* ((rhs (%stream-unwrap (third ir)))
            (args (and (%stream-fn-copy-kind rhs) (xeval:call-args rhs))))
@@ -616,7 +631,7 @@
 (defvar *stream-inlining* '()
   "The stylesheet functions whose bodies %STREAM-INLINED-CALL is inlining,
    innermost first: a call on one of them again is left a call, so a
-   recursive function is never unfolded (internal record plan-0717 H7).")
+   recursive function is never unfolded (internal record of 2026-12-02 H7).")
 
 (defun %stream-bare-steps (ir)
   "The steps of IR, a bare path or axis step (no stamp), or NIL."
@@ -642,7 +657,7 @@
    XPath 3.1 §3.3.1.1 Path operator, `(a/b)/c' is `a/b/c' — and so is
    `$p ! E' for E downward steps over items none inside another
    (%STREAM-STRIDING-KERNEL-P): the map's concatenation of each item's
-   descendants is the path's document order, no node twice (internal record plan-0717 H7)."
+   descendants is the path's document order, no node twice (internal record of 2026-12-02 H7)."
   (and (member (car x) '(:path :simple-map))
        (equal (%stream-unwrap (second x)) (list :variable node-var))
        (if dot-p
@@ -664,7 +679,7 @@
    literal. NIL when BODY binds a variable (for, let, a quantifier, an
    inline function), names a function item, or reads any variable that is
    not a parameter: then it is not E with its parameters substituted
-   (internal record plan-0717 H7)."
+   (internal record of 2026-12-02 H7)."
   (let ((uses 0))
     (labels ((no () (return-from %stream-inline-body nil))
              (sub-tail (tail outer)
@@ -721,7 +736,7 @@
    Node Tests: `If the axis is the attribute axis, the principal node kind
    is attribute … Otherwise, the principal node kind is element' (the
    namespace axis's, namespace, is left out), and a name test selects
-   nodes of that kind only; a predicate keeps or drops them (internal record plan-0721
+   nodes of that kind only; a predicate keeps or drops them (internal record of 2026-12-02
    H15)."
   (let ((step (cond ((not (consp ir)) nil)
                     ((eq (car ir) :path) (car (last ir)))
@@ -737,11 +752,11 @@
   "IR's static type (XEVAL::STATIC-TYPE-OF, fn the default function
    namespace, as XSLT has it), a simple map's being its last operand's
    item type at any cardinality — XPath 3.1 §3.15 Simple map operator
-   concatenates one evaluation per item — or :UNKNOWN (internal record plan-0717 H7). A
+   concatenates one evaluation per item — or :UNKNOWN (internal record of 2026-12-02 H7). A
    path ending in a name test is element()* or attribute()*
-   (%STREAM-NAME-TEST-PATH-KIND, internal record plan-0721 H15)."
+   (%STREAM-NAME-TEST-PATH-KIND, internal record of 2026-12-02 H15)."
   (let ((ir (%stream-unwrap ir)))
-    ;; a conversion's value is of its declared type (internal record plan-0731 H5)
+    ;; a conversion's value is of its declared type (internal record of 2026-12-03 H5)
     (when (and (consp ir) (eq (car ir) :xslt-convert))
       (return-from %stream-inline-static-type (third ir)))
     (when (%stream-name-test-path-kind ir)
@@ -760,7 +775,7 @@
 (defun %stream-type-accepts-p (supplied declared)
   "Does DECLARED — a SequenceType string, or NIL for an absent as (item()*)
    — admit every value of SUPPLIED, a static type, unconverted? A type this
-   cannot judge (:UNKNOWN) is not admitted (internal record plan-0717 H7)."
+   cannot judge (:UNKNOWN) is not admitted (internal record of 2026-12-02 H7)."
   (or (null declared)
       (and (consp supplied) (not (xeval::st-unknown-p supplied))
            (xeval::sequence-type-subtype-p supplied (xeval::fn-seq-type-ir declared))
@@ -772,7 +787,7 @@
    neither atomize nor promote for it (XPath 3.1 §3.1.5.2: atomization
    applies `If the expected type is a sequence of an atomic type'), so a
    value converted to it is the value itself when it matches, a type error
-   when not (internal record plan-0731 H5)."
+   when not (internal record of 2026-12-03 H5)."
   (and declared
        (let ((st (xeval::fn-seq-type-ir declared)))
          (and (xeval::sequence-type-subtype-p st (xeval::fn-seq-type-ir "node()*"))
@@ -781,7 +796,7 @@
 (defun %stream-inlinable-function (ir)
   "The stylesheet function IR, a call, names when its body is ONE
    xsl:sequence select=E and it is the running package's, concrete and not
-   being inlined already — else NIL (%STREAM-INLINED-CALL, internal record plan-0717 H7)."
+   being inlined already — else NIL (%STREAM-INLINED-CALL, internal record of 2026-12-02 H7)."
   (let* ((head (xeval:call-name ir))
          (fn (and (xeval::%qfunc-head-p head)
                   (sa-resolve-function head (length (xeval:call-args ir)))))
@@ -802,10 +817,10 @@
    admitting node()*), wrapped in the call's stamps unless the body's own
    are the same, its names then resolving alike and the kernel standing
    bare. NIL when two arguments are not literals, or a type needs
-   conversion (internal record plan-0717 H7) — but a kernel for a parameter of a node
+   conversion (internal record of 2026-12-02 H7) — but a kernel for a parameter of a node
    type (%STREAM-NODE-TYPE-P) is wrapped in the conversion the walk makes
    (MAKE-XSLT-CONVERT-IR: XPath 3.1 §3.1.5.2 does not atomize for a node
-   type, so the converted value is the value, checked; internal record plan-0731 H5)."
+   type, so the converted value is the value, checked; internal record of 2026-12-03 H5)."
   (let ((node-var nil) (node-arg nil) (dot-p nil) (others '())
         (stamps (%stream-leading-stamps (second (first (xslt-function-body fn))))))
     (loop for (name . type) in (xslt-function-params fn)
@@ -824,7 +839,7 @@
                                                   (setf k (list (first st) (second st) k)))))))
                       (unless (%stream-type-accepts-p (xeval::fn-seq-type-ir (if dot-p "node()" "node()*")) type)
                         ;; a kernel for a node type the conversion checks
-                        ;; (internal record plan-0731 H5)
+                        ;; (internal record of 2026-12-03 H5)
                         (if (and (not dot-p) (%stream-node-type-p type))
                             (setf node-arg (make-xslt-convert-ir node-arg :argument (xslt-function-name fn)
                                                                  name type))
@@ -836,7 +851,7 @@
    inlined body, holds exactly once? The call converts its argument once,
    whether the body reads it or not (XPath 3.1 §3.1.5.1 Evaluating Static
    and Dynamic Function Calls); a body that never reads it would drop the
-   check, one that read it twice would make it twice (internal record plan-0731 H5)."
+   check, one that read it twice would make it twice (internal record of 2026-12-03 H5)."
   (or (not (and (consp node-arg) (eq (car node-arg) :xslt-convert)))
       (let ((n 0))
         (labels ((walk (x)
@@ -863,7 +878,7 @@
    (%STREAM-INLINE-ARGUMENTS); and the declared result type needs no
    conversion (absent, or E's static type, XPath 3.1 §2.2.3.1, a subtype
    of it). The function conversion rules, XPath 3.1 §3.1.5.2, change
-   nothing a value already of the expected type (internal record plan-0717 H7)."
+   nothing a value already of the expected type (internal record of 2026-12-02 H7)."
   (let* ((fn (%stream-inlinable-function ir))
          (e (and fn (second (first (xslt-function-body fn))))))
     (when (and e (%stream-outer-focus-free-p e))
@@ -876,11 +891,11 @@
                           (%stream-normalize-focus-calls sub))))
               (cond ((%stream-type-accepts-p (%stream-inline-static-type norm) as) norm)
                     ;; a result of a node type the conversion checks
-                    ;; (internal record plan-0731 H5)
+                    ;; (internal record of 2026-12-03 H5)
                     ((%stream-node-type-p as)
                      (make-xslt-convert-ir norm :result (xslt-function-name fn) nil as))))))))))
 
-(defvar *stream-focus-bodies* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *stream-focus-bodies* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "A stylesheet function -> an alist (INDEX . BODY), its focus body for its
    INDEX-th parameter (%STREAM-FOCUS-BODY), NIL where it has none. A
    property of the function; computed once.")
@@ -896,7 +911,7 @@
    with the parameter's node as its context item, that is E: XPath 3.1
    §3.1.5.1 Evaluating Static and Dynamic Function Calls binds the
    parameter and evaluates the body, and `.' at the outer focus is the
-   node the parameter holds (internal record plan-0721 H5)."
+   node the parameter holds (internal record of 2026-12-02 H5)."
   (let ((cell (assoc index (gethash fn *stream-focus-bodies*))))
     (if cell
         (cdr cell)
@@ -926,7 +941,7 @@
    (%STREAM-FOCUS-BODY), that node and that body — the call evaluates it
    with NODE as its context item, so through the streamed door; else NIL
    and SELECT, the body run focus-less as XSLT 3.0 §10.3 has it. Read by
-   %APPLY-USER-XSL-FUNCTION-BODY (internal record plan-0721 H5)."
+   %APPLY-USER-XSL-FUNCTION-BODY (internal record of 2026-12-02 H5)."
   (let ((open (loop repeat (length (xslt-function-params fn))
                     for (nil . v) in vars
                     for i from 0
@@ -942,7 +957,7 @@
    arguments is `.', the others motionless, and which has a focus body for
    that parameter (%STREAM-FOCUS-BODY)? Then the call itself is evaluated
    over the open context node, its body reading the node through the
-   streamed door (internal record plan-0721 H5). OUTER-NAMESPACES, the in-scope
+   streamed door (internal record of 2026-12-02 H5). OUTER-NAMESPACES, the in-scope
    namespaces of stamps above IR, resolve its prefix when it has none of
    its own."
   (multiple-value-bind (call default-ns namespaces) (%stream-unwrap ir)
@@ -968,7 +983,7 @@
    that node is a focus call (%STREAM-FOCUS-CALL-P): IR itself, or the
    parent of a kernel `.' — `1 + f(.)', the call the kernel's only reader
    and every other operand motionless (FIND-STREAM-KERNEL's one consuming
-   operand)? The call then reads the node through its body (internal record plan-0721
+   operand)? The call then reads the node through its body (internal record of 2026-12-02
    H5)."
   (or (%stream-focus-call-p ir ctx)
       (and (equal (sk-kernel plan) '(:context-item))
@@ -996,7 +1011,7 @@
            ;; two predicates, the second counting what the first kept
            ;; (XPath 3.1 §3.2.1; %STREAM-FILTERED-CONSUMER): the items from
            ;; position START on, then the first START + LEN - max(START, 1)
-           ;; of them — those below START + LEN. Until internal record plan-0712 the second
+           ;; of them — those below START + LEN. Until internal record of 2026-12-02 the second
            ;; read `position() < START + LEN', right only while one count
            ;; served both
            (let ((start (second (second args)))
@@ -1068,7 +1083,7 @@
    operands' values), and so is a path whose last step is (XPath 3.1
    §3.3.1.1 Path operator: non-nodes `concatenated, in order, and
    returned'): `chapter/(@nr/string(), chtitle/string())' (streamable-031,
-   internal record plan-0722 H6)."
+   internal record of 2026-12-03 H6)."
   (loop while (and (consp step) (member (car step) '(:filter :paren)))
         do (setf step (second step)))
   (or (%stream-atomic-operator-p step)
@@ -1122,7 +1137,7 @@
 
 (defun %stream-spliced-dot-paths (ir)
   "IR, a path, with each step that is itself a path from `.' ending in an
-   axis step — `A/(./B/C)/D', an inlined function body's (internal record plan-0717 H7) —
+   axis step — `A/(./B/C)/D', an inlined function body's (internal record of 2026-12-02 H7) —
    spliced into it, `A/B/C/D'; any other IR as it is. XPath 3.1 §3.3.1.1
    Path operator: each step's nodes `are combined, and duplicate nodes are
    eliminated based on node identity. The resulting node sequence is
@@ -1130,7 +1145,7 @@
    and `./B' from a node is B from it (XPath 3.1 §3.3.2.1 Axes: the self
    axis `contains just the context node itself'). Only an inner path
    ending in an axis step: atomic values are concatenated per item, not
-   sorted, and would not commute with the outer step's order (internal record plan-0721
+   sorted, and would not commute with the outer step's order (internal record of 2026-12-02
    H15)."
   (if (and (consp ir) (eq (car ir) :path)
            (some #'%stream-dot-node-path (cdr ir)))
@@ -1195,7 +1210,7 @@
                  (list :simple-map prefix (car (last ir))))))
           ((%stream-fresh-copy-step-p step) (%stream-copy-step-kernel prefix step))
           ((%stream-union-head-path ir))
-          ;; an expression step after a striding prefix (internal record plan-0731 H6)
+          ;; an expression step after a striding prefix (internal record of 2026-12-03 H6)
           (t (or (%stream-head-kernel-map ir) (%stream-expression-step-map ir))))))
 
 (defun %stream-inserts-head-operands (k)
@@ -1205,7 +1220,7 @@
    only through the union of the path's nodes over its items (XPath 3.1
    §3.3.1.1 Path operator), which F&O 3.1 §14.1.5 fn:insert-before's
    reordering does not change; P is dropped, so only a P that cannot raise
-   an error is (internal record plan-0731 H2)."
+   an error is (internal record of 2026-12-03 H2)."
   (when (equal (%stream-sequence-function k) "insert-before")
     (destructuring-bind (&optional a p b &rest more) (xeval:call-args k)
       (let ((p (%stream-unwrap p)))
@@ -1229,7 +1244,7 @@
    do: G's items may lie inside one another (U1, 2026-10-24: until then
    `step union' or `step sequence', the whole-document snapshot). A first
    step fn:insert-before(A, P, B) is A's and B's union the same way
-   (%STREAM-INSERTS-HEAD-OPERANDS; internal record plan-0731 H2: until then `step
+   (%STREAM-INSERTS-HEAD-OPERANDS; internal record of 2026-12-03 H2: until then `step
    insert-before')."
   (let* ((steps (%stream-path-steps ir))
          (k (%stream-unwrap (first steps)))
@@ -1246,7 +1261,7 @@
                    (values (if (cdr others) (cons :sequence others) (first others))
                            (nth i ops))))
                 ;; fn:insert-before(A, P, B), one of A and B grounded
-                ;; (internal record plan-0731 H2)
+                ;; (internal record of 2026-12-03 H2)
                 (t (%stream-inserts-head-operands k)))
         ;; K's own steps spliced in: the walk takes no path as a step
         (when kernel
@@ -1322,18 +1337,18 @@
    filter or a filter-category call (not fn:insert-before, whose inserted
    items may be atomic) over a path ending in an axis step, an axis step,
    or fn:copy-of over one (G13), or a treat or an XSLT conversion over
-   one (internal record plan-0731 H5) — or to a node type over anything, `.' included:
+   one (internal record of 2026-12-03 H5) — or to a node type over anything, `.' included:
    XPath 3.1 §3.14.5 Treat and §3.1.5.2 raise at a non-node, so either
    spelling of a later step meets nodes only (H7b)?"
   (let ((k (%stream-unwrap k)))
     (cond ((not (consp k)) nil)
           ((eq (car k) :filter) (%stream-node-kernel-p (second k)))
           ;; treat as, or the XSLT conversion, delivers its operand's items
-          ;; or raises (XPath 3.1 §3.14.5; internal record plan-0731 H5)
+          ;; or raises (XPath 3.1 §3.14.5; internal record of 2026-12-03 H5)
           ((%stream-treat-operand k t)
            (or (%stream-node-kernel-p (second k))
                ;; to a node type, whatever its operand: a non-node raises
-               ;; there, before any later step reads it (internal record plan-0731 H7b)
+               ;; there, before any later step reads it (internal record of 2026-12-03 H7b)
                (let ((item (second (third k))))
                  (and (consp item) (eq (car item) :kind-test)
                       (member (second item) '(:node :element :attribute :text :comment
@@ -1391,7 +1406,7 @@
    a treat, a conversion and such a call keep or drop their operand's
    items in order (XPath 3.1 §3.2.1, XPath 3.1 §3.14.5, F&O 3.1 §14.1); a
    map of child steps over child steps concatenates subtrees in document
-   order (internal record plan-0731 H6)."
+   order (internal record of 2026-12-03 H6)."
   (let ((x (%stream-unwrap x)))
     (cond ((not (consp x)) nil)
           ((equal x '(:context-item)) t)
@@ -1422,7 +1437,7 @@
    the same way (%STREAM-EXPRESSION-TAIL). XPath 3.1 §3.3.1.1 Path
    operator: E1/E2 is the union of E2's nodes over E1's items in document
    order, which is then their concatenation, the simple map E1 ! E2 (XPath
-   3.1 §3.15). internal record plan-0731 H6: until then `step xslt-convert', `step
+   3.1 §3.15). internal record of 2026-12-03 H6: until then `step xslt-convert', `step
    simple-map', the whole-document snapshot (function-5004 -5005 -5014)."
   (let* ((steps (%stream-path-steps ir))
          (i (position-if-not #'%stream-axis-step-p steps :start 1)))
@@ -1444,7 +1459,7 @@
    none inside another, B's nodes in each one's subtree, so the path's
    union is again the concatenation (XPath 3.1 §3.3.1.1, XPath 3.1
    §3.15); else the path X/R…, itself rewritten (%STREAM-PATH-AS-MAP)
-   (internal record plan-0731 H6)."
+   (internal record of 2026-12-03 H6)."
   (let ((x* (%stream-unwrap x)))
     (cond ((null rest) x)
           ((and (consp x*) (eq (car x*) :simple-map) (= (length x*) 3))
@@ -1466,7 +1481,8 @@
              (setf namespaces (second ir) ir (third ir)))
             ((eq (car ir) :default-element-namespace)
              (setf default-ns (second ir) ir (third ir)))
-            ((member (car ir) '(:default-collation :static-base-uri)) (setf ir (third ir)))
+            ((member (car ir) '(:default-collation :static-base-uri :xpath-language-version))
+             (setf ir (third ir)))
             ;; parentheses are the expression they enclose
             ((and (eq (car ir) :paren) (= (length ir) 2)) (setf ir (second ir)))
             (t (return))))
@@ -1542,7 +1558,7 @@
         ;; a let's operands are its bindings' expressions and its return
         ;; expression — XSLT 3.0 §19.8.8 Classifying Expressions, the
         ;; operand roles: `let $var := N return T' — not the list of
-        ;; bindings (internal record plan-0721 H10)
+        ;; bindings (internal record of 2026-12-02 H10)
         ((and (eq (car node) :let) (= (length node) 3) (listp (second node)))
          (append (mapcar #'third (second node)) (list (third node))))
         ((and (eq (car node) :simple-map)
@@ -1591,7 +1607,7 @@
    INDEX-th is a literal or a variable reference? Such a call builds no
    node beside its INDEX-th argument, so a copy made there by the walk
    is the one the tree evaluator would make, in the same order among
-   trees (internal record plan-0721 H7)."
+   trees (internal record of 2026-12-02 H7)."
   (and (consp parent) (xeval:call-ir-p parent)
        (xeval::%qfunc-head-p (xeval:call-name parent))
        (null (xeval::%usage-prefix (xeval:call-name parent)))
@@ -1614,16 +1630,16 @@
    §3.11.2.1 Array Constructors: `each member contains the value of the
    corresponding argument expression'), sorting nothing across operands:
    walked as K, then copied, fn:snapshot's copies lost their ancestors
-   (internal record plan-0712 H7, sx-square-array-019). Or as the one argument of a
+   (internal record of 2026-12-02 H7, sx-square-array-019). Or as the one argument of a
    stylesheet function call that builds nodes (%STREAM-LONE-FUNCTION-
-   ARGUMENT-P): the function receives the copies (internal record plan-0721 H7)."
+   ARGUMENT-P): the function receives the copies (internal record of 2026-12-02 H7)."
   (and (%stream-copy-of-arg node)
        (null (stream-kernel-unsupported node))
        (or (null parent)
            (and (member (car parent) '(:path :filter)) (eql index 1))
            (eq (car parent) :square-array)
            ;; the lone node-building argument of a stylesheet
-           ;; function (internal record plan-0721 H7)
+           ;; function (internal record of 2026-12-02 H7)
            (%stream-lone-function-argument-p parent index)
            (member (stream-kernel-usage parent index) '(:absorption :inspection :copy)))
        t))
@@ -1640,7 +1656,7 @@
            (stamp-p (node)
              (or (member (car node) '(:xpath-1.0-compat :in-scope-namespaces
                                       :default-element-namespace :default-collation
-                                      :static-base-uri))
+                                      :static-base-uri :xpath-language-version))
                  (and (eq (car node) :paren) (= (length node) 2))))
            (walk (node parent index)
              (cond
@@ -1675,7 +1691,7 @@
                ;; creation order here — is the one it was (sx-union-102:
                ;; `$insertion union copy-of(…)'; su-absorbing-013). A
                ;; stylesheet function whose other arguments build no node
-               ;; takes the copy as made (internal record plan-0721 H7).
+               ;; takes the copy as made (internal record of 2026-12-02 H7).
                ((%stream-copy-of-kernel-p node parent index)
                 (values node parent index))
                (t
@@ -1751,7 +1767,7 @@
    delivers the atomized values the call receives anyway: XPath 3.1
    §3.1.5.2 Function Conversion Rules, `Atomization is applied to the given
    value', then the untyped values cast as they would have been. Any other
-   parameter keeps navigation. Until internal record plan-0721 H2 every argument of a
+   parameter keeps navigation. Until internal record of 2026-12-02 H2 every argument of a
    stylesheet function was navigation — `f:avg(/BOOKLIST/BOOKS/ITEM/PRICE)'
    with $in as xs:decimal* took the whole-document snapshot as `shape
    f:f-002' (su-unclassified-002)."
@@ -1765,7 +1781,7 @@
   "The usage the XSLT 3.0 §19.8.9 proforma row of HEAD, PARENT's function
    name, gives its INDEX-th argument (%STREAM-USAGE-ROW); navigation where
    it has none. Split out of STREAM-KERNEL-USAGE to keep that under the CC
-   ratchet (internal record plan-0721 H2)."
+   ratchet (internal record of 2026-12-02 H2)."
   (let ((prefix (xeval::%usage-prefix head))
         (local (xeval::%fn-local-name head)))
     (if (null prefix)
@@ -1805,13 +1821,15 @@
              ;; ABSORB in XSLT 3.0 §19.8.9's @usage-table table — the subtree is read —
              ;; but what they want is the NODE, grounded: a copy, not an
              ;; atomized value. deep-equal of an atomized text node
-             ;; against a text node is false (sf-deep-equal-009/018/056)
+             ;; against a text node is false (sf-deep-equal-009/018/056).
+             ;; (fn:string absorbs, for the node's string value: the walk
+             ;; is told so by %STREAM-WALK-USAGE, internal record of 2026-12-05)
              ((and (equal (xeval::%usage-prefix head) "fn")
                    (member (xeval::%fn-local-name head)
                            '("copy-of" "snapshot" "deep-equal" "serialize") :test #'string=))
               :copy)
              ;; a stylesheet function's argument whose parameter is
-             ;; atomic: absorption (internal record plan-0721 H2)
+             ;; atomic: absorption (internal record of 2026-12-02 H2)
              ((%stream-user-function-usage parent index))
              (t (%stream-row-usage head parent index))))
       ((eq head :if) (if (= index 1) :inspection :navigation))
@@ -1837,6 +1855,35 @@
       ;; and a snapshot is the only safe answer; absorption by default
       ;; atomized the nodes an xsl:perform-sort wanted whole (2026-09-09)
       (t :navigation))))
+
+(defun %stream-reads-string-value-p (parent)
+  "Does PARENT absorb its operand for the node's STRING VALUE rather than its
+   typed value — fn:string, one argument? XSLT 3.0 §19.3 Operand Roles names
+   both absorptions, `Examples are constructs that atomize their operands, or
+   that obtain the string value of a supplied node, or that copy the supplied
+   node to a new tree.'; F&O 3.1 §2.3 fn:string wants the second: `If $arg is
+   a node, the function returns the string value of the node, as obtained
+   using the dm:string-value accessor', the [schema normalized value] of a
+   validated element (XDM 3.1 §6.2.4 Construction from a PSVI). The zero-
+   argument string(), string-length() and normalize-space() reach it through
+   %STREAM-NORMALIZE-FOCUS-CALLS. The one place the walk asks (internal record of 2026-12-05:
+   until then a streamed string(.) of a list-typed element raised XPTY0004,
+   and of a decimal written 1.50 answered 1.5)."
+  (and (consp parent) (xeval:call-ir-p parent)
+       (equal (xeval::%usage-prefix (xeval:call-name parent)) "fn")
+       (string= (xeval::%fn-local-name (xeval:call-name parent)) "string")
+       (= 1 (length (xeval:call-args parent)))))
+
+(defun %stream-walk-usage (plan usage)
+  "The usage PLAN's kernel is WALKED under, USAGE the one the doors judge it
+   by: :STRING-VALUE for an absorption whose parent reads the string value
+   (%STREAM-READS-STRING-VALUE-P), else USAGE. :STRING-VALUE is the walk's
+   alone — MAKE-STREAM-WALKER makes it an absorption that delivers string
+   values (SW-STRINGS, %SW-ABSORBED), %STREAM-USAGE-CONSUMER the same; every
+   door's check and the static analysis keep :ABSORPTION."
+  (if (and (eq usage :absorption) (%stream-reads-string-value-p (sk-parent plan)))
+      :string-value
+      usage))
 
 (defun %stream-expression-step-p (step)
   "A path step that is an expression rather than an axis step (XPath
@@ -2026,7 +2073,7 @@
    is navigational there (`it needs to look ahead') and is not one.
    fn:filter is one over copies only — fn:copy-of or fn:snapshot over a
    walked kernel (%STREAM-COPY-OF-ARG): its function item may navigate
-   anywhere from a streamed node (internal record plan-0731 H14)."
+   anywhere from a streamed node (internal record of 2026-12-03 H14)."
   (and (consp ir) (xeval:call-ir-p ir)
        (let* ((head (xeval:call-name ir))
               (local (and (equal (xeval::%usage-prefix head) "fn")
@@ -2095,7 +2142,7 @@
    3.0 §19.8.8.6 Streamability of treat as Expressions. An XSLT function
    conversion (:XSLT-CONVERT E SEQ-TYPE …, MAKE-XSLT-CONVERT-IR) is taken
    the same way: for a node type it is the same check under its owner's
-   code (internal record plan-0731 H5)."
+   code (internal record of 2026-12-03 H5)."
   (when (and (consp ir) (member (car ir) '(:treat :xslt-convert))
              (consp (third ir)) (eq (car (third ir)) :seq-type)
              (not (equal (second (third ir)) '(:kind-test :empty-sequence)))
@@ -2132,7 +2179,7 @@
    failure XPTY0004: XPath 3.1 §3.1.5.2 Function Conversion Rules) or a
    result's (KIND :RESULT, COERCE-FUNCTION-RESULT-FOR-AS, XTTE0780: XSLT
    3.0 §10.3.3 Function Result) — of the stylesheet function FN-NAME, its
-   parameter PARAM (internal record plan-0731 H5)."
+   parameter PARAM (internal record of 2026-12-03 H5)."
   (if (eq kind :result)
       (coerce-function-result-for-as value as fn-name)
       (coerce-function-arg-for-as value as fn-name param)))
@@ -2143,7 +2190,7 @@
    or result (KIND :RESULT), SEQ-TYPE AS's parsed form, which the walk
    reads as treat's (%STREAM-TREAT-OPERAND). The streaming inliner writes
    it where a node argument or a result needs the conversion's check
-   (%STREAM-INLINED-CALL, internal record plan-0731 H5); the tree evaluates it by
+   (%STREAM-INLINED-CALL, internal record of 2026-12-03 H5); the tree evaluates it by
    %XSLT-CONVERT-VALUE (its IR extension, below)."
   (list :xslt-convert e (xeval::fn-seq-type-ir as) kind fn-name param as))
 
@@ -2163,7 +2210,7 @@
    count outside the occurrence raises the same code (XPath 3.1 §2.5.5
    SequenceType Matching: the value matches only when its items and its
    cardinality do). When FORM, the walked form, is an (:XSLT-CONVERT …)
-   the walk takes as treat (internal record plan-0731 H5), a mismatch is raised by the
+   the walk takes as treat (internal record of 2026-12-03 H5), a mismatch is raised by the
    conversion's owner instead (%XSLT-CONVERT-VALUE), handed a value that
    fails it alike: the item that did not match, or the count's worth of
    the first item."
@@ -2321,7 +2368,7 @@
    absent'; XSLT 3.0 §5.3.3.1 Maintaining Position: the Focus, `When a
    stylesheet function is called, the focus within the body of the
    function is initially absent'. So such a call reads the caller's focus
-   only through its arguments (internal record plan-0722 H2: `ITEM[position() ne
+   only through its arguments (internal record of 2026-12-03 H2: `ITEM[position() ne
    f:f-001()]' took the whole-document snapshot as `positional predicate',
    su-unclassified-001)."
   (and (consp ir) (xeval:call-ir-p ir)
@@ -2338,7 +2385,7 @@
    fn:false (a zero-argument call is where an implicit `.' hides:
    name(), string()), no call on +STREAM-FOCUS-READING-FUNCTIONS+?
    A call on a stylesheet function reads the focus only through its
-   arguments, at any arity (%STREAM-STYLESHEET-FUNCTION-CALL-P, internal record plan-0722
+   arguments, at any arity (%STREAM-STYLESHEET-FUNCTION-CALL-P, internal record of 2026-12-03
    H2). Conservative: a NO may be wrong, a YES is sound. Read through
    %STREAM-OPAQUE-IR-P: a sequence type holds names, no expression."
   (cond ((%stream-opaque-ir-p ir) t)
@@ -2658,7 +2705,7 @@
    parameter is atomic; F&O 3.1 §2.4 fn:data returns `the result of
    atomizing a sequence'. So E1 on the item equals E1 on the item's
    atomized value, which the walk delivers under :ABSORPTION for nested
-   matches too (internal record plan-0717 H5)."
+   matches too (internal record of 2026-12-02 H5)."
   (let ((e (%stream-unwrap e)))
     (and (consp e) (xeval:call-ir-p e)
          (= 1 (length (xeval:call-args e)))
@@ -2673,7 +2720,7 @@
    (%STREAM-TYPED-VALUE-CALL-P) over an S whose items may nest — neither
    striding nor leaves? S is then walked under :ABSORPTION and E1 applied
    to each atomized item (%STREAM-ABSORBED-MAP-CONSUMER), where handing
-   each item over open would hide the matches inside it. Until internal record plan-0717
+   each item over open would hide the matches inside it. Until internal record of 2026-12-02
    H5 `//PRICE/data(.)' was `a consuming expression step data', the
    whole-document snapshot."
   (and maps (%stream-typed-value-call-p (first maps))
@@ -2756,7 +2803,7 @@
                                 (or (%stream-striding-kernel-p s) (%stream-leaf-kernel-p s)
                                     ;; read from the atomized item, S walked
                                     ;; under absorption, nested matches and
-                                    ;; all (internal record plan-0717 H5)
+                                    ;; all (internal record of 2026-12-02 H5)
                                     (%stream-typed-value-call-p e)))))
             (return nil))
           (setf first-p nil last p last-u u
@@ -2772,10 +2819,10 @@
   (let ((k (%stream-unwrap kernel)))
     (cond ((not (consp k)) nil)
           ;; fn:copy-of's copies, mapped or not, are grounded: nothing is
-          ;; handed over open (internal record plan-0717 H2)
+          ;; handed over open (internal record of 2026-12-02 H2)
           ((%stream-kernel-copies-p k) nil)
           ((eq (car k) :filter) (%stream-kernel-transmits-p (second k) usage))
-          ;; S absorbed, E1 on the atomized items (internal record plan-0717 H5)
+          ;; S absorbed, E1 on the atomized items (internal record of 2026-12-02 H5)
           ((and (eq (car k) :simple-map)
                 (multiple-value-call #'%stream-absorbed-map-p (%stream-map-split k)))
            nil)
@@ -2809,7 +2856,7 @@
    subtree alone — they read its ancestors, its document, its identity,
    its accumulator values or the focus's position — or that copy it
    (a copy of a copy answers accumulator-before through two origins).
-   %STREAM-SUBTREE-ONLY-P refuses them (internal record plan-0717 H2).")
+   %STREAM-SUBTREE-ONLY-P refuses them (internal record of 2026-12-02 H2).")
 
 (defun %stream-subtree-only-p (e)
   "Does E, a simple map's right-hand operand, read its context item only
@@ -2822,7 +2869,7 @@
    XSLT 3.0 §18.3 fn:copy-of copies `with copy-namespaces set to yes,
    copy-accumulators set to yes, and validation set to preserve', so the
    subtree, its in-scope namespaces and its type annotations are the
-   original's (internal record plan-0717 H2, the tee)."
+   original's (internal record of 2026-12-02 H2, the tee)."
   (labels ((ok (x)
              (cond ((not (consp x)) t)
                    ((member (car x) '(:parent :ancestor :ancestor-or-self :following-sibling
@@ -2845,7 +2892,7 @@
 (defun %stream-plain-path-p (s)
   "Is S, stamps peeled, an axis step or a path of axis steps (a leading
    `/' allowed): every predicate decided in a step as its node is matched,
-   no filter after the steps? (internal record plan-0717 H2)"
+   no filter after the steps? (internal record of 2026-12-02 H2)"
   (let ((s (%stream-unwrap s)))
     (and (consp s)
          (if (eq (car s) :path)
@@ -2860,7 +2907,7 @@
 (defun %stream-tee-outermost (s usage)
   "(:STREAM-OUTERMOST P) for S, fn:outermost(P) under absorption or copy
    with P a plain path (%STREAM-PLAIN-PATH-P), else NIL — see
-   %STREAM-TEE-KERNEL (internal record plan-0717 H2)."
+   %STREAM-TEE-KERNEL (internal record of 2026-12-02 H2)."
   (and (member usage '(:absorption :copy))
        (equal (%stream-sequence-function s) "outermost")
        (%stream-plain-path-p (first (xeval:call-args s)))
@@ -2871,7 +2918,7 @@
    each read their item only downward (%STREAM-SUBTREE-ONLY-P), a leading
    `! copy-of()' folded into the copy-of and an fn:outermost S walked as
    %STREAM-TEE-OUTERMOST under :COPY — else NIL. See %STREAM-TEE-KERNEL
-   (internal record plan-0717 H2)."
+   (internal record of 2026-12-02 H2)."
   (multiple-value-bind (s maps) (%stream-map-split k)
     (let* ((e1 (%stream-unwrap (first maps)))
            (rest (if (and (eq (%stream-fn-copy-kind e1) :copy-of)
@@ -2888,7 +2935,7 @@
   "A kernel equal in value to KERNEL, its results used under USAGE, that
    does not transmit (%STREAM-KERNEL-TRANSMITS-P), so that it can share
    one pass with other kernels (STREAM-PRECOMPUTE) — or NIL. Two
-   identities (internal record plan-0717 H2, the tee):
+   identities (internal record of 2026-12-02 H2, the tee):
      S ! copy-of()  is copy-of(S): XSLT 3.0 §18.3 fn:copy-of, `copy-of($input)
                     is equivalent to $input ! internal:copy-item(.)';
      S ! E1 … ! En  each Ei reading its item only downward
@@ -3075,7 +3122,7 @@
    2026-10-25) FOLDED is the parent with the kernel replaced by VAR and
    $zero by ACCUMULATOR, ZERO the $zero argument in the parent's stamps.
    PEEKS: the expression calls fn:has-children, which the door asks of the
-   context node before the walk (internal record plan-0721 H6)."
+   context node before the walk (internal record of 2026-12-02 H6)."
   kernel parent index usage rewritten var reason stamps fold folded outer
   accumulator zero peeks)
 
@@ -3088,7 +3135,7 @@
     (dolist (st (reverse (sk-stamps plan)) k)
       (setf k (list (first st) (second st) k)))))
 
-(defvar *stream-kernel-plans* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *stream-kernel-plans* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "IR object -> its STREAM-KERNEL-PLAN. A property of the IR.")
 
 (defun %stream-rewrite-ir (ir kernel var)
@@ -3425,7 +3472,7 @@
    the coercion of spec:xpath-40#id-range-expressions “Range
    Expressions”), is asked. Only `=': under `eq' a range of more than one
    item is XPTY0004 (XPath 3.1 §3.7.1 Value Comparisons), not a
-   membership. Until internal record plan-0435 the door took any CL number, and `eq', and
+   membership. Until internal record of 2026-11-22 the door took any CL number, and `eq', and
    a streamed `*[position() = 1.5 to 3]' selected two elements."
   (let ((range (and (consp p) (= (length p) 3) (eq (car p) :=)
                     (xeval::%call-named-p (second p) "position")
@@ -3463,7 +3510,7 @@
                             ((eq (car p) :and) (and a b))
                             (t (or a b)))))
                    ;; `position() = a to b' for integer literals — a
-                   ;; membership test (%STREAM-COUNTED-RANGE, internal record plan-0435)
+                   ;; membership test (%STREAM-COUNTED-RANGE, internal record of 2026-11-22)
                    ((%stream-counted-range p)
                     (let ((range (%stream-counted-range p)))
                       (<= (car range) count (cdr range))))
@@ -3521,7 +3568,7 @@
    step's input — what %SW-PREDS-OK hands %STREAM-EVAL-PREDICATE.
    `section[position() = 1 and sf:inspection(.) = false()]' was
    `positional predicate', the whole-document snapshot (function-5013,
-   internal record plan-0722 H5)."
+   internal record of 2026-12-03 H5)."
   (and (consp pred)
        (not (eq (car pred) :lookup-op))
        (%stream-ir-calls-p pred "position")
@@ -3533,7 +3580,7 @@
    cannot read the position, or one that reads it — a value known from the
    position alone, a position-only shape, or a motionless predicate that
    reads the candidate too (%STREAM-MOTIONLESS-POSITIONAL-PREDICATE-P,
-   internal record plan-0722 H5) — on a step whose positions the walker counts
+   internal record of 2026-12-03 H5) — on a step whose positions the walker counts
    (%STREAM-STEP-COUNTED-P, NESTED-P passed on, P3)?"
   (or (pattern-predicate-non-positional-p pred)
       (and (%stream-step-counted-p step nested-p)
@@ -3546,7 +3593,7 @@
        (some (lambda (p) (or (not (eq (%stream-position-predicate-value p 1) :unknown))
                              (%stream-step-position-only-p step p)
                              ;; its counters are what the predicate reads
-                             ;; as its position (internal record plan-0722 H5)
+                             ;; as its position (internal record of 2026-12-03 H5)
                              (%stream-motionless-positional-predicate-p p)))
              (cddr step))))
 
@@ -3586,7 +3633,7 @@
    before it kept, as %SW-PREDS-OK counts a step's (P3): XPath 3.1 §3.2.1
    Filter Expressions filters `the items returned by the base expression
    … applying the predicate to each item in turn', each predicate over
-   the one before's result. Until internal record plan-0712 one count, the base's, served
+   the one before's result. Until internal record of 2026-12-02 one count, the base's, served
    every predicate, and `tail(P)[position() mod 2 = 0]' — merged into one
    filter (%STREAM-MERGED-FILTER) — kept the base's even positions."
   (let ((counts (make-array (length filter-preds) :initial-element 0)) (passed 0))
@@ -3659,7 +3706,7 @@
    delivery is an item's atomized value; E1 — f(.) for f a function of
    the typed value — is evaluated as f($v) with $v that value, its
    results numbered for E2 … En (%STREAM-MAPPED-CONSUMER), as XPath 3.1
-   §3.15 Simple map operator (!) numbers each stage (internal record plan-0717 H5)."
+   §3.15 Simple map operator (!) numbers each stage (internal record of 2026-12-02 H5)."
   (let* ((var (make-symbol "STREAM-TYPED-VALUE"))
          (e1 (funcall restamp (xeval:make-call-ir (xeval:call-name (%stream-unwrap (first maps)))
                                                   (list :variable var))))
@@ -3683,10 +3730,12 @@
 
 (defun %stream-usage-consumer (fn usage)
   "FN behind USAGE's effect on an item delivered as it is: atomized under
-   :ABSORPTION, an open streamed element copied under :COPY (both read its
-   subtree, once), anything else passed on."
+   :ABSORPTION, its string value under :STRING-VALUE (fn:string's operand,
+   %STREAM-WALK-USAGE; internal record of 2026-12-05), an open streamed element copied under
+   :COPY (each reads its subtree, once), anything else passed on."
   (case usage
     (:absorption (lambda (item pos) (funcall fn (xeval::atomize item) pos)))
+    (:string-value (lambda (item pos) (funcall fn (%stream-string-value item) pos)))
     (:copy (lambda (item pos)
              (funcall fn (if (nav:stream-node-open-p item) (%stream-piece-copy item) item) pos)))
     (t fn)))
@@ -3720,9 +3769,9 @@
             (cl-xml-vocabularies/xnum::xnum-unwrap
              (xeval::atomize (first (select-items-list (eval-xpath-in-context ir ctx))))))))
     (case v
-      (:+inf sb-ext:double-float-positive-infinity)
-      (:-inf sb-ext:double-float-negative-infinity)
-      (t (and (realp v) (not (and (floatp v) (sb-ext:float-nan-p v))) v)))))
+      (:+inf host:double-float-positive-infinity)
+      (:-inf host:double-float-negative-infinity)
+      (t (and (realp v) (not (and (floatp v) (host:float-nan-p v))) v)))))
 
 (defun %stream-position-test (local args ctx)
   "The test on S's delivery count for LOCAL, a function that keeps items
@@ -4007,7 +4056,7 @@
    result, the 4.0 arity-2 form given the position); each delivery
    passed when $f is true of it. F&O 3.1 §16.2.2 fn:filter: `Returns
    those items from the sequence $seq for which the supplied function $f
-   returns true' (internal record plan-0731 H14)."
+   returns true' (internal record of 2026-12-03 H14)."
   (let ((f (first (select-items-list (eval-xpath-in-context (first args) ctx)))))
     (multiple-value-bind (keep pos-p)
         (cl-xml-vocabularies/fn::coerce-to-versioned-callback f 1 2 :boolean :boolean?)
@@ -4101,9 +4150,11 @@
    descendant step's restarted when it is activated (%SW-ACTIVATE, P3).
    OUTERMOST: the kernel was (:STREAM-OUTERMOST S) (%STREAM-TEE-KERNEL):
    a match below one of the walker's own open captures is not a result
-   (%SW-ENTER; internal record plan-0717 H2)."
+   (%SW-ENTER; internal record of 2026-12-02 H2). STRINGS: its absorption delivers each node's
+   string value, not its typed value — the kernel is fn:string's operand
+   (%STREAM-WALK-USAGE, %SW-ABSORBED; internal record of 2026-12-05)."
   steps n positional usage fn deferred env (pos 0) results finishes (flushed 0) origins
-  combine attrs dcounts outermost)
+  combine attrs dcounts outermost strings)
 
 (defun %stream-restamp (e namespaces default-ns)
   "E wrapped again in the two static facts its name tests read — the
@@ -4239,7 +4290,7 @@
         ((and (consp ir) (eq (car ir) :filter))
          (%stream-walker-chain (second ir) usage fn env ctx namespaces default-ns (cddr ir)))
         ;; a map reading each item's typed value over an S whose items may
-        ;; nest: S absorbed, E1 on each atomized item (internal record plan-0717 H5)
+        ;; nest: S absorbed, E1 on each atomized item (internal record of 2026-12-02 H5)
         ((and (consp ir) (eq (car ir) :simple-map)
               (multiple-value-call #'%stream-absorbed-map-p (%stream-map-split ir)))
          (multiple-value-bind (s maps) (%stream-map-split ir)
@@ -4330,7 +4381,10 @@
            ;; walked, the walker told to keep the outermost matches
            (outermost (and (consp (first chain)) (eq (car (first chain)) :stream-outermost)))
            (ir (if outermost (%stream-unwrap (second (first chain))) (first chain)))
-           (usage (second chain))
+           ;; :STRING-VALUE, the walk's own usage for fn:string's operand
+           ;; (%STREAM-WALK-USAGE), is an absorption delivering string values
+           (strings (eq (second chain) :string-value))
+           (usage (if strings :absorption (second chain)))
            (fn (third chain))
            (steps (coerce
                    (mapcar (lambda (s)
@@ -4367,7 +4421,7 @@
                      (map 'vector #'%sw-counters steps))
        :combine (cond ((eq (car ir) :climbing) :climbing)
                       ((%stream-set-kernels-p ir) (car ir)))
-       :usage usage :env env
+       :usage usage :strings strings :env env
        :fn fn
        :finishes (fourth chain)
        :origins (fifth chain)
@@ -4394,6 +4448,25 @@
       (setf (fill-pointer results) 0
             (sw-flushed w) 0))))
 
+(defun %stream-string-value (item)
+  "ITEM as fn:string reads it: a node's string value (NAV:STRING-VALUE), an
+   atomic value as it is, which fn:string casts itself."
+  (if (nav:node-p item) (nav:string-value item) item))
+
+(defun %sw-absorbed (w x &optional (text nil text-p))
+  "What W's absorption delivers for X, every absorption of the walker's
+   asking here: X's string value when W reads string values (SW-STRINGS,
+   fn:string's operand; TEXT, given, being X's captured text, which is
+   that string value), else its atomized typed value — through its
+   annotation from TEXT when given (NAV:ANNOTATION-TYPED-VALUE), as
+   TYPED-VALUE-OF would answer had X not been consumed (W3a). XSLT 3.0
+   §19.3 Operand Roles: `Examples are constructs that atomize their
+   operands, or that obtain the string value of a supplied node'
+   (internal record of 2026-12-05)."
+  (cond ((sw-strings w) (if text-p text (%stream-string-value x)))
+        (text-p (xeval::atomize-typed-value x (or (nav:annotation-typed-value x text) text)))
+        (t (xeval::atomize x))))
+
 (defun %sw-absorb (w value)
   (vector-push-extend value (sw-results w))
   (%sw-flush w))
@@ -4409,7 +4482,7 @@
   "An attribute, or a text/comment/pi node matched as the final step:
    nothing to consume, every usage is immediate."
   (case (sw-usage w)
-    (:absorption (%sw-absorb w (xeval::atomize x)))
+    (:absorption (%sw-absorb w (%sw-absorbed w x)))
     (:copy (%sw-absorb w x))
     (t (%sw-deliver-now w x))))
 
@@ -4511,7 +4584,7 @@
                    (eval-xpath-in-context (aref steps j)
                                           (establish-focus ctx c :position 1 :size 1))))
          (if (sw-deferred w)
-             (%sw-absorb w (if (eq (sw-usage w) :absorption) (xeval::atomize v) v))
+             (%sw-absorb w (if (eq (sw-usage w) :absorption) (%sw-absorbed w v) v))
              (%sw-deliver-now w v)))
        (values child-fronts nil))
       (t
@@ -4615,16 +4688,16 @@
 
 (defun %sw-finish-capture (w slot cap node)
   "NODE's subtree has been read: its capture CAP fills SLOT. An absorbed
-   NODE is atomized from the text captured — its typed value through its
-   annotation (NAV:ANNOTATION-TYPED-VALUE given that text), as TYPED-VALUE-
-   OF would answer had the node not been consumed. Until 2026-10-21 (W3a)
-   it was xs:untypedAtomic whatever a validating stream had annotated:
-   atomization from text events, `sum(.//g:value)' over a validated list
-   of decimals failed FORG0001."
+   NODE is given what %SW-ABSORBED makes of the text captured: its typed
+   value through its annotation (NAV:ANNOTATION-TYPED-VALUE given that
+   text), as TYPED-VALUE-OF would answer had the node not been consumed, or
+   the text itself, its string value, for fn:string (internal record of 2026-12-05). Until
+   2026-10-21 (W3a) it was xs:untypedAtomic whatever a validating stream
+   had annotated: atomization from text events, `sum(.//g:value)' over a
+   validated list of decimals failed FORG0001."
   (setf (aref (sw-results w) slot)
         (if (eq (sw-usage w) :absorption)
-            (let ((text (get-output-stream-string (cdr cap))))
-              (xeval::atomize-typed-value node (or (nav:annotation-typed-value node text) text)))
+            (%sw-absorbed w node (get-output-stream-string (cdr cap)))
             (let ((nav:*sink* (cdr cap)))
               (nav:sink-end-element)
               ;; fn:copy-of's copy of an element is PARENTLESS (XSLT 3.0
@@ -4640,7 +4713,7 @@
    one of an OUTERMOST walker's own open CAPTURES (%STREAM-TEE-KERNEL): F&O
    3.1 §13.9 fn:outermost keeps no node with another of its nodes as an
    ancestor. The node's text and events still reach that capture, and its
-   subtree is still read (internal record plan-0717 H2)."
+   subtree is still read (internal record of 2026-12-02 H2)."
   (multiple-value-bind (child-fronts final) (%sw-match w c fronts counts root-p ctx)
     (values child-fronts (if (and (sw-outermost w) captures) nil final))))
 
@@ -4648,7 +4721,7 @@
   "Does W take C, the context node (ROOT-P), whole — a final match with
    nothing to walk below it — rather than capture it? Not an element
    under fn:copy-of or fn:snapshot (SW-ORIGINS): that is captured as any
-   match is, its copy paired with it (internal record plan-0721 H8). Split out of
+   match is, its copy paired with it (internal record of 2026-12-02 H8). Split out of
    %SW-ENTER to keep it under the CC ratchet."
   (and root-p final (null child-fronts)
        (not (and (eq (nav:stn-kind c) :element) (sw-origins w)))))
@@ -4663,7 +4736,7 @@
    snapshot (a later read of the node answers from it), or handed over —
    except an element under fn:copy-of or fn:snapshot (SW-ORIGINS), which
    is captured as any match is, its copy paired node by node with it, so
-   its accumulator values are its own (XSLT 3.0 §18.3; internal record plan-0721 H8)."
+   its accumulator values are its own (XSLT 3.0 §18.3; internal record of 2026-12-02 H8)."
   (let ((element-p (eq (nav:stn-kind c) :element))
         (child-states '()) (pending '()))
     (dolist (st states)
@@ -4674,10 +4747,10 @@
             (cond
               ;; ... but an element fn:copy-of or fn:snapshot copies is
               ;; captured as any other, its copy paired with it
-              ;; (copy-accumulators=yes; internal record plan-0721 H8)
+              ;; (copy-accumulators=yes; internal record of 2026-12-02 H8)
               ((%sw-whole-at-root-p w c root-p final child-fronts)
                (case (sw-usage w)
-                 (:absorption (%sw-absorb w (xeval::atomize c)))
+                 (:absorption (%sw-absorb w (%sw-absorbed w c)))
                  (:copy (%sw-absorb w (if (nav:stream-node-open-p c)
                                           (stream-snapshot c (transform-context-stylesheet ctx))
                                           c)))
@@ -4759,6 +4832,22 @@
     (stream-walk kernel node ctx usage (lambda (item pos) (declare (ignore pos)) (push item acc)))
     (nreverse acc)))
 
+(defun %stream-sink-id-kind (attribute &optional (kind (nav:node-id-kind attribute)))
+  "Mark the copy of the streamed ATTRIBUTE, just written to NAV:*SINK*'s open element, with
+   its is-id / is-idrefs KIND (by default NAV:NODE-ID-KIND: a DTD ID, internal record of 2026-12-08; from
+   %STREAM-SINK-ANNOTATIONS, what %COPIED-ATTRIBUTE-CARRY says the copy keeps — a validated
+   stream's xs:ID under strip, internal record of 2026-12-09), when the sink builds a piece tree — the walker's
+   :COPY / :COPY-OF captures and an element snapshot. None under XQuery's strip, as
+   %COPIED-ATTRIBUTE-CARRY keeps none.
+   spec:xslt-30#validating-using-validation-attribute “25.4.1.1”, preserve: `In the case of
+   xsl:copy-of, all the nodes that are copied will retain their type annotations unchanged.
+   The values of their nilled, is-id and is-idrefs properties are also unchanged.'"
+  (let ((pb (nav:open-piece-builder nav:*sink*)))
+    (when (and pb kind (not (eq nav:*construction-strips-annotations* :xquery)))
+      (nav:mark-current-attribute-id-kind pb (nav:namespace-uri attribute)
+                                          (nav:local-name attribute)
+                                          kind))))
+
 ;;; ------------------------------------------------------------------
 ;;; The snapshot: the degrade, bounded by the subtree and counted
 ;;; ------------------------------------------------------------------
@@ -4784,17 +4873,22 @@
       (nav:sink-annotation (if ancestor
                                (load-time-value (cons "http://www.w3.org/2001/XMLSchema" "anyType") t)
                                (validated node))))
+    ;; each attribute as %COPIED-ATTRIBUTE-CARRY, the tree's rule, says: its annotation
+    ;; where the copy preserves, else the is-id / is-idrefs a DTD or its annotation gives
+    ;; (internal record of 2026-12-09: under strip a validated xs:ID was no ID)
     (dolist (a attributes)
-      (let ((ann (validated a)))
-        (when ann
-          (nav:sink-annotation ann (cons (nav:namespace-uri a) (nav:local-name a))))))))
+      (multiple-value-bind (ann kind) (%copied-attribute-carry a (not nav:*copy-strips-annotations*))
+        (cond (ann
+               (nav:sink-annotation ann (cons (nav:namespace-uri a) (nav:local-name a))))
+              (kind
+               (%stream-sink-id-kind a kind)))))))
 
 (defun %stream-attribute-parts (attribute)
   "(values URI LOCAL PREFIX VALUE) of ATTRIBUTE, one of a streamed element's: a
    stream attribute, or one its schema gives by default, which a validated
    stream's element has among them (DOM:*DEFAULT-ATTRIBUTE-MATERIALIZER*) and no
    event carried. Each copy of a streamed element asked every attribute for a
-   stream attribute's slots until internal record plan-0753, and raised a TYPE-ERROR on the
+   stream attribute's slots until internal record of 2026-12-04, and raised a TYPE-ERROR on the
    second kind."
   (if (nav:stream-attribute-p attribute)
       (values (nav:namespace-uri attribute) (nav:local-name attribute)
@@ -4990,7 +5084,7 @@
    xsl:map-entry), PARTS the same sub-forms bare, in order. NIL when IR
    is no such constructor or none of its parts consumes. The one owner of
    that reading, for the expression door (%STREAM-MAP-CTOR-DOOR) and a
-   group body (%STREAM-GROUP-MAP-CTOR-EXPANSION, internal record plan-0717 H8)."
+   group body (%STREAM-GROUP-MAP-CTOR-EXPANSION, internal record of 2026-12-02 H8)."
   (let ((m (%stream-unwrap ir)) (consuming '()))
     (when (and (consp m) (eq (car m) :map-ctor) (cdr m) (every #'consp (cdr m)))
       (loop for (k . v) in (cdr m)
@@ -5030,7 +5124,7 @@
    — `it is possible to compute multiple map entries in a single pass of
    the streamed input document'; XSLT 3.0 §19.8.4.24 Streamability of
    xsl:map-entry: the key's usage absorption, the select's navigation, so
-   a consuming value must be grounded. Until internal record plan-0712 H8 a constructor
+   a consuming value must be grounded. Until internal record of 2026-12-02 H8 a constructor
    with more than one consuming entry had no single consuming kernel: the
    whole-document snapshot."
   (multiple-value-bind (ops parts) (%stream-map-ctor-parts ir ctx)
@@ -5052,7 +5146,7 @@
    and evaluates only the chosen branch, an expression of its own, through
    the door (%STREAM-UNSNAPSHOTTED-VALUE): XPath 3.1 §3.12 Conditional
    Expressions returns the chosen branch's value and evaluates no other
-   (internal record plan-0721 H16)."
+   (internal record of 2026-12-02 H16)."
   (let ((inner (%stream-unwrap ir)))
     (and (consp inner) (eq (car inner) :if) (= (length inner) 4)
          (eq (stream-sweep (%stream-restamped-node ir (second inner) (second inner)) ctx)
@@ -5062,10 +5156,10 @@
   "IR's value over NODE where PLAN would take the snapshot but IR is a
    call on a stylesheet function over the context node (%STREAM-FOCUS-
    CALL-PLAN-P: the call evaluated with the node, its body's focus;
-   internal record plan-0721 H5) or a conditional with a motionless test
+   internal record of 2026-12-02 H5) or a conditional with a motionless test
    (%STREAM-DECIDED-IF-P: the test decided by the evaluator's own effective
    boolean value, then the chosen branch, restamped, through the door;
-   internal record plan-0721 H16)."
+   internal record of 2026-12-02 H16)."
   (if (%stream-focus-call-plan-p plan ir ctx)
       (progn (note-stream-door :function-focus)
              (%stream-splice-eval ir 'stream-focus-call nil node ctx))
@@ -5082,7 +5176,7 @@
    whole expression answers through the caller's declared usage
    (*STREAM-USAGE*). Any shape or usage this file does not stream takes
    the counted snapshot. A map constructor whose consuming entries are
-   computed in one pass answers first (%STREAM-MAP-CTOR-DOOR, internal record plan-0712)."
+   computed in one pass answers first (%STREAM-MAP-CTOR-DOOR, internal record of 2026-12-02)."
   (multiple-value-bind (value ok) (%stream-map-ctor-door ir ctx)
     (when ok (return-from streamed-eval-xpath value)))
   (let* ((node (transform-context-context-node ctx))
@@ -5102,7 +5196,7 @@
        (eval-xpath-in-context ir ctx))
       ;; a stylesheet function called on the context node, a conditional
       ;; decided first: what the plan would snapshot, evaluated otherwise
-      ;; (internal record plan-0721 H5, H16)
+      ;; (internal record of 2026-12-02 H5, H16)
       ((and (or (sk-reason plan) (not (member usage '(:absorption :inspection :copy))))
             (or (%stream-focus-call-plan-p plan ir ctx) (%stream-decided-if-p ir ctx)))
        (%stream-unsnapshotted-value plan ir node ctx))
@@ -5119,10 +5213,10 @@
       (t
        (note-stream-door (if (sk-parent plan) :splice :kernel))
        ;; fn:has-children of the node, asked by the rest of the
-       ;; expression after the walk, decided now (internal record plan-0721 H6)
+       ;; expression after the walk, decided now (internal record of 2026-12-02 H6)
        (when (sk-peeks plan) (nav:stream-has-children-p node))
        (multiple-value-bind (consume finish) (%stream-splice-consumer plan node ctx)
-         (stream-walk (%sk-walk-kernel plan) node ctx usage consume)
+         (stream-walk (%sk-walk-kernel plan) node ctx (%stream-walk-usage plan usage) consume)
          (funcall finish))))))
 
 ;;; ------------------------------------------------------------------
@@ -5157,7 +5251,7 @@
                    '(("copy-of" . :copy-of) ("snapshot" . :snapshot))
                    :test #'string=))))
 
-(defvar *stream-snapshot-irs* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *stream-snapshot-irs* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "A select's IR → its snapshot(select) IR (%STREAM-SNAPSHOT-IR), one per
    select, so the kernel plan cached by IR identity is made once.")
 
@@ -5166,7 +5260,7 @@
    %STREAM-UNWRAP peels), so the walk takes it as fn:snapshot over a
    walked kernel (%STREAM-COPY-OF-ARG; S1). XSLT 3.0 §18.4 fn:snapshot:
    `snapshot($input) is equivalent to $input ! internal:snapshot-item(.)'
-   (internal record plan-0717 H5)."
+   (internal record of 2026-12-02 H5)."
   (or (gethash ir *stream-snapshot-irs*)
       (setf (gethash ir *stream-snapshot-irs*)
             (labels ((wrap (x)
@@ -5181,8 +5275,8 @@
   "Does the walk take fn:snapshot(SELECT-IR) whole, over CTX's open
    streamed node — a kernel with no parent, no reason against it? Then
    the snapshot a collected selection keeps (XSLT 3.0 §18.4) is the
-   walk's own, grafted item by item (S1), not the context's (internal record plan-0721
-   H13; internal record plan-0717 R2's `xsl:sequence of streamed nodes collected')."
+   walk's own, grafted item by item (S1), not the context's (internal record of 2026-12-02
+   H13; internal record of 2026-12-02 R2's `xsl:sequence of streamed nodes collected')."
   (let ((plan (stream-kernel-plan (%stream-snapshot-ir select-ir) ctx)))
     (and (sk-kernel plan) (not (eq (sk-kernel plan) :drain))
          (null (sk-reason plan)) (null (sk-parent plan))
@@ -5203,7 +5297,7 @@
    §19.8.1's table, `[N, N, …]') — is answered by the select's own posture:
    grounded, the typing kernel's (STREAM-POSTURE), when what it delivers
    holds no streamed node, so a member's copies kept in an array are
-   (internal record plan-0712 H7: until then `shape square-array', the whole-document
+   (internal record of 2026-12-02 H7: until then `shape square-array', the whole-document
    snapshot)."
   (let ((plan (stream-kernel-plan select-ir ctx)))
     (and (null (sk-reason plan))
@@ -5235,7 +5329,7 @@
     (cond ((not (consp k)) nil)
           ((%stream-copy-of-arg k) t)
           ((eq (car k) :filter) (%stream-kernel-copies-p (second k)))
-          ;; a map over copies whose operands read only the copy (internal record plan-0717 H2)
+          ;; a map over copies whose operands read only the copy (internal record of 2026-12-02 H2)
           ((eq (car k) :simple-map)
            (multiple-value-bind (s maps) (%stream-map-split k)
              (and (%stream-kernel-copies-p s) (every #'%stream-subtree-only-p maps))))
@@ -5287,7 +5381,7 @@
    STREAM-WALK). A shape the walk does not evaluate is the expression
    door's value when it is grounded, else the subtree snapshot's, counted
    (%STREAM-UNWALKED-ITEMS)."
-  ;; fn:current() at the select's outer focus is `.' (internal record plan-0721 H11)
+  ;; fn:current() at the select's outer focus is `.' (internal record of 2026-12-02 H11)
   (setf select-ir (%stream-current-as-dot select-ir ctx))
   ;; A COMMA SEQUENCE with one consuming operand — `x/@v, $extra/@v',
   ;; `$extra, /a/b' — delivers its operands in order: a motionless one
@@ -5319,7 +5413,7 @@
               (dolist (item (select-items-list (eval-xpath-in-context op ctx)))
                 (funcall fn item (incf pos) -1)))))
       (return-from stream-select-items nil)))
-  ;; CLIMBING-OK: the caller reads each item where it stands (internal record plan-0731 H11)
+  ;; CLIMBING-OK: the caller reads each item where it stands (internal record of 2026-12-03 H11)
   (let* ((normalized (%stream-normalize-focus-calls (%stream-self-copies select-ir)))
          (reason (stream-kernel-unsupported normalized climbing-ok)))
     (if reason
@@ -5340,7 +5434,7 @@
    stands, so a climbing select may hand its open ancestors over: XSLT
    3.0 §19.8.4.18 Streamability of xsl:for-each, `The sweep of the
    instruction is the wider of the sweep of the select expression and the
-   sweep of the contained sequence constructor' (internal record plan-0731 H11)."
+   sweep of the contained sequence constructor' (internal record of 2026-12-03 H11)."
   (multiple-value-bind (operands reason) (stream-branch-operands body ctx)
     (and (null reason) (null operands))))
 
@@ -5352,7 +5446,7 @@
    *STREAM-PRECOMPUTED*, %STREAM-GROUP-RUN) emits that output instead.
    BODY, xsl:for-each's sequence constructor: when it is motionless
    (%STREAM-MOTIONLESS-BODY-P) a climbing select is walked, each item
-   read where it stands (XSLT 3.0 §19.8.4.18; internal record plan-0731 H11)."
+   read where it stands (XSLT 3.0 §19.8.4.18; internal record of 2026-12-03 H11)."
   (let ((out (and *stream-precomputed* (gethash select-ir *stream-precomputed*))))
     (when (stream-group-output-p out)
       (return-from map-selected-items (%stream-emit-group-output out))))
@@ -5365,6 +5459,53 @@
               for pos from 1
               do (funcall fn item pos size)))))
 
+(defun %stream-append-attribute (builder attribute)
+  "The deep copy of ATTRIBUTE, one of a streamed element's (or a streamed attribute copied
+   alone), into BUILDER. One that answers is-id or is-idrefs (NAV:NODE-ID-KIND: a DTD ID,
+   internal record of 2026-12-08) or carries a validated stream's annotation (an xs:ID's is-id is its annotation's,
+   internal record of 2026-12-09) is copied by APPEND-COPIED-ATTRIBUTE, the tree's door, so it keeps what
+   %COPIED-ATTRIBUTE-CARRY says a copy does — the annotation where the copy preserves
+   (NAV:*COPY-STRIPS-ANNOTATIONS* unset), else the is-id / is-idrefs the annotation implies;
+   every other attribute, nearly all of them, goes by its parts (%STREAM-ATTRIBUTE-PARTS), with
+   no string made of its name.
+   spec:xslt-30#copy-of “11.9.2 Deep Copy”: `The values of the is-id, is-idrefs, and nilled
+   properties of the new element depend on the values of the validation and type attributes, as
+   defined in 25.4 Validation.'; spec:xslt-30#validating-using-validation-attribute “25.4.1.1”,
+   preserve: `In the case of xsl:copy-of, all the nodes that are copied will retain their type
+   annotations unchanged. The values of their nilled, is-id and is-idrefs properties are also
+   unchanged.'; spec:xslt-30#stripping-annotations, strip: `The values of the is-id and
+   is-idrefs properties are not changed.' Until internal record of 2026-12-08 STREAM-COPY-ITEM and
+   %STREAM-OPEN-ELEMENT-COPY wrote the name and value only, and a streamed DTD ID copied by
+   xsl:copy-of was no ID (internal record of 2026-12-08); until internal record of 2026-12-09 a validated stream's xs:ID was no ID
+   after it, nor kept its annotation under preserve (internal record of 2026-12-09 s1/table.md)."
+  (if (or (nav:node-id-kind attribute)
+          (let ((ann (nav:type-annotation attribute)))
+            (and ann (not (eq ann (nav:default-type-annotation attribute))))))
+      (append-copied-attribute builder attribute (not nav:*copy-strips-annotations*))
+      (multiple-value-call #'append-attribute builder (%stream-attribute-parts attribute))))
+
+(defun %stream-carry-element-annotation (node builder)
+  "The copy of the streamed element NODE, just opened in BUILDER by %STREAM-OPEN-ELEMENT-COPY,
+   takes NODE's validated annotation when the copy preserves — no NAV:*COPY-STRIPS-ANNOTATIONS*,
+   no enclosing NAV:*CONSTRUCTION-STRIPS-ANNOTATIONS* — on the piece sink, as door 2's sink
+   (%STREAM-SINK-ANNOTATIONS) says it and the tree's deep copy (%PB-CARRY-ANNOTATION) keeps it;
+   an annotation that is its kind's unvalidated default (an EQ test) is not said, so an
+   unvalidated stream's copy is unchanged. An xs:ID-typed element then has is-id by it.
+   spec:xslt-30#validating-using-validation-attribute “25.4.1.1”, preserve: `In the case of
+   xsl:copy-of, all the nodes that are copied will retain their type annotations unchanged. The
+   values of their nilled, is-id and is-idrefs properties are also unchanged.'
+   spec:xslt-30#built-in-templates-deep-copy “6.7.2”: the rule is `<xsl:copy-of select=\".\"
+   validation=\"preserve\"/>'. Until internal record of 2026-12-09 (decision of 2026-12-09) door 1 wrote the element by name
+   alone, so the streamed deep-copy rule's copy of a validated element was xs:untyped and an
+   xs:ID-typed element no ID. Under strip nothing is said here: the is-id a stripped element
+   keeps is internal record of 2026-12-09's question, not this rule."
+  (unless (or nav:*copy-strips-annotations* nav:*construction-strips-annotations*)
+    (let ((ann (nav:type-annotation node)))
+      (when (and ann (not (eq ann (nav:default-type-annotation node))))
+        (let ((pb (nav:open-piece-builder builder)))
+          (when pb
+            (nav:annotate-current-element pb (car ann) (cdr ann))))))))
+
 ;;; ------------------------------------------------------------------
 ;;; Copying a streamed node into a result builder
 ;;; ------------------------------------------------------------------
@@ -5372,6 +5513,7 @@
 (defun %stream-open-element-copy (node builder top-p)
   (let ((prefix (nav:stn-prefix node)))
     (append-element builder (nav:stn-uri node) (nav:stn-local node) prefix)
+    (%stream-carry-element-annotation node builder)
     (if top-p
         (when *copy-namespaces*
           (copy-namespace-nodes builder (nav:in-scope-namespace-bindings node) prefix))
@@ -5379,7 +5521,7 @@
               unless (and (zerop (length u)) (%stream-no-default-around-p node))
                 do (append-namespace builder p u)))
     (dolist (a (nav:attributes node))
-      (multiple-value-call #'append-attribute builder (%stream-attribute-parts a)))))
+      (%stream-append-attribute builder a))))
 
 (defun %stream-no-default-around-p (node)
   "Has the parent of the streamed element NODE no default namespace? An
@@ -5420,8 +5562,7 @@
             (append-processing-instruction builder (nav:local-name item)
                                            (nav:string-value item)))))
         ((nav:stream-attribute-p item)
-         (append-attribute builder (nav:namespace-uri item) (nav:local-name item)
-                           (nav:sta-prefix item) (nav:sta-value item)))
+         (%stream-append-attribute builder item))
         (t (emit-result-sequence builder (list item)))))
 
 ;;; ------------------------------------------------------------------
@@ -5469,7 +5610,7 @@
         :navigation)))
 
 ;;; ------------------------------------------------------------------
-;;; A group body's iterating instructions (internal record plan-0002 S2)
+;;; A group body's iterating instructions (internal record of 2026-10-26 S2)
 ;;; ------------------------------------------------------------------
 ;;;
 ;;; Two of the refused heads can join a streamed group body after all.
@@ -5511,7 +5652,7 @@
    in population order — document order for a streamed population — so
    the except (XPath 3.1 §3.4.2: the first operand's nodes not in the
    second, in document order) is every member but the first:
-   current-group()[position() gt 1] (internal record plan-0717 H16)."
+   current-group()[position() gt 1] (internal record of 2026-12-02 H16)."
   (and (consp k) (eq (car k) :except) (= (length k) 3)
        (%stream-current-group-call-p (%stream-unwrap (second k)))
        (equal (%stream-unwrap (third k)) '(:context-item))))
@@ -5569,10 +5710,10 @@
    xsl:result-document, xsl:document set it; a plain list (a body) and the
    branching instructions keep it; every other instruction clears it."
   (cond ((not (keywordp head)) content)
-        ;; an xsl:copy's body is its copy's content too (internal record plan-0717 H12)
+        ;; an xsl:copy's body is its copy's content too (internal record of 2026-12-02 H12)
         ((member head '(:literal-result-element :xsl-element :result-document :document :copy)) t)
         ;; a fork's branches too: its result is their concatenation
-        ;; (internal record plan-0717 H13)
+        ;; (internal record of 2026-12-02 H13)
         ((member head '(:choose :when :otherwise :if :sequence :fork)) content)
         (t nil)))
 
@@ -5595,7 +5736,7 @@
    (XPath 3.1 §3.3.2: the predicate's focus is the group's sequence)."
   (let ((k (%stream-unwrap select)))
     (cond ((%stream-group-except-first-p k)
-           ;; every member but the group's initial item (internal record plan-0717 H16)
+           ;; every member but the group's initial item (internal record of 2026-12-02 H16)
            (> gpos 1))
           ((not (eq (car k) :filter)) t)
           (t (let ((sub (establish-focus ctx item :position gpos :size -1)))
@@ -5673,7 +5814,7 @@
    `not automatically copied', and the sequence constructor keeps the
    instruction's focus; XSLT 3.0 §19.8.4.12 Streamability of xsl:copy gives
    that item usage inspection. It changes no focus, so the walk goes
-   through it, its body a node constructor's content (internal record plan-0717 H12)."
+   through it, its body a node constructor's content (internal record of 2026-12-02 H12)."
   (and xeval::*stream-current-group*
        (eq (car form) :copy)
        (consp (cdr form)) (consp (cddr form)) (consp (cdddr form))
@@ -5686,7 +5827,7 @@
    it stands and its items have no subtree (XSLT 3.0 §19.8.1: `the entire
    subtree of nodes such as text nodes is available without reading further
    data'), so it consumes nothing: no operand, run when the body is; its
-   with-params are walked as operands (internal record plan-0717 H16)."
+   with-params are walked as operands (internal record of 2026-12-02 H16)."
   (and xeval::*stream-current-group*
        (eq (car form) :apply-templates)
        (consp (second form))
@@ -5703,7 +5844,7 @@
    template current-group() and current-grouping-key() are absent too
    (XSLT 3.0 §14.2, §14.3): the call reads nothing streamed but its
    with-params, which the fan-out walks as operands; it runs where its
-   instruction runs (internal record plan-0731 H8: until then `a fan-out branch with
+   instruction runs (internal record of 2026-12-03 H8: until then `a fan-out branch with
    call-template', si-fork-113 -114)."
   (and (eq (car form) :call-template)
        (let ((tmpl (called-template (second form) (transform-context-stylesheet ctx))))
@@ -5718,7 +5859,7 @@
    grounded and the widest sweep of the xsl:map-entry children' — each
    entry a branch, as an xsl:fork's are (XSLT 3.0 §19.8.4.20), so the
    group body's walk goes through it, its entries' operands the body's
-   own (internal record plan-0731 H9; xsl:fork's walk-through, internal record plan-0717 H13)."
+   own (internal record of 2026-12-03 H9; xsl:fork's walk-through, internal record of 2026-12-02 H13)."
   (and xeval::*stream-current-group*
        (eq (car form) :map)
        (consp (cdr form)) (listp (second form)) (second form)
@@ -5727,12 +5868,12 @@
 (defun %stream-group-walk-through-p (form ctx)
   "Is FORM, one of +STREAM-FAN-OUT-REFUSED-HEADS+, one a streamed group
    body walks through rather than refuses: an xsl:copy with no select
-   (%STREAM-FOCUS-KEEPING-COPY-P, internal record plan-0717 H12), an xsl:fork, whose
-   operands are the body's own (XSLT 3.0 §19.8.4.20, internal record plan-0717 H13), an
+   (%STREAM-FOCUS-KEEPING-COPY-P, internal record of 2026-12-02 H12), an xsl:fork, whose
+   operands are the body's own (XSLT 3.0 §19.8.4.20, internal record of 2026-12-02 H13), an
    xsl:apply-templates over the context item's childless items
-   (%STREAM-LEAF-APPLY-P, internal record plan-0717 H16)? Or, in any branch, an
+   (%STREAM-LEAF-APPLY-P, internal record of 2026-12-02 H16)? Or, in any branch, an
    xsl:call-template on a template whose focus is absent
-   (%STREAM-ABSENT-FOCUS-CALL-P, internal record plan-0731 H8)."
+   (%STREAM-ABSENT-FOCUS-CALL-P, internal record of 2026-12-03 H8)."
   (or (%stream-focus-keeping-copy-p form)
       (and xeval::*stream-current-group* (eq (car form) :fork))
       (%stream-entries-map-p form)
@@ -5747,7 +5888,7 @@
    The select expression (usage navigation)'. (:map-entry KEY SELECT
    BODY): the key is converted to xs:anyAtomicType by the function
    conversion rules (XSLT 3.0 §21.3 Map Instructions), so the door's
-   atomized values are what it receives; until internal record plan-0722 H7 the key was
+   atomized values are what it receives; until internal record of 2026-12-03 H7 the key was
    navigation, a snapshot of the item (si-map-006)."
   (if (and (eq head :map-entry) (= index 0)) :absorption usage))
 
@@ -5757,7 +5898,7 @@
    (IR . USAGE), in order — or the REASON the branch cannot join the
    fan-out (+STREAM-FAN-OUT-REFUSED-HEADS+). Found by the compiler's
    stamps: every operand is one; the walk never enters one. Two refused
-   heads join (internal record plan-0002 S2): an instruction over a GROUNDED select
+   heads join (internal record of 2026-10-26 S2): an instruction over a GROUNDED select
    (%STREAM-GROUNDED-INSTRUCTION-P), whose consuming select (usage
    :copy) and with-params are operands; and, in a group body, one over
    the members (%STREAM-GROUP-INSTRUCTION-P), an operand of usage
@@ -5803,7 +5944,7 @@
                                    (i 0 (1+ i)))
                                   ((not (consp tail)))
                                 (walk (car tail) (%stream-branch-operand-usage head i u) c)))))))))
-      ;; CONTENT: the branch's own result is a node's content (internal record plan-0717 H14)
+      ;; CONTENT: the branch's own result is a node's content (internal record of 2026-12-02 H14)
       (walk branch :navigation content))
     (values (nreverse operands) reason)))
 
@@ -5814,7 +5955,7 @@
    Try/Catch, `The xsl:try instruction can be used to trap dynamic errors
    occurring within the expression it wraps', and a branch's xsl:try
    wraps its operand, which the pass evaluated before the branch ran
-   (si-fork-007, internal record plan-0717 H2)."
+   (si-fork-007, internal record of 2026-12-02 H2)."
   condition)
 
 (defun %stream-precomputed-value (value)
@@ -5831,7 +5972,7 @@
    that does not (%STREAM-TEE-KERNEL) — a copy of PLAN walking that
    kernel instead. Only the kernel the walker walks changes: the plan's
    splice (SK-REWRITTEN), fold and variable read the kernel's values,
-   which are the same. A kernel alone keeps its transmission (internal record plan-0717
+   which are the same. A kernel alone keeps its transmission (internal record of 2026-12-02
    H2, the tee)."
   (let ((k (sk-kernel plan))
         (usage (if (sk-parent plan) (sk-usage plan) op-usage)))
@@ -5851,7 +5992,7 @@
    Roles: `The usage of an operand role is relevant only when the value of
    an operand supplied in that role is a node, or a sequence that contains
    nodes'; the door's absorption atomizes, the identity on atomic values
-   (internal record plan-0731 H9: an xsl:variable's or xsl:map-entry's select over
+   (internal record of 2026-12-03 H9: an xsl:variable's or xsl:map-entry's select over
    current-group() was `usage navigation of a kernel under path in a
    group body', si-group-049, si-fork-812 -813)."
   (if (and (eq (cdr op) :navigation) (%stream-atomic-step-p (%stream-unwrap (car op))))
@@ -5862,7 +6003,7 @@
   "The usage a fan-out operand OP's kernel is walked under: its parent's,
    else the operand's own — and fn:copy-of's copies, which navigation
    would refuse, kept as they are under :COPY (G13), as the expression door
-   keeps them (STREAMED-EVAL-XPATH; internal record plan-0717 H2)."
+   keeps them (STREAMED-EVAL-XPATH; internal record of 2026-12-02 H2)."
   (let ((u (if (sk-parent plan) (sk-usage plan) (cdr op))))
     (if (and (eq u :navigation) (%stream-kernel-copies-p (sk-kernel plan)))
         :copy
@@ -5873,7 +6014,7 @@
    %STREAM-SPLICE-CONSUMER's, but a dynamic error is kept as the value —
    a STREAM-DEFERRED-ERROR, raised where the operand's instruction reads it
    — not raised in the one pass: the consumer stops at the first, the
-   other kernels walk on (internal record plan-0717 H2)."
+   other kernels walk on (internal record of 2026-12-02 H2)."
   (multiple-value-bind (consume finish) (%stream-splice-consumer plan node ctx)
     (let ((err nil))
       (list (lambda (item pos)
@@ -5892,7 +6033,7 @@
    a shape the walk does not evaluate, a usage that would hand the node
    over (transmission, navigation), fn:accumulator-after."
   (let* ((node (transform-context-context-node ctx))
-         ;; an atomic operand's navigation is its absorption (internal record plan-0731 H9)
+         ;; an atomic operand's navigation is its absorption (internal record of 2026-12-03 H9)
          (operands (mapcar #'%stream-atomic-operand operands))
          (plans (mapcar (lambda (op)
                           (cons op (%stream-tee-plan (stream-kernel-plan (car op) ctx) (cdr op)
@@ -5919,7 +6060,9 @@
         (let ((folds (mapcar (lambda (p) (%stream-deferring-fold (cdr p) node ctx)) plans)))
           (stream-walk* (loop for (op . plan) in plans
                               for fold in folds
-                              collect (list (%sk-walk-kernel plan) (funcall usage-of op plan) (first fold)))
+                              collect (list (%sk-walk-kernel plan)
+                                            (%stream-walk-usage plan (funcall usage-of op plan))
+                                            (first fold)))
                         node ctx)
           (let ((table (make-hash-table :test 'eq)))
             (loop for (op . nil) in plans
@@ -5980,7 +6123,7 @@
       (funcall thunk))))
 
 (defvar *stream-group-plans*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "A group body's operand IR → (PLAN . GROUP-ROOTED-P), see
    %STREAM-GROUP-PLAN.")
 
@@ -6023,7 +6166,7 @@
    their attributes, read at their start tags: XSLT 3.0 §19.8.8.9
    Streamability of Axis Steps and §19.4 Determining the Posture of a
    Construct, a parent step from a striding posture climbing, an attribute
-   step after it striding (internal record plan-0731 H10)."
+   step after it striding (internal record of 2026-12-03 H10)."
   (let ((p (%stream-unwrap path)))
     (and (consp p) (eq (car p) :path)
          (%stream-current-group-call-p (%stream-unwrap (second p)))
@@ -6046,10 +6189,10 @@
    of the General Streamability Rules: of a comma with one consuming
    operand, `it has usage transmission, so the result has the posture and
    sweep of that operand' — its items go where the comma's go, the others
-   spliced around them (G5; internal record plan-0717 H11)."
+   spliced around them (G5; internal record of 2026-12-02 H11)."
   (cond ((null parent) usage)
         ;; a climb from each member: the member inspected where it
-        ;; stands (internal record plan-0731 H10)
+        ;; stands (internal record of 2026-12-03 H10)
         ((and (eql index 1) (%stream-group-climb-path-p parent)) :inspection)
         ((and (consp parent) (eq (car parent) :sequence)
               (loop for op in (cdr parent)
@@ -6067,12 +6210,12 @@
    role is a node, or a sequence that contains nodes'; :COPY touches only
    an open streamed node, so the kernel's atomic values reach its parent
    as they are — the usage %STREAM-PLAN-USAGE gives a grounded kernel
-   (internal record plan-0712 L1). Under a constructor the map kernel beside another is
+   (internal record of 2026-12-02 L1). Under a constructor the map kernel beside another is
    tee'd to `copy-of(S) ! E' (%STREAM-TEE-PLAN), whose deliveries under
    :COPY are S's copies, E dropped — xslt40 array-007, `array
    {current-group()/@name/string()}' beside `sum(current-group()/@pop)',
-   the bands at H13's first cut; recorded in internal record plan-0731, not admitted.
-   internal record plan-0731 H13: `insert-before(current-group()/string(@value), …)',
+   the bands at H13's first cut; recorded in internal record of 2026-12-03, not admitted.
+   internal record of 2026-12-03 H13: `insert-before(current-group()/string(@value), …)',
    si-group-028."
   (if (and (not (member usage '(:absorption :inspection :copy)))
            parent (xeval:call-ir-p (%stream-unwrap parent))
@@ -6095,7 +6238,7 @@
                     (multiple-value-bind (kernel parent index stamps) (find-stream-kernel ir* ctx)
                       ;; a climb from each member: current-group() under
                       ;; the path, the operand rewritten whole over its
-                      ;; values whatever holds the path (internal record plan-0731 H10)
+                      ;; values whatever holds the path (internal record of 2026-12-03 H10)
                       (when (and kernel (%stream-group-climb-path-p kernel))
                         (setf parent (%stream-unwrap kernel)
                               kernel (second parent)
@@ -6109,7 +6252,7 @@
                             (multiple-value-bind (item-kernel rewritten grouped filtered)
                                 (%stream-group-item-kernel ir* kernel var)
                               ;; `./@a/f(.)' the walk refuses is the map it
-                              ;; equals, `./@a ! f(.)' (G4; internal record plan-0717 H10)
+                              ;; equals, `./@a ! f(.)' (G4; internal record of 2026-12-02 H10)
                               (let* ((item-kernel (%stream-path-as-map item-kernel))
                                      (reason (stream-kernel-unsupported item-kernel)))
                                 (cons (if reason
@@ -6123,7 +6266,7 @@
                                            :parent (or parent (and filtered :group-filter))
                                            :index index
                                            ;; atomic deliveries under a call: :copy
-                                           ;; (internal record plan-0731 H13)
+                                           ;; (internal record of 2026-12-03 H13)
                                            :usage (%stream-atomic-kernel-usage
                                                    (%stream-group-kernel-usage parent index (cdr op))
                                                    item-kernel parent)
@@ -6133,11 +6276,11 @@
           (setf (gethash (car op) *stream-group-plans*) result)
           (values (car result) (cdr result))))))
 
-(defvar *stream-group-map-ctors* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *stream-group-map-ctors* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "A group body's map-constructor operand IR → (PART-OPS PARTS), its
    consuming entries as operands (%STREAM-MAP-CTOR-PARTS), made once so the
    parts' plans are cached by identity as every group operand's is
-   (*STREAM-GROUP-PLANS*; internal record plan-0717 H8).")
+   (*STREAM-GROUP-PLANS*; internal record of 2026-12-02 H8).")
 
 (defun %stream-group-map-ctor-expansion (operands ctx)
   "OPERANDS, a streamed group body's (IR . USAGE) list, with each map
@@ -6148,7 +6291,7 @@
    with each bound to its value (%STREAM-GROUP-RUN). XSLT 3.0 §19.8.4.23
    Streamability of xsl:map: `it is possible to compute multiple map
    entries in a single pass of the streamed input document' — in a group
-   body, the pass over its members (internal record plan-0717 H8). Called with
+   body, the pass over its members (internal record of 2026-12-02 H8). Called with
    fn:current-group() read as the population (%STREAM-GROUP-CONTEXT-CALL)."
   (loop for op in operands
         append (let ((hit (and (not (eq (cdr op) :instruction))
@@ -6167,7 +6310,7 @@
    of an xsl:choose or the body of an xsl:if → its GUARD, the tests of
    those branches as (TEST . WANT) — WANT T for the branch's own test, NIL
    for each earlier xsl:when's, which XSLT 3.0 §8.2 tests `in turn … until
-   one of the xsl:when elements is satisfied' (internal record plan-0717 H15)."
+   one of the xsl:when elements is satisfied' (internal record of 2026-12-02 H15)."
   (let ((table (make-hash-table :test 'eq)))
     (labels ((walk (x guard)
                (cond ((not (consp x)) nil)
@@ -6193,7 +6336,7 @@
    :UNKNOWN: decided only when TEST reads its focus where it stands
    (motionless) and asks neither for the group, its position nor its size
    — the group's context item is its first member (XSLT 3.0 §14.1), its
-   current grouping key known (internal record plan-0717 H15)."
+   current grouping key known (internal record of 2026-12-02 H15)."
   (if (and (eq (stream-sweep test ctx) :motionless)
            (not (%stream-ir-mentions-p test #'%stream-current-group-call-p))
            (not (%stream-ir-calls-p test "position"))
@@ -6209,7 +6352,7 @@
    decidable test contradicts for GROUP, ITEM its first member: operands
    of branches the body will not evaluate, which read nothing of the group
    (XSLT 3.0 §19.8.4.10: consuming xsl:choose branches are `a choice
-   operand group'; internal record plan-0717 H15)."
+   operand group'; internal record of 2026-12-02 H15)."
   (let ((memo '()))
     (flet ((value (test)
              (let ((hit (assoc test memo :test #'eq)))
@@ -6228,7 +6371,7 @@
 
 (defun %stream-guarded-plans (plans body)
   "PLANS, a group body's (OP PLAN GROUPED) entries, each with its GUARD
-   appended (%STREAM-OPERAND-GUARDS over BODY; internal record plan-0717 H15)."
+   appended (%STREAM-OPERAND-GUARDS over BODY; internal record of 2026-12-02 H15)."
   (let ((guards (%stream-operand-guards body (mapcar (lambda (p) (car (first p))) plans))))
     (mapcar (lambda (p) (append p (list (gethash (car (first p)) guards)))) plans)))
 
@@ -6237,7 +6380,7 @@
    neither a text builder nor one collecting items? Its result is then
    merged as a node's content (XSLT 3.0 §5.7.1 Constructing Complex
    Content), as a group body's per-member instruction keeps its output
-   (%STREAM-GROUP-INSTRUCTION-P; internal record plan-0717 H14)."
+   (%STREAM-GROUP-INSTRUCTION-P; internal record of 2026-12-02 H14)."
   (let ((b (transform-context-builder ctx)))
     (and b (not (text-builder-p b)) (not (nav:sink-collecting-items-p b)) t)))
 
@@ -6255,8 +6398,8 @@
        (lambda ()
          (multiple-value-bind (ops r) (stream-branch-operands body ctx (%stream-tree-content-p ctx))
            ;; a map constructor's consuming entries, each an operand
-           ;; (internal record plan-0717 H8)
-           ;; (internal record plan-0731 H9: an atomic operand's navigation, absorption)
+           ;; (internal record of 2026-12-02 H8)
+           ;; (internal record of 2026-12-03 H9: an atomic operand's navigation, absorption)
            (values (if r ops (%stream-group-map-ctor-expansion (mapcar #'%stream-atomic-operand ops) ctx))
                    r))))
     (cond
@@ -6270,18 +6413,18 @@
               (plans (mapcar (lambda (op)
                                (case (cdr op)
                                  (:instruction (list op :instruction t))
-                                 ;; evaluated from its entries' values (internal record plan-0717 H8)
+                                 ;; evaluated from its entries' values (internal record of 2026-12-02 H8)
                                  (:map-ctor (list op :map-ctor t))
                                  (t (multiple-value-bind (plan grouped) (%stream-group-plan op ctx)
                                       ;; beside another kernel, one that hands its
                                       ;; items over open walked as the equal one that
-                                      ;; does not (internal record plan-0717 H2, H8)
+                                      ;; does not (internal record of 2026-12-02 H2, H8)
                                       (list op (%stream-tee-plan plan (cdr op) shared) grouped)))))
                              operands))
               ;; a member read by a kernel beside an instruction is read
               ;; from a snapshot of the member (%STREAM-GROUP-FEED)
               (kernels (remove-if (lambda (p) (member (second p) '(:instruction :map-ctor))) plans)))
-         ;; each entry with the choice it lies in (internal record plan-0717 H15)
+         ;; each entry with the choice it lies in (internal record of 2026-12-02 H15)
          (values (%stream-guarded-plans plans body)
                  (loop for (op plan) in kernels
                        for usage = (if (sk-parent plan) (sk-usage plan) (cdr op))
@@ -6309,7 +6452,11 @@
           (destructuring-bind (kernel usage fn) spec
             (loop for v in (select-items-list (eval-xpath-in-context kernel sub))
                   for i from 1
-                  do (funcall fn (if (eq usage :absorption) (xeval::atomize v) v) i)))))))
+                  do (funcall fn (case usage
+                                   (:absorption (xeval::atomize v))
+                                   (:string-value (%stream-string-value v))
+                                   (t v))
+                              i)))))))
 
 (defun %stream-group-collation (collation ctx)
   "The grouping collation in force for the walk: the instruction's,
@@ -6331,7 +6478,7 @@
    (STREAM-FOR-EACH-GROUP's plans, in order), each the operand's
    deliveries so far, pushed. SKIPS: the indices of the operands in the
    branches of an xsl:choose or xsl:if its first member decided against
-   (%STREAM-GROUP-SKIPS; internal record plan-0717 H15)."
+   (%STREAM-GROUP-SKIPS; internal record of 2026-12-02 H15)."
   key hash binding (items '()) (cells nil) (skips '()))
 
 (defun %stream-path-kernel-p (plan)
@@ -6346,7 +6493,7 @@
    the member itself — the kernel `.' under :INSPECTION, the node delivered
    where it stands and its subtree not read (XSLT 3.0 §19.8.1: a motionless
    read)? Beside a per-member instruction it then needs no snapshot of the
-   member: the instruction consumes the subtree the walk left (internal record plan-0717
+   member: the instruction consumes the subtree the walk left (internal record of 2026-12-02
    H13)."
   (and (eq (second spec) :inspection)
        (equal (%stream-unwrap (first spec)) '(:context-item))))
@@ -6362,7 +6509,7 @@
    itself, bounded by the item (XSLT 3.0 §19.8.4.10: consuming xsl:choose
    branches `form a choice operand group', and each may be the reader)."
   ;; FIRST-GROUPS are among GROUPS: every target's cells exist from here
-  ;; a group's choices decided at its first member (internal record plan-0717 H15)
+  ;; a group's choices decided at its first member (internal record of 2026-12-02 H15)
   (dolist (g first-groups)
     (setf (sg-skips g) (%stream-group-skips plans item g ctx)))
   (dolist (g groups)
@@ -6376,7 +6523,7 @@
                                    unless (member i (sg-skips g))
                                      collect (list (car op) i g))))
          ;; a kernel that only inspects the member where it stands leaves
-         ;; its subtree to the instruction (internal record plan-0717 H13)
+         ;; its subtree to the instruction (internal record of 2026-12-02 H13)
          (item (if (and runs (or (notevery #'%stream-spec-inspects-item-p specs) (cdr runs))
                         (nav:stream-node-open-p item))
                    (%stream-member-snapshot item ctx)
@@ -6392,7 +6539,7 @@
    targets' cells."
   (loop for (op plan grouped) in plans
         for i from 0
-        ;; not a group whose choice skips the operand (internal record plan-0717 H15)
+        ;; not a group whose choice skips the operand (internal record of 2026-12-02 H15)
         for targets = (remove-if (lambda (g) (member i (sg-skips g)))
                                  (if grouped groups first-groups))
         when (and targets (not (member plan '(:instruction :map-ctor))))
@@ -6402,7 +6549,7 @@
                         ;; (%STREAM-GROUP-PATH-ITEMS)
                         (tag (%stream-path-kernel-p plan)))
                     (list (%sk-walk-kernel plan)
-                          (if (sk-parent plan) (sk-usage plan) (cdr op))
+                          (if (sk-parent plan) (%stream-walk-usage plan (sk-usage plan)) (cdr op))
                           (lambda (x pos)
                             (declare (ignore pos))
                             (dolist (g targets)
@@ -6450,7 +6597,7 @@
     ;; the group's focus binds the splices too: the rest of an operand
     ;; around its kernel (`current-grouping-key(), avg(current-group()/@p)')
     ;; reads it, and computed outside it read the key as absent, XTDE1071
-    ;; (internal record plan-0712, si-group-060)
+    ;; (internal record of 2026-12-02, si-group-060)
     (cl-xml-vocabularies/fn:with-xpath-context
         (:xslt-current-node first
          :current-group items
@@ -6466,7 +6613,7 @@
                   (setf (gethash (second (car op)) table)
                         (%stream-group-capture-output (and cells (aref cells i)))))
                  ;; a map constructor from its entries' values, computed
-                 ;; above (internal record plan-0717 H8)
+                 ;; above (internal record of 2026-12-02 H8)
                  (:map-ctor
                   (note-stream-door :group-map-ctor)
                   (destructuring-bind (part-ops parts) (gethash (car op) *stream-group-map-ctors*)
@@ -6489,8 +6636,10 @@
   "The state of one streamed xsl:for-each-group: its MODE and grouping
    SPEC (key expression or pattern), whether its key is COMPOSITE, the
    body's PLANS, the BODY, the instruction's CTX and ENV, the open GROUPS
-   (pushed; the current one first) and the INDEX of the last group run."
-  mode spec composite plans body ctx env (groups '()) (index 0))
+   (pushed; the current one first), the INDEX of the last group run, and
+   under group-adjacent the PREV-KEY, the preceding item's key, which the
+   next item's is compared with (XSLT 3.0 §14.1, internal record of 2026-12-09)."
+  mode spec composite plans body ctx env (groups '()) (index 0) (prev-key nil))
 
 (defun %sgs-open (st key hash)
   "A new group with KEY and HASH, now the current one; a composite KEY
@@ -6510,7 +6659,7 @@
   "ITEM joins the current group when JOINS-P, else the current group
    closes (its body runs) and ITEM opens the next, whose first it is.
    The item's subtree is read once either way (%STREAM-GROUP-FEED). A
-   closed group is let go: until internal record plan-0002 S2 every one stayed on GROUPS,
+   closed group is let go: until internal record of 2026-10-26 S2 every one stayed on GROUPS,
    its members and cells with it, and a group-adjacent over 50 MB held
    220 MB."
   (let ((current (first (sgs-groups st))))
@@ -6533,14 +6682,14 @@
 
 (defun %stream-group-arrival (st item pos)
   "One population ITEM, open, at position POS: where it goes by the
-   grouping's MODE. group-adjacent compares its key with the current
-   group's; group-starting-with opens a group at a pattern match;
+   grouping's MODE. group-adjacent compares its key with the preceding
+   item's; group-starting-with opens a group at a pattern match;
    group-ending-with closes one after it; group-by puts it in every
    group its keys name, opening the new ones — the subtree read once,
    its deliveries into every one of them. A COMPOSITE key is one key, the
    whole atomized sequence (COMPOSITE-GROUPING-KEY), compared by
    fn:deep-equal (COMPOSITE-KEYS-SAME-P) — XSLT 3.0 §14.1, as the tree path
-   groups it (internal record plan-0712)."
+   groups it (internal record of 2026-12-02)."
   (let* ((spec (sgs-spec st)) (ctx (sgs-ctx st)) (env (sgs-env st))
          (composite (sgs-composite st))
          (same-p (if composite #'composite-keys-same-p #'grouping-keys-same-p)))
@@ -6554,8 +6703,12 @@
                 (h (and (not composite) (key-to-hash-key k)))
                 (current (first (sgs-groups st))))
            ;; Same key = §14.1's deep-equal through the bucket
-           ;; (GROUPING-KEYS-SAME-P), as the tree path decides it.
-           (%sgs-join-or-open st item (and current (funcall same-p k (sg-key current))) k h)))
+           ;; (GROUPING-KEYS-SAME-P), as the tree path decides it, with
+           ;; the PRECEDING item's key, not the group's first (§14.1:
+           ;; `the same value for the grouping key as its preceding
+           ;; item', internal record of 2026-12-09); the group keeps its first item's key.
+           (%sgs-join-or-open st item (and current (funcall same-p k (sgs-prev-key st))) k h)
+           (setf (sgs-prev-key st) k)))
         (:group-starting-with
          (%sgs-join-or-open st item (not (pattern-matches-p spec item env)) nil nil))
         (:group-ending-with
@@ -6567,8 +6720,11 @@
          (let ((mine '()) (new '()))
            (dolist (k (if composite (list (key-of)) (%stream-group-by-keys (key-of))))
              (let* ((h (and (not composite) (key-to-hash-key k)))
+                    ;; the groups are pushed: from the end is order of first
+                    ;; appearance, and the FIRST the key meets is its group
+                    ;; (XSLT 3.0 §14.5, decision of 2026-12-08)
                     (g (find-if (lambda (g) (funcall same-p k (sg-key g)))
-                                (sgs-groups st))))
+                                (sgs-groups st) :from-end t)))
                (unless g (setf g (%sgs-open st k h)) (push g new))
                (unless (member g mine) (push g mine))))
            (%stream-group-feed item (sgs-plans st) (nreverse mine) (nreverse new) ctx)))))))
@@ -6600,7 +6756,7 @@
    and runs over the members as the tree path would — XSLT 3.0
    §19.8.4.19: `If the select expression is grounded, then the posture
    and sweep of the xsl:for-each-group instruction follow the general
-   streamability rules' (internal record plan-0002 S2, H6)."
+   streamability rules' (internal record of 2026-10-26 S2, H6)."
   (multiple-value-bind (plans reason)
       (if (%stream-population-grounded-p select ctx)
           (values nil nil)
@@ -6639,8 +6795,8 @@
    is MODE-POLICY-COPIES-NAMESPACES-P's answer, as for the tree arms."
   (let ((builder (transform-context-builder ctx))
         (kind (nav:stn-kind node)))
-    (flet ((apply-children (&optional (start 0))
-             (let ((pos start))
+    (flet ((apply-children ()
+             (let ((pos 0))
                (nav:stream-map-children
                 node (lambda (c) (apply-template-to-node c ctx :mode mode
                                                            :position (incf pos) :size -1)))))
@@ -6649,20 +6805,23 @@
                     (n (length atts)))
                (loop for a in atts
                      for pos from 1
-                     do (apply-template-to-node a ctx :mode mode :position pos :size n))
-               n)))
+                     do (apply-template-to-node a ctx :mode mode :position pos :size n)))))
       (note-stream-door :on-no-match)
+      ;; shallow-skip and shallow-copy: the attributes, then the children, each
+      ;; its own position() sequence from 1 (spec:xslt-30#built-in-templates-shallow-copy
+      ;; “6.7.3”, the two apply-templates of 6.7.5 the same; internal record of 2026-12-09, decision of 2026-12-09 —
+      ;; until then the children were numbered on from the attribute count)
       (ecase action
         ((:default :text-only-copy) (apply-children))
-        (:shallow-skip (apply-children (apply-attributes)))
+        (:shallow-skip (apply-attributes) (apply-children))
         ((:shallow-copy :shallow-copy-all)
          (if (eq kind :document)
              (apply-children)
              (let ((prefix (nav:stn-prefix node)))
-               (append-element builder (nav:stn-uri node) (nav:stn-local node) prefix)
-               (when copy-namespaces
-                 (copy-namespace-nodes builder (nav:in-scope-namespace-bindings node) prefix))
-               (unwind-protect (apply-children (apply-attributes))
+               ;; xsl:copy validation="preserve" of an element: xs:anyType (internal record plan-1001, internal record of 2026-12-09)
+               (%built-in-open-element-copy builder (nav:stn-uri node) (nav:stn-local node) prefix
+                                            (nav:in-scope-namespace-bindings node) copy-namespaces)
+               (unwind-protect (progn (apply-attributes) (apply-children))
                  (pop-element builder)))))
         (:deep-copy (let ((*copy-namespaces* (and copy-namespaces *copy-namespaces*)))
                       (stream-copy-item node builder)))
@@ -6697,7 +6856,7 @@
                            (t (pathname href)))))
           ;; a path the read cell refuses is not streamed: the tree path's
           ;; fn:doc then refuses it, FODC0016 (DOM:*TRUST-LOCAL-FILES*;
-          ;; internal record plan-0147)
+          ;; internal record of 2026-11-09)
           (and path
                (cl-xml-vocabularies/dom:trust-admits-path-p cl-xml-vocabularies/dom:*trust-local-files* path)
                (probe-file path))))))
@@ -6766,7 +6925,7 @@
    err:FODC0016, as the tree route's fn:doc door makes it: an ERROR the
    stylesheet's xsl:try and the host's handler see. Escaping as itself it
    passed every handler that catches errors — reachable by default once
-   the trust's default was closed (decision 716, internal record plan-0442)."
+   the trust's default was closed (decision of 2026-11-21, internal record of 2026-11-21)."
   (note-stream-door :source-document)
   (handler-case
       (let ((doc (nav:open-stream-document
@@ -6800,6 +6959,6 @@
           (nav:close-stream-document doc)))
     (cl-xml-vocabularies/dom:external-resource-untrusted (c)
       ;; under 3.1 fn:doc's FODC0002, as the tree route's door raises it
-      ;; (FN::EXTERNAL-REFUSAL-CODE; internal record plan-0687)
+      ;; (FN::EXTERNAL-REFUSAL-CODE; internal record of 2026-12-01)
       (error "err:~a — xsl:source-document: ~a"
              (cl-xml-vocabularies/fn::external-refusal-code c "FODC0002") c))))

@@ -17,7 +17,7 @@
 ;;;;   - An element's own namespace declarations in the form (xmlns-
 ;;;;     package keys, as cl-xml-xmlns's EMIT-SEXP keeps them) are
 ;;;;     written on it, and a name takes a prefix they bind where it is
-;;;;     used (internal record plan-0139).
+;;;;     used (internal record of 2026-11-09).
 ;;;;   - Root element receives xmlns:* declarations for the namespaces
 ;;;;     used in the tree that no declaration of the form binds where
 ;;;;     they are used (all of them, for a form with none). Child
@@ -32,17 +32,17 @@
 ;;;;     EMIT-SEXP reproduces the s-xml-form modulo two artifacts of
 ;;;;     the reader, neither information: the order of an element's
 ;;;;     attribute pairs, and the split of a text run into adjacent
-;;;;     strings. S-XML-FORM-EQUIVALENT-P is that comparison (internal record plan-0184).
+;;;;     strings. S-XML-FORM-EQUIVALENT-P is that comparison (internal record of 2026-11-11).
 ;;;;   - Mixed-content text strings are XML-escaped (& < >; attributes
 ;;;;     also escape "). CR, NEL and LS in text, and TAB, LF, CR, NEL
 ;;;;     and LS in attribute values, are written as character
 ;;;;     references, so a parser's end-of-line handling and attribute-
-;;;;     value normalisation leave them as they were (internal record plan-0184: until
+;;;;     value normalisation leave them as they were (internal record of 2026-11-11: until
 ;;;;     then they came back a LF or a space). The rest of #x7F-#x9F is
 ;;;;     written as a character reference in both (C1-REFERENCE-TEXT,
-;;;;     internal record plan-0193). A C0 control other than TAB, LF and CR has no XML 1.0
+;;;;     internal record of 2026-11-11). A C0 control other than TAB, LF and CR has no XML 1.0
 ;;;;     form at all and is refused, S-XML-UNREPRESENTABLE-CHARACTER
-;;;;     (internal record plan-0205).
+;;;;     (internal record of 2026-11-12).
 
 (in-package #:cl-xml-vocabularies/xsd)
 
@@ -60,7 +60,7 @@
    character reference must match Char too, so there is nothing to write;
    Serialization 3.1 names the same case SERE0006 under version 1.0
    (spec:ser-31#XML_VERSION). CONTEXT is \"text\" or \"an attribute
-   value\". Until internal record plan-0205 (decision 286) the character was written
+   value\". Until internal record of 2026-11-12 (decision of 2026-11-12) the character was written
    literally, and the document did not parse."))
 
 (defun refuse-unrepresentable-control (c context)
@@ -82,9 +82,9 @@
    &#x2028;), as the XML output method must so they survive serialization
    and re-parsing (spec:ser-31#xml-output): written literally, a parser's
    end-of-line handling makes CR (and CR LF) a LF (XML 1.0 section 2.11;
-   NEL and LS too, in an XML 1.1 document). Until internal record plan-0184 a CR was written
+   NEL and LS too, in an XML 1.1 document). Until internal record of 2026-11-11 a CR was written
    literally and came back a LF. The rest of #x7F-#x9F is a reference too
-   (C1-REFERENCE-TEXT): until internal record plan-0193 it was written literally."
+   (C1-REFERENCE-TEXT): until internal record of 2026-11-11 it was written literally."
   (with-output-to-string (out)
     (loop for c across s do
       (case c
@@ -104,9 +104,9 @@
    &#xA; &#xD; &#x85; &#x2028;), as the XML output method must
    (spec:ser-31#xml-output): written literally, a parser's attribute-value
    normalisation makes each a space (XML 1.0 section 3.3.3). Until
-   internal record plan-0184 they were written literally, so a value holding one (from a
+   internal record of 2026-11-11 they were written literally, so a value holding one (from a
    character reference in the source) came back with a space. The rest of
-   #x7F-#x9F is a reference too (C1-REFERENCE-TEXT): until internal record plan-0193 it
+   #x7F-#x9F is a reference too (C1-REFERENCE-TEXT): until internal record of 2026-11-11 it
    was written literally."
   (with-output-to-string (out)
     (loop for c across s do
@@ -133,7 +133,7 @@
    [#x86-#x9F]'), so a literal one is not well-formed there, and #x85 a
    line end (spec:xml-11#sec-line-ends). This printer writes a 1.0
    declaration, and the rule holds under 1.0 too. The C0 controls are not
-   asked here: under 1.0 they are no Char at all (internal record plan-0193)."
+   asked here: under 1.0 they are no Char at all (internal record of 2026-11-11)."
   (let ((code (char-code c)))
     (and (<= #x7F code #x9F) (format nil "&#x~X;" code))))
 
@@ -160,7 +160,7 @@
    declaration: a symbol in the xmlns package (com.afluentlife.xmlns),
    its symbol xmlns the default namespace and any other the prefix it
    names. cl-xml-xmlns's EMIT-SEXP writes an element's declarations so
-   (internal record plan-0139); the XSD walker's EXTRACT-XMLNS-BINDINGS and the s-xml
+   (internal record of 2026-11-09); the XSD walker's EXTRACT-XMLNS-BINDINGS and the s-xml
    navigator read them so."
   (and (symbolp key)
        (eq (symbol-package key) (find-package "com.afluentlife.xmlns"))))
@@ -169,7 +169,7 @@
   "True when FORM is an element the writer emits: a cons whose car is a
    symbol, a (URI . LOCAL) cons, or a STRING with a list after it. A
    string names an element with no namespace or one EMIT-SEXP could not
-   resolve (an unregistered namespace); until internal record plan-0139 the writer took
+   resolve (an unregistered namespace); until internal record of 2026-11-09 the writer took
    it for an unconvertible shape and wrote it as a comment, so no form
    holding one round-tripped."
   (and (consp form)
@@ -206,7 +206,7 @@
    Only inspects names inside s-xml elements the writer emits
    (s-xml-emittable-element-p: a symbol, (URI . LOCAL) or string car);
    a string car is itself no namespace, but the names inside it are
-   gathered (until internal record plan-0139 it was opaque, and unwritten). Declaration
+   gathered (until internal record of 2026-11-09 it was opaque, and unwritten). Declaration
    keys (the xmlns package, no registered URI) contribute nothing."
   (cond
     ((stringp form) acc)
@@ -216,7 +216,7 @@
            (cons u acc)
            acc)))
     ;; A symbol, (URI . LOCAL) or string head: a string-named element is
-    ;; written too (internal record plan-0139), so the names inside it need prefixes.
+    ;; written too (internal record of 2026-11-09), so the names inside it need prefixes.
     ((s-xml-emittable-element-p form)
      ;; s-xml-form element: (name attrs child1 child2 ...)
      ;; HAS-ATTRS-P captures whether the second cell is structurally
@@ -322,7 +322,7 @@
    suffix with disambiguators.
 
    DECLARED, the form's own declarations as (PREFIX . URI)
-   (form-declarations; internal record plan-0139): a preferred prefix the form declares
+   (form-declarations; internal record of 2026-11-09): a preferred prefix the form declares
    for another URI anywhere is not used, and no generated prefix is one
    the form declares, so a root declaration made here is never shadowed
    by one of the form's."
@@ -367,7 +367,7 @@
    The prefix is the one SCOPE binds to the URI where the name is used
    (scoped-prefix: the form's own declarations and the root's, nearest
    first; the default namespace only when ELEMENT-P), else
-   URI-PREFIX-MAP's; the XML namespace's is always xml (internal record plan-0139)."
+   URI-PREFIX-MAP's; the XML namespace's is always xml (internal record of 2026-11-09)."
   (flet ((qualify (uri local)
            (let ((prefix (cond ((null uri) nil)
                                ((equal uri +xml-namespace-uri+) "xml")
@@ -398,7 +398,7 @@
    - String: a no-namespace attribute (empty URI). Pass through.
 
    QUALIFIED-NAME with ELEMENT-P false: a prefix SCOPE binds, never the
-   default namespace (internal record plan-0139)."
+   default namespace (internal record of 2026-11-09)."
   (qualified-name key uri-prefix-map rewrites scope nil))
 
 (defun emit-element (form stream uri-prefix-map rewrites &key root-namespaces scope)
@@ -410,7 +410,7 @@
    written where they stand among its attributes, as xmlns=\"...\" or
    xmlns:p=\"...\", and join SCOPE (the (PREFIX . URI) bindings in force,
    nearest first; the root's generated ones at the bottom) for its names
-   and its children's (qualified-name; internal record plan-0139). A string-named element
+   and its children's (qualified-name; internal record of 2026-11-09). A string-named element
    is written with its string as its name, under those declarations."
   (cond
     ((stringp form)
@@ -541,7 +541,7 @@
      declaration.
 
    NAMESPACE DECLARATIONS IN THE FORM (cl-xml-xmlns's EMIT-SEXP keeps an
-   element's as xmlns-package keys; internal record plan-0139) are written on their
+   element's as xmlns-package keys; internal record of 2026-11-09) are written on their
    element, and a name is given a prefix they bind where it is used. The
    root declares only the URIs no declaration of the form binds where a
    name uses them (uncovered-uris), under PREFIX-MAP's prefix else ns0,
@@ -589,7 +589,7 @@
 (defun s-xml-form-equivalent-p (a b)
   "True when s-xml forms A and B are equal MODULO THE TWO ARTIFACTS of the
    round trip form -> S-XML-TO-XML-STRING -> parse -> cl-xml-xmlns's
-   EMIT-SEXP (internal record plan-0184), and otherwise EQUAL: names (a symbol, (URI .
+   EMIT-SEXP (internal record of 2026-11-11), and otherwise EQUAL: names (a symbol, (URI .
    LOCAL), a string), attribute values and text compared exactly.
 
    ATTRIBUTE ORDER: an element's attribute pairs, its declaration keys

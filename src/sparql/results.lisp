@@ -4,10 +4,10 @@
 ;;;; legacy vocabulary:
 ;;;;
 ;;;;   - SPARQL Query Results XML Format (.srx)
-;;;;     https://www.w3.org/TR/rdf-sparql-XMLres/
+;;;;     spec:sparql-results-xml#definition “Definition”
 ;;;;
 ;;;;   - SPARQL 1.1 Query Results JSON Format (.srj)
-;;;;     https://www.w3.org/TR/sparql11-results-json/
+;;;;     spec:sparql-results-json#json-result-object “JSON Results Object” @overview
 ;;;;
 ;;;;   - Result-set vocabulary in Turtle (.ttl) / RDF-XML (.rdf)
 ;;;;     http://www.w3.org/2001/sw/DataAccess/tests/result-set#
@@ -28,7 +28,7 @@
 ;;;;     ORDERED   — T when the result marks its solutions' order as
 ;;;;                 relevant (the result-set vocabulary's rs:index; then
 ;;;;                 SOLUTIONS is in index order), else NIL. Only the rs:
-;;;;                 readers can say T (internal record plan-0611, decision 1030): SRX and
+;;;;                 readers can say T (internal record of 2026-11-28, decision of 2026-11-28): SRX and
 ;;;;                 SRJ carry no such mark.
 ;;;;     For :ask, SOLUTIONS is a single boolean (T or NIL) rather
 ;;;;     than a list — same shape SPARQL ASK queries return.
@@ -150,9 +150,28 @@
                                               "http://www.w3.org/XML/1998/namespace")))
                (lex (nav:string-value child)))
            (cond
-             (lang (rdf:lang-literal lex lang))
+             ;; RDF 1.2's base direction: `its:dir', the name the JSON
+             ;; results give it, in the ITS namespace. No sparql12 .srx
+             ;; carries one, so this arm is unexercised by the suite
+             ;; (internal record of 2026-12-08, REPORT.md's question on it)
+             (lang (rdf:lang-literal lex lang
+                                     (srx-attribute-value child "dir"
+                                                          "http://www.w3.org/2005/11/its")))
              (datatype (rdf:typed-literal lex datatype))
              (t (rdf:plain-literal lex)))))
+        ;; SPARQL 1.2's triple term: <triple> with <subject>, <predicate>
+        ;; and <object>, each holding a term (sparql12 eval-triple-terms
+        ;; results-*-1.srx; internal record of 2026-12-07)
+        ((string= local "triple")
+         (flet ((part (name)
+                  (let ((el (srx-find-child child name)))
+                    (unless el
+                      (error 'sparql-error
+                             :message (format nil "<triple> with no <~A>" name)))
+                    (srx-binding-value el))))
+           (rdf:make-triple :subject (part "subject")
+                            :predicate (part "predicate")
+                            :object (part "object"))))
         (t
          (error 'sparql-error
                 :message (format nil "unknown binding-value element: <~A>"
@@ -160,7 +179,7 @@
 
 ;;; ===================================================================
 ;;; SPARQL 1.1 Query Results JSON Format (.srj)
-;;; https://www.w3.org/TR/sparql11-results-json/
+;;; spec:sparql-results-json#json-result-object “JSON Results Object” @section
 ;;; ===================================================================
 ;;;
 ;;; The JSON parse is `fn:parse-json` — this project's own XPath 3.1
@@ -246,7 +265,7 @@
            (values variables (eq boolean :true) :ask))
           (resultsp
            (let ((bindings (srj-member results "bindings")))
-             ;; SPARQL Results JSON §3.2.1: `results` MUST contain `bindings` (an empty
+             ;; spec:sparql-results-json#select-bindings “"bindings"”: `results` MUST contain `bindings` (an empty
              ;; array for zero solutions — agg-empty-group-count-1 is
              ;; exactly that shape and stays valid).
              (unless (vectorp bindings)
@@ -286,6 +305,14 @@
                                  an object, got ~S" value-object)))
   (let ((type (srj-member value-object "type"))
         (val (srj-member value-object "value")))
+    ;; SPARQL 1.2's triple term: {"type": "triple", "value": {"subject":
+    ;; …, "predicate": …, "object": …}}, each a value object
+    ;; (sparql12 eval-triple-terms *.srj; internal record of 2026-12-07)
+    (when (and (equal type "triple") (xm:xdm-map-p val))
+      (return-from srj-parse-value
+        (rdf:make-triple :subject (srj-parse-value (srj-member val "subject"))
+                         :predicate (srj-parse-value (srj-member val "predicate"))
+                         :object (srj-parse-value (srj-member val "object")))))
     (unless (stringp val)
       (error 'sparql-error
              :message (format nil "SPARQL Results JSON: binding `value` must be ~
@@ -297,7 +324,10 @@
        (let ((lang (srj-member value-object "xml:lang"))
              (datatype (srj-member value-object "datatype")))
          (cond
-           (lang (rdf:lang-literal val lang))
+           ;; RDF 1.2's base direction, the member "its:dir" beside
+           ;; "xml:lang" (sparql12 lang-basedir concat.srj, langdir-literal.srj,
+           ;; strlangdir.srj; expression triple-on-str-literals.srj; internal record of 2026-12-08)
+           (lang (rdf:lang-literal val lang (srj-member value-object "its:dir")))
            (datatype (rdf:typed-literal val datatype))
            (t (rdf:plain-literal val)))))
       (t
@@ -341,8 +371,8 @@
    variables solutions kind ordered): ORDERED is T when the solutions carry
    rs:index (RS-SOLUTION-INDICES), and they are then returned in index
    order — the result-set vocabulary's rs:index is `only to be used when
-   order of solutions is relevant for passing the test' (internal record plan-0611,
-   decision 1030). Until internal record plan-0611 the index was not read and the
+   order of solutions is relevant for passing the test' (internal record of 2026-11-28,
+   decision of 2026-11-28). Until internal record of 2026-11-28 the index was not read and the
    solutions came in the graph's order."
   (let* ((rs-iri (rs-iri "ResultSet"))
          (rdf-type rdf:+rdf-type+)
@@ -375,7 +405,7 @@
           (return-from parse-result-set-graph
             (values var-names boolean-result :ask))))
       ;; rs:solution — collect, in rs:index order when the solutions
-      ;; are indexed (RS-SOLUTION-INDICES; internal record plan-0611)
+      ;; are indexed (RS-SOLUTION-INDICES; internal record of 2026-11-28)
       (let* ((nodes (rs-collect-objects g resultset-node (rs-iri "solution")))
              (indices (rs-solution-indices g nodes))
              (solutions (mapcar (lambda (n) (rs-parse-solution g n)) nodes)))
@@ -421,8 +451,8 @@
    passing the test. If one solution has an inex property all solutions must
    have it and solutions have to be indexed from 1 to n.' A result set that
    indexes some solutions only, or not 1 to n, is refused, as a wrong file
-   is refused here rather than read as some other answer (internal record plan-0611,
-   decision 1030)."
+   is refused here rather than read as some other answer (internal record of 2026-11-28,
+   decision of 2026-11-28)."
   (let ((indices
           (mapcar (lambda (n)
                     (let ((i (first (rs-collect-objects g n (rs-iri "index")))))
@@ -447,7 +477,7 @@
 (defun read-sparql-results (pathname &key base-iri)
   "Dispatch on extension. Returns (values variables solutions kind
    ordered); ORDERED, T only for an rs: result set whose solutions carry
-   rs:index, says the solutions' order is relevant (internal record plan-0611)."
+   rs:index, says the solutions' order is relevant (internal record of 2026-11-28)."
   (let ((type (pathname-type pathname)))
     (cond
       ((or (string-equal type "srx")

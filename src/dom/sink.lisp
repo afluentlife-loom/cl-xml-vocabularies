@@ -55,9 +55,9 @@
 ;;;;   item-sink          this file — collects a sequence of items.
 ;;;;                      XSLT 3.0's map/sequence content model.
 ;;;;
-;;;;   stp result-builder src/xslt/builder.lisp for now; destined for a
-;;;;                      dom-stp system so it is loadable and not
-;;;;                      automatically included.
+;;;;   stp result-builder src/xslt/stp-sink.lisp, in the optional
+;;;;                      xslt-stp system (since 2026-08-18): loadable and
+;;;;                      not automatically included; `:result-sink :tree'.
 ;;;;   byte-stream sink   backlog_stream_sink — nine methods that write
 ;;;;                      octets; unreachable while builder and tree
 ;;;;                      were one thing, reachable now.
@@ -833,9 +833,16 @@
        (%sink-open-element (sequence-sink-inner sink))))
 
 (defmethod %sink-namespace ((sink sequence-sink) prefix uri)
+  ;; At the top level a namespace node is an ITEM of the sequence, parentless
+  ;; (spec:xslt-30#creating-namespace-nodes), and the answer is T: nothing on an element
+  ;; conflicts. Until internal record of 2026-12-07 it was declared on a
+  ;; scratch builder's root — which %SEQ-MATERIALISE reads no namespace from, so no item
+  ;; arrived — and the NIL that macro returns read as a conflict to APPEND-NAMESPACE
+  ;; (XTDE0430 for fn:transform's raw delivery of a top-level xsl:namespace).
   (if (%seq-open-p sink)
       (%sink-namespace (sequence-sink-inner sink) prefix uri)
-      (%seq-materialise (sink b) (%sink-namespace b prefix uri))))
+      (progn (push (make-namespace-node (or prefix "") (or uri "") nil) (item-sink-items sink))
+             t)))
 
 (defmethod %sink-comment ((sink sequence-sink) string)
   (if (%seq-open-p sink)
@@ -851,7 +858,7 @@
   "A function of no arguments answering the evaluator's *SAFETY* in force
    where it is called, filled by the evaluator, which loads after dom; NIL
    in an image that loads only dom or xsd. CURRENT-SAFETY's door. Until
-   internal record plan-0747 (decision 1276) the variable was looked up by name.")
+   internal record of 2026-12-04 (decision of 2026-12-04) the variable was looked up by name.")
 
 ;; CHECKPOINT/ROLLBACK: inherited from ITEM-SINK, and correct only
 ;; because a checkpoint is never taken with an element half-built —

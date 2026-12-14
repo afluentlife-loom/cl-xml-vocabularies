@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0883">
+  <description>internal record of 2026-12-07's text-derived cells (7 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0883-H8-native-top-attr" ccx:spec-anchor="spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-07's h2 cell H8-native-top-attr (internal record of 2026-12-07 H2-CELLS, its 3.0 form; internal record of 2026-12-07 s8-cells.txt, internal record of 2026-12-08 s1-cl-cells.txt); an xsl:attribute alone is the principal result: XSLT 3.0 result-tree-construction: sequence normalization of the raw result raises a serialization error if any item in the raw result is an attribute node; cl=meets</description>
+    <created by="plan-0883" on="2026-12-07"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0883-H8-native-top-attr.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0883-H8-native-top-ns" ccx:spec-anchor="spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-07's h2 cell H8-native-top-ns (internal record of 2026-12-07 H2-CELLS, its 3.0 form; internal record of 2026-12-07 s8-cells.txt, internal record of 2026-12-08 s1-cl-cells.txt); an xsl:namespace alone is the principal result: XSLT 3.0 result-tree-construction: sequence normalization of the raw result raises a serialization error if any item in the raw result is a namespace node; cl=meets</description>
+    <created by="plan-0883" on="2026-12-07"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0883-H8-native-top-ns.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0883-H8-native-attr-after-text" ccx:spec-anchor="spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-07's h2 cell H8-native-attr-after-text (internal record of 2026-12-07 H2-CELLS, its 3.0 form; internal record of 2026-12-07 s8-cells.txt, internal record of 2026-12-08 s1-cl-cells.txt); a text node then an attribute in the principal result (no element is being constructed): XSLT 3.0 result-tree-construction: sequence normalization of the raw result raises a serialization error if any item in the raw result is an attribute node; cl=meets</description>
+    <created by="plan-0883" on="2026-12-07"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0883-H8-native-attr-after-text.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0883-H8-native-attr-after-element" ccx:spec-anchor="spec:xslt-30#result-tree-construction">
+    <description>internal record of 2026-12-07's h2 cell H8-native-attr-after-element (internal record of 2026-12-07 H2-CELLS, its 3.0 form; internal record of 2026-12-07 s8-cells.txt, internal record of 2026-12-08 s1-cl-cells.txt); an element then an attribute in the principal result (outside the element): XSLT 3.0 result-tree-construction: sequence normalization of the raw result raises a serialization error if any item in the raw result is an attribute node; cl=meets</description>
+    <created by="plan-0883" on="2026-12-07"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0883-H8-native-attr-after-element.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SENR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0883-H8-native-control-var-attr-xtde0420" ccx:spec-anchor="spec:xslt-30#constructing-complex-content">
+    <description>internal record of 2026-12-07's h2 cell H8-native-control var-attr-xtde0420 (internal record of 2026-12-07 H2-CELLS, its 3.0 form; internal record of 2026-12-07 s8-cells.txt, internal record of 2026-12-08 s1-cl-cells.txt); the control: an attribute in a temporary tree's content (a variable with content and no as is a document node): XSLT 3.0 constructing-complex-content: [ERR XTDE0420] It is a dynamic error if the sequence used to construct the content of a document node contains a namespace node or attribute node; cl=meets</description>
+    <created by="plan-0883" on="2026-12-07"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0883-H8-native-control-var-attr-xtde0420.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0420"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0883-H8-native-control-document-attr-xtde0420" ccx:spec-anchor="spec:xslt-30#constructing-complex-content spec:xslt-30#creating-document-nodes">
+    <description>internal record of 2026-12-07's h2 cell H8-native-control document-attr-xtde0420 (internal record of 2026-12-07 H2-CELLS, its 3.0 form; internal record of 2026-12-07 s8-cells.txt, internal record of 2026-12-08 s1-cl-cells.txt); the control: an attribute in xsl:document's content: XSLT 3.0 constructing-complex-content: [ERR XTDE0420] It is a dynamic error if the sequence used to construct the content of a document node contains a namespace node or attribute node; cl=meets</description>
+    <created by="plan-0883" on="2026-12-07"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0883-H8-native-control-document-attr-xtde0420.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0420"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0883-H8-native-control-attr-in-element" ccx:spec-anchor="spec:xslt-30#constructing-complex-content">
+    <description>internal record of 2026-12-07's h2 cell H8-native-control attr-in-element (internal record of 2026-12-07 H2-CELLS, its 3.0 form; internal record of 2026-12-07 s8-cells.txt, internal record of 2026-12-08 s1-cl-cells.txt); added by internal record of 2026-12-08 (decision of 2026-12-08, internal record of 2026-12-08 question 1); the control: an attribute in an element's content is the element's attribute, so the principal result is the element and no serialization error arises: XSLT 3.0 constructing-complex-content; cl=meets</description>
+    <created by="plan-0883" on="2026-12-07"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0883-H8-native-control-attr-in-element.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<e a="1"/>]]></assert-xml>
+    </result>
+  </test-case>
+</test-set>

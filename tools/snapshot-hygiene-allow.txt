@@ -1,5 +1,5 @@
 # tools/snapshot-hygiene-allow.txt — the generic hygiene hits the published
-# tree may carry (tools/snapshot-hygiene.pl; internal record plan-0661). TAB-separated:
+# tree may carry (tools/snapshot-hygiene.pl; internal record of 2026-11-30). TAB-separated:
 #   KIND  PATH-GLOB  MATCH-REGEX  REASON
 # KIND is home-path, lan-host or credential; a private kind (the list kept
 # outside the tree) is never allowed here. Each entry is a third-party text
@@ -8,6 +8,6 @@ lan-host	specs/*	(att|elt)\.local	XML Schema 1.1 Part 1's component names (the l
 lan-host	docs/ontology/specs.ttl	(att|elt)\.local	the same XML Schema names, in the specification ontology built from specs/
 lan-host	src/spec-cohesion/sections-derived.lisp	(att|elt)\.local	the same XML Schema names, in the section table derived from specs/
 lan-host	scxml/test/w3c/*	epikur\.local	the W3C SCXML test suite's own example host (test 513)
-lan-host	tools/*	gate-host\.local	the template host name the gate tools' examples use (internal record plan-0647 S8)
+lan-host	tools/*	gate-host\.local	the template host name the gate tools' examples use (internal record of 2026-11-29 S8)
 home-path	specs/*	/hom[e]/serialization-parameters\.xml	the XQuery 4.0 drafts' example URI for a serialization-parameters document
 lan-host	src/web/live-includes.js	name\.local	a JavaScript property access (a QName object's local part, written name dot local), not a host

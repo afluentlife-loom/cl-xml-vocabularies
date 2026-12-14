@@ -1,12 +1,12 @@
 # Publishing the Rust port's crates — a runbook for David
 
-A tool for David (decisions 1110b and 1243; internal record plan-0655, internal record plan-0724). No worker
+A tool for David (decisions of 2026-11-29 and 2026-12-03; internal record of 2026-11-29, internal record of 2026-12-03). No worker
 runs any publishing step of it: the crates.io account, `cargo login`, its
-token and every publish are David's (decisions 1090, 1243). It names no token
+token and every publish are David's (decisions of 2026-11-29, 2026-12-03). It names no token
 and holds no credential.
 
-**Done for 0.2.1 (2026-12-03, decision 1257):** all eleven crates were
-published from the M5 with David's stored login, by his word, in the order
+**Done for 0.2.1 (2026-12-03, decision of 2026-12-03):** all eleven crates were
+published from the Apple M5 Max machine with David's stored login, by his word, in the order
 below; crates.io's new-crate limit let five through at once and then one about
 every ten minutes, waited out by its retry-after. `cargo install --locked
 weft-xml` in a cargo home with no credentials installs `weft 0.2.1`. A later
@@ -14,8 +14,8 @@ version follows the same steps; only a NEW crate's first publish meets that
 limit.
 
 The crates are the Rust port's (rust-xml-vocabularies) at version 0.2.1 as
-internal record plan-0724 left them: eleven publishable crates named under the one prefix
-`weft` (decision 1108; `[workspace.metadata.crate-names]` in the port's
+internal record of 2026-12-03 left them: eleven publishable crates named under the one prefix
+`weft` (decision of 2026-11-29; `[workspace.metadata.crate-names]` in the port's
 `Cargo.toml`), each with `repository` inherited from the one setting in
 `[workspace.package]` (the port's public repository, beside the engine's
 under the same home), a description
@@ -25,9 +25,9 @@ for a stranger, keywords, honest categories, `LICENSE` and `NOTICE` (and
 path dependency versioned. uniffi-bindgen and the 66 generated stylesheet
 crates are `publish = false`; no published crate depends on them.
 
-On 2026-12-03 (internal record plan-0724, read-only) every name below was free on crates.io
+On 2026-12-03 (internal record of 2026-12-03, read-only) every name below was free on crates.io
 and `weft` was taken by someone else; the command's crate is `weft-xml`, its
-binary `weft` (decision 1109), so that does not matter.
+binary `weft` (decision of 2026-11-29), so that does not matter.
 
 ## 0. Pre-flight, in a clean checkout of the port's main
 
@@ -71,7 +71,7 @@ done                                         # 404 = free; 200 = taken
 Crates.io must already hold every crate a crate depends on (its
 dev-dependencies included: weft-xpath-parse's tests use weft-xpath-ir), so
 the order matters. This is the order cargo itself takes in the dry run
-internal record plan-0724 ran (`internal record plan-0724 (s2-dryrun.txt)`):
+internal record of 2026-12-03 ran (`internal record of 2026-12-03`):
 
 | order | crate | depends on (in the workspace) |
 |---:|---|---|
@@ -164,8 +164,8 @@ minutes later, `https://docs.rs/crate/CRATE/0.2.1` (the five crates with
 
 ## 3. After publishing
 
-- Apply README's crates.io lines, held until now (internal record plan-0724): in the port,
-  `git apply internal record plan-0724 (readme-crates-io.patch)`,
+- Apply README's crates.io lines, held until now (internal record of 2026-12-03): in the port,
+  `git apply internal record of 2026-12-03`,
   `tools/green.sh` (the README's shape test), commit.
 - Install from crates.io on a clean cargo home:
 

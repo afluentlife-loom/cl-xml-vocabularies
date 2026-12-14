@@ -55,10 +55,10 @@
                     (cl-xml-vocabularies/eval::environment-namespace-bindings env))))
     (handler-case
         ;; EVALUATE-XPATH admits a foreign DOC-ROOT (a cxml-stp or FXML
-        ;; document) into a piece copy (internal record plan-0382) and hands its result
-        ;; back as the caller's own nodes (NAV:ORIGIN-VALUE, internal record plan-0390),
+        ;; document) into a piece copy (internal record of 2026-11-19) and hands its result
+        ;; back as the caller's own nodes (NAV:ORIGIN-VALUE, internal record of 2026-11-19),
         ;; so a pointer locates nodes of the CALLER's document with no
-        ;; mapping of its own here (internal record plan-0392: internal record plan-0382's, removed,
+        ;; mapping of its own here (internal record of 2026-11-19: internal record of 2026-11-19's, removed,
         ;; moved no cell).
         (let ((result (eval-:evaluate-xpath body :environment env)))
           (cond

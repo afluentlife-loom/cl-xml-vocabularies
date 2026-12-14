@@ -71,7 +71,7 @@
 (in-package #:lexical-census-miner)
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "../tools/load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -112,10 +112,15 @@
 (defun corpus-root ()
   (corpus-cache:corpus-root :qt3tests))
 
-(defparameter +field-separator+ (string (code-char 1))
-  "U+0001, not `|`. A lexical form is arbitrary text and the corpus
-   does contain pipes; a separator that can occur inside a field turns
-   a row into a silently mis-split cell.")
+(defparameter +field-separator+ (string (code-char #xE000))
+  "U+E000 (private use), not `|`. A lexical form is arbitrary text and
+   the corpus does contain pipes; a separator that can occur inside a
+   field turns a row into a silently mis-split cell. It was U+0001
+   until internal record of 2026-12-08: the separator is spliced into the XPath text, and a
+   query's characters are XML Chars of the run's version (1.0 by
+   default), which U+0001 is not, so the mining query was refused
+   with XPST0003 and every census mined 0 cells. U+E000 is a Char in
+   XML 1.0 and 1.1 and occurs in none of the mined sets.")
 
 (defun %rows-for-set (path)
   "One string per test-case in PATH:
@@ -316,7 +321,7 @@
 ;;; failed, WHICH of F&O §18's codes it owes. The two are independent:
 ;;; the temporal and numeric/binary censuses closed the first and never
 ;;; touched the second, which is exactly why the "FORG0001 pair" in
-;;; docs/tractability-datasheet.md stopped being a pair.
+;;; docs/history/tractability-datasheet.md stopped being a pair.
 ;;;
 ;;; WHY IT TAKES NO SHAPE FILTER. Both functions above match a specific
 ;;; expression shape, and both have been burned by it — `[A-Za-z]+`

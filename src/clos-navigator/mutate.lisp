@@ -141,7 +141,7 @@
     ((eq (node-kind cursor) :element)
      (let* ((node (cursor-node cursor))
             (cls (class-of node))
-            ;; the XSD package's slot (internal record plan-0383)
+            ;; the XSD package's slot (internal record of 2026-11-19)
             (sc-sym 'xsd:simple-content))
        (unless (and sc-sym
                     (find sc-sym (closer-mop:class-slots cls)

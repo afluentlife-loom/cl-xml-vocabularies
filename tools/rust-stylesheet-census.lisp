@@ -34,7 +34,7 @@
 (in-package #:cl-xml-vocabularies/rust-census)
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -52,9 +52,9 @@
   "The suite's root, bound as the printer's *CORPUS-ROOT* while a
    stylesheet is printed: the root the ratchet binds (its XSLT30-ROOT, the
    xslt30 driver's *XSLT30-ROOT*), so a path a module names prints under
-   it and is no door. Until internal record plan-0220 the census bound neither this nor
+   it and is no door. Until internal record of 2026-11-14 the census bound neither this nor
    *STYLESHEET-BASE*, and 587 stylesheets booked `a file outside the
-   corpus root' naming the engine's own directory (internal record plan-0212 R5).")
+   corpus root' naming the engine's own directory (internal record of 2026-11-12 R5).")
 
 (defparameter *output-dir*
   (merge-pathnames "rust-xml-vocabularies/docs/" (asdf:system-source-directory "cl-xml-vocabularies")))
@@ -70,12 +70,12 @@
     ("misc/docbook/docbook-xsl-1.79.1/xhtml-1_1/maketoc.xsl" 60))
   "(STYLESHEET SECONDS) for each stylesheet given a limit of its own, STYLESHEET
    its path below *SUITE-ROOT*; every other one has *PER-STYLESHEET-SECONDS*.
-   THE DOCBOOK MAKETOC TRIO, 60 s (David's decision 337, internal record plan-0220): each
+   THE DOCBOOK MAKETOC TRIO, 60 s (David's decision of 2026-11-09, internal record of 2026-11-14): each
    imports the whole DocBook XHTML or HTML module set, and compiling and
-   printing it takes longer than 20 s even alone on a quiet host — internal record plan-0215
+   printing it takes longer than 20 s even alone on a quiet host — internal record of 2026-11-13
    S3 measured all three TIMEOUT at 20 s, 152-153 doors in, on a quiet M5;
-   b7c6d682's census booked them doors, internal record plan-0212's one of them timeout,
-   internal record plan-0215's all three: booked by the luck of the run. At 60 s they are
+   b7c6d682's census booked them doors, internal record of 2026-11-12's one of them timeout,
+   internal record of 2026-11-13's all three: booked by the luck of the run. At 60 s they are
    measured.")
 
 (defun stylesheet-seconds (path)
@@ -119,7 +119,7 @@
                     (cl-xml-vocabularies/rust-stylesheet::*stylesheet-path* path)
                     ;; the printer's two specials, as its own doors bind
                     ;; them (COMPILE-STYLESHEET-RUST, the ratchet's
-                    ;; RENDER-MODULE; internal record plan-0220, decision 336)
+                    ;; RENDER-MODULE; internal record of 2026-11-14, decision of 2026-11-09)
                     (cl-xml-vocabularies/rust-stylesheet::*corpus-root* *corpus-root*)
                     (cl-xml-vocabularies/rust-stylesheet::*stylesheet-base*
                       (make-pathname :defaults path :name nil :type nil)))

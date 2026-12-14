@@ -1,0 +1,14 @@
+<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'>
+  <xs:simpleType name='repl'><xs:restriction base='xs:string'><xs:whiteSpace value='replace'/></xs:restriction></xs:simpleType>
+  <xs:simpleType name='coll'><xs:restriction base='xs:string'><xs:whiteSpace value='collapse'/></xs:restriction></xs:simpleType>
+  <xs:simpleType name='ints'><xs:list itemType='xs:integer'/></xs:simpleType>
+  <xs:simpleType name='decs'><xs:list itemType='xs:decimal'/></xs:simpleType>
+  <xs:simpleType name='either'><xs:union memberTypes='xs:integer xs:string'/></xs:simpleType>
+  <xs:simpleType name='pat'><xs:restriction base='xs:token'><xs:pattern value='a b'/></xs:restriction></xs:simpleType>
+  <xs:complexType name='sc'><xs:simpleContent><xs:extension base='xs:token'><xs:attribute name='x' type='xs:token'/></xs:extension></xs:simpleContent></xs:complexType>
+  <xs:complexType name='mixed' mixed='true'><xs:sequence><xs:element name='b' minOccurs='0' type='xs:string'/></xs:sequence></xs:complexType>
+  <xs:complexType name='V'><xs:sequence><xs:element name='pres' type='xs:string'/><xs:element name='repl' type='xs:normalizedString'/><xs:element name='tok' type='xs:token'/><xs:element name='urepl' type='repl'/><xs:element name='ucoll' type='coll'/><xs:element name='int' type='xs:integer'/><xs:element name='bool' type='xs:boolean'/><xs:element name='us' type='either'/><xs:element name='any' type='xs:anySimpleType'/><xs:element name='pat' type='pat'/><xs:element name='fix' type='xs:token' fixed='k'/><xs:element name='sc' type='sc'/><xs:element name='cm' type='xs:token'/><xs:element name='ws' type='xs:token'/><xs:element name='bool1' type='xs:boolean'/><xs:element name='dec' type='xs:decimal'/><xs:element name='dbl' type='xs:double'/><xs:element name='hex' type='xs:hexBinary'/><xs:element name='date' type='xs:date'/><xs:element name='un' type='either'/><xs:element name='nm' type='xs:NMTOKENS'/><xs:element name='ul' type='ints'/><xs:element name='dl' type='decs'/><xs:element name='mx' type='mixed'/><xs:element name='nl' type='xs:token' nillable='true'/><xs:element name='dfl' type='xs:token' default='  p  q '/></xs:sequence>
+    <xs:attribute name='coll' type='xs:token'/>
+  </xs:complexType>
+  <xs:element name='v' type='V'/>
+</xs:schema>

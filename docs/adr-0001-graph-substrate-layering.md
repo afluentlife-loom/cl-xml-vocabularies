@@ -1,5 +1,7 @@
 # ADR-0001: Graph substrate — property-graph/layered base, RDF and LPG as projection layers
 
+<!-- audience: contributor -->
+
 **Status:** Proposed
 **Date:** 2026-07-02
 **Deciders:** David Hart

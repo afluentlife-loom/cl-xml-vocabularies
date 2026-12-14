@@ -46,7 +46,7 @@
   "The start column of each match FAMILY's finder makes in LINE, in the
 order EXTRACT-FROM-FILE emits their edges. PREV-LINE is the line above:
 an appendix number is read only where a spec is named for it, which may
-be there (SECTION-CITATION-REFS, internal record plan-0176)."
+be there (SECTION-CITATION-REFS, internal record of 2026-11-10)."
   (ecase family
     (:section (mapcar #'first (sc::section-citation-refs prev-line line)))
     (:fragment (mapcar (lambda (m) (getf m :start)) (sc:find-fragment-refs line)))
@@ -410,7 +410,7 @@ file level, :placement."
   (attr stream "section" (getf cite :section))
   (attr stream "role" (getf cite :role))
   (attr stream "title" (getf cite :title))
-  ;; the revision a spec:KEY@REV#FRAGMENT citation names (internal record plan-0073)
+  ;; the revision a spec:KEY@REV#FRAGMENT citation names (internal record of 2026-10-31)
   (attr stream "revision" (getf cite :revision))
   (attr stream "slug" (getf cite :slug))
   (attr stream "carrier" (getf cite :carrier))

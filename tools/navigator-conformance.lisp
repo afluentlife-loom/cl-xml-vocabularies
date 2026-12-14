@@ -57,15 +57,16 @@
   (asdf:load-system "cl-xml-vocabularies/impl"))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 
-;;; The navigator backend for cxml-stp trees. /impl pulls in cxml-stp
-;;; itself — so `cxml-stp:make-builder` reads and parses fine — but it
-;;; has NOT carried dom-stp since 2026-08-19, when /xslt dropped it in
-;;; favour of the piece result tree. The gap is invisible until the
+;;; The navigator backend for cxml-stp trees. /impl carries neither: not
+;;; dom-stp since 2026-08-19, when /xslt dropped it in favour of the piece
+;;; result tree, and not the cxml-stp library since 2026-10-02 (until then
+;;; `cxml-stp:make-builder` read and parsed fine in an /impl image with no
+;;; STP backend). Loading dom-stp brings both. The gap is invisible until the
 ;;; first nav: generic reaches an stp: node, which is why this is a
 ;;; separate, unconditional load rather than a clause inside the
 ;;; find-package guard above: a warm image holding /impl and not
@@ -106,7 +107,7 @@
     ("axis fan"                "<root><c1/><c2/><c3><g1><l1/></g1></c3></root>")
     ("empty text edges"        "<a><b/><c/></a>")
     ("entity-ish text"         "<a>&lt;not markup&gt; &amp; more</a>")
-    ;; internal record plan-0199: line ends (XML 1.0 §2.11) in text and an attribute —
+    ;; internal record of 2026-11-14: line ends (XML 1.0 §2.11) in text and an attribute —
     ;; what a cxml oracle reading STRINGS reported as a difference
     ("line ends 1.0"           ,(format nil "<a x='1~a~a2~a3'>t~a~au~av</a>"
                                         #\Return #\Newline #\Return #\Return #\Newline #\Return))
@@ -273,7 +274,7 @@
 ;;; A new representation joins by adding one line.
 
 (defun route-stp (xml)
-  ;; From the UTF-8 octets, as a file is read (internal record plan-0199): cxml's parse
+  ;; From the UTF-8 octets, as a file is read (internal record of 2026-11-14): cxml's parse
   ;; of a Lisp string skips end-of-line handling (XML 1.0 §2.11) and keeps
   ;; a CR LF, which the scaffold — reading a string as its octets — makes
   ;; a LF; the line-end fixtures would fail on the oracle's side.

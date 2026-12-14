@@ -39,17 +39,17 @@
 
 (defparameter +tailoring-step+ 1/16)
 
-(defvar *tailorings* (make-hash-table :test 'equal :synchronized t)
+(defvar *tailorings* (host:make-hash-table* :test 'equal :synchronized t)
   "LANG → TAILORING, or :NONE when there are no rules for it. Filled on
    first use from data/cldr/collation/. Synchronized because evaluations
    on several threads fill it at once: unsynchronized it lost entries
-   without a condition (internal record plan-0507).")
+   without a condition (internal record of 2026-11-24).")
 
 (defun %tailoring-rules-pathname (lang)
   "The shipped rules file for LANG, data/cldr/collation/LANG.rules — or NIL
    when LANG holds a `/' or a `..', which would make a path out of the
    collation URI's lang that leaves data/cldr/: such a lang names no shipped
-   data, whatever the trust (decision 78, internal record plan-0161)."
+   data, whatever the trust (decision of 2026-11-10, internal record of 2026-11-09)."
   (unless (or (find #\/ lang) (search ".." lang))
     (asdf:system-relative-pathname
      :cl-xml-vocabularies
@@ -109,7 +109,7 @@
     (when bad
       (%refuse-tailoring "unsupported syntax ~s at ~d" (char rules bad) bad))
     (when (= start end) (%refuse-tailoring "empty text at ~d" start))
-    (values (sb-unicode:normalize-string (subseq rules start end) :nfc) end)))
+    (values (cl-xml-vocabularies/text:owned-normalize (subseq rules start end) :nfc) end)))
 
 (defun %tailoring-operator (rules i)
   "(values LEVEL NEXT) for the relation operator at I: < << <<< or =."
@@ -172,7 +172,9 @@
                  (if found e (char-elements ch)))))
 
 (defun %upper-char-p (ch)
-  (eq (sb-unicode:general-category ch) :lu))
+  (string= (cl-xml-vocabularies/text:general-category
+            (char-code ch) (cl-xml-vocabularies/text:owned-unicode-database))
+           "Lu"))
 
 (defun build-tailoring-table (rules)
   "The codepoint → elements table RULES (PARSE-TAILORING-RULES) make."

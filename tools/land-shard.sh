@@ -1,6 +1,6 @@
 #!/bin/sh
 # tools/land-shard.sh — the LAND-TIME shard: the process-artefact suites, run
-# ONCE, at landing, instead of in every blocking gate (internal record plan-0376, decision 625).
+# ONCE, at landing, instead of in every blocking gate (internal record of 2026-11-18, decision of 2026-11-18).
 #
 #   tools/land-shard.sh BRANCH X     # shard land.process on commit X of play/BRANCH
 #
@@ -10,7 +10,7 @@
 #
 # WHICH SUITES: data/gate-shards.sexp's :LAND-TIME blocks (block "process"),
 # which RUN-ALL without :SHARD skips unrun and leaves out of TOTAL. Why each
-# one is process, not engine: internal record plan-0376.
+# one is process, not engine: internal record of 2026-11-18.
 #
 # WHAT IT FIXES — formatting only, and only when every red suite is one of:
 #   layered-view                   tools/layered-view.sh regen (CLAUDE.md and
@@ -20,6 +20,9 @@
 #   crap-cc-fixpoint               CC ledger re-emitted ONLY when every change is
 #                                  a tightening; growth or a function new to the
 #                                  band is a judgement and is REFUSED, named
+# Before the shard: the LEDGER BASE (decision of 2026-12-08) — a CC-ledger row X books
+# from a before-value other than main's is REFUSED, named (land-fix's
+# LEDGER-BASE-CHECK; LAND_SHARD_MAIN, default main, is what X lands on).
 # Every other red is a judgement (a record, a message, a citation, a note):
 # RED, nothing written. A fix is ONE commit on top of X touching only
 # $FIX_PATHS, then the shard runs again, cold, and must be GREEN; tools/land.sh
@@ -53,6 +56,25 @@ failing() {
 }
 # GREEN, RED or empty from a gate log's STATUS line
 status_of() { sed -n 's/^  STATUS: \([A-Z]*\).*/\1/p' "$1" | tail -1; }
+# THE PROMISE CHECK (decision of 2026-12-13): the promise-check suite reads every
+# promise again at this landing and REPORTS — it never refuses (only a
+# decision withdraws a promise, 2451). Its lines are passed on here, each
+# `promise-check: ...', before the verdict (which stays the last line):
+# every PROMISE (kept, or at risk naming its cause: code or boundary), a
+# door whose outside callers CHANGED or that is GONE, a STATUS a decision
+# changed, a door in TWO-MAPS or in NO-MAP, and the src/ files it could not
+# read. Its RECORD line — the landing's callers by door NAME, whatever map
+# the door is in (internal record of 2026-12-13 R1) — is kept outside the tree, one file per
+# landed commit, in $STATE_ROOT/perception-landings/.
+promise_lines() {
+  grep -a -E '^  (PROMISE|STATUS|TWO-MAPS|NO-MAP|UNREAD) |^  DOOR .* (changed:|gone from)' "$1" 2>/dev/null \
+    | sed 's/^  /promise-check: /' || true
+  rec=$(grep -a '^PROMISE-CHECK RECORD ' "$1" 2>/dev/null | tail -1)
+  if [ -n "$rec" ]; then
+    mkdir -p "$STATE_ROOT/perception-landings"
+    printf '%s\n' "${rec#PROMISE-CHECK RECORD }" > "$STATE_ROOT/perception-landings/$2.sexp" || true
+  fi
+}
 
 if [ -n "${LAND_SHARD_HOST:-}" ]; then
   GATE_HOST=$LAND_SHARD_HOST GATE_PORT=${LAND_SHARD_PORT:-22} "$ROOT/tools/remote-gate.sh" run "$name" "$X" :shard :land.process
@@ -63,22 +85,39 @@ if [ -n "${LAND_SHARD_HOST:-}" ]; then
   red "on $LAND_SHARD_HOST: $(failing "$res" | tr '\n' ' ')(remote: verify only — rerun without LAND_SHARD_HOST to fix formatting)"
 fi
 
-"$PLAY" rm "$name" --drop-branch > /dev/null 2>&1 || true   # a previous attempt's
-"$PLAY" new "$name" "$X" > /dev/null
+# A previous attempt's worktree, harvested by definition (its logs are in
+# KEEP): marked so, then removed — rm refuses an unmarked one (internal record of 2026-12-08).
+if [ -e "${PLAY_ROOT:-$HOME/play/cl-xml-vocabularies}/$name" ]; then
+  { "$PLAY" mark "$name" harvested --reason "land-shard: a previous attempt's worktree" &&
+    "$PLAY" rm "$name" --drop-branch; } > /dev/null 2>&1 || true
+fi
+PLAY_PLAN="land-shard $XS" "$PLAY" new "$name" "$X" > /dev/null
 WT=$(cd "${PLAY_ROOT:-$HOME/play/cl-xml-vocabularies}/$name" && pwd -P)
 S=$STATE_ROOT/$name
 # the evidence outlives the worktree: `rm' removes $S with it, so each run's
-# log and results stream are kept here (internal record plan-0376: the first real run's were lost)
+# log and results stream are kept here (internal record of 2026-11-18: the first real run's were lost)
 KEEP=$STATE_ROOT/land-shard/$name; mkdir -p "$KEEP"
 keep() { cp "$S/gate.log" "$KEEP/$1.log" 2>/dev/null || true
          cp "$S/gate-results.xml" "$KEEP/$1-results.xml" 2>/dev/null || true; }
-cleanup() { "$PLAY" rm "$name" > /dev/null 2>&1 || true; echo "logs: $KEEP" >&2; }
+cleanup() { { "$PLAY" mark "$name" harvested --note "land-shard: logs kept in $KEEP" &&
+              "$PLAY" rm "$name"; } > /dev/null 2>&1 || true; echo "logs: $KEEP" >&2; }
 trap cleanup EXIT
+
+# ---- the ledger base (decision of 2026-12-08, internal record of 2026-12-08) ----
+# A CC-ledger row X changes must be booked from main's value: internal record of 2026-12-08 booked
+# SL-READ-STRING 25 -> 22 while main had 21, a raise read as a lowering.
+# LAND_SHARD_MAIN (tools/land.sh passes EXPECTED-MAIN; default main) is the
+# commit X lands on. REFUSED is a judgement, never formatting: nothing written.
+MAIN=$(git -C "$ROOT" rev-parse --verify "${LAND_SHARD_MAIN:-main}^{commit}")
+"$PLAY" sbcl "$name" --dynamic-space-size 3072 --non-interactive --load tools/land-fix.lisp \
+  --eval "(land-fix:ledger-base-check :main \"$MAIN\" :x \"$X\" :root #p\"$WT/\")" > "$KEEP/ledger-base.log" 2>&1 || true
+lb=$(grep -a '^LAND-FIX LEDGER-BASE ' "$KEEP/ledger-base.log" | tail -1)
+case "$lb" in ("LAND-FIX LEDGER-BASE OK") ;; (*) red "ledger-base: ${lb:-no LAND-FIX LEDGER-BASE line in $KEEP/ledger-base.log}";; esac
 
 "$PLAY" gate "$name" :shard :land.process || { rc=$?; keep run1; red "the shard's run exited $rc (3: it leaked into the primary cache)"; }
 keep run1
 st=$(status_of "$KEEP/run1.log")
-[ "$st" = GREEN ] && { echo "LAND-SHARD GREEN $X"; exit 0; }
+[ "$st" = GREEN ] && { promise_lines "$KEEP/run1.log" "$XS"; echo "LAND-SHARD GREEN $X"; exit 0; }
 [ "$st" = RED ] || red "the shard did not finish (no STATUS in $KEEP/run1.log)"
 bad=$(failing "$KEEP/run1-results.xml")
 [ -n "$bad" ] || red "STATUS RED with no failing suite in $KEEP/run1-results.xml"
@@ -122,4 +161,5 @@ keep run2
 [ "$(status_of "$KEEP/run2.log")" = GREEN ] \
   || red "still RED after the fix: $(failing "$KEEP/run2-results.xml" | tr '\n' ' ')"
 # the worktree goes; its branch play/$name keeps X' for tools/land.sh
+promise_lines "$KEEP/run2.log" "$(git -C "$ROOT" rev-parse --short=8 "$X2" 2>/dev/null || echo "$XS")"
 echo "LAND-SHARD GREEN $X2"

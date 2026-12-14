@@ -51,7 +51,7 @@
     (declare (ignore kind))
     (if (and (stringp uri) (stringp local))
         ;; a whole name: EQ on NODE's stored NAME, the one name matcher's
-        ;; comparison (internal record plan-0385)
+        ;; comparison (internal record of 2026-11-19)
         (eq (nav:node-name-symbol node) (nav:slice-name-test-symbol uri local))
         ;; a wildcard part: the other part alone
         (and (or (eq local :any) (equal (nav:local-name node) local))
@@ -124,8 +124,8 @@
     ((cl-xml-vocabularies/xnum:xpath-decimal-p value)
      (cl-xml-vocabularies/xnum:xpath-decimal-value value))
     ((floatp value)
-     (cond ((sb-ext:float-nan-p value) :nan)
-           ((sb-ext:float-infinity-p value) (if (plusp value) :inf :-inf))
+     (cond ((host:float-nan-p value) :nan)
+           ((host:float-infinity-p value) (if (plusp value) :inf :-inf))
            (t (rational value))))
     ((typep value 'cl-xml-vocabularies/datetime:xpath-duration)
      (list :duration
@@ -170,7 +170,7 @@
    `single atomic values are not distinguished from lists with single
    items'). A node no type governs — skipped, or a lax assessment — keys
    by its string value, as every field did until 2026-10-15, when `01' and
-   `1' typed xs:integer were two key values (WSL's H report). The key is
+   `1' typed xs:integer were two key values (the x86-64 Linux machine's H report). The key is
    IC-TYPED-KEY's, which the stream's step K validator calls too."
   (ic-typed-key (nav:string-value node)
                 (and *ic-node-types* (gethash node *ic-node-types*))))
@@ -213,7 +213,7 @@
   "CONSTRAINT's QName as (NAMESPACE . NAME): its {target namespace}, the
    sixth of the walker's entry (PARSE-IDENTITY-CONSTRAINT), \"\" for an
    entry that carries none, and its {name}. What a keyref's refer, (URI .
-   LOCAL), is matched against since internal record plan-0208 (decision 299)."
+   LOCAL), is matched against since internal record of 2026-11-12 (decision of 2026-11-12)."
   (cons (or (sixth constraint) "") (second constraint)))
 
 (defun ic-node-table (tables refer element)
@@ -224,7 +224,7 @@
    descendants, only element information items within the sub-tree rooted
    at the element information item being validated can be referenced
    successfully' (XSD 1.1 Part 1 §3.11.4's note to clause 4.3). Until
-   internal record plan-0208 (decision 299) REFER was its local name alone, and a key of
+   internal record of 2026-11-12 (decision of 2026-11-12) REFER was its local name alone, and a key of
    that name in any namespace answered."
   (loop for (qname holder sequences) in tables
         when (and (equal qname refer) (ic-subtree-p holder element))
@@ -234,8 +234,8 @@
   "The identity constraints DECL carries that are checked: every one but a
    keyref whose refer is not judged to name a key or unique of its schema
    document set — :PENDING, or :LEFT-OUT and said (the walker's seventh
-   element; JUDGE-PENDING-KEYREFS, internal record plan-0216, decision 326). Until
-   internal record plan-0216 such a keyref was never in DECL's list: the walker dropped it
+   element; JUDGE-PENDING-KEYREFS, internal record of 2026-11-13, decision of 2026-11-09). Until
+   internal record of 2026-11-13 such a keyref was never in DECL's list: the walker dropped it
    as it parsed it, before a key walked later was known."
   (remove-if (lambda (c) (and (eq (first c) :keyref) (member (seventh c) '(:pending :left-out))))
              (element-decl-identity-constraints decl)))

@@ -18,17 +18,17 @@
   <body>
     <h1>XSD 1.1 assertions and conditional inclusion</h1>
 
-    <p>A gap note, not a build (WSL X48d, 2026-10-18). It recommends and does not decide. It answers: does the engine
+    <p>A gap note, not a build (the x86-64 Linux machine X48d, 2026-10-18). It recommends and does not decide. It answers: does the engine
     have XSD 1.1's <code>vc:</code> conditional inclusion, <code>xs:assert</code> and <code>xs:alternative</code>?
     Every answer below was measured on play/wsl-x48 (from f15c769a), cold, by validating a small schema and instance
     pair for each feature through <code>XSD:VALIDATE-INSTANCE</code>.</p>
 
-    <p><strong>Since internal record plan-0481 (2026-11-24) the two assertion rows below are BUILT</strong>: <code>xs:assert</code>
+    <p><strong>Since internal record of 2026-11-24 (2026-11-24) the two assertion rows below are BUILT</strong>: <code>xs:assert</code>
     (XSD 1.1 Part 1 §3.13) and the assertions facet <code>xs:assertion</code> (XSD 1.1 Part 2 §4.3.13) are read into
     the model and evaluated at validation time over the engine's XPath, at every door a value is judged at
     (validation, XQuery validate, a cast, an XSLT validation); the <code>UNEVALUATED-ASSERTIONS</code> warning and
     its strict refusal CXSR0001 are retired. Not done: assertions under streamed validation (the frame keeps no
-    subtree), and conditional inclusion. The record is internal record plan-0481. The
+    subtree), and conditional inclusion. The record is internal record of 2026-11-24. The
     measurements below are the 2026-10-18 note's, kept as written.</p>
 
     <h2>1. What the engine has, measured</h2>

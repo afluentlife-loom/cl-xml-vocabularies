@@ -1,5 +1,7 @@
 # Pike VM captures for `:thompson` — scope
 
+<!-- audience: contributor -->
+
 > **Frame superseded 2026-09-14** by `docs/regex-engine-scope.md` (a regex
 > engine for Common Lisp with symbol-named captures, the XPath dialect one front
 > end). The mechanisms, pins, baselines and guards below still stand; D1 is

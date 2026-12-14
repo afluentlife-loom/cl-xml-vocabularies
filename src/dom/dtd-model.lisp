@@ -177,7 +177,7 @@
    not match the nonterminal S\"."
   (when stack
     (let ((m *dtd-model*))
-      ;; the open element's record, its frame's first element (internal record plan-0686 R2)
+      ;; the open element's record, its frame's first element (internal record of 2026-12-01 R2)
       (pushnew mark (gethash (svref (first stack) 0)
                              (or (dm-content-marks m)
                                  (setf (dm-content-marks m) (make-hash-table)))))
@@ -214,7 +214,7 @@
    already (%DECL-GRAMMAR-DOCTYPE-HEAD)."
   (let* ((s (or (position-if-not (lambda (b) (member b '(32 9 10 13))) bytes :start i :end n) n))
          (e (or (position-if (lambda (b) (member b '(32 9 10 13 91 62))) bytes :start s :end n) n)))
-    (sb-ext:octets-to-string bytes :start s :end e :external-format :utf-8)))
+    (cl-xml-vocabularies/text:decode-octets bytes :start s :end e :errorp t)))
 
 (defun %cm-occurs (particle byte)
   "PARTICLE (fresh, from a %CM-* reader) with the occurrence indicator
@@ -239,7 +239,7 @@
    attribute names at their spans of BYTES, TYPE its full type, the
    DefaultDecl (XML 1.0 §3.3.2 [60]) from DEFAULT-START — QUOTE-POS its
    literal's opening quote, or NIL for #REQUIRED / #IMPLIED, END past it."
-  (flet ((text (s e) (sb-ext:octets-to-string bytes :start s :end e :external-format :utf-8)))
+  (flet ((text (s e) (cl-xml-vocabularies/text:decode-octets bytes :start s :end e :errorp t)))
     (%dtd-model-note
      :attdef
      (make-dtd-attdef :element (text element-start element-end) :name (text name-start name-end)
@@ -276,7 +276,7 @@
    caller no engine door stands in front of as `err:FODC0016' or
    `err:FODC0002 — dom::parse-with-dtd-model: REPORT', an ERROR; inside an
    engine door (fn:parse-xml's dtd-validation, through DTD-INVALIDITY) it
-   goes on to that door as itself. Until internal record plan-0472 (decision 758) either
+   goes on to that door as itself. Until internal record of 2026-11-24 (decision of 2026-11-22) either
    refusal escaped it as the SERIOUS-CONDITION, past a host's handler for
    ERROR."
   (call-with-refusal-as-error

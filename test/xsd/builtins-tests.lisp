@@ -15,7 +15,7 @@
 (defvar *fail* 0)
 (defvar *failures* nil)
 
-;; Per-case records for the gate (internal record plan-0195, decision 243): the protocol of
+;; Per-case records for the gate (internal record of 2026-11-11, decision of 2026-11-11): the protocol of
 ;; test/harness.lisp's *CASE-OBSERVER*, which this system cannot load — it
 ;; depends on cl-xml-vocabularies/xsd alone, and runs in a gate before the
 ;; test system is loaded — so RUN-XSD-TESTS takes the observer as an argument.
@@ -30,7 +30,7 @@
 
 (defun note-case (label passed)
   "Record one CHECK's outcome under its id: LABEL, or `LABEL #N' for its
-   N-th use in the run (seven labels were checked twice at internal record plan-0195's
+   N-th use in the run (seven labels were checked twice at internal record of 2026-11-11's
    base), so an id is unique within the suite and the same in every run."
   (when (listp *case-records*)
     (let* ((name (princ-to-string label))

@@ -1,0 +1,129 @@
+# compilation-report.rnc — the grammar of a COMPILATION REPORT, version 0.1
+# (internal record of 2026-12-11, decisions of 2026-12-11 and 2026-12-11; the design is internal record of 2026-12-11's design.md).
+#
+# A report says what the XSLT compiler decided about each component of a
+# package it compiled: who may see it (visibility), what it reads (the global
+# variables and parameters it references), and how far each template rule
+# reaches into its input (posture and sweep). It is written by the writer in
+# src/compilation-report/, outside the compiler, from the state the compiler
+# hands to XSLT:*COMPILATION-OBSERVER*.
+#
+# CANONICAL. Two reports of an unchanged stylesheet are byte-identical: every
+# list is sorted on its identity texts (never document order, never hash-table
+# order); names are EQNames, Q{uri}local, never a prefix; a module is named
+# relative to the caller's root; nothing run-dependent (no time, no size, no
+# address) is in the body. The engine's commit, when given, is on the root.
+#
+# DECLARED OR HYPOTHETICAL (decision of 2026-12-11). A template rule's posture and sweep
+# are asked of EVERY rule. asked="declared" when its mode is declared
+# streamable (the compiler judged it, XSLT 3.0 §6.6.4); asked="hypothetical"
+# when nobody declared it streamable: what it would be if it were. A
+# hypothetical free-ranging is a measurement, not a refusal and not an error.
+#
+# THE ANCHORS (static per aspect in version 0.1): each aspect element names the
+# section of XSLT 3.0 its values come from, as spec-queries finds it.
+
+default namespace = "urn:cl-xml-vocabularies:compilation-report"
+
+start = report
+
+report =
+  element compilation-report {
+    attribute version { "0.1" },
+    attribute engine { text }?,
+    aspect*,
+    package*
+  }
+
+aspect =
+  element aspect {
+    attribute name { "visibility" | "posture" | "sweep" | "scope-of-variables" },
+    attribute spec { xsd:NCName },
+    attribute anchor { xsd:NCName },
+    attribute section { text },
+    empty
+  }
+
+package = compiled | static-errors | parse-error
+
+compiled =
+  element package {
+    attribute module { text },
+    attribute status { "compiled" },
+    attribute name { text }?,
+    attribute package-version { text }?,
+    attribute explicit { "true" | "false" },
+    component*,
+    rule*,
+    template*,
+    function*,
+    global*
+  }
+
+# a stylesheet that does not compile: its whole static-error set, as the
+# greedy policy (*STATIC-ERROR-POLICY* :ALL) finds it
+static-errors =
+  element package {
+    attribute module { text },
+    attribute status { "static-errors" },
+    element static-error {
+      attribute code { text },
+      attribute line { xsd:nonNegativeInteger }?,
+      empty
+    }*
+  }
+
+parse-error =
+  element package {
+    attribute module { text },
+    attribute status { "parse-error" },
+    attribute message { text }
+  }
+
+visibility = "public" | "private" | "final" | "abstract" | "hidden"
+
+# one per component the package has (its own and the ones it accepted)
+component =
+  element component {
+    attribute kind { text },
+    attribute name { text },
+    attribute arity { xsd:nonNegativeInteger }?,
+    attribute visibility { visibility },
+    attribute declared { visibility }?,
+    # local, override, or used:NAME — the package it was accepted from
+    attribute source { text }?,
+    empty
+  }
+
+posture = "grounded" | "climbing" | "striding" | "crawling" | "roaming"
+sweep = "motionless" | "consuming" | "free-ranging"
+
+reads = element reads { attribute name { text }, empty }*
+
+# a template rule; an unnamed one is identified by mode and match, with an
+# ordinal when the pair repeats (the one identity an edit can shift)
+rule =
+  element rule {
+    attribute mode { text },
+    attribute match { text },
+    attribute ordinal { xsd:positiveInteger }?,
+    attribute asked { "declared" | "hypothetical" },
+    ( (attribute posture { posture }, attribute sweep { sweep })
+    # the analysis has no rule for something in it: no measure is given
+    | attribute posture { "unassessed" } ),
+    reads
+  }
+
+template = element template { attribute name { text }, reads }
+
+function =
+  element function {
+    attribute name { text },
+    attribute arity { xsd:nonNegativeInteger },
+    attribute category { text },
+    ( (attribute asked { "declared" }, attribute posture { posture }, attribute sweep { sweep })
+    | (attribute asked { "declared" }, attribute posture { "unassessed" }) )?,
+    reads
+  }
+
+global = element global { attribute name { text }, attribute kind { "variable" | "param" }, reads }

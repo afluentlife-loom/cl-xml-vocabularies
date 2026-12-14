@@ -1,5 +1,7 @@
 # Boundary-membrane instruments — design memo
 
+<!-- audience: contributor -->
+
 > Make the engine's boundaries visible to ourselves, so we can audit
 > their integrity instead of discovering breaches as bugs.
 

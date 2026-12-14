@@ -2,7 +2,7 @@
 
 (defpackage #:cl-xml-vocabularies/fn
   (:use #:cl)
-  ;; the coded raise (src/vocab/error-kind.lisp, internal record plan-0640)
+  ;; the coded raise (src/vocab/error-kind.lisp, internal record of 2026-12-01)
   (:import-from #:cl-xml-vocabularies/error-kind #:coded-error)
   (:local-nicknames
     (#:xm   #:cl-xml-vocabularies/xdm-map)
@@ -14,7 +14,8 @@
     (#:xt   #:cl-xml-vocabularies/types)
     (#:rx   #:heddle)
     (#:text #:cl-xml-vocabularies/text)
-    (#:xname #:cl-xml-vocabularies/xml-names))
+    (#:xname #:cl-xml-vocabularies/xml-names)
+    (#:host #:cl-xml-vocabularies/host))
   ;; NOTE: shadowing-import-from typed-math was attempted but reverted.
   ;; The fn:* module has CL idiom dependencies (fn:round's internal
   ;; precision math; fn:hours-from-time's modular arithmetic;
@@ -33,8 +34,10 @@
    ;; …and the door a 3.1 function's callback takes by version (afl-b B3,
    ;; 2026-10-12)
    #:coerce-to-versioned-callback
+   ;; what a record is, for fn:type-of and the evaluator (i414)
+   #:record-annotation #:record-reference-p
    ;; a key callback the call door's wrapper has converted, and its key as
-   ;; a list (internal record plan-0159 S2: the bodies read it, they do not re-atomize it)
+   ;; a list (internal record of 2026-11-09 S2: the bodies read it, they do not re-atomize it)
    #:converted-key-p #:converted-key-list
    ;; the one sort-by-keys owner (fn:sort, array:sort, and the 4.0
    ;; sort-by / sort-with), afl-f4 2026-10-11
@@ -110,11 +113,11 @@
    ;; /types on 2026-08-31 (see SPARQL's XPATH-TYPE-TO-XSD-IRI).
    #:to-xpath-string
    ;; a runtime value as an error message names it: its lexical form and
-   ;; type, never a Lisp print (internal record plan-0076; every site S1 found calls it)
+   ;; type, never a Lisp print (internal record of 2026-11-01; every site S1 found calls it)
    #:message-value
-   #:message-sequence-type   ; a type as a message names it (internal record plan-0079 S2)
-           #:message-function-reference ; a stored function name as a message names it (internal record plan-0084 S1)
-           #:message-eqname   ; an expanded name as a message names it (internal record plan-0079; exported internal record plan-0088 S5)
+   #:message-sequence-type   ; a type as a message names it (internal record of 2026-11-04 S2)
+           #:message-function-reference ; a stored function name as a message names it (internal record of 2026-11-05 S1)
+           #:message-eqname   ; an expanded name as a message names it (internal record of 2026-11-04; exported internal record of 2026-11-05 S5)
    #:xpath-function-item-p
    #:make-xpath-function-item
    #:xpath-function-item-name

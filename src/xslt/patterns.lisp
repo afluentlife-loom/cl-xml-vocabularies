@@ -46,6 +46,12 @@
   ;; matched a bar in ANY namespace (2026-09-17). NIL for a pattern
   ;; that evaluates nothing; PATTERN-MATCHES-P's :AROUND binds it.
   (static-context nil)
+  ;; The XPath LANGUAGE VERSION the pattern was compiled in — its
+  ;; element's (XSLT::ELEMENT-LANGUAGE-VERSION; decision of 2026-12-04, internal record of 2026-12-04)
+  ;; — for the XPath it evaluates at match time, bound by the same :AROUND
+  ;; where it differs from the language in force. NIL where STATIC-CONTEXT
+  ;; is.
+  (language-version nil)
   ;; When non-NIL the pattern is matched FORWARD by MATCH-PATTERN-FORWARD:
   ;; XSLT 3.0 §5.5.3's definition taken literally — "an item N matches a
   ;; pattern P if ... N is a node, and the result of evaluating the
@@ -487,7 +493,7 @@
    of the local bindings around it. Each branch of a union is filed too,
    under the IR of the union alternative it was compiled from
    (%NOTE-ALTERNATIVE-BRANCHES), for the template rule's split
-   (PATTERN-RULE-ALTERNATIVES, internal record plan-0677). NIL outside a compilation.")
+   (PATTERN-RULE-ALTERNATIVES, internal record of 2026-12-01). NIL outside a compilation.")
 
 (defun pattern-static-ir (x)
   "The IR X was compiled from, when X is a pattern of the compilation in
@@ -513,7 +519,7 @@
    (FLATTEN-UNION-IR) — one pattern per alternative: the branch it compiled
    to, or, for a filter or path that distributed over a union (`(a|*)[@id]',
    `*/(a|b)'), the union of its branches, ONE rule. A pattern that is not a
-   top-level union is one rule whatever it compiled to (internal record plan-0677:
+   top-level union is one rule whatever it compiled to (internal record of 2026-12-01:
    `(a|*)[@id]' was split, and xsl:next-match re-entered it). The branches
    are grouped by the alternative %NOTE-ALTERNATIVE-BRANCHES filed them
    under; a union whose branches were not filed so (compiled outside a
@@ -568,7 +574,7 @@
    spec:xslt-40#default-priority-for-simple-patterns (implements) “For other simple patterns, the rules are given in the following subsections”,
    rule by rule as the earlier draft's Default Priority for Type Patterns
    gave them (the tracked draft carries the per-kind rules in the
-   subsections, and not the sentences quoted here; internal record plan-0062 S4): a choice, `the maximum priority of the item types
+   subsections, and not the sentences quoted here; internal record of 2026-10-30 S4): a choice, `the maximum priority of the item types
    included'; item() -1; an XNodeType `the same as that of the
    corresponding XNode Pattern' (KIND-TEST-PRIORITY) except `The default
    priority of the pattern ~node() is -0.75'; function(*) -0.5; array(*)
@@ -613,6 +619,62 @@
             ((zerop n) -0.5)
             (t (- 0.5 (expt 2 (- n))))))))
 
+(defun %pattern-text-skip-comment (source i)
+  "SOURCE holds an XPath comment opening at I, `(:'; the index of its closing
+   `)', comments nesting, or the end of SOURCE."
+  (let ((n (length source)) (level 0))
+    (flet ((pair-p (j a b)
+             (and (< (1+ j) n) (char= (char source j) a) (char= (char source (1+ j)) b))))
+      (loop while (< i n)
+            do (cond ((pair-p i #\( #\:) (incf level) (incf i))
+                     ((pair-p i #\: #\))
+                      (decf level) (incf i)
+                      (when (zerop level) (return-from %pattern-text-skip-comment i))))
+               (incf i)))
+    n))
+
+(defun %pattern-text-skip-template (source i)
+  "SOURCE holds a string template opening at I, a back-tick; the index of its
+   closing back-tick (a doubled back-tick is its escape), or the end of SOURCE."
+  (let ((n (length source)) (j (1+ i)))
+    (loop while (< j n)
+          do (when (char= (char source j) #\`)
+               (if (and (< (1+ j) n) (char= (char source (1+ j)) #\`))
+                   (incf j)
+                   (return-from %pattern-text-skip-template j)))
+             (incf j))
+    n))
+
+(defun %pattern-string-template-outside-predicate-p (source)
+  "Does SOURCE, a pattern's text, hold a string template (a back-tick) outside
+   every predicate? XSLT 4.0's pattern grammar reaches an XPath expression only
+   inside a predicate (`Predicate ::= \"[\" Expr \"]\"'); everywhere else it takes
+   a constant — `ArgumentP ::= VarRefXP | ConstantXP', `MapEntryKey ::=
+   ConstantXP', `JNodePatternSelector ::= \"*\" | ConstantXP'
+   (spec:xslt-40#node-patterns “XNode Patterns” and the map and JNode patterns) — and XPath 4.0's Constant is `StringLiteral | (\"-\"?
+   NumericLiteral) | QNameLiteral | (\"true\" \"(\" \")\") | (\"false\" \"(\" \")\")'
+   (spec:xpath-40#id-constants “Constants”), whose StringLiteral is `AposStringLiteral | QuotStringLiteral'. A string
+   template is none of them. The parser reads a template of fixed text as the
+   literal a StringLiteral is (STRING-TEMPLATE), so the text is the only
+   witness, as for %REFUSE-PARENTHESIZED-PATTERN-ARGUMENTS. String literals and
+   comments are skipped (%PATTERN-TEXT-SKIP-COMMENT), and a template inside a
+   predicate is skipped whole (%PATTERN-TEXT-SKIP-TEMPLATE). internal record of 2026-12-11:
+   match-286's `key('k', `a`)'."
+  (let ((n (length source)) (i 0) (depth 0))
+    (loop while (< i n)
+          do (let ((c (char source i)))
+               (case c
+                 ((#\' #\") (setf i (or (position c source :start (1+ i)) n)))
+                 (#\( (when (and (< (1+ i) n) (char= (char source (1+ i)) #\:))
+                        (setf i (%pattern-text-skip-comment source i))))
+                 (#\[ (incf depth))
+                 (#\] (decf depth))
+                 (#\` (if (<= depth 0)
+                          (return-from %pattern-string-template-outside-predicate-p t)
+                          (setf i (%pattern-text-skip-template source i)))))
+               (incf i)))
+    nil))
+
 (defun compile-pattern (string)
   "Parse STRING as an XSLT pattern and return a PATTERN or PATTERN-UNION.
 
@@ -648,7 +710,7 @@
           (%capture-pattern-static-context (%compile-structured-pattern string kind open))))))
   (multiple-value-bind (type-text predicates-text) (%type-pattern-parts string)
     ;; a raw non-Char in the pattern is refused before it is parsed, as at
-    ;; EVALUATE-XPATH, and so is XTSE0340 here (internal record plan-0349, decision 556)
+    ;; EVALUATE-XPATH, and so is XTSE0340 here (internal record of 2026-11-17, decision of 2026-11-16)
     (let ((ir (handler-case (let ((xparse:*abbreviated-document-node-axis* :self))
                               (%expand-xpath-named-item-types
                                (xparse:parse-xpath
@@ -669,6 +731,13 @@
       (%refuse-merge-functions-in-pattern ir string)
       ;; on the text that parsed — a type pattern's `~T' is not XPath
       (unless type-text (%refuse-parenthesized-pattern-arguments string))
+      ;; a string template only inside a predicate: everywhere else a pattern
+      ;; takes a constant, which a template is not (XSLT 4.0 only: no 3.0
+      ;; pattern parses one)
+      (when (and (xslt-40-compile-p) (%pattern-string-template-outside-predicate-p string))
+        (xslt-compile-error
+          "XTSE0340 — a string template is not a constant, and a pattern takes one outside a predicate: ~S"
+          string))
       ;; `Pattern30 ::= PredicatePattern | UnionExprP` and a
       ;; ParenthesizedExprP wraps a UnionExprP: `(.[p])` is not a pattern,
       ;; but the parser drops the parentheses, so the text is the only
@@ -712,7 +781,10 @@
                           (or (getf step :predicates)
                               (eq (getf step :axis) :lookup-membership)))
                         (pattern-steps branch)))
-          (setf (pattern-static-context branch) context)))))
+          (setf (pattern-static-context branch) context
+                ;; and its language, the one the compiler bound for the
+                ;; element (decision of 2026-12-04)
+                (pattern-language-version branch) ck:*language-version*)))))
   compiled)
 
 (defun %pattern-path-steps (ir)
@@ -771,7 +843,7 @@
    pattern selects. So a predicate that can depend on the focus position
    (`[1]', `[last()]', a numeric value: PATTERN-PREDICATE-NON-POSITIONAL-P
    says no) stays whole over a union of two or more branches — `(a|b)[1]'
-   is the first a-or-b child, not a[1] | b[1] (internal record plan-0668, internal record plan-0645 F5) —
+   is the first a-or-b child, not a[1] | b[1] (internal record of 2026-11-30, internal record of 2026-11-30 F5) —
    and no predicate goes onto a branch matched forward, whose FORWARD-IR
    would not carry it (`(e | */descendant::b[1])[@id]')."
   (let ((branches (union-branches inner)))
@@ -1326,10 +1398,10 @@
             :predicates preds
           ;; (NIL), then ((PREDS . ANSWER)): whether the step's one
           ;; predicate is non-positional, asked once (%STEP-PREDICATE-NON-
-          ;; POSITIONAL-P, internal record plan-0702 R2)
+          ;; POSITIONAL-P, internal record of 2026-12-02 R2)
           :non-positional (list nil)
           ;; (PLAN), the step's value-index plan once asked — see
-          ;; %VALUE-INDEXED-MATCH (internal record plan-0695)
+          ;; %VALUE-INDEXED-MATCH (internal record of 2026-12-01)
           :value-index (list :unplanned)
           ;; (parent . (node->position hash . size)), maintained by
           ;; NODE-STEP-POSITION. One cell per compiled step: dispatch
@@ -1492,12 +1564,12 @@
         ;; The pattern side of APPLY-STEP's matcher: the name test
         ;; resolves to its expanded name's symbol once, here, and the
         ;; per-candidate test is ONE EQ on the candidate's stored NAME —
-        ;; NAV:NAMED-NODE-P, the one name matcher (internal record plan-0385), covering
+        ;; NAV:NAMED-NODE-P, the one name matcher (internal record of 2026-11-19), covering
         ;; local name and URI together on every backend. That is the
         ;; whole reason name identity had to be global rather than
         ;; per-document: this pattern is authored in a stylesheet and the
         ;; candidates come from a source document, a temporary tree or a
-        ;; streamed one. (Until internal record plan-0385 every backend but the scaffold
+        ;; streamed one. (Until internal record of 2026-11-19 every backend but the scaffold
         ;; and the piece kept a last-URI-object memo over LOCAL-NAME and
         ;; NAMESPACE-URI strings, for result trees that were STP.)
         (let* ((turi (second resolved))
@@ -1690,26 +1762,39 @@
   "Call FN with P's recorded static context (the PATTERN slot
    STATIC-CONTEXT) bound as COMPILE-XPATH's stamps bind it for an
    expression: prefixes against the stylesheet element, an unprefixed
-   element test against its default element namespace. A pattern with
-   none — it evaluates no XPath, or it is a nested branch — keeps the
-   context already in force."
-  (let ((context (and (pattern-p p) (pattern-static-context p))))
-    (if context
-        (let ((nav:*static-namespace-bindings*
-                (or (car context) nav:*static-namespace-bindings*))
-              (nav:*default-element-namespace* (cdr context)))
-          (funcall fn))
-        (funcall fn))))
+   element test against its default element namespace — and its XPath
+   language (the slot LANGUAGE-VERSION) where that is not the one in
+   force: a 4.0 template's pattern applied from a 3.0 region, or the
+   reverse (decision of 2026-12-04, internal record of 2026-12-04). A pattern with none — it evaluates
+   no XPath, or it is a nested branch — keeps the context already in
+   force."
+  (let ((context (and (pattern-p p) (pattern-static-context p)))
+        (language (and (pattern-p p) (pattern-language-version p))))
+    (flet ((in-language ()
+             (if (and language (not (eq language ck:*language-version*)))
+                 (let ((ck:*language-version* language))
+                   (funcall fn))
+                 (funcall fn))))
+      (if context
+          (let ((nav:*static-namespace-bindings*
+                  (or (car context) nav:*static-namespace-bindings*))
+                (nav:*default-element-namespace* (cdr context)))
+            (in-language))
+          (in-language)))))
 
 (defgeneric pattern-matches-p (p node &optional env)
   (:documentation
    "Return T iff P matches NODE under the XSLT semantics.
 
-    ENV is the live XPath environment from the surrounding template /
-    for-each / call-template scope. Predicates inside the pattern
-    evaluate as full XPath expressions in that scope per spec §5.5.3 @predicates-are-full-xpath
-    — `match='x[$selected]'` must see `$selected` from the calling
-    template. When ENV is NIL (legacy callers, isolated tests) the
+    ENV is the XPath environment of the pattern's scope. Predicates inside
+    the pattern evaluate as full XPath expressions in it per spec §5.5.3 @predicates-are-full-xpath.
+    For an INSTRUCTION's pattern (xsl:number's count and from,
+    xsl:for-each-group's group-starting-with and group-ending-with) it is
+    the instruction's own, its locals in it; for a DECLARATION's
+    (xsl:template, xsl:key, xsl:accumulator-rule match) the global
+    variables alone (DECLARATION-ENVIRONMENT, KEY-MATCH-ENVIRONMENT:
+    XSLT 3.0 §9.9 Scope of Variables), never the caller's (internal record of 2026-12-05).
+    When ENV is NIL (legacy callers, isolated tests) the
     predicate evaluator falls back to a fresh environment with only
     the candidate node as context item; variable references inside
     such predicates will surface as `unbound variable` errors and
@@ -1982,8 +2067,8 @@
    reverse-axis positional patterns don't occur here. TEST is the step's
    compiled node-test predicate function.
 
-   The parent's children are asked of NAV:PARENT-IF-CHILD (internal record plan-0326,
-   decision 534), as NODE-STEP-POSITION asks them for the one-predicate
+   The parent's children are asked of NAV:PARENT-IF-CHILD (internal record of 2026-11-16,
+   decision of 2026-11-16), as NODE-STEP-POSITION asks them for the one-predicate
    path: a node that is no child of its parent — an attribute, a namespace
    node (XPath 3.1 §3.3.2.1), the item axis's J — has the 1/1 focus (NODE),
    as a parentless node has. Until then its parent's children were
@@ -1999,7 +2084,7 @@
 (defun %step-position-table (children test)
   "NODE-STEP-POSITION's memo table: (values TABLE SIZE), each of CHILDREN
    that TEST selects keyed to its 1-based position among those selected,
-   and how many it selects. Its own function since internal record plan-0319: with the
+   and how many it selects. Its own function since internal record of 2026-11-15: with the
    children taken from NAV:PARENT-IF-CHILD, a walk over them left inside
    NODE-STEP-POSITION, whose only navigator primitive is the memo's
    PARENT-NODE, reads to the M1 derivation audit
@@ -2030,7 +2115,7 @@
    two hash lookups. Dispatch tests siblings in runs, so the one-entry
    parent memo holds almost always; a different parent rebuilds.
 
-   The rebuild asks NAV:PARENT-IF-CHILD (internal record plan-0319, decision 512) and
+   The rebuild asks NAV:PARENT-IF-CHILD (internal record of 2026-11-15, decision of 2026-11-15) and
    tables the CHILDREN it answers (%STEP-POSITION-TABLE); a node that is no child of its parent —
    an attribute, a namespace node, the item axis's J — is (1 1) without a
    table, as it was by its absence from one. The memo's hit still asks
@@ -2062,17 +2147,27 @@
                      (if pos (values pos size) (values 1 1)))))))))
       (values 1 1)))
 
-(defun pattern-predicate-non-positional-p (pred)
+(defun pattern-predicate-non-positional-p (pred &optional decided)
   "T when PRED's value cannot depend on the focus position: the cheap
    syntactic check first (XEVAL:NON-POSITIONAL-PREDICATE-P), then the
    expression layer's typed one (XSLT 3.0 §19.8.10 — no position()/
    last()/function-lookup, a static type that is not potentially
    numeric), memoised by IR identity since a pattern asks it of every
    candidate node. Either says NO for anything it cannot see through,
-   so a YES is sound."
-  (or (xeval:non-positional-predicate-p pred)
-      (let ((memo (load-time-value
-                   (make-hash-table :test 'eq :weakness :key :synchronized t))))
+   so a YES is sound.
+
+   DECIDED true records PRED as non-positional: the streamability
+   analysis says so of a pattern's predicate it found non-positional
+   with the declared types of the stylesheet's variables in scope (XSLT
+   3.0 §19.1 Determining the Static Type of a Construct), which this
+   run-time ask does not see — without it a streamed `*[$t]', $t
+   as=\"xs:string\", was admitted and then matched as positional, its
+   position counted over siblings the stream had passed (internal record of 2026-12-06)."
+  (let ((memo (load-time-value
+               (host:make-hash-table* :test 'eq :weakness :key :synchronized t))))
+    (when decided
+      (setf (gethash pred memo) :non-positional))
+    (or (xeval:non-positional-predicate-p pred)
         (eq :non-positional
             (or (gethash pred memo)
                 (setf (gethash pred memo)
@@ -2082,18 +2177,18 @@
 
 ;;; ===================================================================
 ;;; An equality predicate answered from a per-document value index
-;;; (internal record plan-0695, decision 1202)
+;;; (internal record of 2026-12-01, decision of 2026-12-01)
 ;;; ===================================================================
 ;;;
 ;;; `row[id='0432']' is asked of every row a template dispatch meets, and
 ;;; each ask built an environment, a runtime focus and a general comparison
 ;;; over a child step to answer no — about 10,200 instructions a row, 14% of
-;;; XT-Speedo xsltmark-dbonerow's transform (internal record plan-0685 F6); musicxml's
+;;; XT-Speedo xsltmark-dbonerow's transform (internal record of 2026-12-01 F6); musicxml's
 ;;; `tremolo[. = '7' or . = '8']' and its kind the same way. The answer is a
 ;;; function of the node alone, so a step whose one predicate is such an
 ;;; equality is answered by membership: the nodes of the document that
 ;;; carry the step's name and whose KEY has one of the LITERALS among its
-;;; string values, found once per document by internal record plan-0651's join index build
+;;; string values, found once per document by internal record of 2026-11-30's join index build
 ;;; (XEVAL::%JOIN-BUILD: the key classes, the atomisation and the error rule
 ;;; of the XPath filter's hash join). The pattern's ranking, priorities and
 ;;; conflict resolution (XSLT 3.0 §6.4) are untouched: the index answers
@@ -2114,7 +2209,7 @@
   (key nil)
   (literals nil :type list)
   (last nil)
-  (entries (make-hash-table :test 'eq :weakness :key :synchronized t)))
+  (entries (host:make-hash-table* :test 'eq :weakness :key :synchronized t)))
 
 (defun %value-index-key-p (ir)
   "Is IR a value-index KEY: the context item, or one child or attribute
@@ -2189,18 +2284,44 @@
                 (car cell) plan))
         (and (value-index-plan-p plan) plan)))))
 
+(defun %value-index-record-bits (plan node)
+  "BITS for PLAN over NODE's document read from its records
+   (NAV:SLICE-DOCUMENT-CHILD-VALUE-BITS), or NIL: asked first by
+   %VALUE-INDEX-BUILD, answering for a child step whose key is one child
+   step (:CHILD NAME) over an untyped document, NAME resolved as the key's
+   evaluation resolves an unprefixed element name test — in the default
+   element namespace in force (\"\" when none), never \"##any\" (a
+   wildcard *:NAME, left to the evaluated build). Any other key, a typed
+   document, or the wildcard: NIL, and the key is evaluated as before
+   (internal record of 2026-12-05 R3). NOT INLINE: a falsification arm redefines it to answer
+   NIL."
+  (let ((key (value-index-plan-key plan)))
+    (and (eq (value-index-plan-axis plan) :child)
+         (eq (first key) :child)
+         (not (equal nav:*default-element-namespace* "##any"))
+         (nav:slice-document-child-value-bits
+          node (nav:node-name-symbol node)
+          (nav:slice-name-test-symbol (or nav:*default-element-namespace* "") (second key))
+          (value-index-plan-literals plan)))))
+
 (defun %value-index-build (plan node)
   "BITS for PLAN over NODE's document — a bit a record, set for each node
    named as NODE is, of NODE's kind, whose key holds one of PLAN's literals
    — or :UNUSABLE: the candidates' key table is the join index's own build
    (XEVAL::%JOIN-BUILD, every key atom of the string class or the table is
-   unusable, an error while building likewise)."
-  (let* ((candidates (nav:slice-document-named-nodes
-                      node (nav:node-name-symbol node)
-                      (if (eq (value-index-plan-axis plan) :attribute) :attribute :element)))
+   unusable, an error while building likewise). A (:CHILD NAME) key over
+   an untyped document is read from its records instead
+   (%VALUE-INDEX-RECORD-BITS, internal record of 2026-12-05 R3)."
+  (let* ((direct (%value-index-record-bits plan node))
+         (candidates (and (null direct)
+                          (nav:slice-document-named-nodes
+                           node (nav:node-name-symbol node)
+                           (if (eq (value-index-plan-axis plan) :attribute) :attribute :element))))
          (table (and candidates
                      (xeval::%join-build candidates (value-index-plan-key plan)
                                          (xeval:make-environment)))))
+    (when direct
+      (return-from %value-index-build direct))
     (if (or (null table) (eq table :unusable))
         :unusable
         (let ((by-position (coerce candidates 'simple-vector))
@@ -2214,7 +2335,7 @@
   "T or NIL — whether STEP's one predicate is true of NODE (a node STEP's
    node test has accepted), answered from its document's value index — or
    :UNKNOWN, the predicate then evaluated as before. Known only when every
-   condition of internal record plan-0651's join index holds: STEP has a plan
+   condition of internal record of 2026-11-30's join index holds: STEP has a plan
    (%STEP-VALUE-INDEX-PLAN); NODE is a node of a scaffold document (read-only,
    so the index is a function of the document for its life); no evaluation
    meter or ledger (they count the evaluation's steps); the default collation
@@ -2230,12 +2351,12 @@
              (not (cl-xml-vocabularies/collation:default-collation-strength)))
         (let* ((doc (nav:sn-document node))
                (last (value-index-plan-last plan))
-               (entry (if (and last (eq (sb-ext:weak-pointer-value (car last)) doc))
+               (entry (if (and last (eq (host:weak-pointer-value (car last)) doc))
                           (cdr last)
                           (let* ((table (value-index-plan-entries plan))
                                  (e (or (gethash doc table)
                                         (setf (gethash doc table) (vector :counting 0 nil nil nil)))))
-                            (setf (value-index-plan-last plan) (cons (sb-ext:make-weak-pointer doc) e))
+                            (setf (value-index-plan-last plan) (cons (host:make-weak-pointer doc) e))
                             e))))
           (when (and (eq (svref entry 0) :counting)
                      (>= (incf (svref entry 1)) 16))
@@ -2261,7 +2382,7 @@
    (COMPILE-STEP) beside the predicate list it was asked of. A function of
    the IR alone, it was asked at every candidate — XEVAL:NON-POSITIONAL-
    PREDICATE-P's walk of the IR before the typed memo, 10,000 times a
-   transform of XT-Speedo xsltmark-dbonerow's `row[id='0432']' (internal record plan-0702
+   transform of XT-Speedo xsltmark-dbonerow's `row[id='0432']' (internal record of 2026-12-02
    R2). Asked at the first match, not at compile time: the typed judgment
    may read a stylesheet function's declared type, and a pattern can be
    compiled before the function it calls. Keyed by the list because
@@ -2303,8 +2424,8 @@
       ;; §19.8.10's non-positional predicate), memoised per predicate IR.
       ;; An equality of the node's own value is answered from its
       ;; document's value index where one is kept (%VALUE-INDEXED-MATCH,
-      ;; internal record plan-0695). The judgment is asked once a step
-      ;; (%STEP-PREDICATE-NON-POSITIONAL-P, internal record plan-0702 R2).
+      ;; internal record of 2026-12-01). The judgment is asked once a step
+      ;; (%STEP-PREDICATE-NON-POSITIONAL-P, internal record of 2026-12-02 R2).
       ((and (null (cdr preds)) (%step-predicate-non-positional-p step preds))
        (let ((indexed (%value-indexed-match step node)))
          (if (eq indexed :unknown)
@@ -2489,6 +2610,25 @@
       (setf (xeval::environment-variables base)
             (append (xeval::environment-variables base) *xslt-global-vars*)))
     base))
+
+(defun declaration-environment (context-item)
+  "The scope a DECLARATION's pattern or expression is evaluated in: the
+   global variables (*XSLT-GLOBAL-VARS*) alone, CONTEXT-ITEM the focus.
+
+   XSLT 3.0 §9.9 Scope of Variables: a local binding is visible to its
+   following siblings and their descendants, and a declaration's attributes
+   (xsl:template/@match, xsl:accumulator's initial-value, its rules' match
+   and select) are none of those; XSLT 3.0 §3.5.3 Named Components in
+   Packages: references within a rule's match pattern are treated as
+   occurring within its containing mode. So whatever context reaches the
+   declaration — a template that applies templates with a local of a
+   global's name, an xsl:source-document whose locals are in scope — none
+   of its locals is in this one (internal record of 2026-12-05; until then TEMPLATE-MATCHES
+   was handed XPATH-ENV-FROM-CONTEXT's, every variable of the caller).
+   Made by the positional constructor XPATH-ENV-FROM-CONTEXT uses."
+  (xeval::%bind-environment (xeval::%interned-variables *xslt-global-vars*)
+                            context-item
+                            xeval::+empty-static-context+))
 
 (defun key-or-id-contains-p (call-ir candidate &optional env)
   "T iff CANDIDATE is among the nodes that would be returned by

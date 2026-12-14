@@ -1,0 +1,1 @@
+<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'><xs:complexType name='W'><xs:sequence><xs:element name='i' type='xs:integer'/></xs:sequence></xs:complexType><xs:element name='w' type='W'/></xs:schema>

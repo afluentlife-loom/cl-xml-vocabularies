@@ -359,8 +359,11 @@
             "<xsl:evaluate xpath=\"'2+3'\"/>"
             "XTDE3175")
       (cell "7  XTDE3175 through xsl:try/xsl:catch"
+            ;; err declared where it is read, so <c> copies no namespace: a
+            ;; stylesheet's XPath has no err it does not declare (internal record of 2026-12-07,
+            ;; decision of 2026-12-06)
             (format nil "<xsl:try><xsl:evaluate xpath=\"'2+3'\"/>~
-                         <xsl:catch><c><xsl:value-of select=\"$err:code\"/></c>~
+                         <xsl:catch><c><xsl:value-of xmlns:err=\"http://www.w3.org/2005/xqt-errors\" select=\"$err:code\"/></c>~
                          </xsl:catch></xsl:try>")
             "<c>err:XTDE3175</c>")
       (cell "8  element-available, run time, ENABLED"

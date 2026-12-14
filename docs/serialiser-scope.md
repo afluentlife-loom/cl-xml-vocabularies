@@ -1,6 +1,10 @@
 # The serialiser — scope for the last STP/fxml job in XSLT
 
-**Status:** SCOPED, 2026-08-19. Nothing built.
+<!-- audience: contributor -->
+
+**Status:** SCOPED, 2026-08-19. Nothing built. The chain this scopes
+(`src/xslt/serializer/`) and the `xslt-stp` system that kept it were
+retired with the STP result sink by internal record of 2026-12-06 (decision of 2026-12-06, 2026-12-06).
 **Context:** stp-removal-2026-08 (narrative), tools/dependency-guard.lisp
 
 ## Where this sits
@@ -118,19 +122,19 @@ SPARQL/XQuery constructors are separate; the constructed-node
 representation (docs/constructed-nodes-spec.md) is separate. This is
 the serialiser only.
 
-## Known limit: the STP tree's writer (internal record plan-0205, decision 284)
+## Known limit: the STP tree's writer (internal record of 2026-11-12, decision of 2026-11-12)
 
 An STP tree serialized through the optional `xslt-stp` system is written
 by fxml's character-stream sink, a dependency's writer, not by
 piece-xml or the octet sink. It does not follow the rules the engine's
-own writers keep (internal record plan-0193's cells, `internal record docs/investigations/plan-0193/`):
+own writers keep (internal record of 2026-11-11's cells, `internal record docs/investigations/plan-0193/`):
 #x7F-#x9F, NEL among them, are written literally in text and attributes
 under 1.0 and 1.1 where Serialization 3.1 §5 (spec:ser-31#xml-output)
-requires references (measured on the M5, internal record plan-0193 S1). Nor does
-anything there make internal record plan-0205's refusals — SERE0006 for a 1.1 comment
+requires references (measured on the Apple M5 Max machine, internal record of 2026-11-11 S1). Nor does
+anything there make internal record of 2026-11-12's refusals — SERE0006 for a 1.1 comment
 or PI holding a C1 control, a CR in a CDATA section written as a
 reference — since nothing of ours is in that path (not measured: the
-optional system was not loaded for internal record plan-0205). David's decision 284
+optional system was not loaded for internal record of 2026-11-12). David's decision of 2026-11-12
 (2026-11-12): a known limit, recorded here, no code. Nothing in the
 default graph loads `xslt-stp`; a repair is a proxy in front of the
 fxml sink, or option (c) above, which retires the sink.

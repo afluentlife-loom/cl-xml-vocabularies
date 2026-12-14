@@ -43,10 +43,10 @@
      "The section ID as cited in code (e.g. '§17.3').")
     (":shortName" :property nil ":Spec" "xsd:string"
      "src/spec-cohesion/ontology.lisp EMIT-SPEC-INSTANCES" nil
-     "The specification's short name as a citation writes it before a section number ('XSLT 3.0', 'F&O 3.1'): *SPEC-META*'s :short. Written since specs.ttl was first emitted; defined 2026-12-02 (internal record plan-0714).")
+     "The specification's short name as a citation writes it before a section number ('XSLT 3.0', 'F&O 3.1'): *SPEC-META*'s :short. Written since specs.ttl was first emitted; defined 2026-12-02 (internal record of 2026-12-02).")
     (":emittedBy" :property nil nil "xsd:string"
      "src/spec-cohesion/ontology.lisp EMIT-LINK-VOCABULARY" nil
-     "The emitter that writes a term — a file and, where one function writes it, that function — so a reader of the graph can find what puts the term there. Every term this ontology defines carries one (internal record plan-0714).")
+     "The emitter that writes a term — a file and, where one function writes it, that function — so a reader of the graph can find what puts the term there. Every term this ontology defines carries one (internal record of 2026-12-02).")
     ;; the citation graph — EMIT-COHESION-TTL over the line scan
     ;; (BUILD-INDEX) or over tools/citation-graph.lisp's edges
     (":Citation" :class "Citation Edge" nil nil
@@ -57,13 +57,13 @@
      "The section a section-number citation names, where the corpus has that section (SECTION-ENTRY): the deep link.")
     (":citesSectionNumber" :property nil ":Citation" "xsd:string"
      "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
-     "A section number a citation names in a specification whose section the corpus does not hold, as written ('§17.3'): a spec section that could not be deep-linked. Written since the citation edges were first emitted; defined 2026-12-02 (internal record plan-0714).")
+     "A section number a citation names in a specification whose section the corpus does not hold, as written ('§17.3'): a spec section that could not be deep-linked. Written since the citation edges were first emitted; defined 2026-12-02 (internal record of 2026-12-02).")
     (":fromFile" :property nil ":Citation" "xsd:string"
      "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
      "The citing file, project-relative.")
     (":siteFragment" :property nil ":Citation" "xsd:string"
      "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
-     "THE IDENTITY of the citing site within its file, as the fragment a locator uses: the qualified definition, and a second segment when this (file, definition, document, section) key carries more than one citation — the author's slug where one is written, an ordinal where none is. The same string docs/ontology/citation-linkbase.xml puts after the file in xlink:href, so the two artefacts name one thing. Added 2026-09-21 with the identity-keyed subject; the document joined the key 2026-10-30 (internal record plan-0062), so one anchor cited from two versions is two sites, not an ordinal pair.")
+     "THE IDENTITY of the citing site within its file, as the fragment a locator uses: the qualified definition, and a second segment when this (file, definition, document, section) key carries more than one citation — the author's slug where one is written, an ordinal where none is. The same string docs/ontology/citation-linkbase.xml puts after the file in xlink:href, so the two artefacts name one thing. Added 2026-09-21 with the identity-keyed subject; the document joined the key 2026-10-30 (internal record of 2026-10-30), so one anchor cited from two versions is two sites, not an ordinal pair.")
     (":fromFunction" :property nil ":Citation" "xsd:string"
      "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
      "The citing definition, FULLY QUALIFIED as PACKAGE::NAME so a consumer can look the symbol up without reopening the file. Until 2026-08-30 this was the bare local name: of 1532 edges, 1311 were bare and the 34 that looked qualified carried a package-local NICKNAME, which this project resolves through the FILE's in-package and never through a symbol's home package — so 1345 of 1532 could not be resolved at all from this graph. A name that already carries a prefix is left as written rather than double-qualified; :fromPackage is the reading package that resolves it.")
@@ -72,13 +72,19 @@
      "The citing file's reading package, from its in-package form. Emitted alongside the qualified name so a consumer can call find-symbol without splitting a string, and so a nickname-prefixed name has something to resolve against.")
     (":inFile" :property nil ":Citation" nil
      "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
-     "The citing file as its minted IRI (cl-xml-vocabularies/iri FILE-IRI), beside the :fromFile literal: the name the reltable uses, so a join with it is IRI equality. Absolute at IRI:*REVISION*. Written since 2026-10-04; defined 2026-12-02 (internal record plan-0714).")
+     "The citing file as its minted IRI (cl-xml-vocabularies/iri FILE-IRI), beside the :fromFile literal: the name the reltable uses, so a join with it is IRI equality. Absolute at IRI:*REVISION*. Written since 2026-10-04; defined 2026-12-02 (internal record of 2026-12-02).")
     (":inDefinition" :property nil ":Citation" nil
      "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
-     "The citing definition as its minted IRI (cl-xml-vocabularies/iri DEFINITION-IRI), present when the edge carries its site (an edge from a citation document): the name the reltable gives the definition. Written since 2026-10-04; defined 2026-12-02 (internal record plan-0714).")
+     "The citing definition as its minted IRI (cl-xml-vocabularies/iri DEFINITION-IRI), present when the edge carries its site (an edge from a citation document): the name the reltable gives the definition. Written since 2026-10-04; defined 2026-12-02 (internal record of 2026-12-02).")
     (":declaresSpec" :property nil ":Citation" ":Spec"
      "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
      "Present when the citation NAMES its document in the prose — \"XSLT 2.0 §20.2.6\", \"XPath F&O §3.5\". Emitted because a declaration and a directory guess are different kinds of claim and should be distinguishable in the graph: 468 of 1473 section citations declare, and 191 of those name a document their directory does not.")
+    (":ProjectDocument" :class "Project Document" nil nil
+     "src/spec-cohesion/ontology.lisp EMIT-DOCUMENT-INSTANCES" (:cohesion)
+     "One of the project's own pages that a citation names by key, spec:doc-PAGE#ID (tools/doc-copies.lisp: a docs/techniques/ page, each section an id that is never renamed): a document the code cites the way it cites a specification, but not a specification, so not a :Spec. One per doc- key the citations name, labelled with the key. Added 2026-12-08 (internal record of 2026-12-08, decision of 2026-12-08): until then :declaresSpec typed four of them :Spec by its range alone.")
+    (":declaresDocument" :property nil ":Citation" ":ProjectDocument"
+     "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
+     "The project document an XLink-shaped citation names by its doc- key (spec:doc-PAGE#ID) — what :declaresSpec is for a specification's key. Added 2026-12-08 (internal record of 2026-12-08, decision of 2026-12-08).")
     (":citesDocumentSection" :property nil ":Citation" "xsd:string"
      "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
      "The section of a PROJECT document — qualified by the document, because a bare section number names nothing outside a specification. Distinct from :citesSpecSection and :citesSectionNumber, both of which assert a W3C specification. Added 2026-08-30: 29 citations naming a markdown document were emitted as spec citations, 25 of them carrying a specification taken from the directory their file happens to sit in.")
@@ -102,7 +108,7 @@
      "What the citing site asserts about the anchor — confirms, sharpens, gap, artefact (the return-leg kinds), implements, or cites. The typed arc: the same value names the arcrole urn:x-cl-xml-vocabularies:role:ROLE in the citation linkbase, each defined here.")
     (":citesRevision" :property nil ":Citation" "xsd:string"
      "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
-     "The revision of a moving (draft) document an XLink-shaped citation names after its key, KEY@REV: the draft's own date or a prefix of its retrieval SHA-256, as specs/drafts/register.xml names it. Absent: the citation is of the current revision. Its anchor and title are checked against that revision's file. Added 2026-10-31 (internal record plan-0073).")
+     "The revision of a moving (draft) document an XLink-shaped citation names after its key, KEY@REV: the draft's own date or a prefix of its retrieval SHA-256, as specs/drafts/register.xml names it. Absent: the citation is of the current revision. Its anchor and title are checked against that revision's file. Added 2026-10-31 (internal record of 2026-10-31).")
     (":linkTitle" :property nil ":Citation" "xsd:string"
      "src/spec-cohesion/ontology.lisp EMIT-CITATION-EDGE" (:cohesion)
      "The phrase the site quotes from the anchor's text; citation-targets checks it occurs there.")
@@ -110,7 +116,7 @@
     ;; the line scan's Turtle carries none of these
     (":inSite" :property nil ":Citation" "xsd:string"
      "src/spec-cohesion/ontology.lisp EMIT-CITATION-PLACEMENT" nil
-     "The definition holding the citation, by its revision-URI pointer. Defined until 2026-12-02 in tools/citation-graph.lisp's own TBox, beside this ontology (internal record plan-0714).")
+     "The definition holding the citation, by its revision-URI pointer. Defined until 2026-12-02 in tools/citation-graph.lisp's own TBox, beside this ontology (internal record of 2026-12-02).")
     (":carrier" :property nil ":Citation" "xsd:string"
      "src/spec-cohesion/ontology.lisp EMIT-CITATION-PLACEMENT" nil
      "Where in the definition the citation is written: docstring, comment, comment-above or string. One per carrier when the citing prose mentions the anchor in more than one.")
@@ -355,7 +361,7 @@
      "The corpus's name.")
     (":testsSpecAnchor" :property "tests" ":TestSet" nil
      "tools/outcome-graph/catalogue-to-ntriples.xsl" nil
-     "THE `tests' LINK KIND: a test set tests the specification anchor its catalogue's link names (spec:KEY#idref, offered to each key of the document's family and joining where the anchor exists, through owl:sameAs). Written since 2026-10-22; internal record plan-0708's census missed it, counting `tests' as a citation role only.")
+     "THE `tests' LINK KIND: a test set tests the specification anchor its catalogue's link names (spec:KEY#idref, offered to each key of the document's family and joining where the anchor exists, through owl:sameAs). Written since 2026-10-22; internal record of 2026-12-02's census missed it, counting `tests' as a citation role only.")
     (":testsSectionRef" :property nil ":TestSet" nil
      "tools/outcome-graph/catalogue-to-ntriples.xsl" nil
      "A test set tests a section its catalogue names by number: a blank node carrying :refSpec and :refNumber.")
@@ -374,7 +380,7 @@
     ;; the layered spec link's rows as triples (tools/spec-links.lisp TURTLE)
     (":Quote" :class "Quote" nil nil
      "tools/spec-links.lisp TURTLE" nil
-     "A verified quote: a passage of a specification the code quotes, held as data/spec-links.sexp's row — its durable key (the copy's digest, an XPath into the copy, the quote's hash) and its public link (internal record plan-0708).")
+     "A verified quote: a passage of a specification the code quotes, held as data/spec-links.sexp's row — its durable key (the copy's digest, an XPath into the copy, the quote's hash) and its public link (internal record of 2026-12-02).")
     (":quotes" :property "quotes" nil ":Quote"
      "tools/spec-links.lisp TURTLE" nil
      "A citing file quotes the passage: the relation each spec-links row holds, from each file its :sites names.")
@@ -395,9 +401,38 @@
      "An XPath selecting, in the tracked copy, the smallest element holding the quote, climbing from the nearest id the page carries.")
     (":publicLink" :property nil ":Quote" nil
      "tools/spec-links.lisp TURTLE" nil
-     "The link a stranger follows: the canonical page, the nearest id it carries and a URL Fragment Text Directive for the quote."))
-  "Every term the project's emitters write, DEFINED ONCE (internal record plan-0714,
-   decision 1220; internal record plan-0708 F6): (TERM KIND LABEL DOMAIN RANGE EMITTER
+     "The link a stranger follows: the canonical page, the nearest id it carries and a URL Fragment Text Directive for the quote.")
+    ;; the spec geometry's markup layer (tools/spec-geometry.lisp TRIPLES,
+    ;; derived on demand from the tracked copies; internal record of 2026-12-07, decision of 2026-12-07)
+    (":SpecTerm" :class "Spec Term" nil nil
+     "tools/spec-geometry.lisp TRIPLES" nil
+     "A term a specification defines, named by the anchor its definition carries: the node <spec:KEY#ID> (cl-xml-vocabularies/iri SPEC-IRI), typed :SpecAnchor too so anchors.ttl's :inSpec and :anchorId apply to it. Derived on demand from the tracked copy, never committed (internal record of 2026-12-07).")
+    (":SpecRule" :class "Spec Rule" nil nil
+     "tools/spec-geometry.lisp TRIPLES" nil
+     "One normative sentence at one place in a specification's text (docs/design-spec-geometry.md §1). The markup gives one kind, an error code's defining sentence (:ErrorCode); data/spec-geometry.sexp pins the others it names by their quotes.")
+    (":ErrorCode" :class "Error Code" nil nil
+     "tools/spec-geometry.lisp TRIPLES" nil
+     "An error code a specification defines (XTSE0010, FOER0000 ...) at its anchor, typed :SpecRule too: the sentence that defines it.")
+    (":defines" :property "defines" nil nil
+     "tools/spec-geometry.lisp TRIPLES" nil
+     "A section (the :SpecAnchor of its div's id) holds the definition of a :SpecTerm or an :ErrorCode.")
+    (":usesTerm" :property "uses term" nil ":SpecTerm"
+     "tools/spec-geometry.lisp TRIPLES" nil
+     "A term, rule or section refers by markup (a term reference or a link) to a term's definition, in its own document or another one.")
+    (":sameNameAs" :property "same name as" ":SpecTerm" ":SpecTerm"
+     "tools/spec-geometry.lisp TRIPLES" nil
+     "Two documents of one generation (the seven 4.0, or the four 3.1) each define a term of this title; written both ways. :wording says whether their texts agree.")
+    (":editionOf" :property "edition of" nil nil
+     "tools/spec-geometry.lisp TRIPLES" nil
+     "A 4.0 document's term or error code is the later edition of the one with its anchor in the 3.1 document it revises (spec-geometry's *EDITIONS*); :editionChange says whether its text moved.")
+    (":wording" :property nil ":SpecTerm" "xsd:string"
+     "tools/spec-geometry.lisp TRIPLES" nil
+     "How a term's definition stands against the others of its title in its generation: sole, by-reference, identical or own-words. A literal on the term because an edge (:sameNameAs) cannot carry a value.")
+    (":editionChange" :property nil nil "xsd:string"
+     "tools/spec-geometry.lisp TRIPLES" nil
+     "same or changed: whether a definition's text is the text of the edition it revises (:editionOf). A literal on the later node, because the edge cannot carry it."))
+  "Every term the project's emitters write, DEFINED ONCE (internal record of 2026-12-02,
+   decision of 2026-12-02; internal record of 2026-12-02 F6): (TERM KIND LABEL DOMAIN RANGE EMITTER
    VIEWS COMMENT), TERM as Turtle writes it, KIND :CLASS or :PROPERTY,
    EMITTER the file and function that write it. EMIT-SPECS-TTL renders
    every row into docs/ontology/specs.ttl, the ontology ontology-freshness
@@ -466,7 +501,7 @@
 
 (defun emit-spec-tbox (s)
   "specs.ttl's TBox: every term the project's emitters write, from
-   *LINK-VOCABULARY* (internal record plan-0714) — the ontology's one definition of each."
+   *LINK-VOCABULARY* (internal record of 2026-12-02) — the ontology's one definition of each."
   (format s "###############################################################################~%")
   (format s "# TBox — every term the project's emitters write, each defined once,~%")
   (format s "# with its emitter (spec-cohesion's *LINK-VOCABULARY*)~%")
@@ -565,14 +600,33 @@
   (format s "###############################################################################~%")
   (format s "# TBox — :Citation properties~%")
   (format s "###############################################################################~%~%")
-  ;; the rows of the one vocabulary this view's terms are (internal record plan-0714): the
+  ;; the rows of the one vocabulary this view's terms are (internal record of 2026-12-02): the
   ;; definitions docs/ontology/specs.ttl carries, not a second copy of them
   (emit-link-vocabulary s (remove-if-not (lambda (row) (member :cohesion (seventh row)))
                                          *link-vocabulary*))
   (format s "###############################################################################~%")
   (format s "# ABox — citation edges (~D total)~%" (length edges))
   (format s "###############################################################################~%~%")
-  (emit-citation-edges s edges))
+  (emit-citation-edges s edges)
+  (emit-document-instances s edges))
+
+(defun emit-document-instances (s edges)
+  "Each project page EDGES name by a doc- key (PROJECT-DOCUMENT-KEY-P), once,
+   as a :ProjectDocument labelled with its key, sorted by key — so the node
+   :declaresDocument names is declared where it is used, not typed by its
+   range (internal record of 2026-12-08, decision of 2026-12-08). Nothing is written when none is cited."
+  (let ((keys (sort (remove-duplicates
+                     (loop for e in edges
+                           for k = (and (eq (edge-kind e) :spec-fragment) (edge-spec-key e))
+                           when (project-document-key-p k) collect k))
+                    #'string< :key #'symbol-name)))
+    (when keys
+      (format s "###############################################################################~%")
+      (format s "# ABox — :ProjectDocument instances (each project page a citation names)~%")
+      (format s "###############################################################################~%~%")
+      (dolist (k keys)
+        (format s "~A a :ProjectDocument ;~%" (document-key-to-iri k))
+        (format s "    rdfs:label \"~A\" .~%~%" (escape-ttl-string (string-downcase (symbol-name k))))))))
 
 (defun emit-citation-edges (s edges)
   "Every citation edge, keyed by IDENTITY rather than by position.
@@ -601,11 +655,11 @@
     ;; citation's title is the sentence it claims, so two citations of one
     ;; anchor quoting different sentences are two NAMED claims, not an
     ;; ordinal pair — and the extractor gives such citations no slug.
-    ;; So is the DOCUMENT (2026-10-30, internal record plan-0062): a fragment's spec-id is
+    ;; So is the DOCUMENT (2026-10-30, internal record of 2026-10-30): a fragment's spec-id is
     ;; the bare `#anchor', so spec:fn-31#X and spec:fn-40#X quoting the one
     ;; sentence both versions carry — the "unchanged in 4.0" case — were one
     ;; key told apart by an ordinal, which citation-graph refuses.
-    ;; So is a REVISION (2026-10-31, internal record plan-0073): spec:fn-40@2026-09-15#X
+    ;; So is a REVISION (2026-10-31, internal record of 2026-10-31): spec:fn-40@2026-09-15#X
     ;; and spec:fn-40#X are two claims about two documents. Appended only
     ;; when present, so no unrevisioned citation's key or id moves.
     (flet ((skey (e) (append (list* (edge-file e)
@@ -740,7 +794,12 @@ took it into the complexity band."
       ((eq kind :spec-fragment)
        (let ((key (edge-spec-key edge)))
          (when key
-           (format s " ;~%    :declaresSpec ~A" (spec-key-to-iri key))
+           ;; a project page (spec:doc-PAGE#ID) is a :ProjectDocument, not a
+           ;; :Spec (internal record of 2026-12-08, decision of 2026-12-08); EMIT-DOCUMENT-INSTANCES
+           ;; declares each one cited
+           (if (project-document-key-p key)
+               (format s " ;~%    :declaresDocument ~A" (document-key-to-iri key))
+               (format s " ;~%    :declaresSpec ~A" (spec-key-to-iri key)))
            (format s " ;~%    :citesAnchor ~A" (anchor-iri spec-id key)))
          (when (edge-revision edge)
            (format s " ;~%    :citesRevision \"~A\"" (escape-ttl-string (edge-revision edge))))
@@ -818,8 +877,7 @@ took it into the complexity band."
    assuming it."
   (let ((hash 14695981039346656037))          ; FNV offset basis, 64-bit
     (dolist (part parts)
-      (loop for byte across (sb-ext:string-to-octets (or part "")
-                                                     :external-format :utf-8)
+      (loop for byte across (cl-xml-vocabularies/text:encode-string (or part ""))
             do (setf hash (logand (* (logxor hash byte) 1099511628211)
                                   #xFFFFFFFFFFFFFFFF)))
       ;; A separator byte, so ("ab" "c") and ("a" "bc") differ.
@@ -854,7 +912,7 @@ took it into the complexity band."
    out; not written here, where it would scan as a citation of its own)
    writes after `@': the draft's own
    date, or 8 or more hex digits of its retrieval SHA-256 — the rule
-   tools/spec-drafts.lisp FIND-REVISION applies (internal record plan-0069 S2).
+   tools/spec-drafts.lisp FIND-REVISION applies (internal record of 2026-10-31 S2).
 
    A TEXT SCAN OF THE REGISTER, NOT A PARSE, because this system is
    :depends-on () and the register's own reader needs the engine. It reads
@@ -862,7 +920,7 @@ took it into the complexity band."
    tag's key and date, the retrieval's sha256, the converted file's path —
    and citation-targets, which has the engine, judges the citation against
    spec-drafts' answer, so a disagreement between the two is a citation
-   the linkbase would point somewhere the check did not look (internal record plan-0073)."
+   the linkbase would point somewhere the check did not look (internal record of 2026-10-31)."
   (let ((register (merge-pathnames "specs/drafts/register.xml" (project-root)))
         (want (string-downcase (string key))))
     (when (and (probe-file register) (plusp (length revision)))
@@ -910,8 +968,7 @@ took it into the complexity band."
           do (if (or (alphanumericp ch)
                      (find ch "-._~:/"))
                  (write-char ch out)
-                 (loop for byte across (sb-ext:string-to-octets
-                                        (string ch) :external-format :utf-8)
+                 (loop for byte across (cl-xml-vocabularies/text:encode-string (string ch))
                        do (format out "%~2,'0X" byte))))))
 
 (defun site-fragment (fn n many &optional slug)
@@ -1063,10 +1120,10 @@ took it into the complexity band."
         (total (make-hash-table :test #'equal))
         (labels (make-hash-table :test #'equal))
         (i 0))
-    ;; THE DOCUMENT IS IN THE KEY (2026-10-30, internal record plan-0062): two documents
+    ;; THE DOCUMENT IS IN THE KEY (2026-10-30, internal record of 2026-10-30): two documents
     ;; share many an anchor id (func-normalize-unicode in F&O 3.1 and 4.0),
     ;; and a site citing both is two citations, not an ordinal pair.
-    ;; AND THE REVISION, when one is named (2026-10-31, internal record plan-0073): the arc
+    ;; AND THE REVISION, when one is named (2026-10-31, internal record of 2026-10-31): the arc
     ;; then goes to THAT revision's file (REVISION-DOCUMENT), and a revision
     ;; the register does not hold has no file and so no arc — citation-targets
     ;; is where it is refused.
@@ -1136,6 +1193,22 @@ took it into the complexity band."
   "Map :sparql-query → :Spec-SparqlQuery, etc. — the IRI form used
    throughout the ontology."
   (format nil ":Spec-~A" (canonicalise-key-name key)))
+
+(defun project-document-key-p (key)
+  "Is KEY (a keyword) a project page's citation key, `doc-PAGE' — the
+   spelling tools/doc-copies.lisp's PAGE-KEY gives a docs/techniques/ page —
+   and no specification's (*SPEC-META*)? Read from the spelling because this
+   system cannot load doc-copies (internal record of 2026-12-08, decision of 2026-12-08)."
+  (and key
+       (not (assoc key *spec-meta*))
+       (let ((name (symbol-name key)))
+         (and (> (length name) 4) (string= "DOC-" name :end2 4)))))
+
+(defun document-key-to-iri (key)
+  "Map :doc-joins → :ProjectDocument-DocJoins — a project page's node, a
+   :ProjectDocument, as SPEC-KEY-TO-IRI names a specification's (internal record of 2026-12-08,
+   decision of 2026-12-08). Its anchors keep ANCHOR-IRI's :DocJoins-anchor-ID form."
+  (format nil ":ProjectDocument-~A" (canonicalise-key-name key)))
 
 (defun section-iri (spec-id spec-key)
   "Build a stable IRI for a (spec-id, spec-key) pair. Replaces § and

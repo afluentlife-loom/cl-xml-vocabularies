@@ -9,15 +9,15 @@
 ;;;; → SPARQL" pattern (validated 2026-05 against this very codebase;
 ;;;; see memory/design_code_graph_dogfooding.md). The data source is
 ;;;; ground-truth (compiler xref), not heuristic source-walking. Beside it,
-;;;; the REGISTRY edges (internal record plan-0406): a call made by FUNCALL / APPLY of a
+;;;; the REGISTRY edges (internal record of 2026-11-20): a call made by FUNCALL / APPLY of a
 ;;;; function looked up by name — the XPath function library, the tables
 ;;;; and hooks *REGISTRIES* declares — read from the registries as the
 ;;;; loaded image holds them, each edge marked :registry; the hooks bound
 ;;;; only while a transform or query runs, read from the SOURCE that binds
-;;;; them (internal record plan-0426) — through a slot's initializers and a local function's
+;;;; them (internal record of 2026-11-21) — through a slot's initializers and a local function's
 ;;;; callees, and a maker's closure edged from its binder, not the hook's
-;;;; dispatchers (*HOOK-BINDING-READS*, internal record plan-0447). The XPath function library's home packages count as
-;;;; project packages (*LIBRARY-HOMES-PROJECT-P*, internal record plan-0426).
+;;;; dispatchers (*HOOK-BINDING-READS*, internal record of 2026-11-22). The XPath function library's home packages count as
+;;;; project packages (*LIBRARY-HOMES-PROJECT-P*, internal record of 2026-11-21).
 ;;;;
 ;;;; USAGE
 ;;;;
@@ -34,6 +34,9 @@
 ;;;;                                           ;   guessed; the error lists PKG::NAME
 ;;;;                                           ;   for each candidate — ask one:
 ;;;;   (cg:callers "com.afluentlife.array::filter")  ; PKG:NAME is the same
+;;;;                                           ; a PKG no package is, or a NAME not
+;;;;                                           ;   in it, is REFUSED (cg:unresolved-
+;;;;                                           ;   designator), never answered 0
 ;;;;   (cg:reaches "EVALUATE-XPATH")           ; transitive callees; 2nd value:
 ;;;;                                           ;   those only a registry edge reaches
 ;;;;   (let ((cg:*edge-kinds* '(:xref)))       ; the compiler's edges alone
@@ -41,6 +44,7 @@
 ;;;;   (cg:registry-edges :function-library)   ; what a registry added
 ;;;;   (cg:undeclared-dispatch-sites)          ; FUNCALL-of-lookup sites no row declares
 ;;;;   (cg:hook-bindings)                      ; run-time hooks: what src/ binds them to
+;;;;   (cg:hook-local-copies)                  ; hooks called through a local copy of their value
 ;;;;   (cg:most-called 10)                     ; in-degree ranking
 ;;;;   (cg:dead-code)                          ; zero-caller candidates
 ;;;;   (cg:query "SELECT ...")                 ; arbitrary SPARQL
@@ -64,10 +68,10 @@
            #:*provenance-layer* #:*external-layer* #:*system-layer*
            #:*registries* #:*edge-kinds* #:*registry-layer* #:*registry-problems*
            #:registry-edges #:undeclared-dispatch-sites
-           #:hook-bindings #:*library-homes-project-p* #:*hook-binding-reads*
-           #:ambiguous-name #:ambiguous-name-candidates
+           #:hook-bindings #:*library-homes-project-p* #:*hook-binding-reads* #:hook-local-copies
+           #:ambiguous-name #:ambiguous-name-candidates #:unresolved-designator
            #:*evaluation-entries* #:evaluation-entries #:evaluation-reach
-           #:*function-home-tables*))
+           #:*function-home-tables* #:*extra-project-packages*))
 
 (in-package #:code-graph)
 
@@ -86,12 +90,25 @@
   "Whether the XPath function library's home packages (%FUNCTION-LIBRARY-HOMES:
    fn, math, map, array and each library REGISTER-FUNCTION-LIBRARY added)
    count as PROJECT packages beside those *PACKAGE-PREFIX* names — decision
-   697 (internal record plan-0426): the namespace registry names the homes outside the
+   697 (internal record of 2026-11-21): the namespace registry names the homes outside the
    prefix, yet they are the engine's own code, so their functions get full
    nodes and are dead-code candidates like any project function. NIL gives
-   the graph as it was before internal record plan-0426 (a home function a bare node, or an
+   the graph as it was before internal record of 2026-11-21 (a home function a bare node, or an
    external leaf); rebind it to NIL with *PACKAGE-PREFIX* to analyse another
    system.")
+
+(defparameter *extra-project-packages* '()
+  "Packages, by name (a string or a symbol, as FIND-PACKAGE takes it), whose
+   functions are PROJECT functions beside those *PACKAGE-PREFIX* names —
+   decision of 2026-12-08 (internal record of 2026-12-09): a tools/ file's package (\"CRAP\",
+   \"LAND-FIX\", \"CORPUS-CACHE\", \"GATE-RESULTS\"), so CALLERS, IMPACT and
+   REACHES answer for its functions after (BUILD), and a constant-name
+   FIND-SYMBOL call into it is a :LATE-BOUND dispatch edge. A name no
+   package has is skipped. NAMED, not counted from the loaded tools/ files:
+   which tools an image loaded is an accident of the session (the gate loads
+   dozens, a cold image none), and DEAD-CODE, the guards reading it and the
+   ratchets would move with it; a list bound around (BUILD) is the same
+   graph in every image that loaded the same code.")
 
 (defvar *graph* nil
   "The most recently built RDF code graph. Populated by BUILD; the
@@ -136,7 +153,7 @@ testing (see tools/code-pgraph.lisp).")
 ;; home package in the :external layer (urn:clcg:external-package in RDF),
 ;; its ASDF system in :system when its source lies under one, edges in
 ;; from project callers only and none out, so callers/impact answer it and
-;; no traversal walks on into what the dependency itself calls (internal record plan-0106).
+;; no traversal walks on into what the dependency itself calls (internal record of 2026-11-07).
 (defparameter *external-layer* (g:property-layer :external))
 
 (defparameter *system-layer* (g:property-layer :system))
@@ -183,17 +200,24 @@ testing (see tools/code-pgraph.lisp).")
      (caller-node-name (cadr cname)))
     (t nil)))
 
+(defun %extra-project-packages ()
+  "The packages *EXTRA-PROJECT-PACKAGES* names that exist, without repeats."
+  (remove-duplicates (remove nil (mapcar #'find-package *extra-project-packages*))))
+
 ;;; ── Harvest ────────────────────────────────────────────────────────
 
 (defun project-packages ()
   "The packages whose functions are PROJECT functions: each whose name
    begins with *PACKAGE-PREFIX*, then, with *LIBRARY-HOMES-PROJECT-P*, the
-   function library's homes the prefix does not name (decision 697)."
-  (let ((prefixed (remove-if-not (lambda (p) (starts-with *package-prefix* (package-name p)))
-                                 (list-all-packages))))
-    (append prefixed
-            (and *library-homes-project-p*
-                 (remove-if (lambda (p) (member p prefixed)) (%function-library-homes))))))
+   function library's homes the prefix does not name (decision of 2026-11-15), then
+   each package *EXTRA-PROJECT-PACKAGES* names (decision of 2026-12-08)."
+  (let* ((prefixed (remove-if-not (lambda (p) (starts-with *package-prefix* (package-name p)))
+                                  (list-all-packages)))
+         (homes (and *library-homes-project-p*
+                     (remove-if (lambda (p) (member p prefixed)) (%function-library-homes)))))
+    (append prefixed homes
+            (remove-if (lambda (p) (or (member p prefixed) (member p homes)))
+                       (%extra-project-packages)))))
 
 (defun project-functions ()
   (let ((acc nil))
@@ -211,7 +235,7 @@ testing (see tools/code-pgraph.lisp).")
    compiler's xref: ONE pass over the image's code objects, reading each
    project caller's packed xref data — the data who-calls itself scans.
    Asking who-calls of every non-project function finds the same set but
-   costs ~25 s, the harvest again (internal record plan-0106 S0: 225 = 225). A callee in
+   costs ~25 s, the harvest again (internal record of 2026-11-07 S0: 225 = 225). A callee in
    CL or an SB-* package never appears: SBCL records no xref for it."
   (let ((projects (project-packages)))
     (flet ((project-p (s)
@@ -272,8 +296,8 @@ testing (see tools/code-pgraph.lisp).")
 ;;; library (a namespace's home package is the table, the local name the
 ;;; key), the XQuery front end's action / printer / emitter tables, the
 ;;; hooks one system sets for another, a constant-name FIND-SYMBOL across
-;;; systems. internal record plan-0399 measured the cost (SUB-PIC, format-number's
-;;; picture, in no static reach of EVALUATE-XPATH); internal record plan-0406 enumerated
+;;; systems. internal record of 2026-11-20 measured the cost (SUB-PIC, format-number's
+;;; picture, in no static reach of EVALUATE-XPATH); internal record of 2026-11-20 enumerated
 ;;; the registries. After the who-calls harvest BUILD reads each registry
 ;;; declared in *REGISTRIES* IN THE IMAGE, as loading populated it, and adds
 ;;; an edge from each DISPATCHING function to each registered function:
@@ -295,7 +319,7 @@ testing (see tools/code-pgraph.lisp).")
   "Which edges CALLERS, CALLEES, IMPACT, REACHES, MOST-CALLED and DEAD-CODE
    follow: :ALL (the default: the compiler's edges and the registry edges),
    or a list of provenances holding :XREF and not :REGISTRY — '(:XREF), the
-   compiler's edges alone, the graph as it was before internal record plan-0406. With :ALL,
+   compiler's edges alone, the graph as it was before internal record of 2026-11-20. With :ALL,
    CALLERS / CALLEES / IMPACT / REACHES return as a SECOND value the entries
    of their answer that only a registry edge puts there.")
 
@@ -325,7 +349,7 @@ testing (see tools/code-pgraph.lisp).")
      ;; "PACKAGE") ...): one key per site, read from each function's own
      ;; code constants, so it needs no dispatcher declared
      (list :kind :late-bound :name "late-bound")
-     ;; THE DOORS (internal record plan-0524): a dependency's call into the project — a
+     ;; THE DOORS (internal record of 2026-11-25): a dependency's call into the project — a
      ;; function it holds encapsulated (SB-INT:ENCAPSULATE), a hook of its
      ;; own holding a project function, a method on its generic function —
      ;; and the dependency's own calls from what the project calls down to
@@ -390,6 +414,9 @@ testing (see tools/code-pgraph.lisp).")
          "CL-XML-VOCABULARIES/FN:%ELEMENT-IS-IDREFS-P" "CL-XML-VOCABULARIES/FN:%NODE-ID-KIND"
          "CL-XML-VOCABULARIES/FN:%SCHEMA-ID-ATTRIBUTE-VALUES" "fn:idref")
         (:hook "CL-XML-VOCABULARIES/FN:*FUNCTION-LOOKUP-HOOK*" "fn:function-lookup")
+        ;; the same lookup, through fn:function-available (its funcall is of a
+        ;; lexical copy of the hook, which no hook-binding census reads)
+        (:hook "CL-XML-VOCABULARIES/FN:*NAMED-FUNCTION-LOOKUP*" "fn:function-available")
         (:hook "CL-XML-VOCABULARIES/FN:*SERIALIZE-HOOK*" "fn:serialize")
         (:hook "CL-XML-VOCABULARIES/FN:*ANALYZE-STRING-RESULT-ANNOTATOR*" "fn:analyze-string")
         (:hook "CL-XML-VOCABULARIES/FN:*JSON-TO-XML-VALIDATOR*" "fn:json-to-xml")
@@ -411,6 +438,12 @@ testing (see tools/code-pgraph.lisp).")
          "CL-XML-VOCABULARIES/DOM:SLICE-MATCHING-ATTRIBUTES" "CL-XML-VOCABULARIES/DOM:ATTRIBUTES")
         (:hook "CL-XML-VOCABULARIES/DOM:*SUBSTITUTION-GROUP-HEADS-FN*" "CL-XML-VOCABULARIES/DOM:%SCHEMA-KIND-TEST-NAME-MATCHES-P")
         (:hook "CL-XML-VOCABULARIES/XSD:*TYPE-ALTERNATIVE-TEST-FN*" "CL-XML-VOCABULARIES/XSD:SELECTED-ALTERNATIVE-TYPE")
+        ;; decision of 2026-12-06: the two by-name hooks no row read (the source census
+        ;; misses a top-level SETF install and a |lower-case| dispatcher), so
+        ;; their dispatch sites stood among UNDECLARED-DISPATCH-SITES, no edge
+        (:hook "CL-XML-VOCABULARIES/XSD:*ASSERTION-TEST-FN*"
+         "CL-XML-VOCABULARIES/XSD:SIMPLE-ASSERTION-VIOLATED" "CL-XML-VOCABULARIES/XSD:NOTE-TYPE-ASSERTIONS")
+        (:hook "CL-XML-VOCABULARIES/FN:*PARTIAL-ARGUMENT-HOOK*" "fn:partial-apply")
         (:hook "CL-XML-VOCABULARIES/TYPES:*EBV-EXTENSION*"
          "CL-XML-VOCABULARIES/TYPES:XPATH-EFFECTIVE-BOOLEAN-VALUE" "CL-XML-VOCABULARIES/TYPES:%EBV-UNKNOWN-SHAPE")
         (:hook "CL-XML-VOCABULARIES/TYPES:*EBV-NODE-PREDICATE*" "CL-XML-VOCABULARIES/TYPES:EBV-NODE-P")
@@ -427,29 +460,29 @@ testing (see tools/code-pgraph.lisp).")
          "CL-XML-VOCABULARIES/XSLT:%STREAM-MAP-OPERAND-TYPE" "CL-XML-VOCABULARIES/XSLT:%STREAM-CLASSIFY-1")
         (:hook "CL-XML-VOCABULARIES/EVAL:*XSD-TYPE-PREDICATES*"
          "CL-XML-VOCABULARIES/EVAL:%TYPED-ATOMIC-CARRIER" "CL-XML-VOCABULARIES/EVAL:COERCE-TYPED-ATOMIC-ARG")
-        ;; HOOK BINDINGS (decision 695): the hooks whose global value is NIL,
+        ;; HOOK BINDINGS (decision of 2026-11-15): the hooks whose global value is NIL,
         ;; bound only while a transform or query runs — their targets read
         ;; from SOURCE (%HOOK-BINDING-TABLE). LAST: reading it loads the Code
         ;; DOM, after every other row has read the image
         (:hook-binding)))))
-  "THE REGISTRIES, declared here and nowhere else (internal record plan-0406): each a plist
+  "THE REGISTRIES, declared here and nowhere else (internal record of 2026-11-20): each a plist
    (:KIND K :NAME N :VARIABLE V :DISPATCHERS (D ...)). KIND is
    :FUNCTION-LIBRARY (the function namespace homes' fbound symbols),
    :LATE-BOUND (constant-name FIND-SYMBOL calls, read from code constants),
    :DOOR (a dependency's calls into the project and its own calls down to
-   them, read from the image: %DOOR-PAIRS; internal record plan-0524),
+   them, read from the image: %DOOR-PAIRS; internal record of 2026-11-25),
    :TABLE or :HOOK (the function entries V's value holds, to three levels:
    a hash table's keys and values, a list's elements), :HOOK-BINDING (no
    V or D: each hook a dispatch site FUNCALLs that no other row covers,
    its dispatchers those sites' forms, its targets what src/ binds it to —
-   read by code-query, %HOOK-BINDING-TABLE; internal record plan-0426). Each D is the
+   read by code-query, %HOOK-BINDING-TABLE; internal record of 2026-11-21). Each D is the
    function that FUNCALLs or APPLYs the looked-up entry, written PKG:NAME
    (`fn:NAME' for a function of the fn home). Declared HERE rather than
    beside each registry in src/ because the declaration is about the graph,
    not the engine: src/ does not load code-tools, a declaration there
    would be a form the engine carries for a dev tool, and one table is one
-   place to read what the graph adds. The rows were found by internal record plan-0406's
-   census (internal record plan-0406/s1-registries.txt); a FUNCALL-of-lookup site whose
+   place to read what the graph adds. The rows were found by internal record of 2026-11-20's
+   census (internal record of 2026-11-20/s1-registries.txt); a FUNCALL-of-lookup site whose
    form no row names is reported by UNDECLARED-DISPATCH-SITES, not
    skipped.")
 
@@ -470,7 +503,7 @@ testing (see tools/code-pgraph.lisp).")
    read as written), or NIL when either is absent from the image. A PKG
    that is a standard function namespace's prefix (fn, math, map, array)
    names that namespace's home, as the namespace registry has it — the
-   homes' package names are the registry's to choose (internal record plan-0395)."
+   homes' package names are the registry's to choose (internal record of 2026-11-20)."
   (let* ((colon (position #\: designator))
          (prefix (and colon (subseq designator 0 colon)))
          (pkg (and prefix (or (find-package prefix) (%function-namespace-home prefix)))))
@@ -490,14 +523,14 @@ testing (see tools/code-pgraph.lisp).")
    (com.afluentlife.sparql-fn, no namespace's home: it has no URI) through
    the engine's own call, by BUILD-SPARQL-XPATH-ENV's table. Without it
    BNODE, *BNODE-NAMED-CACHE*'s writer, was in no entry's reach, SPARQL's
-   included (internal record plan-0524).")
+   included (internal record of 2026-11-25).")
 
 (defun %function-library-homes ()
   "The packages the XPath function library is keyed by: the home of each
    standard function namespace (DOM:STANDARD-NAMESPACES :functions) and of
    each library REGISTER-FUNCTION-LIBRARY added, as the engine's own door
    FUNCTION-NAMESPACE-PACKAGE finds them — and each package a prefix table
-   of *FUNCTION-HOME-TABLES* holds (internal record plan-0524)."
+   of *FUNCTION-HOME-TABLES* holds (internal record of 2026-11-25)."
   (let ((rows (%engine-function "CL-XML-VOCABULARIES/DOM:STANDARD-NAMESPACES"))
         (home (%engine-function "CL-XML-VOCABULARIES/EVAL:FUNCTION-NAMESPACE-PACKAGE"))
         (libs (%designated "CL-XML-VOCABULARIES/EVAL:*FUNCTION-LIBRARIES*")))
@@ -628,10 +661,10 @@ testing (see tools/code-pgraph.lisp).")
   '("CODE-GRAPH" "TYPE-GRAPH" "SOURCE-MAP" "FILE-GRAPH" "ABSTRACTION-LEDGER" "ERROR-AUDIT")
   "The packages of the cl-xml-vocabularies/code-tools system's own files
    (cl-xml-vocabularies-tools.asd): no door path starts at a function homed
-   in one (decision 880). The code graph's queries call engine functions,
+   in one (decision of 2026-11-25). The code graph's queries call engine functions,
    so they are dependency callers by the compiler's edges, and the walk up
    their callers made 30 :DOOR edges between the tool's own functions
-   (internal record plan-0524 F3, internal record plan-0530 S1) — a tool in the image, which no evaluation
+   (internal record of 2026-11-25 F3, internal record of 2026-11-25 S1) — a tool in the image, which no evaluation
    enters, not a dependency the engine calls into.")
 
 (defvar *door-starts* '()
@@ -672,11 +705,15 @@ testing (see tools/code-pgraph.lisp).")
   "(ENCAPSULATED TARGET . \"door: encapsulation\") for each function of the
    image an encapsulation wraps whose wrapper is a graph function: the
    encapsulated function's every call runs the wrapper (the heddle seam's
-   CHAR-PROPERTY-TEST and CONTEXT-CHARSETS)."
+   CHAR-PROPERTY-TEST and CONTEXT-CHARSETS). SYMBOL-FUNCTION, not
+   FDEFINITION: it is the outermost wrapper on every SBCL of the window,
+   while FDEFINITION gave the unwrapped function before 2.6.6 (internal record of 2026-12-08,
+   internal record of 2026-12-08; decision of 2026-12-08). Only symbols are iterated, so the two name
+   the same thing."
   (let ((acc '()))
     (do-all-symbols (s acc)
       (when (and (fboundp s) (not (macro-function s)) (not (special-operator-p s)))
-        (dolist (target (%encapsulation-targets (fdefinition s) graph-symbol-p))
+        (dolist (target (%encapsulation-targets (symbol-function s) graph-symbol-p))
           (unless (eq target s)
             (pushnew (list* s target "door: encapsulation") acc :test #'equal)))))))
 
@@ -731,7 +768,7 @@ testing (see tools/code-pgraph.lisp).")
         (pushnew (list* (car pair) (cdr pair) "door: dependency path") acc :test #'equal)))))
 
 (defun %door-pairs (graph-symbol-p)
-  "The :DOOR row's edges (internal record plan-0524, decision 856): the encapsulations and
+  "The :DOOR row's edges (internal record of 2026-11-25, decision of 2026-11-24): the encapsulations and
    the dependency hooks, each an edge from the dependency's function to the
    graph's; then the paths into every door a dependency function is the
    start of — those two kinds' and *DEPENDENCY-CALLERS*' — so a writer
@@ -810,7 +847,7 @@ only: (callers \"CL-PPCRE:SCAN\") answers, nothing walks out of it.
 Then the REGISTRY EDGES (*REGISTRIES*): from each dispatching function to
 each function a declared registry holds in the image, provenance
 :registry; *COMPILER-PGRAPH* keeps the compiler's edges alone. The :DOOR
-row's edges (internal record plan-0524) are the one place an external function gets edges
+row's edges (internal record of 2026-11-25) are the one place an external function gets edges
 out: a dependency's own calls on the way into a door, and the door's edge
 into the project (%DOOR-PAIRS)."
   (let ((g (rdf:make-graph))
@@ -844,7 +881,7 @@ into the project (%DOOR-PAIRS)."
       ;; External callees, as leaves. One already a node here is a CALLER of
       ;; project code (a dependency's generic function carrying project
       ;; methods, a project function outside the prefix); an edge into it
-      ;; would walk on into the project, so it is left as it is (internal record plan-0106 S0:
+      ;; would walk on into the project, so it is left as it is (internal record of 2026-11-07 S0:
       ;; 44 such, 1,774 impact answers moved when they were included).
       (let ((dirs (%system-dirs)))
         (dolist (fn (external-callees))
@@ -868,7 +905,10 @@ into the project (%DOOR-PAIRS)."
       ;; from the same dispatcher, or one already added, is skipped.
       (setf *registry-problems* '() *registry-edges* '() *hook-binding-covered* '()
             *dependency-callers* (loop for s being the hash-keys of dependency-callers collect s))
-      (let* ((homes (%function-library-homes))
+      ;; A package *EXTRA-PROJECT-PACKAGES* names is a graph package too
+      ;; (decision of 2026-12-08): a constant-name FIND-SYMBOL call into a tool, or
+      ;; from one, is a :LATE-BOUND dispatch edge, as into the engine.
+      (let* ((homes (append (%function-library-homes) (%extra-project-packages)))
              (graph-symbol-p (lambda (s)
                                (let ((p (and (symbolp s) (symbol-package s))))
                                  (and p (or (starts-with *package-prefix* (package-name p))
@@ -918,32 +958,68 @@ into the project (%DOOR-PAIRS)."
                      (ambiguous-name-candidates c))))
   (:documentation
    "A bare NAME more than one project function is named by, refused by
-    %RESOLVE (decision 718): CANDIDATES lists each as PKG::NAME, a name
+    %RESOLVE (decision of 2026-11-21): CANDIDATES lists each as PKG::NAME, a name
     every query takes back as it is (PKG:NAME is the same function). Since
-    internal record plan-0426 the function library's homes are project packages, so a home
+    internal record of 2026-11-21 the function library's homes are project packages, so a home
     function sharing a name with an engine function (fn:abs and
     TYPED-MATH:ABS, array:filter ...) is one; neither is preferred."))
+
+(define-condition unresolved-designator (error)
+  ((designator :initarg :designator :reader unresolved-designator-designator)
+   (package :initarg :package :reader unresolved-designator-package)
+   (symbol :initarg :symbol :initform nil :reader unresolved-designator-symbol))
+  (:report (lambda (c s)
+             (if (unresolved-designator-symbol c)
+                 (format s "~S names no function: no symbol ~S in package ~A"
+                         (unresolved-designator-designator c) (unresolved-designator-symbol c)
+                         (unresolved-designator-package c))
+                 (format s "~S names no package ~S (no package has that name or nickname; ~
+                            names are case-sensitive)"
+                         (unresolved-designator-designator c) (unresolved-designator-package c)))))
+  (:documentation
+   "A qualified DESIGNATOR, PKG:NAME or PKG::NAME, refused by %RESOLVE
+    (decision of 2026-12-08, internal record of 2026-12-08): PACKAGE is no package's name or nickname, or
+    SYMBOL (the NAME, as written) is not present in it. Until then such a
+    designator was turned into an IRI as written and answered 0 callers, as
+    for a function nothing calls — internal record of 2026-12-08 asked
+    \"cl-xml-vocabularies/dom::SD-PARENTS\" (the package is
+    CL-XML-VOCABULARIES/DOM) and read its 0s as SBCL keeping no xref for
+    inlined calls (internal record of 2026-12-08 §1)."))
 
 (defun %resolve (name)
   "Turn a bare NAME (string or symbol) into a function IRI. A string
    with no `:` is matched against project functions by symbol-name;
    a qualified `PKG:NAME` or `PKG::NAME` (the same function: the graph
-   does not tell an internal symbol from an external one) or a symbol is
-   used directly.
+   does not tell an internal symbol from an external one) names the symbol
+   NAME, as written, present in the package FIND-PACKAGE gives for PKG (a
+   name or a nickname; com.afluentlife.array is lower-case, and its
+   symbols too) or, when no package has that name, the home of the standard
+   function namespace PKG is the prefix of (fn, math, map, array:
+   %FUNCTION-NAMESPACE-HOME, as %DESIGNATED does; decision of 2026-12-08), so fn:abs
+   names com.afluentlife.fn's abs; a symbol is used directly. A qualified
+   designator whose package does not exist (nor a function namespace has
+   the prefix), or whose symbol is not in it, is REFUSED with an
+   UNRESOLVED-DESIGNATOR naming what is missing (decision of 2026-12-08): it named
+   no node and answered 0, which reads as a function nothing calls
+   (internal record of 2026-12-08 §1).
 
    Bare-name ambiguity is REFUSED, not a silent pick: if two packages
    define the same symbol-name (e.g. TRANSFORMS:SET-TEXT and
-   CLOS-NAVIGATOR:SET-TEXT; since internal record plan-0426 a function library home's and
+   CLOS-NAVIGATOR:SET-TEXT; since internal record of 2026-11-21 a function library home's and
    an engine package's, fn:abs and TYPED-MATH:ABS), an AMBIGUOUS-NAME
    error lists each candidate as PKG::NAME and the caller must ask one
-   (decision 718). Silent resolution would undermine the whole point of
+   (decision of 2026-11-21). Silent resolution would undermine the whole point of
    the tool — answering the wrong question confidently."
   (cond
     ((symbolp name) (fn-iri name))
     ((find #\: name)
-     (let ((i (search "::" name)))
-       (concatenate 'string "urn:clfn:"
-                    (if i (concatenate 'string (subseq name 0 i) (subseq name (1+ i))) name))))
+     (let* ((colon (position #\: name))
+            (prefix (subseq name 0 colon))
+            (local (string-left-trim ":" (subseq name colon)))
+            (package (or (find-package prefix) (%function-namespace-home prefix))))
+       (fn-iri (or (and package (find-symbol local package))
+                   (error 'unresolved-designator :designator name :package prefix
+                                                 :symbol (and package local))))))
     (t (let ((hits (remove-if-not
                      (lambda (s) (string-equal name (symbol-name s)))
                      (project-functions))))
@@ -994,8 +1070,8 @@ into the project (%DOOR-PAIRS)."
   ;; end. `?c calls+ <x>' binds only the object, and the SPARQL engine's
   ;; PATH-PLUS-PAIRS then closes the WHOLE relation before filtering —
   ;; every pair of the graph; with the registry edges in, that closure
-  ;; exhausted a 3 GB heap (internal record plan-0406 S3). Same answer, a walk from NAME.
-  ;; Since internal record plan-0427 PATH-PLUS-PAIRS walks backward from a bound object
+  ;; exhausted a 3 GB heap (internal record of 2026-11-20 S3). Same answer, a walk from NAME.
+  ;; Since internal record of 2026-11-22 PATH-PLUS-PAIRS walks backward from a bound object
   ;; itself, so either form is that walk; this one stays as written.
   (sort (%iris-of
           (query (format nil "SELECT DISTINCT ?c WHERE { <~A> ~A+ ?c . }"
@@ -1093,7 +1169,11 @@ into the project (%DOOR-PAIRS)."
    hooks' bindings in src/; a registered or bound lambda stands for the
    functions it calls): such entries come back again as the
    SECOND value, and with *EDGE-KINDS* '(:XREF) only the compiler's entries
-   come back. IMPACT and REACHES count the same unit, transitively."
+   come back. IMPACT and REACHES count the same unit, transitively. A
+   tools/ file's functions answer when *EXTRA-PROJECT-PACKAGES* names its
+   package around (BUILD) (decision of 2026-12-08): a call made by a constant-name
+   FIND-SYMBOL into it is then a :LATE-BOUND dispatch edge, in the second
+   value, and (REGISTRY-EDGES :LATE-BOUND) lists it."
   (%with-registry-only
    (lambda () (ecase *query-backend* (:pgraph (pg-callers name)) (:rdf (rdf-callers name))))))
 
@@ -1137,9 +1217,9 @@ into the project (%DOOR-PAIRS)."
     ("XInclude" "CL-XML-VOCABULARIES/XINCLUDE:RESOLVE" "CL-XML-VOCABULARIES/XINCLUDE:RESOLVE-FILE"))
   "Every evaluation entry the systems define, by language: (LANGUAGE
    DESIGNATOR ...), each PKG:NAME — the roots a census's reach is taken from
-   (decision 856, internal record plan-0524). internal record plan-0507's census rooted at XPath's, XQuery's
+   (decision of 2026-11-24, internal record of 2026-11-25). internal record of 2026-11-24's census rooted at XPath's, XQuery's
    and XSLT's first entries alone, and judged SCHEMATRON::*STAGES*, whose
-   writer only Schematron's entries reach, read-only (internal record plan-0514 F4).
+   writer only Schematron's entries reach, read-only (internal record of 2026-11-24 F4).
    Schematron's system is not in the engine's umbrella: load it before
    BUILD, or its row's entries are absent (EVALUATION-ENTRIES).")
 
@@ -1162,7 +1242,7 @@ into the project (%DOOR-PAIRS)."
 (defun evaluation-reach (&optional (languages :all))
   "The union of REACHES from every entry of LANGUAGES (EVALUATION-ENTRIES),
    the entries themselves among it: what an evaluation in those languages
-   may run (decision 856). Unit: REACHES' entry, short names, sorted; the
+   may run (decision of 2026-11-24). Unit: REACHES' entry, short names, sorted; the
    second value the entries only a path through a registry edge (a door's
    among them) reaches; the third the designators absent from the image."
   (multiple-value-bind (rows absent) (evaluation-entries languages)
@@ -1202,7 +1282,7 @@ of (short-name . count), a count being distinct callers over the edges
    string; a :HOOK-BINDING edge's is its hook's PKG:NAME) or a kind
    (:FUNCTION-LIBRARY :LATE-BOUND :DOOR :TABLE :HOOK :HOOK-BINDING). A :DOOR
    edge's REGISTRY says which: `door: encapsulation', `door: hook', `door:
-   dependency path' (internal record plan-0524)."
+   dependency path' (internal record of 2026-11-25)."
   (unless *pgraph* (build))
   (if registry
       (remove-if-not (lambda (e) (if (keywordp registry)
@@ -1223,9 +1303,9 @@ of (short-name . count), a count being distinct callers over the edges
    :HOOK-BINDING row is read, and UNDECLARED-DISPATCH-SITES and
    HOOK-BINDINGS reuse it for the same ROOT.")
 
-(defparameter *hook-binding-reads* '(:slot-initializer :local-function :binder-reach)
-  "How the :HOOK-BINDING row reads a binding beyond internal record plan-0426's shapes
-   (decision 718, internal record plan-0447), each removable alone:
+(defparameter *hook-binding-reads* '(:slot-initializer :local-function :binder-reach :local-copy)
+  "How the :HOOK-BINDING row reads a binding beyond internal record of 2026-11-21's shapes
+   (decision of 2026-11-21, internal record of 2026-11-22), each removable alone:
    :SLOT-INITIALIZER — a binding to a slot's value (a structure or class
      reader, no defun of src/ to look into) stands for what the slot's
      initializers are bound to: each constructor call's (or MAKE-INSTANCE's)
@@ -1237,7 +1317,13 @@ of (short-name . count), a count being distinct callers over the edges
      lambdas make the closure) is in force only within its binder, so its
      edges run from the BINDER (the form that binds the hook) rather than
      from the hook's dispatchers: what the closure calls is in the reach
-     of what calls the binder, not of everything that reaches a dispatcher.
+     of what calls the binder, not of everything that reaches a dispatcher;
+   :LOCAL-COPY — a FUNCALL / APPLY of a local bound to a hook's value
+     ((let ((lookup *hook*)) ... (funcall lookup ...)), or FDEFINITION,
+     SYMBOL-FUNCTION or COERCE of it: a copy made a function object) is a
+     dispatch site of that hook, as a FUNCALL of the hook itself is: without
+     it such a site is no dispatch site at all, neither edged nor listed by
+     UNDECLARED-DISPATCH-SITES (decision of 2026-12-06; HOOK-LOCAL-COPIES lists them).
    Bound to a list without one of them (before BUILD), the graph is read
    as it was without that refinement.")
 
@@ -1323,7 +1409,7 @@ of (short-name . count), a count being distinct callers over the edges
   "An EQ hash table over the top-level FORM: each lambda node inside an
    FLET or LABELS -> the local functions in scope there, ((NAME .
    DEFINITION) ...), NAME upper-cased as written — the Code DOM's `flet' /
-   `labels' node holds its definitions in its first child (internal record plan-0447 S1's
+   `labels' node holds its definitions in its first child (internal record of 2026-11-22 S1's
    door)."
   (let ((scopes (make-hash-table :test 'eq)))
     (labels ((walk (n locals)
@@ -1347,7 +1433,7 @@ of (short-name . count), a count being distinct callers over the edges
    stands for the functions its code calls (%ENTRY-TARGETS). A call of a
    local function LOCALS names ((NAME . DEFINITION) ..., from
    %LOCAL-FUNCTION-SCOPES) stands for that function's own callees, with
-   *HOOK-BINDING-READS* :LOCAL-FUNCTION (decision 718: a lambda calling only
+   *HOOK-BINDING-READS* :LOCAL-FUNCTION (decision of 2026-11-21: a lambda calling only
    its binder's FLET KEY otherwise stands for nothing)."
   (let ((acc '()) (seen '()))
     (labels ((collect (n)
@@ -1405,13 +1491,36 @@ of (short-name . count), a count being distinct callers over the edges
         ((equal tg "call") (list (list :maker (%source-symbol node package))))
         (t (list (list :other tg)))))))
 
+(defun %hook-copy (arg form)
+  "When ARG, the function argument of a FUNCALL / APPLY site in the top-level
+   FORM, is a local FORM binds (a LET or LET* binding) to a HOOK's
+   value — a special-spelled variable, or FDEFINITION, SYMBOL-FUNCTION or
+   COERCE of one — (values HOOK-NODE COERCED-P): the special's node, and
+   whether the copy is made a function object (which calls the function the
+   hook names WITHOUT its name: what an install by name was for). NIL for
+   any other ARG. *HOOK-BINDING-READS* :LOCAL-COPY (decision of 2026-12-06)."
+  (when (equal (%dom-tag arg) "symbol")
+    (let* ((v (%dom-attr arg "name"))
+           (binding (first (%dom-query form (format nil ".//binding[@name='~a']" v))))
+           (init (and binding (first (%dom-kids binding)))))
+      (flet ((special-node-p (n)
+               (and n (equal (%dom-tag n) "symbol") (%special-name-p (or (%dom-attr n "name") "")))))
+        (cond ((special-node-p init) (values init nil))
+              ((and init (equal (%dom-tag init) "call")
+                    (member (%dom-attr init "name") '("FDEFINITION" "SYMBOL-FUNCTION" "COERCE")
+                            :test #'equal)
+                    (special-node-p (first (%dom-kids init))))
+               (values (first (%dom-kids init)) t)))))))
+
 (defun %classify-dispatch (arg form)
   "(CLASS . DETAIL) of a FUNCALL / APPLY site whose function argument is
    ARG in the top-level FORM, or NIL when it is no dispatch site: a
    constant-name FIND-SYMBOL / INTERN (:LATE-BOUND), a keyed lookup
    (+KEYED-LOOKUPS+: :LOOKUP, or :BOUND-LOOKUP through a variable FORM
-   binds to one), a special variable (:HOOK). A parameter of FORM, or a
-   variable bound to anything else, is none."
+   binds to one), a special variable (:HOOK), or — with *HOOK-BINDING-READS*
+   :LOCAL-COPY — a local FORM binds to a special's value (%HOOK-COPY: :HOOK,
+   the special's name). A parameter of FORM, or a variable bound to anything
+   else, is none."
   (labels ((names-under (n)
              (let ((names '()))
                (labels ((walk (x) (when (equal (%dom-tag x) "symbol") (push (%dom-attr x "name") names))
@@ -1434,6 +1543,8 @@ of (short-name . count), a count being distinct callers over the edges
                 (init (first (%dom-kids (first (%dom-query form (format nil ".//binding[@name='~a']" v)))))))
            (cond ((and params (member v (names-under params) :test #'equal)) nil)
                  ((and init (literal-name-p init)) (cons :late-bound v))
+                 ((and init (member :local-copy *hook-binding-reads*) (%hook-copy arg form))
+                  (cons :hook (%dom-attr (%hook-copy arg form) "name")))
                  ((and init (equal (%dom-tag init) "call"))
                   (and (keyed (%dom-attr init "name")) (cons :bound-lookup (%dom-attr init "name"))))
                  (init nil)
@@ -1454,10 +1565,16 @@ of (short-name . count), a count being distinct callers over the edges
              *HOOK-BINDING-READS* :SLOT-INITIALIZER: each keyword argument of
              a call whose operator's name holds MAKE- (a constructor,
              MAKE-INSTANCE), INITARG the keyword's name, SHAPES its value's
-             read as an initializer."
+             read as an initializer;
+   :LOCAL-COPIES ((FILE FORM LOCAL VARIABLE COERCED-P DISPATCHER) ...), with
+             *HOOK-BINDING-READS* :LOCAL-COPY: each dispatch site whose
+             function is LOCAL, a local bound to the hook VARIABLE's value
+             (%HOOK-COPY; the site is VARIABLE's :HOOK site in :SITES), and
+             COERCED-P when the copy is made a function object."
   (if (and (not refresh) *source-census* (equal (car *source-census*) root))
       (cdr *source-census*)
-      (let ((sites '()) (bindings '()) (makers (make-hash-table :test 'eq)) (initializers '()))
+      (let ((sites '()) (bindings '()) (makers (make-hash-table :test 'eq)) (initializers '())
+            (local-copies '()))
         (dolist (p (directory (merge-pathnames "src/**/*.lisp" root)))
           (let* ((dom (handler-bind ((warning #'muffle-warning)) (ignore-errors (%cd "FILE-TO-DOM" p))))
                  (file (enough-namestring p root))
@@ -1470,9 +1587,15 @@ of (short-name . count), a count being distinct callers over the edges
                   (let* ((arg (first (%dom-kids call)))
                          (class (and arg (%classify-dispatch arg form))))
                     (when class
-                      (push (list file name (%dom-attr call "name") (car class) (cdr class) self
-                                  (and (eq (car class) :hook) package (%source-symbol arg package)))
-                            sites))))
+                      (multiple-value-bind (copied coerced)
+                          (and (eq (car class) :hook) (member :local-copy *hook-binding-reads*)
+                               (%hook-copy arg form))
+                        (let ((variable (and (eq (car class) :hook) package
+                                             (%source-symbol (or copied arg) package))))
+                          (push (list file name (%dom-attr call "name") (car class) (cdr class) self variable)
+                                sites)
+                          (when copied
+                            (push (list file name (%dom-attr arg "name") variable coerced self) local-copies)))))))
                 (when package
                   (dolist (b (%dom-query form ".//binding"))
                     (let ((v (%source-symbol b package)))
@@ -1499,7 +1622,8 @@ of (short-name . count), a count being distinct callers over the edges
                                     :from-end t)))
                       (when callees (setf (gethash self makers) callees)))))))))
         (let ((census (list :sites (nreverse sites) :bindings (nreverse bindings) :makers makers
-                            :initializers (nreverse initializers))))
+                            :initializers (nreverse initializers)
+                            :local-copies (nreverse local-copies))))
           (setf *source-census* (cons root census))
           census))))
 
@@ -1528,7 +1652,7 @@ of (short-name . count), a count being distinct callers over the edges
          (values initargs constructors))))))
 
 (defun %initializer-targets (accessor initializers makers)
-  "What a binding to ACCESSOR's value stands for (decision 718,
+  "What a binding to ACCESSOR's value stands for (decision of 2026-11-21,
    *SOURCED-DOCUMENT-VALIDATOR*): the targets of each of INITIALIZERS (the
    census's) that passes ACCESSOR's slot initarg to one of its constructors
    (%ACCESSOR-INITARGS), read with MAKERS and no further initializer."
@@ -1569,7 +1693,7 @@ of (short-name . count), a count being distinct callers over the edges
    binding of VARIABLE in src/ and the functions it resolves to
    (%SHAPE-TARGETS), TARGETS those the hook's dispatchers get edges to and
    BINDER-TARGETS those its BINDER (the binding's form) gets instead — a
-   maker's, with *HOOK-BINDING-READS* :BINDER-REACH (decision 718)."
+   maker's, with *HOOK-BINDING-READS* :BINDER-REACH (decision of 2026-11-21)."
   (let ((covered (make-hash-table :test 'equalp)) (table '())
         (makers (getf census :makers)) (initializers (getf census :initializers)))
     (dolist (row *registries*)
@@ -1625,16 +1749,16 @@ of (short-name . count), a count being distinct callers over the edges
                        from-binders))))
 
 (defun hook-bindings (&key (root (%source-root)))
-  "The run-time hooks the :HOOK-BINDING row reads (decision 695): each hook
+  "The run-time hooks the :HOOK-BINDING row reads (decision of 2026-11-15): each hook
    a dispatch site FUNCALLs that no other *REGISTRIES* row covers, as
    (VARIABLE DISPATCHERS BINDINGS) — BINDINGS ((FILE FORM SHAPES TARGETS
    BINDER-TARGETS) ...), every LET / LET* binding and SETF / SETQ of it in
    ROOT's src/, what its value form is (:FUNCTION, :LAMBDA, :MAKER,
    :VARIABLE, :NIL, :OTHER) and the functions it resolves to: TARGETS
    edged from the hook's DISPATCHERS, BINDER-TARGETS from FORM itself (a
-   maker's closure, *HOOK-BINDING-READS* :BINDER-REACH, decision 718). A
+   maker's closure, *HOOK-BINDING-READS* :BINDER-REACH, decision of 2026-11-21). A
    :MAKER of a slot reader resolves through the slot's initializers, a
-   local function a lambda calls through its own callees (internal record plan-0447). A
+   local function a lambda calls through its own callees (internal record of 2026-11-22). A
    hook none of whose bindings resolves to a function gets no edge and
    stays among UNDECLARED-DISPATCH-SITES; its BINDINGS say why (none in
    src/: a host binds it). Names are PKG:NAME, as the graph's."
@@ -1656,7 +1780,7 @@ of (short-name . count), a count being distinct callers over the edges
 
 (defun undeclared-dispatch-sites (&key (root (%source-root)))
   "Every DISPATCH site in ROOT's src/ that no *REGISTRIES* row covers — a
-   finding to read, never one the graph skips silently (internal record plan-0406). A
+   finding to read, never one the graph skips silently (internal record of 2026-11-20). A
    dispatch site is a FUNCALL / APPLY / MULTIPLE-VALUE-CALL whose function
    argument is a KEYED lookup (+KEYED-LOOKUPS+, directly or through a
    variable the form binds to one), a constant-name FIND-SYMBOL, or a
@@ -1667,7 +1791,7 @@ of (short-name . count), a count being distinct callers over the edges
    computed package), when the last BUILD gave its form a :LATE-BOUND
    edge; for a hook, when the last BUILD gave its form a :HOOK-BINDING edge
    from that hook, or a maker's binding of that hook gave its binder one
-   (*HOOK-BINDING-COVERED*; internal record plan-0426, internal record plan-0447: HOOK-BINDINGS says why a
+   (*HOOK-BINDING-COVERED*; internal record of 2026-11-21, internal record of 2026-11-22: HOOK-BINDINGS says why a
    hook has none). Each
    answer is (FILE FORM OPERATOR CLASS DETAIL); the source is read by
    code-query (%SOURCE-CENSUS, the last BUILD's when it took one), so this
@@ -1694,3 +1818,23 @@ of (short-name . count), a count being distinct callers over the edges
           (push (list file name operator class detail) acc))))
     (sort acc (lambda (a b) (or (string< (first a) (first b))
                                 (and (string= (first a) (first b)) (string< (second a) (second b))))))))
+
+(defun hook-local-copies (&key (root (%source-root)) refresh)
+  "Every dispatch site in ROOT's src/ that calls a HOOK through a LOCAL COPY
+   of its value — (let ((lookup *hook*)) ... (funcall lookup ...)) — as
+   (FILE FORM LOCAL HOOK COPY COVERED): HOOK the hook's PKG:NAME; COPY :VALUE
+   for a copy of the value (a hook installed by name is still called through
+   its name), or :FUNCTION-OBJECT for FDEFINITION, SYMBOL-FUNCTION or COERCE
+   of it (the name bypassed, the call hidden from an encapsulation as a
+   function-object install hides it); COVERED T when a *REGISTRIES* row names
+   FORM a dispatcher, else NIL (UNDECLARED-DISPATCH-SITES then lists it).
+   Read by code-query with *HOOK-BINDING-READS* :LOCAL-COPY (decision of 2026-12-06);
+   without it, none. REFRESH takes the census again (after rebinding
+   *HOOK-BINDING-READS*)."
+  (let ((covered (make-hash-table :test 'equalp)))
+    (dolist (row *registries*)
+      (dolist (d (getf row :dispatchers)) (setf (gethash (%short-designator d) covered) t)))
+    (loop for (file form local variable coerced) in (getf (%source-census :root root :refresh refresh) :local-copies)
+          collect (list file form local (and variable (iri->short (fn-iri variable)))
+                        (if coerced :function-object :value)
+                        (and (gethash form covered) t)))))

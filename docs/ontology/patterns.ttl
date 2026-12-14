@@ -2,7 +2,9 @@
 #
 # TBox (schema) + ABox (instances) for the four patterns documented
 # in docs/patterns/. The pattern catalogue's structure as Turtle —
-# same content, machine-queryable via SPARQL under the :rdfs regime.
+# same content, machine-queryable via SPARQL (no inference: the :simple
+# regime; tools/outcome-graph/queries/pattern-instances.rq and its three
+# siblings, plan-0906).
 #
 # Hand-written (not generated). When a new pattern lands or an
 # instance is added, edit here. specs.ttl is generated from the
@@ -103,13 +105,20 @@
 # TBox — Properties
 ###############################################################################
 
+# :patternDoc, :specReference and :methodology relate a pattern CLASS (one
+# of the classes under :Pattern above), not a :Pattern instance: their domain
+# or range is rdfs:Class. Until plan-0906 (decision 1793) they said :Pattern
+# and :MethodologyPattern, so RDFS inference typed the four pattern classes as
+# :Pattern instances and :BisectableRefactorChain as a :MethodologyPattern
+# instance (plan-0903). ontology-freshness's inference-lint holds it.
+
 :patternDoc a rdf:Property ;
-    rdfs:domain :Pattern ;
+    rdfs:domain rdfs:Class ;
     rdfs:range xsd:string ;
     rdfs:comment "Path to the pattern's markdown doc, relative to project root." .
 
 :specReference a rdf:Property ;
-    rdfs:domain :Pattern ;
+    rdfs:domain rdfs:Class ;
     rdfs:range xsd:string ;
     rdfs:comment "One-line description of when to apply this pattern." .
 
@@ -144,8 +153,8 @@
 
 :methodology a rdf:Property ;
     rdfs:domain :SessionArc ;
-    rdfs:range :MethodologyPattern ;
-    rdfs:comment "The methodology pattern used by the arc." .
+    rdfs:range rdfs:Class ;
+    rdfs:comment "The methodology pattern used by the arc: a class under :MethodologyPattern." .
 
 :resetPoint a rdf:Property ;
     rdfs:domain :SessionArc ;

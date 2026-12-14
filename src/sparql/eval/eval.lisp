@@ -119,7 +119,7 @@
           ;; operations change the graph between them (2026-10-22)
           (*exists-memo* (if (update-form-p form) nil (make-hash-table :test 'eq)))
           ;; BNODE(label)'s table, the query's own: another query's
-          ;; BNODE("x") is another blank node (internal record plan-0523, decision 854)
+          ;; BNODE("x") is another blank node (internal record of 2026-11-24, decision of 2026-11-24)
           (*bnode-named-cache* (make-hash-table :test 'equal)))
       (cond
         ((select-form-p form) (eval-select-query form ds))
@@ -162,8 +162,10 @@
 (defvar *sparql-entailment-regime* :simple
   "Selects the entailment regime under which BGPs are evaluated.
      :simple   — asserted triples only (default)
-     :rdf      — RDF entailment (axiomatic triples; rarely tested)
-     :rdfs     — RDFS entailment (subClassOf/subPropertyOf/domain/range)
+     :rdf      — RDF entailment: rule rdfD2 alone, its own closure
+                 (RDF-SATURATED-COPY; internal record of 2026-12-08, decision of 2026-12-08)
+     :rdfs     — RDFS entailment (subClassOf/subPropertyOf/domain/range,
+                 and rdfD2)
      :owl-rl   — OWL 2 RL entailment (subsumes RDFS; adds
                  SymmetricProperty + inverseOf in v0.18.29 / Phase 2.1;
                  more rules in follow-on phases per
@@ -173,7 +175,7 @@
 
 (defparameter *sparql-use-algebra* t
   "When T (v0.18 default), eval-select-query / eval-ask-query /
-   eval-construct-query route WHERE evaluation through the algebra
+   eval-construct-query / eval-describe-query (internal record of 2026-12-08) route WHERE evaluation through the algebra
    translator + bottom-up evaluator. When NIL, the legacy linear
    walker in eval.lisp is used.
 
@@ -190,7 +192,13 @@
   "Return DS itself for :simple regime, or a fresh dataset whose
    default + named graphs are saturated copies under the active
    regime. Called once per query eval — the closure is computed for
-   the query's lifetime, not per-BGP.
+   the query's lifetime, not per-BGP. Each regime is its own closure
+   (internal record of 2026-12-08, decision of 2026-12-08): :rdf RDF entailment's rdfD2, :rdfs the
+   RDFS rules with it, :owl-rl the OWL 2 RL rules with those. The regimes
+   themselves are another text's, spec:sparql-query#sparqlBGPExtend
+   “Extending SPARQL Basic Graph Matching”: `Detailed definitions for
+   querying various entailment regimes can be found in SPARQL 1.1
+   Entailment Regimes.'
 
    The user's original DS is never mutated. The closure dataset
    shares predicate IRIs / literal values with the original (only
@@ -203,7 +211,8 @@
                                 collect (cons iri (funcall saturator graph))))))
     (case *sparql-entailment-regime*
       (:simple ds)
-      ((:rdf :rdfs) (map-graphs #'rdf:rdfs-saturated-copy))
+      (:rdf          (map-graphs #'rdf:rdf-saturated-copy))
+      (:rdfs         (map-graphs #'rdf:rdfs-saturated-copy))
       (:owl-rl       (map-graphs #'rdf:owl-rl-saturated-copy))
       (t (error 'sparql-internal-error
                 :message (format nil "unknown entailment regime: ~S"
@@ -217,13 +226,13 @@
         HAVING filtering the groups, then the trailing VALUES joined with
         each group before its SELECT expressions extend it
         (APPLY-AGGREGATION; SPARQL 1.1 Query, sections 18.2.4.3, 18.2.4.4;
-        internal record plan-0602)
+        internal record of 2026-11-27)
      3. when nothing is aggregated, the trailing VALUES joined (section
         18.2.4.3)
      4. ORDER BY, then Project to requested variables (or expand :all), so
         ORDER BY may name a group key or a variable the projection drops
         (sections 18.2.5.1, 18.2.5.2: PROJECT-AGGREGATED-SOLUTIONS,
-        internal record plan-0590; ORDER-THEN-PROJECT-SOLUTIONS, internal record plan-0602)
+        internal record of 2026-11-27; ORDER-THEN-PROJECT-SOLUTIONS, internal record of 2026-11-27)
      5. HAVING — filter on results when nothing is aggregated
      6. DISTINCT
      7. LIMIT / OFFSET
@@ -270,7 +279,7 @@
            (or group-by having
                (projection-has-aggregate-p variables)))
          ;; then the trailing VALUES, after Group and HAVING (SPARQL 1.1
-         ;; Query, section 18.2.4.3; internal record plan-0590)
+         ;; Query, section 18.2.4.3; internal record of 2026-11-27)
          (grouped
            (cond
              (use-aggregation
@@ -279,14 +288,14 @@
               ;; reference aggregates resolved over the group's
               ;; members. (See SPARQL §11 / §18.5.1.) The VALUES is
               ;; joined there too, before the SELECT expressions extend
-              ;; each group (section 18.2.4.4; internal record plan-0602).
+              ;; each group (section 18.2.4.4; internal record of 2026-11-27).
               (apply-aggregation solutions variables group-by having (getf args :values)))
              (t (join-trailing-values solutions (getf args :values)))))
          (post-group
            (cond
              ;; ordered while the group keys, or the variables the SELECT
              ;; drops, are bound, then projected (sections 18.2.5.1,
-             ;; 18.2.5.2; internal record plan-0590, internal record plan-0602)
+             ;; 18.2.5.2; internal record of 2026-11-27, internal record of 2026-11-27)
              (use-aggregation
               (project-aggregated-solutions grouped variables order-by))
              (t (order-then-project-solutions grouped variables order-by))))
@@ -328,8 +337,8 @@
    over the query level so far — after Group and HAVING (sections 18.2.4.1,
    18.2.4.2), before the SELECT expressions (section 18.2.4.4: for an
    aggregated SELECT BUILD-AGGREGATED-SOLUTION joins it with each group's
-   keys, internal record plan-0602), ORDER BY and projection (section 18.2.5). Until
-   internal record plan-0590 (decision 997) SELECT's was appended to WHERE, joined before
+   keys, internal record of 2026-11-27), ORDER BY and projection (section 18.2.5). Until
+   internal record of 2026-11-27 (decision of 2026-11-27) SELECT's was appended to WHERE, joined before
    grouping and inside WHERE's FILTERs, and the other forms' was refused.
    @grammar/trailing-ValuesClause — SITES at SP-PARSE-SOLUTION-MODIFIER."
   (if values
@@ -344,13 +353,13 @@
    HAVING filters the groups; after a GROUP BY only its keys are in scope
    (section 18.2.1), so APPLY-AGGREGATION is given no projection. Section
    18.2.5: then ORDER BY, then OFFSET and LIMIT, and the query form is
-   applied to what is left. Until internal record plan-0551 (decision 910) the parser read
+   applied to what is left. Until internal record of 2026-11-27 (decision of 2026-11-25) the parser read
    no modifier but LIMIT and OFFSET after these forms.
    @grammar/SolutionModifier-every-form — SITES at SP-PARSE-SOLUTION-MODIFIER."
   (let* ((group-by (getf args :group-by))
          (having (getf args :having))
          (order-by (getf args :order-by))
-         ;; then the trailing VALUES (section 18.2.4.3; internal record plan-0590)
+         ;; then the trailing VALUES (section 18.2.4.3; internal record of 2026-11-27)
          (grouped (join-trailing-values
                    (if (or group-by having)
                        (apply-aggregation solutions nil group-by having)
@@ -362,14 +371,24 @@
 (defun eval-ask-query (form ds)
   "Evaluate an :ask form against dataset DS: true iff a solution is left
    once the SolutionModifier is applied (APPLY-QUERY-SOLUTION-MODIFIER), so
-   `ASK { … } LIMIT 0' is false."
+   `ASK { … } LIMIT 0' is false. Matched against the active regime's
+   closure, as a SELECT's WHERE is (ENTAILMENT-AWARE-DATASET): until
+   internal record of 2026-12-08 an ASK saw the asserted triples under every regime, so
+   sparql11/entailment's rdf01 (an ASK under :rdf) failed with its answer
+   in the closure. FROM / FROM NAMED build the dataset view as a
+   SELECT's do (BUILD-USING-DATASET; internal record of 2026-12-08, decision of 2026-12-08): until
+   then an ASK read no DatasetClause."
   (let* ((args (rest form))
          (where (getf args :where))
+         (datasets (getf args :datasets))
+         (active-ds (entailment-aware-dataset
+                     (if datasets (build-using-dataset ds datasets) ds)))
          (solutions
-           (cond
-             ((and (boundp '*sparql-use-algebra*) *sparql-use-algebra*)
-              (eval-where-via-algebra where ds))
-             (t (eval-group-pattern where ds (list nil))))))
+           (let ((*current-graph* (rdf:dataset-default-graph active-ds)))
+             (cond
+               ((and (boundp '*sparql-use-algebra*) *sparql-use-algebra*)
+                (eval-where-via-algebra where active-ds))
+               (t (eval-group-pattern where active-ds (list nil)))))))
     (not (null (apply-query-solution-modifier solutions args)))))
 
 (defun eval-construct-query (form ds)
@@ -381,19 +400,24 @@
    for any template-bnode it shares).
 
    v0.18.11: FROM / FROM NAMED clauses build a temp dataset view
-   the same way eval-select-query does (W3C constructwhere04)."
+   the same way eval-select-query does (W3C constructwhere04). The WHERE
+   is matched against the active regime's closure of that view, as a
+   SELECT's and an ASK's are (ENTAILMENT-AWARE-DATASET; internal record of 2026-12-08,
+   decision of 2026-12-08): until then a CONSTRUCT saw the asserted triples under
+   every regime."
   (let* ((args (rest form))
          (template (getf args :template))
          (where (getf args :where))
          (datasets (getf args :datasets))
-         (active-ds (if datasets (build-using-dataset ds datasets) ds))
+         (active-ds (entailment-aware-dataset
+                     (if datasets (build-using-dataset ds datasets) ds)))
          (solutions
            (let ((*current-graph* (rdf:dataset-default-graph active-ds)))
              (cond
                ((and (boundp '*sparql-use-algebra*) *sparql-use-algebra*)
                 (eval-where-via-algebra where active-ds))
                (t (eval-group-pattern where active-ds (list nil))))))
-         ;; the SolutionModifier, then the template (internal record plan-0551)
+         ;; the SolutionModifier, then the template (internal record of 2026-11-27)
          (sliced (apply-query-solution-modifier solutions args))
          (out (rdf:make-graph))
          (seen (make-hash-table :test 'equal)))
@@ -406,12 +430,9 @@
       ;; freshly-allocated rdf:blank-node.
       (let ((sol* sol))
         (dolist (pat template)
-          (dolist (slot pat)
-            (when (and (variable-form-p slot)
-                       (template-bnode-var-name-p (variable-name slot))
-                       (not (solution-bound-p sol* (variable-name slot))))
-              (setf sol* (solution-bind sol* (variable-name slot)
-                                        (rdf:new-blank-node))))))
+          (dolist (name (template-bnode-var-names pat))
+            (unless (solution-bound-p sol* name)
+              (setf sol* (solution-bind sol* name (rdf:new-blank-node))))))
         (dolist (pat template)
           (let ((triple (instantiate-template-triple pat sol* nil)))
             (cond
@@ -436,6 +457,19 @@
                 (string= name ".anon" :end1 5))
            (and (>= (length name) 7)
                 (string= name ".bnode_" :end1 7)))))
+
+(defun template-bnode-var-names (pattern)
+  "The template-bnode variable names (TEMPLATE-BNODE-VAR-NAME-P) of the
+   triple pattern PATTERN, in its slots and inside a triple-term pattern
+   there at any depth (internal record of 2026-12-07)."
+  (let ((out '()))
+    (labels ((walk (slot)
+               (cond ((and (variable-form-p slot)
+                           (template-bnode-var-name-p (variable-name slot)))
+                      (pushnew (variable-name slot) out :test #'equal))
+                     ((triple-term-pattern-p slot) (mapc #'walk (rest slot))))))
+      (mapc #'walk pattern))
+    (nreverse out)))
 
 (defun instantiate-template-triple (pattern solution bnode-map)
   "Substitute SOLUTION's bindings into PATTERN. If any variable
@@ -482,10 +516,11 @@
       (cond
         ((stringp term) (format s "<~A>;" term))
         ((rdf:literal-p term)
-         (format s "\"~A\"^^~A@~A;"
+         (format s "\"~A\"^^~A@~A~@[--~A~];"   ; the base direction too (internal record of 2026-12-08)
                  (rdf:literal-lexical-form term)
                  (or (rdf:literal-datatype term) "")
-                 (or (rdf:literal-language term) "")))
+                 (or (rdf:literal-language term) "")
+                 (rdf:literal-direction term)))
         ((rdf:blank-node-p term) (format s "_:~A;" (rdf:blank-node-label term)))
         (t (format s "~S;" term))))))
 
@@ -505,7 +540,7 @@
         keys joined with the trailing VALUES (a (:values variables rows)
         form, or NIL), then extended by the projection
         (BUILD-AGGREGATED-SOLUTION; SPARQL 1.1 Query, sections 18.2.4.3,
-        18.2.4.4; internal record plan-0602)."
+        18.2.4.4; internal record of 2026-11-27)."
   (let ((groups (partition-by-group-key solutions group-by))
         (out nil))
     (dolist (group groups)
@@ -513,7 +548,7 @@
             (members (cdr group)))
         ;; a group is one solution of the aggregation: its HAVING and its
         ;; projection share one BNODE(label) table, another group's
-        ;; another (internal record plan-0528)
+        ;; another (internal record of 2026-11-25)
         (with-solution-bnodes
           (when (or (null having)
                     (group-passes-having-p having members))
@@ -620,7 +655,7 @@
    the trailing VALUES (JOIN-TRAILING-VALUES; SPARQL 1.1 Query, section
    18.2.4.3), then each joined solution extended by the projection
    (EXTEND-AGGREGATED-SOLUTION, section 18.2.4.4). One solution when VALUES
-   is NIL. Until internal record plan-0602 (decision 1018; internal record plan-0590 F3) the projection was
+   is NIL. Until internal record of 2026-11-27 (decision of 2026-11-27; internal record of 2026-11-27 F3) the projection was
    bound first and the VALUES joined against it afterwards, so a VALUES
    naming an AS target filtered on its value and an expression over a key
    the VALUES binds saw it unbound."
@@ -638,7 +673,7 @@
    Query, section 18.2.4.4: `X := Extend(X, var, expr)' for each (expr AS
    var), over the algebra so far, so each expression reads SOL as it
    stands — the keys, the VALUES' bindings and the earlier AS names —
-   before the first member (EVAL-PROJECTION-EXPR; internal record plan-0602)."
+   before the first member (EVAL-PROJECTION-EXPR; internal record of 2026-11-27)."
   (dolist (item projection)
     (cond
       ((variable-form-p item)
@@ -667,7 +702,7 @@
        reduces aggregate sub-forms to CL-native values; the outer
        expr evaluates against SOLUTION, the group's aggregated solution
        so far (keys, the trailing VALUES' bindings, earlier AS names;
-       SPARQL 1.1 Query, section 18.2.4.4, Extend; internal record plan-0602), laid over
+       SPARQL 1.1 Query, section 18.2.4.4, Extend; internal record of 2026-11-27), laid over
        the first member.
    For top-level aggregates, we re-wrap to a typed-literal so the
    solution binding matches the SPARQL Results expected shape."
@@ -1257,7 +1292,7 @@
    name, an expression key with no AS under `.gk' and a hash) beside the
    projection, and ORDER BY may name a key the SELECT does not: SPARQL 1.1
    Query, section 18.2.5.1 orders, then section 18.2.5.2 projects, `M :=
-   Project(M, PV)'. Until internal record plan-0590 (decision 996; internal record plan-0551 F5) the rows
+   Project(M, PV)'. Until internal record of 2026-11-27 (decision of 2026-11-26; internal record of 2026-11-27 F5) the rows
    kept every key, so DISTINCT compared them and a subquery's key joined
    outside it. VARIABLES :ALL (refused by the parser with GROUP BY) projects
    nothing away."
@@ -1298,7 +1333,18 @@
    that stopped being true the moment the parser grew an opinion
    about which projected names are in scope.)"
   (cond
-    ((eq variables :all) solutions)
+    ;; SELECT * projects the in-scope VARIABLES: a blank node's placeholder
+    ;; (`[]', `_:b', a reified triple's or annotation's reifier, named
+    ;; `.anonN' / `.bnode_b' by the parser) is none, so its binding goes.
+    ;; Measured by internal record of 2026-12-07: every sparql12 eval-triple-terms SELECT * with
+    ;; an anonymous reifier answered an extra ?.anonN column.
+    ((eq variables :all)
+     (if (some (lambda (sol) (some (lambda (b) (template-bnode-var-name-p (car b))) sol))
+               solutions)
+         (mapcar (lambda (sol)
+                   (remove-if (lambda (b) (template-bnode-var-name-p (car b))) sol))
+                 solutions)
+         solutions))
     (t
      (mapcar
       (lambda (sol)
@@ -1356,7 +1402,7 @@
    18.2.5.1 orders, and only then section 18.2.5.2 projects, `M := Project(M,
    PV)': so each projected row is ordered as itself laid over its whole
    solution, and ORDER BY reads an AS name and a variable the SELECT drops
-   alike. Until internal record plan-0602 (decision 1018; internal record plan-0590 F3) the projected rows
+   alike. Until internal record of 2026-11-27 (decision of 2026-11-27; internal record of 2026-11-27 F3) the projected rows
    were ordered, so an ORDER BY on a dropped variable sorted on an unbound
    value and the rows kept WHERE's order. An aggregated SELECT's counterpart
    is PROJECT-AGGREGATED-SOLUTIONS."
@@ -1668,7 +1714,7 @@
    eval(Path(vx:var, OneOrMorePath(path), y:term)) = eval(Path(y:term,
    OneOrMorePath(inv(path)), vx)) — the subject-bound walk of the inverse
    path, each pair swapped back. Filtering the forward closure instead
-   closed the whole relation (internal record plan-0406, internal record plan-0427). PATH-STAR-PAIRS
+   closed the whole relation (internal record of 2026-11-20, internal record of 2026-11-22). PATH-STAR-PAIRS
    reaches it through here."
   (when (and o-bound (not s-bound))
     (return-from path-plus-pairs
@@ -1723,8 +1769,8 @@
    that step's subjects as their object. SPARQL 1.1 Query §18.4, Evaluation
    of Sequence Property Path, defines the sequence as a Join of its steps'
    evaluations, which may be taken in either order: the same multiset of
-   pairs, without scanning the first step's predicate whole (internal record plan-0427's
-   fourth finding, internal record plan-0466). Every other binding joins left to right from
+   pairs, without scanning the first step's predicate whole (internal record of 2026-11-22's
+   fourth finding, internal record of 2026-11-22). Every other binding joins left to right from
    the subject."
   (cond
     ((null paths) nil)
@@ -1758,8 +1804,8 @@
    inv(NPS({:irii+1, ..., :irim})) )'. So the forward members' NPS is asked
    with the bounds as given, the inverse members' with them exchanged and
    each pair swapped back, and a set holding both is the Union of the two.
-   An inverse member is never a forward exclusion (internal record plan-0466's fourth
-   finding, internal record plan-0473)."
+   An inverse member is never a forward exclusion (internal record of 2026-11-22's fourth
+   finding, internal record of 2026-11-22)."
   (let ((forward (remove-if-not #'stringp forbidden-paths))
         (inverse (loop for p in forbidden-paths
                        when (and (consp p) (eq (car p) :path-inverse)
@@ -1799,10 +1845,11 @@
   (cond
     ((stringp term) (format stream "<~A>" term))
     ((rdf:literal-p term)
-     (format stream "\"~A\"^^~A@~A"
+     (format stream "\"~A\"^^~A@~A~@[--~A~]"   ; the base direction too (internal record of 2026-12-08)
              (rdf:literal-lexical-form term)
              (or (rdf:literal-datatype term) "")
-             (or (rdf:literal-language term) "")))
+             (or (rdf:literal-language term) "")
+             (rdf:literal-direction term)))
     ((rdf:blank-node-p term)
      (format stream "_:~A" (rdf:blank-node-label term)))
     (t (format stream "~S" term))))
@@ -1824,22 +1871,35 @@
 (defun resolve-pattern-slot (slot solution)
   "If SLOT is a variable bound in SOLUTION, return the bound term.
    If SLOT is a variable not yet bound, return NIL (signalling
-   wildcard to the matcher). Otherwise (concrete term), return as-is."
+   wildcard to the matcher). Otherwise (concrete term), return as-is.
+   A triple-term pattern (:triple-term S P O) resolves to the triple term
+   its components resolve to, or NIL while any of them is unbound — the
+   match then checks it component-wise (EXTEND-OR-CHECK; internal record of 2026-12-07)."
   (cond
     ((variable-form-p slot)
      (let ((name (variable-name slot)))
        (if (solution-bound-p solution name)
            (solution-lookup solution name)
            nil)))
+    ((triple-term-pattern-p slot)
+     (destructuring-bind (s p o) (rest slot)
+       (let ((rs (resolve-pattern-slot s solution))
+             (rp (resolve-pattern-slot p solution))
+             (ro (resolve-pattern-slot o solution)))
+         (and rs (stringp rp) ro
+              (rdf:make-triple :subject rs :predicate rp :object ro)))))
     (t slot)))
 
 (defun slot-or-wildcard (resolved original)
   "Decide what to pass to graph-match for this slot. RESOLVED is
    the value returned by resolve-pattern-slot — either NIL (wildcard
    for unbound variable), or a term (concrete or substituted-bound).
-   ORIGINAL is the pattern's original slot."
+   ORIGINAL is the pattern's original slot. A triple-term pattern is a
+   variable's kind of slot: its resolved term, or the wildcard
+   (internal record of 2026-12-07)."
   (cond
     ((variable-form-p original) resolved)  ; nil or substituted term
+    ((triple-term-pattern-p original) resolved)
     (t original)))
 
 (defun try-extend (solution pattern matched-s matched-p matched-o)
@@ -1884,6 +1944,26 @@
          (t
           ;; New binding
           (values t (solution-bind solution name matched-term))))))
+    ;; A triple-term pattern (internal record of 2026-12-07): the matched term is a triple
+    ;; term whose components extend or check the pattern's, in turn
+    ((triple-term-pattern-p pattern-slot)
+     (cond
+       ((not (rdf:triple-p matched-term)) (values nil nil))
+       (t
+        ;; a concrete component inside the pattern was never matched by
+        ;; an index, so it is compared here
+        (flet ((component (sol slot term)
+                 (if (or (variable-form-p slot) (triple-term-pattern-p slot))
+                     (extend-or-check sol slot term)
+                     (if (rdf:term= slot term) (values t sol) (values nil nil)))))
+          (destructuring-bind (s p o) (rest pattern-slot)
+            (multiple-value-bind (ok1 acc1)
+                (component solution s (rdf:triple-subject matched-term))
+              (unless ok1 (return-from extend-or-check (values nil nil)))
+              (multiple-value-bind (ok2 acc2)
+                  (component acc1 p (rdf:triple-predicate matched-term))
+                (unless ok2 (return-from extend-or-check (values nil nil)))
+                (component acc2 o (rdf:triple-object matched-term)))))))))
     ;; Concrete slot — graph-match already enforced equality at the
     ;; index level; nothing to bind, nothing to check
     (t (values t solution))))
@@ -2014,7 +2094,7 @@
               ;; drop the solution. W3C dawg-bev-6.
               (cl-xml-vocabularies/types:*ebv-mode* :sparql)
               (env (build-sparql-xpath-env resolved solution)))
-          ;; one solution: BNODE(label)'s table its own (internal record plan-0528)
+          ;; one solution: BNODE(label)'s table its own (internal record of 2026-11-25)
           (let ((result (with-solution-bnodes (eval:eval-xpath-ir resolved env))))
             (xpath-truthy-p result)))
       (sparql-runtime-error () nil)
@@ -2031,14 +2111,14 @@
    through the registry when a call resolves
    (EVAL::FUNCTION-NAMESPACE-PACKAGE). ONE list for every FILTER, so the
    call-site memo's EQ guard on the table holds across solutions. Until
-   internal record plan-0395 (decision 652) a literal of seven rows naming every home by its
-   package NAME, outside internal record plan-0383's census. Until internal record plan-0551 (decision 962)
+   internal record of 2026-11-20 (decision of 2026-11-19) a literal of seven rows naming every home by its
+   package NAME, outside internal record of 2026-11-19's census. Until internal record of 2026-11-27 (decision of 2026-11-26)
    a row `xsd' named the builtins' package too, for the casts; nothing read
    it. A cast in query text is a call of an XML Schema IRI, which the parser
-   makes sparql:cast (internal record plan-0550); and an `xsd:' call that reaches the
+   makes sparql:cast (internal record of 2026-11-26); and an `xsd:' call that reaches the
    evaluator is cast by RESOLVE-FUNCTION, which consults no table for a
    prefix XSD-NAMESPACE-DESIGNATOR-P accepts. Measured: the row read 0
-   times over internal record plan-0551's cells and every DAWG case (its s1-labels.txt),
+   times over internal record of 2026-11-27's cells and every DAWG case (its s1-labels.txt),
    and the builtins' package holds no constructor a lookup could find.")
 
 (defun build-sparql-xpath-env (expression solution)
@@ -2057,7 +2137,7 @@
        solution doesn't, to NIL (empty sequence)
      - install the SPARQL builtin namespace at prefix \"sparql\"
        (+SPARQL-NAMESPACE-PACKAGES+; the `xsd' row it held until
-       internal record plan-0551 was read by nothing)"
+       internal record of 2026-11-27 was read by nothing)"
   (let ((env (eval:make-environment
               :namespace-packages +sparql-namespace-packages+))
         (referenced (collect-variable-references expression)))
@@ -2511,7 +2591,13 @@
               (or (string-equal local "IRI")
                   (string-equal local "URI")
                   (string-equal local "UUID")
-                  (string-equal local "DATATYPE"))))))
+                  (string-equal local "DATATYPE")
+                  ;; SPARQL 1.2's triple-term accessors: a string they
+                  ;; return is the component IRI, a literal stays its
+                  ;; struct (internal record of 2026-12-07)
+                  (string-equal local "SUBJECT")
+                  (string-equal local "PREDICATE")
+                  (string-equal local "OBJECT"))))))
 
 ;;; ===================================================================
 ;;; DESCRIBE — return a graph of triples about resources (§16.4)
@@ -2522,10 +2608,26 @@
    listed RESOURCES; return a graph containing every triple where
    one of the resources appears as subject. v0.6 implements the
    simple-form description (outgoing triples only); Concise
-   Bounded Description deferred."
+   Bounded Description deferred. The WHERE is matched against the active
+   regime's closure, as a SELECT's and an ASK's are
+   (ENTAILMENT-AWARE-DATASET; internal record of 2026-12-08, decision of 2026-12-08); the description
+   is still the asserted graph's (spec:sparql-query#describe “16.4
+   DESCRIBE (Informative)”: `The description is determined by the query
+   service').
+
+   FROM / FROM NAMED build the dataset view as a CONSTRUCT's do
+   (BUILD-USING-DATASET; spec:sparql-query#specifyingDataset “13.2
+   Specifying RDF Datasets”: `If a query provides such a dataset
+   description, then it is used in place of any dataset that the query
+   service would use'), and the WHERE takes the algebra branch under
+   *SPARQL-USE-ALGEBRA* (internal record of 2026-12-08, decision of 2026-12-08). With a FROM the
+   description is read from the view's asserted default graph."
   (let* ((args (rest form))
          (resources (getf args :resources))
          (where (getf args :where))
+         (datasets (getf args :datasets))
+         (view (if datasets (build-using-dataset ds datasets) ds))
+         (described (if datasets (rdf:dataset-default-graph view) *current-graph*))
          (terms nil)
          (out (rdf:make-graph))
          (seen (make-hash-table :test 'equal)))
@@ -2534,9 +2636,14 @@
         ((variable-form-p r)) ; vars resolved via WHERE solutions
         (t (push r terms))))
     (when where
-      ;; the SolutionModifier, then the resources read (internal record plan-0551)
+      ;; the SolutionModifier, then the resources read (internal record of 2026-11-27)
       (let ((sols (apply-query-solution-modifier
-                   (eval-group-pattern where ds (list nil))
+                   (let* ((active-ds (entailment-aware-dataset view))
+                          (*current-graph* (rdf:dataset-default-graph active-ds)))
+                     (cond
+                       ((and (boundp '*sparql-use-algebra*) *sparql-use-algebra*)
+                        (eval-where-via-algebra where active-ds))
+                       (t (eval-group-pattern where active-ds (list nil)))))
                    args)))
         (dolist (sol sols)
           (dolist (r resources)
@@ -2544,7 +2651,7 @@
               (let ((bound (solution-lookup sol (variable-name r))))
                 (when bound (push bound terms))))))))
     (dolist (term terms)
-      (rdf:do-triples (tr *current-graph*)
+      (rdf:do-triples (tr described)
         (when (rdf:term= (rdf:triple-subject tr) term)
           (let ((key (triple-canonical-key
                       (list (rdf:triple-subject tr)
@@ -2658,7 +2765,7 @@
    before the file system is touched — DOM:*TRUST-LOCAL-FILES* through
    DOM:REFUSE-UNTRUSTED-PATH: NIL, or a path outside its root (`..' and links
    resolved), is err:FODC0016 (DOM:PATH-UNTRUSTED), so SPARQL FROM and LOAD
-   read no local file a host has closed (decision 78, internal record plan-0161)."
+   read no local file a host has closed (decision of 2026-11-10, internal record of 2026-11-09)."
   (let ((path (%rdf-local-path iri)))
     (unless path
       (error "LOAD: unsupported scheme in ~A" iri))
@@ -2719,14 +2826,21 @@
    Edge cases:
      - USING with multiple iris: union the triples into a fresh
        merged default-graph (read-only view of WHERE-side).
-     - USING NAMED only: default-graph stays the original.
+     - FROM NAMED / USING NAMED only: the default graph is EMPTY
+       (spec:sparql-query#specifyingDataset “13.2 Specifying RDF
+       Datasets”: `If there is no FROM clause, but there is one or more
+       FROM NAMED clauses, then the dataset includes an empty graph for
+       the default graph'; Update 3.1.3 reads USING / USING NAMED `in the
+       same way as FROM and FROM NAMED'). Until internal record of 2026-12-08 (decision of 2026-12-08)
+       it stayed DS's default graph, for every form.
      - USING with iris not present in DS: empty default-graph
        contribution from that iri (no error per SPARQL Update §3.1.3)."
   (let* ((default-iris (getf using :default))
          (named-iris (getf using :named))
          (new-default (cond
-                        ((null default-iris) (rdf:dataset-default-graph ds))
-                        (t (merge-graphs-by-iris ds default-iris))))
+                        (default-iris (merge-graphs-by-iris ds default-iris))
+                        (named-iris (rdf:make-graph))
+                        (t (rdf:dataset-default-graph ds))))
          (new-named (loop for iri in named-iris
                           for g = (or (rdf:dataset-named-graph ds iri)
                                       ;; v0.14: load on demand if not
@@ -2777,7 +2891,7 @@
                                   (rdf:triple-predicate tr)
                                   (re (rdf:triple-object tr))))))
     ;; a TRUST refusal is not an unloadable IRI: it reaches the caller as
-    ;; err:FODC0016, not as an empty graph (decision 78, internal record plan-0161)
+    ;; err:FODC0016, not as an empty graph (decision of 2026-11-10, internal record of 2026-11-09)
     (cl-xml-vocabularies/dom:path-untrusted (c) (error c))
     (error () nil)))
 
@@ -2884,7 +2998,7 @@
    (:desc form). FORM is an XPath IR — typically just (:variable
    \"name\") for the common ORDER BY ?x case. KEY gives the solution an
    element of SOLUTIONS is ordered by (ORDER-THEN-PROJECT-SOLUTIONS orders
-   projected rows by their whole solutions, internal record plan-0602)."
+   projected rows by their whole solutions, internal record of 2026-11-27)."
   (sort (copy-list solutions)
         (lambda (a b)
           (loop for comp in order-comparators

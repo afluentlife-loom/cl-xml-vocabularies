@@ -8,7 +8,7 @@
     <link rel="about" href="spec:fn-31#func-normalize-unicode"/>
     <link rel="about" href="tools/fn40-unicode-tables.sh"/>
     <link rel="about" href="tools/unicode-pins.tsv"/>
-    <link rel="about" href="src/text/unicode-database.lisp"/>
+    <link rel="about" href="src/unicode/unicode-database.lisp"/>
     <link rel="about" href="src/fn/regex.lisp"/>
     <link rel="about" href="docs/backlog/test-outcome-graph.xhtml"/>
   </head>
@@ -64,8 +64,9 @@
       mappings, the listed composition exclusions.
       Source facts only; the full composition exclusion (UAX #15) is derived
       in the seam. Read lazily, on the first question asked of a version.</li>
-      <li><strong>The seam</strong>: <code>src/text/unicode-database.lisp</code>,
-      in <code>cl-xml-vocabularies/text</code>. <code>*UNICODE-VERSION*</code>
+      <li><strong>The seam</strong>: <code>src/unicode/unicode-database.lisp</code>,
+      in <code>cl-xml-vocabularies/unicode</code> (in <code>src/text/</code>, in
+      <code>cl-xml-vocabularies/text</code>, until the Unicode library was split out of it in December 2026, /text re-exporting). <code>*UNICODE-VERSION*</code>
       selects the version a run answers from, and
       <code>+DEFAULT-UNICODE-VERSION+</code> is the ONE place that names
       15.1.0. Asking for a version not shipped is a refusal naming the
@@ -79,18 +80,18 @@
       regex is warm), and <code>SB-INT:ENCAPSULATE</code> on
       <code>CHAR-PROPERTY-TEST</code>, which the parser runs to validate a
       name, so acceptance and matching cannot disagree; and, the fourth
-      (internal record plan-0467, decision 747, 2026-11-22), heddle's word hook
+      (internal record of 2026-11-22, decision of 2026-11-22, 2026-11-22), heddle's word hook
       <code>*XPATH-WORD-TEST*</code>, which F&amp;O 4.0 §6.1.8.2's
       <code>\b</code> and <code>\B</code> read, set to the seam's
       <code>\w</code> under the run's version, with heddle's context caches
       (<code>CONTEXT-CHARSETS</code>, encapsulated) put back to the run's
-      version's whenever it changes; and, the fifth (internal record plan-0468, decision
+      version's whenever it changes; and, the fifth (internal record of 2026-11-23, decision
       748, 2026-11-23), heddle's case fold, which the <code>i</code> flag
       compares characters by (F&amp;O 4.0 §6.2 Flags), answering the run's
       version's simple case folding — CaseFolding.txt's C and S rows, in
       every table set — handed to heddle through its fold provider
       <code>*CASE-FOLD-PROVIDER*</code>, which keeps each table's preimages
-      apart (internal record plan-0503, decision 821, 2026-11-24; internal record plan-0468 encapsulated
+      apart (internal record of 2026-11-24, decision of 2026-11-23, 2026-11-24; internal record of 2026-11-23 encapsulated
       <code>CASE-FOLD-CHAR</code> and <code>%FOLD-TABLE</code> instead). A node records the
       version it was compiled under; compiled patterns are cached per version
       (the engine's memo key, and a heddle cache per non-default version bound
@@ -113,22 +114,22 @@
     <ul>
       <li>heddle's own case fold (<code>cl-unicode:lowercase-mapping</code>,
       UCD 13.0.0), which the engine replaces with the run's version's through
-      heddle's fold provider (internal record plan-0468, internal record plan-0503); and heddle's
+      heddle's fold provider (internal record of 2026-11-23, internal record of 2026-11-24); and heddle's
       <code>:ppcre</code> backend (only patterns past the NFA state limit
       reach it; cl-ppcre-unicode resolves its <code>\p</code>).</li>
       <li>heddle's <code>\b</code> and <code>\B</code> (F&amp;O 4.0 §6.1.8.2,
       XPath 4.0 only): the assertion, its context caches and their keying
       are heddle's — image-global, keyed by no version — and heddle's own
       word test answers from cl-unicode's UCD 13.0.0, the version heddle's
-      README names (decision 749). The engine answers <code>\b</code> from
-      the run's version only through the seam's fourth door (internal record plan-0467):
+      README names (decision of 2026-11-22). The engine answers <code>\b</code> from
+      the run's version only through the seam's fourth door (internal record of 2026-11-22):
       until heddle keys its context caches by version, or takes a property
       provider, the door sets the hook and swaps the caches from outside.
       Before it, <code>\w</code> answered from 15.1.0 and <code>\b</code>
-      beside it from 13.0 at 5,901 code points (internal record plan-0423).</li>
+      beside it from 13.0 at 5,901 code points (internal record of 2026-11-22).</li>
       <li>Collation (its own data version: allkeys_CLDR) and the serializer's
       normalization-form: <code>sb-unicode</code>. Case mapping
-      (<code>src/text/case-mapping.lisp</code>): <code>sb-unicode</code>.</li>
+      (<code>src/unicode/case-mapping.lisp</code>, in src/text/ until that split): <code>sb-unicode</code>.</li>
       <li>The category tests outside regex — fn:format-integer's digit
       families and grouping separators (<code>src/fn/format-integer.lisp</code>),
       xsl:number's token starts (<code>src/xslt/instructions.lisp</code>),
@@ -186,14 +187,14 @@
 
     <h3>For the test-outcome graph's complement pass</h3>
     <p><code>docs/backlog/test-outcome-graph.xhtml</code> is being written
-    elsewhere (on the M4 Max) and is not in this branch's base. Its
+    elsewhere (on the Apple M4 Max machine) and is not in this branch's base. Its
     complement pass should carry this line:</p>
     <blockquote><p><strong>Unicode, tier 2</strong>:
     <code>(load "tools/unicode-tier2.lisp") (unicode-tier2:run)</code>.
     Every shipped Unicode version's tables against its pinned UCD files, the
     regex layer at every category transition and block edge per version, the
     full NormalizationTest per version, and every Unicode-sensitive corpus
-    case at its declared version. About 9 hours on the Intel MBP, all but
+    case at its declared version. About 9 hours on the x86-64 Intel Mac MBP, all but
     a minute and a half of it XSLT 3.0 unicode-90 (not yet run whole, so
     reported UNJUDGED until its first full run books it). Never in the default gate; needs the source
     cache <code>tools/fn40-unicode-tables.sh --ucd-only</code> fills.</p></blockquote>

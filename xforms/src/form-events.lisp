@@ -531,7 +531,7 @@
    xforms-model-construct-done events have been processed, an xforms-ready
    event is dispatched to each model element\"."
   ;; initialization is revision 0: its changes are no batch, even the one a
-  ;; halting initialization closes (decision 527)
+  ;; halting initialization closes (decision of 2026-11-15)
   (unwind-protect
        (run-operation
         fm (lambda ()
@@ -539,7 +539,8 @@
              (dolist (model (form-model-models fm)) (dispatch-event fm "xforms-model-construct-done" (fm-model-ir model)))
              (dolist (model (form-model-models fm)) (dispatch-event fm "xforms-ready" (fm-model-ir model)))
              (snapshot-instances fm)))
-    (setf (form-model-batches fm) '() (form-model-revision fm) 0))
+    ;; and none held inside an open edit set either (HOLD-BATCH, internal record of 2026-12-06)
+    (setf (form-model-batches fm) '() (form-model-revision fm) 0 (form-model-held fm) '()))
   (reset-state-baseline fm))
 
 ;;; ── Refresh (XForms 1.1 §4.3.4) ──────────────────────────────────────
@@ -577,9 +578,9 @@
    legitimate target\" — xforms-value-changed to core form controls, the
    property events to controls, groups and switches. A control whose value
    changed because it is bound to another node puts that node in the change
-   feed's batch as a value change (decision 458), and one rebound from a
+   feed's batch as a value change (decision of 2026-11-14), and one rebound from a
    node to another puts each of relevant, readonly, required and valid the
-   two differ in as a state change (decision 494): the feed is complete for
+   two differ in as a state change (decision of 2026-11-15): the feed is complete for
    a target that reads no frames."
   (when (form-model-ui-ready fm)
     (dolist (object (ui-objects fm))
@@ -596,13 +597,13 @@
                                         (getf new :value))))
                 ;; a control now bound to ANOTHER node, with another value:
                 ;; no write recorded it, so the feed takes the node it reads
-                ;; now, as a value change (decision 458)
+                ;; now, as a value change (decision of 2026-11-14)
                 (when (and value-changed (not (eq (getf old :node) (getf new :node))))
                   (record-change fm :value (getf new :node)))
                 ;; and, rebound from one node to another, each state the
                 ;; two differ in: the new node's own state may not have
                 ;; changed, so the batch's baseline does not see it
-                ;; (decision 494)
+                ;; (decision of 2026-11-15)
                 (when (and (getf old :node) (getf new :node) (not (eq (getf old :node) (getf new :node))))
                   (dolist (mip '(:relevant :readonly :required :valid))
                     (unless (eq (and (getf old mip) t) (and (getf new mip) t))
@@ -622,7 +623,7 @@
         when saved
           do (cond ((fm-instance-host-document-p i)
                     ;; the host's own document keeps its identity: its root is
-                    ;; replaced in it, an edit as any other (internal record plan-0741)
+                    ;; replaced in it, an edit as any other (internal record of 2026-12-04)
                     (dom:apply-change :replace-node (nav:document-element (fm-instance-document i))
                                       :content (list (nav:document-element saved)))
                     (setf (fm-model-schema-stale model) t))

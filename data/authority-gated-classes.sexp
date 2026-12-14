@@ -1,15 +1,15 @@
 ;;;; data/authority-gated-classes.sexp — the authority controller's GATED
-;;;; CLASSES, in the repository (internal record plan-0376, decision 627). internal record docs/rules.md's
+;;;; CLASSES, in the repository (internal record of 2026-11-18, decision of 2026-11-18). internal record docs/rules.md's
 ;;;; "The authority controller" names this file and CLAUDE.md states the rule
 ;;;; from there (tools/layered-view.sh regen). Before anything in one of these
 ;;;; classes, call (authority:check-intent (list :goal G :substrate …
 ;;;; :rationale …)), G one of the class's :GOALS, and act on the verdict.
 ;;;;
 ;;;; PROVENANCE. Moved from the auto-memory's design_authority_controller.md
-;;;; ("Gated classes"), on the M5. On the Intel where this file was written
-;;;; neither that memory file nor cl-authority-controller exists (internal record plan-0376
-;;;; S1, K3; internal record plan-0148 found the same on 2026-11-09), so the classes here are
-;;;; the repository's own last statement of them — CLAUDE.md before internal record plan-0148
+;;;; ("Gated classes"), on the Apple M5 Max machine. On the x86-64 Intel Mac where this file was written
+;;;; neither that memory file nor cl-authority-controller exists (internal record of 2026-11-18
+;;;; S1, K3; internal record of 2026-11-09 found the same on 2026-11-09), so the classes here are
+;;;; the repository's own last statement of them — CLAUDE.md before internal record of 2026-11-09
 ;;;; (55b8ada9, lines 81-85) — and the goals the briefs record. :VERIFIED-AGAINST
 ;;;; says what each was read from. The suite authority-classes
 ;;;; (tools/authority-classes-check.lisp) compares the class ids with the
@@ -44,4 +44,4 @@
  :verified-against
  (("55b8ada9:CLAUDE.md" "lines 81-85: before gated tool-use, substantial build/design/refactor, or ship/arc-completion")
   ("docs/scaffold-mutation-brief.md" "line 35: the redirect fires on :goal :design / :build")
-  ("memory:design_authority_controller.md" "READ on the M5 2026-11-19 by the orchestrator: its five \"Gated classes\" bullets, verbatim but for one client file name generalised; NOT gated: Read, Edit on plain source, internal Lisp evaluation, in-ecosystem CLI with no anti-pattern equivalent")))
+  ("memory:design_authority_controller.md" "READ on the Apple M5 Max machine 2026-11-19 by the orchestrator: its five \"Gated classes\" bullets, verbatim but for one client file name generalised; NOT gated: Read, Edit on plain source, internal Lisp evaluation, in-ecosystem CLI with no anti-pattern equivalent")))

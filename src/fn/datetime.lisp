@@ -404,7 +404,7 @@
    ±840 is ±PT14H in minutes. The bound is INCLUSIVE — `PT14H' itself
    is legal and is a positive control, because the spec says `greater
    than PT14H', not `at least'."
-  ;; TZ-DUR may arrive RELABELED (internal record plan-0132 S2): fn:build-dateTime's record
+  ;; TZ-DUR may arrive RELABELED (internal record of 2026-11-09 S2): fn:build-dateTime's record
   ;; field declares xs:dayTimeDuration?, and an xs:duration with no months
   ;; is relabeled to it by the coercion the call door now hands on — a
   ;; typed value around the duration

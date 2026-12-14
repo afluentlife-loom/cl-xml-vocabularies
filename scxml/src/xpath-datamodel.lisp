@@ -6,7 +6,7 @@
 ;;;; ECMAScript ones (SCXML 1.0 Appendix B), and the XPath model of the
 ;;;; drafts survives only in the W3C IRP suite's transform, confXPath.xsl.
 ;;;; Its conventions are therefore the ones that transform assumes (the same
-;;;; selvedge-scxml follows, internal record plan-0545):
+;;;; selvedge-scxml follows, internal record of 2026-11-25):
 ;;;;
 ;;;;   - each <data id="x"> is an element <data id="x"> in no namespace, a
 ;;;;     child of the session's one data model document, and $x is bound to
@@ -32,7 +32,7 @@
 ;;;;   - inline data keeps its namespace: written inside <scxml> it is in the
 ;;;;     SCXML namespace unless it says xmlns="".
 ;;;; The document is built by a computed document constructor, since the
-;;;; engine refuses an update to a parsed document (internal record plan-0545 K5 a); inline
+;;;; engine refuses an update to a parsed document (internal record of 2026-11-25 K5 a); inline
 ;;;; and loaded data are copied into it by the inserts.
 
 (in-package #:cl-xml-vocabularies-scxml)
@@ -53,7 +53,7 @@
 (defun run-xquery (body variables)
   "Evaluate the XQuery BODY with VARIABLES ((NAME . VALUE) …) bound, its
    pending updates applied; the result as a list. The XQuery Update
-   Facility 3.0 is ON for the evaluation's extent (internal record plan-0584): this data
+   Facility 3.0 is ON for the evaluation's extent (internal record of 2026-11-26): this data
    model's documents are built and its <assign> types done by update
    expressions (XQUF 3.0 §2.4), and the facility's key in the engine's
    EVAL::*LOADED-EXTENSIONS* is pushed only when its system loads — an

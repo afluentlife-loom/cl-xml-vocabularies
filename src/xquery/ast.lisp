@@ -261,8 +261,8 @@
    element constructor's content `is processed in exactly the same way as
    an enclosed expression' (XQuery 3.1 §3.9.3.1 Computed Element
    Constructors). The evaluator copies what the mark encloses
-   (XQ::ENCLOSED-ELEMENT-FORM, BUILD-PENDING-ELEMENT). Until internal record plan-0631
-   (decision 1063) both read as the nested form and were built in place:
+   (XQ::ENCLOSED-ELEMENT-FORM, BUILD-PENDING-ELEMENT). Until internal record of 2026-11-29
+   (decision of 2026-11-28) both read as the nested form and were built in place:
    QT4 copy-namespaces-decl-001, -002 and Constr-inscope-24 failed.
 
    The owner of the mark for every front end: the XQuery reader's direct
@@ -271,10 +271,10 @@
    (PARSER::COMPUTED-CONSTRUCTOR, which spells it itself, being read
    first), and the XQueryX translator wherever XQueryX can say it: a
    computed constructor's contentExpr, and a computedElementConstructor in
-   a direct constructor's elementContent — since internal record plan-0659 every child of
+   a direct constructor's elementContent — since internal record of 2026-11-30 every child of
    elementContent but a direct elementConstructor, which the XQueryX 3.1
    stylesheet writes between braces (`{<e/>}' is a sequenceExpr holding the
-   constructor; internal record plan-0631 F6 had read the two as one)."
+   constructor; internal record of 2026-11-29 F6 had read the two as one)."
   (if (and (consp ir) (eq (first ir) :element))
       (list :sequence ir)
       ir))
@@ -547,7 +547,7 @@
 (defparameter +xquery-predeclared-namespaces+
   (cl-xml-vocabularies/dom:standard-namespaces :xquery :beyond :xpath)
   "The :xquery rows of DOM's one table of standard namespaces that are not
-   :xpath rows (internal record plan-0084 S6): xsi, local. The prefixes XQuery 3.1 §4.13 predeclares beyond XPath's
+   :xpath rows (internal record of 2026-11-05 S6): xsi, local. The prefixes XQuery 3.1 §4.13 predeclares beyond XPath's
    (DOM::+IMPLICIT-NAMESPACE-BINDINGS+, which holds xml, xs and fn): an
    XQuery constructor may name `xsi:type' or `local:e' undeclared. Here,
    ahead of eval.lisp's CONSTRUCTOR-NAME-URI, since 2026-10-08: the
@@ -557,7 +557,7 @@
 (defparameter +xquery-40-predeclared-namespaces+
   (cl-xml-vocabularies/dom:standard-namespaces :xquery-40 :beyond :xquery)
   "The :xquery-40 rows of DOM's one table of standard namespaces that are
-   not :xquery rows (internal record plan-0084 S6): output, xq. The prefixes XQuery 4.0 predeclares beyond +XQUERY-PREDECLARED-NAMESPACES+
+   not :xquery rows (internal record of 2026-11-05 S6): output, xq. The prefixes XQuery 4.0 predeclares beyond +XQUERY-PREDECLARED-NAMESPACES+
    and XPath's (DOM::+IMPLICIT-NAMESPACE-BINDINGS+, which already holds
    math, map, array and err). spec:xquery-40#id-namespaces-and-qnames “Namespaces and QNames” lists
    xml, xs, xsi, fn, array, map, math, err, local, `output:
@@ -663,7 +663,7 @@
      error to use more than one updating function assertion in the
      function assertion set of a FunctionTest [err:XUST0034]' — counted
      here (UPDATING-ASSERTION-NAME-P) once the loop has let them through,
-     which it does only while the facility is on (internal record plan-0455).
+     which it does only while the facility is on (internal record of 2026-11-22).
 
    Any other annotation is accepted and carries no meaning (`If the
    namespace URI of an annotation is not recognized by the implementation,
@@ -796,7 +796,7 @@
    functions'); :BOTH for `%updating' or `%updating(\"allowed\")'; :UPDATING
    for `%updating(\"required\")'. Read from the first updating assertion:
    REFUSE-ANNOTATIONS has refused two (XUST0034). An argument the table
-   does not name admits both, as a bare `%updating' does (internal record plan-0455)."
+   does not name admits both, as a bare `%updating' does (internal record of 2026-11-22)."
   (let ((assertion (find-if #'updating-assertion-name-p annotations :key #'first)))
     (if (or (null assertion) (string= (cdr (first assertion)) "simple"))
         :simple
@@ -836,15 +836,15 @@
    (EVAL::FUNCTION-COERCION-APPLIES-P) and the subtype relation
    (EVAL::FUNCTION-TEST-SUBTYPE-P) ask. A test with no mark — the XPath
    parser's, an XSLT stylesheet's, a built-in signature's, one read with
-   the facility off — admits both (decision 730 (b), internal record plan-0455).
+   the facility off — admits both (decision of 2026-11-22 (b), internal record of 2026-11-22).
 
    ONE OWNER for both front ends (2026-10-08): until then the reader read
    past [207]'s Annotations and the XQueryX translator never looked for
    <annotation> under <anyFunctionTest> / <typedFunctionTest>, so `()
    instance of %xs:x function(*)' (QT3 annotation-assertion-13) answered
    false on both routes where the specification requires XQST0045. Until
-   internal record plan-0455 (2026-11-22) both gave it names alone, so
-   `%updating(\"required\")' read as `%updating'; until internal record plan-0462
+   internal record of 2026-11-22 (2026-11-22) both gave it names alone, so
+   `%updating(\"required\")' read as `%updating'; until internal record of 2026-11-23
    (2026-11-23) the test kept the names alone, so it printed as
    `%updating' and read back admitting both."
   (let ((names (mapcar #'first annotations)))
@@ -939,8 +939,8 @@
    the setter: a module with a revalidation declaration carries the stamp,
    and every module while the facility is on — one declaring none with
    this processor's default, skip (MODULE-DEFAULT-SETTINGS; a library since
-   internal record plan-0532, a main module since internal record plan-0548), so its copy modify is not
-   applied in its caller's mode. Stamped since internal record plan-0480; until then the declaration was
+   internal record of 2026-11-25, a main module since internal record of 2026-11-25), so its copy modify is not
+   applied in its caller's mode. Stamped since internal record of 2026-11-23; until then the declaration was
    checked and dropped.
 
    :ELEMENT-NAMESPACE-FIXED, T just outside :DEFAULT-ELEMENT-NAMESPACE,
@@ -1012,8 +1012,8 @@
    default, or the caller's binding stands in for it.
    XQUF 3.0 §5.6 (id-copy-modify): a copy modify applies its list in `the revalidation mode in the static context
    of the library or main module containing the copy modify expression';
-   the update facility registers :revalidation. internal record plan-0532 (decision 870)
-   gave a LIBRARY module its default; internal record plan-0548 (decision 906) a main
+   the update facility registers :revalidation. internal record of 2026-11-25 (decision of 2026-11-25)
+   gave a LIBRARY module its default; internal record of 2026-11-25 (decision of 2026-11-25) a main
    module too — until then a main module declaring none, its function item
    called inside a library declaring strict, was applied in strict. A
    default is not a declaration: the XQueryX emitter writes no setter for it
@@ -1031,8 +1031,8 @@
   "SETTINGS, a prolog's setter plist, with every default an extension that
    is on registers SET for a key the prolog does not declare
    (*MODULE-DEFAULT-SETTINGS*) — a declaration always wins. Read for every
-   module, main (MAIN-MODULE-FORM, since internal record plan-0548) and library
-   (MODULE-DECLARATIONS, since internal record plan-0532). The reader's plist names every
+   module, main (MAIN-MODULE-FORM, since internal record of 2026-11-25) and library
+   (MODULE-DECLARATIONS, since internal record of 2026-11-25). The reader's plist names every
    key it knows, an undeclared one NIL, so the default is SET in a copy,
    not appended behind that NIL."
   (let ((settings (copy-list settings)))
@@ -1046,7 +1046,7 @@
    (*MODULE-DEFAULT-SETTINGS*)? Such a setting reads to one IR whether the
    prolog declared it or left it undeclared, and is no declaration of the
    module's: the XQueryX emitter writes no setter for it (EMIT-PROLOG), and
-   the translator, reading the module, stamps it again (internal record plan-0548)."
+   the translator, reading the module, stamps it again (internal record of 2026-11-25)."
   (loop for (extension k v) in *module-default-settings*
         thereis (and (eq k key) (eval::extension-loaded-p extension) (equal v value))))
 
@@ -1057,7 +1057,7 @@
    “Function Parameters”: a default's ExprSingle `is evaluated in the same
    way as the initializing expression of a variable declaration' — in the
    declaring module's static context, which an initializer's stamps carry.
-   Until internal record plan-0532 a default carried none, so it ran under its CALLER's
+   Until internal record of 2026-11-25 a default carried none, so it ran under its CALLER's
    specials (a library's copy modify in a default applied in its caller's
    revalidation mode, its own declared one or not). An external function
    has no body to stamp, and gains no `:body NIL'; a declaration without a
@@ -1115,8 +1115,8 @@
    SETTINGS gain the defaults an optional extension that is on registers
    for what the prolog leaves undeclared (MODULE-DEFAULT-SETTINGS): a
    module's static context is its own, not its caller's (the update
-   facility's revalidation mode, skip — a library's since internal record plan-0532, a main
-   module's since internal record plan-0548, whose MAIN-MODULE-FORM sets them before it
+   facility's revalidation mode, skip — a library's since internal record of 2026-11-25, a main
+   module's since internal record of 2026-11-25, whose MAIN-MODULE-FORM sets them before it
    calls here, so its body and its declarations carry one plist)."
   (require-unreserved-namespace-bindings namespaces)
   (require-distinct-namespace-prefixes namespaces decls module-declaration)
@@ -1128,13 +1128,13 @@
     (require-library-context-item-without-value decls))
   (require-distinct-function-signatures (module-function-keys decls :namespaces namespaces))
   ;; the module's own static context: the defaults an extension registers
-  ;; for what it leaves undeclared (MODULE-DEFAULT-SETTINGS; internal record plan-0532,
-  ;; internal record plan-0548)
+  ;; for what it leaves undeclared (MODULE-DEFAULT-SETTINGS; internal record of 2026-11-25,
+  ;; internal record of 2026-11-25)
   (setf settings (module-default-settings settings))
   (flet ((stamp (ir) (and ir (module-expression-stamp settings ir))))
     (mapcar (lambda (d)
               (case (first d)
-                ;; its body and its parameters' defaults (internal record plan-0532)
+                ;; its body and its parameters' defaults (internal record of 2026-11-25)
                 (:function (stamped-function-declaration d #'stamp))
                 (:variable (destructuring-bind (head var kind expr &rest opts) d
                              (list* head var kind (stamp expr) opts)))
@@ -1146,7 +1146,7 @@
                 ;; a record's field initializers, as a variable's
                 ;; (RECORD-DECLARATION, 2026-10-19)
                 (:record-defaults
-                 ;; …and its `where' predicate (internal record plan-0330)
+                 ;; …and its `where' predicate (internal record of 2026-11-16)
                  (destructuring-bind (head type fields &optional constraint) d
                    (list* head type (loop for (field expr fixed-p) in fields
                                           collect (list field (stamp expr) fixed-p))
@@ -1164,12 +1164,12 @@
    environment's own, as EVALUATE-XQUERY installs PARSE-XQUERY's second
    value. XQuery 3.1 §4.13 Namespace Declaration: a namespace declaration
    adds `the (prefix, URI) pair to the set of statically known namespaces'.
-   Until internal record plan-0088 S3 (2026-11-05) the IR carried none of them, so a query
+   Until internal record of 2026-11-05 S3 (2026-11-05) the IR carried none of them, so a query
    evaluated from its IR alone (EVAL-S-XQUERY of PARSE-XQUERY's first value,
    or of TRANSLATE's) read a declared prefix as unbound: a function declared
    r:f was keyed (:PREFIX \"r\") and not found by Q{urn:x}f(1),
    Q{urn:x}f#1 or fn:function-lookup, and xs:QName('r:f') was FONS0004,
-   where the text route found each (internal record plan-0083 S1's finding, Q6)."
+   where the text route found each (internal record of 2026-11-05 S1's finding, Q6)."
   ;; by prefix, so the reader and the XQueryX translator, whose prologs
   ;; list them in different orders, write one stamp: the prefixes are
   ;; distinct (XQST0033), so the order carries nothing
@@ -1196,7 +1196,7 @@
    the module that contains the Prolog.' NAMESPACES, the prolog's
    ((prefix . uri) …), go to MODULE-DECLARATIONS, which refuses two
    declarations of one expanded name and arity (2026-10-08), and stamp the
-   module's core (PROLOG-NAMESPACES-STAMP, internal record plan-0088 S3), so the IR carries
+   module's core (PROLOG-NAMESPACES-STAMP, internal record of 2026-11-05 S3), so the IR carries
    its statically known namespaces itself. The per-expression settings gain
    the defaults an extension that is on registers for what the prolog
    leaves undeclared (MODULE-DEFAULT-SETTINGS), as a library's do:
@@ -1205,7 +1205,7 @@
    context of the library or main module containing the copy modify
    expression', so a main module declaring none carries skip, and a function
    item it made applies its copy modify in skip when called inside a library
-   declaring strict (internal record plan-0548, decision 906; until then strict).
+   declaring strict (internal record of 2026-11-25, decision of 2026-11-25; until then strict).
 
    Until 2026-10-07 the two front ends parted here: the reader stamped
    `import schema' into every function body and the body, carried `declare
@@ -1215,7 +1215,7 @@
   (let* ((module-wide '(:serialization-parameters :construction-mode :import-schemas))
          ;; the main module's own defaults for what its prolog leaves
          ;; undeclared, stamped on its body and its declarations alike
-         ;; (MODULE-DEFAULT-SETTINGS; internal record plan-0548, decision 906)
+         ;; (MODULE-DEFAULT-SETTINGS; internal record of 2026-11-25, decision of 2026-11-25)
          (per-expression (module-default-settings
                           (loop for (k v) on settings by #'cddr
                                 unless (member k module-wide) append (list k v))))
@@ -2003,7 +2003,7 @@
    kept, by NAME, as (:record-ref NAMED) (PARSER:EXPAND-NAMED-TYPES; one
    NAMED per name in REFERENCES). Refused as a production not supported
    from 2026-10-14 (R2) until 2026-10-19 (issue #20 call 2)."
-  ;; THE WALK is PARSER:EXPAND-NAMED-TYPES since 2026-10-17 (WSL X41b),
+  ;; THE WALK is PARSER:EXPAND-NAMED-TYPES since 2026-10-17 (the x86-64 Linux machine X41b),
   ;; shared with XSLT 4.0's xsl:item-type; what is XQuery's is the reading of
   ;; a name (ITEM-TYPE-EXPANDED-NAME) and the refusal below
   (cl-xml-vocabularies/parser:expand-named-types
@@ -2094,7 +2094,7 @@
    optional one, and spec:xquery-40#id-record-extension “Extending Labeled
    Record Types” orders them so — geo:place, which extends geo:point3d (x,
    y, z := 0) with name, `results in a constructor function with the
-   parameters $x, $y, $name and $z, in this order' (internal record plan-0330). For any
+   parameters $x, $y, $name and $z, in this order' (internal record of 2026-11-16). For any
    other declaration the field order already has them so, its own fields
    having been asked XQST0148 (XQ::RECORD-OWN-FIELDS)."
   (let ((uri (car name)))
@@ -2221,7 +2221,7 @@
   (:documentation
    "Signalled once per `declare %constructor record' (READ-CONSTRUCTOR-
     ANNOTATION), the 13 October 2026 draft's spelling that the engine's own
-    cells and earlier queries use (internal record plan-0083 S1)."))
+    cells and earlier queries use (internal record of 2026-11-05 S1)."))
 
 (defun read-constructor-annotation (name)
   "THE DOOR of %constructor on a record declaration NAME ((URI . LOCAL)).
@@ -2255,7 +2255,7 @@
    initializing expression's IR, or NIL, per field; FIXED one boolean per
    field, whether it is declared %fixed; CONSTRAINT the `where' clause's
    predicate's IR, or NIL; CONSTRUCTOR whether to declare the constructor, which the
-   reader always asks for (internal record plan-0083 S1: the draft of 28 October 2026).
+   reader always asks for (internal record of 2026-11-05 S1: the draft of 28 October 2026).
    PREFIX, when the name was written prefixed, spells the constructor's
    name as a `declare function' of the same name is spelled
    (DECLARED-FUNCTION-NAME, through NAMESPACES), so a call finds it on
@@ -2309,9 +2309,9 @@
    %constructor, initializers and %static 2026-10-19, when the 13 October
    draft was adopted (until then every declaration had a constructor and
    its initializers were read past); every declaration has one again since
-   2026-11-05, when the draft of 28 October was followed (internal record plan-0083 S1);
+   2026-11-05, when the draft of 28 October was followed (internal record of 2026-11-05 S1);
    %fixed for %static, a derived type's whole field list and CONSTRAINT by
-   internal record plan-0330 (decision 525)."
+   internal record of 2026-11-16 (decision of 2026-11-16)."
   (let ((fixed (or fixed (make-list (length fields) :initial-element nil))))
     (loop for field in fields
           for init in initializers
@@ -2503,7 +2503,7 @@
           do (eval::eval-error :XQST0097 "~s is not a valid value for the decimal format property ~a (DECIMAL-FORMAT-VALUE-VALID-P)"
                                value name)
         when (and (string= name "zero-digit")
-                  (not (eql (sb-unicode:decimal-value (char value 0)) 0)))
+                  (not (eql (cl-xml-vocabularies/text:decimal-digit-value (char-code (char value 0))) 0)))
           do (eval::eval-error :XQST0097 "decimal format zero-digit ~s is not a digit whose value is zero"
                                value))
   ;; the judgment's one owner, which fn:format-number's options map asks too
@@ -2535,7 +2535,7 @@
    is entered per call, and fn:format-number caches parsed pictures on the
    format struct by identity (*SUB-PICTURE-CACHE*), which a fresh struct
    per entry would grow without bound."
-  (let ((cache (load-time-value (make-hash-table :test 'eq :weakness :key :synchronized t))))
+  (let ((cache (load-time-value (host:make-hash-table* :test 'eq :weakness :key :synchronized t))))
     (or (gethash declarations cache)
         (setf (gethash declarations cache)
               (let ((table (make-hash-table :test 'equal)))
@@ -2653,7 +2653,7 @@
    xs, xsi, fn, math, map, array, err, local), or NIL. The table is DOM's
    standard namespaces' :xquery rows, which XQX::+XQX-PREDECLARED-NAMESPACES+
    (the one the reader's FUNCTION-NAME-NAMESPACE resolves through) holds;
-   asked of DOM, which loads first, since internal record plan-0747 (decision 1276) — until
+   asked of DOM, which loads first, since internal record of 2026-12-04 (decision of 2026-12-04) — until
    then SYMBOL-VALUE of that constant, defined in a file loaded after this."
   (cdr (or (assoc prefix (cl-xml-vocabularies/dom:standard-namespaces :xquery)
                   :test #'string=)
@@ -2943,7 +2943,7 @@
 (define-condition xquery-constructor-error (xquery-error) ())
 
 ;;; An XQUERY-ERROR that carries a W3C code is also a condition of the
-;;; code's KIND (internal record plan-0640, decision 1082): XPTY0004 from a declared type
+;;; code's KIND (internal record of 2026-12-01, decision of 2026-11-29): XPTY0004 from a declared type
 ;;; or a grouping variable was an XQUERY-ERROR alone, whose code only a
 ;;; scrape of the message found. Each class below is BOTH, the XQuery
 ;;; error first, so its report (`XQuery: …') and every XQUERY-ERROR

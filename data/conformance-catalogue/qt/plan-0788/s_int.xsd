@@ -1,0 +1,1 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:s" elementFormDefault="qualified"><xs:simpleType name="T"><xs:restriction base="xs:integer"/></xs:simpleType><xs:element name="e" type="T" xmlns="urn:s"/></xs:schema>

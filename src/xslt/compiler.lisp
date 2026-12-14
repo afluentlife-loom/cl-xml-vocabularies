@@ -1,9 +1,13 @@
 ;;;; compiler.lisp — Stylesheet DOM → XSLT IR, for XSLT 3.0 §3 stylesheets
 ;;;; (an undeclared § here is XSLT 3.0's).
 ;;;;
-;;;; Input: a parsed stylesheet DOM (FXML, CXML, or STP — we use the
-;;;; navigator protocol to walk it, so the caller can parse however
-;;;; they like). Output: an XSLT-STYLESHEET struct ready for transform.
+;;;; Input: a parsed stylesheet DOM — the scaffold reader's
+;;;; (PARSE-STYLESHEET-FILE / PARSE-STYLESHEET-TEXT, and every included or
+;;;; imported module), or a caller's FXML, CXML or STP tree; we use the
+;;;; navigator protocol to walk it, so the caller can parse however they
+;;;; like. Output: an XSLT-STYLESHEET struct ready for transform, which
+;;;; keeps no reference to the tree (internal record of 2026-12-06 S2: base URIs and namespace
+;;;; contexts are copied out as data).
 ;;;;
 ;;;; Only the M1 subset is compiled:
 ;;;;   xsl:stylesheet / xsl:transform  (root)
@@ -76,7 +80,7 @@
    ;; xsl:import-schema declarations, as xsd-vocabulary structs —
    ;; deduplicated by target-namespace URI.
    (imported-schemas :initarg :imported-schemas :initform nil :accessor compile-state-imported-schemas :type list)
-   ;; spec:xslt-40#multiple-schemas “Multiple Schemas” (internal record plan-0048): the NAMED schema roles,
+   ;; spec:xslt-40#multiple-schemas “Multiple Schemas” (internal record of 2026-10-29): the NAMED schema roles,
    ;; (ROLE . VOCABULARIES) in declaration order, each role's list kept as
    ;; IMPORTED-SCHEMAS is (pushed, deduplicated by namespace). The UNNAMED
    ;; role is IMPORTED-SCHEMAS itself, so a package with no role attribute
@@ -96,6 +100,18 @@
    ;; imported under two roles from two documents (CHECK-SCHEMA-ROLES).
    (role-vocabulary-scopes :initarg :role-vocabulary-scopes :initform nil :accessor compile-state-role-vocabulary-scopes :type list)
    (vocabulary-documents :initarg :vocabulary-documents :initform (make-hash-table :test 'eq) :accessor compile-state-vocabulary-documents)
+   ;; (VOCABULARY . DOCUMENTS) taken from the packages this one uses — their
+   ;; XSLT-STYLESHEET-SCHEMA-REGISTRY entries, merged by PROCESS-USE-PACKAGE
+   ;; (internal record of 2026-12-05 C2): what an xsl:import-schema of the same document takes
+   ;; instead of walking it, and what CHECK-PACKAGE-SCHEMA-CONSISTENCY
+   ;; judges this package's own components against.
+   (schema-registry :initarg :schema-registry :initform nil :accessor compile-state-schema-registry :type list)
+   ;; The used-package clones APPLY-OVERRIDES made that carry an overriding
+   ;; xsl:variable or xsl:param of THIS package (internal record of 2026-12-05 C3): such a
+   ;; global is evaluated in its clone's globals pass, so the clone's
+   ;; in-scope schema components take this package's too once the walk is
+   ;; over (SCOPE-OVERRIDE-CLONES).
+   (override-clones :initarg :override-clones :initform nil :accessor compile-state-override-clones :type list)
    ;; xsl:accumulator declarations: "uri|local" → xslt-accumulator.
    (accumulators :initarg :accumulators :initform (make-hash-table :test 'equal) :accessor compile-state-accumulators)
    ;; §3.5 packages: this unit's identity and its components'
@@ -123,6 +139,12 @@
    ;; than the visibility table's keys, which cannot represent two
    ;; arities of one name.
    (components :initarg :components :initform nil :accessor compile-state-components :type list)
+   ;; The COMPONENT-KEYs of the components above that are xsl:params — a
+   ;; package's own (RECORD-STYLESHEET-PARAM-COMPONENT) and an overriding one
+   ;; (RECORD-VISIBILITY) — which RESOLVE-EXPOSED-VISIBILITY never matches:
+   ;; XSLT 3.0 §3.5.3.1 Visibility of Components, `No xsl:expose element ever
+   ;; matches an xsl:param component' (internal record of 2026-12-07, decision of 2026-12-07).
+   (param-components :initarg :param-components :initform (make-hash-table :test 'equal) :accessor compile-state-param-components)
    ;; xsl:expose declarations in DOCUMENT ORDER (§3.5.3 @expose-in-document-order): each is
    ;; (component names-tokens visibility). Order is load-bearing — the
    ;; rule is "the LAST such element in document order" within a tier.
@@ -157,17 +179,23 @@
    ;; A miss (an instruction never registered — an xsl:override clone,
    ;; a non-scaffold source) is the DESIGNED degradation to the empty
    ;; sequence, never a wrong value.
-   (instruction-locations :initarg :instruction-locations :initform (make-hash-table :test 'eq) :accessor compile-state-instruction-locations))
+   (instruction-locations :initarg :instruction-locations :initform (make-hash-table :test 'eq) :accessor compile-state-instruction-locations)
+   ;; XTSE3070's union identities judged once the walk is over (internal record of 2026-12-06
+   ;; item 2): (A B USED ELEMENT) for an overriding type A that names no
+   ;; union of the imported schemas YET where the overridden B is one —
+   ;; an xsl:import-schema after the xsl:use-package may still declare it.
+   ;; JUDGE-PENDING-OVERRIDE-TYPES reads them.
+   (pending-override-types :initarg :pending-override-types :initform nil :accessor compile-state-pending-override-types :type list))
   (:documentation "The compilation state of one package, threaded through its
    xsl:include / xsl:import walk and frozen into an XSLT-STYLESHEET at
    the end (see the comment above). A class, not a defstruct, while its
-   slot list churns (internal record plan-0416, decision 681): a slot added reloads into a
+   slot list churns (internal record of 2026-11-21, decision of 2026-11-20): a slot added reloads into a
    warm image."))
 
 (defun make-compile-state (&rest initargs)
   "The defstruct's keyword constructor: a slot's keyword is its initarg,
    an absent one the slot's initform — the class's own slot list, so a
-   slot added needs no edit here (internal record plan-0415's R2)."
+   slot added needs no edit here (internal record of 2026-11-21's R2)."
   (apply #'make-instance 'compile-state initargs))
 
 (defun copy-compile-state (state)
@@ -287,7 +315,7 @@
    switched the processor to 4.0 (XEVAL::*XSLT-PROCESSOR-VERSION* :4.0 —
    David, 2026-10-17); else 3. The threshold of forwards compatible
    processing (VERSION-FORWARDS-COMPATIBLE-P). X43a, 2026-10-17. Since
-   decision 1078 (internal record plan-0639) a stylesheet's version selects 4.0 only at the
+   decision of 2026-11-29 (internal record of 2026-12-01) a stylesheet's version selects 4.0 only at the
    4.0 level (XSLT-40-COMPILE-P), so at the 3.0 level this is 3 for a
    version=\"4.0\" stylesheet too, and that stylesheet is forwards
    compatible, as XSLT 3.0 §3.10 (Forwards Compatible Processing) has it."
@@ -306,7 +334,7 @@
    §3.10 makes only a version above this processor's forwards compatible,
    and such a region is processed with XSLT 1.0 behaviour (XSLT 3.0 §3.9).
    NIL, the default, is XSLT 3.0's reading; the browser profile
-   (+HOST-PROFILES+' :browser, decision 1066) binds it true. Read by
+   (+HOST-PROFILES+' :browser, decision of 2026-11-29) binds it true. Read by
    VERSION-FORWARDS-COMPATIBLE-P only, so the compiler, the validator and
    the use-when discharge agree.")
 
@@ -324,7 +352,7 @@
   (and version
        (or (> version (processor-xslt-version))
            ;; a 1.0 host's reading, for a version XSLT 3.0 runs with 1.0
-           ;; behaviour (*XSLT10-HOST-FORWARDS-COMPATIBLE*, decision 1066)
+           ;; behaviour (*XSLT10-HOST-FORWARDS-COMPATIBLE*, decision of 2026-11-29)
            (and *xslt10-host-forwards-compatible* (< 1 version 2)))))
 
 (defun forwards-compatible-compile-p ()
@@ -355,36 +383,159 @@
     David, 2026-10-17: `the user should receive logging / messages that 4.0
     function were used in spite of the set version' (X42 item 0)."))
 
-(defvar *xslt-40-functions-reported* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(define-condition xslt-40-catch-variable-portability-warning (xslt-40-function-portability-warning)
+  ()
+  (:report (lambda (c s)
+             (format s "XSLT portability: XSLT 4.0 catch variable $~a is used by a stylesheet ~
+                        declaring version=~s~@[ (~a)~]; this processor declares it because it ~
+                        is switched to XSLT 4.0 (XEVAL::*XSLT-PROCESSOR-VERSION* :4.0), ~
+                        and the stylesheet will not run on an XSLT 3.0 processor"
+                     (portability-warning-function c)
+                     (portability-warning-declared-version c)
+                     (portability-warning-module c))))
+  (:documentation
+   "The same warning for one of XSLT 4.0's three xsl:catch variables
+    (err:stack-trace, err:additional, err:map) used by a stylesheet of a lower
+    version, which *XSLT-PROCESSOR-VERSION* :4.0 declares there as it admits an
+    F&O 4.0 function (%XSLT-PROCESSOR-ADMITS-40-CATCH-VARIABLES-P; decision
+    1643(a), internal record of 2026-12-07). A subclass, so whatever handles the functions' warning
+    handles this one; its FUNCTION slot names the variable, `Q{uri}local'.
+    Signalled once per variable per compiled stylesheet
+    (%REPORT-XSLT-40-FUNCTION-USE)."))
+
+(defvar *xslt-40-functions-reported* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Compiled stylesheet -> EQ table of the F&O 4.0 function symbols already
-   reported for it (XSLT-40-FUNCTION-PORTABILITY-WARNING): the dedupe, per
+   reported for it (XSLT-40-FUNCTION-PORTABILITY-WARNING), T, or found by the
+   compile in a version 4.0 region only, :QUIET (internal record of 2026-12-11): the dedupe, per
    function per compilation, shared by the compile-time report (static calls
    and named references) and the run-time one (fn:function-lookup). During a
    compile, before the stylesheet object exists, the key is the compile's
    own token (%COMPILE-STYLESHEET), carried over to the stylesheet when it
    is built.")
 
-(defvar *xslt-40-declared-versions* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *xslt-40-declared-versions* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Compiled stylesheet -> the version its principal module declares, as
    written — what XSLT-40-FUNCTION-PORTABILITY-WARNING names when a run-time
    resolution reports (%REPORT-RUN-TIME-XSLT-40-FUNCTION-USE). Filed by
    COMPILE-STYLESHEET, the one reader of it (X42 item 0).")
 
+(defun %xslt-40-functions-seen (key)
+  "KEY's EQ table in *XSLT-40-FUNCTIONS-REPORTED*, made when it has none:
+   symbol -> T (reported) or :QUIET (resolved in a version 4.0 region only;
+   internal record of 2026-12-11)."
+  (or (gethash key *xslt-40-functions-reported*)
+      (setf (gethash key *xslt-40-functions-reported*)
+            (make-hash-table :test 'eq))))
+
 (defun %report-xslt-40-function-use (sym key declared-version module)
   "Signal XSLT-40-FUNCTION-PORTABILITY-WARNING for the F&O 4.0 function SYM
    unless it was reported already under KEY (a compiled stylesheet, or a
    compile's token; *XSLT-40-FUNCTIONS-REPORTED*). DECLARED-VERSION and
-   MODULE are what the warning names (X42 item 0)."
-  (let ((seen (or (gethash key *xslt-40-functions-reported*)
-                  (setf (gethash key *xslt-40-functions-reported*)
-                        (make-hash-table :test 'eq)))))
-    (unless (gethash sym seen)
+   MODULE are what the warning names (X42 item 0). SYM may instead name one of
+   XSLT 4.0's three xsl:catch variables (CATCH-VARIABLE-NAMES), which the same
+   level declares in a lower-version catch: then the warning is
+   XSLT-40-CATCH-VARIABLE-PORTABILITY-WARNING (decision of 2026-12-07(a), internal record of 2026-12-07).
+   A use the compile found only in a version 4.0 region is marked :QUIET
+   there (%NOTE-QUIET-XSLT-40-FUNCTION-USE), which this does not count as
+   reported (internal record of 2026-12-11)."
+  (let ((seen (%xslt-40-functions-seen key)))
+    (unless (eq (gethash sym seen) t)
       (setf (gethash sym seen) t)
-      (warn 'xslt-40-function-portability-warning
+      (warn (if (member sym (catch-variable-names t))
+                'xslt-40-catch-variable-portability-warning
+                'xslt-40-function-portability-warning)
             :function (format nil "Q{~a}~a" (or (cl-xml-vocabularies/eqname:name-uri sym) "")
                               (symbol-name sym))
             :declared-version declared-version
             :module module))))
+
+(defun %note-quiet-xslt-40-function-use (sym key)
+  "Mark SYM :QUIET under KEY unless it is marked already: the compile resolved
+   it where the effective version is 4.0, so it is no portability matter
+   there, and a run that resolves the same static call again — knowing no
+   region's version but the principal's (%REPORT-RUN-TIME-XSLT-40-FUNCTION-
+   USE) — stays quiet. A use in a lower-version region still reports
+   (%REPORT-XSLT-40-FUNCTION-USE counts only T). internal record of 2026-12-11."
+  (let ((seen (%xslt-40-functions-seen key)))
+    (unless (gethash sym seen)
+      (setf (gethash sym seen) :quiet))))
+
+(defun %xslt-40-function-use-reported-p (version)
+  "Is a use of an F&O 4.0 function that the 4.0 processor level admits
+   (XEVAL::%XSLT-PROCESSOR-ADMITS-40-FUNCTION-P) reported, where the region's
+   declared version is VERSION (a string as written, or a decimal)? Wherever
+   VERSION is below 4.0, or not a version — under every reading of switch 1.
+   Until internal record of 2026-12-11 the report was keyed on the XPath language, not 4.0: under
+   reading D (:PROCESSOR-LEVEL-EXCEPT-VERSION-KEYED, the default since
+   decision of 2026-12-11) and processor-level the door is open for a version 3.0
+   region and its language is 4.0, and the warning went silent, though such a
+   stylesheet still does not run on an XSLT 3.0 processor — the move internal record of 2026-12-11
+   round 2 made for the catch variables (%XSLT-PROCESSOR-ADMITS-40-CATCH-
+   VARIABLES-P). A warning only: what resolves does not change."
+  (let ((v (if (realp version) version (parse-version-decimal version))))
+    (not (and v (>= v 4)))))
+
+(defun %report-compile-time-xslt-40-function-use (sym key declared-version)
+  "The compile's *XSLT-40-FUNCTION-USE-HOOK* (%COMPILE-STYLESHEET-PASS): SYM
+   reported under KEY, naming DECLARED-VERSION and the module of the element
+   being compiled, where the effective version of the element the call is
+   written on makes it a portability matter (%XSLT-40-FUNCTION-USE-REPORTED-P;
+   internal record of 2026-12-11). That version is read from the tree at *COMPILE-ELEMENT*
+   (TREE-EFFECTIVE-VERSION), not taken from *COMPILE-EFFECTIVE-VERSION*:
+   CHECK-FUNCTION-REFERENCES resolves every call once the walk is over, with
+   the call's element bound and the principal's version in force, so a
+   version 4.0 template in a version 3.0 stylesheet was reported there. A use
+   not reported is marked quiet (%NOTE-QUIET-XSLT-40-FUNCTION-USE)."
+  (let ((elem *compile-element*))
+    (if (%xslt-40-function-use-reported-p
+         (or (and elem (not (stringp elem)) (eq (nav:node-type elem) :element)
+                  (tree-effective-version elem))
+             *compile-effective-version*))
+        (%report-xslt-40-function-use sym key declared-version
+                                      (and elem (nav:base-uri elem)))
+        (%note-quiet-xslt-40-function-use sym key))))
+
+(nav:define-reading-switch :lower-version-stylesheets
+  :languages (:xslt)
+  :values (:processor-level-except-version-keyed :honour-stylesheet-version :processor-level)
+  ;; decision of 2026-12-11 (internal record of 2026-12-11, David: `move the default to reading D'): the default is reading D,
+  ;; honour-stylesheet-version until then (2026-10-14)
+  :bundles (:default :processor-level-except-version-keyed
+            ;; decision of 2026-12-11 (internal record of 2026-12-11 round 2, David: `yes, strict-text becomes D'):
+            ;; processor-level until then, which departs from the draft's version-keyed rules
+            :strict-text :processor-level-except-version-keyed
+            ;; decision of 2026-12-09 (internal record of 2026-12-09): the value under which the W3C XSLT 4.0 suite passes
+            ;; most — honour-stylesheet-version until internal record of 2026-12-11 re-derived it on the D build:
+            ;; D 12331, processor-level 12324, honour-stylesheet-version 12269
+            :suite-compatible :processor-level-except-version-keyed)
+  ;; :processor-level departs too (decision of 2026-12-11): it gives a lower-version region the rules
+  ;; the draft keys on the version (XSLT-40-VERSION-KEYED-P)
+  :departs (:honour-stylesheet-version :processor-level)
+  :sections ((:xslt-40 "backwards-3.0") (:xslt-40 "backwards-2.0") (:xslt-40 "apply-imports")
+             (:xslt-40 "id-choosing-serialization-method") (:xslt-30 "backwards"))
+  :read-at :compile
+  :sites ("CL-XML-VOCABULARIES/XSLT::XSLT-40-COMPILE-P"
+          "CL-XML-VOCABULARIES/XSLT::XSLT-40-VERSION-KEYED-P")
+  :governs "the XSLT 4.0 corpus's rows booked processor-version-decision (test/cause-classes.lisp), and every element below version 4.0 at the 4.0 level"
+  :doc "At the 4.0 processor level, an element whose effective version is below 4.0:
+   :HONOUR-STYLESHEET-VERSION (David, 2026-10-14: `we'll honour the version number in the
+   stylesheet'; the default until decision of 2026-12-11) keeps its 3.0 answer or error; :PROCESSOR-LEVEL gives it every 4.0 behaviour,
+   the version-keyed ones too, as XSLT 4.0's XSLT 3.0 Compatibility Mode (spec:xslt-40#backwards-3.0) has a 4.0
+   processor do (`an XSLT 4.0 processor will process the xsl:switch instruction regardless of
+   whether the effective version is 2.0, 3.0, or 4.0');
+   :PROCESSOR-LEVEL-EXCEPT-VERSION-KEYED, every bundle's value — the default's since decision
+   2395 (internal record of 2026-12-11), strict-text's since decision of 2026-12-11, suite-compatible's by decision of 2026-12-09's
+   rule re-derived on the D build — is
+   reading D, as decision of 2026-12-06 defines it (internal record of 2026-12-10):
+   `4.0 rules for a lower-version region except the rules the draft keys on the version' —
+   the parameter passing by xsl:next-match and xsl:apply-imports of spec:xslt-40#apply-imports
+   “Overriding Template Rules” (`If the effective version of the xsl:next-match or
+   xsl:apply-imports instruction is 4.0 or greater'; XSLT-40-VERSION-KEYED-P) and the xml
+   default for an html result of a 1.0 principal module of
+   spec:xslt-40#id-choosing-serialization-method “Choosing a Serialization Method” (%PRINCIPAL-VERSION-1.0-P, which reads the version and never the door).
+   Under every value but the first the validator judges such a region by XSLT 4.0's static
+   rules (VALIDATING-UNDER-XSLT-40-RULES-P). Read at XSLT-40-COMPILE-P and
+   XSLT-40-VERSION-KEYED-P; inert at the 3.0 level.")
 
 (defun xslt-40-compile-p (&optional (version *compile-effective-version*))
   "True when the effective version in scope is 4.0 or later: THE GATE for
@@ -409,13 +560,15 @@
    either bind the version this reads (the module walk, templates, literal
    result elements, xsl:fallback), or judge XSLT 3.0's own forwards- and
    backwards-compatible processing (above 3.0, below 2.0), or ask this;
-   the validator's suspension of XSLT 3.0's schema asks it too
-   (VALIDATING-AS-XSLT-30-P). test/discipline-guards.lisp's
+   the validator asks it which rules judge a region at 3.0 or below — XSLT
+   4.0's where it is open, never none (VALIDATING-UNDER-XSLT-40-RULES-P;
+   internal record of 2026-12-10 decoupled VALIDATING-AS-XSLT-30-P, which once suspended the
+   region's schema here). test/discipline-guards.lisp's
    TEST-GUARD-XSLT-40-DOOR names every version reader in src/ and goes red
    on a new one; TEST-XQUERY-READER-X1-VERSION-DOOR forces this function
    open and shut and asks each 4.0 behaviour to follow it.
 
-   …AND ONLY AT A 4.0 PROCESSOR LEVEL (decision 1078, internal record plan-0639; David,
+   …AND ONLY AT A 4.0 PROCESSOR LEVEL (decision of 2026-11-29, internal record of 2026-12-01; David,
    2026-11-29): at the 3.0 level (XEVAL::*XSLT-PROCESSOR-VERSION* :3.0,
    the default) this engine is an XSLT 3.0 processor, and a version=\"4.0\"
    stylesheet is processed forwards compatibly, as spec:xslt-30#forwards
@@ -425,12 +578,53 @@
    (STYLESHEET-LANGUAGE-VERSION NIL, PROCESSOR-XSLT-VERSION 3), and
    VERSION-FORWARDS-COMPATIBLE-P — above the processor's version — does the
    rest: one mechanism, the processor's level its threshold, beside
-   internal record plan-0632's 1.0-host reading (*XSLT10-HOST-FORWARDS-COMPATIBLE*). At the
+   internal record of 2026-11-29's 1.0-host reading (*XSLT10-HOST-FORWARDS-COMPATIBLE*). At the
    4.0 level the stylesheet's own version still selects its rules
-   (2026-10-14)."
-  (let ((v (if (realp version) version (parse-version-decimal version))))
-    (and v (>= v 4)
-         (eq xeval::*xslt-processor-version* :4.0))))
+   (2026-10-14).
+
+   …UNLESS THE USER CHOSE THE OTHER READING (internal record of 2026-12-09, decision of 2026-12-06): the
+   switch :LOWER-VERSION-STYLESHEETS, at :PROCESSOR-LEVEL (the strict-text
+   bundle's until decision of 2026-12-11; suite-compatible's too until decision of 2026-12-09 chose
+   honour-stylesheet-version, which its rule, re-derived by internal record of 2026-12-11, moved to reading D),
+   answers T at the 4.0 level whatever
+   VERSION is — the draft's own reading, the one edit this door was kept
+   for — and so does reading D, :PROCESSOR-LEVEL-EXCEPT-VERSION-KEYED
+   (decision of 2026-12-06, internal record of 2026-12-10), which keeps the rules the draft keys on the
+   version itself keyed on it: those ask XSLT-40-VERSION-KEYED-P, not this.
+   Inert at the 3.0 level: the switch is asked only there."
+  (and (eq xeval::*xslt-processor-version* :4.0)
+       (let ((v (if (realp version) version (parse-version-decimal version))))
+         (or (and v (>= v 4))
+             ;; decided — and said — only where the declared version is below 4.0
+             ;; (internal record of 2026-12-09, decision of 2026-12-09). Open under processor-level and under
+             ;; reading D alike (internal record of 2026-12-10): they part only at the version-keyed
+             ;; rules, XSLT-40-VERSION-KEYED-P
+             (not (nav:reading-decides :lower-version-stylesheets :honour-stylesheet-version
+                                       (lambda () (and v (< v 4)))))))))
+
+(defun xslt-40-version-keyed-p (&optional (version *compile-effective-version*))
+  "True where a rule XSLT 4.0 KEYS ON THE EFFECTIVE VERSION ITSELF takes its 4.0 form: the
+   door open (XSLT-40-COMPILE-P), and the version 4.0 or later — or, below 4.0, switch 1 at
+   :PROCESSOR-LEVEL, which gives a lower-version region every 4.0 rule. Under reading D
+   (:PROCESSOR-LEVEL-EXCEPT-VERSION-KEYED; decision of 2026-12-06, internal record of 2026-12-10) a lower-version region
+   keeps such a rule's 3.0 form, as the draft states it, and under the default the door is
+   shut below 4.0 anyway.
+
+   The rule behind the door is spec:xslt-40#apply-imports “Overriding Template Rules”: `If the effective version of the xsl:next-match or xsl:apply-imports
+   instruction is 4.0 or greater, then all non-tunnel parameters that were supplied in the
+   invocation of the current template rule … are passed', and `The 3.0 behavior can be
+   therefore be retained by setting version=\"3.0\" on the xsl:next-match or
+   xsl:apply-imports instruction' (COMPILE-TEMPLATE-STEP). The draft's other version-keyed
+   rule, the xml default for an html result of a principal module at version 1.0
+   (spec:xslt-40#id-choosing-serialization-method “Choosing a Serialization Method”), never asks the door (%PRINCIPAL-VERSION-1.0-P), nor does XSLT 1.0 behaviour
+   (BC-COMPILE-P)."
+  (and (xslt-40-compile-p version)
+       (let ((v (if (realp version) version (parse-version-decimal version))))
+         (or (and v (>= v 4))
+             ;; decided — and said — only where the version is below 4.0 (decision of 2026-12-09)
+             (nav:reading-decides :lower-version-stylesheets :processor-level
+                                  (lambda () (and v (< v 4))))))
+       t))
 
 (defun stylesheet-language-version (stylesheet)
   "The XPath language version STYLESHEET asks for — :4.0 when the
@@ -448,14 +642,18 @@
    4.0' — so a version=\"4.0\" stylesheet is compiled and run under :4.0, and a
    version=\"3.0\" one keeps :3.1's rules. Through the door, so the other
    reading (every stylesheet 4.0) carries XPath with it — and so does
-   decision 1078 (internal record plan-0639): at the 3.0 processor level the door is shut
+   decision of 2026-11-29 (internal record of 2026-12-01): at the 3.0 processor level the door is shut
    for a version=\"4.0\" stylesheet, which is processed forwards
    compatibly in XPath 3.1, not 4.0.
 
-   PER TRANSFORM, from the principal module: a 3.0 module included in a
-   4.0 stylesheet runs under :4.0, and a 4.0 module included in a 3.0 one
-   under the host's version (no IR stamp carries a version per module, as
-   :xpath-1.0-compat does for XSLT 1.0)."
+   THE PRINCIPAL'S LANGUAGE, the one a compilation and a run bind
+   throughout. A region of another version — a module, a declaration, an
+   instruction, a literal result element's xsl:version — has its own
+   (ELEMENT-LANGUAGE-VERSION), bound where the compiler enters it and
+   stamped on its expressions (*LANGUAGE-STAMPS*; decision of 2026-12-04, internal record of 2026-12-04).
+   Until internal record of 2026-12-04 this reading was per transform: a 3.0 module included in
+   a 4.0 stylesheet ran under :4.0, and a 4.0 module in a 3.0 one under the
+   host's version."
   (let* ((node (if (xslt-stylesheet-p stylesheet)
                    (xslt-stylesheet-source-document stylesheet)
                    stylesheet))
@@ -470,6 +668,176 @@
                                 (simplified-module-version root)))
          :4.0)))
 
+(defvar *xslt-host-language-version* nil
+  "The XPath language version the HOST asked for, before any stylesheet's
+   version is read: CK:LANGUAGE-VERSION-FOR's REQUESTED, else the version in
+   force. What an expression runs under when its element's effective version
+   does not select 4.0 (ELEMENT-LANGUAGE-VERSION). Bound by TRANSFORM, from
+   its LANGUAGE-VERSION, and by COMPILE-STYLESHEET when unbound; NIL outside
+   both. internal record of 2026-12-04, decision of 2026-12-04.")
+
+(defvar *principal-language-version* nil
+  "The language COMPILE-STYLESHEET binds CK:*LANGUAGE-VERSION* to for the
+   whole compilation, from the principal module (STYLESHEET-LANGUAGE-VERSION
+   through CK:LANGUAGE-VERSION-FOR) — the language TRANSFORM binds for the
+   run. NIL outside a compilation. internal record of 2026-12-04.")
+
+(defvar *language-stamps* nil
+  "Whether the compilation stamps each expression with its language.
+
+   NIL, a stylesheet's first compilation: nothing is stamped, and the first
+   element whose language (ELEMENT-LANGUAGE-VERSION) is not the principal's
+   ends the compilation (REGION-LANGUAGE-VERSION throws), so a stylesheet of
+   one language compiles to exactly the IR it did before internal record of 2026-12-04.
+
+   :ALL, its second: every expression COMPILE-XPATH compiles is stamped
+   (:xpath-language-version L IR) with its own element's language, which
+   EVAL-XPATH-IR binds around it. Every one, not only those whose language
+   differs from the principal's: a run binds the principal's language
+   (TRANSFORM), and an expression of another language that calls a
+   stylesheet function, reads a global variable or builds a key runs that
+   code inside its own binding — so the code it reaches must carry its own
+   stamp too, or it runs under its caller's language. A package is compiled
+   so at the 4.0 processor level from the start (COMPILE-STYLESHEET): it is
+   used by stylesheets whose language it cannot know.")
+
+(defun element-language-version (&optional (version *compile-effective-version*))
+  "The XPath language version an expression written on an element whose
+   effective version is VERSION is compiled and evaluated under — THE ONE
+   OWNER of that judgment (decision of 2026-12-04, internal record of 2026-12-04): :4.0 when
+   XSLT-40-COMPILE-P admits VERSION, else the host's language
+   (*XSLT-HOST-LANGUAGE-VERSION*: :3.1 unless a host asked for 4.0, which
+   it then is everywhere — CK:LANGUAGE-VERSION-FOR's `either selects 4.0
+   and neither deselects it').
+
+   spec:xslt-40#backwards “Backwards Compatible Processing”: `The effective
+   version of an element in a stylesheet module or package manifest is the
+   decimal value of the [xsl:]version attribute ... on that element or on
+   the innermost ancestor element that has such an attribute'. So the
+   language is a property of the element an expression is written on, not
+   of the stylesheet: a version=\"4.0\" region of a 3.0 stylesheet is 4.0,
+   a version=\"3.0\" region or module of a 4.0 one is 3.1. Through
+   XSLT-40-COMPILE-P, the one door every XSLT 4.0 behaviour asks: 4.0 or
+   above at the 4.0 processor level — above 4.0 is
+   spec:xslt-40#forwards “Forwards Compatible Processing”, which a 4.0
+   processor does as 4.0 — and never at the 3.0 level (decision of 2026-11-29), where
+   a version=\"4.0\" element is processed forwards compatibly as an XSLT
+   3.0 processor does. Below 4.0 the host's language, by David's 2026-10-14
+   decision (`a stylesheet declaring 3.0 keeps 3.1's rules'), where
+   spec:xslt-40#backwards-3.0 “XSLT 3.0 Compatibility Mode” has a 4.0
+   processor `produce the same results whether the effective version of an
+   element is set to 3.0 or 4.0'; 2.0 alike; 1.0 is XPath 1.0 compatible
+   under it as before (BC-COMPILE-P).
+
+   VERSION is a string or a decimal; NIL (no version in scope) is the
+   host's."
+  (let ((host (or *xslt-host-language-version* ck:*language-version*)))
+    (if (or (eq host :4.0) (and version (xslt-40-compile-p version)))
+        :4.0
+        host)))
+
+(defun region-language-version (&optional (version *compile-effective-version*))
+  "ELEMENT-LANGUAGE-VERSION for an element the compiler is entering, the
+   language every binding of *COMPILE-EFFECTIVE-VERSION* binds
+   CK:*LANGUAGE-VERSION* to — so what the compiler parses, folds and checks
+   inside the element is read in its own language. In a first compilation
+   (*LANGUAGE-STAMPS* NIL) a language other than the principal's throws
+   to COMPILE-STYLESHEET, which compiles the stylesheet again with every
+   expression stamped."
+  (let ((language (element-language-version version)))
+    (when (and (null *language-stamps*)
+               *principal-language-version*
+               (not (eq language *principal-language-version*)))
+      (throw 'language-regions-differ :restamp))
+    language))
+
+(defun element-own-version-attribute (elem)
+  "The [xsl:]version ELEM itself carries, as written, or NIL: `version' on an XSLT element,
+   `xsl:version' on any other (spec:xslt-30#backwards (cites): “The effective version of an element …
+   is the decimal value of the [xsl:]version attribute … on that element or on the innermost
+   ancestor element that has such an attribute”). NIL for xsl:output and xsl:result-document,
+   whose `version' is a serialization parameter (SERIALIZATION-VERSION-ELEMENT-P), and for a
+   literal result element's own no-namespace `version', which is a result attribute."
+  (cond ((serialization-version-element-p elem) nil)
+        ((xsl-element-p elem) (attr-value elem nil "version"))
+        (t (attr-value elem +xsl-namespace+ "version"))))
+
+(defun call-with-element-static-context (elem thunk)
+  "WITH-ELEMENT-STATIC-CONTEXT's function: THUNK called with ELEM's whole static context
+   bound, when ELEM is an element (otherwise with what is in force)."
+  (if (and elem (not (stringp elem)) (eq (nav:node-type elem) :element))
+      (let* ((own (element-own-version-attribute elem))
+             (*compile-effective-version* (or own *compile-effective-version*))
+             ;; the XPath language the effective version selects (decision of 2026-12-04)
+             (ck:*language-version* (if (serialization-version-element-p elem)
+                                        ck:*language-version*
+                                        (region-language-version)))
+             (*compile-element* elem))
+        (funcall thunk))
+      (funcall thunk)))
+
+(defmacro with-element-static-context ((elem) &body body)
+  "BODY compiled in ELEM's own static context: *COMPILE-ELEMENT* (its in-scope namespaces,
+   xpath-default-namespace and default-collation are read from it), *COMPILE-EFFECTIVE-VERSION*
+   (its own [xsl:]version, else the one inherited: backwards-compatible behaviour and the
+   forwards-compatible switch) and CK:*LANGUAGE-VERSION* (REGION-LANGUAGE-VERSION of that
+   version). The ONE binding of an element's static context (decision of 2026-12-07): every element
+   that owns an expression, a pattern, an AVT or a TVT — an instruction, a literal result
+   element, and the non-instruction carriers xsl:when, xsl:otherwise, xsl:sort, xsl:merge-key,
+   xsl:with-param, xsl:param, xsl:on-completion, xsl:catch, xsl:accumulator-rule,
+   xsl:merge-source and xsl:merge-action — enters it here.
+   spec:xslt-30#standard-attributes (cites): “The effective value of the attribute for a particular
+   stylesheet element is determined by the innermost ancestor-or-self element on which the
+   attribute appears.” Until internal record of 2026-12-07 the carriers bound *COMPILE-ELEMENT* alone, so a
+   [xsl:]version on xsl:when, xsl:sort, xsl:with-param, xsl:catch … had no effect (internal record of 2026-12-07
+   F2: backwards-compatible mode neither on nor off, and no XPath 4.0 region there)."
+  `(call-with-element-static-context ,elem (lambda () ,@body)))
+
+(defmacro element-let* ((elem) bindings &body body)
+  "LET* of BINDINGS and BODY inside WITH-ELEMENT-STATIC-CONTEXT of ELEM: the form a carrier's
+   own LET* takes, so its init forms see the element's static context."
+  `(with-element-static-context (,elem) (let* ,bindings ,@body)))
+
+(defun serialization-version-element-p (elem)
+  "Is ELEM an xsl:output or xsl:result-document, whose `version' attribute
+   is the serialization's output version, not a standard attribute?
+   spec:xslt-40#backwards “Backwards Compatible Processing”: `These rules do
+   not apply to the xsl:output element, whose version attribute has an
+   entirely different purpose ... The effective version of an xsl:output
+   element is the effective version of its parent element' — and
+   xsl:result-document's version is the same serialization parameter. Such
+   an element's XPath language is its parent's (internal record of 2026-12-04)."
+  (or (xsl-element-p elem "output") (xsl-element-p elem "result-document")))
+
+(defun static-element-language-version (element)
+  "ELEMENT-LANGUAGE-VERSION of ELEMENT read from the tree — the innermost
+   [xsl:]version on ELEMENT or an ancestor (TREE-EFFECTIVE-VERSION;
+   spec:xslt-40#backwards “Backwards Compatible Processing”) —
+   for a static expression, which the static pass evaluates before the
+   compiler binds anything for its element: a use-when, a static variable's
+   select, a shadow attribute (spec:xslt-40#static-expression “Static
+   Expressions”). The language in force when ELEMENT is NIL."
+  (if (null element)
+      ck:*language-version*
+      (element-language-version (tree-effective-version element))))
+
+(defun tree-effective-version (element)
+  "The effective version of ELEMENT read from the tree, a decimal, or NIL: the
+   innermost [xsl:]version on ELEMENT or an ancestor (ELEMENT-DECLARED-VERSION's
+   reading), xsl:output and xsl:result-document passed over, whose `version' is
+   a serialization parameter. spec:xslt-40#backwards “Backwards Compatible
+   Processing”: `The effective version of an element in a stylesheet module or
+   package manifest is the decimal value of the [xsl:]version attribute ... on
+   that element or on the innermost ancestor element that has such an
+   attribute'. For a reader with no compiler binding for ELEMENT in force:
+   STATIC-ELEMENT-LANGUAGE-VERSION, and the portability report of a call
+   CHECK-FUNCTION-REFERENCES resolves after the walk
+   (%REPORT-COMPILE-TIME-XSLT-40-FUNCTION-USE; internal record of 2026-12-11)."
+  (loop for n in (nav:axis-ancestor-or-self element)
+        while (eq (nav:node-type n) :element)
+        thereis (and (not (serialization-version-element-p n))
+                     (element-declared-version n))))
+
 (defun xsl-element-in-force-p (local)
   "Does the XSLT version in force define the xsl: element LOCAL? Asked of
    the declared table for that version (XSLT-ELEMENTS-OF-VERSION: XSLT 4.0
@@ -482,7 +850,7 @@
    2026-10-16 this was a list of the three 4.0 names the vocabulary held,
    behind XSL-ELEMENT-SYMBOL's package test (afl-el EL2). A name with a
    symbol in the vocabulary package is CONFIRMED from the tables' answer
-   for that symbol, read once (XSLT-ELEMENT-TABLES-MASK; internal record plan-0676 R9);
+   for that symbol, read once (XSLT-ELEMENT-TABLES-MASK; internal record of 2026-11-30 R9);
    only a name without one searches the table."
   (let ((sym (and *xsl-vocabulary-package* (stringp local)
                   (find-symbol local *xsl-vocabulary-package*)))
@@ -615,14 +983,14 @@
 (defparameter +fixed-namespaces-conventional-prefixes+
   (cl-xml-vocabularies/dom:standard-namespaces :xslt-standard)
   "The :xslt-standard rows of DOM's one table of standard namespaces
-   (internal record plan-0084 S6), in its order. spec:xslt-40#fixed-namespaces “The fixed-namespaces Attribute”: the prefixes a
+   (internal record of 2026-11-05 S6), in its order. spec:xslt-40#fixed-namespaces “The fixed-namespaces Attribute”: the prefixes a
    fixed-namespaces token may name to bind \"the reserved namespace with
    which it is conventionally associated\", in the order `#standard'
    expands to — \"The string #standard, which is equivalent to specifying
    xsl xml xs xsi fn math map array err.\" Defined above its readers
    (2026-10-13, P3).")
 
-(defvar *module-fixed-namespaces* (make-hash-table :test 'eq :weakness :key :synchronized t)
+(defvar *module-fixed-namespaces* (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "A stylesheet module's outermost element → its fixed namespace bindings
    (MODULE-FIXED-NAMESPACE-BINDINGS), or :NONE when it declares none: the
    attribute is parsed once per module, not once per prefix lookup — the
@@ -1002,7 +1370,8 @@
 
 (defparameter +compile-stamp-operand-positions+
   '((:xpath-1.0-compat . 2) (:in-scope-namespaces . 3)
-    (:default-element-namespace . 3) (:default-collation . 3) (:static-base-uri . 3))
+    (:default-element-namespace . 3) (:default-collation . 3) (:static-base-uri . 3)
+    (:xpath-language-version . 3))
   "Compile-time stamp head -> the 1-based position of its wrapped IR
    operand within the stamped form. Every stamp COMPILE-XPATH can
    produce must be listed here, or STRIP-COMPILE-STAMPS silently stops
@@ -1129,7 +1498,7 @@
   ;; CHECK-TYPE-REFERENCES (XSLT 4.0 type-alias-006, X41b)
   ;; a raw non-Char in the stylesheet's own XPath is XPST0003 before it is
   ;; parsed, under the generation COMPILE-STYLESHEET binds and the host's
-  ;; XML binding, as at EVALUATE-XPATH (internal record plan-0349, decision 556)
+  ;; XML binding, as at EVALUATE-XPATH (internal record of 2026-11-17, decision of 2026-11-16)
   (let* ((ir (note-function-references
               (%expand-xpath-named-item-types
                (xparse:parse-xpath (cl-xml-vocabularies/fn::refuse-raw-xpath-non-char expr-string)))))
@@ -1160,10 +1529,20 @@
                         (element-declared-static-base-uri *compile-element*)))
          (ir (if static-base
                  (list :static-base-uri static-base ir)
+                 ir))
+         ;; The LANGUAGE stamp, in a stylesheet whose regions differ in
+         ;; language (*LANGUAGE-STAMPS* :ALL): the language the element's
+         ;; effective version selects, bound by COMPILE-BODY-ELEMENT and its
+         ;; siblings as REGION-LANGUAGE-VERSION, which EVAL-XPATH-IR binds
+         ;; around the expression at run time (decision of 2026-12-04, internal record of 2026-12-04).
+         ;; Inside the compat wrapper, so a reader of that wrapper still
+         ;; finds it outermost.
+         (ir (if *language-stamps*
+                 (list :xpath-language-version ck:*language-version* ir)
                  ir)))
     (if (bc-compile-p)
         (list :xpath-1.0-compat ir)
-        ;; the static check of built-in arguments (internal record plan-0087 S4): a
+        ;; the static check of built-in arguments (internal record of 2026-11-05 S4): a
         ;; certain type error is raised here: an implementation `may signal
         ;; a type error during the analysis phase in the same way as a
         ;; static error, even if it occurs in part of the stylesheet that
@@ -1296,6 +1675,15 @@
    filed in COMPILE-STATE-ACCUMULATORS (XSLT-ACCUMULATOR has no slot for
    it). NIL outside %COMPILE-STYLESHEET, where a walk is last-wins.")
 
+(defvar *hidden-accepted-functions* nil
+  "Per-package ledger (bound by %COMPILE-STYLESHEET): `name/arity' (EQNAME:FUNCTION-KEY) of
+   every function of a used package that does NOT cross into this one — accepted as hidden, or
+   private, hidden or abstract there (COMPONENT-CROSSES-INTO-USER-P) — to the import precedence
+   of the principal module whose xsl:use-package brought it (XTSE3008: only there). Such a
+   function is neither merged nor a source for XTSE3050, so this is where it is still seen:
+   CHECK-HIDDEN-FUNCTION-HOMONYMS raises XTSE0770 for a local declaration that wins its key at
+   that precedence (decision of 2026-12-07, internal record of 2026-12-07). NIL outside a compilation.")
+
 (defvar *mode-references* nil
   "Per compilation (bound by %COMPILE-STYLESHEET): every mode key the
    package REFERS to — a template's mode tokens, an xsl:apply-templates
@@ -1350,6 +1738,17 @@
    own use-attribute-sets were already judged statically, in
    FINALIZE-ATTRIBUTE-SETS.")
 
+(defvar *character-map-references* nil
+  "Per compilation (bound by %COMPILE-STYLESHEET): every character-map name
+   an xsl:result-document's use-character-maps names, as (NAME . ELEMENT),
+   noted where the instruction is compiled, for CHECK-CHARACTER-MAP-
+   REFERENCES — XTSE1590, which for this attribute was raised only when the
+   result was serialized (RESOLVE-CHARACTER-MAPS), so a result-document
+   never executed, or never serialized, ran (internal record of 2026-12-06, decision of 2026-12-06). The
+   attribute is the one serialization attribute there that is not an
+   attribute value template, and works as an xsl:output's does (XSLT 3.0
+   §25.1 Creating Secondary Results).")
+
 (defvar *deferred-bodies* nil
   "Per compilation (bound by %COMPILE-STYLESHEET): the declaration bodies
    the walk has queued — templates, functions, globals — most recent
@@ -1376,12 +1775,16 @@
    executed never reported). Slice 3 stage D.")
 
 (defvar *declaration-patterns* nil
-  "Per compilation (bound by %COMPILE-STYLESHEET): the patterns written
-   on DECLARATIONS — xsl:template/@match, xsl:key/@match,
-   xsl:accumulator-rule/@match — as (PATTERN . WHAT), for
+  "Per compilation (bound by %COMPILE-STYLESHEET): the patterns and
+   expressions written on DECLARATIONS — xsl:template/@match, xsl:key's
+   match and its use or content, xsl:accumulator's initial-value and its
+   rules' match and select or content — as (FORM WHAT SHADOW), for
    CHECK-VARIABLE-REFERENCES. No local binding is in scope on a
    declaration (XSLT 3.0 §9.9), so each is judged against the globals
-   alone. COMPILE-DECLARATION-PATTERN adds to it.")
+   alone and the names SHADOW binds around it (an accumulator rule's
+   $value). NOTE-DECLARATION-SCOPE adds to it; until internal record of 2026-12-05 only the
+   patterns were filed, and an undeclared name in a key's use or an
+   accumulator's select compiled.")
 
 (defvar *module-namespace-bindings* nil
   "Per compilation (bound by %COMPILE-STYLESHEET): the prefix→URI
@@ -1396,7 +1799,7 @@
    adds to it; the principal module's bindings still come first, so a
    prefix redeclared elsewhere keeps the root's meaning.")
 
-(defvar *function-new-each-time* (make-hash-table :test 'eq :weakness :key)
+(defvar *function-new-each-time* (host:make-hash-table* :test 'eq :weakness :key)
   "XSLT-FUNCTION → the effective value of its new-each-time attribute
    (\"yes\", \"no\" or \"maybe\"; §10.3.2's default is maybe). The one
    consumer is CHECK-OVERRIDE-SIGNATURE — XTSE3070's third function
@@ -1541,6 +1944,40 @@
                identity))))))
      *component-conflicts*)))
 
+(defun check-hidden-function-homonyms (state)
+  "XTSE0770 for a local xsl:function homonymous with a function of a used package that is
+   hidden in this one (decision of 2026-12-07, internal record of 2026-12-07). A component of the used package that is
+   accepted as hidden, or private, hidden or abstract there, is still a component of this
+   package: spec:xslt-30#accepting-components (implements) “Components that are private or hidden in the used package Q become hidden in the using package P”
+   — and the rule for functions, unlike XTSE0630's and XTSE0660's, names no \"non-hidden\":
+   spec:xslt-30#err-XTSE0770 (implements) “It is a static error for a package to contain two or more xsl:function declarations with the same expanded QName, the same arity, and the same import precedence, unless there is another xsl:function declaration with the same expanded QName and arity, and a higher import precedence”
+   — XSLT 4.0 alike, over arity ranges (spec:xslt-40#err-XTSE0770), an overlap being a shared
+   arity, which is what the per-arity keys come to. The hidden function stands at the precedence
+   of the principal module whose xsl:use-package brought it (*HIDDEN-ACCEPTED-FUNCTIONS*); the
+   error is due where a LOCAL declaration wins its name/arity key at that precedence, every
+   such winner having a recorded precedence (*FUNCTION-PRECEDENCES*) and no merged function
+   one. A local declaration of lower precedence (an xsl:import) is left as before: no equal
+   precedence, and this plan's reading (REPORT question). The accumulator, the other member the
+   decision names, keeps XSLT 3.0's \"non-hidden\" under 4.0 and needs nothing here: no
+   accumulator of a used package is merged (PROCESS-USE-PACKAGE)."
+  (when *hidden-accepted-functions*
+    (let ((clashes '()))
+      (maphash (lambda (key precedence)
+                 (when (and (gethash key (compile-state-user-functions state))
+                            *function-precedences*
+                            (eql (gethash key *function-precedences*) precedence))
+                   (push key clashes)))
+               *hidden-accepted-functions*)
+      (when clashes
+        (xslt-compile-error
+         "XTSE0770 — xsl:function ~{~a~^, ~} (name/arity) declared in this package at the ~
+          import precedence of a used package's function of that name and arity, hidden here"
+         (sort (mapcar (lambda (key) (format nil "~a#~a"
+                                             (cl-xml-vocabularies/eqname:name-string (car key))
+                                             (cdr key)))
+                       clashes)
+               #'string<))))))
+
 (defun finalize-attribute-sets (state)
   "§10.2: \"The relevant attribute set declarations (that is, all
    declarations of attribute sets within a package sharing the same
@@ -1585,38 +2022,57 @@
                         name ref)))))
                *attribute-set-decls*))))
 
-(defun check-attribute-set-cycles ()
-  "XTSE0720 for an attribute set of THIS package that depends on itself
-   through use-attribute-sets, judged on the declarations whether or not
-   any instruction ever invokes the set (until 2026-10-04 only APPLY-
-   ATTRIBUTE-SETS saw it, on use). Only this package's declarations
-   (*ATTRIBUTE-SET-DECLS*) are edges: a cycle that runs through another
-   package's sets is visible to no single package's analysis and stays
-   the dynamic XTDE0640 SIGNAL-ATTRIBUTE-SET-CYCLE raises. xsl:original
+(defun warn-unreached-attribute-set-cycles ()
+  "A WARNING, never an error, for each attribute-set cycle of THIS package
+   that no instruction reaches (decision of 2026-12-11 (a), internal record of 2026-12-11). A cycle is
+   an error only when a set is evaluated in the course of its own
+   evaluation (XTDE0640, SIGNAL-ATTRIBUTE-SET-CYCLE); one that nothing
+   uses is never evaluated, so the early notice the old static XTSE0720
+   gave is kept as a warning.
+   spec:xslt-30#errors (implements) “An implementation may produce a warning in such cases, but it must not treat it as an error.”
+   Edges are this package's declarations (*ATTRIBUTE-SET-DECLS*); the
+   roots are the names an instruction's use-attribute-sets names
+   (*ATTRIBUTE-SET-REFERENCES*: xsl:copy, xsl:element, a literal result
+   element), and a cycle is reached when one of its sets is reachable
+   from a root. A set another package uses is not seen from here, so a
+   cycle only a using package reaches is warned about too. xsl:original
    is not a name in this package."
   (when *attribute-set-decls*
-    (let ((state (make-hash-table :test 'equal)))  ; name → :open / :done
-      (labels ((edges (name)
-                 (loop for (nil . decl) in (gethash name *attribute-set-decls*)
-                       append (remove-if-not
-                               (lambda (ref)
-                                 (and (not (eq ref +xsl-original-name+))
-                                      (nth-value 1 (gethash ref *attribute-set-decls*))))
-                               (xslt-attribute-set-use-sets decl))))
-               (visit (name)
-                 (case (gethash name state)
-                   (:done nil)
-                   (:open
-                    (xslt-compile-error
-                     "XTSE0720 — xsl:attribute-set ~a depends on itself through ~
-                      use-attribute-sets"
-                     (cl-xml-vocabularies/eqname:name-string name)))
-                   (t
-                    (setf (gethash name state) :open)
-                    (mapc #'visit (edges name))
-                    (setf (gethash name state) :done)))))
-        (loop for name being the hash-keys of *attribute-set-decls*
-              do (visit name))))))
+    (labels ((edges (name)
+               (loop for (nil . decl) in (gethash name *attribute-set-decls*)
+                     append (remove-if-not
+                             (lambda (ref)
+                               (and (not (eq ref +xsl-original-name+))
+                                    (nth-value 1 (gethash ref *attribute-set-decls*))))
+                             (xslt-attribute-set-use-sets decl)))))
+      (let ((reached (make-hash-table :test 'equal))
+            (state (make-hash-table :test 'equal)) ; name → :open / :done
+            (heads '()))
+        ;; every set an instruction reaches, through the sets' own chains
+        (labels ((reach (name)
+                   (unless (gethash name reached)
+                     (setf (gethash name reached) t)
+                     (mapc #'reach (edges name)))))
+          (dolist (ref (cdr *attribute-set-references*))
+            (when (nth-value 1 (gethash (car ref) *attribute-set-decls*))
+              (reach (car ref)))))
+        ;; every set a back edge returns to: one per cycle met
+        (labels ((visit (name)
+                   (case (gethash name state)
+                     (:done nil)
+                     (:open (pushnew name heads :test #'equal))
+                     (t (setf (gethash name state) :open)
+                        (mapc #'visit (edges name))
+                        (setf (gethash name state) :done)))))
+          (loop for name being the hash-keys of *attribute-set-decls*
+                do (visit name)))
+        (dolist (name (reverse heads))
+          (unless (gethash name reached)
+            (xslt-warning
+             "xsl:attribute-set ~a uses itself through use-attribute-sets; no ~
+              instruction uses it, so this is no error, but evaluating it would ~
+              be the circularity XTDE0640"
+             (cl-xml-vocabularies/eqname:name-string name))))))))
 
 (defun check-attribute-set-references (state)
   "XTSE0710 for every name an instruction's use-attribute-sets names
@@ -1628,6 +2084,8 @@
   (let ((table (compile-state-attribute-sets state)))
     (dolist (ref (reverse (cdr *attribute-set-references*)))
       (destructuring-bind (name . elem) ref
+        (when (eq name +xsl-original-name+)
+          (refuse-original-of-abstract elem "use-attribute-sets"))
         (unless (or (eq name +xsl-original-name+) (gethash name table))
           (let ((*compile-element* elem))
             (xslt-compile-error
@@ -1701,7 +2159,25 @@
   (dolist (tmpl (xslt-stylesheet-templates stylesheet))
     (when (eq (xslt-template-home tmpl) :using-package-root)
       (setf (xslt-template-home tmpl) stylesheet)))
+  (when *compile-state*
+    (scope-override-clones stylesheet *compile-state*))
   stylesheet)
+
+(defun scope-override-clones (stylesheet state)
+  "Give each clone STATE's xsl:override replaced a global in
+   (COMPILE-STATE-OVERRIDE-CLONES) STYLESHEET's imported schemas after its
+   own: the overriding global is STYLESHEET's component, but it is
+   evaluated in the clone's globals pass (OVERRIDE-GLOBAL carries no home
+   stamp, the override arc's recursion guard), and its as= names
+   STYLESHEET's types (override-v-005's `u2'). Since a package's in-scope
+   set no longer takes its caller's (COMPONENT-SCOPE-SCHEMAS, internal record of 2026-12-05
+   C3), the clone is where the override's scope is given; a clone serves
+   one using package, so no other package sees these names."
+  (let ((own (xslt-stylesheet-imported-schemas stylesheet)))
+    (dolist (clone (compile-state-override-clones state))
+      (let ((clone-own (xslt-stylesheet-imported-schemas clone)))
+        (setf (xslt-stylesheet-imported-schemas clone)
+              (append clone-own (remove-if (lambda (v) (member v clone-own :test #'eq)) own)))))))
 
 (defun check-character-map-references (state)
   "§26.1's three static errors over THIS package's character maps —
@@ -1716,7 +2192,13 @@
    (character-map-021). XTSE1580: two declarations at one precedence
    with no higher one — the clash REGISTER-CHARACTER-MAP recorded,
    judged now that the walk is over (character-map-022). Until
-   2026-09-05 only the first was checked, at serialisation, uncoded."
+   2026-09-05 only the first was checked, at serialisation, uncoded.
+   XTSE1590 for xsl:result-document's use-character-maps too
+   (*CHARACTER-MAP-REFERENCES*): the sentence names xsl:output and
+   xsl:character-map, and the instruction's attribute works as an
+   xsl:output's does, not an attribute value template there (XSLT 3.0
+   §25.1 Creating Secondary Results); until internal record of 2026-12-06 (2026-12-06,
+   decision of 2026-12-06) it was judged only when the result was serialized."
   (let ((maps (compile-state-character-maps state)))
     (labels ((check (names where)
                (dolist (n names)
@@ -1739,6 +2221,10 @@
       (let ((spec (compile-state-output-spec state)))
         (when spec
           (check (xslt-output-spec-use-character-maps spec) "xsl:output")))
+      ;; xsl:result-document's, executed or not (*CHARACTER-MAP-REFERENCES*)
+      (dolist (ref (reverse (cdr *character-map-references*)))
+        (let ((*compile-element* (cdr ref)))
+          (check (list (car ref)) "xsl:result-document")))
       (when maps
         (maphash (lambda (name cm)
                    (check (xslt-character-map-use-maps cm)
@@ -1855,12 +2341,37 @@
   (cl-xml-vocabularies/fn:with-xpath-context (:xslt-base-uri base)
     (static-parameter-bindings root-elem :base base)))
 
+(defvar *compilation-observer* nil
+  "The compilation report's EXTENSION SEAM (internal record of 2026-12-11, decision of 2026-12-11): NIL, or a
+   function of one argument that %COMPILE-STYLESHEET calls ONCE per compilation it
+   finishes, with the finished COMPILE-STATE — after the last static check
+   (%CHECK-STREAMABILITY-OR-FALL-BACK), before the state is frozen into the
+   XSLT-STYLESHEET. Every component stands then, with its declared and resolved
+   visibility (XSLT 3.0 §3.5.3.1 @visibility) and its sources, which the compiled
+   stylesheet does not keep. NIL by default, and when NIL the call costs one read of
+   this variable: nothing else on the compile path changes. Its value is never the
+   engine's: the report's writer, outside the compiler
+   (src/compilation-report/), binds it; an observer must not signal, and must not
+   change STATE; and it reads what it needs DURING the call, because once it
+   returns the compiler takes the template list apart to build the stylesheet.")
+
+(declaim (inline notify-compilation-observer))
+
+(defun notify-compilation-observer (state)
+  "Hand STATE, a finished COMPILE-STATE, to *COMPILATION-OBSERVER* when one is bound.
+   Declaimed inline, so the compile path holds the same one read and test it would hold
+   written in place; a function of its own so that %COMPILE-STYLESHEET's complexity is
+   not raised by the seam (internal record of 2026-12-11, crap-cc-ratchet)."
+  (let ((observer *compilation-observer*))
+    (when observer (funcall observer state))))
+
 (defun %compile-stylesheet (root-node &key base-uri
                                        (static-parameters nil static-p)
                                        imported-schemas)
   "ROOT-NODE is a stylesheet's document node (or its root element).
    BASE-URI is used to resolve relative xsl:include / xsl:import
-   hrefs — defaults to the node's STP base-uri or current directory.
+   hrefs — defaults to the node's base URI (STYLESHEET-BASE-URI,
+   through the navigator) or the current directory.
    STATIC-PARAMETERS is an alist of (name . value) supplied for
    `xsl:param static=\"yes\"` declarations, which the caller must fix
    BEFORE compilation because use-when and shadow attributes read them
@@ -1873,7 +2384,7 @@
    catalogue's `role=\"stylesheet-import\"' environment schemas are
    this. Returns a compiled XSLT-STYLESHEET.
 
-   An engine entry point (internal record plan-0384): outside every engine scope it
+   An engine entry point (internal record of 2026-11-19): outside every engine scope it
    re-enters itself inside NAV:WITH-ENGINE-SCOPE, with STATIC-PARAMETERS
    only when the caller supplied them."
   (nav:enter-engine-scope %compile-stylesheet
@@ -1882,7 +2393,7 @@
                                  (and static-p (list :static-parameters static-parameters))))
   (let* (;; the compile-time evaluations (use-when, static parameters,
          ;; shadow attributes, ...) under the fold's own budget while a
-         ;; quota is bound (internal record plan-0459): refused here, not spent at run time
+         ;; quota is bound (internal record of 2026-11-22): refused here, not spent at run time
          (nav:*meter* (nav:compile-time-meter))
          (nav:*ledger* (nav:meter-ledger-of nav:*meter*))
          (*static-parameter-overrides*
@@ -1895,6 +2406,7 @@
          ;; spec:xslt-40#named-item-types “Named Item Types”: the package's named item types (X41b)
          (*named-item-types* (make-hash-table :test 'equal))
          (*accumulator-precedences* (make-hash-table :test 'equal))
+         (*hidden-accepted-functions* (make-hash-table :test 'equal))
          (*attribute-set-decls* (make-hash-table :test 'equal))
          (*character-map-precedences* (make-hash-table :test 'equal))
          (*decimal-format-decls* (make-hash-table :test 'equal))
@@ -1911,6 +2423,7 @@
          (*type-references* (list :references))
          (*template-references* (list :references))
          (*attribute-set-references* (list :references))
+         (*character-map-references* (list :references))
          (*deferred-bodies* (list :bodies))
          (*declarations-complete* nil)
          (*pattern-irs* (make-hash-table :test 'eq))
@@ -1921,7 +2434,7 @@
          ;; URI string read as one (MODULE-BASE-DIRECTORY, afl-lead E3)
          (root-base (module-base-directory (or base-uri
                                                (stylesheet-base-uri root-node)
-                                               *default-pathname-defaults*)))
+                                               (host:default-directory))))
          ;; the static base a PREPARED run binds (MODULE-BASE), read
          ;; HERE: the static pass below rebinds ROOT-NODE to a pruned
          ;; element that carries no base URI
@@ -1933,12 +2446,19 @@
     ;; xsl:import-schema the stylesheet then makes, and deduplicated by
     ;; namespace the same way (an xsl:import-schema naming the same
     ;; namespace later is the no-op §3.14 @re-import-is-a-no-op makes it).
+    ;; Each with its DOCUMENT noted, the file it resolves to, as an
+    ;; xsl:import-schema's is (NOTE-SCHEMA-DOCUMENT): so two packages
+    ;; compiled with one environment schema hold one set of components once
+    ;; linked, and with two different ones for a namespace are XTSE0220
+    ;; (CHECK-PACKAGE-SCHEMA-CONSISTENCY; internal record of 2026-12-06 item 3). Until then the
+    ;; registry knew no document for them.
     (dolist (path imported-schemas)
       (let ((vocabulary (xsd:walk-xsd-pathname path)))
         (when (and vocabulary
                    (not (member (xsd:xsd-vocabulary-uri vocabulary)
                                 (compile-state-imported-schemas state)
                                 :key #'xsd:xsd-vocabulary-uri :test #'equal)))
+          (note-schema-document state (environment-schema-document path) vocabulary)
           (push vocabulary (compile-state-imported-schemas state)))))
     ;; use-when FIRST of all: XSLT 3.0 §3.13 removes excluded elements
     ;; from the stylesheet before anything else sees them, so neither
@@ -1967,7 +2487,7 @@
     ;; reported as invalid, not compiled into whatever the compiler
     ;; makes of an invalid tree. See src/xslt/validate.lisp.
     (validate-stylesheet root-elem)
-    ;; every [xsl:]schema-role this module writes, for XTSE4045 (internal record plan-0048)
+    ;; every [xsl:]schema-role this module writes, for XTSE4045 (internal record of 2026-10-29)
     (note-schema-role-uses root-elem state)
     ;; The principal at 1000, its imports in (999, 1000) — a used
     ;; package's components, shifted to 999, stay below every one.
@@ -1993,6 +2513,9 @@
     ;; superseded it. Then attribute sets: the §10.2 merge order, and
     ;; XTSE0710 for their own dangling use-attribute-sets.
     (check-duplicate-components state)
+    ;; XTSE0770 for a local function homonymous with a HIDDEN one of a
+    ;; used package (decision of 2026-12-07): its key, too, is only final now.
+    (check-hidden-function-homonyms state)
     ;; XTSE1290: one decimal format's declarations, all in hand
     (check-decimal-format-conflicts)
     (merge-decimal-formats state)
@@ -2005,9 +2528,12 @@
     ;; XTSE0810: one literal namespace, one alias target
     (check-alias-conflicts)
     (finalize-attribute-sets state)
-    ;; XTSE0720, and XTSE0710 for an instruction's use-attribute-sets:
-    ;; on the finished table, whether or not anything is ever invoked.
-    (check-attribute-set-cycles)
+    ;; XTSE0710 for an instruction's use-attribute-sets: on the finished
+    ;; table, whether or not anything is ever invoked. A cycle among the
+    ;; sets is no static error (XSLT 3.0's XTDE0640 on evaluation,
+    ;; SIGNAL-ATTRIBUTE-SET-CYCLE; decision of 2026-12-11, internal record of 2026-12-11): a cycle no
+    ;; instruction reaches draws a warning, never an error.
+    (warn-unreached-attribute-set-cycles)
     (check-attribute-set-references state)
     ;; XTSE1590: every use-character-maps name is a map of THIS package.
     (check-character-map-references state)
@@ -2021,11 +2547,19 @@
     ;; (and XTSE3105) needs the modes' typed= FINAL and every template in.
     (apply-typed-mode-patterns state)
     ;; XTSE4045 and cross-role XTSE0220 (spec:xslt-40#multiple-schemas “Multiple Schemas”), once every
-    ;; xsl:import-schema of every module is in (internal record plan-0048)
+    ;; xsl:import-schema of every module is in (internal record of 2026-10-29)
     (check-schema-roles state)
+    ;; …and XTSE0220 across packages, the registry's own check (internal record of 2026-12-05 C2)
+    (check-package-schema-consistency state)
+    ;; XTSE3070's union identities, once every xsl:import-schema is in
+    ;; (internal record of 2026-12-06 item 2)
+    (judge-pending-override-types state)
     ;; XPST0017 for an unavailable extension function, once every
     ;; xsl:function (own or accepted) is in.
     (check-function-references state)
+    ;; XTSE0770 for a function homonymous with a constructor function of an
+    ;; imported type, once every xsl:function is in (internal record of 2026-12-05 C6)
+    (check-constructor-homonyms state)
     ;; XPST0081 for a prefixed name test / type with an unbound prefix
     (check-prefix-references)
     ;; XPST0051 for an xs: type name that is no atomic type
@@ -2044,6 +2578,10 @@
     ;; (§14.2.2) — a static rule, so it runs on the fallback path too.
     (mark-group-clearing-invocations state)
     (%check-streamability-or-fall-back state)
+    ;; the compilation report's seam (internal record of 2026-12-11, decision of 2026-12-11): the finished
+    ;; state, once, before the templates list below is taken apart; NIL costs
+    ;; this one read (inlined)
+    (notify-compilation-observer state)
     (let* ((tmpls (nreverse (compile-state-templates state)))
            (table (build-template-table tmpls (mapcar #'car (second *enclosing-mode-ledger*))))
            (result-ns (collect-result-namespaces root-elem))
@@ -2069,20 +2607,21 @@
            ;; looked for the module there (2026-10-05).
            (static-params (%static-params-under-base
                            root-elem (or base-uri (stylesheet-base-uri root-node) root-base))))
-      (multiple-value-bind (gci-type gci-use) (finalize-global-context-item state)
+      (multiple-value-bind (gci-type gci-use gci-as) (finalize-global-context-item state)
       ;; XSLT 2.0 §2.9: with the globals' context item type known only now, the
       ;; globals that read `.' get their one judgment under it.
       (%judge-globals-under-context-item state gci-type)
       ;; the run-time schema-role scopes take their roles' final lists
-      ;; before the compiled struct takes the unnamed role's (internal record plan-0048)
+      ;; before the compiled struct takes the unnamed role's (internal record of 2026-10-29)
       (fill-schema-role-scopes state)
       ;; …and the imported schemas are handed over: a keyref still pending
-      ;; on them is judged now (internal record plan-0226)
+      ;; on them is judged now (internal record of 2026-11-14)
       (judge-imported-schema-keyrefs state)
       (home-using-package-components
       (make-xslt-stylesheet :static-params static-params
                             :global-context-item-type gci-type
                             :global-context-item-use gci-use
+                            :global-context-item-as gci-as
                             :templates tmpls
                             :template-table table
                             :named-templates (compile-state-named state)
@@ -2101,6 +2640,9 @@
                             :output-spec (compile-state-output-spec state)
                             :named-output-specs (compile-state-named-output-specs state)
                             :result-namespaces result-ns
+                            ;; before :IMPORTED-SCHEMAS, whose NREVERSE
+                            ;; takes the list it reads (internal record of 2026-12-05 C2)
+                            :schema-registry (package-schema-registry state)
                             :imported-schemas (nreverse
                                                (compile-state-imported-schemas
                                                 state))
@@ -2164,7 +2706,7 @@
    BACK has fallen back. The compiled stylesheet is then recorded in
    *STREAMING-FALLBACK-STYLESHEETS*.")
 
-(defvar *streaming-fallback-stylesheets* (make-hash-table :test 'eq :weakness :key)
+(defvar *streaming-fallback-stylesheets* (host:make-hash-table* :test 'eq :weakness :key)
   "Compiled stylesheets that fell back from streaming (*STREAMING-
    FALLBACK*): CALL-WITH-TRANSFORM-SCOPE runs them with *STREAM-EXECUTION*
    off. A side table, not a struct slot, so the compiled-stylesheet
@@ -2195,7 +2737,7 @@
    progress (EQNAME:NOTE-HOME-READ). The principal module's tree is parsed
    before COMPILE-STYLESHEET begins, outside its collector, and a literal
    result element in a document's vocabulary is a name the compiled
-   stylesheet holds (internal record plan-0395, decision 655); a module the compile parses
+   stylesheet holds (internal record of 2026-11-20, decision of 2026-11-19); a module the compile parses
    itself (xsl:include, xsl:import) reaches the collector through the
    parse's own name door."
   (labels ((note (n)
@@ -2212,10 +2754,12 @@
                (walk c))))
     (walk node)))
 
-(defun compile-stylesheet (root-node &key base-uri
-                                       (static-parameters nil static-p)
-                                       imported-schemas)
-  "%COMPILE-STYLESHEET (which carries the contract) under the static
+(defun %compile-stylesheet-pass (stamps root-node &key base-uri
+                                                   (static-parameters nil static-p)
+                                                   imported-schemas)
+  "One compilation of COMPILE-STYLESHEET's, *LANGUAGE-STAMPS* bound to
+   STAMPS and *PRINCIPAL-LANGUAGE-VERSION* to the language it binds (internal record of 2026-12-04):
+   %COMPILE-STYLESHEET (which carries the contract) under the static
    error policy: *COLLECTED-STATIC-ERRORS* bound fresh, and, under
    *STATIC-ERROR-POLICY* :ALL, XSLT-STATIC-ERRORS signalled with every
    error the boundaries recorded once the whole walk is over — a
@@ -2244,33 +2788,36 @@
    version=\"4.0\" stylesheet's XPath 4.0 is read here (2026-10-14).
 
    A foreign ROOT-NODE (a cxml-stp or FXML stylesheet) is admitted first,
-   copied once into a piece tree (NAV:ADMIT-NODE, internal record plan-0382), so the
+   copied once into a piece tree (NAV:ADMIT-NODE, internal record of 2026-11-19), so the
    compiled stylesheet and fn:document('') hold the engine's nodes.
 
    …and the compiled stylesheet PINS every namespace home the compile read
    names from — its own tree's (NOTE-STYLESHEET-HOMES), its patterns' and
    expressions', its modules' and the schemas' it imports
    (EQNAME:WITH-HOME-PINS): a home a document made is releasable in
-   principle, never while a stylesheet holds names in it (internal record plan-0395,
-   decision 655)."
+   principle, never while a stylesheet holds names in it (internal record of 2026-11-20,
+   decision of 2026-11-19)."
   (setf root-node (nav:admit-node root-node))
-  (let ((ck:*language-version*
-          (ck:language-version-for nil (stylesheet-language-version root-node)))
-        (*collected-static-errors* '())
-        (*static-module-cache* (make-hash-table :test 'equal))
-        (*static-bindings-record* (make-hash-table :test 'eq))
-        (*streaming-fallback-taken* nil)
-        (scope (xsd:make-vocabulary-scope)))
+  (let* ((ck:*language-version*
+           (ck:language-version-for nil (stylesheet-language-version root-node)))
+         (*principal-language-version* ck:*language-version*)
+         (*language-stamps* stamps)
+         (*collected-static-errors* '())
+         (*static-module-cache* (make-hash-table :test 'equal))
+         (*static-bindings-record* (make-hash-table :test 'eq))
+         (*streaming-fallback-taken* nil)
+         (scope (xsd:make-vocabulary-scope)))
     ;; The whole compilation is the OUTERMOST *STATIC-ERROR-POLICY* :ALL
     ;; boundary: the assembly checks after the declaration walk
     ;; (XTSE3050's conflicts, XTSE0660/0770 on the finished tables) sit
     ;; inside no inner boundary, and an error there used to escape as
     ;; itself and take the collected set with it — package-022err's
     ;; XTSE3050 was never in its greedy set. Under :FIRST it is the body.
-    (let* (;; F&O 4.0 functions a lower-version stylesheet calls under
+    (let* (;; F&O 4.0 functions a lower-version region calls under
            ;; XEVAL::*XSLT-PROCESSOR-VERSION* :4.0 are reported as the
            ;; compile resolves them — every static call and named reference
-           ;; (CHECK-FUNCTION-REFERENCES) — once each (X42 item 0)
+           ;; (CHECK-FUNCTION-REFERENCES) — once each (X42 item 0), on the
+           ;; region's declared version under every reading (internal record of 2026-12-11)
            (report-key (list :compile))
            ;; the principal module's version attribute AS WRITTEN, which the
            ;; warning names (and the run-time report reads back,
@@ -2284,11 +2831,9 @@
                     (or (attr-value root nil "version") (attr-value root +xsl-namespace+ "version")))))
            (xeval::*xslt-40-function-use-hook*
              (lambda (sym)
-               (%report-xslt-40-function-use
-                sym report-key declared-version
-                (and *compile-element* (nav:base-uri *compile-element*)))))
+               (%report-compile-time-xslt-40-function-use sym report-key declared-version)))
            ;; the compiled stylesheet PINS every namespace home the compile
-           ;; read names from (internal record plan-0395, decision 655)
+           ;; read names from (internal record of 2026-11-20, decision of 2026-11-19)
            (compiled (cl-xml-vocabularies/eqname:with-home-pins
                        (note-stylesheet-homes root-node)
                        (with-static-error-boundary (root-node nil)
@@ -2316,6 +2861,56 @@
       (when *streaming-fallback-taken*
         (setf (gethash compiled *streaming-fallback-stylesheets*) t))
       compiled)))
+
+(defun %package-root-p (root-node)
+  "Is ROOT-NODE (a document or its element) an xsl:package?"
+  (let ((root (if (eq (nav:node-type root-node) :document)
+                  (nav:document-element root-node)
+                  root-node)))
+    (and root (eq (nav:node-type root) :element) (xsl-element-p root "package"))))
+
+(defun compile-stylesheet (root-node &rest door-args &key base-uri
+                                       (static-parameters nil static-p)
+                                       imported-schemas
+                                       readings)
+  "Compile the stylesheet ROOT-NODE (%COMPILE-STYLESHEET-PASS, which carries
+   the static-error contract; %COMPILE-STYLESHEET the compilation's own),
+   each expression in the XPath language its element's effective version
+   selects (ELEMENT-LANGUAGE-VERSION; decision of 2026-12-04, internal record of 2026-12-04).
+
+   Compiled once, unstamped, in the principal's language — a stylesheet of
+   one language compiles to the IR it always did. When an element of
+   another language is reached (REGION-LANGUAGE-VERSION throws), the
+   stylesheet is compiled again with every expression stamped with its own
+   (*LANGUAGE-STAMPS* :ALL). A package (xsl:package) at the 4.0 processor
+   level is stamped from the start: the stylesheets that use it may be of
+   another language. The first compilation's warnings are not withdrawn:
+   a stylesheet compiled twice may report one twice.
+
+   READINGS (internal record of 2026-12-09, decision of 2026-12-06): the reading profile to compile under
+   — a bundle keyword, a DOM:READING-PROFILE or a plist (DOM:RESOLVE-READINGS);
+   NIL, the profile in force. The compiled stylesheet carries the profile it
+   was compiled under (XSLT-STYLESHEET-READING-PROFILE), NIL when none was.
+
+   *XSLT-HOST-LANGUAGE-VERSION* is bound to the version in force when no
+   TRANSFORM bound it — the language below 4.0."
+  (nav:enter-readings (readings compile-stylesheet)
+                      (apply #'compile-stylesheet root-node door-args))
+  (let* ((root-node (nav:admit-node root-node))
+         (*xslt-host-language-version* (or *xslt-host-language-version* ck:*language-version*))
+         (args (list* :base-uri base-uri :imported-schemas imported-schemas
+                      (and static-p (list :static-parameters static-parameters))))
+         (compiled
+           (if (and (eq xeval::*xslt-processor-version* :4.0) (%package-root-p root-node))
+               (apply #'%compile-stylesheet-pass :all root-node args)
+               (let ((compiled (catch 'language-regions-differ
+                                 (apply #'%compile-stylesheet-pass nil root-node args))))
+                 (if (eq compiled :restamp)
+                     (apply #'%compile-stylesheet-pass :all root-node args)
+                     compiled)))))
+    (when (and nav:*reading-profile* (xslt-stylesheet-p compiled))
+      (setf (xslt-stylesheet-reading-profile compiled) nav:*reading-profile*))
+    compiled))
 
 (defun parse-prefix-list (string)
   "Parse a whitespace-separated list of prefix tokens (the value of
@@ -2479,8 +3074,12 @@
           ;; version, and its select lost backwards-compatible behavior
           ;; (XSLT30TS xslt-compat-011: substring() over three
           ;; comments). A deferred body captures this binding.
-          (let ((*compile-effective-version*
-                  (or (attr-value child nil "version") *compile-effective-version*)))
+          (let* ((*compile-effective-version*
+                   (or (attr-value child nil "version") *compile-effective-version*))
+                 ;; and the XPath language it selects (decision of 2026-12-04)
+                 (ck:*language-version* (if (serialization-version-element-p child)
+                                            ck:*language-version*
+                                            (region-language-version))))
             (process-top-level-decl child state base-uri precedence)))))))
 
 (defun %allocate-import-precedence (precedence)
@@ -2674,14 +3273,17 @@
     ;; and import do NOT inherit the includer's version (XSLT 2.0 §3.8). An
     ;; absent attribute inherits the enclosing binding (covers
     ;; fragments compiled outside a module context).
-    (let ((*compile-effective-version*
-            (or (attr-value root-elem nil "version")
-                (attr-value root-elem +xsl-namespace+ "version")
-                (simplified-module-version root-elem)
-                *compile-effective-version*))
-          ;; The FIRST module walked is the principal; an include or
-          ;; import walked inside it keeps that binding.
-          (*principal-module-document* (or *principal-module-document* (nav:root root-node))))
+    (let* ((*compile-effective-version*
+             (or (attr-value root-elem nil "version")
+                 (attr-value root-elem +xsl-namespace+ "version")
+                 (simplified-module-version root-elem)
+                 *compile-effective-version*))
+           ;; …and so its XPath language: an included or imported module
+           ;; of another version is compiled in its own (decision of 2026-12-04)
+           (ck:*language-version* (region-language-version))
+           ;; The FIRST module walked is the principal; an include or
+           ;; import walked inside it keeps that binding.
+           (*principal-module-document* (or *principal-module-document* (nav:root root-node))))
       ;; §4.4.1 is read per MODULE (principal, imported, included).
       (record-input-type-annotations root-elem state)
       ;; spec:xslt-40#named-item-types “Named Item Types”: the module's named item types before anything
@@ -2854,14 +3456,17 @@
    (XSLT 3.0 §3.5.2): filed in STATE's components, as a :LOCAL source,
    and public in its visibility table whatever the package's default,
    since xsl:param takes no visibility attribute (override-v-010/015).
-   No xsl:accept matches one (ACCEPTED-VISIBILITIES)."
+   No xsl:accept matches one (ACCEPTED-VISIBILITIES), and no xsl:expose
+   (COMPILE-STATE-PARAM-COMPONENTS; XSLT 3.0 §3.5.3.1 Visibility of
+   Components: `No xsl:expose element ever matches an xsl:param component')."
   (let ((raw (attr-value elem nil "name")))
     (when (and raw (not (xsl-yes-p (attr-value elem nil "static"))))
-      (let ((vname (resolve-variable-name raw elem)))
+      (let* ((vname (resolve-variable-name raw elem))
+             (key (cl-xml-vocabularies/eqname:component-key "variable" vname)))
         (pushnew (list "variable" vname nil) (compile-state-components state) :test #'equal)
         (record-component-source state "variable" vname :local)
-        (setf (gethash (cl-xml-vocabularies/eqname:component-key "variable" vname)
-                       (compile-state-visibility state))
+        (setf (gethash key (compile-state-param-components state)) t)
+        (setf (gethash key (compile-state-visibility state))
               :public)))))
 
 (defun process-top-level-decl (child state base-uri precedence)
@@ -3131,8 +3736,9 @@
    errors … can be reported either dynamically or statically\" — so the
    static refusal carries the code the dynamic one would
    (*AS-CONVERSION-CODE*'s table, instructions.lisp): XTTE0570
-   xsl:variable, XTTE0590 a supplied or with-param value and a global
-   param's default, XTTE0600 a template param's default, XTTE0780 an
+   xsl:variable, XTTE0590 a supplied or with-param value and any
+   param's default (a template param's was XTTE0600 until decision
+   2392), XTTE0780 an
    xsl:function result, XTTE0505 an xsl:template result, XPTY0004 an
    xsl:accumulator (§18.2.1 names none). The REC's own sentence for the
    param door: \"specifying <xsl:param name=\\\"p\\\" as=\\\"xs:date\\\"
@@ -3236,8 +3842,8 @@
               (rules '()))
           (dolist (child (nav:child-nodes elem))
             (when (xsl-element-p child "accumulator-rule")
-              (let* ((*compile-element* child)
-                     (match (required-attribute child "match" "xsl:accumulator-rule"))
+              (element-let* (child)   ; its own static context (WITH-ELEMENT-STATIC-CONTEXT)
+                    ((match (required-attribute child "match" "xsl:accumulator-rule"))
                      (phase-s (attr-value child nil "phase"))
                      (phase (cond ((or (null phase-s) (equal phase-s "start")) :start)
                                   ((equal phase-s "end") :end)
@@ -3297,6 +3903,13 @@
                                                as-type)))
                                   (list :xpath ir)))
                                (t (list :rtf body)))))
+                ;; the rule's select or content sees the globals and $value
+                ;; alone (XSLT 3.0 §18.2.1 Declaring an Accumulator; internal record of 2026-12-05)
+                (note-declaration-scope (second source)
+                                        (format nil "xsl:accumulator ~a: the rule's ~
+                                                     ~:[content~;select~] (match=\"~a\")"
+                                                name select match)
+                                        (list (xeval:name-symbol "value")))
                 (push (list (compile-declaration-pattern
                              match (format nil "xsl:accumulator ~a: the rule match=\"~a\"" name match))
                             phase source capture)
@@ -3307,6 +3920,8 @@
                           (%check-static-as-type
                            ir as-type "XPTY0004"
                            (format nil "xsl:accumulator ~a: the initial-value" name))
+                          (note-declaration-scope
+                           ir (format nil "xsl:accumulator ~a: initial-value=\"~a\"" name initial))
                           ir)))
                 (rules (nreverse rules)))
             (dolist (target targets)
@@ -3518,7 +4133,7 @@
    while it reads a SequenceType: spec:xpath-40#id-simple-record-types “Simple Record Types”, `The names of the
    fields in a record type must be distinct [err:XPST0021]'. Until 2026-10-08 CANONICAL-AS-TYPE reported every one
    as XPST0003, so an as= with a duplicate field name raised XPST0003 in a
-   stylesheet and XPST0021 in a query (internal record plan-0003 S3, XSLT 4.0
+   stylesheet and XPST0021 in a query (internal record of 2026-10-26 S3, XSLT 4.0
    type-alias-014)."
   (let ((m (princ-to-string condition)))
     (if (and (>= (length m) 10) (char= (char m 0) #\[) (char= (char m 9) #\]))
@@ -3599,7 +4214,7 @@
       as-type
       (progn
         (handler-case
-            ;; a raw non-Char is XPST0003 first (internal record plan-0349, decision 556)
+            ;; a raw non-Char is XPST0003 first (internal record of 2026-11-17, decision of 2026-11-16)
             (cl-xml-vocabularies/parser::parse-xpath
              (cl-xml-vocabularies/fn::refuse-raw-xpath-non-char
               (format nil ". instance of ~a" as-type)))
@@ -4180,7 +4795,15 @@
 
 (defun register-package (compiled &optional name version)
   "Add COMPILED to the library under its own name/version (or the
-   supplied overrides). Returns the name it was filed under."
+   supplied overrides). Returns the name it was filed under.
+
+   COMPILED may be an xsl:stylesheet (an implicit package) filed under a
+   NAME given here, which the text itself never allows (XSLT 3.0 §3.5
+   Packages: an unnamed package `cannot be the target of an
+   xsl:use-package declaration'). A package that uses it sees only what it
+   declares visibility=\"public\" or \"final\", its named templates and
+   modes, and its xsl:params: an undeclared function, variable or
+   attribute set stays private to it (RECORD-VISIBILITY; internal record of 2026-12-07)."
   (let ((name (or name (xslt-stylesheet-package-name compiled)))
         (version (or version (xslt-stylesheet-package-version compiled) "1.0")))
     (when name
@@ -4189,6 +4812,96 @@
               (cons (cons version compiled)
                     (remove version existing :key #'car :test #'equal))))
       name)))
+
+(defparameter +refused-package-module-code+ "XTSE3000"
+  "The code an xsl:use-package answers when the package it names was offered to the library as a
+   file the processor could not retrieve or parse (REGISTER-PACKAGE-FILE) — decided HERE, once
+   (decision of 2026-12-08; the reading is with David as 2163). Such a package is one that cannot be
+   located: XSLT 3.0 §3.5.2 leaves locating a package, down to whether source code is what is
+   located, to the implementation,
+   spec:xslt-30#package-dependencies (cites) “This specification does not define how the implementation locates a package given its name and version”
+   and gives
+   spec:xslt-30#err-XTSE3000 (implements) “It is a static error if no package matching the package name and version specified in an xsl:use-package declaration can be located”.
+   XTSE0165 is §3.11.1's, for the resource an xsl:include or xsl:import's URI reference
+   identifies; an xsl:use-package has no URI reference.")
+
+(defclass package-file-refusal ()
+  ((path :initarg :path :reader package-file-refusal-path
+         :documentation "The file REGISTER-PACKAGE-FILE was given.")
+   (version :initarg :version :initform nil :reader package-file-refusal-version
+            :documentation "The version it was offered as, or NIL: any.")
+   (reason :initarg :reason :reader package-file-refusal-reason
+           :documentation "Why it was refused, as text: not retrieved, or not well-formed."))
+  (:documentation "A library package file REGISTER-PACKAGE-FILE could not retrieve or parse,
+   recorded in *PACKAGE-LIBRARY* under the name it was offered as, so the XTSE3000 of an
+   xsl:use-package of that name can say which file and why (FIND-PACKAGE-FILE-REFUSAL)."))
+
+(define-condition package-file-compile-error (error)
+  ((path :initarg :path :reader package-file-compile-error-path)
+   (declared-name :initarg :declared-name :initform nil
+                  :reader package-file-compile-error-declared-name)
+   (condition :initarg :condition :reader package-file-compile-error-condition))
+  (:report (lambda (c stream)
+             ;; the compiler's own text, so its code reads as it did
+             (princ (package-file-compile-error-condition c) stream)))
+  (:documentation "A library package file REGISTER-PACKAGE-FILE parsed but could not compile:
+   nothing is registered, and the compiler's CONDITION is the package's own error, with the file
+   and the name the package declares (the name a host files that error under)."))
+
+(defun find-package-file-refusal (name &optional version)
+  "The PACKAGE-FILE-REFUSAL recorded in *PACKAGE-LIBRARY* for a file offered as package NAME at
+   a version VERSION (a range, as xsl:use-package's) admits, or NIL. It is kept beside the
+   library's entries under the key (:REFUSED NAME), so a host that rebinds the library rebinds
+   its refusals with it."
+  (let ((refusal (gethash (list :refused name) *package-library*)))
+    (when (and refusal
+               (or (null (package-file-refusal-version refusal))
+                   (package-version-matches-p version (package-file-refusal-version refusal))))
+      refusal)))
+
+(defun %record-package-file-refusal (name version path reason)
+  "Record that the file PATH, offered as package NAME at VERSION, was refused for REASON — when
+   NAME is given: a file that does not parse declares no name of its own. Answers the refusal."
+  (let ((refusal (make-instance 'package-file-refusal :path path :version version :reason reason)))
+    (when name
+      (setf (gethash (list :refused name) *package-library*) refusal))
+    refusal))
+
+(defun register-package-file (path &key name version)
+  "The engine's door for a library package's FILE at PATH (internal record of 2026-12-08, decision of 2026-12-08): parse it,
+   compile it and REGISTER-PACKAGE it under its own declared name and version, and under NAME
+   and VERSION too when the host gives them (a host's catalogue may file a package under other
+   values than it declares). Answers (values NAME-FILED-UNDER COMPILED).
+
+   A file the processor cannot retrieve (absent, unreadable) or parse (not well-formed XML) is
+   a package that cannot be located: it is left UNREGISTERED and the refusal is recorded under
+   NAME (%RECORD-PACKAGE-FILE-REFUSAL), so a later xsl:use-package of NAME answers
+   +REFUSED-PACKAGE-MODULE-CODE+ naming the file and the reason (PROCESS-USE-PACKAGE); the door
+   answers (values NIL REFUSAL). No XTSE0165 note: that code is §3.11.1's, for an include or
+   import's URI reference, and this is not the principal module's door (PARSE-STYLESHEET-FILE).
+   A file that parses but does not compile registers nothing and signals
+   PACKAGE-FILE-COMPILE-ERROR, the compiler's condition kept as the package's own error.
+   A good registration clears a refusal recorded for its names; registering a name and version
+   again replaces the earlier package (REGISTER-PACKAGE)."
+  (flet ((refuse (reason c)
+           (return-from register-package-file
+             (values nil (%record-package-file-refusal
+                          name version path (format nil "~a: ~a" reason c))))))
+    (let* ((doc (handler-case (nav:parse-file-with-base-uri path)
+                  (file-error (c) (refuse "it cannot be retrieved" c))
+                  (nav:scaffold-error (c) (refuse "it is not well-formed XML" c))))
+           (root (nav:document-element doc))
+           ;; not a discharge: the compiler's error is signalled on, kept as the cause
+           (compiled (handler-bind ((error (lambda (c)
+                                             (error 'package-file-compile-error
+                                                    :path path :condition c
+                                                    :declared-name (and root (attr-value root nil "name"))))))
+                       (compile-stylesheet doc)))
+           (own (register-package compiled))
+           (filed (if name (register-package compiled name version) own)))
+      (dolist (n (list own name))
+        (when n (remhash (list :refused n) *package-library*)))
+      (values filed compiled))))
 
 (defun private-use-char-p (c)
   "Is C in a Unicode Private Use Area? (BMP, plane 15, plane 16.)"
@@ -4400,18 +5113,52 @@
    reason this is a lookup rather than an assumption."
   (member visibility '(:public :final :abstract)))
 
-(defun parse-visibility-value (text)
-  "One of the five §3.5.2 visibility keywords, or NIL for an absent
-   attribute. TEXT that is present but not a keyword is XTSE0020."
+(defun component-crosses-into-user-p (used-visibility accepted)
+  "Does a component of a used package, USED-VISIBILITY there and ACCEPTED
+   by the governing xsl:accept (NIL when no rule matched), become a
+   component the using package can reference? Public and final ones do
+   unless accepted as hidden; private and hidden ones never do; an
+   ABSTRACT one only when accepted as abstract.
+   spec:xslt-30#accepting-components (implements) “Components that are abstract in the used package Q become hidden in the using package P”
+   — the hidden option being \"the default if P does not explicitly accept
+   or override the component\" (XSLT 3.0 §3.5.3.2 Accepting Components).
+   An override is the using package's own declaration, not a crossing.
+   Until internal record of 2026-12-06 an abstract component crossed whatever the accept and
+   was filed private, so the using package could call it (XTDE3052 where
+   XPST0017 is due) and it collided with a homonym of its own (XTSE3050;
+   s1-cells.txt F12, H-*)."
+  (case used-visibility
+    ((:public :final) (not (eq accepted :hidden)))
+    (:abstract (eq accepted :abstract))
+    (t nil)))
+
+(defun parse-visibility-value (text where)
+  "The visibility keyword TEXT names, or NIL for an absent attribute, read
+   where WHERE says: :DECLARATION (xsl:function, xsl:template, xsl:variable,
+   xsl:attribute-set — RECORD-VISIBILITY), :EXPOSE (xsl:expose) or :ACCEPT
+   (xsl:accept). TEXT that is present but not one the element's syntax
+   admits is XTSE0020 (XSLT 3.0 §2.2 Notation: `a value that is not one of
+   the permitted values for that attribute').
+   spec:xslt-30#visibility (implements) “The value is one of private, public, abstract, or final (never hidden)”
+   for a declaration, and xsl:expose's syntax there is `visibility =
+   \"public\" | \"private\" | \"final\" | \"abstract\"'; only xsl:accept's
+   (XSLT 3.0 §3.5.3.2 Accepting Components) adds \"hidden\". xsl:mode's
+   narrower set (no abstract) is PROCESS-MODE's. Until internal record of 2026-12-06
+   (2026-12-06, decision of 2026-12-06; internal record of 2026-12-06's F3) hidden was taken wherever
+   it was read, so a declaration or an xsl:expose naming it compiled."
+  (check-type where (member :declaration :expose :accept))
   (cond ((null text) nil)
         ((equal text "public") :public)
         ((equal text "private") :private)
         ((equal text "final") :final)
         ((equal text "abstract") :abstract)
-        ((equal text "hidden") :hidden)
+        ((and (equal text "hidden") (eq where :accept)) :hidden)
         (t (xslt-compile-error
-            "XTSE0020 — visibility must be public, private, ~
-             final, abstract or hidden; got ~s" text))))
+            "XTSE0020 — ~:[visibility must be public, private, final or abstract ~
+             on ~:[a declaration~;xsl:expose~] (never hidden: XSLT 3.0 §3.5.3.1)~;~
+             xsl:accept/@visibility must be public, private, final, abstract or hidden~*~]; ~
+             got ~s"
+            (eq where :accept) (eq where :expose) text))))
 
 (defparameter +conflict-exempt-component-names+ '("#match" "#default" "#unnamed")
   "Synthetic bucket names RECORD-VISIBILITY files that are NOT
@@ -4435,11 +5182,28 @@
                 (if (consp (cdr key)) (second key) (cdr key))))
       (princ-to-string key)))
 
-(defun record-component-source (state kind name source)
-  "Note that SOURCE contributes a component named KIND|NAME to the
-   package being compiled. See COMPILE-STATE's COMPONENT-SOURCES."
+(defun component-key-name (key)
+  "The NAME of a component-table KEY: COMPONENT-KEY makes (KIND . NAME)
+   for a kind named alone and (KIND NAME ARITY) for a function, so a
+   reader walking a table (MAPHASH) takes the name apart here rather than
+   with CDR, which answers (NAME ARITY) for a function key."
+  (if (consp (cdr key)) (second key) (cdr key)))
+
+(defun component-key-arity (key)
+  "The ARITY of a component-table KEY, or NIL for a kind named alone —
+   see COMPONENT-KEY-NAME."
+  (and (consp (cdr key)) (third key)))
+
+(defun record-component-source (state kind name source &optional arity)
+  "Note that SOURCE contributes a component named KIND|NAME (and ARITY,
+   for a function) to the package being compiled. See COMPILE-STATE's
+   COMPONENT-SOURCES. Keyed by the symbolic identifier, the arity
+   included (XSLT 3.0 §3.5.3 Named Components in Packages: \"Two
+   components are said to be homonymous if they have the same symbolic
+   identifier\"); by name alone (until internal record of 2026-12-05) a local f#1 beside an
+   accepted f#2 was XTSE3050 (s1-cells.txt F7)."
   (unless (member name +conflict-exempt-component-names+ :test #'equal)
-    (pushnew source (gethash (cl-xml-vocabularies/eqname:component-key kind name)
+    (pushnew source (gethash (cl-xml-vocabularies/eqname:component-key kind name arity)
                              (compile-state-component-sources state)))))
 
 (defun check-component-conflicts (state)
@@ -4469,8 +5233,12 @@
    xsl:accept element'). It is still recorded rather than dropped
    because override-f-020 needs the distinction visible: that package
    overrides `p:f` AND separately declares a top-level `p:f`, so it
-   holds :OVERRIDE, :LOCAL and the used package — and it is the
-   :LOCAL/used pair, not the override, that makes it an error."
+   holds :OVERRIDE, :LOCAL and the used package. The :OVERRIDE/:LOCAL
+   pair is XTSE3055 — 'a component declaration appearing as a child of
+   xsl:override is homonymous with any other declaration in the using
+   package, regardless of import precedence' — raised before XTSE3050,
+   whose condition (two components ACCEPTED) that case does not meet
+   (decision of 2026-12-10; for functions it was XTSE3050 until then)."
   (let ((conflicts '())
         (override-homonyms '()))
     (maphash (lambda (key sources)
@@ -4479,13 +5247,13 @@
                    (push key conflicts))
                  ;; XTSE3055, the SPECIFIC statement of one pairing: an
                  ;; xsl:override child homonymous with a declaration of
-                 ;; the using package (error-3055a; SaxonJ-HE 13.0).
-                 ;; Not for functions: override-f-020 is this shape and
-                 ;; the suite accepts only XTSE0770 or XTSE3050 there
-                 ;; (Saxon: XTSE0770), so functions keep XTSE3050.
+                 ;; the using package (error-3055a; SaxonJ-HE 13.0),
+                 ;; functions too since decision of 2026-12-10 (internal record of 2026-12-10):
+                 ;; override-f-020 is this shape word for word, and the
+                 ;; suite, which accepts only XTSE0770 or XTSE3050 there
+                 ;; (Saxon: XTSE0770), is booked :spec-correct.
                  (when (and (member :override sources)
-                            (member :local sources)
-                            (not (equal (car key) "function")))
+                            (member :local sources))
                    (push key override-homonyms))))
              (compile-state-component-sources state))
     (when override-homonyms
@@ -4525,6 +5293,24 @@
    convention — caught by package-001h flipping to a hard ERR on the
    very first post-change measurement.
 
+   That public default is for the ENTRY POINTS — templates and modes, the
+   two kinds the implicit package's expansion exposes (XSLT 3.0 §3.5
+   Packages: `all the named templates and modes declared in the package are
+   made public') — and for item types. An undeclared FUNCTION, VARIABLE or
+   ATTRIBUTE SET of an implicit package is :PRIVATE, as the expansion
+   leaves it (XSLT 3.0 §3.5.3.1 Visibility of Components: `Otherwise,
+   private'); an xsl:param, even an overriding one, stays public. No
+   reader of the top-level package's own table asks those three kinds
+   public-or-private, so the only reader is a USING package's
+   (PROCESS-USE-PACKAGE and the override checks), reached when an API
+   caller registers a compiled xsl:stylesheet as a library
+   (REGISTER-PACKAGE) — which the text cannot do (XSLT 3.0 §3.5 Packages:
+   an unnamed package `cannot be the target of an xsl:use-package
+   declaration'). Until internal record of 2026-12-07 such a library exposed every undeclared
+   function, variable and attribute set (internal record of 2026-12-07 s1-cells.txt
+   V-use-registered-stylesheet-undeclared, R-variable-undeclared,
+   R-attribute-set-undeclared).
+
    Recorded EXPLICITLY (the resolved default, not just the absence)
    rather than left to a caller-side default so that xsl:expose,
    which rewrites these entries, has something to rewrite.
@@ -4537,34 +5323,55 @@
    :private here — which this function used to do, being the only
    consumer at the time — makes that distinction unrecoverable.
 
-   ARITY (functions only) is what §10.3 says identifies a component
-   alongside its name, and it is filed on the COMPONENT LIST and the
-   declared-visibility key but NOT on the resolved VISIBILITY table,
-   whose \"kind|name\" keys other code already reads. override-f-026a
-   is why it has to be filed at all: it declares g:transitive-closure
-   at arity 1 (public) and arity 2 (private), and a name-only key
-   makes the second overwrite the first — so an xsl:expose naming
-   `g:transitive-closure#1 … visibility=\"public\"` looked like it was
-   widening a private component and raised a spurious XTSE3010.
-
-   ▶ The resolved table still conflates two arities of one name under
-   one key, and still resolves them last-declaration-wins. That is
-   pre-existing and untouched here; only the §3.5.3 @only-the-checks CHECKS are
-   arity-aware. Splitting the resolved table needs its own pass over
-   PROCESS-USE-PACKAGE, which reads these keys."
+   ARITY (functions only) is part of a function's symbolic identifier
+   (XSLT 3.0 §3.5.3 Named Components in Packages: \"and in the case of
+   stylesheet functions, the arity\"; spec:xslt-40#named-components
+   “Named Components in Packages”: \"the upper bound of the arity range\", which is the
+   parameter count every caller passes). It is filed on the COMPONENT
+   LIST, the declared-visibility table AND the resolved VISIBILITY
+   table: every key is COMPONENT-KEY's (KIND NAME ARITY) for a function
+   and (KIND . NAME) for the kinds named alone, and every reader asks
+   with the same key (COMPONENT-KEY-NAME / COMPONENT-KEY-ARITY take one
+   apart). override-f-026a declares g:transitive-closure at arity 1
+   (public) and arity 2 (private). Until internal record of 2026-12-05 the resolved table
+   was keyed by name alone, so two arities shared one entry and the
+   last declared answered for both: a public f#1 beside a later private
+   f#2 did not cross a package boundary, an override of f#1 beside a
+   final f#2 was XTSE3060 (internal record of 2026-12-05 s1-cells.txt F1-F21)."
   (let* ((text (attr-value elem nil "visibility"))
-         (declared (parse-visibility-value text))
-         (key (cl-xml-vocabularies/eqname:component-key kind name))
-         (declared-key (cl-xml-vocabularies/eqname:component-key kind name arity)))
+         (declared (parse-visibility-value text :declaration))
+         (key (cl-xml-vocabularies/eqname:component-key kind name arity))
+         (declared-key key))
     (pushnew (list kind name arity) (compile-state-components state)
              :test #'equal)
-    (record-component-source state kind name (or source :local))
+    ;; an overriding xsl:param, which no xsl:expose matches
+    ;; (RESOLVE-EXPOSED-VISIBILITY; internal record of 2026-12-07, decision of 2026-12-07)
+    (when (xsl-element-p elem "param")
+      (setf (gethash key (compile-state-param-components state)) t))
+    (record-component-source state kind name (or source :local) arity)
     (when declared
       (setf (gethash declared-key (compile-state-declared-visibility state))
             declared))
     (setf (gethash key (compile-state-visibility state))
           (or declared
-              (if (compile-state-explicit-package-p state) :private :public)))))
+              (cond
+                ;; an xsl:param — here, an overriding one (OVERRIDE-GLOBAL) —
+                ;; is public in ANY package, as a package's own xsl:param is
+                ;; (RECORD-STYLESHEET-PARAM-COMPONENT): XSLT 3.0 §3.5.3.1
+                ;; Visibility of Components, `The visibility of a variable
+                ;; declared using an xsl:param element is always public';
+                ;; XSLT 3.0 §3.5.3.3 Overriding Components from a Used
+                ;; Package, `or private if this is absent, except in the case
+                ;; of xsl:param, which is implicitly public'. Until internal record of 2026-12-07
+                ;; (decision of 2026-12-07) only an implicit package's was, and an
+                ;; explicit package's override was private: a third package
+                ;; could neither read nor override it (internal record of 2026-12-07
+                ;; s1-cells.txt P2, P3, P9, P10)
+                ((xsl-element-p elem "param") :public)
+                ((or (compile-state-explicit-package-p state)
+                     (member kind '("function" "variable" "attribute-set") :test #'equal))
+                 :private)
+                (t :public))))))
 
 (defun accepted-visibility-permitted-p (accepted used)
   "§3.5.3.2's @relationship-of-accepted-visibility \"Relationship of Accepted Visibility to Visibility in
@@ -4635,12 +5442,12 @@
                                 (mapcar (lambda (tok) (resolve-expose-accept-token tok child))
                                         (split-whitespace
                                           (or (attr-value child nil "names") "*")))
-                                (let ((v (attr-value child nil "visibility")))
-                                  (cond ((equal v "public") :public)
-                                        ((equal v "final") :final)
-                                        ((equal v "abstract") :abstract)
-                                        ((equal v "hidden") :hidden)
-                                        (t :private))))))
+                                ;; xsl:accept's syntax admits hidden
+                                ;; (PARSE-VISIBILITY-VALUE's :ACCEPT); absent,
+                                ;; private as before
+                                (or (parse-visibility-value
+                                     (attr-value child nil "visibility") :accept)
+                                    :private))))
         when rule collect rule))
 
 (defun component-name-match-tier (pattern name &optional arity)
@@ -4667,9 +5474,10 @@
    function component, and override-f-026a declares
    g:transitive-closure at both arity 1 (public) and arity 2
    (private) precisely so that `names=\"g:transitive-closure#1\"`
-   picks out one of them. Callers with no arity to offer — xsl:accept,
-   whose own matching was written before this mattered — get the
-   previous name-only behaviour unchanged.
+   picks out one of them. xsl:accept offers the arity too since
+   internal record of 2026-12-05 (MATCHING-ACCEPT-RULE, ACCEPTED-VISIBILITIES: `p:f#3'
+   claimed p:f#1 and so was no XTSE3030, s1-cells.txt F18); a caller
+   with no arity to offer gets the name-only match.
 
    ▶ Both PATTERN and NAME are RESOLVED here, not written — PATTERN by
    RESOLVE-EXPOSE-ACCEPT-TOKEN at collection time (PROCESS-EXPOSE /
@@ -4816,7 +5624,7 @@
                                (or (attr-value elem nil "component") "*")))
         (names (or (attr-value elem nil "names") ""))
         (visibility (or (parse-visibility-value
-                          (attr-value elem nil "visibility"))
+                          (attr-value elem nil "visibility") :expose)
                         :private)))
     ;; XTSE3022: component="*" means "every component KIND", which only
     ;; makes sense against a wildcard name — naming one component and
@@ -4875,6 +5683,120 @@
           ((and (equal kind "function") (not wild) (not has-arity)) nil)
           (t (component-name-match-tier token name arity)))))
 
+(defun overridden-component-p (state component-spec)
+  "Is COMPONENT-SPEC, (KIND NAME ARITY) on STATE's component list, one this package declares in
+   an xsl:override (RECORD-VISIBILITY's source :OVERRIDE; COMPILE-STATE-COMPONENT-SOURCES)?"
+  (member :override (gethash (apply #'cl-xml-vocabularies/eqname:component-key component-spec)
+                             (compile-state-component-sources state))))
+
+(defun exposable-components (state)
+  "STATE's component list, (KIND NAME ARITY) each, in the order the
+   package declared them, less its xsl:params: the components an
+   xsl:expose may match. XSLT 3.0 §3.5.3.1 Visibility of Components puts
+   xsl:param first in its list, `The visibility of a variable declared
+   using an xsl:param element is always public. No xsl:expose element ever
+   matches an xsl:param component. Note: Attempting to match an xsl:param
+   with an explicit EQName will therefore always give an error, while
+   using a wildcard has no effect'. So a wildcard leaves a param as it was
+   filed (:PUBLIC), and an explicit token naming only a param claims
+   nothing, which RESOLVE-EXPOSED-VISIBILITY's final loop makes XTSE3020.
+   Until internal record of 2026-12-07 (decision of 2026-12-07) every xsl:expose reached every param,
+   a package's own and an overriding one: a wildcard made one private, and
+   naming one was no error (internal record of 2026-12-07 s1-cells.txt P10, P13, P14, X1-X7).
+
+   Less, too, every component the package declares in an xsl:override
+   (OVERRIDDEN-COMPONENT-P): spec:xslt-30#visibility (implements) “For a
+   component accepted into a package P from another package Q, the visibility
+   of the component in P (which primarily affects how it can be used in a
+   package R that uses P) depends on the visibility declared in the relevant
+   xsl:accept or xsl:override element in P” and “In this case the visibility
+   is unaffected by any xsl:expose declaration in P”. Unlike a param's, the
+   text does not say no xsl:expose matches one, so an explicit token naming it
+   still matches, with no effect (%CLAIM-OVERRIDDEN-EXPOSE-TOKENS; decision
+   1589(a)). Until internal record of 2026-12-07 (decision of 2026-12-07) every xsl:expose reached an
+   overridden component: a wildcard made an undeclared override public, an
+   explicit token made a public one private (internal record of 2026-12-07 s1-cells.txt A1, A2;
+   internal record of 2026-12-07 s1-census.txt A1-A11)."
+  (let ((params (compile-state-param-components state)))
+    (remove-if (lambda (component-spec)
+                 (or (gethash (apply #'cl-xml-vocabularies/eqname:component-key component-spec)
+                              params)
+                     (overridden-component-p state component-spec)))
+               (reverse (compile-state-components state)))))
+
+(defun %claim-overridden-expose-tokens (state rules claimed)
+  "Mark in CLAIMED (\"component|token\" → T, RESOLVE-EXPOSED-VISIBILITY's) every explicit
+   token of RULES that names a component STATE declares in an xsl:override — not an xsl:param
+   — so that XTSE3020 is not raised for it, while the override's visibility is left as its
+   xsl:override declared it (EXPOSABLE-COMPONENTS leaves it out of the walk). XSLT 3.0's
+   XTSE3020 refuses a token that `matches no component in the containing package'; an
+   overriding component is one, and spec:xslt-30#visibility says only that its visibility is
+   `unaffected by any xsl:expose declaration in P', where it says of an xsl:param that `No
+   xsl:expose element ever matches' it. So the token matches, with no effect (decision of 2026-12-07(a),
+   internal record of 2026-12-07; s1-census.txt A2, A3, A6, A7, A10). An overriding xsl:param's token stays
+   unclaimed, XTSE3020 (internal record of 2026-12-07's X7)."
+  (let ((params (compile-state-param-components state)))
+    (dolist (component-spec (compile-state-components state))
+      (destructuring-bind (kind name arity) component-spec
+        (when (and (overridden-component-p state component-spec)
+                   (not (gethash (cl-xml-vocabularies/eqname:component-key kind name arity) params)))
+          (dolist (rule rules)
+            (destructuring-bind (component tokens visibility) rule
+              (declare (ignore visibility))
+              (when (or (equal component "*") (equal component kind))
+                (dolist (token tokens)
+                  (when (eq (expose-token-tier token kind name arity) :explicit)
+                    (setf (gethash (format nil "~a|~a" component token) claimed) t)))))))))))
+
+(defun accepted-component-key-p (state key)
+  "Is KEY (COMPONENT-KEY's) a component STATE's package ACCEPTED from a used package with a
+   visibility other than hidden? PROCESS-USE-PACKAGE records such a component's source as the
+   xsl:use-package element (RECORD-COMPONENT-SOURCE), and records nothing for one accepted as
+   hidden, which is no component of the package (ACCEPTED-VISIBILITIES;
+   spec:xslt-30#accepting-components “Components that are private or hidden in the used package Q
+   become hidden in the using package P”). A component no xsl:accept matches is accepted all the
+   same, with its default (“this in turn has a default that depends on the visibility of the
+   corresponding component in Q”, spec:xslt-30#visibility): private for a public or final one."
+  (some (lambda (source) (not (keywordp source)))
+        (gethash key (compile-state-component-sources state))))
+
+(defun %claim-accepted-expose-tokens (state rules claimed)
+  "Mark in CLAIMED (\"component|token\" → T, RESOLVE-EXPOSED-VISIBILITY's) every explicit token
+   of RULES that names a component STATE's package accepted from a used package with a
+   visibility other than hidden (ACCEPTED-COMPONENT-KEY-P) — not an xsl:param — so XTSE3020 is
+   not raised for it, while its visibility stays its xsl:accept's (EXPOSABLE-COMPONENTS never
+   walks it: it is not on COMPILE-STATE-COMPONENTS). spec:xslt-30#visibility (implements) “For a
+   component accepted into a package P from another package Q, the visibility of the component in
+   P (which primarily affects how it can be used in a package R that uses P) depends on the
+   visibility declared in the relevant xsl:accept or xsl:override element in P” and “In this case
+   the visibility is unaffected by any xsl:expose declaration in P” — the sentence
+   %CLAIM-OVERRIDDEN-EXPOSE-TOKENS reads for an overriding component, and XTSE3020 refuses only a
+   token that `matches no component in the containing package'. So the token matches, with no
+   effect (decision of 2026-12-07, carrying 1589(a) to accepted components; internal record of 2026-12-07 s2-cells.txt X1-X11,
+   internal record of 2026-12-07's A16). A component accepted as hidden is no component of the package, and a used
+   package's xsl:param is one `No xsl:expose element ever matches': both stay XTSE3020 (X2, X7,
+   X12, X13)."
+  (let ((params (loop for g in (compile-state-globals state)
+                      when (eq (second g) :param)
+                        collect (cl-xml-vocabularies/eqname:component-key "variable" (third g)))))
+    (maphash
+     (lambda (key sources)
+       (declare (ignore sources))
+       (when (and (accepted-component-key-p state key)
+                  (not (gethash key (compile-state-param-components state)))
+                  (not (member key params :test #'equal)))
+         (let ((kind (car key))
+               (name (component-key-name key))
+               (arity (component-key-arity key)))
+           (dolist (rule rules)
+             (destructuring-bind (component tokens visibility) rule
+               (declare (ignore visibility))
+               (when (or (equal component "*") (equal component kind))
+                 (dolist (token tokens)
+                   (when (eq (expose-token-tier token kind name arity) :explicit)
+                     (setf (gethash (format nil "~a|~a" component token) claimed) t)))))))))
+     (compile-state-component-sources state))))
+
 (defun resolve-exposed-visibility (state)
   "Apply the collected xsl:expose rules to every recorded component,
    per the precedence of §3.5.3 @visibility-precedence — the first of these that applies:
@@ -4887,8 +5809,16 @@
      5. otherwise private
 
    (the list in §3.5.3 @xsl-param-always-public has xsl:param first — always public, never
-   matched by xsl:expose — but no xsl:param is ever filed in this
-   table, so there is nothing here to exempt.)
+   matched by xsl:expose. Every non-static xsl:param IS on the component
+   list, a package's own (RECORD-STYLESHEET-PARAM-COMPONENT) and an
+   overriding one (RECORD-VISIBILITY), so the walk takes
+   EXPOSABLE-COMPONENTS, which leaves them out: a wildcard has no effect
+   on one, and an explicit token naming only a param is XTSE3020 below.
+   A component the package declares in an xsl:override is left out too —
+   its visibility is its xsl:override's, `unaffected by any xsl:expose
+   declaration' (XSLT 3.0 §3.5.3.1 Visibility of Components) — but an explicit token naming it is claimed,
+   matching with no effect (%CLAIM-OVERRIDDEN-EXPOSE-TOKENS; internal record of 2026-12-07,
+   decisions of 2026-12-07 and 2026-12-07(a)).)
 
    Two things this ordering gets right that a `last-declaration-wins`
    loop does not, both exercised by accept-A.xsl: a component's OWN
@@ -4905,10 +5835,13 @@
     (when rules
       (let* ((vis (compile-state-visibility state))
              (declared (compile-state-declared-visibility state))
-             ;; The COMPONENT LIST, not the visibility table's keys:
-             ;; those cannot represent two arities of one function name
-             ;; (see RECORD-VISIBILITY).
-             (components (reverse (compile-state-components state)))
+             ;; The COMPONENT LIST, (KIND NAME ARITY) for each component
+             ;; RECORD-VISIBILITY filed; the answer is written back under
+             ;; the same arity-bearing key (internal record of 2026-12-05: under the name
+             ;; alone, the last arity's answer stood for every arity —
+             ;; s1-cells.txt F15, F15b). Its xsl:params are left out
+             ;; (EXPOSABLE-COMPONENTS; internal record of 2026-12-07).
+             (components (exposable-components state))
              ;; "component|token" → T for every non-wildcard token that
              ;; claimed at least one component. XTSE3020 is the
              ;; complement of this set. Keyed by the rule's COMPONENT
@@ -4919,7 +5852,7 @@
              (claimed (make-hash-table :test 'equal)))
         (dolist (component-spec components)
           (destructuring-bind (kind name arity) component-spec
-            (let ((key (cl-xml-vocabularies/eqname:component-key kind name)))
+            (let ((key (cl-xml-vocabularies/eqname:component-key kind name arity)))
               (unless (and (equal kind "mode") (equal name "#default"))
                 (let ((best (make-hash-table :test 'eq)))
                   ;; Doc order, so a later rule simply overwrites an
@@ -4936,11 +5869,7 @@
                                              claimed)
                                     t)))))))
                   (let* ((exposed (gethash :explicit best))
-                         (own (gethash (if arity
-                                           (cl-xml-vocabularies/eqname:component-key
-                                             kind name arity)
-                                           key)
-                                       declared))
+                         (own (gethash key declared))
                          (answer (or exposed
                                      own
                                      (gethash :partial-wildcard best)
@@ -4965,6 +5894,12 @@
                       "XTSE3025 — xsl:expose would make ~a ~s abstract, but ~
                        it is not declared abstract" kind name))
                   (setf (gethash key vis) answer)))))))
+        ;; an explicit token naming an overridden component matches it, with
+        ;; no effect (decision of 2026-12-07(a), internal record of 2026-12-07)
+        (%claim-overridden-expose-tokens state rules claimed)
+        ;; …and one naming a component accepted from a used package, not
+        ;; hidden, the same (decision of 2026-12-07, internal record of 2026-12-07)
+        (%claim-accepted-expose-tokens state rules claimed)
         ;; XTSE3020 — every non-wildcard token must claim something.
         ;; `#unnamed`/`#default` are exempt: they name the unnamed mode,
         ;; which exists but which §3.5.3 @outside-expose-reach places outside xsl:expose's
@@ -4982,7 +5917,7 @@
                   "XTSE3020 — xsl:expose names ~s, which matches no ~a ~
                    component in this package" token component)))))))))
 
-(defun matching-accept-rule (accepts kind name &optional used-visibility)
+(defun matching-accept-rule (accepts kind name &optional used-visibility arity)
   "The xsl:accept rule governing KIND|NAME, or NIL. TOKENS arrive
    pre-split — see PARSE-ACCEPT-RULES.
 
@@ -4996,13 +5931,16 @@
    matching\" (XTSE3040's own proviso), so it cannot win. Until
    2026-09-26 the first rule in document order won regardless — harmless
    while a hidden acceptance changed nothing; once it did, accept-009/010
-   (`p:*' hidden, then `*:v2' private) lost `$p:v2'."
+   (`p:*' hidden, then `*:v2' private) lost `$p:v2'. ARITY, for a
+   function, holds an `#arity' token to its own arity
+   (COMPONENT-NAME-MATCH-TIER): without it (until internal record of 2026-12-05) `p:f#1'
+   accepted as hidden hid p:f#2 as well (s1-cells.txt F8)."
   (let ((best nil) (best-rank -1))
     (loop for rule in accepts
           do (destructuring-bind (component tokens visibility) rule
                (when (or (equal component "*") (equal component kind))
                  (dolist (token tokens)
-                   (let* ((tier (component-name-match-tier token name))
+                   (let* ((tier (component-name-match-tier token name arity))
                           (rank (case tier (:explicit 2) (:partial-wildcard 1) (:full-wildcard 0))))
                      (when (and rank
                                 (or (eq tier :explicit)
@@ -5211,20 +6149,27 @@
                     (progn (write-char c out) (setf prev-space nil))))))))
 
 (defun same-sequence-type-p (a b)
-  "Both absent, or the SAME SequenceType. An absent declared type
-   defaults to `item()*` per §3.5.3.3, so two absents agree and
-   absent-vs-present is a genuine difference.
+  "A and B are the SAME SequenceType, an absent one (NIL) read as
+   `item()*`. spec:xslt-30#package-overriding-components says so for a
+   function: “The declared types of the arguments (defaulting to item()*)
+   are pairwise identical”, “The declared return types (defaulting to
+   item()*) are identical”; decision of 2026-12-07 (internal record of 2026-12-07 F4 and its question 1)
+   applies the one rule to templates' return and parameter types and to
+   global variables (“Their declared types are identical”), whose text
+   names no default. Until internal record of 2026-12-07 an absent type agreed only with
+   another absent one, so `as=\"item()*\"` against no `as` was XTSE3070 —
+   the docstring's own first half contradicted its second.
 
    Compares the PARSED types (T-A2 item 3). It used to compare
    whitespace-collapsed strings, which raised XTSE3070 for
    `element()` against `element(*)` and for `item()*` against
    `item() *` — one type, two legal spellings. See
    PARSE-SEQUENCE-TYPE. A and B are as= STRINGS; the context-item rule,
-   whose types are compiled IR, asks SAME-CONTEXT-ITEM-TYPE-P (internal record plan-0084
+   whose types are compiled IR, asks SAME-CONTEXT-ITEM-TYPE-P (internal record of 2026-11-05
    S2)."
-  (if (and (null a) (null b))
-      t
-      (and a b (equal (parse-sequence-type a) (parse-sequence-type b)))))
+  (or (and (null a) (null b))
+      (equal (parse-sequence-type (or a "item()*"))
+             (parse-sequence-type (or b "item()*")))))
 
 (defun union-member-qnames (name vocabs)
   "The member types' QNames of the union type NAME (`Q{uri}local' or
@@ -5252,7 +6197,15 @@
    types is different\" (override-v-005's u2 = union(time, dateTime,
    date) overriding u1 = union(date, time, dateTime); override-f-031).
    A is resolved in the OVERRIDING package's imported schemas, B in
-   USED's; the occurrence indicators must agree."
+   USED's; the occurrence indicators must agree.
+
+   AS THEY STAND ONCE THE WALK IS OVER (internal record of 2026-12-06 item 2, internal record of 2026-12-05's S6r):
+   an xsl:override is checked when its xsl:use-package is walked, and an
+   xsl:import-schema after it is not in yet. So while the declarations are
+   incomplete, an A that names no union there yet beside a B that is one is
+   not judged now: it is filed (COMPILE-STATE-PENDING-OVERRIDE-TYPES) with
+   the element in hand and answered T, and JUDGE-PENDING-OVERRIDE-TYPES asks
+   again after the walk — XTSE3070 then if the identity still fails."
   (or (same-sequence-type-p a b)
       (flet ((split (s)
                (let* ((s (string-trim " " (or s "")))
@@ -5262,11 +6215,33 @@
         (multiple-value-bind (na oa) (split a)
           (multiple-value-bind (nb ob) (split b)
             (and (eql oa ob)
-                 (let ((ma (union-member-qnames na (and (boundp '*compile-state*) *compile-state*
-                                            (compile-state-imported-schemas *compile-state*))))
-                       (mb (union-member-qnames nb (xslt-stylesheet-imported-schemas used))))
-                   (and ma mb
-                        (null (set-exclusive-or ma mb :test #'equal))))))))))
+                 (let* ((state (and (boundp '*compile-state*) *compile-state*))
+                        (ma (union-member-qnames na (and state (compile-state-imported-schemas state))))
+                        (mb (union-member-qnames nb (xslt-stylesheet-imported-schemas used))))
+                   (cond ((and ma mb)
+                          (null (set-exclusive-or ma mb :test #'equal)))
+                         ;; not judged until the walk is over
+                         ((and mb (null ma) state (not *declarations-complete*))
+                          (push (list a b used *compile-element*)
+                                (compile-state-pending-override-types state))
+                          t)
+                         (t nil)))))))))
+
+(defun judge-pending-override-types (state)
+  "XTSE3070 for each type identity IDENTICAL-OVERRIDE-TYPES-P left to the end
+   of STATE's walk (COMPILE-STATE-PENDING-OVERRIDE-TYPES), now that every
+   xsl:import-schema of the package is in — XSLT 3.0 §3.5.3.3 Overriding
+   Components from a Used Package: two plain union types are identical when
+   they have the same set of member types, whichever declaration the
+   overriding package imported them by (internal record of 2026-12-06 item 2)."
+  (dolist (pending (reverse (compile-state-pending-override-types state)))
+    (destructuring-bind (a b used element) pending
+      (let ((*compile-element* element))
+        (unless (identical-override-types-p a b used)
+          (xslt-compile-error
+           "XTSE3070 — an overriding component declares type ~s but the overridden one declares ~s, ~
+            a different type once every xsl:import-schema is in"
+           a b))))))
 
 (defun override-template-params (decl)
   "DECL's xsl:param children as (name tunnel-p as-type required-p),
@@ -5286,7 +6261,7 @@
    FN:MESSAGE-EQNAME, so Q{}t for a template in no namespace and Q{urn:t}t
    for one in urn:t. Anything else as it prints. XTSE3070's template
    messages wrote the symbol with ~S, `overriding template
-   |com.afluentlife.no-namespace|::|t|', until internal record plan-0088 S5 (internal record plan-0084 Q2)."
+   |com.afluentlife.no-namespace|::|t|', until internal record of 2026-11-05 S5 (internal record of 2026-11-05 Q2)."
   (if (and name (symbolp name))
       (cl-xml-vocabularies/fn:message-eqname (cl-xml-vocabularies/eqname:name-uri name)
                                              (symbol-name name))
@@ -5338,7 +6313,7 @@
    equivalent to one that specifies use=\"optional\" and as=\"item()\".'
    So no type is item(), and element() is element(*) (one type, two
    spellings, as SAME-SEQUENCE-TYPE-P has it for as= strings). Until
-   internal record plan-0084 S2 the check asked SAME-SEQUENCE-TYPE-P, which parses as=
+   internal record of 2026-11-05 S2 the check asked SAME-SEQUENCE-TYPE-P, which parses as=
    STRINGS, so two typed context items raised an internal TYPE-ERROR, and
    no type against as=\"item()\" was XTSE3070."
   (flet ((key (type)
@@ -5367,7 +6342,9 @@
                       (nav:child-nodes decl)))
          (here-ci (if ci (cdr (compile-context-item-decl ci)) (list nil :optional)))
          (here-type (first here-ci))
-         (here-use (second here-ci))
+         ;; use= omitted is optional, as for the overridden template
+         ;; (internal record of 2026-12-05 C1)
+         (here-use (or (second here-ci) :optional))
          (there-type (xslt-template-context-item-type base))
          (there-use (xslt-template-context-item-use base)))
     (unless (eq here-use there-use)
@@ -5376,9 +6353,9 @@
          use=~(~a~) but the overridden one has ~(~a~)"
         (message-component-name name) here-use there-use))
     ;; the IR's identity, no type being item() (SAME-CONTEXT-ITEM-TYPE-P,
-    ;; internal record plan-0084 S2)
+    ;; internal record of 2026-11-05 S2)
     (unless (same-context-item-type-p here-type there-type)
-      ;; each type through the message door (internal record plan-0079 S2), no type
+      ;; each type through the message door (internal record of 2026-11-04 S2), no type
       ;; being the REC's as="item()"
       (xslt-compile-error
         "XTSE3070 — overriding template ~a declares an xsl:context-item ~
@@ -5427,6 +6404,62 @@
                     (equal (and n (resolve-variable-name n c)) pname))))
            (nav:child-nodes decl)))
 
+(defun check-override-attribute-set-streamable (decl name used)
+  "XTSE3070's attribute-set rule for the xsl:override child DECL, overriding attribute set
+   NAME of USED: spec:xslt-30#package-overriding-components “If the overridden attribute set
+   specifies streamable=\"yes\" then the overriding attribute set also specifies
+   streamable=\"yes\"”. The overridden set specifies it when any of its declarations does
+   (XSLT-ATTRIBUTE-SET-STREAMABLE). internal record of 2026-12-07 (decision of 2026-12-07; internal record of 2026-12-07 F6)."
+  (let ((base (gethash name (or (xslt-stylesheet-attribute-sets used)
+                                (make-hash-table :test 'equal)))))
+    (when (and (some #'xslt-attribute-set-streamable base)
+               (not (xsl-yes-p (attr-value decl nil "streamable"))))
+      (xslt-compile-error
+        "XTSE3070 — overriding attribute set ~a does not specify streamable=\"yes\", ~
+         which the overridden one does"
+        (message-component-name name)))))
+
+(defun check-override-function-signature (decl name used as)
+  "XTSE3070's function rules for the xsl:override child DECL, overriding function NAME of USED,
+   AS its canonical return type (CHECK-OVERRIDE-SIGNATURE cites the rule): the return type identical, the
+   effective new-each-time the same (CHECK-OVERRIDE-NEW-EACH-TIME; override-f-021), the same
+   number of arguments and each argument's type identical (IDENTICAL-OVERRIDE-TYPES-P; an absent
+   `as' is item()*, decision of 2026-12-07). NIL, checking nothing, when USED has no function of NAME and
+   DECL's arity. CHECK-OVERRIDE-SIGNATURE's function clause, extracted whole by internal record of 2026-12-08 (the
+   complexity ratchet)."
+  (let* ((params (loop for c in (nav:child-nodes decl)
+                       when (xsl-element-p c "param")
+                         collect (canonical-as-type (attr-value c nil "as") c)))
+         ;; The overridden function is the one of the same name AND
+         ;; arity (XSLT 3.0 §10.3.4 Visibility and Overriding of
+         ;; Functions), its FUNCTION-KEY entry. The bare name, which
+         ;; this read until internal record of 2026-12-05, holds the last-filed arity,
+         ;; so overriding f#1 beside f#2 compared against f#2 and
+         ;; was XTSE3070 (internal record of 2026-12-05's X10; s1-cells.txt F5).
+         (base (or (gethash (cl-xml-vocabularies/eqname:function-key name (length params))
+                            (xslt-stylesheet-user-functions used))
+                   (return-from check-override-function-signature nil))))
+    (unless (identical-override-types-p as (xslt-function-return-type base) used)
+      (xslt-compile-error
+        "XTSE3070 — overriding function ~a declares return type ~s but ~
+         the overridden one declares ~s"
+        (cl-xml-vocabularies/eqname:name-string name) as (xslt-function-return-type base)))
+    (check-override-new-each-time decl name base)
+    (let ((base-types (mapcar #'cdr (xslt-function-params base))))
+      (unless (= (length params) (length base-types))
+        (xslt-compile-error
+          "XTSE3070 — overriding function ~a takes ~d argument~:p, the ~
+           overridden one takes ~d"
+          (cl-xml-vocabularies/eqname:name-string name) (length params) (length base-types)))
+      (loop for got in params
+            for want in base-types
+            for i from 1
+            unless (identical-override-types-p got want used)
+              do (xslt-compile-error
+                   "XTSE3070 — overriding function ~a: argument ~d is ~
+                    declared ~s but the overridden one declares ~s"
+                   (cl-xml-vocabularies/eqname:name-string name) i got want)))))
+
 (defun check-override-signature (decl kind name used)
   "XTSE3070 — the overriding component's signature must be compatible
    with the overridden one's (§3.5.3.3 @same-interface: 'present the same interface to
@@ -5437,8 +6470,10 @@
    - FUNCTION: argument types pairwise identical, return type
      identical, and the effective new-each-time the same
      (*FUNCTION-NEW-EACH-TIME*; override-f-021). Streamability is
-     not modelled.
+     not modelled. CHECK-OVERRIDE-FUNCTION-SIGNATURE.
    - VARIABLE: declared types identical.
+   For every kind an absent `as` is `item()*` (SAME-SEQUENCE-TYPE-P;
+   decision of 2026-12-07, one rule for functions, templates and variables).
    - TEMPLATE, §3.5.3.3's @five-rules-less-one five rules less one: every non-tunnel
      parameter of the overridden template has a same-named NON-TUNNEL
      parameter here with an identical required type and the same
@@ -5449,36 +6484,29 @@
      gained its AS-TYPE slot on 2026-09-06 and this check followed on
      2026-10-06 (XSLT30TS error-3070a: as=\"xs:integer\" over an
      overridden template with no `as').
-   - ATTRIBUTE-SET: its one rule is about `streamable`, which is not
-     modelled at all. Not checked."
+   - ATTRIBUTE-SET: its one rule, spec:xslt-30#package-overriding-components
+     “If the overridden attribute set specifies streamable=\"yes\" then
+     the overriding attribute set also specifies streamable=\"yes\"”
+     (internal record of 2026-12-07, decision of 2026-12-07; until then not checked, internal record of 2026-12-07 F6).
+     The overridden set specifies it when any of its declarations does
+     (XSLT-ATTRIBUTE-SET-STREAMABLE).
+
+   A KNOWN DEPARTURE, booked (decision of 2026-12-07, decision of 2026-12-06(b)): the
+   function rule's streamability half is not built —
+   spec:xslt-30#package-overriding-components “If the overridden function
+   specifies streamable=\"yes\" then the overriding function also
+   specifies streamable=\"yes\", and in addition, it has the same posture
+   and sweep as the function that it overrides”. An override that drops a
+   function's streamable=\"yes\", or changes its posture or sweep,
+   compiles. (XSLT 3.0's xsl:function has no streamable attribute: its
+   declared category is streamability=, so the rule is read as that
+   attribute and the posture and sweep it implies.) It waits for the
+   streamability analysis to expose a function's declared posture and
+   sweep to this check (internal record of 2026-12-07 REPORT.md)."
   (let ((as (canonical-as-type (attr-value decl nil "as") decl)))
     (cond
       ((equal kind "function")
-       (let ((base (or (gethash name (xslt-stylesheet-user-functions used))
-                       (return-from check-override-signature nil)))
-             (params (loop for c in (nav:child-nodes decl)
-                           when (xsl-element-p c "param")
-                             collect (canonical-as-type (attr-value c nil "as") c))))
-         (unless (identical-override-types-p as (xslt-function-return-type base) used)
-           (xslt-compile-error
-             "XTSE3070 — overriding function ~a declares return type ~s but ~
-              the overridden one declares ~s"
-             (cl-xml-vocabularies/eqname:name-string name) as (xslt-function-return-type base)))
-         (check-override-new-each-time decl name base)
-         (let ((base-types (mapcar #'cdr (xslt-function-params base))))
-           (unless (= (length params) (length base-types))
-             (xslt-compile-error
-               "XTSE3070 — overriding function ~a takes ~d argument~:p, the ~
-                overridden one takes ~d"
-               (cl-xml-vocabularies/eqname:name-string name) (length params) (length base-types)))
-           (loop for got in params
-                 for want in base-types
-                 for i from 1
-                 unless (identical-override-types-p got want used)
-                   do (xslt-compile-error
-                        "XTSE3070 — overriding function ~a: argument ~d is ~
-                         declared ~s but the overridden one declares ~s"
-                        (cl-xml-vocabularies/eqname:name-string name) i got want)))))
+       (check-override-function-signature decl name used as))
       ((equal kind "variable")
        (let ((base (find name (xslt-stylesheet-globals used)
                          :key #'third :test #'equal)))
@@ -5487,6 +6515,8 @@
              "XTSE3070 — overriding variable ~a declares type ~s but the ~
               overridden one declares ~s"
              (cl-xml-vocabularies/eqname:name-string name) as (fifth base)))))
+      ((equal kind "attribute-set")
+       (check-override-attribute-set-streamable decl name used))
       ((equal kind "template")
        (let ((base (gethash name (xslt-stylesheet-named-templates used))))
          (when base
@@ -5518,6 +6548,28 @@
                        "XTSE3070 — overriding template ~a: parameter ~a ~
                         disagrees with the overridden one on required="
                        (message-component-name name) (message-component-name pname)))))))))))))
+
+(defun override-target-key (decl)
+  "The key, in the used package's visibility table, of the component the
+   xsl:override child DECL overrides — COMPONENT-KEY's, with a function's
+   ARITY its xsl:param count (XSLT 3.0 §10.3.4 Visibility and Overriding of
+   Functions: \"a stylesheet function with the same expanded QName and arity
+   in the package referenced\") — or NIL for a child that names no component.
+   Its name is resolved as the used package filed it: a variable under its
+   RAW spelling (RESOLVE-VARIABLE-NAME), every other kind canonical, each
+   against DECL's own in-scope bindings. CHECK-OVERRIDE-TARGET's and
+   OVERRIDDEN-COMPONENT-VISIBILITY's one key."
+  (let* ((kind (override-component-kind (nav:local-name decl)))
+         (raw-name (and kind (attr-value decl nil "name"))))
+    (when raw-name
+      (cl-xml-vocabularies/eqname:component-key
+       kind
+       (if (equal kind "variable")
+           (resolve-variable-name raw-name decl)
+           (resolve-component-name raw-name decl))
+       (and (equal kind "function")
+            (count-if (lambda (c) (xsl-element-p c "param"))
+                      (nav:child-nodes decl)))))))
 
 (defun check-override-target (decl used)
   "XTSE3058 and XTSE3060 for one xsl:override child, plus XTSE3070 via
@@ -5576,7 +6628,11 @@
     ;; No name = a match-only template rule, which §3.5.4 handles
     ;; separately and which has no symbolic identity to check.
     (when (and kind name)
-      (let ((visibility (gethash (cl-xml-vocabularies/eqname:component-key kind name)
+      ;; A function is named with its ARITY, its xsl:param count (XSLT 3.0
+      ;; §10.3.4 Visibility and Overriding of Functions: \"a stylesheet
+      ;; function with the same expanded QName and arity in the package
+      ;; referenced\"), the key RECORD-VISIBILITY filed it under.
+      (let ((visibility (gethash (override-target-key decl)
                                  (or (xslt-stylesheet-visibility used)
                                      (make-hash-table :test 'equal)))))
         (unless visibility
@@ -5590,6 +6646,50 @@
              used package is ~(~a~); only a public or abstract component may ~
              be overridden" kind (cl-xml-vocabularies/eqname:name-string name) visibility))
         (check-override-signature decl kind name used)))))
+
+(defun overridden-component-visibility (elem)
+  "The visibility, in the used package, of the component overridden by the
+   xsl:override child that contains (or is) the stylesheet element ELEM, or
+   NIL when ELEM is in no such child. Read from the DOM and the package
+   library, so a static check that meets a reference to xsl:original with its
+   element can ask what that reference names without carrying the override
+   to it."
+  (let ((decl (loop for n = elem then (nav:parent-node n)
+                    while (and n (eq (nav:node-type n) :element))
+                    when (let ((p (nav:parent-node n)))
+                           (and p (eq (nav:node-type p) :element)
+                                (xsl-element-p p "override")))
+                      return n)))
+    (when decl
+      (let* ((use (nav:parent-node (nav:parent-node decl)))
+             (used (and use (eq (nav:node-type use) :element)
+                        (xsl-element-p use "use-package")
+                        (find-package-in-library (attr-value use nil "name")
+                                                 (attr-value use nil "package-version"))))
+             (key (override-target-key decl)))
+        (and used key
+             (gethash key (or (xslt-stylesheet-visibility used)
+                              (make-hash-table :test 'equal))))))))
+
+(defun refuse-original-of-abstract (elem what)
+  "XTSE3075 when the reference to xsl:original at the stylesheet element ELEM
+   (WHAT names its form, for the message) stands in an overriding declaration
+   whose overridden component is abstract.
+   spec:xslt-30#err-XTSE3075 (implements) “It is a static error to use the component reference xsl:original when the overridden component has visibility=\"abstract\".”
+   Called where each kind's reference is met at compile time: a function's
+   static call or named reference (CHECK-FUNCTION-REFERENCES, through
+   CHECK-XSL-ORIGINAL-FUNCTION-REFERENCE), a template's
+   xsl:call-template (CHECK-TEMPLATE-REFERENCES), an attribute set's
+   use-attribute-sets (CHECK-ATTRIBUTE-SET-REFERENCES, OVERRIDE-ATTRIBUTE-SET)
+   and a variable's $xsl:original (OVERRIDE-GLOBAL). Until internal record of 2026-12-06 none
+   was: the reference reached the abstract original at run time (XTDE3052),
+   or nothing when it was not evaluated (s1-cells.txt F11b, F11s, O-*)."
+  (when (eq (overridden-component-visibility elem) :abstract)
+    (let ((*compile-element* elem))
+      (xslt-compile-error
+       "XTSE3075 — ~a refers to xsl:original, and the component it overrides is ~
+        abstract in the used package (XSLT 3.0 §3.5.3.4)"
+       what))))
 
 (defun substitute-original-variable (ir hidden)
   "IR with every reference to the variable xsl:original renamed to
@@ -5886,6 +6986,11 @@
     ;; the variable this replaces — INSTALL-ORIGINAL-GLOBAL
     ;; files it under a hidden name and rewrites the
     ;; reference, BEFORE the replacement below drops it.
+    ;; XTSE3075 when the initializer reads `$xsl:original' (the reference
+    ;; SUBSTITUTE-ORIGINAL-VARIABLE rewrites) and the original is abstract
+    (let ((probe (make-symbol "PROBE")))
+      (when (%tree-contains-p (substitute-original-variable (fourth global) probe) probe)
+        (refuse-original-of-abstract decl "$xsl:original")))
     (let ((original (find vname (xslt-stylesheet-globals clone)
                           :key #'third :test #'equal)))
       ;; Not for an ABSTRACT original: it has no body to
@@ -5903,6 +7008,9 @@
                 (remove vname (xslt-stylesheet-globals clone)
                         :key #'third :test #'equal)))
     (push global (compile-state-globals state))
+    ;; evaluated in CLONE's globals pass, its as= naming THIS package's
+    ;; types (override-v-005's `u2'): SCOPE-OVERRIDE-CLONES (internal record of 2026-12-05 C3)
+    (pushnew clone (compile-state-override-clones state) :test #'eq)
     ;; :OVERRIDE — see the function branch above.
     (record-visibility state "variable" vname decl nil
                        :override)))
@@ -5921,6 +7029,8 @@
   ;; in its use-attribute-sets is the replaced set.
   (let* ((aset (compile-attribute-set decl))
          (aname (xslt-attribute-set-name aset)))
+    (when (member +xsl-original-name+ (xslt-attribute-set-use-sets aset))
+      (refuse-original-of-abstract decl "xsl:attribute-set use-attribute-sets"))
     ;; (set . clone): APPLY-ATTRIBUTE-SETS resolves the
     ;; original's own use-attribute-sets chain in the
     ;; library's table (override-as-002 reaches as-private
@@ -5964,61 +7074,277 @@
                 kind raw arity))
             (setf (gethash key seen) t)))))))
 
-(defun rehome-through-nested-clones (clone)
-  "An override reaching THROUGH a middle package (override-t-003a): the
-   principal overrides `t-abstract' in its clone of M, but M's own
-   components are homed in the clone of B that M made when IT compiled
-   (M's override `t' calls `t-abstract' there, where it is still
-   abstract). So for each such home H of CLONE's named templates that
-   also holds a name this package overrode, H is copied — its named
-   table with the override installed, its visibility table with that
-   name public — and CLONE's templates homed in H are re-homed, as
-   copies, in the copy. One level: the depth the suite exercises.
-   The overriding templates are those homed in CLONE itself
-   (OVERRIDE-TEMPLATE homes them there)."
-  (let* ((named (xslt-stylesheet-named-templates clone))
-         (overridden (and named
-                          (loop for k being the hash-keys of named using (hash-value v)
-                                when (eq (xslt-template-home v) clone) collect k)))
-         (remap (make-hash-table :test 'eq)))
-    (when overridden
-      (maphash (lambda (k tmpl)
-                 (declare (ignore k))
-                 (let ((h (xslt-template-home tmpl)))
-                   (when (and (xslt-stylesheet-p h) (not (eq h clone)) (not (gethash h remap))
-                              (xslt-stylesheet-named-templates h)
-                              (some (lambda (n) (gethash n (xslt-stylesheet-named-templates h)))
-                                    overridden))
-                     (let ((h2 (copy-xslt-stylesheet h))
-                           (tbl (make-hash-table :test 'equal))
-                           (vis (make-hash-table :test 'equal)))
-                       (maphash (lambda (k v) (setf (gethash k tbl) v)) (xslt-stylesheet-named-templates h))
-                       (when (xslt-stylesheet-visibility h)
-                         (maphash (lambda (k v) (setf (gethash k vis) v)) (xslt-stylesheet-visibility h)))
-                       (dolist (n overridden)
-                         (when (gethash n tbl)
-                           (setf (gethash n tbl) (gethash n named)
-                                 (gethash (cl-xml-vocabularies/eqname:component-key "template" n) vis)
-                                 :public)))
-                       (setf (xslt-stylesheet-named-templates h2) tbl
-                             (xslt-stylesheet-visibility h2) vis
-                             (gethash h remap) h2)))))
-               named)
-      (maphash (lambda (k tmpl)
-                 (let ((h2 (gethash (xslt-template-home tmpl) remap)))
-                   (when h2
-                     ;; A copy is a stranger to the side tables: an
-                     ;; override re-homed here (the middle package's `t')
-                     ;; kept neither its xsl:original nor its declaring
-                     ;; package (CARRY-COMPONENT-RECORDS).
-                     (let ((copy (carry-component-records tmpl (copy-xslt-template tmpl))))
-                       (setf (xslt-template-home copy) h2
-                             (gethash k named) copy)))))
-               named))))
+(defstruct (rehome-pass (:copier nil) (:predicate nil))
+  "What the steps of one REHOME-THROUGH-NESTED-CLONES share: CLONE, the used package's clone the
+   overrides were installed in; REPLACEMENTS, its entries that are not the used package's, each
+   (TABLE KEY NEW OLD VIS-KEY) (REHOME-OVERRIDE-REPLACEMENTS); MEMO, each home already visited to
+   the home its components now run in (REHOME-REMAP). Until internal record of 2026-12-08 these were the closure of
+   that function's local functions; hoisted, each step named, for the complexity ratchet."
+  clone
+  replacements
+  (memo (make-hash-table :test 'eq)))
+
+(defun rehome-table-diffs (table clone-table used-table vis-key-of)
+  "The entries of CLONE-TABLE that are not USED-TABLE's under the same key, each
+   (TABLE KEY NEW OLD VIS-KEY), VIS-KEY by (VIS-KEY-OF KEY NEW); NIL when CLONE-TABLE is."
+  (when clone-table
+    (loop for k being the hash-keys of clone-table using (hash-value v)
+          for old = (and used-table (gethash k used-table))
+          unless (eq v old)
+            collect (list table k v old (funcall vis-key-of k v)))))
+
+(defun rehome-override-replacements (clone used)
+  "What APPLY-OVERRIDES installed in CLONE in place of USED's components: every entry of CLONE's
+   function, named-template and attribute-set tables and of its globals that is not USED's, each
+   (TABLE KEY NEW OLD VIS-KEY), TABLE one of :FUNCTIONS :NAMED :ASETS :GLOBALS and VIS-KEY its
+   key in a visibility table."
+  (append
+   (rehome-table-diffs :functions (xslt-stylesheet-user-functions clone)
+                       (xslt-stylesheet-user-functions used)
+                       (lambda (k v) (declare (ignore k))
+                         (cl-xml-vocabularies/eqname:component-key
+                          "function" (xslt-function-name v) (length (xslt-function-params v)))))
+   (rehome-table-diffs :named (xslt-stylesheet-named-templates clone)
+                       (xslt-stylesheet-named-templates used)
+                       (lambda (k v) (declare (ignore v))
+                         (cl-xml-vocabularies/eqname:component-key "template" k)))
+   (rehome-table-diffs :asets (xslt-stylesheet-attribute-sets clone)
+                       (xslt-stylesheet-attribute-sets used)
+                       (lambda (k v) (declare (ignore v))
+                         (cl-xml-vocabularies/eqname:component-key "attribute-set" k)))
+   (loop for g in (xslt-stylesheet-globals clone)
+         for old = (find (third g) (xslt-stylesheet-globals used) :key #'third :test #'equal)
+         unless (eq g old)
+           collect (list :globals (third g) g old
+                         (cl-xml-vocabularies/eqname:component-key "variable" (third g))))))
+
+(defun rehome-home-of (table x)
+  "The home of X, an entry of TABLE (:FUNCTIONS :NAMED :RULES :ASETS :GLOBALS): the compiled
+   stylesheet its references bind in, or NIL. An attribute set's entry is its list of
+   declarations, homed by the first."
+  (case table
+    (:functions (xslt-function-home x))
+    ((:named :rules) (xslt-template-home x))
+    (:asets (and (consp x) (xslt-attribute-set-home (first x))))
+    (:globals (sixth x))))
+
+(defun rehome-rehomed (table x h2)
+  "A copy of X, an entry of TABLE, homed in H2, its side tables carried
+   (CARRY-COMPONENT-RECORDS)."
+  (ecase table
+    (:functions (let ((c (carry-component-records x (copy-xslt-function x))))
+                  (setf (xslt-function-home c) h2) c))
+    ((:named :rules) (let ((c (carry-component-records x (copy-xslt-template x))))
+                       (setf (xslt-template-home c) h2) c))
+    (:asets (mapcar (lambda (d) (let ((c (copy-xslt-attribute-set d)))
+                                  (setf (xslt-attribute-set-home c) h2) c))
+                    x))
+    (:globals (append (subseq x 0 5) (list h2) (nthcdr 6 x)))))
+
+(defun rehome-same-lineage-p (table x old h)
+  "True when X, H's entry in TABLE, is the component OLD (the used package's entry) came from:
+   the same object, a copy homed where OLD is, or H's own original (homed nowhere) of a copy
+   homed in H."
+  (or (eq x old)
+      (let ((old-home (and old (rehome-home-of table old)))
+            (x-home (rehome-home-of table x)))
+        (and (xslt-stylesheet-p old-home)
+             (or (eq x-home old-home)
+                 (and (null x-home) (eq old-home h)))))))
+
+(defun rehome-remap (pass h)
+  "The home H's components now run in, for the REHOME-PASS PASS: H itself when it is not a
+   compiled stylesheet or is the clone, else H's copy with the replacements installed
+   (REHOME-COPY), made once (the memo). A cycle answers H itself."
+  (let ((memo (rehome-pass-memo pass)))
+    (cond ((not (xslt-stylesheet-p h)) h)
+          ((eq h (rehome-pass-clone pass)) h)
+          ((nth-value 1 (gethash h memo)) (gethash h memo))
+          (t (setf (gethash h memo) h) ; a cycle answers H itself
+             (setf (gethash h memo) (rehome-copy pass h))))))
+
+(defun rehome-entries (h)
+  "Every (TABLE . X) H holds: its function, named-template and attribute-set table entries, its
+   globals and its template rules."
+  (let ((out '()))
+    (loop for (table . get) in (list (cons :functions #'xslt-stylesheet-user-functions)
+                                     (cons :named #'xslt-stylesheet-named-templates)
+                                     (cons :asets #'xslt-stylesheet-attribute-sets))
+          for tbl = (funcall get h)
+          when tbl do (maphash (lambda (k v) (declare (ignore k)) (push (cons table v) out)) tbl))
+    (dolist (g (xslt-stylesheet-globals h)) (push (cons :globals g) out))
+    (dolist (r (xslt-stylesheet-templates h)) (push (cons :rules r) out))
+    out))
+
+(defun rehome-lineage-matches (pass h)
+  "The replacements of PASS whose entry in H is of the same lineage (REHOME-SAME-LINEAGE-P),
+   each (X TABLE KEY NEW OLD VIS-KEY), X being H's entry."
+  (loop for rep in (rehome-pass-replacements pass)
+        for (table key nil old) = rep
+        for x = (if (eq table :globals)
+                    (find key (xslt-stylesheet-globals h) :key #'third :test #'equal)
+                    (let ((tbl (ecase table
+                                 (:functions (xslt-stylesheet-user-functions h))
+                                 (:named (xslt-stylesheet-named-templates h))
+                                 (:asets (xslt-stylesheet-attribute-sets h)))))
+                      (and tbl (gethash key tbl))))
+        when (and x (rehome-same-lineage-p table x old h))
+          collect (cons x rep)))
+
+(defun rehome-target (pass vh h h2)
+  "Where an entry of H homed in VH now runs, H being copied to H2: H2 for H's own, the remap of
+   any other stylesheet home (REHOME-REMAP), VH itself otherwise."
+  (cond ((eq vh h) h2)
+        ((xslt-stylesheet-p vh) (rehome-remap pass vh))
+        (t vh)))
+
+(defun rehome-moves-p (pass h)
+  "True when a component H holds is homed further down, in a home that moves (REHOME-REMAP
+   answers another)."
+  (some (lambda (e)
+          (let ((vh (rehome-home-of (car e) (cdr e))))
+            (and (xslt-stylesheet-p vh) (not (eq vh h))
+                 (not (eq vh (rehome-remap pass vh))))))
+        (rehome-entries h)))
+
+(defun rehome-copy-table (tbl)
+  "A fresh hash table with TBL's test and entries, or NIL when TBL is."
+  (and tbl (let ((new (make-hash-table :test (hash-table-test tbl))))
+             (maphash (lambda (k v) (setf (gethash k new) v)) tbl)
+             new)))
+
+(defun rehome-install (table key new vis-key fns named asets vis)
+  "Install NEW under KEY in the copied table TABLE names (FNS, NAMED or ASETS), and make it
+   public in the copied visibility table VIS where it was abstract (override-t-003a's
+   `t-abstract')."
+  (setf (gethash key (ecase table (:functions fns) (:named named) (:asets asets)))
+        new)
+  (when (and vis (eq (gethash vis-key vis) :abstract))
+    (setf (gethash vis-key vis) :public)))
+
+(defun rehome-table-unless-installed (pass table tbl installed h h2)
+  "Re-home, in place, every entry of TBL (H's TABLE, copied for H2) that is not one of INSTALLED
+   (the replacements, CLONE's, homed where they are) and whose home moves (REHOME-TARGET)."
+  (when tbl
+    (loop for k being the hash-keys of tbl using (hash-value v)
+          unless (member v installed :test #'eq)
+            do (let* ((vh (rehome-home-of table v)) (vh2 (rehome-target pass vh h h2)))
+                 (unless (eq vh vh2)
+                   (setf (gethash k tbl) (rehome-rehomed table v vh2)))))))
+
+(defun rehome-build-copy (pass h matches)
+  "H's copy H2, recorded in PASS's memo first: MATCHES (REHOME-LINEAGE-MATCHES) installed in
+   copies of H's tables, then every other component re-homed where its home moves — the tables,
+   then the template rules, then the globals, in that order (each REHOME-TARGET may copy a home
+   further down)."
+  (let* ((h2 (copy-xslt-stylesheet h))
+         (fns (rehome-copy-table (xslt-stylesheet-user-functions h)))
+         (named (rehome-copy-table (xslt-stylesheet-named-templates h)))
+         (asets (rehome-copy-table (xslt-stylesheet-attribute-sets h)))
+         (vis (rehome-copy-table (xslt-stylesheet-visibility h)))
+         (globals (copy-list (xslt-stylesheet-globals h)))
+         (installed '()))
+    (setf (gethash h (rehome-pass-memo pass)) h2)
+    (loop for (x table key new nil vis-key) in matches
+          do (push new installed)
+             (if (eq table :globals)
+                 (setf globals (substitute new x globals :test #'eq))
+                 (rehome-install table key new vis-key fns named asets vis)))
+    ;; the installed replacements are CLONE's, homed where they are
+    (rehome-table-unless-installed pass :functions fns installed h h2)
+    (rehome-table-unless-installed pass :named named installed h h2)
+    (rehome-table-unless-installed pass :asets asets installed h h2)
+    (let ((rules (mapcar (lambda (r) (let ((rh2 (rehome-target pass (xslt-template-home r) h h2)))
+                                       (if (eq rh2 (xslt-template-home r)) r (rehome-rehomed :rules r rh2))))
+                         (xslt-stylesheet-templates h))))
+      (setf (xslt-stylesheet-user-functions h2) fns
+            (xslt-stylesheet-named-templates h2) named
+            (xslt-stylesheet-attribute-sets h2) asets
+            (xslt-stylesheet-visibility h2) vis
+            (xslt-stylesheet-globals h2)
+            (mapcar (lambda (g) (if (member g installed :test #'eq) g
+                                    (let ((gh2 (rehome-target pass (sixth g) h h2)))
+                                      (if (eq gh2 (sixth g)) g (rehome-rehomed :globals g gh2)))))
+                    globals))
+      (unless (every #'eq rules (xslt-stylesheet-templates h))
+        (setf (xslt-stylesheet-templates h2) rules
+              (xslt-stylesheet-template-table h2) (build-template-table rules))))
+    h2))
+
+(defun rehome-copy (pass h)
+  "H itself when nothing in it changes — no replacement of its lineage (REHOME-LINEAGE-MATCHES)
+   and no component homed further down that moves (REHOME-MOVES-P) — else its copy with the
+   replacements installed and everything re-homed (REHOME-BUILD-COPY)."
+  (let ((matches (rehome-lineage-matches pass h)))
+    (if (and (null matches) (not (rehome-moves-p pass h)))
+        h
+        (rehome-build-copy pass h matches))))
+
+(defun rehome-clone-own (pass)
+  "Re-home, in place, PASS's clone's own entries homed elsewhere whose home moves (REHOME-REMAP):
+   its function, named-template and attribute-set tables, then its globals, then its template
+   rules."
+  (let ((clone (rehome-pass-clone pass)))
+    (dolist (spec (list (cons :functions #'xslt-stylesheet-user-functions)
+                        (cons :named #'xslt-stylesheet-named-templates)
+                        (cons :asets #'xslt-stylesheet-attribute-sets)))
+      (let ((tbl (funcall (cdr spec) clone)))
+        (when tbl
+          (loop for k being the hash-keys of tbl using (hash-value v)
+                for vh = (rehome-home-of (car spec) v)
+                for vh2 = (rehome-remap pass vh)
+                unless (eq vh vh2)
+                  do (setf (gethash k tbl) (rehome-rehomed (car spec) v vh2))))))
+    (setf (xslt-stylesheet-globals clone)
+          (mapcar (lambda (g) (let ((gh2 (rehome-remap pass (sixth g))))
+                                (if (eq gh2 (sixth g)) g (rehome-rehomed :globals g gh2))))
+                  (xslt-stylesheet-globals clone))
+          (xslt-stylesheet-templates clone)
+          (mapcar (lambda (r) (let ((rh2 (rehome-remap pass (xslt-template-home r))))
+                                (if (eq rh2 (xslt-template-home r)) r (rehome-rehomed :rules r rh2))))
+                  (xslt-stylesheet-templates clone)))))
+
+(defun rehome-through-nested-clones (clone used)
+  "Make CLONE's replacements (what APPLY-OVERRIDES installed in it in place of USED's
+   components) reach every component CLONE holds, however far it came, and return the REMAP:
+   a function from a home (a compiled stylesheet) to the one its components now run in.
+
+   spec:xslt-30#component-references (cites): “If the containing package of a component CP is P, then
+   all symbolic references in CP are bound to components whose containing package is P”; and
+   spec:xslt-30#accepting-components (cites): a hidden component's references “are bound to the
+   overriding components in P”. A component P carries from a used package keeps, as its HOME,
+   the package that declared it — or the clone of it an intermediate xsl:override made — and
+   binds its references in that home's tables (FUNCTION-HOME-STYLESHEET, EXECUTE-TEMPLATE-BODY,
+   PACKAGE-GLOBALS). So for each such home H whose tables hold a component of the same lineage
+   as one CLONE replaced (the same object, a copy homed in H, or H's own original of a copy),
+   H is copied with the replacement installed, and every component homed in H is re-homed, as
+   a copy, in the copy. Recursively: H's own components homed further down are re-homed the
+   same way, so a chain of any depth (S uses R uses P uses Q) binds to the outermost override.
+   Every kind: functions, named templates, attribute sets, global variables, and template rules
+   (their homes, for the template rules PROCESS-USE-PACKAGE merges from its pre-override list,
+   through the REMAP returned). A replaced component that was abstract in H is public in the
+   copy (override-t-003a's `t-abstract').
+
+   Until internal record of 2026-12-07 only named templates were re-homed, one level (override-t-003a), and a
+   function, variable or attribute set R overrode through P still bound to Q's own inside Q's
+   components (internal record of 2026-12-07 F1: R overrides f, P re-exports Q's g, g() answered Q's f).
+
+   The steps, one function each since internal record of 2026-12-08 (they were this function's local functions,
+   sharing a REHOME-PASS): REHOME-OVERRIDE-REPLACEMENTS what CLONE replaced; REHOME-REMAP a
+   home's new home, made once; REHOME-COPY whether a home changes (REHOME-LINEAGE-MATCHES,
+   REHOME-MOVES-P) and REHOME-BUILD-COPY its copy; REHOME-CLONE-OWN CLONE's own entries."
+  (let ((pass (make-rehome-pass :clone clone
+                                :replacements (rehome-override-replacements clone used))))
+    (when (rehome-pass-replacements pass)
+      ;; CLONE's own entries homed elsewhere
+      (rehome-clone-own pass))
+    (lambda (h) (rehome-remap pass h))))
 
 (defun apply-overrides (used use-package-elem state precedence)
   "USED with its xsl:override replacements installed (§3.5.5), or
-   USED itself when there are none.
+   USED itself when there are none; and, second, the REMAP from a home to
+   the home its components now run in (REHOME-THROUGH-NESTED-CLONES;
+   IDENTITY when there are none).
 
    The clone is the point: an override replaces a NAMED component
    (function, named template, variable) INSIDE the used package, so
@@ -6057,7 +7383,7 @@
                           (lambda (c) (xsl-element-p c))
                           (nav:child-nodes child)))))
     (if (null overrides)
-        used
+        (values used #'identity)
         (let ((clone (copy-xslt-stylesheet used))
               (functions (make-hash-table :test 'equal))
               (named (make-hash-table :test 'equal))
@@ -6110,10 +7436,10 @@
           ;; direct comparison: the compiled STRUCTURE was already
           ;; correct (verified by inspecting .TEMPLATES), only
           ;; DISPATCH used the wrong table.
-          (rehome-through-nested-clones clone)
-          (setf (xslt-stylesheet-template-table clone)
-                (build-template-table (xslt-stylesheet-templates clone)))
-          clone))))
+          (let ((remap (rehome-through-nested-clones clone used)))
+            (setf (xslt-stylesheet-template-table clone)
+                  (build-template-table (xslt-stylesheet-templates clone)))
+            (values clone remap))))))
 
 (defun %refuse-library-global-context-item (used name)
   "XSLT 3.0 §declaring-global-context-item: \"The global context item is
@@ -6151,47 +7477,73 @@
    includer's). An xsl:use-package there is XTSE3008 (package-913,
    override-f-030).")
 
+(defun override-declaration-keys (use-package-elem)
+  "The components the xsl:override children of USE-PACKAGE-ELEM declare, each as
+   (KEY KIND NAME ARITY): KEY the COMPONENT-KEY the visibility tables use, NAME its
+   canonical name, ARITY a function's xsl:param count (NIL otherwise). Names are resolved the
+   way CHECK-OVERRIDE-TARGET resolves them. A match-only template rule declares no
+   component (OVERRIDE-COMPONENT-KIND) and is not listed."
+  (loop for ov in (nav:child-nodes use-package-elem)
+        when (xsl-element-p ov "override")
+          nconc (loop for decl in (nav:child-nodes ov)
+                      for kind = (and (xsl-element-p decl)
+                                      (override-component-kind (nav:local-name decl)))
+                      for raw = (and kind (attr-value decl nil "name"))
+                      when raw
+                        collect (let* ((resolved (if (equal kind "variable")
+                                                     (resolve-variable-name raw decl)
+                                                     (resolve-component-name raw decl)))
+                                       (arity (and (equal kind "function")
+                                                   (count-if (lambda (c) (xsl-element-p c "param"))
+                                                             (nav:child-nodes decl)))))
+                                  (list (cl-xml-vocabularies/eqname:component-key kind resolved arity)
+                                        kind
+                                        (cdr (cl-xml-vocabularies/eqname:component-key kind resolved))
+                                        arity)))))
+
 (defun check-accept-override-conflicts (accepts use-package-elem)
   "§3.5.3.2 [XTSE3051]: a token in an xsl:accept's names, OTHER THAN a
    wildcard, that matches the symbolic name of a component declared in
    an xsl:override child of the same xsl:use-package (accept-916:
-   `local:foo#0' accepted AND overridden). Names are resolved the way
-   CHECK-OVERRIDE-TARGET resolves them, then canonicalised through
-   COMPONENT-KEY as the visibility tables are; a function's arity is its
-   xsl:param count, which an arity-suffixed token is held to."
-  (dolist (ov (nav:child-nodes use-package-elem))
-    (when (xsl-element-p ov "override")
-      (dolist (decl (nav:child-nodes ov))
-        (when (xsl-element-p decl)
-          (let* ((kind (override-component-kind (nav:local-name decl)))
-                 (raw (and kind (attr-value decl nil "name")))
-                 (name (and raw (cdr (cl-xml-vocabularies/eqname:component-key
-                                      kind
-                                      (if (equal kind "variable")
-                                          (resolve-variable-name raw decl)
-                                          (resolve-component-name raw decl))))))
-                 (arity (and (equal kind "function")
-                             (count-if (lambda (c) (xsl-element-p c "param"))
-                                       (nav:child-nodes decl)))))
-            (when name
-              (dolist (r accepts)
-                (destructuring-bind (component tokens vis) r
-                  (declare (ignore vis))
-                  (when (or (equal component "*") (equal component kind))
-                    (dolist (tok tokens)
-                      (when (eq (component-name-match-tier tok name arity) :explicit)
-                        (xslt-compile-error
-                          "XTSE3051 — xsl:accept names ~s, which xsl:override in the same ~
-                           xsl:use-package also declares"
-                          tok)))))))))))))
+   `local:foo#0' accepted AND overridden). The components are
+   OVERRIDE-DECLARATION-KEYS' (resolved the way CHECK-OVERRIDE-TARGET
+   resolves them, canonicalised through COMPONENT-KEY as the visibility
+   tables are); a function's arity is its xsl:param count, which an
+   arity-suffixed token is held to."
+  (loop for (nil kind name arity) in (override-declaration-keys use-package-elem)
+        do (dolist (r accepts)
+             (destructuring-bind (component tokens vis) r
+               (declare (ignore vis))
+               (when (or (equal component "*") (equal component kind))
+                 (dolist (tok tokens)
+                   (when (eq (component-name-match-tier tok name arity) :explicit)
+                     (xslt-compile-error
+                       "XTSE3051 — xsl:accept names ~s, which xsl:override in the same ~
+                        xsl:use-package also declares"
+                       tok))))))))
 
-(defun accepted-visibilities (accepts visibility &optional params)
+(defun accepted-visibilities (accepts visibility &optional params overridden)
   "The visibility each component of a used package is ACCEPTED with
    (§3.5.3.2), as (values ACCEPTED CLAIMED): ACCEPTED maps a
-   (KIND . NAME) key of the used package's VISIBILITY table to the
-   governing xsl:accept rule's visibility (first match), no entry when
-   no rule matches; CLAIMED records every `component|token' that matched
-   some component, for XTSE3030.
+   key of the used package's VISIBILITY table (COMPONENT-KEY's, the
+   arity included for a function) to the
+   governing xsl:accept rule's visibility (MATCHING-ACCEPT-RULE's: an
+   explicit name outranks a partial wildcard, which outranks `*', and the
+   last in document order wins within a tier), no entry when no rule
+   matches; CLAIMED records every `component|token' that matched some
+   component other than one of PARAMS, for XTSE3030.
+
+   OVERRIDDEN, the keys an xsl:override of the same xsl:use-package
+   replaces, are matched by no rule either: such a component's visibility
+   is its overriding declaration's (spec:xslt-30#package-overriding-components
+   “whose visibility is equal to the value of the visibility attribute of D,
+   or private if this is absent”), and spec:xslt-30#accepting-components
+   reads “There is no conflict, however, if a component declared within
+   xsl:override also matches a wildcard in an xsl:accept element” (an
+   explicit token naming one is XTSE3051, refused before this runs). Until
+   internal record of 2026-12-07 a wildcard's visibility was written over the override's
+   (internal record of 2026-12-07 F3: a wildcard accept abstract left an overridden abstract
+   component abstract, XTSE3080).
 
    Computed BEFORE the merge and the XTSE3050 bookkeeping, because both
    depend on it: a component accepted as HIDDEN is not a component of
@@ -6210,16 +7562,27 @@
     (when (and accepts visibility)
       (maphash
        (lambda (key used-visibility)
-         (let* ((kind (car key))        ; (KIND . NAME)
-                (cname (cdr key))
+         (let* ((kind (car key))        ; (KIND . NAME) or (KIND NAME ARITY)
+                (cname (component-key-name key))
                 (rule (and (not (member key params :test #'equal))
-                           (matching-accept-rule accepts kind cname used-visibility))))
+                           (not (member key overridden :test #'equal))
+                           (matching-accept-rule accepts kind cname used-visibility
+                                                 (component-key-arity key)))))
            (dolist (r accepts)
              (destructuring-bind (component tokens vis) r
                (when (or (equal component "*") (equal component kind))
                  (dolist (token tokens)
-                   (let ((tier (component-name-match-tier token cname)))
-                     (when tier
+                   (let ((tier (component-name-match-tier token cname
+                                                          (component-key-arity key))))
+                     ;; A used package's xsl:param is matched by no xsl:accept
+                     ;; (spec:xslt-30#accepting-components “No xsl:accept element
+                     ;; ever matches a variable declared using xsl:param”), so a
+                     ;; token naming only one claims nothing and the sweep in
+                     ;; PROCESS-USE-PACKAGE raises XTSE3030 for it, as
+                     ;; RESOLVE-EXPOSED-VISIBILITY raises XTSE3020 for xsl:expose.
+                     ;; Until internal record of 2026-12-07 the token was claimed and the accept
+                     ;; compiled silently (internal record of 2026-12-07 F5).
+                     (when (and tier (not (member key params :test #'equal)))
                        (setf (gethash (format nil "~a|~a" component token) claimed) t)
                        ;; Only an EXPLICIT name is held to the table. The
                        ;; REC exempts wildcards — "unless the token that
@@ -6262,7 +7625,8 @@
   (when visibility
     (maphash (lambda (key used-vis)
                (declare (ignore used-vis))
-               (when (and (funcall visible-p (car key) (cdr key))
+               (when (and (funcall visible-p (car key) (component-key-name key)
+                                   (component-key-arity key))
                           (not (nth-value 1 (gethash key accepted)))
                           (not (nth-value 1 (gethash key (compile-state-visibility state)))))
                  (setf (gethash key (compile-state-visibility state)) :private)))
@@ -6286,6 +7650,28 @@
           (setf (gethash name *named-item-types*)
                 (list :as nil :elem nil :precedence precedence
                       :state :done :expanded (cdr offered) :ir nil)))))))
+
+(defun %note-hidden-accepted-function (fname precedence)
+  "File the used package's function key FNAME — one that does not cross into this package — in
+   *HIDDEN-ACCEPTED-FUNCTIONS* at PRECEDENCE, the principal's, for CHECK-HIDDEN-FUNCTION-HOMONYMS
+   (decision of 2026-12-07, internal record of 2026-12-07). Only a `name/arity' key (a cons): the bare-name entry of the same
+   function adds nothing. Out of PROCESS-USE-PACKAGE for its complexity ceiling."
+  (when (and *hidden-accepted-functions* (consp fname))
+    (setf (gethash fname *hidden-accepted-functions*) precedence)))
+
+(defun %refuse-unlocated-package (name version range-ok)
+  "xsl:use-package's refusal when no package NAME at VERSION is in the library: XTSE3000,
+   spec:xslt-30#err-XTSE3000 (implements) “It is a static error if no package matching the package name and version specified in an xsl:use-package declaration can be located”.
+   When a file offered as that package was refused (REGISTER-PACKAGE-FILE), the answer is
+   +REFUSED-PACKAGE-MODULE-CODE+ and names the file and why (internal record of 2026-12-08, decision of 2026-12-08). RANGE-OK
+   is NIL when VERSION is not a valid range (its XTSE0020 recorded): no refusal matches it then."
+  (let ((refusal (and range-ok (find-package-file-refusal name version))))
+    (when refusal
+      (xslt-compile-error
+       "~a — no package named ~s~@[ at version ~s~] is available: its file ~a was refused, ~a"
+       +refused-package-module-code+ name version
+       (package-file-refusal-path refusal) (package-file-refusal-reason refusal))))
+  (xslt-compile-error "XTSE3000 — no package named ~s~@[ at version ~s~] is available" name version))
 
 (defun process-use-package (elem state precedence)
   "xsl:use-package (§3.5.3): resolve the named package in the
@@ -6318,13 +7704,18 @@
            (used (and range-ok (find-package-in-library name version)))
            (accepts (parse-accept-rules elem)))
       (unless used
-        (xslt-compile-error
-         "XTSE3000 — no package named ~s~@[ at version ~s~] is available"
-         name version))
+        (%refuse-unlocated-package name version range-ok))
       (check-accept-override-conflicts accepts elem)
       ;; A library's xsl:global-context-item is ignored — unless it
       ;; says use="required", which is XTTE0590 (glob-cxt-item-009).
       (%refuse-library-global-context-item used name)
+      ;; The used package's schema components join this transformation's
+      ;; registry (internal record of 2026-12-05 C2): what this package's own xsl:import-schema
+      ;; of the same document takes, and what a conflict is judged against
+      ;; once the walk is over (CHECK-PACKAGE-SCHEMA-CONSISTENCY). Its
+      ;; schema NAMES stay its own: nothing here enters this package's
+      ;; in-scope schema components.
+      (merge-used-schema-registry used state)
       ;; Captured BEFORE apply-overrides touches USED — the template
       ;; rules the LIBRARY itself declared, none of them override
       ;; entries. The outer merge below (pulling library content into
@@ -6332,12 +7723,14 @@
       ;; USED's post-override one, so it never re-registers an
       ;; override template a second time at the wrong (shifted)
       ;; precedence — see APPLY-OVERRIDES's docstring.
-      (let ((original-templates (xslt-stylesheet-templates used)))
+      (let ((original-templates (xslt-stylesheet-templates used))
+            (remap #'identity))
       ;; §3.5.5 @override-replaces-inside: an xsl:override replaces a component INSIDE the used
       ;; package — the package's own other components must see the
       ;; replacement — so the merge works against a MODIFIED CLONE and
-      ;; the components it carries are homed there.
-      (setf used (apply-overrides used elem state precedence))
+      ;; the components it carries are homed there; REMAP carries a
+      ;; rule homed deeper (a package USED itself used) to its re-homed copy.
+      (multiple-value-setq (used remap) (apply-overrides used elem state precedence))
       (let ((visibility (xslt-stylesheet-visibility used))
             (shift (1- precedence)))
       (multiple-value-bind (accepted claimed)
@@ -6347,16 +7740,25 @@
            ;; xsl:accept matches (§3.5.3.2)
            (loop for g in (xslt-stylesheet-globals used)
                  when (eq (second g) :param)
-                   collect (cl-xml-vocabularies/eqname:component-key "variable" (third g))))
-      (flet ((visible-p (kind component-name)
+                   collect (cl-xml-vocabularies/eqname:component-key "variable" (third g)))
+           ;; the components this xsl:use-package's xsl:override replaces: their
+           ;; visibility is the overriding declaration's (RECORD-VISIBILITY's
+           ;; :OVERRIDE entry), and a wildcard xsl:accept that also matches them is
+           ;; "no conflict" (spec:xslt-30#accepting-components) — it must not
+           ;; overwrite that entry below (internal record of 2026-12-07 F3)
+           (mapcar #'first (override-declaration-keys elem)))
+      (flet ((visible-p (kind component-name &optional arity)
                ;; crosses the boundary in USED (§3.5.2) AND is not
                ;; accepted as hidden (§3.5.3.2) — a hidden component is
                ;; not a component of this package: neither merged nor a
-               ;; source for XTSE3050 (ACCEPTED-VISIBILITIES)
-               (let ((key (cl-xml-vocabularies/eqname:component-key kind component-name)))
-                 (and (component-visible-across-boundary-p
-                       (and visibility (gethash key visibility)))
-                      (not (eq (gethash key accepted) :hidden))))))
+               ;; source for XTSE3050 (ACCEPTED-VISIBILITIES). ARITY for
+               ;; a function, which both tables are keyed with
+               ;; (RECORD-VISIBILITY). An abstract component crosses only
+               ;; accepted as abstract (COMPONENT-CROSSES-INTO-USER-P).
+               (let ((key (cl-xml-vocabularies/eqname:component-key kind component-name arity)))
+                 (component-crosses-into-user-p
+                  (and visibility (gethash key visibility))
+                  (gethash key accepted)))))
         ;; XTSE3050 bookkeeping, BEFORE the per-kind merges below and
         ;; deliberately independent of them. Every component this
         ;; package ACCEPTS is recorded as contributed by USED —
@@ -6372,9 +7774,9 @@
         ;; here — override-m-017 is exactly that case.
         (maphash (lambda (key component-visibility)
                    (declare (ignore component-visibility))
-                   (let* ((kind (car key))   ; (KIND . NAME)
-                          (cname (cdr key)))
-                     (when (visible-p kind cname)
+                   (let* ((kind (car key))   ; (KIND . NAME) or (KIND NAME ARITY)
+                          (cname (component-key-name key)))
+                     (when (visible-p kind cname (component-key-arity key))
                        ;; the SOURCE is this xsl:use-package ELEMENT, not
                        ;; the package: two xsl:use-package elements naming
                        ;; one package are two acceptances, and accepting
@@ -6382,7 +7784,8 @@
                        ;; XTSE3050 (package-021err: includeB and includeC
                        ;; each accept pkg:function1#0 public). Keyed by the
                        ;; package object, the two collapsed into one.
-                       (record-component-source state kind cname elem))))
+                       (record-component-source state kind cname elem
+                                                (component-key-arity key)))))
                  (or visibility (make-hash-table :test 'equal)))
         ;; spec:xslt-40#named-types-in-packages “Named Types in Packages”: the used package's public named item types,
         ;; less those accepted as hidden
@@ -6438,7 +7841,7 @@
             (let ((copy (carry-component-records tmpl (copy-xslt-template tmpl))))
               (setf (xslt-template-import-precedence copy) shift
                     (xslt-template-home copy)
-                    (or (xslt-template-home tmpl) used))
+                    (funcall remap (or (xslt-template-home tmpl) used)))
               (push copy (compile-state-templates state)))))
         ;; A MODE is a component too (§3.5.1), not just a bucket its
         ;; rules cross in: an accepted mode brings its declaration —
@@ -6460,28 +7863,30 @@
         ;; Functions, attribute-sets, keys, accumulators: same rule,
         ;; this package winning a name collision.
         (maphash (lambda (fname fn)
-                   ;; Functions are filed under both "name" and
-                   ;; "name/arity"; VISIBILITY is recorded per name,
-                   ;; so the arity-keyed entries must ask about the
-                   ;; bare name or a public 1-arity function would be
-                   ;; left behind while its 2-arity twin crossed.
-                   ;; FNAME is the user-function table's key, (NAME .
-                   ;; ARITY) since EQNAME:FUNCTION-KEY — the visibility
-                   ;; table is keyed by NAME alone, so ask with the
-                   ;; name. This used to strip a `/arity` suffix off a
-                   ;; string, which could not tell a real name ending
-                   ;; in digits from an arity.
-                   (when (visible-p "function"
-                                    (if (consp fname) (car fname) fname))
-                     (unless (gethash fname (compile-state-user-functions state))
-                       ;; HOME, not a plain copy: the body resolves
-                       ;; its own calls against the package that
-                       ;; declared it.
-                       (let ((copy (copy-xslt-function fn)))
-                         (setf (xslt-function-home copy)
-                               (or (xslt-function-home fn) used))
-                         (setf (gethash fname (compile-state-user-functions state))
-                               copy)))))
+                   ;; Functions are filed under both (NAME . ARITY)
+                   ;; (EQNAME:FUNCTION-KEY) and the bare name; the
+                   ;; visibility table is keyed with the DECLARATION's
+                   ;; arity, its parameter count (RECORD-VISIBILITY), so
+                   ;; each entry asks about the function it holds — an
+                   ;; arity key of an XSLT 4.0 arity range and the bare
+                   ;; name alike. Until internal record of 2026-12-05 it asked with the name
+                   ;; alone, and the last-declared arity's visibility
+                   ;; decided for all of them (s1-cells.txt F1-F3).
+                   (if (visible-p "function"
+                                  (if (consp fname) (car fname) fname)
+                                  (length (xslt-function-params fn)))
+                       (unless (gethash fname (compile-state-user-functions state))
+                         ;; HOME, not a plain copy: the body resolves
+                         ;; its own calls against the package that
+                         ;; declared it.
+                         (let ((copy (copy-xslt-function fn)))
+                           (setf (xslt-function-home copy)
+                                 (or (xslt-function-home fn) used))
+                           (setf (gethash fname (compile-state-user-functions state))
+                                 copy)))
+                       ;; hidden here: not merged, but still a function
+                       ;; of this package for XTSE0770 (decision of 2026-12-07)
+                       (%note-hidden-accepted-function fname precedence)))
                  (or (xslt-stylesheet-user-functions used)
                      (make-hash-table :test 'equal)))
         (maphash (lambda (aname aset)
@@ -6506,6 +7911,14 @@
         ;; succeed where XTDE1260 is due (use-package-105), and gave a
         ;; using package's own `k' a second, foreign definition
         ;; (use-package-102).
+        ;; Nor do accumulators: always private, so hidden here
+        ;; (spec:xslt-40#named-components), and a homonym of this
+        ;; package's own is no error, in 4.0 as in 3.0 — decision of 2026-12-07,
+        ;; internal record of 2026-12-07, a spec-correct departure from the 4.0 letter
+        ;; (decision of 2026-12-06(b)): XSLT 3.0's rule names the non-hidden ones,
+        ;; spec:xslt-30#err-XTSE3350 (implements) “It is a static error for a package to contain two or more non-hidden accumulators with the same expanded QName and the same import precedence”
+        ;; and 4.0 drops the word with no change note:
+        ;; spec:xslt-40#err-XTSE3350 (cites) “for a package to contain two or more accumulators with the same expanded QName and the same import precedence”
         ;; Global variables and params: appended so the using
         ;; package\'s own declarations are evaluated after (and can
         ;; shadow) what it took.
@@ -6583,7 +7996,7 @@
           claimed))))))))
 
 ;;; ------------------------------------------------------------------
-;;; Schema roles (spec:xslt-40#multiple-schemas “Multiple Schemas”; internal record plan-0048)
+;;; Schema roles (spec:xslt-40#multiple-schemas “Multiple Schemas”; internal record of 2026-10-29)
 ;;;
 ;;; ONE OWNER: SCHEMA-ROLE-VOCABULARIES. A package's schema components are
 ;;; kept by role: the unnamed role is COMPILE-STATE-IMPORTED-SCHEMAS (the
@@ -6597,7 +8010,7 @@
   "The schema components of ROLE in STATE's package — the vocabularies of
    that role's synthetic schema document — ROLE an NCName string, or NIL
    for the unnamed role (COMPILE-STATE-IMPORTED-SCHEMAS). The one owner of
-   the components by role (internal record plan-0048 S2).
+   the components by role (internal record of 2026-10-29 S2).
    spec:xslt-40#import-schema (implements) “the effect of the remaining xsl:import-schema declarations for each distinct schema role is defined in terms of a hypothetical document called the synthetic schema document”"
   (if role
       (cdr (assoc role (compile-state-role-schemas state) :test #'string=))
@@ -6705,7 +8118,7 @@
   "Every role's imported schemas in STATE, handed over once the last
    xsl:import-schema is in: a keyref still pending on them — its refer in a
    namespace its document imports that none of them supplies — is judged
-   now (XSD:JUDGE-HANDED-OVER-KEYREFS; internal record plan-0226, decision 358), warned and
+   now (XSD:JUDGE-HANDED-OVER-KEYREFS; internal record of 2026-11-14, decision of 2026-11-09), warned and
    left out, and under DOM:*STRICT-READINGS* refused as a schema that will
    not load is: XTSE0220."
   (handler-case
@@ -6729,22 +8142,6 @@
                (when (eq (nav:node-type c) :element) (walk c)))))
     (walk root)))
 
-(defun %vocabulary-top-level-names (vocabulary)
-  "(SYMBOL-SPACE . LOCAL) for every top-level component VOCABULARY
-   declares, its namespace being VOCABULARY's: types (simple and complex
-   share one symbol space), elements, attributes, groups, attribute
-   groups."
-  (let ((names '()))
-    (flet ((space (kind table)
-             (maphash (lambda (local v) (declare (ignore v)) (push (cons kind local) names)) table)))
-      (space :type (xsd::xsd-vocabulary-simple-types vocabulary))
-      (space :type (xsd::xsd-vocabulary-complex-types vocabulary))
-      (space :element (xsd::xsd-vocabulary-elements vocabulary))
-      (space :attribute (xsd::xsd-vocabulary-attributes vocabulary))
-      (space :group (xsd::xsd-vocabulary-groups vocabulary))
-      (space :attribute-group (xsd::xsd-vocabulary-attribute-groups vocabulary)))
-    names))
-
 (defun %incompatible-role-components (vocabularies-a vocabularies-b documents)
   "The first (SPACE NAMESPACE LOCAL) that two roles' components both declare
    from DIFFERENT schema documents, or NIL: the union of two such roles is
@@ -6752,18 +8149,17 @@
    into it (NOTE-SCHEMA-DOCUMENT): one document imported under two roles
    is walked twice, into two vocabularies, and is still one set of
    components; and one vocabulary under two roles (a namespace-only
-   import of a schema the processor holds) is one too."
-  (dolist (a vocabularies-a)
-    (dolist (b vocabularies-b)
-      (when (and (not (eq a b))
-                 (equal (xsd:xsd-vocabulary-uri a) (xsd:xsd-vocabulary-uri b))
-                 (set-exclusive-or (gethash a documents) (gethash b documents) :test #'equal))
-        (let ((shared (intersection (%vocabulary-top-level-names a)
-                                    (%vocabulary-top-level-names b)
-                                    :test #'equal)))
-          (when shared
-            (return-from %incompatible-role-components
-              (list (car (first shared)) (xsd:xsd-vocabulary-uri a) (cdr (first shared))))))))))
+   import of a schema the processor holds) is one too. The comparison is
+   the schema system's (XSD:INCOMPATIBLE-VOCABULARY-COMPONENTS), which
+   XQuery's modules share since internal record of 2026-12-05; this host supplies only its
+   identity of a document."
+  (xsd:incompatible-vocabulary-components
+   vocabularies-a vocabularies-b
+   (lambda (a b)
+     ;; one document by location, or by bytes (SAME-SCHEMA-DOCUMENT-P;
+     ;; internal record of 2026-12-06 item 4)
+     (not (set-exclusive-or (gethash a documents) (gethash b documents)
+                            :test #'same-schema-document-p)))))
 
 (defun check-schema-roles (state)
   "The static rules of XSLT 4.0's schema roles, once the package is walked:
@@ -6776,7 +8172,7 @@
    transformation must be compatible' — as XDM 4.0's schema-consistency
    defines it, `the union of X and Y is a valid schema', a definition from
    another document taken as incompatible without further analysis, which
-   XDM permits (internal record plan-0048 QUESTIONS Q1). A package with no named role and
+   XDM permits (internal record of 2026-10-29 QUESTIONS Q1). A package with no named role and
    no schema-role checks nothing."
   (dolist (use (reverse (compile-state-schema-role-uses state)))
     (unless (assoc (car use) (compile-state-role-schemas state) :test #'string=)
@@ -6796,6 +8192,180 @@
                      (xslt-compile-error
                       "XTSE0220 — the schema roles ~:[(unnamed)~;~:*~s~] and ~:[(unnamed)~;~:*~s~] are not compatible: both declare the ~(~a~) Q{~a}~a, from different schema documents"
                       (car role-a) (car role-b) space uri local))))))))
+
+;;; ------------------------------------------------------------------
+;;; The transformation's schema registry (internal record of 2026-12-05 C2)
+;;;
+;;; spec:xslt-30#import-schema (implements) “it is not permitted to use the same name in the same XSD symbol space to refer to different schema components within different packages”
+;;;
+;;; Each package compile walks its imports into a vocabulary scope of its
+;;; own (%COMPILE-STYLESHEET-PASS), so two packages importing one document
+;;; held two components under one name, and two packages importing
+;;; different documents for one name raised nothing (internal record of 2026-12-05's X1, X2b,
+;;; X2c). A compiled package now carries its REGISTRY, the schema
+;;; components of every package below it, each with the documents it was
+;;; walked from (XSLT-STYLESHEET-SCHEMA-REGISTRY); a using package merges
+;;; it at link time (PROCESS-USE-PACKAGE), takes a used package's
+;;; vocabulary for a document both import (one document, one object), and
+;;; refuses the same name from a different document once its walk is over
+;;; (CHECK-PACKAGE-SCHEMA-CONSISTENCY). The SCOPE stays per package: the
+;;; registry decides what a name IS, never what a package may name.
+;;; ------------------------------------------------------------------
+
+(defun schema-document-identity (document)
+  "The identity of DOCUMENT, as NOTE-SCHEMA-DOCUMENT records it, across
+   packages: a schema-location's resolved file (its truename) when it
+   resolves to one — two packages naming one file from different base URIs
+   import one document — else DOCUMENT itself (an inline xs:schema
+   element, or a location that names no file). A KEY, compared by EQUAL;
+   two documents are compared by SAME-SCHEMA-DOCUMENT-P, which after the
+   identities compares two files' bytes (decision of 2026-12-06, internal record of 2026-12-06 item 4)."
+  (if (consp document)
+      (destructuring-bind (location base) document
+        (let ((path (uiop:probe-file* (%module-reference-pathname location base) :truename t)))
+          (if path (namestring path) document)))
+      document))
+
+(defun environment-schema-document (path)
+  "The document a caller's :IMPORTED-SCHEMAS entry PATH (COMPILE-STYLESHEET,
+   as the XSLT 3.0 driver passes a test environment's schemas to every
+   package) is noted as: its truename's namestring when it names a file — the
+   identity SCHEMA-DOCUMENT-IDENTITY gives an xsl:import-schema's
+   schema-location, so the two meet — else PATH's namestring (internal record of 2026-12-06 item
+   3)."
+  (let ((file (uiop:probe-file* path :truename t)))
+    (namestring (or file path))))
+
+(defun schema-document-octets (path)
+  "The bytes of the schema document file PATH, as SAME-SCHEMA-DOCUMENT-P
+   compares them."
+  (with-open-file (in path :element-type '(unsigned-byte 8))
+    (let ((octets (make-array (file-length in) :element-type '(unsigned-byte 8))))
+      (read-sequence octets in)
+      octets)))
+
+(defun same-schema-document-p (a b)
+  "Are the schema documents A and B (as NOTE-SCHEMA-DOCUMENT records them, or
+   their SCHEMA-DOCUMENT-IDENTITY) one document, so one set of components?
+   Their identities first — one location, or one inline element — and, after
+   the locations, their BYTES: two files of identical bytes at two locations
+   are one document (decision of 2026-12-06, internal record of 2026-12-05's K5; until internal record of 2026-12-06 they were
+   XTSE0220). Not when the bytes name another document by a schemaLocation
+   (xs:include, xs:import, xs:redefine, xs:override): a relative one resolves
+   against each copy's own location, so identical bytes need not be identical
+   components, and the two stay apart. Shared by the registry's lookup
+   (REGISTRY-ENTRY-FOR-DOCUMENT) and the roles' and packages' conflict check
+   (%INCOMPATIBLE-ROLE-COMPONENTS)."
+  (let ((ia (schema-document-identity a))
+        (ib (schema-document-identity b)))
+    (or (equal ia ib)
+        (and (stringp ia) (stringp ib)
+             (let ((fa (uiop:probe-file* ia)) (fb (uiop:probe-file* ib)))
+               (and fa fb
+                    (let ((octets-a (schema-document-octets fa)))
+                      (and (equalp octets-a (schema-document-octets fb))
+                           (not (search (map '(vector (unsigned-byte 8)) #'char-code "schemaLocation")
+                                        octets-a))))))))))
+
+(defun merge-used-schema-registry (used state)
+  "Take USED's registry into STATE's (PROCESS-USE-PACKAGE, link time): each
+   (VOCABULARY DOCUMENTS SCOPE) entry STATE does not hold yet, in USED's
+   order. A package compiled before registries existed (no registry)
+   contributes its imported schemas, their documents unknown."
+  (dolist (entry (or (xslt-stylesheet-schema-registry used)
+                     (mapcar (lambda (v) (list v nil (xslt-stylesheet-schema-scope used)))
+                             (xslt-stylesheet-imported-schemas used))))
+    (unless (assoc (first entry) (compile-state-schema-registry state) :test #'eq)
+      (setf (compile-state-schema-registry state)
+            (append (compile-state-schema-registry state) (list entry))))))
+
+(defun registry-entry-for-document (state namespace document)
+  "The entry of STATE's registry (the used packages') whose vocabulary is
+   NAMESPACE's and was walked from DOCUMENT, or NIL."
+  (let ((identity (schema-document-identity document)))
+    (find-if (lambda (entry)
+               (and (equal (xsd:xsd-vocabulary-uri (first entry)) (or namespace ""))
+                    ;; one document by location, or by bytes (internal record of 2026-12-06 item 4)
+                    (member identity (second entry) :test #'same-schema-document-p)))
+             (compile-state-schema-registry state))))
+
+(defun adopt-registry-vocabulary (entry)
+  "ENTRY's vocabulary, now also this compile's: it and the vocabularies it
+   imports (resolved in the scope it was walked in) are filed in the bound
+   XSD:*VOCABULARY-SCOPE* under each namespace the scope does not hold, so
+   a run-time lookup by namespace finds the one component set."
+  (destructuring-bind (vocabulary documents scope) entry
+    (declare (ignore documents))
+    (when xsd:*vocabulary-scope*
+      (let ((seen '()))
+        (labels ((visit (v)
+                   (unless (member v seen :test #'eq)
+                     (push v seen)
+                     (let ((key (xsd:xsd-vocabulary-uri v)))
+                       (unless (gethash key xsd:*vocabulary-scope*)
+                         (setf (gethash key xsd:*vocabulary-scope*) v)))
+                     (when scope
+                       (dolist (uri (xsd::xsd-vocabulary-imports v))
+                         (let ((imported (gethash (or uri "") scope)))
+                           (when imported (visit imported))))))))
+          (visit vocabulary))))
+    vocabulary))
+
+(defun package-schema-registry (state)
+  "The registry STATE's compiled package carries: its own schema components
+   (every role's), each with the identities of its documents and this
+   compile's scope, then the used packages' entries it holds
+   (COMPILE-STATE-SCHEMA-REGISTRY). A vocabulary taken from a used package
+   keeps that package's entry."
+  (let* ((registry (compile-state-schema-registry state))
+         (own (loop for v in (remove-duplicates
+                              (append (compile-state-imported-schemas state)
+                                      (loop for (nil . vocabularies) in (compile-state-role-schemas state)
+                                            append vocabularies))
+                              :test #'eq)
+                    unless (assoc v registry :test #'eq)
+                      collect (list v
+                                    (mapcar #'schema-document-identity
+                                            (gethash v (compile-state-vocabulary-documents state)))
+                                    xsd:*vocabulary-scope*))))
+    (append own registry)))
+
+(defun check-package-schema-consistency (state)
+  "Once STATE's walk is over: an own vocabulary walked from a document a
+   used package walked too becomes that package's (the xsl:import-schema
+   came before the xsl:use-package), and XTSE0220 for a name in one XSD
+   symbol space that two packages of the transformation take from
+   different documents —
+   spec:xslt-30#import-schema (implements) “the union of the schema components imported into the packages of a stylesheet must constitute a valid schema”
+   — judged as CHECK-SCHEMA-ROLES judges two roles
+   (%INCOMPATIBLE-ROLE-COMPONENTS: a different document is a different
+   component), between this package and its used ones and between two used
+   ones. A package that uses none checks nothing."
+  (let ((registry (compile-state-schema-registry state)))
+    (when registry
+      (setf (compile-state-imported-schemas state)
+            (mapcar (lambda (v)
+                      (let* ((documents (gethash v (compile-state-vocabulary-documents state)))
+                             (entry (and documents
+                                         (registry-entry-for-document
+                                          state (xsd:xsd-vocabulary-uri v) (first documents)))))
+                        (if (and entry (not (eq (first entry) v)))
+                            (adopt-registry-vocabulary entry)
+                            v)))
+                    (compile-state-imported-schemas state)))
+      (let* ((entries (package-schema-registry state))
+             (documents (make-hash-table :test 'eq)))
+        (dolist (entry entries)
+          (setf (gethash (first entry) documents) (second entry)))
+        (loop for (a . rest) on entries
+              do (dolist (b rest)
+                   (let ((conflict (%incompatible-role-components
+                                    (list (first a)) (list (first b)) documents)))
+                     (when conflict
+                       (destructuring-bind (space uri local) conflict
+                         (xslt-compile-error
+                          "XTSE0220 — the ~(~a~) Q{~a}~a names different schema components in two packages of this stylesheet (imported from different schema documents): the union of the packages' schema components is not a valid schema"
+                          space uri local))))))))))
 
 (defun check-import-schema-shape (location namespace inline-schema schema-children)
   "The static shape of one xsl:import-schema — out of
@@ -6843,10 +8413,10 @@
    processor may ignore schema-location when it already has the
    namespace's components). A document REFUSED while it is walked — a
    DOM:SKIPPED-REC-FEATURE-REFUSED, which only *STRICT-READINGS* makes, or
-   a circular component (XSD:CIRCULAR-SCHEMA-COMPONENT; internal record plan-0553) — is
+   a circular component (XSD:CIRCULAR-SCHEMA-COMPONENT; internal record of 2026-11-25) — is
    XTSE0220 whatever is held: the schema is not valid, and the fallback
    would find the half-walked vocabulary the refused walk left in the
-   compile scope (internal record plan-0242, decision 412; until then it did, and
+   compile scope (internal record of 2026-11-14, decision of 2026-11-14; until then it did, and
    validated against it). A document that loads but whose target
    namespace is not the one the declaration names is XTSE0220 too, by
    XML Schema Part 1's src-import (import-schema-137's sibling cells;
@@ -6863,9 +8433,9 @@
   (let* ((path (%module-reference-pathname location base-uri))
          (vocab (handler-case (xsd:walk-xsd-pathname path)
                   ;; …and an xs:override the reader cannot read, refused
-                  ;; by name (internal record plan-0515, decision 844; narrowed by
-                  ;; internal record plan-0531, decision 867), and a circular component
-                  ;; (internal record plan-0553, decision 914), whatever is held
+                  ;; by name (internal record of 2026-11-24, decision of 2026-11-24; narrowed by
+                  ;; internal record of 2026-11-25, decision of 2026-11-25), and a circular component
+                  ;; (internal record of 2026-11-25, decision of 2026-11-25), whatever is held
                   ((or nav:skipped-rec-feature-refused xsd:override-not-read
                        xsd:circular-schema-component)
                    (c)
@@ -6897,7 +8467,7 @@
    namespace as an ordinary import is. Until 2026-10-11 a
    schema-location replaced the schema and a bare declaration imported
    C.2 alone (PROCESS-IMPORT-SCHEMA). Into ROLE's components (NIL: the
-   unnamed role's; internal record plan-0048)."
+   unnamed role's; internal record of 2026-10-29)."
   (let ((specified (and namespace (xsd:specified-schema-vocabularies namespace ck:*language-version*))))
     (dolist (vocabulary specified specified)
       (pushnew vocabulary (schema-role-vocabularies state role)))))
@@ -6929,7 +8499,7 @@
    the first relative schemaLocation died in MERGE-PATHNAMES (071, 081,
    188).
 
-   XSLT 4.0's role attribute (spec:xslt-40#multiple-schemas “Multiple Schemas”; internal record plan-0048) puts the declaration's
+   XSLT 4.0's role attribute (spec:xslt-40#multiple-schemas “Multiple Schemas”; internal record of 2026-10-29) puts the declaration's
    components into that role, NIL the unnamed role: every rule above is
    per role — the hint, the dedup by namespace — because each role has
    its own synthetic schema document. The role is the declaration's own
@@ -6979,11 +8549,17 @@
                        (error (c)
                          (xslt-compile-error
                           "XTSE0220 — inline schema is not valid: ~a" c))))))))
-              (location (note-schema-document
-                         state (list location base-uri)
-                         (call-walking-for-role
-                          state role
-                          (lambda () (walk-import-schema-location location namespace base-uri)))))
+              ;; A document a used package already walked is that package's
+              ;; vocabulary, not a second walk of it: one document, one set
+              ;; of components in the transformation (internal record of 2026-12-05 C2).
+              (location (let ((entry (registry-entry-for-document state namespace (list location base-uri))))
+                          (note-schema-document
+                           state (list location base-uri)
+                           (if entry
+                               (adopt-registry-vocabulary entry)
+                               (call-walking-for-role
+                                state role
+                                (lambda () (walk-import-schema-location location namespace base-uri)))))))
               ;; Namespace-only discovery. FIND-VOCABULARY alone made
               ;; this ORDER-DEPENDENT — it answers with whatever an
               ;; earlier transformation left in the image registry — and
@@ -7084,7 +8660,7 @@
                           (t (make-pathname :name nil :type nil :version nil
                                             :defaults (merge-pathnames
                                                        (cl-xml-vocabularies/fn::%percent-decode v)
-                                                       (or dir *default-pathname-defaults*)))))))))))))
+                                                       (or dir (host:default-directory))))))))))))))
 
 (defun %element-local-base (elem &optional fallback)
   "ELEM's own static base URI as the directory pathname a relative href
@@ -7148,7 +8724,7 @@
    scheme reads (FN::DISPATCH-URI-DOC), not a path to merge. A stylesheet
    module named by one (fn:transform's stylesheet-location, an xsl:include
    or xsl:import href), or referenced under one's base, is retrieved
-   through that handler (internal record plan-0388, decision 644). Until then both doors
+   through that handler (internal record of 2026-11-19, decision of 2026-11-19). Until then both doors
    merged the URI onto a directory as a path: fn:transform answered
    FOXT0002 `no stylesheet at …/archive:/…' even for a well-formed member,
    and an include of one was XTSE0165."
@@ -7178,11 +8754,11 @@
    string, for the handler registered for its scheme to read: a reference
    that names one, or a relative reference under a base that is one,
    merged inside the archive (FN::RESOLVE-AGAINST-ARCHIVE-PART, RFC 3986
-   §5.2's merge on the part's path). Until internal record plan-0388 both merged as paths
+   §5.2's merge on the part's path). Until internal record of 2026-11-19 both merged as paths
    (`…/archive:/…/a.zip!x.xsl'), and every such module was XTSE0165."
   (flet ((admitted (path)
            ;; once the read cell admits it (DOM:*TRUST-LOCAL-FILES*, FODC0016
-           ;; otherwise; internal record plan-0147): a module, like any file, is a local read
+           ;; otherwise; internal record of 2026-11-09): a module, like any file, is a local read
            (cl-xml-vocabularies/fn::refuse-untrusted-file
             path "xsl:include / xsl:import / xsl:import-schema")))
     (cond ((archive-module-reference-p reference)
@@ -7228,7 +8804,7 @@
 
    A module that does not parse — not well-formed, not namespace-well-
    formed, an ill-formed XML declaration — is XTSE0165, the scaffold
-   reader's error text in the message (internal record plan-0379); until then it reached
+   reader's error text in the message (internal record of 2026-11-19); until then it reached
    the caller as a bare SCAFFOLD-ERROR, which the code channel reads as
    XTDE0000. XSLT 3.0 §3.11.1 (Locating Stylesheet Modules), whose Note
    under the error adds that the code fits a retrieved resource that is
@@ -7240,14 +8816,14 @@
    is a module the processor is not able to retrieve — XTSE0165 under 3.1,
    spec:xslt-30#err-XTSE0165 (implements) “not able to retrieve the resource identified by the URI reference”,
    F&O 4.0's FODC0016 under 4.0 (FN::EXTERNAL-REFUSAL-CODE), the refusal's
-   report kept. Until internal record plan-0687 it went on to DOM:PARSE-XML's host door,
+   report kept. Until internal record of 2026-12-01 it went on to DOM:PARSE-XML's host door,
    `err:FODC0016 — dom:parse-xml: …', at every level."
   (flet ((parse ()
            (handler-case
                (let ((cl-xml-vocabularies/dom:*engine-refusal-door* t))
                  (if (archive-module-reference-p truename)
                      ;; an archive part's URI, through the handler
-                     ;; registered for its scheme (internal record plan-0388)
+                     ;; registered for its scheme (internal record of 2026-11-19)
                      (or (cl-xml-vocabularies/fn::dispatch-uri-doc truename)
                          (xslt-compile-error
                           "XTSE0165 — cannot retrieve the stylesheet module ~a" truename))
@@ -7274,15 +8850,17 @@
 
 (define-condition principal-module-error (xslt-compilation-error) ()
   (:documentation "The principal stylesheet module's text does not parse:
-    XTSE0165 by analogy (%PRINCIPAL-MODULE, internal record plan-0388). A class of its own
-    so that fn:transform can answer it as FOXT0003 with this as its cause."))
+    XTSE0165 by analogy (%PRINCIPAL-MODULE, internal record of 2026-11-19). A class of its own
+    so that fn:transform can tell it apart; from internal record of 2026-11-19 to internal record of 2026-12-08 it
+    answered FOXT0003 with this as its cause, and since decision of 2026-12-07 it
+    passes the XTSE0165 on (%FN-TRANSFORM-PRINCIPAL)."))
 
 (defun %principal-module (parse where)
   "The document PARSE (a function of no arguments) answers for the
    PRINCIPAL stylesheet module, WHERE naming it in a message. Text that
    does not parse — not well-formed, not namespace-well-formed, an
    ill-formed XML declaration — is XTSE0165 BY ANALOGY, the scaffold
-   reader's text kept in the message (decision 644, internal record plan-0388). Until then
+   reader's text kept in the message (decision of 2026-11-19, internal record of 2026-11-19). Until then
    the reader's SCAFFOLD-ERROR reached the caller bare, which the code
    channel reads as XTDE0000.
 
@@ -7291,20 +8869,20 @@
    spec:xslt-30#stylesheet-modules (cites) “the way in which stylesheet modules are constructed, from textual XML or otherwise, is outside the scope of this specification”.
    XTSE0165 (XSLT 3.0 §3.11.1, Locating Stylesheet Modules) is defined for
    the resource an xsl:include or xsl:import retrieves — %PARSE-MODULE's
-   site (internal record plan-0379) — and its Note reads
+   site (internal record of 2026-11-19) — and its Note reads
    spec:xslt-30#locating-modules (cites) “It is appropriate to use this error code when the resource cannot be retrieved, or when the retrieved resource is not well formed XML”.
    A principal module fails in the same way, so it answers the same code.
    The doors through here: TRANSFORM-STRING, PARSE-STYLESHEET-FILE and
    PARSE-STYLESHEET-TEXT (a caller's parse before COMPILE-STYLESHEET, the
    engine host's), and fn:transform's stylesheet-location and
-   stylesheet-text, which answer FOXT0003 with this as the cause
-   (%FN-TRANSFORM-PRINCIPAL)."
+   stylesheet-text, which pass this XTSE0165 on (%FN-TRANSFORM-PRINCIPAL;
+   decision of 2026-12-07, internal record of 2026-12-08: until then FOXT0003 with this as the cause)."
   (handler-case (funcall parse)
     (nav:scaffold-error (c)
       ;; BY ANALOGY to XSLT 3.0 §3.11.1's XTSE0165, whose Note fits a
       ;; retrieved resource that is not well-formed XML: XSLT 3.0 §3.6
       ;; leaves the construction of a module outside the specification,
-      ;; so no code is defined for the principal module (decision 644)
+      ;; so no code is defined for the principal module (decision of 2026-11-19)
       (error 'principal-module-error
              :format-control "XTSE0165 — the principal stylesheet module ~a is not well-formed XML ~
                               (by analogy to XSLT 3.0 §3.11.1: no code is defined for a principal module): ~a"
@@ -7363,7 +8941,7 @@
          ;; as base-URI resolution from a repro that omitted :base-uri
          ;; and so produced the symptom itself.
          ;; An archive part's identity is its URI, the part read through
-         ;; its scheme's handler (%MODULE-REFERENCE-TRUENAME; internal record plan-0388).
+         ;; its scheme's handler (%MODULE-REFERENCE-TRUENAME; internal record of 2026-11-19).
          (resolved (or (%module-reference-truename path)
                        (xslt-compile-error
                         "XTSE0165 — cannot retrieve the stylesheet module ~s (resolved to ~a)"
@@ -7468,7 +9046,7 @@
                                      (nav:document-element pruned)
                                      pruned)))
                 (validate-stylesheet module-root)
-                ;; …and its [xsl:]schema-role values, for XTSE4045 (internal record plan-0048)
+                ;; …and its [xsl:]schema-role values, for XTSE4045 (internal record of 2026-10-29)
                 (note-schema-role-uses module-root state))
               (let ((*module-below-principal-level*
                       (or *module-below-principal-level* (eq kind :import))))
@@ -7493,6 +9071,8 @@
             (element *compile-element*))
         (push (lambda ()
                 (let ((*compile-effective-version* version)
+                      ;; and its language (decision of 2026-12-04)
+                      (ck:*language-version* (region-language-version version))
                       (*principal-module-document* principal)
                       (*module-below-principal-level* below)
                       (*compile-element* element))
@@ -7512,7 +9092,7 @@
       (setf (cdr *deferred-bodies*) nil)
       (mapc #'funcall queued))))
 
-(defvar *global-precedences* (make-hash-table :test 'eq :weakness :key)
+(defvar *global-precedences* (host:make-hash-table* :test 'eq :weakness :key)
   "A global's list (DECLARE-GLOBAL's) → the import precedence of the
    module declaring it, for HIGHEST-PRECEDENCE-GLOBALS. A table beside
    the list, as *FUNCTION-NEW-EACH-TIME* is beside the function.")
@@ -7582,20 +9162,46 @@
          (xslt-compile-error "XTSE1570 — xsl:output method=~S is not a valid EQName" m))
         (t (resolve-component-name m elem))))))
 
+(defun check-output-attribute-domains (elem)
+  "Each serialization attribute of the xsl:output ELEM against its
+   parameter's domain, before any is read: the code
+   SERIALIZATION-ATTRIBUTE-DOMAIN-CODE owes a static value (XTSE0020, or
+   SEPM0016 for doctype-system and encoding) — internal record of 2026-12-05's predicate, the
+   one the parameter document asks. Method is CHECK-OUTPUT-METHOD's
+   (XTSE1570), asked first. A prefixed json-node-output-method names an
+   implementation-defined method, its prefix resolved like method's
+   (RESOLVE-COMPONENT-NAME's XTSE0280, XSLT 3.0 §5.1.1 Qualified Names):
+   it was interned as a keyword, never resolved. internal record of 2026-12-06, 2026-12-06:
+   until then a doctype-system holding both quotation marks was written as
+   a broken DOCTYPE, and a static standalone or doctype-public outside its
+   type was SEPM0016 where XSLT 3.0 §2.2 Notation owes XTSE0020."
+  (dolist (name +xslt-30-serialization-attributes+)
+    (let* ((value (attr-value elem nil name))
+           (code (and value (serialization-attribute-domain-code name value nil))))
+      (when code
+        (xslt-compile-error "~A — xsl:output ~A=~S is outside the serialization parameter's domain"
+                            code name value))))
+  (let ((jm (attr-value elem nil "json-node-output-method")))
+    (when (and jm (find #\: jm) (not (search "Q{" jm)))
+      (resolve-component-name (xsl-trim jm) elem))))
+
 (defun compile-output-spec (elem)
   "Parse an `xsl:output` element into an xslt-output-spec — the
    compile-time door of OUTPUT-SPEC-FROM-READER (builder.lisp), which
    an xsl:result-document's evaluated attribute value templates enter
    at run time. Options not supplied stay at their defaults — callers
    (MERGE-OUTPUT-SPEC, the serializer) rely on that so a later partial
-   override only touches the named attributes."
+   override only touches the named attributes. Its attributes are judged
+   first (CHECK-OUTPUT-METHOD, then CHECK-OUTPUT-ATTRIBUTE-DOMAINS), so the
+   reader's own later refusals never answer for a static value (internal record of 2026-12-06)."
+  (check-output-method (attr-value elem nil "method") elem)
+  (check-output-attribute-domains elem)
   (let ((resolver (lambda (n) (resolve-component-name n elem)))
         (spec (output-spec-from-reader (lambda (name) (attr-value elem nil name))
                                        (lambda (n) (resolve-component-name n elem))
                                        (lambda (n) (resolve-name-with-default-namespace
                                                     n elem))))
         (pd (attr-value elem nil "parameter-document")))
-    (check-output-method (attr-value elem nil "method") elem)
     ;; XSLT 3.0 §26: parameter-document, `dereferenced, after resolution
     ;; against the base URI of the xsl:output element', its parameters
     ;; over the declaration's own (APPLY-PARAMETER-DOCUMENT).
@@ -7737,11 +9343,12 @@
    pattern or QName-valued attribute asks LOOKUP-STATIC-NAMESPACE-FOR-
    PREFIX.
 
-   STP stores namespace declarations separately from attributes, so
-   nav:attributes never sees `xmlns:foo` — we go directly to
-   stp:find-namespace, which walks ancestor declarations correctly.
-   When ELEM isn't an STP element, falls back to NIL (the
-   caller treats this as 'no in-scope declaration')."
+   Namespace declarations are not attributes (nav:attributes never
+   sees `xmlns:foo`), so the prefix is looked up in ELEM's in-scope
+   namespace bindings through the navigator, which every backend
+   answers with the ancestors' declarations included. NIL when PREFIX
+   is not in scope (the caller treats this as 'no in-scope
+   declaration')."
   ;; Through the navigator (any backend). Until 2026-08-19 this was
   ;; `stp:find-namespace` behind a `typep cxml-stp:element`, answering
   ;; NIL for every other backend — a prefix in a scaffold- or piece-
@@ -7896,7 +9503,7 @@
    spec:xslt-30#err-XTSE1295 (implements) “if the character specified in the zero-digit attribute is not a digit or is a digit that does not have the numeric value zero”
    spec:xslt-30#err-XTSE1300 (implements) “the variables representing characters used in a picture string do not each have distinct values”"
   (let ((zero (cl-xml-vocabularies/fn::decimal-format-zero-digit df)))
-    (unless (eql (sb-unicode:decimal-value zero) 0)
+    (unless (eql (cl-xml-vocabularies/text:decimal-digit-value (char-code zero)) 0)
       (xslt-compile-error
        "XTSE1295 — xsl:decimal-format zero-digit ~s is not a digit whose value is zero" zero)))
   (let ((roles (list (cons "decimal-separator" (cl-xml-vocabularies/fn::decimal-format-decimal-separator df))
@@ -8205,8 +9812,8 @@
               (unless (or (eq phase :params) (eq phase :after-params))
                 (xslt-compile-error
                   "XTSE0010 — xsl:iterate: xsl:on-completion must follow the xsl:params and precede the body, once"))
-              (let* ((*compile-element* child)   ; its own static context (see COMPILE-CHOOSE-BRANCHES)
-                     (select-oc (attr-value child nil "select")))
+              (element-let* (child)   ; its own static context (WITH-ELEMENT-STATIC-CONTEXT)
+                    ((select-oc (attr-value child nil "select")))
                 (when (and select-oc
                            (or (some (lambda (c) (eq (nav:node-type c) :element)) (nav:child-nodes child))
                                (not (whitespace-only-p (nav:string-value child)))))
@@ -8295,15 +9902,66 @@
           (cl-xml-vocabularies/eqname:name-string (first wp)))))
     (list :next-iteration with-params)))
 
+(defun %catch-body-40-variable-symbols (body)
+  "The names (CATCH-VARIABLE-NAMES' symbols) of XSLT 4.0's three xsl:catch
+   variables the compiled catch BODY refers to: a `$p:local' reference whose
+   stamp binds P to the standard error namespace (%PREFIXED-VARIABLE-REFERENCES),
+   or a `$Q{uri}local' reference by its symbol."
+  (let* ((new (set-difference (catch-variable-locals t) (catch-variable-locals nil)
+                              :test #'string=))
+         (prefixed (loop for (nil prefix local bindings) in (%prefixed-variable-references body)
+                         when (and (member local new :test #'string=)
+                                   (equal (cdr (assoc prefix bindings :test #'string=))
+                                          cl-xml-vocabularies/fn:+xqt-errors-uri+))
+                           collect local)))
+    (loop for local in new
+          for sym = (xeval:name-symbol
+                     (format nil "Q{~a}~a" cl-xml-vocabularies/fn:+xqt-errors-uri+ local))
+          when (or (member local prefixed :test #'string=) (%tree-contains-p body sym))
+            collect sym)))
+
+(defun %xslt-processor-admits-40-catch-variables-p (body)
+  "Does the XSLT processor's level declare XSLT 4.0's three xsl:catch variables
+   in a clause whose own effective version does not (XSLT-40-COMPILE-P false)?
+   It does at *XSLT-PROCESSOR-VERSION* :4.0, whatever the stylesheet's version,
+   as %XSLT-PROCESSOR-ADMITS-40-FUNCTION-P admits the F&O 4.0 functions:
+   spec:xslt-40#backwards-3.0 “XSLT 3.0 Compatibility Mode” “In this specification, no differences are defined for XSLT 3.0 behavior. An XSLT 4.0 processor will therefore produce the same results whether the effective version of an element is set to 3.0 or 4.0.”
+   (decision of 2026-12-07(a), internal record of 2026-12-07; until then the stylesheet's version decided,
+   and a version=\"3.0\" catch at the 4.0 level answered XPST0008). Each of
+   the three BODY uses is reported through the same hook as a function
+   (XEVAL::*XSLT-40-FUNCTION-USE-HOOK*): XSLT-40-CATCH-VARIABLE-PORTABILITY-
+   WARNING, once per variable per compiled stylesheet. Under :3.0 they stay
+   undeclared (XPST0008).
+
+   The report is keyed on the clause's EFFECTIVE VERSION, below 4.0, and not
+   on the door: under reading D (switch 1 :PROCESSOR-LEVEL-EXCEPT-VERSION-KEYED,
+   the default since decision of 2026-12-11) the door is open for a version 3.0 clause,
+   and the warning went with it, though such a stylesheet still does not run on
+   an XSLT 3.0 processor. Decision of 2026-12-07(a) holds under D as under T (internal record of 2026-12-11
+   round 2): COMPILE-XSL-TRY asks this first, the door second. A warning only;
+   what is declared does not change."
+  (and (eq xeval::*xslt-processor-version* :4.0)
+       (progn (when (and xeval::*xslt-40-function-use-hook*
+                         (let ((v (parse-version-decimal *compile-effective-version*)))
+                           (not (and v (>= v 4)))))
+                (dolist (sym (%catch-body-40-variable-symbols body))
+                  (funcall xeval::*xslt-40-function-use-hook* sym)))
+              t)))
+
 (defun compile-xsl-try (elem)
-  "Compile an `<xsl:try>` (XSLT 3.0 §6.4 @xsl-try) into
+  "Compile an `<xsl:try>` (XSLT 3.0 §8.3 @xsl-try, Try/Catch) into
      (:try body catches rollback-output-p)
    where BODY is the list of IR instructions appearing BEFORE the
    first xsl:catch child, and CATCHES is a list of compiled clauses
-   `(:catch error-patterns body-ir)`.
+   `(:catch error-patterns body-ir)`, with a fourth operand :xslt-40
+   where XSLT 4.0's three catch variables are declared there
+   (CATCH-VARIABLE-LOCALS; internal record of 2026-12-07, decision of 2026-12-07): where XSLT-40-COMPILE-P
+   holds, or else at the 4.0 processor level whatever the stylesheet's
+   version (%XSLT-PROCESSOR-ADMITS-40-CATCH-VARIABLES-P; internal record of 2026-12-07, decision
+   1643(a)).
 
    Both xsl:try and xsl:catch support either an inline @select
-   (body-as-expression) form or a body-of-children form (§6.4 @two-body-forms; the
+   (body-as-expression) form or a body-of-children form (XSLT 3.0 §8.3 @two-body-forms, Try/Catch; the
    two are mutually exclusive per element). @select compiles to a
    single :xsl-sequence body op — same IR as <xsl:sequence
    select=...>. (Until 2026-08-06 both @selects were silently
@@ -8312,7 +9970,7 @@
   (let* ((select-s (attr-value elem nil "select"))
          ;; the try's own select and sequence constructor are compiled
          ;; with the static argument check silent: their dynamic errors
-         ;; are the catch clauses' to answer (internal record plan-0087 S4) — the text
+         ;; are the catch clauses' to answer (internal record of 2026-11-05 S4) — the text
          ;; leaves the choice to the processor (spec:xslt-30#try-catch
          ;; “Try/Catch”: `The existence of an xsl:try instruction does not affect the
          ;; obligation of the processor to signal certain errors as
@@ -8343,17 +10001,27 @@
          nil)
         ((xsl-element-p child "catch")
          (setf in-body nil)
-         (let* ((*compile-element* child)   ; its own static context (see COMPILE-CHOOSE-BRANCHES)
-                (errors-s (attr-value child nil "errors"))
+         (element-let* (child)   ; its own static context (WITH-ELEMENT-STATIC-CONTEXT)
+               ((errors-s (attr-value child nil "errors"))
                 (catch-select (attr-value child nil "select"))
                 (catch-body
                   (if catch-select
                       (list (list :xsl-sequence
                                   (compile-xpath catch-select)))
                       (compile-sequence-constructor child))))
-           (push (list :catch
-                       (parse-xsl-try-error-patterns errors-s child)
-                       catch-body)
+           ;; :xslt-40 when XSLT 4.0's catch variables are declared here
+           ;; (CATCH-VARIABLE-LOCALS): where the clause's version passes the
+           ;; door, XSLT-40-COMPILE-P, or else the processor's 4.0 level admits
+           ;; them, a lower-version use warned (decision of 2026-12-07(a), internal record of 2026-12-07) —
+           ;; asked once for the static check and the binding both (internal record of 2026-12-07).
+           ;; The level first, so a lower-version clause is warned under reading D
+           ;; too, where the door is open for it (internal record of 2026-12-11 round 2)
+           (push (list* :catch
+                        (parse-xsl-try-error-patterns errors-s child)
+                        catch-body
+                        (and (or (%xslt-processor-admits-40-catch-variables-p catch-body)
+                                 (xslt-40-compile-p))
+                             (list :xslt-40)))
                  catches)))
         (t
          (when in-body
@@ -8371,7 +10039,10 @@
    `(:qname-pattern NS LOCAL)` form — NS is `(:uri U)` or :ANY, LOCAL a
    string or :ANY, the shape the XQuery catch clause already uses.
    Prefixes are RESOLVED here, against ELEM's in-scope namespaces (XSLT
-   3.0 §6.4: errors= is a list of NameTests, matched by expanded name)."
+   3.0 §8.3 Try/Catch: errors= is a list of NameTests, matched by expanded name).
+   The list is split on XML white space only (SPLIT-WHITESPACE), so a
+   no-break space is part of a token, and a token that is not a NameTest is
+   XTSE0020 (PARSE-ERROR-PATTERN-TOKEN)."
   (cond
     ((or (null s) (zerop (length s)))
      (list :wildcard))
@@ -8388,7 +10059,19 @@
    compared as TEXT against the raised code's prefix, a recorded
    approximation: `errors=\"e:FOAR0001\"' with e bound to the errors
    namespace caught nothing, and the Rust tier (step 40), which has
-   only the expanded name, could not have printed it at all."
+   only the expanded name, could not have printed it at all.
+
+   A token that is not a NameTest is XTSE0020 (internal record of 2026-12-12). XSLT 3.0 §8.3:
+   `The value is a whitespace-separated list of NameTests'; §3.4: `[ERR
+   XTSE0020] It is a static error if an attribute ... contains a value that
+   is not one of the permitted values for that attribute'. XPath 3.1's
+   NameTest ::= EQName | Wildcard, judged by the predicates xsl:accept and
+   xsl:expose already use for theirs (NAMES-EQNAME-TOKEN-P,
+   NAMES-WILDCARD-TOKEN-P). Until then any token was accepted: one with no
+   colon (a no-break space, `1abc') as a no-namespace name that matched no
+   code, `*:*' as a wildcard, and `a:b:c' and `:x' were XTSE0280."
+  (unless (or (names-wildcard-token-p tok) (names-eqname-token-p tok))
+    (xslt-compile-error "XTSE0020 — xsl:catch errors= token ~s is not a NameTest" tok))
   (flet ((local-or-any (l) (if (equal l "*") :any l)))
     (cond
       ((equal tok "*") :wildcard)
@@ -8959,7 +10642,7 @@
     "http://www.w3.org/2001/XMLSchema"
     "http://www.w3.org/2001/XMLSchema-instance"
     "http://www.w3.org/2005/xqt-errors")
-  "XSLT 3.0 §3.3 Reserved Namespaces, in the order the section lists
+  "XSLT 3.0 §5.1.3 Reserved Namespaces, in the order the section lists
    them: the XSLT namespace, the standard function namespace, math, map,
    array, the XML namespace, the schema namespace, the schema instance
    namespace, and the standard error namespace. A component NAME in any
@@ -8979,7 +10662,7 @@
                          (symbolp name)
                          (equal (symbol-name name) "initial-template"))))
       (xslt-compile-error
-       "XTSE0080 — ~a ~a: the namespace ~a is reserved (XSLT 3.0 §3.3)"
+       "XTSE0080 — ~a ~a: the namespace ~a is reserved (XSLT 3.0 §5.1.3 Reserved Namespaces)"
        what (cl-xml-vocabularies/eqname:name-string name) uri))))
 
 (defun compile-xsl-function (elem)
@@ -9001,7 +10684,11 @@
    required.\" and spec:xslt-40#function-arguments “Parameters”: \"[ERR XTSE0761] It is a static error if an xsl:param child of an
    xsl:function element specifies required=\\\"no\\\", unless all
    following-sibling xsl:param elements also specify required=\\\"no\\\".\"
-   A default is the param's compiled select (:xpath IR) or content
+   A default is the param's compiled select (:xpath IR), IR stamped with
+   the xsl:param's static context by the function header, its in-scope
+   namespaces among it (internal record of 2026-12-07, decision of 2026-12-07, stamped them here;
+   internal record of 2026-12-07, decision of 2026-12-07, the header: spec:xslt-40#static-context “Initializing the Static Context”, the statically known
+   namespaces “are the applicable static namespaces for the containing element”), or content
    (:rtf BODY), else :EMPTY — the empty sequence, never COMPILE-TEMPLATE-
    PARAM's zero-length string, which is a template parameter's rule
    (\"If an optional parameter has no select attribute and the contained
@@ -9029,10 +10716,20 @@
           for pe in param-elems
           for opt in optional
           when opt
-            collect (if (or (attr-value pe nil "select")
-                            (and (consp (third p)) (eq (car (third p)) :rtf)))
-                        (third p)
-                        :empty))))
+            collect (cond
+                      ;; a select arrives stamped with its xsl:param's static
+                      ;; context: the function header compiles each param with
+                      ;; *COMPILE-ELEMENT* bound to it (%COMPILE-FUNCTION-HEADER-OP;
+                      ;; internal record of 2026-12-07, decision of 2026-12-07), so COMPILE-XPATH stamps the
+                      ;; same ELEMENT-EXPRESSION-NAMESPACES of the same element
+                      ;; this function stamped here from internal record of 2026-12-07 (decision
+                      ;; 1658) until then — and the rest of the static context
+                      ;; with them. Filed as compiled.
+                      ((attr-value pe nil "select")
+                       (third p))
+                      ((and (consp (third p)) (eq (car (third p)) :rtf))
+                       (third p))
+                      (t :empty)))))
 
 (defun compile-xsl-function-header (elem)
   "The DECLARATION of `<xsl:function name=...>` — its name, its leading
@@ -9046,7 +10743,7 @@
                  (required-attribute elem "name" "xsl:function")
                  elem))
          (expand-text-p (effective-expand-text-p elem)))
-    ;; XSLT 3.0 §3.3, verbatim: "[ERR XTSE0080] It is a static error to
+    ;; XSLT 3.0 §5.1.3 Reserved Namespaces, verbatim: "[ERR XTSE0080] It is a static error to
     ;; use a reserved namespace in the name of a named template, a mode,
     ;; an attribute set, a key, a decimal-format, a variable or
     ;; parameter, a stylesheet function, a named output definition, an
@@ -9060,10 +10757,14 @@
       (when (and uri (member uri +reserved-namespaces+ :test #'string=))
         (xslt-compile-error
           "XTSE0080 — xsl:function ~a: the namespace ~a is reserved and may ~
-           not be used in the name of a stylesheet function (XSLT 3.0 §3.3)"
+           not be used in the name of a stylesheet function (XSLT 3.0 §5.1.3 ~
+           Reserved Namespaces)"
           (cl-xml-vocabularies/eqname:name-string name) uri)))
     (multiple-value-bind (header-ops rest-children)
-        (%split-leading-declarations (stylesheet-body-children elem) expand-text-p)
+        ;; each xsl:param in its own static context (%COMPILE-FUNCTION-HEADER-OP;
+        ;; internal record of 2026-12-07, decision of 2026-12-07)
+        (%split-leading-declarations (stylesheet-body-children elem) expand-text-p
+                                     #'%compile-function-header-op)
       ;; EXTRA: anything of the header that is not a leading param (an
       ;; xsl:context-item, which XTSE0010 refuses here anyway) goes with
       ;; the body, as it did when header and body were one list.
@@ -9085,7 +10786,7 @@
         (let* ((return-type (canonical-as-type (attr-value elem nil "as") elem))
                (fn (make-xslt-function
                     :name name
-                    ;; spec:xslt-40#multiple-schemas “Multiple Schemas” (internal record plan-0048)
+                    ;; spec:xslt-40#multiple-schemas “Multiple Schemas” (internal record of 2026-10-29)
                     :schema-role-scope (element-schema-role-scope elem)
                     :prefix (let* ((raw (string-trim '(#\Space #\Tab #\Newline)
                                                      (attr-value elem nil "name")))
@@ -9162,7 +10863,7 @@
    place (APPLY-USER-XSL-FUNCTION), so a function that recurses once an
    item — the XT-Speedo xquery-lexer-test's lexer, once a character of
    61,516 — takes one level of the control stack, not one a call; Saxon-HE
-   13.0, a black box, does the same (internal record plan-0729 H1, s1-saxon-tail.txt).
+   13.0, a black box, does the same (internal record of 2026-12-03 H1, s1-saxon-tail.txt).
    NIL for a body with no such call."
   (let ((last (car (last body))))
     (when (and (consp last)
@@ -9171,6 +10872,10 @@
         (:xsl-sequence
          (let ((ir (second last)))
            ;; the select's static-context wrappers, as the compiler writes them
+           ;; — not an :XPATH-LANGUAGE-VERSION stamp (internal record of 2026-12-04): the tail call
+           ;; evaluates its arguments outside the select's own evaluation,
+           ;; so outside the binding the stamp makes; such a call is an
+           ;; ordinary one
            (loop with wrappers = '(:static-base-uri :default-element-namespace :in-scope-namespaces)
                  while (and (consp ir) (member (car ir) wrappers))
                  do (setf ir (third ir)))
@@ -9235,6 +10940,10 @@
                                coll "XTSE1210" "xsl:key"
                                :base-uri (element-static-base-uri elem)))
                             (or coll (element-in-scope-default-collation elem)))))
+          ;; the key specifier sees the globals alone, as its match does
+          ;; (XSLT 3.0 §9.9; internal record of 2026-12-05)
+          (note-declaration-scope use-ir (format nil "xsl:key ~a: use=\"~a\"" name use-s))
+          (note-declaration-scope body (format nil "the content of xsl:key ~a" name))
           (dolist (target targets)
             (setf (xslt-key-match target) match
                   (xslt-key-use-ir target) use-ir
@@ -9611,13 +11320,17 @@
           ;; (GLOBAL-IN-OWN-SCOPE-P); asked here, where the declaration's
           ;; own version is in scope, not when FINISH runs
           (in-own-scope (and (xslt-40-compile-p)
-                             (not (xsl-yes-p (attr-value elem nil "static"))))))
+                             (not (xsl-yes-p (attr-value elem nil "static")))))
+          ;; a static declaration takes its static value at run time
+          ;; (STATIC-GLOBAL-SOURCE-P; internal record of 2026-12-10, decision of 2026-12-10)
+          (static (xsl-yes-p (attr-value elem nil "static"))))
       (values
         global
         (lambda (targets)
           (let* ((*compile-element* compile-element)
                  (source (%compile-global-source elem kind name select as-type)))
             (when in-own-scope (note-global-in-own-scope source))
+            (when static (note-static-global source))
             (dolist (target targets)
               (setf (fourth target) source))))))))
 
@@ -9707,16 +11420,26 @@
           ;; override signature checks already do.
           (let ((distinct (remove-duplicates
                             (mapcar (lambda (d) (cons (first d) (second d))) decls)
+                            ;; an omitted as= is its default, item() (XSLT
+                            ;; 3.0 §3.5.6 Declaring the Global Context
+                            ;; Item: `omitting an attribute is equivalent to
+                            ;; specifying its default value explicitly');
+                            ;; an omitted use= is already :OPTIONAL
+                            ;; (internal record of 2026-12-05 C3)
                             :test (lambda (x y)
-                                    (and (same-sequence-type-p (car x) (car y))
+                                    (and (same-sequence-type-p (or (car x) "item()")
+                                                               (or (car y) "item()"))
                                          (eq (cdr x) (cdr y)))))))
             (when (> (length distinct) 1)
               (xslt-compile-error
                 "XTSE3087 — inconsistent xsl:global-context-item declarations ~
                  across stylesheet modules"))
+            ;; the third value, the as= string, is what the global context
+            ;; item is converted to (internal record of 2026-12-05 C4)
             (destructuring-bind (as-s . use) (first distinct)
               (values (and as-s (compile-item-type as-s (fourth (first decls))))
-                      use)))))))
+                      use
+                      as-s)))))))
 
 ;;; ===================================================================
 ;;; Template compilation
@@ -9928,6 +11651,16 @@
                  ;; a function name: CHECK-FUNCTION-REFERENCES' own
                  ((eq (car x) :qfunc) nil)
                  ((eq (car x) :qname) (note (second x)))
+                 ;; a variable reference `$p:l' the parser left lexical: its prefix
+                 ;; too, so `$err:code' with err bound to nothing is XPST0081 here,
+                 ;; inside xsl:catch or not, executed or not — until internal record of 2026-12-07
+                 ;; (decision of 2026-12-06) the evaluator resolved it through XPath's
+                 ;; predeclared err, which a stylesheet's static context does not
+                 ;; have; a URIQualifiedName `$Q{uri}l' has no prefix
+                 ((and (eq (car x) :variable) (stringp (second x)) (null (cddr x)))
+                  (let ((colon (position #\: (second x))))
+                    (when (and colon (plusp colon) (not (%eqname-spelling-p (second x))))
+                      (note (subseq (second x) 0 colon)))))
                  ((eq (car x) :atomic-type) (note-atomic-type-reference x nil))
                  ;; a cast/castable target, (:single-type (:atomic-type ..) [:optional])
                  ((eq (car x) :single-type) (note-atomic-type-reference (second x) :cast))
@@ -9948,7 +11681,7 @@
    available (gap100's `s:media('s:mp3')' was refused on the check's
    first cold run). The vocabularies are the package's
    imported-schemas at the end of the walk — since XSLT 4.0's schema roles
-   (internal record plan-0048), those of the effective role at ELEM, the referencing
+   (internal record of 2026-10-29), those of the effective role at ELEM, the referencing
    element (ELEMENT-IN-SCOPE-SCHEMAS): β:type outside role β names nothing
    (import-schema-216)."
   (loop for vocab in (element-in-scope-schemas elem state)
@@ -9992,6 +11725,20 @@
              (let ((parent (nav:parent-node fn)))
                (and parent (eq (nav:node-type parent) :element)
                     (xsl-element-p parent "override")))))))
+
+(defun check-xsl-original-function-reference (elem arity)
+  "A static call or named reference to xsl:original at ARITY, made at the
+   stylesheet element ELEM: XPST0017 outside a stylesheet function that is a
+   child of xsl:override (XSL-ORIGINAL-FUNCTION-IN-SCOPE-P), and inside one
+   XTSE3075 when the function it overrides is abstract
+   (REFUSE-ORIGINAL-OF-ABSTRACT; internal record of 2026-12-06). CHECK-FUNCTION-REFERENCES' one
+   clause for the name."
+  (if (xsl-original-function-in-scope-p elem)
+      (refuse-original-of-abstract elem (format nil "xsl:original#~d" arity))
+      (xslt-compile-error
+       "XPST0017 — xsl:original#~d is called outside a stylesheet function ~
+        that is a child of xsl:override (XSLT 3.0 §3.5.3.4)"
+       arity)))
 
 (defun check-function-references (state)
   "XPST0017 for a call to a function that is not available, and XPST0081
@@ -10047,12 +11794,8 @@
                 "XPST0081 — ~a:~a: the prefix ~a is not bound to a namespace"
                 prefix local prefix))
               ((and (string= uri "http://www.w3.org/1999/XSL/Transform")
-                    (string= local "original")
-                    (not (xsl-original-function-in-scope-p elem)))
-               (xslt-compile-error
-                "XPST0017 — xsl:original#~d is called outside a stylesheet function ~
-                 that is a child of xsl:override (XSLT 3.0 §3.5.3.4)"
-                arity))
+                    (string= local "original"))
+               (check-xsl-original-function-reference elem arity))
               ((and (not (member uri '("http://www.w3.org/1999/XSL/Transform"
                                        "http://www.w3.org/2005/xqt-errors")
                                  :test #'string=))
@@ -10086,6 +11829,44 @@
                 (if (consp prefix) local (format nil "~a:~a" prefix local))
                 arity uri local)))))))))
 
+(defun check-constructor-homonyms (state)
+  "XTSE0770 for a stylesheet function of STATE's package — its own
+   declaration, an overriding one, or one accepted from a used package —
+   whose name is a user-defined atomic or plain union type's in the
+   package's imported schema components and whose arity range takes in 1,
+   the constructor function's arity —
+   spec:xslt-40#function-overriding-within-package (implements) “for a package to contain an xsl:function declaration F that is not eclipsed by another xsl:function declaration, if its name and arity range conflict with a constructor function in the static context.”
+   — a static error the sentence refers to the function-conflict error
+   for, which the error list gives as XTSE0770 (the sentence's own
+   reference spells it with a DE, a code the list does not have). Judged
+   on the finished table, so an
+   eclipsed declaration is not there and a function accepted as hidden
+   never arrived. XSLT 3.0 says nothing of the meeting; decision of 2026-12-05
+   (internal record of 2026-12-05 C6) makes it the error under XSLT 3.0 too, and for an
+   accepted function, a component of this package as a declaration is.
+   Until then the stylesheet function silently took the call
+   (internal record of 2026-12-05's X7, X8, X9)."
+  (let ((schemas (compile-state-imported-schemas state))
+        (seen '()))
+    (when schemas
+      (maphash (lambda (key fn)
+                 (when (and (consp key) (eql (cdr key) 1) (not (member fn seen :test #'eq)))
+                   (push fn seen)
+                   (let* ((name (xslt-function-name fn))
+                          (uri (cl-xml-vocabularies/eqname:name-uri name))
+                          (local (symbol-name name)))
+                     (when (some (lambda (vocabulary)
+                                   (and (equal (xsd:xsd-vocabulary-uri vocabulary) uri)
+                                        (let ((type (gethash local (xsd::xsd-vocabulary-simple-types vocabulary))))
+                                          (and type
+                                               (member (xsd::xsd-vocab-type-variety type)
+                                                       '(:simple-atomic :simple-union))))))
+                                 schemas)
+                       (xslt-compile-error
+                        "XTSE0770 — the stylesheet function ~a#1 has the name and arity of the constructor function of the schema type ~a imported into this package"
+                        (message-component-name name) (message-component-name name))))))
+               (compile-state-user-functions state)))))
+
 (defun check-prefix-references ()
   "XPST0081 for every prefix in *PREFIX-REFERENCES* that its element does
    not bind — XPath 3.1 §2.2.1's \"namespace prefix ... not defined in the
@@ -10111,8 +11892,8 @@
    is XPST0008, XPath 3.1 §2.5.5.3; any other SequenceType name is XPST0051,
    XPath 3.1 §2.5.5.2.
 
-   UNDER 4.0 a cast target that names nothing is XPST0051 (internal record plan-0492,
-   decision 798; internal record plan-0429's split, RESOLVE-CAST-TARGET-TYPE):
+   UNDER 4.0 a cast target that names nothing is XPST0051 (internal record of 2026-11-25,
+   decision of 2026-11-25; internal record of 2026-11-23's split, RESOLVE-CAST-TARGET-TYPE):
    spec:xpath-40#id-matching-item “Item Types” `If the name cannot be
    resolved to a type, a static error is raised [err:XPST0051]', where
    spec:xpath-40#id-cast “Cast” keeps XQST0052 for a type that is not
@@ -10181,7 +11962,7 @@
                            (%predeclared-prefix-uri prefix))))
               (prefix (if (consp prefix) "xs" prefix))
               ;; …and the effective schema role, which decides what an
-              ;; imported name means (internal record plan-0048): NIL outside every role
+              ;; imported name means (internal record of 2026-10-29): NIL outside every role
               (role (element-effective-schema-role elem state)))
           (unless (or (null uri) (gethash (list uri local kind role) seen)
                       (and (eq kind :kind-test) (equal uri xsd)))
@@ -10212,6 +11993,8 @@
   (let ((named (compile-state-named state)))
     (dolist (ref (reverse (cdr *template-references*)))
       (destructuring-bind (name with-params elem bc-p) ref
+        (when (eq name +xsl-original-name+)
+          (refuse-original-of-abstract elem "xsl:call-template"))
         (unless (eq name +xsl-original-name+)
           (let ((*compile-element* elem)
                 (tmpl (gethash name named))
@@ -10264,13 +12047,21 @@
       (walk form))
     names))
 
+(defun note-declaration-scope (form what &optional shadow)
+  "File FORM — a compiled pattern, or the IR of an expression or a
+   sequence constructor — written on a DECLARATION in
+   *DECLARATION-PATTERNS* under WHAT (how the XPST0008 names it), with
+   SHADOW the names the declaration binds around it, for
+   CHECK-VARIABLE-REFERENCES to judge against the globals alone."
+  (when (and form *declaration-patterns*)
+    (push (list form what shadow) (cdr *declaration-patterns*))))
+
 (defun compile-declaration-pattern (string what)
   "COMPILE-PATTERN for a pattern written on a declaration, filed in
-   *DECLARATION-PATTERNS* under WHAT (how the XPST0008 names it) for
+   *DECLARATION-PATTERNS* (NOTE-DECLARATION-SCOPE) under WHAT for
    CHECK-VARIABLE-REFERENCES."
   (let ((pattern (compile-pattern string)))
-    (when *declaration-patterns*
-      (push (cons pattern what) (cdr *declaration-patterns*)))
+    (note-declaration-scope pattern (format nil "the pattern of ~a" what))
     pattern))
 
 (defun compile-state-all-templates (state)
@@ -10292,17 +12083,25 @@
 
 (defun %prefixed-variable-references (form)
   "Every PREFIXED variable reference FORM leaves as a string —
-   `(:variable \"p:local\")' — as (STRING PREFIX LOCAL BINDINGS), BINDINGS
-   the innermost `(:in-scope-namespaces BINDINGS …)' stamp around it, the
-   static context the compiler wrapped the expression in. The err: and
-   xsl: names (`$err:code', `$xsl:original') are left out: they are bound
-   by xsl:catch and xsl:override, not by a declaration."
+   `(:variable \"p:local\")' — as (STRING PREFIX LOCAL BINDINGS RESERVED
+   IN-CATCH), BINDINGS the innermost `(:in-scope-namespaces BINDINGS …)' stamp
+   around it, the static context the compiler wrapped the expression in.
+   RESERVED is true for the err: and xsl: names (`$err:code', `$xsl:original'),
+   which xsl:catch and xsl:override bind, not a declaration: only their
+   prefix is judged (internal record of 2026-12-06, decision of 2026-12-06; until then they were left
+   out, so `$err:code' with err bound to nothing compiled in a
+   declaration's pattern). IN-CATCH is true for a reference inside an
+   xsl:catch clause's body — `(:catch patterns body)' of a `(:try body
+   catches rollback-p)' — where xsl:catch's variables are in scope
+   (CATCH-VARIABLE-LOCALS; internal record of 2026-12-07, decision of 2026-12-07): :XSLT-40 where the clause
+   declares XSLT 4.0's three too, `(:catch patterns body :xslt-40)' (internal record of 2026-12-07,
+   decision of 2026-12-07), T otherwise."
   (let ((refs '()))
-    (labels ((walk (x bindings)
+    (labels ((walk (x bindings in-catch)
                (when (consp x)
                  (cond
                    ((and (eq (car x) :in-scope-namespaces) (listp (second x)))
-                    (walk (cddr x) (second x)))
+                    (walk (cddr x) (second x) in-catch))
                    ((and (eq (car x) :variable)
                          (stringp (second x))
                          (consp (cdr x))
@@ -10310,11 +12109,19 @@
                     (let* ((s (second x)) (colon (position #\: s)))
                       (when (and colon (plusp colon))
                         (let ((prefix (subseq s 0 colon)))
-                          (unless (member prefix '("err" "xsl") :test #'string=)
-                            (push (list s prefix (subseq s (1+ colon)) bindings) refs))))))
-                   (t (walk (car x) bindings)
-                      (walk (cdr x) bindings))))))
-      (walk form '()))
+                          (push (list s prefix (subseq s (1+ colon)) bindings
+                                      (and (member prefix '("err" "xsl") :test #'string=) t)
+                                      in-catch)
+                                refs)))))
+                   ((and (eq (car x) :try) (consp (cdr x)) (listp (third x))
+                         (every (lambda (c) (and (consp c) (eq (car c) :catch))) (third x)))
+                    (walk (second x) bindings in-catch)
+                    (dolist (c (third x))
+                      (walk (third c) bindings (if (eq (fourth c) :xslt-40) :xslt-40 t)))
+                    (walk (cdddr x) bindings in-catch))
+                   (t (walk (car x) bindings in-catch)
+                      (walk (cdr x) bindings in-catch))))))
+      (walk form '() nil))
     refs))
 
 (defun %tree-count (tree item)
@@ -10345,24 +12152,96 @@
                            (xslt-stylesheet-visibility home))))
           collect (third g)))
 
-(defun %judge-prefixed-variable-references (form what visible)
+(defun %judge-err-variable-reference (spelling local symbol in-catch form refs what)
+  "XPST0008 for SPELLING, a reference `$p:LOCAL' whose prefix is bound to the
+   standard error namespace, where no variable of that name is in scope.
+   xsl:catch's variables (CATCH-VARIABLE-LOCALS; IN-CATCH is NIL outside every
+   clause, :XSLT-40 in a clause declaring XSLT 4.0's three, T in one declaring
+   XSLT 3.0's six) are declared within an xsl:catch clause and nowhere else, so
+   outside one such a name is XPST0008 here, static, executed or not
+   (internal record of 2026-12-07, decision of 2026-12-07; until then `$err:code' with err bound was refused
+   only when it ran). Any OTHER local name in that namespace is declared by
+   that clause — or, outside one, by no clause — either: XSLT 4.0's
+   err:stack-trace, err:additional and err:map at the 3.0 processor level,
+   say. It is XPST0008 too,
+   judged CONSERVATIVELY as %JUDGE-PREFIXED-VARIABLE-REFERENCES judges a
+   global's name: left alone when FORM binds it (its SYMBOL, or its spelling in
+   any shape but such a reference). Until internal record of 2026-12-07 (decision of 2026-12-07) such a
+   reference was refused only when it ran, and in an xsl:try's own body that
+   dynamic XPST0008 was CAUGHT by its xsl:catch.
+   spec:xpath-31#id-errors (implements) “It is a static error if an expression refers to an element name, attribute name, schema type name, namespace prefix, or variable name that is not defined in the static context”"
+  ;; inside a clause, the variables IT declares (IN-CATCH :xslt-40 or T);
+  ;; outside every clause, any name some clause may declare
+  (let ((declared (member local (catch-variable-locals (or (not in-catch) (eq in-catch :xslt-40)))
+                          :test #'string=)))
+    (cond
+      ((and declared (not in-catch))
+       (xslt-compile-error
+        "XPST0008 — $~a is declared only within xsl:catch, not in ~a ~
+         (XSLT 3.0 §8.3; XPath 3.1 §2.2.1)"
+        spelling what))
+      ((and (not declared)
+            (not (and symbol (%tree-contains-p form symbol)))
+            (= (%tree-count form spelling)
+               (count spelling refs :key #'first :test #'equal)))
+       (xslt-compile-error
+        "XPST0008 — $~a is not declared in ~a: no xsl:catch there declares a ~
+         variable of that name (XSLT 4.0's three need the 4.0 processor level; ~
+         XSLT 4.0 Try/Catch; XPath 3.1 §2.2.1)"
+        spelling what)))))
+
+(defun %judge-prefixed-variable-references (form what visible &key unbound-prefix)
   "XPST0008 for each PREFIXED reference in FORM the compiler left as a
    string, resolved against the namespace stamp around it, that names no
    global in VISIBLE (%PREFIX-VISIBLE-GLOBALS). Until slice 4 (2026-10-04)
    none was judged at all (accept-006, expose-006: RUNTIME-ONLY). Judged
    CONSERVATIVELY: a name whose resolved symbol appears anywhere in FORM,
    or whose spelling appears there in any shape but such a reference (a
-   local binding of it), is taken as possibly bound and left alone."
+   local binding of it), is taken as possibly bound and left alone.
+
+   With UNBOUND-PREFIX (CHECK-VARIABLE-REFERENCES' pass over a declaration's
+   pattern or expression, and that pass alone), a reference inside a stamp
+   whose prefix the stamp does not bind, and which is not `xml', is
+   XPST0081:
+   spec:xpath-31#id-errors (implements) “It is a static error if a QName used in an expression contains a namespace prefix that cannot be expanded into a namespace URI by using the statically known namespaces”
+   A template body's reference never reaches here unbound (the XPath
+   compiler refuses it first); a declaration's pattern or expression was
+   compiled without that refusal, so `match=\"*[name()=$z:v]\"' with z bound
+   to nothing compiled and ran until internal record of 2026-12-06 (2026-12-06, decision of 2026-12-06;
+   internal record of 2026-12-06's F2). A reference in no stamp (BINDINGS NIL) is left alone:
+   nothing says what its element bound. An err: or xsl: name (RESERVED:
+   xsl:catch's and xsl:override's) is judged by this arm alone — its
+   prefix bound to nothing is XPST0081 as any other's (internal record of 2026-12-06,
+   decision of 2026-12-06); bound, it is XPST0008 here only when it names one of
+   xsl:catch's variables outside an xsl:catch clause (IN-CATCH; internal record of 2026-12-07,
+   decision of 2026-12-07), judged by expanded name as `$Q{…}code' is."
   (let ((refs (%prefixed-variable-references form)))
     (dolist (ref refs)
-      (destructuring-bind (spelling prefix local bindings) ref
+      (destructuring-bind (spelling prefix local bindings reserved in-catch) ref
         (let* ((uri (or (cdr (assoc prefix bindings :test #'equal))
                         (%predeclared-prefix-uri prefix)))
                ;; the namespace's home by its registration, never a
-               ;; package of that name (internal record plan-0095)
+               ;; package of that name (internal record of 2026-11-06)
                (package (and uri (cl-xml-xmlns:find-namespace-package uri)))
                (symbol (and package (find-symbol local package))))
+          ;; a URIQualifiedName, `$Q{uri}local', has no prefix to bind: the
+          ;; colon this walk splits at is the URI's (XPath 4.0's mapping
+          ;; arrow binds `$Q{urn:cl-xml-vocabularies:implicit}value',
+          ;; xslt40-test map-for-key-007 and -008)
+          (when (and unbound-prefix (null uri) bindings
+                     (not (%eqname-spelling-p spelling)))
+            (xslt-compile-error
+             "XPST0081 — the prefix ~a of $~a is bound to no namespace in ~a"
+             prefix spelling what))
+          ;; a name in the standard error namespace BY ITS EXPANDED NAME, as
+          ;; the `$Q{…}code' spelling is judged (CATCH-VARIABLE-NAMES in
+          ;; %SELFREF-IN-FORM-P): one of xsl:catch's variables outside a
+          ;; catch clause, or a name no xsl:catch declares, is XPST0008
+          ;; (internal record of 2026-12-07, decision of 2026-12-07; internal record of 2026-12-07, decision of 2026-12-07)
+          (when (and reserved (equal uri cl-xml-vocabularies/fn:+xqt-errors-uri+))
+            (%judge-err-variable-reference spelling local symbol in-catch form refs what))
           (when (and uri
+                     (not reserved)
                      (not (and symbol (member symbol visible :test #'eq)))
                      (not (and symbol (%tree-contains-p form symbol)))
                      (= (%tree-count form spelling)
@@ -10371,6 +12250,25 @@
              "XPST0008 — $~a is not declared, or its declaration is not ~
               visible, in ~a (XPath 3.1 §2.2.1; XSLT 3.0 §3.5.2)"
              spelling what)))))))
+
+(defun %declaration-static-form (form)
+  "FORM, a *DECLARATION-PATTERNS* entry, as %JUDGE-PREFIXED-VARIABLE-REFERENCES
+   reads it: an expression's or a sequence constructor's IR as it is (the
+   compiler stamped it with its namespaces); a compiled PATTERN as the IR it
+   was compiled from (PATTERN-STATIC-IR) inside the `(:in-scope-namespaces
+   BINDINGS …)' stamp an expression on the same element would carry — the
+   bindings %CAPTURE-PATTERN-STATIC-CONTEXT recorded on its branches, which
+   a pattern keeps beside its IR, never in it. A pattern none of whose
+   branches recorded them (no predicate, no variable or function root: no
+   variable to judge) is its bare IR. internal record of 2026-12-06."
+  (if (consp form)
+      form
+      (let ((ir (pattern-static-ir form))
+            (context (and (typep form '(or pattern pattern-union))
+                          (some #'pattern-static-context (union-branches form)))))
+        (cond ((null ir) form)
+              (context (list :in-scope-namespaces (car context) ir))
+              (t ir)))))
 
 (defun check-variable-references (state)
   "XPST0008 for a variable reference that no binding in scope declares,
@@ -10400,8 +12298,14 @@
    undeclared compiled — Schematron let-reference-undefined-01). A
    pattern compiled here is this package's own: a used package's
    arrive compiled. A reference whose name
-   is still a STRING is one the compiler left unresolved — xsl:catch's
-   $err:code and its siblings, $xsl:original — and is not judged here.
+   is still a STRING is one the compiler left unresolved — a prefixed
+   name, xsl:catch's $err:code and its siblings, $xsl:original — and is
+   judged by %JUDGE-PREFIXED-VARIABLE-REFERENCES, in every component this
+   walks: until internal record of 2026-12-07 (decision of 2026-12-07; internal record of 2026-12-07's F3) only in template
+   bodies and declarations, so in an xsl:function body or a global's a
+   prefixed name declared nowhere, or $err:code outside a catch, was
+   refused only when it ran, and inside the function's own xsl:try that
+   refusal was caught (s4-cells.txt J1-J7, J9, J10).
    Each candidate name is asked of %SELFREF-IN-FORM-P, the shadow-aware
    walk the globals' own §9.9 self-reference check uses: `a reference to
    NAME that no binding in scope hides' is exactly an unbound one."
@@ -10438,6 +12342,12 @@
                    (mapcar (lambda (p) (%ir-bound-name (if (consp p) (first p) p)))
                            (xslt-function-params fn))
                    (format nil "the function ~a" (xslt-function-name fn)))
+            ;; its PREFIXED names as a template's are, the params first so a
+            ;; prefixed param's name is bound (internal record of 2026-12-07, decision of 2026-12-07)
+            (%judge-prefixed-variable-references
+             (append (xslt-function-params fn) (xslt-function-body fn))
+             (format nil "the function ~a" (xslt-function-name fn))
+             visible)
             ;; An optional parameter's default sees the globals only —
             ;; evaluated "in the same way as the initial value of a
             ;; global variable declaration" (spec:xslt-40#function-arguments “Parameters”), so no
@@ -10445,11 +12355,20 @@
             ;; scope (function-40-910/911; 2026-10-13, P1).
             (judge (remove :empty (gethash fn *function-optional-defaults*)) '()
                    (format nil "a parameter default of the function ~a"
-                           (xslt-function-name fn)))))
+                           (xslt-function-name fn)))
+            ;; a default is filed stamped with its xsl:param's namespaces
+            ;; (%FUNCTION-OPTIONAL-DEFAULTS; internal record of 2026-12-07, decision of 2026-12-07), so a
+            ;; prefixed name in it is judged as a body's is (internal record of 2026-12-07's J8)
+            (%judge-prefixed-variable-references
+             (remove :empty (gethash fn *function-optional-defaults*))
+             (format nil "a parameter default of the function ~a" (xslt-function-name fn))
+             visible)))
         ;; A global entry is (tag kind name source as-type home).
         (dolist (g (compile-state-globals state))
           (when (own-p (sixth g))
             (judge (fourth g) '() (format nil "the global $~a" (third g)))
+            (%judge-prefixed-variable-references
+             (fourth g) (format nil "the global $~a" (third g)) visible)
             ;; §9.9: a global is in scope everywhere EXCEPT within its own
             ;; declaration — the one place JUDGE's globals list is wrong.
             ;; The predicate is ORDER-GLOBALS-BY-DEPENDENCY's, which runs
@@ -10462,13 +12381,26 @@
                "XPST0008 — $~a is not in scope within its own declaration ~
                 (XSLT 3.0 §9.9)"
                (third g)))))
+        ;; A declaration's pattern or expression: its unprefixed names by
+        ;; JUDGE, its PREFIXED ones (left as strings) as a template body's
+        ;; are, a compiled pattern through the IR it was compiled from
+        ;; under its namespaces (%DECLARATION-STATIC-FORM).
+        ;; Until internal record of 2026-12-06 (2026-12-06, decision of 2026-12-06; internal record of 2026-12-06's F3) only
+        ;; the first were asked, so `match="*[name()=$q:v]"' with $q:v
+        ;; undeclared compiled where `$v' was XPST0008. A prefix bound to
+        ;; nothing is XPST0081 here alone (:UNBOUND-PREFIX): a body's is
+        ;; refused by the XPath compiler, a declaration's was not (internal record of 2026-12-06,
+        ;; decision of 2026-12-06) — an err: or xsl: one too (internal record of 2026-12-06, decision of 2026-12-06).
         (dolist (entry (reverse (cdr *declaration-patterns*)))
-          (judge (car entry) '() (format nil "the pattern of ~a" (cdr entry))))))))
+          (destructuring-bind (form what shadow) entry
+            (judge form shadow what)
+            (%judge-prefixed-variable-references
+             (%declaration-static-form form) what visible :unbound-prefix t)))))))
 
 (defun mode-token-key (token elem)
   "One token of an xsl:template `mode` attribute as a dispatch key.
 
-   `#default` is the mode in force here per xsl:default-mode (§6.4),
+   `#default` is the mode in force here per xsl:default-mode (XSLT 3.0 §3.7.2 The default-mode Attribute),
    `#unnamed` is the engine's :DEFAULT, `#all` is the :ALL marker
    BUILD-TEMPLATE-TABLE expands, and anything else is a mode NAME —
    resolved to its expanded form first so that a mode written with
@@ -10589,12 +12521,31 @@
     (funcall finish (list tmpl))
     (values tmpl explicit-priority-p modes)))
 
-(defun %split-leading-declarations (children expand-text-p)
+(defun %compile-function-header-op (child expand-text-p)
+  "One leading child of an xsl:function — an xsl:param, as COMPILE-XSL-FUNCTION-HEADER's
+   %SPLIT-LEADING-DECLARATIONS meets it — compiled with *COMPILE-ELEMENT* bound to the child, so
+   every expression on it (an optional parameter's select or content) is stamped by COMPILE-XPATH
+   with the child's static context: its in-scope namespaces, default element namespace, default
+   collation and static base URI: the static context of the element the expression is written on,
+   spec:xslt-30#static-context (5.3.1 Initializing the Static Context). Until internal record of 2026-12-07 (decision
+   1674) the function header compiled its params with no *COMPILE-ELEMENT* at all — NIL for each of
+   the 4,048 function params the XSLT bands compile (internal record of 2026-12-07 s6-cells.txt) — so a default's
+   expression carried no stamp: internal record of 2026-12-07 stamped its namespaces alone where
+   %FUNCTION-OPTIONAL-DEFAULTS filed it (decision of 2026-12-07), and an xpath-default-namespace or a
+   default-collation on the xsl:param or the xsl:function was not seen (s6-cells.txt E2-E4). Since internal record of 2026-12-07 (decision of 2026-12-07) COMPILE-TEMPLATE-PARAM binds the param
+   itself (%PARAM-STATIC-CONTEXT-ELEMENT), for a template's header and xsl:iterate too; this
+   binding stays for the header's other child, xsl:context-item."
+  (with-element-static-context (child)
+    (%compile-template-child-op child expand-text-p)))
+
+(defun %split-leading-declarations (children expand-text-p
+                                    &optional (compile-op #'%compile-template-child-op))
   "CHILDREN (as STYLESHEET-BODY-CHILDREN returns them) split at the first
    child that is neither an xsl:context-item, an xsl:param, nor a text run
    that compiles to nothing: (values HEADER-OPS REST-CHILDREN). The
    header is the template's SIGNATURE — what a caller binds against —
-   and is compiled now; the rest is its body."
+   and is compiled now, each child by COMPILE-OP (an xsl:function's:
+   %COMPILE-FUNCTION-HEADER-OP); the rest is its body."
   (let ((ops '()))
     (loop while children
           do (let ((c (first children)))
@@ -10602,7 +12553,7 @@
                            (eq (nav:node-type c) :element)
                            (or (xsl-element-p c "context-item")
                                (xsl-element-p c "param")))
-                      (push (%compile-template-child-op c expand-text-p) ops)
+                      (push (funcall compile-op c expand-text-p) ops)
                       (pop children))
                      ((and (stringp c) (null (compile-text-op c expand-text-p)))
                       (pop children))
@@ -10656,6 +12607,9 @@
   ;; stopped being an island.
   (let* ((*compile-effective-version*
            (or (attr-value elem nil "version") *compile-effective-version*))
+         ;; and the XPath language it selects, for the pattern too
+         ;; (decision of 2026-12-04)
+         (ck:*language-version* (region-language-version))
          ;; The match PATTERN was written on this element, so this is
          ;; the static context its prefixes resolve against — the same
          ;; stamp compile-xpath applies, which patterns bypass. Without
@@ -10753,7 +12707,7 @@
                                           :context-item-type context-item-type
                                           :context-item-use context-item-use
                                           :document-order doc-order
-                                          ;; spec:xslt-40#multiple-schemas “Multiple Schemas” (internal record plan-0048)
+                                          ;; spec:xslt-40#multiple-schemas “Multiple Schemas” (internal record of 2026-10-29)
                                           :schema-role-scope (element-schema-role-scope elem))))
             (values
               tmpl
@@ -10769,6 +12723,7 @@
               ;; Fourth: the body, compiled once when called.
               (lambda (targets)
                 (let* ((*compile-effective-version* version)
+                       (ck:*language-version* (region-language-version))
                        (*compile-element* compile-element)
                        (body-ops (append extra
                                          (%compile-template-child-ops rest-children
@@ -10786,12 +12741,14 @@
 
 (defun expand-union-template (tmpl explicit-priority-p)
   "TMPL as a list of one or more XSLT-TEMPLATEs, ready to enter the
-   dispatch table. A union pattern (`a|b`) is, per XSLT 3.0 §6.4,
-   'treated as if it were several coexisting template rules, one for
-   each alternative' — each with its OWN priority — not one rule with
-   a single priority. PATTERN-PRIORITY-VALUE used to paper over this
-   by averaging the branches' priorities, with an honest comment that
-   said so ('tests exercising the split case are rare and will force
+   dispatch table. A union pattern (`a|b`) is several rules, each with
+   its OWN priority, not one rule with a single priority. XSLT 3.0 §6.5
+   Default Priority for Template Rules: `If the top-level pattern is a
+   UnionExprP consisting of multiple alternatives separated by | or
+   union, then the template rule is treated equivalently to a set of
+   template rules, one for each alternative.' PATTERN-PRIORITY-VALUE
+   used to paper over this by averaging the branches' priorities, with
+   an honest comment that said so ('tests exercising the split case are rare and will force
    us to implement properly') — this is that.
 
    Only a TOP-LEVEL union is split, one rule per alternative
@@ -10800,7 +12757,7 @@
    alternative and one rule, its priority XSLT 3.0 §6.5's `In all other
    cases, the priority is +0.5' (each of its branches is 0.5, so
    PATTERN-PRIORITY-VALUE's average). Splitting it let xsl:next-match from
-   a node two of its branches match re-enter the same rule (internal record plan-0677).
+   a node two of its branches match re-enter the same rule (internal record of 2026-12-01).
 
    Splitting HERE, at the template-table boundary, means ordinary
    dispatch conflict-resolution and xsl:next-match/xsl:apply-imports
@@ -10929,8 +12886,9 @@
   "xsl:context-item, as a (:template-context-item item-type use)
    marker COMPILE-TEMPLATE-CHILDREN pushes and SPLIT-LEADING-CONTEXT-
    ITEM later pulls back out. Measured against the W3C catalog:
-   @select is not allowed (XTSE0090, -910); @use is one of required
-   (the default) / optional / absent, else XTSE0020 (-904); @as, when
+   @select is not allowed (XTSE0090, -910); @use is one of required /
+   optional / absent, else XTSE0020 (-904), and NIL when omitted (the
+   template's default, SPLIT-LEADING-CONTEXT-ITEM's); @as, when
    given, goes through COMPILE-ITEM-TYPE. Misplacement/duplication are
    VALIDATE-STYLESHEET's job (src/xslt/validate.lisp's XTSE0010 rule)
    and are assumed already caught by the time this runs."
@@ -10938,7 +12896,13 @@
     (xslt-compile-error "XTSE0090 — xsl:context-item/@select is not allowed"))
   (let* ((as-s (canonical-as-type (attr-value elem nil "as") elem))
          (use-s (let ((s (attr-value elem nil "use"))) (and s (xsl-trim s))))
-         (use (cond ((or (null use-s) (equal use-s "required")) :required)
+         ;; An OMITTED use= is NIL here: the template's default, which
+         ;; SPLIT-LEADING-CONTEXT-ITEM supplies as it does for an omitted
+         ;; element. XSLT 3.0 §10.1.1 Declaring the Context Item for a
+         ;; Template: `The default is optional' (internal record of 2026-12-05 C1; read as
+         ;; required until then, XTTE3090 where no error is due).
+         (use (cond ((null use-s) nil)
+                    ((equal use-s "required") :required)
                     ((equal use-s "optional") :optional)
                     ((equal use-s "absent") :absent)
                     (t (xslt-compile-error
@@ -10977,8 +12941,20 @@
    invisible until SOURCE-NODE became optional — the item was never
    actually NIL before, so the wrong default never fired."
   (if (and body (consp (car body)) (eq (caar body) :template-context-item))
-      (values (second (car body)) (third (car body)) (cdr body))
+      ;; a marker whose use= was omitted (NIL) takes DEFAULT-USE too
+      ;; (internal record of 2026-12-05 C1)
+      (values (second (car body)) (or (third (car body)) default-use) (cdr body))
       (values nil default-use body)))
+
+(defun %param-static-context-element (elem)
+  "The element whose static context an xsl:param ELEM's expressions are compiled in: ELEM itself,
+   the element they are written on — its in-scope namespaces, xpath-default-namespace and
+   default-collation (spec:xslt-30#static-context, 5.3.1 Initializing the Static Context). Until
+   internal record of 2026-12-07 (decision of 2026-12-07) a template's header and xsl:iterate compiled their params under the
+   xsl:template or xsl:iterate, so a prefix, an xpath-default-namespace or a default-collation
+   written on the xsl:param itself did not reach its select (s2-cells.txt T2, T4, T6, T9, I1);
+   an xsl:function's header bound the param since internal record of 2026-12-07 (%COMPILE-FUNCTION-HEADER-OP)."
+  elem)
 
 (defun compile-template-param (elem)
   "xsl:param inside a template:
@@ -10991,7 +12967,11 @@
    rules. TUNNEL-P (T iff `tunnel='yes'`) makes the param a tunnel
    receiver: it binds from the caller's tunnel propagation channel
    rather than from explicit xsl:with-param (XSLT 2.0 §10.1.2)."
-  (let* ((name (resolve-variable-name
+  ;; the param's own static context, for every expression on or in it (decision of 2026-12-07,
+  ;; internal record of 2026-12-07; its [xsl:]version too since internal record of 2026-12-07, decision of 2026-12-07): bound first, so
+  ;; each init form below is compiled under it
+  (element-let* ((%param-static-context-element elem))
+        ((name (resolve-variable-name
                  (required-attribute elem "name" "xsl:param")
                  elem))
          (select (attr-value elem nil "select"))
@@ -11015,10 +12995,11 @@
       (select
        (let ((ir (compile-xpath select)))
          ;; A template param's DEFAULT that no value can convert: refused
-         ;; now with XTTE0600, the code COERCE-DEFAULT-PARAM-FOR-AS raises
-         ;; dynamically (XSLT 2.0 §2.9's discretion; the default may never be used).
+         ;; now with XTTE0590, the code COERCE-DEFAULT-PARAM-FOR-AS raises
+         ;; dynamically (§2.9's discretion; the default may never be used;
+         ;; XTTE0600, XSLT 2.0's, until decision of 2026-12-10).
          (%check-static-as-type
-          ir as-type "XTTE0600"
+          ir as-type "XTTE0590"
           (format nil "xsl:param ~a (its default)" (cl-xml-vocabularies/eqname:name-string name)))
          (list :template-param name (list :xpath ir) required as-type tunnel-p)))
       ;; §9.5 / §10.1: a param that is not REQUIRED and declares no
@@ -11082,7 +13063,7 @@
     ;; A union read whole: an alternative of a template rule that compiled
     ;; to a union by distribution (`(a|*)[@id]', EXPAND-UNION-TEMPLATE),
     ;; whose branches are each 0.5 — so the average is XSLT 3.0 §6.5's
-    ;; `In all other cases, the priority is +0.5' (internal record plan-0677) — or a
+    ;; `In all other cases, the priority is +0.5' (internal record of 2026-12-01) — or a
     ;; top-level union's unsplit original, whose priority no rule reads.
     (pattern-union
       (/ (reduce #'+ (pattern-union-branches p)
@@ -11297,7 +13278,7 @@
 (defun effective-default-mode (elem)
   "The mode an xsl:apply-templates with NO mode= uses here.
 
-   XSLT 3.0 §6.4: `default-mode` is scoped like expand-text — the
+   XSLT 3.0 §3.7.2 The default-mode Attribute: `default-mode` is scoped like expand-text — the
    nearest declaration on an ancestor-or-self wins, and it applies to
    apply-templates that name no mode of their own. Unimplemented until
    2026-08-13, so `<out xsl:default-mode=\"a\">` ran the unnamed mode
@@ -11487,7 +13468,7 @@
    stylesheet's model has no such attribute and refuses it, XTSE0090); a
    LITERAL value outside yes/no/true/false/1/0 is XTSE0020 here, as
    schema-aware's is, and one in braces is judged at run time
-   (%EVALUATE-TRUSTED-P; decision 78, internal record plan-0161)."
+   (%EVALUATE-TRUSTED-P; decision of 2026-11-10, internal record of 2026-11-09)."
   (let ((s (attr-value elem nil "trusted")))
     (when (and s
                (not (find #\{ s))
@@ -11521,7 +13502,8 @@
                     (nav:child-nodes elem))))
     (when fallbacks
       (or (loop for fb in fallbacks
-                append (let ((*compile-effective-version* (fallback-compile-version fb)))
+                append (let* ((*compile-effective-version* (fallback-compile-version fb))
+                              (ck:*language-version* (region-language-version)))
                          (compile-sequence-constructor fb)))
           (list (list :sequence))))))
 
@@ -11597,14 +13579,23 @@
                                                     :key (lambda (p) (xeval:name-symbol (second p)))))
                                        (text (template-extension-argument-xpath
                                               (nav:string-value a) (and param (fifth param)))))
-                                  (list pname (list :xpath (compile-xpath text)) nil nil)))))
+                                  ;; compiled on ELEM, the attribute's containing
+                                  ;; element, whose namespaces are its static
+                                  ;; context (spec:xslt-30#static-context): until
+                                  ;; internal record of 2026-12-07 on the enclosing element, so
+                                  ;; `S:p=\"$S:p\"' with xmlns:S on ELEM resolved
+                                  ;; only through the transform-wide union at run
+                                  ;; time (xslt40 call-template-ext-0703)
+                                  (list pname (list :xpath (let ((*compile-element* elem))
+                                                             (compile-xpath text)))
+                                        nil nil)))))
           (list :call-template (note-template-reference name with-params elem) with-params))))))
 
 (defun compile-implemented-extension-instruction (elem)
   "The IR ELEM's implementation compiles it to, when ELEM is an extension
    element this processor implements and the host does not withhold
    (FN::EXTENSION-ELEMENT-IMPLEMENTATION, the registry fn:element-available
-   asks: exsl:document, decision 1084) — else NIL."
+   asks: exsl:document, decision of 2026-11-29) — else NIL."
   (let ((implementation (cl-xml-vocabularies/fn::extension-element-implementation
                          (nav:namespace-uri elem) (nav:local-name elem))))
     (and implementation (funcall implementation elem))))
@@ -11615,7 +13606,7 @@
    This engine supplies NO extension mechanism for stylesheets (appendix
    F entries 4, 49-51 record that as the declared choice). It implements
    ONE extension element of its own, EXSLT common's exsl:document (decision
-   1084, internal record plan-0643), registered in FN::*EXTENSION-ELEMENTS*: an element
+   1084, internal record of 2026-11-29), registered in FN::*EXTENSION-ELEMENTS*: an element
    with an implementation (FN::EXTENSION-ELEMENT-IMPLEMENTATION, the one
    fn:element-available asks) is compiled by it, before a named template of
    the same name — spec:xslt-40#invoking-templates-with-extension-instructions
@@ -11650,7 +13641,7 @@
    spec:xslt-40#validation (implements) “The relevant schema may be selected using the [xsl:]schema-role attribute of the instruction itself, or of a containing element.”
    A variable's IR is left unwrapped (its binding is scoped across its
    siblings, EXECUTE-BODY's); its expressions were compiled in the role
-   all the same. Every other IR is returned as it is (internal record plan-0048 S4)."
+   all the same. Every other IR is returned as it is (internal record of 2026-10-29 S4)."
   (let ((scope (and *compile-state* (schema-role-attribute child)
                     (element-schema-role-scope child))))
     (if (and scope (consp ir) (not (eq (car ir) :variable)))
@@ -11683,7 +13674,7 @@
    (import-schema-207: <a xsl:schema-role=\"beta\" xsl:validation=\"strict\">,
    role beta declaring only beta:b). Only in a named role: in the unnamed
    role the error stays the run-time one it has always been, so no
-   stylesheet without roles changes (internal record plan-0048 S3). A role no declaration
+   stylesheet without roles changes (internal record of 2026-10-29 S3). A role no declaration
    names is XTSE4045's, which CHECK-SCHEMA-ROLES raises (import-schema-210)."
   (let ((role (and *compile-state* (element-effective-schema-role child))))
     (when (and role (assoc role (compile-state-role-schemas *compile-state*) :test #'string=))
@@ -11716,10 +13707,12 @@
    processed with XSLT 1.0 behavior is recorded in the compile state's
    BC-INSTRUCTIONS for the streamability analysis (§3.9: roaming and
    free-ranging, whatever §19 says; XSLT30TS streamable-141)."
-  (let ((*compile-effective-version*
-          (or (attr-value child nil "version") *compile-effective-version*)))
+  ;; its whole static context, the [xsl:]version included (WITH-ELEMENT-STATIC-CONTEXT,
+  ;; decision of 2026-12-07): until internal record of 2026-12-07 a literal result element's own no-namespace `version'
+  ;; (a result attribute) was read here as its effective version
+  (with-element-static-context (child)
     (with-static-error-boundary (child (list :sequence))
-      ;; XSLT 4.0 schema roles (internal record plan-0048): a strict validation the role
+      ;; XSLT 4.0 schema roles (internal record of 2026-10-29): a strict validation the role
       ;; cannot satisfy is refused here, and an element carrying a
       ;; schema-role is a run-time region (%SCHEMA-ROLE-REGION, below)
       (%check-static-strict-declaration child)
@@ -12093,12 +14086,17 @@
    the run-time door's own function (%CHECK-RESULT-DOCUMENT-ATTRIBUTE-
    VALUES, called — its table lives in instructions.lisp, after this
    file): `html-version=\"five\"' is XTSE0020 whether or not the
-   instruction runs (result-document-0243: RUNTIME-ONLY until slice 4)."
+   instruction runs (result-document-0243: RUNTIME-ONLY until slice 4).
+   Since internal record of 2026-12-06 every serialization attribute is judged so, by
+   internal record of 2026-12-05's one domain predicate (XTSE0020; SEPM0016 for doctype-system
+   and encoding), and an unbound prefix in a static QName is XTSE0280."
   (%check-result-document-attribute-values
    (loop for name in +result-document-serialization-attributes+
          for raw = (attr-value elem nil (%result-document-attribute-name name))
          when (and raw (not (find #\{ raw)))
-           collect (cons name raw)))
+           collect (cons name raw))
+   nil
+   (result-document-namespace-bindings elem))
   (append
    (loop for name in +result-document-serialization-attributes+
          for avt = (attr-avt elem nil (%result-document-attribute-name name))
@@ -12192,8 +14190,8 @@
    :presence, per key the attributes WRITTEN (XTDE2210 compares
    presence as well as value: `either both attributes must be absent, or
    both must be present')."
-  (let* ((*compile-element* src)
-         (a (lambda (n) (attr-value src nil n)))
+  (element-let* (src)   ; its own static context (WITH-ELEMENT-STATIC-CONTEXT)
+        ((a (lambda (n) (attr-value src nil n)))
          (fei (funcall a "for-each-item"))
          (fes (funcall a "for-each-source"))
          (sel (funcall a "select"))
@@ -12248,7 +14246,7 @@
     (loop for s in sources for i from 1
           unless (getf s :name) do (setf (getf s :name) (format nil "#merge-source-~d" i)))
     (list :merge sources
-          (and action (let ((*compile-element* action)) (compile-sequence-constructor action)))
+          (and action (with-element-static-context (action) (compile-sequence-constructor action)))
           (and (some (lambda (s) (getf s :streamable)) sources) t))))
 
 (defun refuse-unhandled-xsl-element (local)
@@ -12358,8 +14356,9 @@
 (defun compile-template-step (head elem)
   "xsl:apply-imports or xsl:next-match ELEM as (HEAD WITH-PARAMS
    [:PASS-PARAMS]). The third operand is written only where
-   XSLT-40-COMPILE-P — the instruction's own effective version, which is
-   the draft's condition: spec:xslt-40#apply-imports “Overriding Template Rules”, `If the
+   XSLT-40-VERSION-KEYED-P — the instruction's own effective version, which
+   is the draft's condition (so reading D keeps a version=\"3.0\"
+   instruction's 3.0 passing; internal record of 2026-12-10): spec:xslt-40#apply-imports “Overriding Template Rules”, `If the
    effective version of the xsl:next-match or xsl:apply-imports instruction
    is 4.0 or greater, then all non-tunnel parameters that were supplied in
    the invocation of the current template rule, excluding any whose names
@@ -12369,7 +14368,7 @@
    xsl:apply-imports instruction.' A 3.0 instruction's IR is unchanged
    (X2b, 2026-10-14). STEP-PAST-CURRENT-TEMPLATE reads the operand."
   (list* head (compile-with-params elem)
-         (and (xslt-40-compile-p) (list :pass-params))))
+         (and (xslt-40-version-keyed-p) (list :pass-params))))
 
 (defun %compile-value-of (elem)
   "The IR of ELEM as xsl:value-of — and, in XSLT 4.0, of an xsl:text with
@@ -12418,6 +14417,27 @@
                   (list :text (apply #'concatenate 'string segs))
                   (cons :tvt segs)))
             (list :text text)))))
+
+(defun %evaluate-base-uri-avt (elem)
+  "The base-uri AVT of the xsl:evaluate ELEM: its base-uri attribute's,
+   and with none, the instruction's own declared static base (an xml:base
+   on it or an ancestor, or a module other than the principal) as a
+   literal AVT, NIL when it has none: XSLT 3.0 §10.4.1 Static context for
+   the target expression, `Base URI: if the base-uri attribute is present,
+   then its effective value; otherwise, the base URI of the xsl:evaluate
+   instruction' (internal record of 2026-12-06 (c); out of COMPILE-XSL-INSTRUCTION, whose
+   cyclomatic ceiling it would raise)."
+  (or (attr-avt elem nil "base-uri")
+      (let ((declared (element-declared-static-base-uri elem)))
+        (and declared (list :avt declared)))))
+
+(defun %note-character-map-reference (name elem)
+  "NAME, a character-map name ELEM (an xsl:result-document) names in its
+   use-character-maps, filed in *CHARACTER-MAP-REFERENCES* for
+   CHECK-CHARACTER-MAP-REFERENCES (XTSE1590, internal record of 2026-12-06); returns NAME."
+  (when *character-map-references*
+    (push (cons name elem) (cdr *character-map-references*)))
+  name)
 
 (defun compile-xsl-instruction (elem)
   (let ((local (nav:local-name elem))
@@ -12575,7 +14595,10 @@
                ;; target's static base URI), schema-aware an AVT boolean,
                ;; namespace-context an expression yielding one node whose
                ;; in-scope namespaces replace the instruction's.
-               (attr-avt elem nil "base-uri")
+               ;; …and with no base-uri attribute, the instruction's own
+               ;; declared base (internal record of 2026-12-06 (c); until then the run's base,
+               ;; whatever the instruction's): %EVALUATE-BASE-URI-AVT
+               (%evaluate-base-uri-avt elem)
                (and schema-aware-s (compile-avt schema-aware-s))
                (let ((s (attr-value elem nil "namespace-context")))
                  (and s (compile-xpath s)))
@@ -12587,8 +14610,14 @@
                (element-default-element-namespace elem)
                ;; the trusted attribute of spec:xslt-40#dynamic-xpath
                ;; “Dynamic XPath Evaluation”, an AVT boolean (default no),
-               ;; or NIL when absent (decision 78, internal record plan-0161)
-               (compile-evaluate-trusted elem))))
+               ;; or NIL when absent (decision of 2026-11-10, internal record of 2026-11-09)
+               (compile-evaluate-trusted elem)
+               ;; the XPath language the target expression is parsed and
+               ;; evaluated in: the instruction's own (REGION-LANGUAGE-
+               ;; VERSION bound it), whatever is in force where it runs —
+               ;; spec:xslt-40#expressions “Expressions” counts the target
+               ;; among its XPath expressions (decision of 2026-12-04, internal record of 2026-12-04)
+               ck:*language-version*)))
       ;; xsl:on-empty / xsl:on-non-empty (XSLT 3.0 §8.4.2, §8.4.3):
       ;; "the same content model as xsl:sequence ... the select
       ;; attribute and the contained sequence constructor are
@@ -12903,7 +14932,7 @@
        ;; spec:xslt-30#err-XTSE0010 (implements) “an XSLT-defined element is used in a context where it is not permitted”
        (xslt-compile-error
          "XTSE0010 — xsl:on-completion must appear as a child of xsl:iterate"))
-      ;; --- XSLT 3.0 §6.4 structured error handling ---
+      ;; --- XSLT 3.0 §8.3 Try/Catch: structured error handling ---
       ;; xsl:try wraps a sequence constructor (its children up to the
       ;; first xsl:catch); each xsl:catch is a handler with an optional
       ;; whitespace-separated @errors list of QName patterns
@@ -12959,9 +14988,12 @@
                ;; (si-fork-003, si-group-032 on the first gate).
                (result-document-namespace-bindings elem)
                ;; use-character-maps is `eqnames', not an AVT: resolved
-               ;; here, as an xsl:output's is.
+               ;; here, as an xsl:output's is, and each name noted for
+               ;; CHECK-CHARACTER-MAP-REFERENCES (XTSE1590, internal record of 2026-12-06).
                (let ((ucm (attr-value elem nil "use-character-maps")))
-                 (and ucm (mapcar (lambda (n) (resolve-component-name n elem))
+                 (and ucm (mapcar (lambda (n)
+                                    (%note-character-map-reference
+                                     (resolve-component-name n elem) elem))
                                   (split-whitespace ucm))))
                ;; The instruction's base URI, against which a relative
                ;; parameter-document resolves (§25.1 @parameter-document-base).
@@ -13218,10 +15250,11 @@
       (when (xsl-element-p child)
         (let ((n (nav:local-name child)))
           (cond
+            ;; each in its own static context (WITH-ELEMENT-STATIC-CONTEXT, decision of 2026-12-07)
             ((equal n "matching-substring")
-             (setf matching-body (compile-select-or-content child)))
+             (setf matching-body (with-element-static-context (child) (compile-select-or-content child))))
             ((equal n "non-matching-substring")
-             (setf non-matching-body (compile-select-or-content child)))
+             (setf non-matching-body (with-element-static-context (child) (compile-select-or-content child))))
             ((equal n "fallback") nil)))))
     (list* :analyze-string select-ir regex-avt flags-avt
            matching-body non-matching-body
@@ -13291,8 +15324,8 @@
   (let (sorts)
     (dolist (c (nav:child-nodes elem))
       (when (xsl-element-p c child)
-        (let* ((*compile-element* c)   ; its own static context (see COMPILE-CHOOSE-BRANCHES)
-               (select-s (attr-value c nil "select"))
+        (element-let* (c)   ; its own static context (WITH-ELEMENT-STATIC-CONTEXT)
+              ((select-s (attr-value c nil "select"))
                (order-s  (attr-value c nil "order"))
                (dtype-s  (attr-value c nil "data-type"))
                (coll-s   (attr-value c nil "collation"))
@@ -13434,8 +15467,8 @@
   (let (params)
     (dolist (child (nav:child-nodes elem))
       (when (xsl-element-p child "with-param")
-        (let* ((*compile-element* child)   ; its own static context (see COMPILE-CHOOSE-BRANCHES)
-               (name (resolve-variable-name
+        (element-let* (child)   ; its own static context (WITH-ELEMENT-STATIC-CONTEXT)
+              ((name (resolve-variable-name
                        (required-attribute child "name" "xsl:with-param")
                        child))
                (select (attr-value child nil "select"))
@@ -13534,8 +15567,7 @@
   (let (branches)
     (dolist (child (nav:child-nodes elem))
       (when (xsl-element-p child)
-        (let ((name (nav:local-name child))
-              (*compile-element* child))
+        (element-let* (child) ((name (nav:local-name child)))
           (cond
             ((equal name "when")
              (let* ((test-s (attr-value child nil "test"))
@@ -13616,7 +15648,7 @@
       ;; Body = single xsl:sequence select=... under as= → bind the raw
       ;; value, which is §9.3's `obtained by evaluating the sequence
       ;; constructor'. Without as= the body is a temporary tree like any
-      ;; other (§9.4 @temporary-tree-without-as): until internal record plan-0323 this
+      ;; other (§9.4 @temporary-tree-without-as): until internal record of 2026-11-15 this
       ;; branch ignored as=, so `<xsl:variable name="d"><xsl:sequence
       ;; select="$cs"/></xsl:variable>' was $cs itself, not a document of
       ;; copies, and key()'s third argument over it XTDE1270.
@@ -13660,11 +15692,8 @@
    element's subtree (§3.8 lexical scoping) — a version=\"1.0\"
    island inside a 3.0 template compiles its expressions with the
    BC stamp, and vice versa."
-  (let* ((*compile-effective-version*
-           (or (attr-value elem +xsl-namespace+ "version")
-               *compile-effective-version*))
-         (*compile-element* (if (eq (nav:node-type elem) :element) elem *compile-element*))
-         (ns (nav:namespace-uri elem))
+  (element-let* (elem)   ; its whole static context (WITH-ELEMENT-STATIC-CONTEXT)
+        ((ns (nav:namespace-uri elem))
          (local (nav:local-name elem))
          (raw-attrs (nav:attributes elem))
          (use-sets (parse-use-attribute-sets elem))
@@ -13896,7 +15925,7 @@
    the text of each enclosed expression, in order. THE ONE SCANNER of the
    AVT syntax: COMPILE-AVT (segments for run time) and AVT-AS-XPATH (one
    XPath expression) are its two consumers; where an expression ends is
-   AVT-EXPRESSION-END's question. XSLT 3.0 §5.6 Attribute Value Templates:
+   AVT-EXPRESSION-END's question. XSLT 3.0 §5.6.1 Attribute Value Templates:
    an empty enclosed expression — whitespace and comments only —
    contributes nothing (avt-2102/2103, cvt-033: `{}', `{ (:c:) }'), an
    unterminated one is XTSE0350, a lone `}' XTSE0370. Split out of

@@ -110,7 +110,7 @@
          (let ((f (rev-uri:find-definition (rev-uri::scan-definitions +fixture+) "function" "other::nested-def")))
            (and f (starts (subseq +fixture+ (getf f :start) (getf f :end)) "(defun nested-def"))))
   ;; ... and inside a top-level progn, through an eval-when within it
-  ;; (internal record plan-0378: no definer of src/, tools/ or test/ stood there)
+  ;; (internal record of 2026-11-18: no definer of src/, tools/ or test/ stood there)
   (check "function(other::in-progn): a definition inside a top-level progn resolves"
          (let* ((text (format nil "(in-package #:other)~%(progn~%  (eval-when (:execute)~%    (defun in-progn () 1)))~%"))
                 (f (rev-uri:find-definition (rev-uri::scan-definitions text) "function" "other::in-progn")))

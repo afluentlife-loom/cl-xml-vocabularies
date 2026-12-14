@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The perception dashboard's CONTROLS (grammar: tools/perception/controls.rnc), declared before any
+     of them acts, in order of usefulness to the next round of engine improvements and upgrades.
+     Read-only: every operator is "not yet exposed". Each control is bound to the node it would
+     change; the dashboard (tools/perception/dashboard.xsl) reads the current value through the
+     binding, shows what operating it would do, and where its effect would be seen. Written by hand
+     in a design round; the bindings are checked when the dashboard is rendered. -->
+<controls xmlns="urn:cl-xml-vocabularies:subsystem-map"
+          xmlns:m="urn:cl-xml-vocabularies:subsystem-map"
+          xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+          version="0.1" status="read-only">
+  <lead>Each control the panels show, declared before it acts: what operating it would do, where it sits on the control ladder, who may operate it, and how its effect would be seen afterwards. None acts yet. They are ordered by how useful they would be to the next round of engine improvements; the first three are the ones proposed for exposing first.</lead>
+
+  <control id="declare-subsystem" rank="1" kind="declaration" panels="overview planner" first="true">
+    <name>Declare a subsystem: its seed doors</name>
+    <binds document="planner.map.xml" select="/m:map/m:subsystem/m:declared" held="data" unit="seed doors"/>
+    <effect>Names the doors a subsystem is grown from; the subsystem is them and every unit they dominate. Changing the seeds changes what is outside: which members are doors, which specials are owned or handed in, every orientation, every promise candidate. Adding a declaration maps a new line on the overview: an unmapped subsystem gets a panel.</effect>
+    <level name="reorganisation" set-by="reorganisation"/>
+    <operator status="not-yet-exposed"/>
+    <observed check="tools/perception/check-map.xsl" run="docs/investigations/plan-1078/instruments/find-declared.lisp" reads="the map's subsystem counts; the check's orientation and promise rows">The finder writes the map again (about 8 seconds), the watcher and the check follow; the panel shows the new doors and owners.</observed>
+    <why>Every other control acts on a mapped subsystem, and only three of the engine's parts are mapped, two of them still candidates. The next round will refactor or port parts that are not; declaring them is the cheapest way to see their doors and what they take from elsewhere before changing them. It is also the control that taught most this round: declaring the planner moved its one promise candidate out of it.</why>
+  </control>
+
+  <control id="phone-ledger-bytes" rank="2" kind="limit" panels="overview globals planner" first="true">
+    <name>Phone frame: ledger bytes per call</name>
+    <binds document="phone.profile.xml" select="/m:profile/m:limit[@aspect = 'ledger-bytes-per-call']/@max" held="data" unit="bytes"/>
+    <effect>Sets the most bytes one outermost call of a door may ask the quota's ledger for on the phone. Lowering it moves doors from within to above; raising it the other way. Nothing is enforced: it changes which doors the check reads as ready for the phone.</effect>
+    <level name="step" set-by="design"/>
+    <operator status="not-yet-exposed"/>
+    <observed check="tools/perception/check-map.xsl" run="docs/investigations/plan-1078/instruments/render.lisp" reads="frame rows with aspect ledger-bytes-per-call; ready">The check over the committed observations, seconds; no workload runs again.</observed>
+    <why>The phone and embedded upgrade needs a limit that repeats exactly from run to run, and ledger bytes do (35 of 35 pairs last round). Operating it is instant and fully reversible. Its dry run is itself the first lesson: from half to double the limit, no door crosses it, because the first guess sits about eighty times above the largest call observed; the control is worth exposing to set it from evidence.</why>
+  </control>
+
+  <control id="promise-eval-named-fn-ref" rank="3" kind="promise" panels="overview function-references" first="true">
+    <name>Promise: eval-named-fn-ref final</name>
+    <binds document="function-references.map.xml" select="/m:map/m:subsystem/m:door[@name = 'cl-xml-vocabularies/eval::eval-named-fn-ref']/@promised" held="data" unit="the deciding decision"/>
+    <effect>Made by decision of 2026-12-13: the function-references subsystem, declared, tells the stylesheet compiler, which relies on the door from outside src/eval, that it will not change under it (a named function reference in; a function item, or the error the specification names, out). The check reads the promise again at each landing and reports it kept or at risk; a change to its callers is then a promise at risk, not news. Withdrawing it is also a decision.</effect>
+    <level name="landing" set-by="design"/>
+    <operator status="not-yet-exposed"/>
+    <observed check="tools/perception/check-map.xsl" run="docs/investigations/plan-1083/instruments/landings.sh" reads="the promise row, kept or at risk; the door's stable count over the last landings">The trajectory finds the candidate again at each landing; the check compares the promised door's callers with the promise.</observed>
+    <why>It was the only promise the evidence proposed, so it is the smallest test of the promise rule; the boundary was declared first (decision of 2026-12-13), then the promise made (decision of 2026-12-13). Its control sits on that panel.</why>
+  </control>
+
+  <control id="phone-calls" rank="4" kind="limit" panels="overview globals planner">
+    <name>Phone frame: member calls per call</name>
+    <binds document="phone.profile.xml" select="/m:profile/m:limit[@aspect = 'calls-per-call']/@max" held="data" unit="calls"/>
+    <effect>Sets the most subsystem member calls one outermost call of a door may make on the phone. Lowering it moves doors from within to above.</effect>
+    <level name="step" set-by="design"/>
+    <operator status="not-yet-exposed"/>
+    <observed check="tools/perception/check-map.xsl" run="docs/investigations/plan-1078/instruments/render.lisp" reads="frame rows with aspect calls-per-call; ready">The check over the committed observations.</observed>
+    <why>The other unit of work; exact from run to run. Ranked below ledger bytes because member calls count work inside one subsystem only, while the ledger sees all the engine's allocation.</why>
+  </control>
+
+  <control id="phone-handed-in" rank="5" kind="limit" panels="overview globals planner">
+    <name>Phone frame: handed-in specials a door may read</name>
+    <binds document="phone.profile.xml" select="/m:profile/m:limit[@aspect = 'handed-in-specials-read']/@max" held="data" unit="specials"/>
+    <effect>Sets how many specials written outside the subsystem a door's closure may read. At 0, every door must take its context explicitly; raising it accepts doors that read the meter, the ledger or the XPath runtime from around them.</effect>
+    <level name="evaluation" set-by="design"/>
+    <operator status="not-yet-exposed"/>
+    <observed check="tools/perception/check-map.xsl" run="docs/investigations/plan-1078/instruments/render.lisp" reads="frame rows with aspect handed-in-specials-read; slack mixing findings">The check over the committed map and observation.</observed>
+    <why>The refactoring question of the next round: which context a door takes implicitly. Most doors are above this limit today, so it is a measure of work to do rather than a gate.</why>
+  </control>
+
+  <control id="guard-refuse-line" rank="6" kind="guard" panels="overview">
+    <name>Host guard: the refuse and hard lines</name>
+    <binds document="levels.xml" select="/m:levels/m:level[@name = 'collection']/m:frame[@name = 'refuse and hard lines']" held="code" source="src/dom/engine-scope.lisp:240 *host-refuse-line*; :245 *host-hard-line*" unit="MiB of heap"/>
+    <effect>Sets the image level after a collection at which the host refuses new evaluations (refuse) and tightens its windows (hard). Lowering them protects the image earlier and refuses more work; raising them admits more and risks the heap.</effect>
+    <level name="collection" set-by="image"/>
+    <operator status="not-yet-exposed"/>
+    <observed check="docs/investigations/plan-1071/instruments/cadence.lisp" run="docs/investigations/plan-1071/instruments/cadence.lisp" reads="CADENCE tight answers, arming and collections">The cadence probe over the XSLT workloads counts tight answers and refused armings.</observed>
+    <why>The engine's own protective frame, and the one a meta agent would most plausibly be given first. Held in code: exposing it needs a single writer for the guard's references, a change under src/.</why>
+  </control>
+
+  <control id="fold-budget" rank="7" kind="budget" panels="overview globals">
+    <name>Budget: the fold's steps</name>
+    <binds document="levels.xml" select="/m:levels/m:level[@name = 'compilation']/m:frame[@name = &quot;the fold's budget&quot;]" held="code" source="src/dom/engine-scope.lisp:153 make-evaluation-quota (fold-steps 100,000)" unit="steps"/>
+    <effect>Sets how many steps a compilation may spend folding constants. Lowering it leaves more expressions unfolded (slower runs, cheaper compiles); raising it folds more.</effect>
+    <level name="compilation" set-by="evaluation"/>
+    <operator status="not-yet-exposed"/>
+    <observed check="docs/investigations/plan-1075/instruments/ledger.lisp" run="docs/investigations/plan-1075/instruments/ledger.lisp" reads="each workload's cases and errors, and the compiler door's calls">The ledger probe's workloads, run again under the changed quota.</observed>
+    <why>The one budget the compiler spends, and set from below (by the evaluation it runs in): the check lists it as a reference from below. Useful when the next round touches compilation cost.</why>
+  </control>
+
+  <control id="ledger-ceiling" rank="8" kind="budget" panels="overview">
+    <name>Budget: the quota ledger's ceiling</name>
+    <binds document="levels.xml" select="/m:levels/m:level[@name = 'step']/m:frame[@name = 'quota ledger']" held="code" source="src/dom/engine-scope.lisp:677 %meter-ask; the host's with-evaluation-quota :memory-bytes" unit="bytes"/>
+    <effect>Sets the most bytes a text may ask for in one evaluation; past it the evaluation is refused, a verdict on the text whatever the headroom (decision of 2026-11-22).</effect>
+    <level name="step" set-by="evaluation"/>
+    <operator status="not-yet-exposed"/>
+    <observed check="docs/investigations/plan-1075/instruments/ledger.lisp" run="docs/investigations/plan-1075/instruments/ledger.lisp" reads="cases and errors per workload under the ceiling">The ledger probe at a different ceiling.</observed>
+    <why>A verdict, not a regime: the host sets it per evaluation. Shown so that it is not confused with the phone frame's ledger limit, which only reads.</why>
+  </control>
+
+  <control id="stable-window" rank="9" kind="window" panels="overview globals planner">
+    <name>Window: landings for stable reliance</name>
+    <binds document="levels.xml" select="/m:levels/m:level[@name = 'trajectory']/@window" held="code" source="docs/investigations/plan-1066/instruments/find-map.lisp:51 *final-n*" unit="landings"/>
+    <effect>Sets how many landings a public door's callers must hold to read as stable. A longer window marks fewer doors stable and so fewer candidates; a shorter one more.</effect>
+    <level name="trajectory" set-by="design"/>
+    <operator status="not-yet-exposed"/>
+    <observed check="tools/perception/check-map.xsl" run="docs/investigations/plan-1083/instruments/landings.sh" reads="the map's stable counts; reliance and promise rows">The finder at the last landing tips (decision of 2026-12-13: stability counted in landings), then the check.</observed>
+    <why>Counted in landings now, the window is the trajectory level's own. No door's callers changed over the last twelve landings for any of the three subsystems, so the window changes nothing today; it matters once the next round starts moving doors.</why>
+  </control>
+
+  <control id="phone-types" rank="10" kind="limit" panels="globals planner">
+    <name>Phone frame: positions without a type at doors others rely on</name>
+    <binds document="phone.profile.xml" select="/m:profile/m:limit[@aspect = 'declared-types-at-tight-doors']/@max" held="data" unit="positions"/>
+    <effect>Sets how many positions of a relied-on door may lack a proposed type. Raising it accepts doors whose arguments are seen too rarely or join to nothing useful.</effect>
+    <level name="build" set-by="design"/>
+    <operator status="not-yet-exposed"/>
+    <observed check="tools/perception/check-map.xsl" run="docs/investigations/plan-1078/instruments/render.lisp" reads="frame rows with aspect declared-types-at-tight-doors; committing-too-early findings">The check over the committed observation.</observed>
+    <why>Waits on the type rule joining through the engine's XPath types (round 4): until then most XPath-facing doors read as missing a type, so moving this limit says little.</why>
+  </control>
+
+  <control id="phone-codegen" rank="11" kind="limit" panels="globals planner">
+    <name>Phone frame: code generated at run time</name>
+    <binds document="phone.profile.xml" select="/m:profile/m:limit[@aspect = 'code-generated-at-run-time']/@max" held="data" unit="paths to compile or eval"/>
+    <effect>At 0, no door may reach CL:COMPILE or CL:EVAL. A phone build cannot generate code; raising it would describe a host that can.</effect>
+    <level name="build" set-by="design"/>
+    <operator status="not-yet-exposed"/>
+    <observed check="tools/perception/check-map.xsl" run="docs/investigations/plan-1078/instruments/render.lisp" reads="frame rows with aspect code-generated-at-run-time">The check over the map's static reach.</observed>
+    <why>A fact of the platform more than a control: it would only move if the phone's runtime changed.</why>
+  </control>
+  <control id="declare-function-references" rank="12" kind="declaration" panels="overview function-references">
+    <name>Declare the function-references boundary</name>
+    <binds document="function-references.map.xml" select="/m:map/m:subsystem/m:declared/@by" held="data" unit="the deciding decision"/>
+    <effect>Declared by decision of 2026-12-13: its three seed doors and every member they dominate are the subsystem others may rely on, and its declaration carries no candidate mark. That let it make a promise to the compiler. Withdrawing a declaration is also a decision.</effect>
+    <level name="reorganisation" set-by="reorganisation"/>
+    <operator status="not-yet-exposed"/>
+    <observed check="tools/perception/check-map.xsl" run="docs/investigations/plan-1081/instruments/find-candidate.lisp" reads="the map's declaration; the panel's self section">The finder writes the map again with the declaration's status; the panel and the overview stop marking it a candidate.</observed>
+    <why>Ranked last only because it applies to one subsystem. The investigation found what it declared: 13 members and three doors; with installers placed per special, two hooks it fills and one it leaves open.</why>
+  </control>
+</controls>

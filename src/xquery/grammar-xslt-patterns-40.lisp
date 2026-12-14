@@ -12,7 +12,7 @@
 ;;;; names the XPath production a production restricts, read by the rule
 ;;;; the copied prose states (node-patterns): a name suffixed with P restricts
 ;;;; the XPath production without the suffix. Nothing here was written
-;;;; by reading the specification (internal record plan-0041 S1).
+;;;; by reading the specification (internal record of 2026-10-29 S1).
 
 (in-package #:cl-xml-vocabularies/xquery)
 

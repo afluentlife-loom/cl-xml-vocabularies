@@ -42,7 +42,7 @@
 ;;;; child. An attribute is written straight into the still-open tag; a
 ;;;; namespace declaration is HELD on the frame until the tag's next
 ;;;; attribute or its close, and the held ones go out sorted by prefix,
-;;;; as the tree and pieces writers write them (internal record plan-0400, decision 659;
+;;;; as the tree and pieces writers write them (internal record of 2026-11-20, decision of 2026-11-20;
 ;;;; until then each was written at its event, in the order bound). The `>`
 ;;;; is DEFERRED to the first child event: that one-byte latency is
 ;;;; what decides `<a/>` against `<a></a>`, and it is the refinement on
@@ -135,9 +135,9 @@
   ;; The default such a child has from its ancestors, where the text's scope
   ;; says another: ("" . URI), in force from its start tag on and written when
   ;; that closes, unless a default of its own arrives first and takes its
-  ;; place — one tag never says xmlns twice (internal record plan-0750).
+  ;; place — one tag never says xmlns twice (internal record of 2026-12-04).
   (inherited-default nil :type list)
-  ;; THE HELD DECLARATIONS (internal record plan-0400, decision 659): the namespace
+  ;; THE HELD DECLARATIONS (internal record of 2026-11-20, decision of 2026-11-20): the namespace
   ;; declarations ((PREFIX . URI)) this open start tag has accepted and
   ;; not yet written, newest first, written SORTED BY PREFIX — as the tree
   ;; and pieces writers write them — at its next attribute or when it
@@ -202,7 +202,7 @@
                        :reader osink-normalization-form)
    (suppress-indentation :initarg :suppress-indentation :initform nil
                          :reader osink-suppress-indentation)
-   ;; fully-normalized (internal record plan-0063): the output position just after the last
+   ;; fully-normalized (internal record of 2026-10-30): the output position just after the last
    ;; character data written, so a text event that arrives there CONTINUES
    ;; a run of character data and does not begin a relevant construct
    ;; (%O-REFUSE-COMPOSING-START)
@@ -251,7 +251,7 @@
    back with OCTET-SINK-OCTETS). DECLARATION is a plist (:version
    :standalone) or NIL for none. Keywords mirror PIECE-TO-XML-OCTETS —
    SERIALIZATION-40 included (2026-10-15): Serialization 4.0's rules, by
-   the same owners the tree serializer asks, and the xhtml method's
+   the same owners the tree serializer asks, and the html and xhtml methods'
    default html-version of 5.0 (%EFFECTIVE-HTML-VERSION). CANONICAL as
    PIECE-TO-XML-OCTETS's: the xml and xhtml methods under their kept
    parameters alone, buffered, and canonicalized at OCTET-SINK-FINISH."
@@ -269,7 +269,7 @@
                      :indent-unit (%serialization-indent-unit nil)
                      :line-ending (%serialization-line-ending nil)
                      :repertoire (%encoding-repertoire "UTF-8"))))
-  ;; the text method writes no markup: OCTET-TEXT-SINK (internal record plan-0205)
+  ;; the text method writes no markup: OCTET-TEXT-SINK (internal record of 2026-11-12)
   (make-instance (if (eq method :text) 'octet-text-sink 'octet-sink)
                  :out out
                  :method method :encoding encoding :indent indent
@@ -346,7 +346,7 @@
   (%osink-collected sink))
 
 (defun octet-sink-string (sink)
-  (sb-ext:octets-to-string (octet-sink-octets sink) :external-format :utf-8))
+  (cl-xml-vocabularies/text:decode-octets (octet-sink-octets sink)))
 
 (defconstant +byte-space+ 32)
 
@@ -442,7 +442,7 @@
 (defun %o-xml-version (sink)
   "The XML version SINK writes under, as %CONTROL-REFERENCE-TEXT asks it:
    its declaration's :VERSION, 1.0 without one, and NIL — no XML version —
-   under the html method (PIECE-XML's *OUTPUT-XML-VERSION*; internal record plan-0429:
+   under the html method (PIECE-XML's *OUTPUT-XML-VERSION*; internal record of 2026-11-23:
    until then 1.0, so a C0 control under HTML5 was SERE0006)."
   (if (eq (osink-method sink) :html)
       nil
@@ -463,7 +463,7 @@
     (flet ((flush (end)
              (when (< start end)
                (let ((run (subseq string start end)))
-                 (when form (setf run (sb-unicode:normalize-string run form)))
+                 (when form (setf run (cl-xml-vocabularies/text:owned-normalize run form)))
                  (loop for c across run do (%o-escaped-char sink c attributep repertoire))))))
       (loop for i from 0 below (length string)
             for r = (and table (gethash (char string i) table))
@@ -518,10 +518,10 @@
    %REFERENCE-ONLY-CODE-P names (spec:ser-31#xml-output — #x7F-#x9F `MUST
    always be escaped, regardless of the value of the version parameter' —
    and spec:xml-11#charsets), which a section cannot hold as a reference —
-   %PUT-CDATA-STRING's rule; raw inside the section until internal record plan-0193. And
-   around a CR, written `&#13;' (%PUT-CDATA's rule, decision 287: the
+   %PUT-CDATA-STRING's rule; raw inside the section until internal record of 2026-11-11. And
+   around a CR, written `&#13;' (%PUT-CDATA's rule, decision of 2026-11-12: the
    reader would make it a LF; spec:ser-31#xml-output; raw inside the
-   section until internal record plan-0205)."
+   section until internal record of 2026-11-12)."
   (let ((rep (osink-repertoire sink)) (open nil))
     (flet ((open-section () (unless open (%o-latin sink "<![CDATA[") (setf open t)))
            (close-section () (when open (%o-latin sink "]]>") (setf open nil))))
@@ -564,14 +564,14 @@
 (defun %o-write-held-declarations (sink frame)
   "Write the namespace declarations FRAME's open start tag holds, SORTED
    BY PREFIX, the default first (SORT-DECLARATIONS-BY-PREFIX, the one
-   order of the three writers; internal record plan-0400, decision 659), and hold none.
+   order of the three writers; internal record of 2026-11-20, decision of 2026-11-20), and hold none.
    Called at the tag's next attribute and when it closes, so every
    declaration that arrives before the first attribute — an element's
    own, a literal result element's, a copy's whole scope — goes out in
    the tree and pieces writers' order. One that arrives after an
    attribute (%O-DECLARE-ATTRIBUTE-PREFIX's fixup for a second attribute)
    is written before the next attribute or the `>': the attribute before
-   it has already left (internal record plan-0400 R1)."
+   it has already left (internal record of 2026-11-20 R1)."
   (let ((declarations (oframe-held-declarations frame)))
     (when declarations
       (setf (oframe-held-declarations frame) '())
@@ -607,7 +607,7 @@
   "Write the `>` of FRAME's start tag if it has not been written — the
    moment the first child arrives. Also the moment the html head meta
    goes in, since it must precede that child. The held declarations go
-   out first, sorted, by %O-RELEASE-FRAME (internal record plan-0400)."
+   out first, sorted, by %O-RELEASE-FRAME (internal record of 2026-11-20)."
   ;; a held meta with a child: it is kept (a meta with content is not
   ;; the Content-Type meta the REC discards), so replay before the `>'
   (when (oframe-holding frame)
@@ -708,8 +708,7 @@
     ;; none (an html5 request over a non-html root).
     (setf (osink-doctype-owed sink) nil)
     (when (%o-doctype-kind sink root-qname root-uri)
-      (%o-doctype sink root-qname root-uri)
-      (%o-byte sink +byte-lf+)))
+      (%o-place-doctype sink root-qname root-uri)))
   (unless (osink-started sink)
     (setf (osink-started sink) t)
     (%o-byte-order-mark sink)
@@ -723,8 +722,7 @@
         (cond
           ((and root-qname (%o-doctype-kind sink root-qname root-uri))
            (when decl-break (%o-byte sink +byte-lf+))
-           (%o-doctype sink root-qname root-uri)
-           (%o-byte sink +byte-lf+))
+           (%o-place-doctype sink root-qname root-uri))
           ((and (null root-qname) (or pub sys (osink-html-version sink)
                                       (eq (osink-method sink) :html)))
            ;; No root name yet: owe the doctype to the first element, which
@@ -788,6 +786,14 @@
                  (%o-latin sink " ") (%o-latin sink q) (%o-utf8 sink sys) (%o-latin sink q)))
               (sys (%o-latin sink " SYSTEM ") (%o-latin sink q) (%o-utf8 sink sys) (%o-latin sink q)))))
     (%o-byte sink +byte-gt+)))
+
+(defun %o-place-doctype (sink root-qname root-uri)
+  "The DOCTYPE (%O-DOCTYPE), and a newline after it only when indenting:
+   piece-xml's %PLACE-DOCTYPE's rule (internal record of 2026-12-04), spec:ser-40#HTML_DOCTYPE
+   “HTML Output Method: doctype-system and doctype-public”, `immediately
+   before the first element'. The sink wrote one always until i414."
+  (%o-doctype sink root-qname root-uri)
+  (when (osink-indent sink) (%o-byte sink +byte-lf+)))
 
 ;;; ===================================================================
 ;;; The nine events
@@ -924,7 +930,7 @@
    the start tag closes. An unprefixed child needs nothing here — its own
    binding is declared or undeclared by %SINK-START-ELEMENT's own-namespace
    rule — and a prefixed binding cannot be undeclared in XML 1.0, so the default
-   is the whole of what serialisation can carry. Until internal record plan-0750 xmlns=\"\" was
+   is the whole of what serialisation can carry. Until internal record of 2026-12-04 xmlns=\"\" was
    declared at once: with the child's own default after it, twice on one tag."
   (when (and parents (oframe-non-inheriting (first parents)))
     (let ((inherited (%o-inherited-default parents)))
@@ -1078,10 +1084,10 @@
    value as it arrives — the whole-result form piece-xml applies is out
    of a stream's reach."
   (let ((form (%normalization-keyword (osink-normalization-form sink) (osink-method sink))))
-    (if form (sb-unicode:normalize-string string form) string)))
+    (if form (cl-xml-vocabularies/text:owned-normalize string form) string)))
 
 (defun %o-refuse-composing-start (sink string what &key table (normalize t))
-  "The streaming half of fully-normalized (internal record plan-0063): piece-xml's
+  "The streaming half of fully-normalized (internal record of 2026-10-30): piece-xml's
    %REFUSE-COMPOSING-START over STRING, the start of a relevant construct
    WHAT, when the sink's form is fully-normalized — after the one door,
    %NORMALIZATION-KEYWORD, has refused the form for a method that does not
@@ -1109,13 +1115,13 @@
     (values
      (if (and uri-p (some (lambda (c) (or (>= (char-code c) 128)
                                            ;; a space too, for the browser
-                                           ;; profile (decision 1066)
+                                           ;; profile (decision of 2026-11-29)
                                            (and *html-uri-escape-space* (char= c #\Space))))
                           value))
-         (let ((octets (sb-ext:string-to-octets (sb-unicode:normalize-string value :nfc)
-                                                :external-format :utf-8)))
-           (sb-ext:octets-to-string (%uri-escape-octets octets 0 (length octets))
-                                    :external-format :latin-1))
+         (let ((octets (cl-xml-vocabularies/text:encode-string
+                        (cl-xml-vocabularies/text:owned-normalize value :nfc))))
+           (cl-xml-vocabularies/text:decode-octets (%uri-escape-octets octets 0 (length octets))
+                                                   :encoding :latin-1))
          value)
      uri-p)))
 
@@ -1125,8 +1131,8 @@
    HTML5 (%O-HTML4-P; spec:ser-31#HTML_CHARDATA) — the refusal XSLT's
    %CHECK-HTML-CONTENT makes over the tree before the character sink
    writes, made here as each value arrives. Raw text (script, style) and
-   XML islands too, since that check walks every text node (internal record plan-0205,
-   decision 282; until then this sink wrote references, or the character
+   XML islands too, since that check walks every text node (internal record of 2026-11-12,
+   decision of 2026-11-12; until then this sink wrote references, or the character
    itself in raw text)."
   (when (%o-html4-p sink)
     (let ((c (find-if (lambda (c) (%html4-forbidden-code-p (char-code c))) string)))
@@ -1196,7 +1202,7 @@
    NOW — the value as written (%O-ATTRIBUTE-VALUE) and whether it is
    written raw (%O-ATTRIBUTE-RAW-P reads the stack, which no longer has
    FRAME on top by a held meta's end tag) — called at once, or at a held
-   meta's release (%SINK-ATTRIBUTE; split out of it in internal record plan-0400).
+   meta's release (%SINK-ATTRIBUTE; split out of it in internal record of 2026-11-20).
    MINIMISED, %SINK-ATTRIBUTE's judgment (it compares the value with the
    name, so it stays where the I2 allowlist has it): an html boolean
    attribute written by its name alone, `checked=\"checked\"' → `checked'."
@@ -1223,7 +1229,7 @@
    prefix a start tag USES (%EMIT-BINDINGS) and this sink applied only to
    the element's own name (%SINK-START-ELEMENT). The transform sends no
    namespace event for an xsl:attribute in a namespace not in scope, so
-   until internal record plan-0400 (H4) this sink wrote `<out z:x=\"1\"/>', which does not
+   until internal record of 2026-11-20 (H4) this sink wrote `<out z:x=\"1\"/>', which does not
    re-parse. Namespace fixup is the processor's (XSLT 3.0 §5.7.3); the
    declaration joins the held ones, written sorted with them just before
    the attribute (%O-WRITE-HELD-DECLARATIONS)."
@@ -1262,7 +1268,7 @@
                (%discarded-meta-attribute-p local-name value (osink-rules-40 sink)))
       (setf (oframe-discard frame) t))
     ;; written NOW, after the declarations held so far, sorted
-    ;; (%O-WRITE-HELD-DECLARATIONS; internal record plan-0400) — or, for a held meta,
+    ;; (%O-WRITE-HELD-DECLARATIONS; internal record of 2026-11-20) — or, for a held meta,
     ;; queued with them (see OFRAME)
     (let ((emit (%o-attribute-writer
                  sink prefix local-name value
@@ -1290,7 +1296,7 @@
     (let ((in-force (cdr (assoc prefix (osink-scope sink) :test #'string=))))
       (unless (equal in-force uri)
         ;; HELD, to go out sorted by prefix at the tag's next attribute
-        ;; or its close (%O-WRITE-HELD-DECLARATIONS; internal record plan-0400) — a held
+        ;; or its close (%O-WRITE-HELD-DECLARATIONS; internal record of 2026-11-20) — a held
         ;; meta's too, after its replayed `<meta'; the scope is extended
         ;; now either way and %SINK-END-ELEMENT's restore unwinds it
         (push (cons prefix uri) (oframe-held-declarations frame))
@@ -1345,8 +1351,8 @@
   "PIECE-XML's %REFUSE-COMMENT-CHARACTERS over a comment's or PI's STRING
    under the sink's XML version (%O-XML-VERSION) — SERE0006 for a
    character a comment or PI cannot hold (spec:ser-31#XML_VERSION) — for
-   the xml and xhtml methods, as %CHECK-COMMENT-SLICE asks it (internal record plan-0205,
-   decision 281; until then written literally)."
+   the xml and xhtml methods, as %CHECK-COMMENT-SLICE asks it (internal record of 2026-11-12,
+   decision of 2026-11-12; until then written literally)."
   (unless (eq (osink-method sink) :html)
     (%refuse-comment-characters string what (%o-xml-version sink))))
 
@@ -1391,25 +1397,25 @@
                           source XML bytes are not valid output there
      normalization-form   normalizes text and attribute values, and
                           fully-normalized judges where they begin
-                          (Serialization 3.1 §5.1.9; internal record plan-0063: the blit
+                          (Serialization 3.1 §5.1.9; internal record of 2026-10-30: the blit
                           had carried the source's characters past both)
      version 1.1          a comment or PI the source held as XML 1.0 may
                           hold a C1 control the 1.1 output refuses
-                          (%O-REFUSE-COMMENT-CHARACTERS; internal record plan-0205: the
+                          (%O-REFUSE-COMMENT-CHARACTERS; internal record of 2026-11-12: the
                           blit had carried it past the refusal)
      a source holding a character written as a reference
                           under 1.0 the source may hold #x7F-#x9F and
                           LINE SEPARATOR literally, which the text and
-                          attribute writers write as references (internal record plan-0193's
-                          and internal record plan-0184's rules): the reader's per-document
+                          attribute writers write as references (internal record of 2026-11-11's
+                          and internal record of 2026-11-11's rules): the reader's per-document
                           flag, read in O(1) (NODE-SOURCE-REFERENCES-P;
-                          internal record plan-0223, decisions 346-347). Until then a scan
+                          internal record of 2026-11-14, decisions 346-347). Until then a scan
                           of the range each copy, for #x80-#x9F only
-                          (internal record plan-0210, decision 313), and before that none:
+                          (internal record of 2026-11-13, decision of 2026-11-12), and before that none:
                           the blit had carried them literally
    COPY-NAMESPACES and the scope are not among them, being questions about
    the insertion point rather than the sink: %O-BLIT-RANGE asks them
-   (internal record plan-0650)."
+   (internal record of 2026-12-02)."
   (and (eq (osink-method sink) :xml)
        (string= (%o-xml-version sink) "1.0")
        (null (osink-character-map sink))
@@ -1451,7 +1457,7 @@
    level's PARENT-DEFAULT. When it is a DESCENDANT of the copied node
    (PARENT-DEFAULT given: its tree parent is the element walked before it),
    its default is compared with that parent's in the TREE, not with the
-   scope the text inherits (internal record plan-0650, decision 1092): an element that holds
+   scope the text inherits (internal record of 2026-12-02, decision of 2026-11-29): an element that holds
    no default under a parent that holds one — a copy made under XQuery 3.1
    §3.9.1.3's no-inherit — is written with xmlns=\"\", which XML 1.0 can say;
    Serialization 3.1 §5 permits a reconstructed tree extra namespace nodes
@@ -1480,7 +1486,7 @@
    only EQ runs. (A per-binding dedupe here was 33×33 string compares per VOL04
    element: 147 → 358 ms. Measured 2026-08-19.) With none copied, what fixup
    makes is each element's own in a stylesheet's copy (PB-WALK-COPY's
-   :WITHHELD; internal record plan-0750). Out of %SINK-COPY for the complexity ratchet."
+   :WITHHELD; internal record of 2026-12-04). Out of %SINK-COPY for the complexity ratchet."
   (cond (copy-namespaces
          (let ((bindings (in-scope-namespace-bindings node)))
            (%sink-namespaces sink bindings :skip-prefix prefix)
@@ -1493,12 +1499,12 @@
   "The source octets of NODE's content as (values OCTETS START END) when
    SINK may write them verbatim — %O-BLITTABLE-P of the sink and of NODE's
    document (the reader's flag: a character its source holds that the 1.0
-   writers write as a reference declines, internal record plan-0223), then the range
+   writers write as a reference declines, internal record of 2026-11-14), then the range
    NODE-SOURCE-CONTENT-RANGE gives — or NIL. Out of %SINK-COPY's walk,
    which the range's question took past the complexity ratchet.
 
    The octets assume NODE's SOURCE scope, so they are written only where
-   the text's scope at this point is that scope (internal record plan-0650): the copy
+   the text's scope at this point is that scope (internal record of 2026-12-02): the copy
    carries NODE's namespaces (COPY-NAMESPACES — without them a prefix the
    source declared on NODE is unbound in the text), and the default the
    text gives NODE's children is NODE's own — the start tag declares every
@@ -1523,7 +1529,7 @@
    below the copied node, the absence of a default its tree parent holds
    (%O-COPY-UNDECLARE-DEFAULT); a default the insertion point holds and
    the copied node does not is the one thing a start tag cannot reconcile
-   for verbatim content, and %O-BLIT-RANGE declines it (internal record plan-0650). See
+   for verbatim content, and %O-BLIT-RANGE declines it (internal record of 2026-12-02). See
    NODE-SOURCE-CONTENT-RANGE."
   (let ((memo (cons nil nil)))
    (labels ((walk (n &optional parent-default)
@@ -1547,7 +1553,7 @@
                   ;; events, so the scope its children inherit is the
                   ;; one we established; the source octets for those
                   ;; children can go out verbatim — where that scope is
-                  ;; the source's (%O-BLIT-RANGE; internal record plan-0650). NIL from
+                  ;; the source's (%O-BLIT-RANGE; internal record of 2026-12-02). NIL from
                   ;; either half and the walk continues unchanged.
                   (multiple-value-bind (octets start end)
                       (%o-blit-range sink n copy-namespaces)
@@ -1572,7 +1578,7 @@
      (walk node))))
 
 ;;; ===================================================================
-;;; The text method (internal record plan-0205, decision 283)
+;;; The text method (internal record of 2026-11-12, decision of 2026-11-12)
 ;;; ===================================================================
 
 (defclass octet-text-sink (octet-sink) ()
@@ -1582,7 +1588,7 @@
    escaping (`without any escaping', spec:ser-31#text-output), and a
    character the encoding cannot represent SERE0008
    (spec:ser-31#TEXT_ENCODING), so the two sinks refuse alike. Until
-   internal record plan-0205 the sink took :text and wrote the xml method's markup and
+   internal record of 2026-11-12 the sink took :text and wrote the xml method's markup and
    references. Elements still push frames, so the protocol's refusals (an
    attribute after content) and the holdback's snapshots are the octet
    sink's own; %SINK-COPY walks through these methods (%O-BLITTABLE-P is
@@ -1611,7 +1617,7 @@
         (out (%xml-out (max 16 (length string)))))
     (if table
         (%put-mapped out string table nil (make-ser-opts :repertoire repertoire :normalization form) nil)
-        (%put-text-string out (if form (sb-unicode:normalize-string string form) string) repertoire))
+        (%put-text-string out (if form (cl-xml-vocabularies/text:owned-normalize string form) string) repertoire))
     (loop for b across out do (%o-byte sink b))))
 
 (defmethod %sink-start-element ((sink octet-text-sink) namespace-uri local-name prefix)
@@ -1709,8 +1715,8 @@
 
 (defun %o-restore-frame (frame saved)
   "FRAME's slots set back to SAVED's, a COPY-OFRAME taken at a checkpoint."
-  (dolist (slot (sb-mop:class-slots (class-of frame)) frame)
-    (let ((name (sb-mop:slot-definition-name slot)))
+  (dolist (slot (host:class-slots (class-of frame)) frame)
+    (let ((name (host:slot-definition-name slot)))
       (setf (slot-value frame name) (slot-value saved name)))))
 
 (defmethod sink-checkpoint ((sink octet-sink))
@@ -1769,7 +1775,7 @@
 (defmethod sink-output-position ((sink octet-sink))
   ;; every octet accepted: flushed or blitted, and in the buffer — what
   ;; makes EXEC-TRY's XTDE3530 answerable for this sink (XSLT 3.0 §13.2)
-  ;; — and every declaration the open start tag HOLDS (internal record plan-0400): each
+  ;; — and every declaration the open start tag HOLDS (internal record of 2026-11-20): each
   ;; was written at once before, so a try body that only adds one still
   ;; moves the position. Only the top frame can hold, and each held
   ;; declaration writes more than one octet when it goes out, so the
@@ -1780,7 +1786,7 @@
 
 (defun octet-sink-octets-released (sink)
   "The octets SINK has written to its stream: what LEFT it, never taken
-   back (internal record plan-0730, decision 1253). Unlike SINK-OUTPUT-POSITION, which
+   back (internal record of 2026-12-03, decision of 2026-12-03). Unlike SINK-OUTPUT-POSITION, which
    counts what was accepted — the buffer and what a hold keeps back
    included, and so steps back when a hold is rolled back — this only
    grows. A collecting sink (no stream) has released nothing until the

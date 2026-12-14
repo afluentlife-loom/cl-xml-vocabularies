@@ -7,7 +7,7 @@
 ;;;; Promoted 2.6.7: replay class roundtrip -> both-refused-uncoded.
 ;;;; Fixed by item 4: the lexer no longer forces the wildcard :STAR after `?`, so an occurrence indicator followed by `*` parses as type-then-multiply. Both processors now refuse these two on TYPE rather than syntax, which is the agreement the scope predicted.
 ;;;; Held per backend 2.6.9: java (Saxon-HE for Java HE 13.0) replays both-refused; the one expectation both-refused-uncoded stays for every backend without a row.
-;;;; internal record plan-0407, decision 670(a): this backend answers the entry otherwise than the SaxonC-HE 12.9 binding (internal record plan-0402 s2-fuzz-arms.txt); the row is its own answer.
+;;;; internal record of 2026-11-21, decision of 2026-11-20(a): this backend answers the entry otherwise than the SaxonC-HE 12.9 binding (internal record of 2026-11-20 s2-fuzz-arms.txt); the row is its own answer.
 
 (:BACKEND-EXPECTED
  ((:BACKEND :JAVA :VERSION "Saxon-HE for Java HE 13.0" :CLASS

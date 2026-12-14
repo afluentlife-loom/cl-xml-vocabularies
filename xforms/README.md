@@ -76,7 +76,7 @@ text:
 - the inheritance rules;
 - the actions as the IR's data;
 - each edit of instance data through the engine's `dom:apply-change`
-  (`src/dom/change.lisp`, internal record plan-0733), the layer XQuery Update stands on; the
+  (`src/dom/change.lisp`, internal record of 2026-12-03), the layer XQuery Update stands on; the
   change feed's batch is built from the change records it answers;
 - an insert's clones given `xsd:ID` values no other node of the form holds
   (`src/form-ids.lisp`, XForms 1.1 §10.3);
@@ -170,7 +170,7 @@ keeps only the generic parts:
 Loading `cl-xml-vocabularies-xforms` registers the `:xfc` provider on the
 optional-extension channel. It sat on the declared channel until 2026-10-25,
 where every built-in call paid a turn for it
-(`internal record ab-0001`).
+(`internal record of 2026-10-24`).
 
 ### What separating would still take
 

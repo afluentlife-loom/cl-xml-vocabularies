@@ -325,7 +325,7 @@
                             (xml-version-violation (c) (error c))
                             (error (e) (%dtd-refuse "~a: ~a" path e)))))
               (coerce (%normalize-line-ends
-                       (handler-case (sb-ext:octets-to-string octets :external-format :utf-8)
+                       (handler-case (cl-xml-vocabularies/text:decode-octets octets :errorp t)
                          (error () (%dtd-refuse "~a is not UTF-8" path))))
                       'simple-string)))))
 
@@ -335,7 +335,7 @@
     (case (first pe)
       (:internal (values (second pe) (third pe) t))
       (:external
-       ;; relative: refused by name, not a fallback (internal record plan-0460)
+       ;; relative: refused by name, not a fallback (internal record of 2026-11-22)
        (refuse-unbased-system-id (second pe))
        (unless (%dtd-absolute-path-p (second pe))
          (%dtd-refuse "parameter entity %~a; has nowhere to resolve against" name))
@@ -790,11 +790,11 @@
       (%df-run df subset path :internal t)
       (when system
         (let ((resolved (%resolve-system-id system path)))
-          ;; relative: refused by name, not a fallback (internal record plan-0460) — but
+          ;; relative: refused by name, not a fallback (internal record of 2026-11-22) — but
           ;; under one of HTML's listed public identifiers the literal is
           ;; never what supplies the declarations (the table does): it is
           ;; the unread subset an http: literal is, nothing opened at any
-          ;; trust (internal record plan-0472, decision 756)
+          ;; trust (internal record of 2026-11-24, decision of 2026-11-22)
           (unless (html-entity-public-id-p public-id)
             (refuse-unbased-system-id resolved))
           (unless (%dtd-absolute-path-p resolved)
@@ -829,7 +829,7 @@
                     (let ((*df-standalone* (%declared-standalone-p (coerce bytes 'octets))))
                       (%dtd-flatten-doctype
                        (%normalize-line-ends
-                        (sb-ext:octets-to-string bytes :start start :end end :external-format :utf-8))
+                        (cl-xml-vocabularies/text:decode-octets bytes :start start :end end :errorp t))
                        source))
                   (dtd-not-rewritten (c)
                     (when *dtd-model* (%dtd-model-unread (dtd-not-rewritten-reason c)))
@@ -842,7 +842,7 @@
                                            :position start :source source)))))
           (if (null rewritten)
               bytes
-              (let* ((middle (sb-ext:string-to-octets rewritten :external-format :utf-8))
+              (let* ((middle (cl-xml-vocabularies/text:encode-string rewritten))
                      (result (make-array (+ start (length middle) (- (length bytes) end))
                                          :element-type '(unsigned-byte 8))))
                 (replace result bytes :end2 start)

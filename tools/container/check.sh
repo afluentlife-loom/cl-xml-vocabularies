@@ -16,7 +16,7 @@
 #   - FASLs go to a named volume (clxv-fasl-2.6.9), never the host cache: the
 #     clone-run FASL poisoning cannot happen here.
 #
-# Measured 2026-10-03 on the M5 (load + fn/format-number + the gated QT3
+# Measured 2026-10-03 on the Apple M5 Max machine (load + fn/format-number + the gated QT3
 # sets, warm FASLs): host 4.2-4.6 s; container 8 CPUs 4.4 s, 2 CPUs/4 GB
 # 4.4-4.5 s, 1 CPU/3.5 GB 4.5 s — identical answers (248/252, 11758/0). The
 # caps cost a single-threaded check nothing; a container's FIRST run pays

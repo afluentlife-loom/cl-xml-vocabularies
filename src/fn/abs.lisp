@@ -60,6 +60,25 @@
       (xt:make-typed-value :type (xt:tv-type x) :value result)
       result))
 
+(defun exact-result-as-float (r x)
+  "R, the EXACT rational result fn:round, fn:round-half-to-even, fn:floor
+   or fn:ceiling computed from the float X, as a float of X's own format,
+   rounded ONCE by the engine: XN:PROMOTE-TO-FLOAT (RATIONAL-TO-FLOAT, XSD
+   1.1 floatingPointRound), never the host's COERCE (internal record of 2026-12-08, decision
+   2079, under 1973). spec:fn-40#func-round “fn:round”: the argument is
+   cast to an unlimited xs:decimal, the function applied to it, \"and the
+   resulting xs:decimal is cast back to xs:float or xs:double as
+   appropriate\" — so an xs:float's result goes to xs:float in ONE step
+   (through a double it could round twice: round(xs:float('7.0385313E-26'),
+   32)), and a result past the range is :+INF / :-INF (round(1.7976931348623157E308,
+   -299)). The sign of a zero result is the caller's: it is X's. An
+   xs:float's INF is a typed value of type :float — a bare keyword reads as
+   xs:double (NUMERIC-RESULT-IN-ARGUMENT-TYPE)."
+  (let ((v (xn:promote-to-float r (if (typep x 'single-float) 'single-float 'double-float))))
+    (if (and (symbolp v) (typep x 'single-float))
+        (xt:make-typed-value :type :float :value v)
+        v)))
+
 (defgeneric fn:|abs| (x)
   (:documentation "fn:abs($arg as xs:numeric?) => xs:numeric?")
   (:method ((x null)) nil)

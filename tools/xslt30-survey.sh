@@ -42,7 +42,7 @@ export CL_SOURCE_REGISTRY
 # audit.lisp): the survey twice, with *UNSUPPORTED-FEATURES* declared and
 # lifted, and the pass delta — is a declared-unsupported feature now
 # supported? Two surveys, so the survey's heap and the survey's cadence: not
-# a gate suite (internal record plan-0146, review G7, David's decision 33; measured cost in
+# a gate suite (internal record of 2026-11-09, review G7, David's decision of 2026-11-09; measured cost in
 # data/unsupported-feature-audit-outcome.sexp, where each run's outcome is
 # recorded by hand, dated).
 if [ "${1:-}" = --audit ]; then

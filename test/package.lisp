@@ -19,11 +19,15 @@
     (#:parse  #:cl-xml-vocabularies/parser)
     (#:nav    #:cl-xml-vocabularies/dom)
     (#:xsd    #:cl-xml-vocabularies/xsd)
-    (#:xqx    #:cl-xml-vocabularies/xqueryx))
+    (#:xqx    #:cl-xml-vocabularies/xqueryx)
+    ;; the implementation layer (internal record of 2026-12-12): every name the tests reach in
+    ;; an implementation's own packages, written host:NAME, so another Lisp
+    ;; reads this system
+    (#:host   #:cl-xml-vocabularies/host))
   (:export #:run-tests
-           ;; the reload watch every label runs inside (internal record plan-0599)
+           ;; the reload watch every label runs inside (internal record of 2026-11-27)
            #:call-watching-reloads
-           ;; a system loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+           ;; a system loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
            #:load-without-reload
            #:run-engine-gap-tests
            #:run-xquery-tests

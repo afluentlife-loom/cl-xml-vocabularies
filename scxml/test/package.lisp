@@ -13,7 +13,7 @@
    (#:cd   #:cl-xml-vocabularies/code-dom))
   (:import-from #:cl-xml-vocabularies/test
                 #:check #:skip-check #:reset-counts #:report
-                ;; the W3C tests' records for the gate's case register (internal record plan-0658)
+                ;; the W3C tests' records for the gate's case register (internal record of 2026-12-01)
                 #:with-case-records #:note-case #:note-case-value)
   (:export #:run-scxml-tests
            ;; the W3C IRP suite (w3c.lisp)

@@ -2,8 +2,8 @@
 ;;;; UNSUPPORTED-FEATURE AUDIT (tools/unsupported-feature-audit.lisp; run by
 ;;;; `tools/xslt30-survey.sh --audit'), newest first: is a feature the XSLT
 ;;;; 3.0 driver declares unsupported (*UNSUPPORTED-FEATURES*) costing passing
-;;;; cases? A scheduled-survey check, not a gate suite (internal record plan-0146, review G7,
-;;;; David's decision 33): two whole XSLT 3.0 surveys, about 255 s on the M4
+;;;; cases? A scheduled-survey check, not a gate suite (internal record of 2026-11-09, review G7,
+;;;; David's decision of 2026-11-09): two whole XSLT 3.0 surveys, about 255 s on the Apple M4 Max machine
 ;;;; Max (6.5% of a gate) under the survey's heap. Written by hand from a
 ;;;; run's output; each entry names its run.
 ;;;;

@@ -14,7 +14,7 @@
    step ships).
 
    CASE-OBSERVER, when given, is told each cohort's strict-mode records
-   (*CASE-OBSERVER*, harness.lisp); the gate passes its own (internal record plan-0195).
+   (*CASE-OBSERVER*, harness.lisp); the gate passes its own (internal record of 2026-11-11).
 
    Returns (values legacy-pass legacy-fail strict-pass strict-fail)."
   (let ((lp 0) (lf 0) (sp 0) (sf 0)

@@ -98,7 +98,33 @@
         (loop while (and (plusp twos) (evenp num)) do (setf num (cl:ash num -1)) (decf twos))
         (loop while (and (plusp fives) (zerop (cl:rem num 5))) do (setf num (cl:truncate num 5)) (decf fives))
         (let ((den (cl:* (cl:ash 1 twos) (cl:expt 5 fives))))
-          (if (eql den 1) num (sb-kernel:%make-ratio num den))))))
+          (if (eql den 1) num (host:%make-ratio num den))))))
+
+(defun %decimal-division-scale (dividend)
+  "The fraction digits decimal division rounds its quotient to: max(18,
+   the DIVIDEND's scale) — the engine's xs:decimal division precision
+   (%DECIMAL-QUOTIENT; F&O 3.1 §4.2.4 leaves it to the implementation),
+   held here once for every quotient that must be an xs:decimal."
+  (cl:max 18 (%operand-scale dividend)))
+
+(defun %decimal-round (q scale)
+  "The exact rational Q as an xs:decimal VALUE of at most SCALE fraction
+   digits: exact when it terminates within them, else rounded there, a
+   tie toward zero (HALF_DOWN). Returns (values RATIONAL MINIMAL-SCALE).
+   Integer arithmetic and CL: throughout (%DECIMAL-QUOTIENT, whose body
+   this was until internal record of 2026-12-08)."
+  (let ((m (if (eql scale 18) 1000000000000000000 (cl:expt 10 scale))))
+    (multiple-value-bind (whole remainder)
+        (cl:floor (cl:* (cl:abs (numerator q)) m) (denominator q))
+      (let ((digits (if (and (plusp remainder) (cl:> (cl:* 2 remainder) (denominator q)))
+                        (cl:1+ whole)
+                        whole))
+            (s scale))
+        ;; The minimal scale: strip the trailing zeros of the digits.
+        (loop while (and (plusp s) (plusp digits) (zerop (cl:mod digits 10)))
+              do (setf digits (cl:floor digits 10)) (decf s))
+        (when (zerop digits) (setf s 0))
+        (values (%decimal-ratio (if (cl:minusp q) (cl:- digits) digits) s) s)))))
 
 (defun %decimal-quotient (a b)
   "A / B as an xs:decimal VALUE: exact when the quotient terminates
@@ -120,32 +146,34 @@
    Integer arithmetic throughout, and CL: throughout — this package
    SHADOWS floor, >, max and their kin with the XPath operators, which
    answer doubles (the first cut did, through them). The perf row
-   `format-number($i div 7, …)` is sixty thousand of these."
-  (let* ((q (cl:/ (unwrap-num a) (unwrap-num b)))
-         (scale (cl:max 18 (%operand-scale a)))
-         (m (if (eql scale 18) 1000000000000000000 (cl:expt 10 scale))))
-    (multiple-value-bind (whole remainder)
-        (cl:floor (cl:* (cl:abs (numerator q)) m) (denominator q))
-      (let ((digits (if (and (plusp remainder) (cl:> (cl:* 2 remainder) (denominator q)))
-                        (cl:1+ whole)
-                        whole))
-            (s scale))
-        ;; The minimal scale: strip the trailing zeros of the digits.
-        (loop while (and (plusp s) (plusp digits) (zerop (cl:mod digits 10)))
-              do (setf digits (cl:floor digits 10)) (decf s))
-        (when (zerop digits) (setf s 0))
-        (values (%decimal-ratio (if (cl:minusp q) (cl:- digits) digits) s) s)))))
+   `format-number($i div 7, …)` is sixty thousand of these. The rounding
+   is %DECIMAL-ROUND's, shared with the duration operators
+   (ROUND-TO-DECIMAL-DIVISION, internal record of 2026-12-08)."
+  (%decimal-round (cl:/ (unwrap-num a) (unwrap-num b)) (%decimal-division-scale a)))
+
+(defun round-to-decimal-division (q dividend)
+  "The exact rational Q — DIVIDEND divided or multiplied by an exact
+   number — as the xs:decimal value decimal division rounds it to: at
+   most %DECIMAL-DIVISION-SCALE of DIVIDEND fraction digits, a tie
+   toward zero (%DECIMAL-ROUND). The rational value alone.
+
+   The duration operators' seconds (internal record of 2026-12-08, decision of 2026-12-08): F&O 3.1
+   §9.7.1 spec:fn-31#duration-limits “Limits and precision” makes
+   dayTimeDuration's value space `xs:decimal seconds' and lets a
+   processor limit their digits; op:divide-dayTimeDuration's PT1S div 3
+   stored 1/3, which no decimal numeral states. DATETIME, below this
+   system, takes it as the function it rounds its seconds by."
+  (values (%decimal-round q (%decimal-division-scale dividend))))
 
 (defmacro with-ieee-arithmetic (&body body)
   "BODY's float arithmetic under IEEE 754's rules rather than CL's
    traps: an overflow is an infinity (`1e308 * 10` is INF — until
    2026-09-19 the trap surfaced as XPTY0004), and an infinite or NaN
-   result comes back as this engine's :+INF / :-INF / :NAN."
-  `(let ((r (sb-int:with-float-traps-masked (:overflow :inexact :invalid :divide-by-zero)
-              ,@body)))
-     (cond ((and (floatp r) (sb-ext:float-infinity-p r)) (if (plusp r) :+inf :-inf))
-           ((and (floatp r) (sb-ext:float-nan-p r)) :nan)
-           (t r))))
+   result comes back as this engine's :+INF / :-INF / :NAN. The number
+   layer's own door, XN:WITH-HOST-FLOAT (internal record of 2026-12-09): the traps masked
+   and the result's bits read, where SB-EXT:FLOAT-INFINITY-P and
+   FLOAT-NAN-P asked before."
+  `(xn:with-host-float ,@body))
 
 (declaim (inline %trap-free-double-pair-p))
 
@@ -160,7 +188,7 @@
    (:overflow, :invalid, :divide-by-zero, :inexact; :inexact and
    :underflow are never enabled in this engine) can fire, and the
    unmasked operation gives the same value. Asked first by BINARY+,
-   BINARY- and BINARY* (internal record plan-0701 R3): masking switches the floating-point
+   BINARY- and BINARY* (internal record of 2026-12-02 R3): masking switches the floating-point
    modes twice an operation, 3.2% of xsltmark-prettyprint's samples."
   (flet ((in-range-p (x)
            (declare (double-float x))
@@ -172,7 +200,7 @@
 (defmacro with-ieee-arithmetic-on ((a b) &body body)
   "BODY, an operation on the float operand pair A and B (variables), under
    IEEE 754's rules: unmasked when %TRAP-FREE-DOUBLE-PAIR-P says no trap can
-   fire, else under WITH-IEEE-ARITHMETIC (internal record plan-0701 R3). The one writing of
+   fire, else under WITH-IEEE-ARITHMETIC (internal record of 2026-12-02 R3). The one writing of
    that choice, for BINARY+, BINARY- and BINARY*."
   `(if (%trap-free-double-pair-p ,a ,b)
        (progn ,@body)
@@ -208,6 +236,19 @@
             (and (typep ua 'single-float) (typep ub 'single-float)))
         (values ua ub)
         (cl-xml-vocabularies/coercion-kernel:promote-operands ua ub))))
+
+(defmacro on-promoted-pair ((a b) redispatch op)
+  "The promoted arm BINARY+, BINARY- and BINARY* share: A and B promoted by
+   PROMOTE-PAIR, then OP (a CL operator) on the pair — under IEEE 754's
+   rules when a float is in it — or, when promotion carried a rational past
+   the float range (:+INF / :-INF, the engine's rounding, internal record of 2026-12-08),
+   REDISPATCH (the operator itself) on the promoted pair, whose infinity
+   arms answer it."
+  (let ((pa (gensym "PA")) (pb (gensym "PB")))
+    `(multiple-value-bind (,pa ,pb) (promote-pair ,a ,b)
+       (cond ((or (keywordp ,pa) (keywordp ,pb)) (,redispatch ,pa ,pb))
+             ((or (floatp ,pa) (floatp ,pb)) (with-ieee-arithmetic-on (,pa ,pb) (,op ,pa ,pb)))
+             (t (,op ,pa ,pb))))))
 
 (defun %decimal-p (x)
   "X is an xs:decimal — XN:DECIMAL-P, the representation's one definition."
@@ -329,8 +370,7 @@
     ((or (eq a :-inf) (eq b :-inf)) :-inf)
     ((decimal-shaped-p a b)
      (wrap-decimal-result (cl:+ (unwrap-num a) (unwrap-num b))))
-    (t (multiple-value-bind (pa pb) (promote-pair a b)
-         (if (or (floatp pa) (floatp pb)) (with-ieee-arithmetic-on (pa pb) (cl:+ pa pb)) (cl:+ pa pb))))))
+    (t (on-promoted-pair (a b) binary+ cl:+))))
 
 (defun + (&rest args)
   "XPath F&O numeric addition. Variadic per CL convention:
@@ -362,8 +402,7 @@
     ((or (eq a :-inf) (eq b :+inf)) :-inf)
     ((decimal-shaped-p a b)
      (wrap-decimal-result (cl:- (unwrap-num a) (unwrap-num b))))
-    (t (multiple-value-bind (pa pb) (promote-pair a b)
-         (if (or (floatp pa) (floatp pb)) (with-ieee-arithmetic-on (pa pb) (cl:- pa pb)) (cl:- pa pb))))))
+    (t (on-promoted-pair (a b) binary- cl:-))))
 
 (defun - (a &rest more)
   "XPath F&O subtraction; variadic per CL.
@@ -388,8 +427,7 @@
     ((and (xn:finite-p a) (xn:finite-p b))
      (cond ((decimal-shaped-p a b)
             (wrap-decimal-result (cl:* (unwrap-num a) (unwrap-num b))))
-           (t (multiple-value-bind (pa pb) (promote-pair a b)
-         (if (or (floatp pa) (floatp pb)) (with-ieee-arithmetic-on (pa pb) (cl:* pa pb)) (cl:* pa pb))))))
+           (t (on-promoted-pair (a b) binary* cl:*))))
     ((or (xn:infinite-p a) (xn:infinite-p b))
      (if (or (and (%sign-positive-p a) (%sign-positive-p b))
              (and (%sign-negative-p a) (%sign-negative-p b)))
@@ -472,16 +510,14 @@
                  :operands (list a b)))))
     (t
      (cond
-       ((or (typep (unwrap-num a) 'double-float)
-            (typep (unwrap-num b) 'double-float))
-        (with-ieee-arithmetic
-          (cl:/ (coerce (unwrap-num a) 'double-float)
-                (coerce (unwrap-num b) 'double-float))))
-       ((or (typep (unwrap-num a) 'single-float)
-            (typep (unwrap-num b) 'single-float))
-        (with-ieee-arithmetic
-          (cl:/ (coerce (unwrap-num a) 'single-float)
-                (coerce (unwrap-num b) 'single-float))))
+       ;; a float on either side: the pair promoted by PROMOTE-PAIR (the
+       ;; kernel's B.2: any double -> double, else float; a rational
+       ;; rounded by the engine, internal record of 2026-12-08), an INF it makes re-dispatched
+       ((or (floatp (unwrap-num a)) (floatp (unwrap-num b)))
+        (multiple-value-bind (pa pb) (promote-pair a b)
+          (if (or (keywordp pa) (keywordp pb))
+              (binary/ pa pb)
+              (with-ieee-arithmetic (cl:/ pa pb)))))
        ;; decimal or integer / integer → an xs:decimal, quantized
        ;; (%DECIMAL-QUOTIENT) so that it IS a decimal value.
        (t (multiple-value-bind (value scale) (%decimal-quotient a b)
@@ -524,10 +560,12 @@
     ((decimal-shaped-p a b)
      (wrap-decimal-result (cl:rem (unwrap-num a) (unwrap-num b))))
     (t (multiple-value-bind (pa pb) (promote-pair a b)
-         (let ((r (cl:rem pa pb)))
-           (if (and (floatp r) (zerop r))
-               (cl:float-sign pa r)
-               r))))))
+         (if (or (keywordp pa) (keywordp pb))
+             (mod pa pb)                ; promoted past the range: INF (internal record of 2026-12-08)
+             (let ((r (cl:rem pa pb)))
+               (if (and (floatp r) (zerop r))
+                   (cl:float-sign pa r)
+                   r)))))))
 
 (defun abs (x)
   "XPath F&O fn:abs."

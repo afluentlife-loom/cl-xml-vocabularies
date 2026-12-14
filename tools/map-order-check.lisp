@@ -141,11 +141,14 @@
    (1) PERSISTENCE. Deriving maps by removal and insertion never changes
        the map they came from — the property an in-place update would
        break, whatever it did to order.
-   (2) THE BUILDER'S TABLE. A builder past +SMALL-BUILDER+ entries is an
-       SBCL hash table, and a put over an existing key there is REMHASH
-       then SETF, which keeps the entry's place only because SBCL reuses
-       the slot just freed. If SBCL ever stops doing that, a map
-       constructor's repeated key moves, and this says so."
+   (2) THE BUILDER'S ORDER. Past +SMALL-BUILDER+ entries a builder indexes
+       its entries in a hash table. Until internal record of 2026-12-14 that table also ORDERED
+       them: a put over an existing key was REMHASH then SETF, which kept
+       the entry's place only because SBCL reuses the slot just freed, and
+       finishing walked the table — on Clozure CL, whose tables do not
+       iterate in insertion order, this cell failed (internal record of 2026-12-13). The order
+       is now the builder's own list of entries; this cell says so if a
+       repeated key ever moves again."
   (let ((xm (find-package "CL-XML-VOCABULARIES/XDM-MAP")))
     (flet ((xm (name &rest args) (apply (find-symbol name xm) args)))
       (incf *checks*)
@@ -166,8 +169,7 @@
           (xm "MAP-BUILDER-PUT" b 3 :again)
           (let ((got (xm "MAP-KEY-LIST" (xm "MAP-BUILDER-FINISH" b))))
             (unless (equal got '(0 1 2 3 4 5 6 7 8 9 10 11))
-              (fail "the builder's table moved a re-put key: ~s — SBCL no ~
-                     longer reuses a just-freed slot" got))))))))
+              (fail "the builder moved a re-put key: ~s" got))))))))
 
 (defun check ()
   "Returns (values PASS REPORT)."
@@ -182,4 +184,5 @@
 (defun report ()
   (multiple-value-bind (pass report) (check)
     (format t "~&~a~%" report)
-    (unless pass (sb-ext:exit :code 1))))
+    ;; UIOP's, not SB-EXT:EXIT: the file reads on Clozure CL (internal record of 2026-12-14)
+    (unless pass (uiop:quit 1))))

@@ -160,21 +160,59 @@
     (when raw (parse-version-decimal raw))))
 
 (defun validating-as-xslt-30-p (&optional (version *validating-version*))
-  "Is an element of effective VERSION judged against XSLT 3.0's own schema
-   — its attribute models, value spaces and content models? Only at 3.0 or
-   below: above 3.0 a stylesheet is processed with forwards compatible
-   behaviour (XSLT 3.0 §3.10 Forwards Compatible Processing), and a stylesheet asking for 4.0 is not judged
-   by 3.0's schema either, since this processor has no 4.0 one to put in
-   its place (4.0 attributes are honoured by their compilers, each behind
-   XSLT-40-COMPILE-P).
+  "Is an element of effective VERSION judged by the static rules of the stylesheet's own
+   schema — its attribute models, value spaces and content models? Only at 3.0 or below:
+   above 3.0 a stylesheet is processed with forwards compatible behaviour (XSLT 3.0 §3.10
+   Forwards Compatible Processing), and a region declaring 4.0 is not judged by a schema
+   either (4.0 attributes are honoured by their compilers, each behind XSLT-40-COMPILE-P).
 
-   The second half asks XSLT-40-COMPILE-P rather than reading VERSION, so
-   that the door David's decision (2026-10-14) put there stays the only
-   one: under the other reading — a processor configured as 4.0 — a 3.0
-   stylesheet is no longer judged by 3.0's schema either, and that is one
-   edit to the door, not one per rule. Every rule below that read
-   `(<= *validating-version* 3.0)' asks this (2026-10-14)."
-  (and (<= version 3.0) (not (xslt-40-compile-p version))))
+   DECOUPLED FROM THE DOOR (internal record of 2026-12-10, decision of 2026-12-06). Until then this asked
+   `(not (xslt-40-compile-p version))' as well, so where the door gave a lower-version region
+   XSLT 4.0's rules (switch 1 at processor-level, at the 4.0 level) the region was judged by
+   no rules at all: internal record of 2026-12-06 measured 146 of xslt40-gate's 186 pass-to-fail rows under that
+   reading as this suspension. Now a region at 3.0 or below is always judged; which rules
+   judge it is VALIDATING-UNDER-XSLT-40-RULES-P's answer, and each rule XSLT 4.0 relaxes asks
+   it. Every rule below that read `(<= *validating-version* 3.0)' asks this (2026-10-14)."
+  (<= version 3.0))
+
+(defun validating-under-xslt-40-rules-p (&optional (version *validating-version*))
+  "Is an element of effective VERSION, 3.0 or below, judged by XSLT 4.0's static rules rather
+   than XSLT 3.0's? Where the door gives such a region XSLT 4.0's rules (XSLT-40-COMPILE-P: the
+   4.0 processor level, and switch 1 at a value that does), the validator checks it against
+   them (decision of 2026-12-06's condition for reading D; internal record of 2026-12-10): every rule both versions state
+   as before, the attribute models widened by XSLT 4.0's schema
+   (+XSLT-40-ATTRIBUTE-ADDITIONS+), and each rule XSLT 4.0 relaxes in its 4.0 form
+   (+XSLT-40-RELAXED-ATTRIBUTE-VALUES+, +XSLT-40-RELAXED-CONTENT-MODELS+,
+   +XSLT-40-EMPTY-ELEMENTS+, +XSLT-40-DECLARATION-ADDITIONS+,
+   +XSLT-40-LRE-ATTRIBUTE-ADDITIONS+, XTSE0740's visibility). NIL wherever the door is shut —
+   the default reading at every level, any reading at the 3.0 level — so there the validator
+   is XSLT 3.0's, as before."
+  (and (<= version 3.0) (xslt-40-compile-p version) t))
+
+(defun xslt-region-rule-names (names-30 table key)
+  "NAMES-30, the names an XSLT 3.0 rule admits (KEY's attribute model, empty elements,
+   declarations …) — and, in a region judged by XSLT 4.0's rules
+   (VALIDATING-UNDER-XSLT-40-RULES-P), the names XSLT 4.0 adds: TABLE's row for KEY when KEY
+   is a string ((KEY NAME …) rows), or TABLE itself when KEY is NIL (a flat list)."
+  (if (validating-under-xslt-40-rules-p)
+      (append names-30 (if key (cdr (assoc key table :test #'equal)) table))
+      names-30))
+
+(defun xslt-40-content-model (element)
+  "In a region judged by XSLT 4.0's rules (VALIDATING-UNDER-XSLT-40-RULES-P), the content
+   model +XSLT-40-RELAXED-CONTENT-MODELS+ gives xsl:ELEMENT, and T as the second value (the
+   model NIL for an open one); NIL, NIL otherwise, and the 3.0 model stands."
+  (let ((entry (and (validating-under-xslt-40-rules-p)
+                    (assoc element +xslt-40-relaxed-content-models+ :test #'equal))))
+    (values (cdr entry) (and entry t))))
+
+(defun xslt-40-attribute-value-entry (element attribute)
+  "In a region judged by XSLT 4.0's rules (VALIDATING-UNDER-XSLT-40-RULES-P), the (ATTRIBUTE .
+   TYPE) entry +XSLT-40-RELAXED-ATTRIBUTE-VALUES+ gives xsl:ELEMENT's ATTRIBUTE — the 4.0 type
+   XTSE0020 asks in place of the 3.0 one; NIL otherwise, and the 3.0 type stands."
+  (and (validating-under-xslt-40-rules-p)
+       (assoc attribute (cdr (assoc element +xslt-40-relaxed-attribute-values+ :test #'equal))
+              :test #'equal)))
 
 ;;; XSL-ELEMENT-P moved to compiler.lisp (which loads first) when it
 ;;; became identity-based: it now asks the PACKAGE of the symbol
@@ -393,7 +431,11 @@
                 (an (nav:local-name a)))
             (cond
               ((and (or (null ns) (equal ns ""))
-                    (not (member an (cdr model) :test #'equal)))
+                    ;; XSLT 4.0's model where the region is judged by its rules
+                    ;; (internal record of 2026-12-10): the 3.0 row and the 4.0 schema's additions
+                    (not (member an (xslt-region-rule-names
+                                     (cdr model) +xslt-40-attribute-additions+ local)
+                                 :test #'equal)))
                (return (format nil "attribute ~s is not permitted on xsl:~a"
                                an local)))
               ;; An attribute in the XSLT NAMESPACE on an XSLT element.
@@ -546,6 +588,14 @@
   (or (and (assoc s +xslt-streamability-categories+ :test #'string=) t)
       (%eqname-in-namespace-lexical-p s)))
 
+(defun %nmtoken-lexical-p (s)
+  "A lexical xs:NMTOKEN (XML 1.0 §2.3 [7] Nmtoken): one or more NameChars,
+   the colon among them. XSLT 3.0 §2.2 Notation's nmtoken, `A string
+   conforming to the XML schema rules for the type xs:NMTOKEN' — xsl:output's
+   version and xsl:result-document's output-version (internal record of 2026-12-06)."
+  (and (stringp s) (plusp (length s))
+       (every (lambda (c) (or (char= c #\:) (%name-char-p c))) s)))
+
 (defun %token-attribute-value-valid-p (type v)
   "ATTRIBUTE-VALUE-VALID-P for the token types: the two EQName unions
    and the schema's enumerations (+XSLT-ENUMERATED-VALUE-TYPES+). V is
@@ -554,10 +604,46 @@
     ;; xsl:apply-templates/@mode — the schema's union of EQName and three tokens
     (:mode (or (and (member v '("#default" "#unnamed" "#current") :test #'equal) t)
                (%eqname-lexical-p v)))
+    ;; xsl:output/@version, xsl:result-document/@output-version (internal record of 2026-12-06)
+    (:nmtoken (%nmtoken-lexical-p v))
     (t (let ((enum (assoc type +xslt-enumerated-value-types+)))
          (if enum
              (and (member v (cdr enum) :test #'equal) t)
              t)))))
+
+(defun %lexical-attribute-value-valid-p (type v)
+  "ATTRIBUTE-VALUE-VALID-P for a TYPE whose lexical space a predicate
+   decides, V already trimmed; any other TYPE goes to
+   %TOKEN-ATTRIBUTE-VALUE-VALID-P."
+  (case type
+    (:eqname (%eqname-lexical-p v))
+    (:eqname-in-namespace (%eqname-in-namespace-lexical-p v))
+    (:streamability-type (%streamability-lexical-p v))
+    (:default-mode-type (or (equal v "#unnamed") (%eqname-lexical-p v)))
+    (:decimal (%decimal-lexical-p v))
+    (:id (%ncname-lexical-p v))
+    (t (%token-attribute-value-valid-p type v))))
+
+(defun %trimmed-attribute-value-valid-p (type v)
+  "ATTRIBUTE-VALUE-VALID-P for every TYPE whose value is judged trimmed,
+   V being the trimmed value: the enumerated ones here, the rest by
+   %LEXICAL-ATTRIBUTE-VALUE-VALID-P."
+  (case type
+    (:yes-or-no (and (member v '("yes" "no" "true" "false" "1" "0")
+                             :test #'equal)
+                     t))
+    ;; XSLT 4.0's on-no-match-type: 3.0's tokens and shallow-copy-all (internal record of 2026-12-10)
+    (:on-no-match-type-40
+     (or (equal v "shallow-copy-all")
+         (%token-attribute-value-valid-p :on-no-match-type v)))
+    (:validation-type
+     (and (member v '("strict" "lax" "preserve" "strip") :test #'equal) t))
+    (:validation-strip-or-preserve
+     (and (member v '("preserve" "strip") :test #'equal) t))
+    (:visibility-type
+     (and (member v '("public" "private" "final" "abstract" "hidden")
+                  :test #'equal) t))
+    (t (%lexical-attribute-value-valid-p type v))))
 
 (defun attribute-value-valid-p (type value)
   "Does VALUE lie in TYPE's lexical space? See +XSLT-ATTRIBUTE-VALUE-TYPES+.
@@ -567,24 +653,15 @@
    appear here before its predicate does."
   (let ((v (string-trim '(#\Space #\Tab #\Newline #\Return) (or value ""))))
     (case type
-      (:yes-or-no (and (member v '("yes" "no" "true" "false" "1" "0")
-                               :test #'equal)
-                       t))
       (:char (= 1 (length value)))          ; NOT trimmed: " " is a char
-      (:eqname (%eqname-lexical-p v))
-      (:eqname-in-namespace (%eqname-in-namespace-lexical-p v))
-      (:validation-type
-       (and (member v '("strict" "lax" "preserve" "strip") :test #'equal) t))
-      (:validation-strip-or-preserve
-       (and (member v '("preserve" "strip") :test #'equal) t))
-      (:visibility-type
-       (and (member v '("public" "private" "final" "abstract" "hidden")
-                    :test #'equal) t))
-      (:streamability-type (%streamability-lexical-p v))
-      (:default-mode-type (or (equal v "#unnamed") (%eqname-lexical-p v)))
-      (:decimal (%decimal-lexical-p v))
-      (:id (%ncname-lexical-p v))
-      (t (%token-attribute-value-valid-p type v)))))
+      ;; XSLT 4.0's xsl:char-optionally-expanded, `.(:.*)?' — a character, or
+      ;; one followed by `:' and its expansion (internal record of 2026-12-10); NOT trimmed
+      (:char-optionally-expanded
+       (and (plusp (length value))
+            (or (= 1 (length value)) (char= (char value 1) #\:))
+            t))
+      (:string t)
+      (t (%trimmed-attribute-value-valid-p type v)))))
 
 ;; XTSE0020, grounded in error-0020a.xsl (decimal-separator=
 ;; "must-be-a-char"), error-0020c.xsl (attribute-set name="12foo") and
@@ -610,7 +687,10 @@
           (let* ((ns (nav:namespace-uri a))
                  (an (nav:local-name a))
                  (entry (when (or (null ns) (equal ns ""))
-                          (assoc an model :test #'equal)))
+                          ;; a value space XSLT 4.0 widens, in a region judged
+                          ;; by its rules, is asked its 4.0 type (internal record of 2026-12-10)
+                          (or (xslt-40-attribute-value-entry local an)
+                              (assoc an model :test #'equal))))
                  (value (and entry (nav:string-value a))))
             (when (and entry
                        (not (attribute-value-valid-p (cdr entry) value)))
@@ -739,10 +819,15 @@
   (when (and (eq (nav:node-type element) :element)
              (equal (nav:namespace-uri element) +xsl-namespace+)
              (validating-as-xslt-30-p))
-    (let ((model (cdr (assoc (nav:local-name element) +xslt-content-models+
-                             :test #'equal))))
-      (when model
-        (content-model-violation element model)))))
+    ;; a content model XSLT 4.0 widens is judged by its 4.0 model in a region
+    ;; judged by XSLT 4.0's rules (internal record of 2026-12-10)
+    (multiple-value-bind (model-40 widened) (xslt-40-content-model (nav:local-name element))
+      (let ((model (if widened
+                       model-40
+                       (cdr (assoc (nav:local-name element) +xslt-content-models+
+                                   :test #'equal)))))
+        (when model
+          (content-model-violation element model))))))
 
 ;;; ===================================================================
 ;;; Specific rules — declared ABOVE the schema-derived general ones
@@ -798,14 +883,19 @@
     (when (and name
                (%eqname-lexical-p name)
                (not (attribute-value-valid-p :eqname-in-namespace name))
-               (or (validating-as-xslt-30-p)
+               ;; XSLT 3.0's form only where the region is judged by 3.0's
+               ;; rules: a region judged by XSLT 4.0's takes the 4.0 form
+               ;; (internal record of 2026-12-10)
+               (or (and (validating-as-xslt-30-p)
+                        (not (validating-under-xslt-40-rules-p)))
                    (let ((visibility (attr-value element nil "visibility")))
                      (and visibility
                           (not (string= (string-trim '(#\Space #\Tab #\Newline #\Return) visibility)
                                         "private"))))))
       (format nil "xsl:function name ~s is not in a namespace — a ~
                    stylesheet function's name must be prefixed~:[~;, or the function private~]"
-              name (not (validating-as-xslt-30-p))))))
+              name (not (and (validating-as-xslt-30-p)
+                             (not (validating-under-xslt-40-rules-p))))))))
 
 ;; XTSE0260, grounded in error-0260a/b/c and copy-0104: an XSLT element
 ;; that is REQUIRED TO BE EMPTY may not have content. The general
@@ -834,7 +924,13 @@
   (when (and (eq (nav:node-type element) :element)
              (equal (nav:namespace-uri element) +xsl-namespace+)
              (validating-as-xslt-30-p)
-             (member (nav:local-name element) +xslt-empty-elements+ :test #'string=)
+             ;; XSLT 4.0's set in a region judged by its rules (internal record of 2026-12-10):
+             ;; xsl:mode may enclose template rules there
+             (member (nav:local-name element)
+                     (if (validating-under-xslt-40-rules-p)
+                         +xslt-40-empty-elements+
+                         +xslt-empty-elements+)
+                     :test #'string=)
              (or (significant-children element)
                  ;; "... including any whitespace text node preserved using
                  ;; the xml:space=\"preserve\" attribute" (XSLT 3.0 §4.3's keep rule,
@@ -882,7 +978,11 @@
                  ;; processor's version (X43a)
                  (not (version-forwards-compatible-p (element-declared-version child)))
                  (not (member (nav:local-name child)
-                              +xslt-declaration-elements+ :test #'equal))
+                              ;; with XSLT 4.0's declarations in a region judged
+                              ;; by its rules (internal record of 2026-12-10)
+                              (xslt-region-rule-names +xslt-declaration-elements+
+                                                      +xslt-40-declaration-additions+ nil)
+                              :test #'equal))
                  ;; xsl:expose is a declaration of the package manifest only
                  (not (and (xsl-element-p element "package")
                            (xsl-element-p child "expose"))))
@@ -1338,7 +1438,12 @@
                              (xsl-element-p parent "package"))))))
     (let ((bad (find-if (lambda (a)
                           (and (equal (nav:namespace-uri a) +xsl-namespace+)
-                               (not (find (nav:local-name a) +lre-xsl-attributes+
+                               ;; with XSLT 4.0's [xsl:]schema-role in a region
+                               ;; judged by its rules (internal record of 2026-12-10)
+                               (not (find (nav:local-name a)
+                                          (xslt-region-rule-names
+                                           +lre-xsl-attributes+
+                                           +xslt-40-lre-attribute-additions+ nil)
                                           :test #'string=))))
                         (nav:attributes element))))
       (when bad
@@ -1435,7 +1540,7 @@
   "xsl:import-schema's role, or an [xsl:]schema-role, that is not an NCName"
   "XSLT40TS decl/import-schema/import-schema-209 (role=\"1alpha\")"
   (element :name :schema-role-ncname)
-  ;; spec:xslt-40#import-schema “Importing Schema Components” / spec:xslt-40#multiple-schemas “Multiple Schemas” (internal record plan-0048): both are `ncname' in the syntax
+  ;; spec:xslt-40#import-schema “Importing Schema Components” / spec:xslt-40#multiple-schemas “Multiple Schemas” (internal record of 2026-10-29): both are `ncname' in the syntax
   ;; summaries, and no code of their own is defined, so a value outside
   ;; that lexical space is the general one —
   ;; spec:xslt-40#err-XTSE0020 (implements) “It is a static error if an attribute (other than an attribute written using curly brackets in a position where an attribute value template is permitted) contains a value that is not one of the permitted values for that attribute.”

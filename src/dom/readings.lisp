@@ -26,14 +26,14 @@
 ;;;;     for strip-space (FN::%OPTIONS-MAP, fn40-options.lisp; X44a);
 ;;;;   - an $options key the draft dropped, recognized with no effect under
 ;;;;     the same clause (a): fn:build-uri's `unc-path'
-;;;;     (FN::+RECOGNIZED-DROPPED-OPTIONS+; internal record plan-0337, decision 542);
+;;;;     (FN::+RECOGNIZED-DROPPED-OPTIONS+; internal record of 2026-11-16, decision of 2026-11-16);
 ;;;;   - fn:civil-timezone's default place read as UTC on a machine with
 ;;;;     neither $TZ nor /etc/localtime, as glibc reads it
 ;;;;     (EVAL::DEFAULT-PLACE-UTC-READING, src/eval/tz.lisp; TZ-F6);
 ;;;;   - XQuery's %constructor on a record declaration, the draft of 13
 ;;;;     October 2026's annotation, read past now that every labeled record
 ;;;;     declares its constructor; strict, XQST0045
-;;;;     (XQ::CONSTRUCTOR-ANNOTATION-READING, src/xquery/ast.lisp; internal record plan-0083
+;;;;     (XQ::CONSTRUCTOR-ANNOTATION-READING, src/xquery/ast.lisp; internal record of 2026-11-05
 ;;;;     S1).
 ;;;;
 ;;;; THE OTHER KIND (decision #3, 2026-10-19: "under *strict-readings* every
@@ -75,7 +75,7 @@
 
 (defparameter +skipped-rec-features+
   ;; The first row, :xsd-assertions (XSD 1.1 assertions read past, code
-  ;; CXSR0001; 2026-10-18), is retired: internal record plan-0481 evaluates them.
+  ;; CXSR0001; 2026-10-18), is retired: internal record of 2026-11-24 evaluates them.
   '((:xsd-identity-constraint-paths
      :feature "XSD identity constraints whose selector or field is outside the restricted XPath, or whose prefix or refer does not resolve, or whose refer names no key or unique"
      ;; (SPEC-KEY ANCHOR-ID): tools/spec-queries.lisp's keys and the ids of
@@ -190,4 +190,4 @@
    "Signalled once per call and key when an $options map gave a key the
     draft once described for the function and has dropped
     (FN::+RECOGNIZED-DROPPED-OPTIONS+: fn:build-uri's `unc-path', dropped by
-    the draft of 11 November 2026; internal record plan-0337, decision 542)."))
+    the draft of 11 November 2026; internal record of 2026-11-16, decision of 2026-11-16)."))

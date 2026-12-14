@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2010/09/qt-fots-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0767">
+  <description>internal record of 2026-12-06's text-derived cells (3 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0767-QUF-TOP-1" ccx:spec-anchor="spec:xquf-30#id-insert spec:xquf-30#id-copy-modify">
+    <description>internal record of 2026-12-06's catalogue candidate QUF-TOP-1: a comment inserted after the root element is the document node's child, after it (internal record of 2026-12-06)</description>
+    <created by="plan-0767" on="2026-12-06"/>
+    <environment>
+      <source role="." file="doc.xml"/>
+    </environment>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>copy $d := . modify insert node &lt;!--n--&gt; after $d/r return $d</test>
+    <result>
+      <assert-xml><![CDATA[<r><a>t</a></r><!--n--><?p d?>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0767-QUF-TOP-2" ccx:spec-anchor="spec:xquf-30#id-delete spec:xquf-30#id-copy-modify">
+    <description>internal record of 2026-12-06's catalogue candidate QUF-TOP-2: the processing instruction beside the root element deleted (internal record of 2026-12-06)</description>
+    <created by="plan-0767" on="2026-12-06"/>
+    <environment>
+      <source role="." file="doc.xml"/>
+    </environment>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>copy $d := . modify delete node $d/processing-instruction() return $d</test>
+    <result>
+      <assert-xml><![CDATA[<r><a>t</a></r>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0767-QUF-TOP-3" ccx:spec-anchor="spec:xquf-30#id-rename spec:xquf-30#id-copy-modify">
+    <description>internal record of 2026-12-06's catalogue candidate QUF-TOP-3: the processing instruction beside the root element renamed: its target is the new name, its data kept (internal record of 2026-12-06)</description>
+    <created by="plan-0767" on="2026-12-06"/>
+    <environment>
+      <source role="." file="doc.xml"/>
+    </environment>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>copy $d := . modify rename node $d/processing-instruction() as 'q' return $d</test>
+    <result>
+      <assert-xml><![CDATA[<r><a>t</a></r><?q d?>]]></assert-xml>
+    </result>
+  </test-case>
+</test-set>

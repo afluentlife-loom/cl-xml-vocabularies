@@ -1,6 +1,6 @@
 ;;;; tools/engine-host-requests.lisp — THE ENGINE HOST'S 200-REQUEST RUN,
-;;;; PINNED (internal record plan-0391, decision 649; internal record plan-0384 R3). internal record plan-0371's driver
-;;;; (internal record plan-0371 (instruments/requests.lisp)), promoted from
+;;;; PINNED (internal record of 2026-11-19, decision of 2026-11-19; internal record of 2026-11-19 R3). internal record of 2026-11-18's driver
+;;;; (internal record of 2026-11-18), promoted from
 ;;;; its record's instruments, with one change: the 200 are READ from the
 ;;;; tracked list data/engine-host-requests.sexp, not rebuilt from directory
 ;;;; listings each time.
@@ -9,7 +9,7 @@
 ;;;; record, every eighth src/**/*.lisp, every third spec, each list a sorted
 ;;;; directory listing) moves with the tree: a source file that sorts inside
 ;;;; the code-DOM prefix shifts every pick after it, so the 200 of one commit
-;;;; are not the 200 of the next (internal record plan-0384 compared 146 of them; 34 had
+;;;; are not the 200 of the next (internal record of 2026-11-19 compared 146 of them; 34 had
 ;;;; moved). Read from the file, the set is the same at every commit until
 ;;;; someone regenerates it, deliberately.
 ;;;;
@@ -32,7 +32,7 @@
 (unless (find-package "ENGINE-HOST-JSON")
   (load (merge-pathnames "engine-host-json.lisp" (or *load-truename* *compile-file-truename*))))
 
-;; SPEC-COPIES (tools/spec-copies.lisp, internal record plan-0683): a pinned target under
+;; SPEC-COPIES (tools/spec-copies.lisp, internal record of 2026-12-01): a pinned target under
 ;; specs/, and the twin whose rule lists specs/*.xml, skip by the absent
 ;; copies' names
 (eval-when (:compile-toplevel :load-toplevel :execute)
@@ -60,7 +60,7 @@
   "The worktree this image loaded cl-xml-vocabularies from."
   (asdf:system-source-directory "cl-xml-vocabularies"))
 
-;;; ── THE RULE (internal record plan-0371's): what REGENERATE writes; the run never reads it
+;;; ── THE RULE (internal record of 2026-11-18's): what REGENERATE writes; the run never reads it
 (defun files (pattern root)
   "ROOT's files matching PATTERN, relative and sorted."
   (sort (mapcar (lambda (p) (enough-namestring p root)) (directory (merge-pathnames pattern root)))
@@ -142,7 +142,7 @@
 
 (defun code-dom-requests (root)
   "44 code-DOM requests over every eighth src/**/*.lisp of ROOT, a fixed
-   rotation of five XPaths through CODE-QUERY. The list internal record plan-0384 R3 names:
+   rotation of five XPaths through CODE-QUERY. The list internal record of 2026-11-19 R3 names:
    a source file sorting inside its first 44 picks moves every pick after it."
   (let ((xpaths '("count(/file/defun)" "string((/file/defun)[1]/@name)" "count(//call[@name = 'ERROR'])"
                   "string-join((/file/*/@name)[position() le 5], ' ')" "count(//cl::format)")))
@@ -185,7 +185,7 @@
    . KEYS), one a line under a header."
   (with-open-file (o path :direction :output :if-exists :supersede :external-format :utf-8)
     (format o ";;;; data/engine-host-requests.sexp — the engine host's 200-request run, PINNED
-;;;; (internal record plan-0391, decision 649): read by tools/engine-host-requests.lisp
+;;;; (internal record of 2026-11-19, decision of 2026-11-19): read by tools/engine-host-requests.lisp
 ;;;; MIXED-200 and never rebuilt from the tree, so the same requests run at
 ;;;; every commit. One request a line, (LANGUAGE TARGET EXPRESSION . KEYS);
 ;;;; ~a is the host's corpus directory. Changed only by
@@ -354,7 +354,7 @@
    leaves the driver's 200 as they were, while RULE-200 on the same twin
    moves (the twin has teeth). Answers (values PASS REPORT SKIPPED).
 
-   A tree without the spec copies (SPEC-COPIES, internal record plan-0683: the public
+   A tree without the spec copies (SPEC-COPIES, internal record of 2026-12-01: the public
    snapshot carries no specs/): a target under specs/ whose copy is absent
    is not a missing target but a skip naming it, and the twin, whose rule
    lists specs/*.xml, is a skip naming the copies it lacks — SKIPPED counts

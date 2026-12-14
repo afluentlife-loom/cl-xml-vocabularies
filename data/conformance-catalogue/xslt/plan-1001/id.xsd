@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- internal record of 2026-12-09: internal record of 2026-12-09's id.xsd with e's type NAMED (eT), so an element-annotation reader
+     can ask element(*, eT), and k, a simple element of type xs:ID — the element is-id row
+     (XDM 3.1: an element whose typed value is one xs:ID is is-id). rT the type= cells'. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="r" type="rT"/>
+  <xs:complexType name="rT">
+    <xs:sequence>
+      <xs:element name="e" type="eT" maxOccurs="unbounded"/>
+      <xs:element name="k" type="xs:ID" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="eT">
+    <xs:attribute name="id" type="xs:ID"/>
+  </xs:complexType>
+</xs:schema>

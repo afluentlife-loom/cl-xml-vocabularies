@@ -15,7 +15,7 @@
 ;;;;      on .xibs broken one rule at a time; R3, R6, R7, R10, R18 by the
 ;;;;      document's own shape; R12 by the manifest's dependent keys;
 ;;;;   3. THE CLASS MANIFEST — every class the .xib names, and no other, with
-;;;;      its keys (decision 3: thin subclasses of one generic adapter); and
+;;;;      its keys (decision of 2026-11-18: thin subclasses of one generic adapter); and
 ;;;;      what is not emitted, with why;
 ;;;;   4. emitter-rules.sch over EVERY .xib emitted here, and over the whole
 ;;;;      Q5 catalogue's when the optional corpus is cached: 0 findings.
@@ -109,7 +109,7 @@
    the facility this host lacks — a skip under the same NAME, THUNK never
    called. The cell is in the population either way, so a suite's totals
    compare across hosts (intel-gh H1, 2026-10-22: the xforms suites ran
-   1777 cells on the Intel MBP and 1730 on WSL, both skip 0)."
+   1777 cells on the x86-64 Intel Mac MBP and 1730 on the x86-64 Linux machine, both skip 0)."
   (if absent
       (skip-check name absent)
       (xi2-check name expected thunk :test test)))

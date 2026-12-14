@@ -1,4 +1,4 @@
-;;;; xforms/test/xf7-failure-policy.lisp — internal record plan-0022 (2026-10-28): what a
+;;;; xforms/test/xf7-failure-policy.lisp — internal record of 2026-10-28 (2026-10-28): what a
 ;;;; bind's computed expression gives when its evaluation FAILS is the
 ;;;; expression profile's failure policy. Under XPath 3.1 (the default) an
 ;;;; empty field in arithmetic is FORG0001, and XForms 2.0's stand-in is
@@ -72,7 +72,7 @@
      "<xf:bind nodeset='item/discount' calculate=\"property('reserved')\"/>" ("")
      (("calculate" nil))
      (:fatal "xforms-compute-exception") ()))
-  "internal record plan-0022 S1: (NAME BINDS DEFAULT DEFAULT-FAILURES COMPAT COMPAT-FAILURES)
+  "internal record of 2026-10-28 S1: (NAME BINDS DEFAULT DEFAULT-FAILURES COMPAT COMPAT-FAILURES)
    — discount's values (XF7-AMOUNTS over 2000, 500, \"\" for the first cell;
    empty only for the others) on :XPATH-3.1 and on :XPATH-1.0-COMPAT, and the
    failures signalled; a cell whose value is a list beginning :FATAL halted.")
@@ -80,7 +80,7 @@
 (defparameter +xf7-static-cells+
   '(("an undefined variable (XPST0008)" "<xf:bind nodeset='item/discount' calculate='$nope * 2'/>")
     ("a syntax error (XPST0003)" "<xf:bind nodeset='item/discount' calculate='../amount * * 2'/>"))
-  "internal record plan-0022 S1: static errors in a calculate — the exception under BOTH
+  "internal record of 2026-10-28 S1: static errors in a calculate — the exception under BOTH
    profiles (specs/xforms-20.xml#Expressions: `must be syntactically
    correct, the namespaces it uses must be in scope, and the functions and
    variables it uses must be defined'; David, 2026-10-19: static errors are
@@ -100,7 +100,7 @@
      ;; XPath 1.0: NaN > 1000 is false, so f is relevant, not readonly, not
      ;; required, valid, and discount not relevant; nothing fails
      (((t nil nil t nil) (nil t t nil t) (t nil nil t nil)) ())))
-  "internal record plan-0022 S2: (NAME BINDS DEFAULT COMPAT) — each (STATES FAILED-ASPECTS):
+  "internal record of 2026-10-28 S2: (NAME BINDS DEFAULT COMPAT) — each (STATES FAILED-ASPECTS):
    XF7-STATE with amount empty, 2000, 500, and the aspects whose evaluation
    failed (sorted), on :XPATH-3.1 (DEFAULT) and :XPATH-1.0-COMPAT.")
 
@@ -114,11 +114,11 @@
             (and discount (list (getf (xf:node-state fm discount) :relevant))))))
 
 (defun test-xquery-reader-xf7-failure-policy ()
-  "internal record plan-0022 (2026-10-28): a bind's computed expression whose evaluation
+  "internal record of 2026-10-28 (2026-10-28): a bind's computed expression whose evaluation
    fails takes the profile's failure policy. Red with +PROFILE-FAILURE-
    POLICIES+ swapped (every cell whose twins differ), and at 9a140171 (the
    <amount/> probe halts on xforms-compute-exception under 3.1)."
-  (format t "~%--- XF7: the FormModel's failure policy (internal record plan-0022) ---~%")
+  (format t "~%--- XF7: the FormModel's failure policy (internal record of 2026-10-28) ---~%")
   (check "xf7 the XPath 3.1 profile's failure policy is XForms 2.0's stand-in"
          :xforms-2.0-stand-in (xf:profile-failure-policy :xpath-3.1))
   (check "xf7 the XPath 1.0 compatibility profile's failure policy is XForms 1.1's exception"
@@ -134,7 +134,7 @@
              (check (format nil "xf7 ~(~a~): a static error is the exception: ~a" profile name)
                     '((:fatal "xforms-compute-exception") ())
                     (xf7-run profile binds (lambda (fm) (xf7-value fm "/order/item/discount"))))))
-  ;; S2: the boolean properties (internal record plan-0022 H4)
+  ;; S2: the boolean properties (internal record of 2026-10-28 H4)
   (loop for (name binds default compat) in +xf7-boolean-cells+
         do (flet ((run (profile)
                     (destructuring-bind (result failures)

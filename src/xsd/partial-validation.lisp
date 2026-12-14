@@ -136,7 +136,7 @@
 (defun cm-reach-tables (program)
   "PROGRAM's CM-REACH, computed once (weakly cached by the program): every
    term's minimal word, and the terminal terms in particle order."
-  (let ((cache (load-time-value (make-hash-table :test 'eq :weakness :key :synchronized t))))
+  (let ((cache (load-time-value (host:make-hash-table* :test 'eq :weakness :key :synchronized t))))
     (or (gethash program cache)
         (setf (gethash program cache)
               (let ((reach (%make-cm-reach)) (model (cm-program-model program)))
@@ -598,7 +598,7 @@
     (setf (gethash :on-note ids)
           (lambda (node value type path label)
             ;; what the value puts in the table, not its type's base chain
-            ;; (ID-TABLE-VALUES; internal record plan-0485)
+            ;; (ID-TABLE-VALUES; internal record of 2026-11-23)
             (when (multiple-value-bind (id-values idref-values) (id-table-values value type)
                     (or id-values idref-values))
               (push (list node value type path label (vctx-unit (%xsd-run-ctx run)))
@@ -613,7 +613,7 @@
   "(values ID-VALUES REFERENCED-VALUES) of a contribution RECORD: the xs:ID
    values it carries, collapsed as NOTE-ID-CONSTRAINTS compares them, and
    the xs:IDREF values it names — ID-TABLE-VALUES of its value, each by its
-   validating type, so a list of ID carries every item (internal record plan-0485; one ID
+   validating type, so a list of ID carries every item (internal record of 2026-11-23; one ID
    value per record until then)."
   (destructuring-bind (node value type &rest more) record
     (declare (ignore node more))
@@ -661,7 +661,7 @@
    violations). Each finding is also stored by the element that made it
    (%XSD-STORE) and each unit's findings read off those stores
    (%XSD-DERIVE), as a rejudge reads them."
-  (let* (;; handed over: a keyref still pending is judged now (internal record plan-0226)
+  (let* (;; handed over: a keyref still pending is judged now (internal record of 2026-11-14)
          (vocabularies (judge-handed-over-keyrefs (vocabulary-import-closure vocabularies)))
          (j (make-judgement :kind :xsd :schema vocabularies :node node :mode mode :type type
                             :recovery recovery))

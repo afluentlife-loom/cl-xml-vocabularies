@@ -1,5 +1,7 @@
 # The typing rung — scope
 
+<!-- audience: contributor -->
+
 *The rung between naming and programming. Scoped 2026-08-23 (Fable 5)
 from measurements, not recollection; narrative:
 `memory/narrative/typing-rung-2026-08.md`. Nothing built.*

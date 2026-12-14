@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- test/spec-test-edges/catalogue.xml — a PLANTED public conformance catalogue
+     (internal record of 2026-12-05): the shape source :catalogue of tools/spec-test-edges.lisp reads,
+     until internal record of 2026-12-06's catalogue exists. A case element carries spec-anchor, one or
+     more spec:KEY#ID fragment citations; each becomes an edge to the section holding
+     the anchor. The last case cites an anchor no document has: the label expects
+     exactly that one ghost here, and none in the real catalogue. -->
+<catalogue xmlns="urn:cl-xml-vocabularies:conformance-catalogue">
+  <test-set name="planted">
+    <test-case name="planted-section" spec-anchor="spec:xslt-30#try-catch"/>
+    <test-case name="planted-error-anchor" spec-anchor="spec:xslt-30#err-XTSE0265"/>
+    <test-case name="planted-two" spec-anchor="spec:fn-31#func-parse-json spec:xpath-31#id-arrays"/>
+    <test-case name="planted-ghost" spec-anchor="spec:xslt-30#no-such-anchor"/>
+  </test-set>
+</catalogue>

@@ -69,6 +69,37 @@
 ;;;; functions in the 60+ band) waits until the first table has been
 ;;;; read by a person.
 ;;;;
+;;;; THE BAND AND THE SPLIT (decisions of 2026-12-11 and 2026-12-11, internal record of 2026-12-11). The
+;;;; ratchet (part 8) reads one function's own body, and internal record of 2026-12-11 measured
+;;;; what that rewards: over 75 band splits the decisions went 2168 -> 2166,
+;;;; conserved, and 81% of those moved sat in helpers only the original
+;;;; calls. A split to clear the band must therefore not be one of these:
+;;;;
+;;;;   - A DISPLACEMENT SPLIT: the cluster's decisions (the original and its
+;;;;     new helpers, cc - 1 summed) within +-1 of the original's, every new
+;;;;     helper with one caller. M1 does not move; nothing was removed. Book
+;;;;     the function with a reason instead (a ledger row is a decision,
+;;;;     1773) — booking is honest, the split hides the same number.
+;;;;   - LABELS HOISTED to clear the band. A LABELS closure is the narrowest
+;;;;     scope a shared value can have; hoisting turns it into parameter
+;;;;     lists or a shared structure, and gains nothing under M1, which
+;;;;     counts a dominated helper as LABELS counts a local function. The
+;;;;     worked example: X03 REHOME-THROUGH-NESTED-CLONES (913d8c69e),
+;;;;     cc 72 -> 2 on unchanged decisions, 16 helpers, 24 of 38 locals made
+;;;;     parameters and two a REHOME-PASS structure; M1 72, crossings 50.
+;;;;   - A FLAT DISPATCH cut up. David: "A set of cases probably shouldn't
+;;;;     be broken up no matter (within reason) how big the set" (2411). A
+;;;;     list of cases counts as ONE decision when it is a CASE/ECASE/
+;;;;     TYPECASE (or a COND over simple independent tests) whose arms
+;;;;     have AT MOST ONE decision each; arms that are sub-algorithms
+;;;;     still count (2420; *FLAT-DISPATCH*). Such a dispatch is booked,
+;;;;     or made a table (PARSE-COLLATION-URI, 20f2733db: the one split
+;;;;     that removed decisions did it with tables).
+;;;;
+;;;; The columns beside cc (part 5b: M1, crossings, AND/OR as 1, flat
+;;;; dispatch as one) show each case; they are REPORT ONLY — the rule, the
+;;;; band and the ledger wait for David.
+;;;;
 ;;;; Run:
 ;;;;   sbcl --non-interactive --load tools/crap.lisp \
 ;;;;        --eval '(crap:cc-report)'
@@ -92,7 +123,9 @@
   (:export #:cc-report #:history-report #:history-rows #:collect-coverage #:report
            #:clause-churn #:clause-churn-data #:clause-regions #:clause-co-change #:clause-churn-rollup #:*region-min-tokens*
            #:cc-of-form #:read-tlfs #:file-defs #:project-root #:*root*
-           #:*count-and-or* #:*one-branch-forms* #:*loop-forms*
+           #:*count-and-or* #:*flat-dispatch* #:*one-branch-forms* #:*loop-forms*
+           #:private-closure-table #:file-units #:column-of-forms #:*column-cases*
+           #:column-rows #:column-movers #:columns-report #:*band-columns*
            #:*case-forms* #:*clause-forms* #:*loop-decision-keywords*
            #:*loop-driver-keywords* #:*project-function-definers*
            #:*zero-cost-forms* #:*default-artifact*
@@ -109,7 +142,7 @@
 ;; unit and does not — so the warning appears in the gate and the MCP
 ;; image, and not in the compile check. Each name here has been
 ;; reported by one or the other at some point; the list is the fix.
-(declaim (ftype function report risk-ratchet join read-artifact))
+(declaim (ftype function report risk-ratchet join read-artifact columns-report))
 
 ;;; The ledgers and their keys are defined up here, ahead of every
 ;;; part that reads them: JOIN (part 7) keys the scored rows, and the
@@ -303,6 +336,38 @@
    how the codebase writes most of its predicates. Turning it off
    hides them. Both columns appear in the report.")
 
+(defvar *flat-dispatch* nil
+  "Count a FLAT DISPATCH as one decision (decision of 2026-12-11; a REPORT COLUMN,
+   decision of 2026-12-11 — the ratchet's own cc never binds it).
+
+   David, on internal record of 2026-12-11's flat-dispatch originals: \"A set of cases
+   probably shouldn't be broken up no matter (within reason) how big the
+   set\". Read exactly by decision of 2026-12-11: A LIST OF CASES COUNTS AS ONE
+   DECISION when it is a CASE/ECASE/TYPECASE (or a COND over simple
+   independent tests) whose arms have AT MOST ONE decision each; arms
+   that are sub-algorithms still count. With this on, such a dispatch
+   costs 1 however many arms it has, plus its keyform's own decisions,
+   plus each arm's own (zero or one):
+
+     - a CASE / ECASE / CCASE / TYPECASE / ETYPECASE / CTYPECASE /
+       STRING-CASE / SWITCH (*CASE-FORMS*) of two or more keyed clauses
+       (a T / OTHERWISE clause is not keyed) whose every clause body,
+       the fall-through's included, has AT MOST ONE decision under the
+       default rule table, AND/OR counted (ARM-FORMS-P): a constant, a
+       call, a binding, or one IF / WHEN / two-way AND / ... among them;
+     - a COND of two or more tested clauses (T is not tested) where
+       every body has at most one decision as above, every test is a
+       CALL (a cons whose head is a symbol) with NO decision of its own
+       (SIMPLE-FORMS-P), and one variable — a symbol that is not a
+       keyword or a constant — is a direct argument of every test: the
+       tests are independent questions about one subject, a CASE written
+       as a COND, e.g. (cond ((eq x :a) ..) ((stringp x) ..) (t ..)).
+
+   A dispatch with an arm of TWO or more decisions — an arm that is a
+   sub-algorithm, the fall-through included — is not flat: it keeps its
+   per-clause count, and so do the arms. The column is for the set of
+   cases David named, not a discount on every CASE.")
+
 (declaim (inline name=))
 (defun name= (thing string)
   "Compare by SYMBOL-NAME, deliberately package-blind: a file read in
@@ -325,6 +390,49 @@
 
 (defun otherwise-clause-p (clause)
   (and (consp clause) (name-in (car clause) '("T" "OTHERWISE"))))
+
+(defun simple-forms-p (forms)
+  "FORMS add no decision under the default rule table (AND/OR counted, no
+   flat-dispatch discount): a TEST of a flat COND (*FLAT-DISPATCH*); its
+   arms are ARM-FORMS-P."
+  (let ((*count-and-or* t) (*flat-dispatch* nil))
+    (zerop (descend forms))))
+
+(defun arm-forms-p (forms)
+  "FORMS, one arm's body, have AT MOST ONE decision under the default rule
+   table (AND/OR counted, no flat-dispatch discount): an arm a flat
+   dispatch may have (decision of 2026-12-11). An arm of two or more is a
+   sub-algorithm, and the dispatch keeps its per-clause count."
+  (let ((*count-and-or* t) (*flat-dispatch* nil))
+    (<= (descend forms) 1)))
+
+(defun flat-case-p (clauses)
+  "CLAUSES, a *CASE-FORMS* form's clauses after its keyform, are a flat
+   dispatch: two or more keyed clauses, every body (the fall-through's
+   included) of at most one decision (ARM-FORMS-P, decision of 2026-12-11)."
+  (and (every #'consp clauses)
+       (>= (count-if-not #'otherwise-clause-p clauses) 2)
+       (every (lambda (c) (arm-forms-p (proper-elements (cdr c)))) clauses)))
+
+(defun test-subjects (test)
+  "The variables TEST, a call, takes as direct arguments: symbols that are
+   not keywords, NIL, T or another constant."
+  (and (consp test) (symbolp (car test)) (car test)
+       (remove-if-not (lambda (a) (and (symbolp a) a (not (keywordp a)) (not (constantp a))))
+                      (proper-elements (cdr test)))))
+
+(defun flat-cond-p (clauses)
+  "CLAUSES, a COND's, are a flat dispatch: two or more tested clauses,
+   each test a decision-free call on one common subject (SIMPLE-FORMS-P:
+   simple independent tests), every body of at most one decision
+   (ARM-FORMS-P, decision of 2026-12-11)."
+  (let ((tested (remove-if #'otherwise-clause-p clauses)))
+    (and (every #'consp clauses)
+         (>= (length tested) 2)
+         (every (lambda (c) (and (test-subjects (car c)) (simple-forms-p (list (car c))))) tested)
+         (every (lambda (c) (arm-forms-p (proper-elements (cdr c)))) clauses)
+         (some (lambda (s) (every (lambda (c) (member s (test-subjects (car c)))) (rest tested)))
+               (test-subjects (car (first tested)))))))
 
 (defun decisions (form)
   "Decision points in FORM and everything below it, NOT counting the
@@ -353,6 +461,20 @@
           ((name-in head *one-branch-forms*) (+ 1 (descend args)))
 
           ((name-in head *loop-forms*) (+ 1 (descend args)))
+
+          ;; A FLAT DISPATCH is one decision when *FLAT-DISPATCH* is on
+          ;; (decision of 2026-12-11's report column, read by 2420). Its tests are
+          ;; decision-free (SIMPLE-FORMS-P) and each arm has at most one
+          ;; decision (ARM-FORMS-P); descending them counts the arms' own,
+          ;; so the dispatch is 1 and an arm that decides still counts.
+          ((and *flat-dispatch* (name= head "COND") (flat-cond-p args))
+           (+ 1 (descend args)))
+
+          ((and *flat-dispatch* (name-in head *case-forms*) (flat-case-p (rest args)))
+           (+ 1 (descend (list (first args)))
+              (loop for clause in (rest args)
+                    when (consp clause)
+                      sum (descend (proper-elements (cdr clause))))))
 
           ((name= head "COND")
            (+ (count-if-not #'otherwise-clause-p (remove-if-not #'consp args))
@@ -406,9 +528,10 @@
 (defun descend (forms)
   (loop for f in forms sum (decisions f)))
 
-(defun cc-of-form (form &key (count-and-or *count-and-or*))
-  "Cyclomatic complexity of FORM: 1 + its decision points."
-  (let ((*count-and-or* count-and-or))
+(defun cc-of-form (form &key (count-and-or *count-and-or*) (flat-dispatch *flat-dispatch*))
+  "Cyclomatic complexity of FORM: 1 + its decision points. FLAT-DISPATCH
+   counts a flat dispatch as one (*FLAT-DISPATCH*, a report column only)."
+  (let ((*count-and-or* count-and-or) (*flat-dispatch* flat-dispatch))
     (1+ (decisions form))))
 
 ;;; ===================================================================
@@ -587,6 +710,8 @@
                                       :symbol (def-symbol def)
                                       :cc (cc-of-form def :count-and-or count-and-or)
                                       :cc-no-and-or (cc-of-form def :count-and-or nil)
+                                      :cc-flat (cc-of-form def :count-and-or count-and-or
+                                                               :flat-dispatch t)
                                       :line (line-of text pos))))
      status
      (length tlfs))))
@@ -711,15 +836,31 @@
                           :verified ok :mismatched bad :unverifiable unknown
                           :defs defs)))))
 
+(defun refuse-short-read (n-read subdir what)
+  "Refuse WHAT, a projection of SUBDIR's definitions, when this image read
+   N-READ files fully, fewer than the CC ledger's provenance records as read
+   where it was measured. Every definition in an unread file is otherwise
+   missing from WHAT — read as absent, not as unread (internal record of 2026-12-08, decision
+   2096). The measure is internal record of 2026-12-08's (decision of 2026-12-08): the provenance's
+   files-read, not its files-total, which the gate itself never reaches;
+   and only for the ledger's own subdir, the one the provenance counts."
+  (let ((ledger-read (getf *cc-ledger-provenance* :files-read)))
+    (when (and ledger-read (string= subdir "src/") (< n-read ledger-read))
+      (error "crap: ~A refused — files-read ~D < ~D, the files the ledger's provenance read: ~
+              measure where the ledger was measured" what n-read ledger-read))))
+
 (defun bar (n width max)
   (let ((k (if (plusp max) (round (* width n) max) 0)))
     (format nil "~A~A" (make-string k :initial-element #\#)
             (make-string (max 0 (- width k)) :initial-element #\Space))))
 
-(defun cc-report (&key (subdir "src/") (top 20) (count-and-or t)
+(defun cc-report (&key (subdir "src/") (top 20) (count-and-or t) (columns t)
                        (stream *standard-output*))
   "STAGE 1. Complexity of every definition under SUBDIR. No coverage,
-   no engine, no dependencies — this runs in a bare SBCL."
+   no engine, no dependencies — this runs in a bare SBCL. COLUMNS adds the
+   columns beside cc (COLUMNS-REPORT, decision of 2026-12-11): private-closure cc,
+   crossings, AND/OR as 1 and flat dispatch as one, and the functions each
+   would move across the band."
   (let* ((start (get-internal-real-time))
          (files (collect-defs :subdir subdir :count-and-or count-and-or))
          (ms (round (* 1000 (- (get-internal-real-time) start))
@@ -766,15 +907,356 @@
                 (getf f :file) (getf (rest (getf f :status)) :at)))
       (when (> (length partial) 8)
         (format stream "    ... and ~D more~%" (- (length partial) 8))))
+    ;; the columns beside cc (decision of 2026-12-11): report only
+    (when columns
+      (format stream "~%")
+      (columns-report :subdir subdir :top top :limit 15 :stream stream))
     (values all files)))
+
+;;; ===================================================================
+;;; PART 5b — the columns beside cc (decision of 2026-12-11; REPORT ONLY)
+;;; ===================================================================
+;;;
+;;; internal record of 2026-12-11 measured what the ratchet's cc cannot see: a band split
+;;; conserves decisions (2168 -> 2166 over 75 splits) and moves them into
+;;; helpers only the original calls (81% of them), passing its locals
+;;; into those helpers as parameters (440 crossings). Four columns, beside
+;;; cc and never instead of it — the ratchet's rule, its band and its
+;;; ledger are unchanged until David decides (decision of 2026-12-11):
+;;;
+;;;   M1 (private-closure cc)  cc + the decisions (cc - 1) of every helper
+;;;       in the function's PRIVATE CLOSURE: the DEFUNs it DOMINATES in the
+;;;       call graph, reachable from outside only through it — the rule a
+;;;       LABELS function already gets, applied to a hoisted one. Hoisted
+;;;       siblings call one another, so "exactly one caller" alone would
+;;;       miss them: X03 REHOME-THROUGH-NESTED-CLONES scored M1 18 that way
+;;;       and scores its whole cluster under dominance. M1-DIRECT, in the
+;;;       table and the TSV, is the narrow reading: cc + the helpers whose
+;;;       one caller is the function itself.
+;;;   crossings  distinct (helper, variable) pairs: a variable passed as a
+;;;       bare argument from the closure to a helper in it, directly or by
+;;;       FUNCALL / APPLY of #'helper — the data that went with the
+;;;       displaced decisions (internal record of 2026-12-11's Q8).
+;;;   AND/OR as 1  cc with *COUNT-AND-OR* off (Q3): guard chains read as
+;;;       one test.
+;;;   flat dispatch as 1  cc with *FLAT-DISPATCH* on (decision of 2026-12-11).
+;;;
+;;; A CALLER is any definition or top-level form whose source MENTIONS the
+;;; helper's symbol (a call, #'h, 'h in a table — every mention, its own
+;;; definition's name excepted), over the files read under the subdir.
+;;; That is static and conservative: a mention that is not a call only
+;;; makes a helper shared, never private. Callers outside the subdir
+;;; (tools/, test/) and in files read short are not seen, so M1 can count
+;;; a helper a test also calls; internal record of 2026-12-11 used code-graph's CG:CALLERS
+;;; instead, which needs the engine and a built graph — this file must
+;;; run in a bare SBCL.
+
+(defun symbols-mentioned (form)
+  "Every symbol in FORM other than keywords and NIL, quoted data included,
+   as an EQ table."
+  (let ((h (make-hash-table :test 'eq)) (seen (make-hash-table :test 'eq)))
+    (labels ((walk (x)
+               (cond ((and (symbolp x) x (not (keywordp x))) (setf (gethash x h) t))
+                     ((and (consp x) (not (gethash x seen)))
+                      (setf (gethash x seen) t)
+                      (walk (car x))
+                      (walk (cdr x))))))
+      (walk form))
+    h))
+
+(defun crossings (forms helpers)
+  "Distinct (HELPER . VARIABLE) pairs in FORMS: a variable — a symbol that
+   is not a keyword or a constant — passed as a bare argument to one of
+   HELPERS (symbols), directly or through FUNCALL / APPLY of #'helper or
+   'helper. Quoted data is not walked."
+  (let ((pairs '()) (seen (make-hash-table :test 'eq)))
+    (labels ((note (helper args)
+               (dolist (a (proper-elements args))
+                 (when (and (symbolp a) a (not (keywordp a)) (not (constantp a)))
+                   (pushnew (cons helper a) pairs :test #'equal))))
+             (walk (x)
+               (when (and (consp x) (not (gethash x seen)) (not (name= (car x) "QUOTE")))
+                 (setf (gethash x seen) t)
+                 (cond ((and (symbolp (car x)) (member (car x) helpers :test #'eq))
+                        (note (car x) (cdr x)))
+                       ((and (name-in (car x) '("FUNCALL" "APPLY"))
+                             (consp (cdr x)) (consp (second x))
+                             (name-in (car (second x)) '("FUNCTION" "QUOTE"))
+                             (consp (cdr (second x)))
+                             (member (second (second x)) helpers :test #'eq))
+                        (note (second (second x)) (cddr x))))
+                 (loop for tail = x then (cdr tail)
+                       while (consp tail)
+                       do (walk (car tail))))))
+      (mapc #'walk forms))
+    (length pairs)))
+
+(defun definition-unit (def file &optional line)
+  "A definition as a unit of the private-closure pass: its identity, its
+   form and its cc under the ratchet's own rule (AND/OR counted, no
+   flat-dispatch discount)."
+  (list :file file :name (def-display-name def) :line line
+        :kind (definer-kind def)
+        :operator (string-downcase (symbol-name (car def)))
+        :symbol (def-symbol def)
+        :form def
+        :cc (cc-of-form def :count-and-or t :flat-dispatch nil)))
+
+(defun file-units (tlfs file &optional text)
+  "The units of one file read as TLFS ((index form pos) ...): one per
+   definition (keyed as the ledgers key it), and one :TOPLEVEL unit per
+   top-level form that defines nothing — a registration's mention of a
+   helper makes the helper shared."
+  (let ((defs '()) (others '()))
+    (loop for (index form pos) in tlfs
+          for found = (definitions-in form (list index))
+          for line = (and text pos (line-of text pos))
+          do (if found
+                 (loop for (def) in found do (push (definition-unit def file line) defs))
+                 (push (list :file file :kind :toplevel :form form :line line) others)))
+    (append (assign-ledger-keys (nreverse defs)) (nreverse others))))
+
+(defun immediate-dominators (n succ)
+  "Immediate dominators over nodes 0..N, N the root, SUCC a vector of
+   successor lists (Cooper, Harvey and Kennedy's iterative algorithm, on a
+   reverse postorder from an iterative depth-first walk). Returns a vector:
+   the idom of each node reached from the root (the root its own), NIL for
+   a node not reached."
+  (let ((post (make-array (1+ n) :initial-element nil))
+        (order '())
+        (preds (make-array (1+ n) :initial-element '()))
+        (idom (make-array (1+ n) :initial-element nil)))
+    ;; postorder numbers, iteratively: (node . remaining successors)
+    (let ((stack (list (cons n (aref succ n)))) (k 0) (seen (make-array (1+ n) :initial-element nil)))
+      (setf (aref seen n) t)
+      (loop while stack
+            do (let ((top (first stack)))
+                 (if (cdr top)
+                     (let ((s (pop (cdr top))))
+                       (unless (aref seen s)
+                         (setf (aref seen s) t)
+                         (push (cons s (aref succ s)) stack)))
+                     (progn (pop stack)
+                            (setf (aref post (car top)) k)
+                            (incf k)
+                            (push (car top) order))))))
+    (loop for u from 0 to n
+          when (aref post u)
+            do (dolist (s (aref succ u)) (push u (aref preds s))))
+    (setf (aref idom n) n)
+    (flet ((intersect (a b)
+             (loop until (= a b)
+                   do (loop while (< (aref post a) (aref post b)) do (setf a (aref idom a)))
+                      (loop while (< (aref post b) (aref post a)) do (setf b (aref idom b))))
+             a))
+      (loop with changed = t
+            while changed
+            do (setf changed nil)
+               (dolist (b order)              ; reverse postorder: the root first
+                 (unless (= b n)
+                   (let ((new nil))
+                     (dolist (p (aref preds b))
+                       (when (aref idom p)
+                         (setf new (if new (intersect p new) p))))
+                     (when (and new (not (eql new (aref idom b))))
+                       (setf (aref idom b) new changed t)))))))
+    idom))
+
+(defun private-closure-table (units)
+  "For every :FUNCTION unit of UNITS (FILE-UNITS of every file read), its
+   columns as (:M1 :M1-DIRECT :HELPERS :CROSSINGS), in an EQ table keyed by
+   the unit.
+
+   A HELPER is a symbol exactly one DEFUN among UNITS defines. Its callers
+   are the units that mention its symbol (SYMBOLS-MENTIONED, each unit's
+   own defined name excepted, so recursion is not a second caller). A
+   function's PRIVATE CLOSURE is every helper it DOMINATES in that call
+   graph: every path to the helper from outside passes through the
+   function — the helpers only it reaches, which is what LABELS gives a
+   local function. The root reaches every unit that is not a helper and
+   every helper nothing mentions (or that only a cycle with no way in
+   reaches). Hoisted siblings that call one another, and a recursive pair,
+   stay in the closure of the function that alone reaches them; a helper
+   two functions reach belongs to neither. M1 is cc plus the decisions
+   (cc - 1) of the closure; M1-DIRECT only of the helpers whose one caller
+   is the function itself."
+  (let* ((v (coerce units 'vector))
+         (n (length v))
+         (defun-of (make-hash-table :test 'eq))
+         (twice (make-hash-table :test 'eq))
+         (callers (make-array n :initial-element '()))
+         (succ (make-array (1+ n) :initial-element '()))
+         (out (make-hash-table :test 'eq)))
+    (loop for u across v for i from 0
+          for s = (getf u :symbol)
+          when (and s (equal (getf u :operator) "defun"))
+            do (if (gethash s defun-of) (setf (gethash s twice) t) (setf (gethash s defun-of) i)))
+    (maphash (lambda (s x) (declare (ignore x)) (remhash s defun-of)) twice)
+    (loop for u across v for i from 0
+          do (let ((mentioned (symbols-mentioned (getf u :form))))
+               (when (getf u :symbol) (remhash (getf u :symbol) mentioned))
+               (maphash (lambda (s x) (declare (ignore x))
+                          (let ((h (gethash s defun-of)))
+                            (when h
+                              (push i (aref callers h))
+                              (push h (aref succ i)))))
+                        mentioned)))
+    (flet ((helper-p (i) (let ((s (getf (aref v i) :symbol)))
+                           (and s (eql (gethash s defun-of) i)))))
+      (loop for i below n
+            unless (and (helper-p i) (aref callers i))
+              do (push i (aref succ n)))
+      (let ((idom (immediate-dominators n succ)))
+        ;; a helper only a closed cycle reaches: the root reaches it too
+        (let ((stray (loop for i below n unless (aref idom i) collect i)))
+          (when stray
+            (dolist (i stray) (push i (aref succ n)))
+            (setf idom (immediate-dominators n succ))))
+        (let ((kids (make-array (1+ n) :initial-element '())))
+          (loop for i below n
+                unless (= (aref idom i) n)
+                  do (push i (aref kids (aref idom i))))
+          (loop for u across v for i from 0
+                when (eq (getf u :kind) :function)
+                  do (let ((closure '()) (stack (copy-list (aref kids i))))
+                       (loop while stack
+                             do (let ((k (pop stack)))
+                                  (push k closure)
+                                  (dolist (c (aref kids k)) (push c stack))))
+                       (setf (gethash u out)
+                             (list :m1 (+ (getf u :cc)
+                                          (loop for k in closure sum (1- (getf (aref v k) :cc))))
+                                   :m1-direct (+ (getf u :cc)
+                                                 (loop for k in (aref succ i)
+                                                       when (equal (aref callers k) (list i))
+                                                         sum (1- (getf (aref v k) :cc))))
+                                   :helpers (length closure)
+                                   :crossings (crossings
+                                               (cons (getf u :form)
+                                                     (mapcar (lambda (k) (getf (aref v k) :form)) closure))
+                                               (mapcar (lambda (k) (getf (aref v k) :symbol)) closure)))))))))
+    out))
+
+(defun column-of-forms (column forms)
+  "COLUMN (:AND-OR :FLAT :M1 :CROSSINGS) of the first definition of FORMS,
+   read as one file — the self-test's fixture entry (*COLUMN-CASES*)."
+  (let* ((units (file-units (loop for f in forms for i from 0 collect (list i f nil)) "fixture"))
+         (f (first units)))
+    (ecase column
+      (:and-or (cc-of-form (getf f :form) :count-and-or nil :flat-dispatch nil))
+      (:flat (cc-of-form (getf f :form) :count-and-or t :flat-dispatch t))
+      ((:m1 :crossings) (getf (gethash f (private-closure-table units)) column)))))
+
+(defun column-rows (&key (subdir "src/"))
+  "(values ROWS N-READ N-FILES): one plist per :FUNCTION definition under
+   SUBDIR — :KEY (the ledger's) :FILE :LINE :NAME :CC :CC-NO-AND-OR :CC-FLAT
+   :M1 :HELPERS :CROSSINGS — over every file read, a short read's prefix
+   included; N-READ files read to their end of N-FILES. Report columns
+   (decision of 2026-12-11): the ratchet reads none of them."
+  (let ((units '()) (n-read 0) (n-files 0))
+    (dolist (path (source-files :subdir subdir))
+      (multiple-value-bind (tlfs status text) (read-tlfs path)
+        (incf n-files)
+        (when (eq status :ok) (incf n-read))
+        (setf units (nconc units (file-units tlfs (relative-name path) text)))))
+    (let ((table (private-closure-table units)))
+      (values
+       (loop for u in units
+             when (eq (getf u :kind) :function)
+               collect (list* :key (getf u :key) :file (getf u :file) :line (getf u :line)
+                              :name (getf u :name) :cc (getf u :cc)
+                              :cc-no-and-or (cc-of-form (getf u :form) :count-and-or nil
+                                                                       :flat-dispatch nil)
+                              :cc-flat (cc-of-form (getf u :form) :count-and-or t
+                                                                  :flat-dispatch t)
+                              (gethash u table)))
+       n-read n-files))))
+
+(defparameter *band-columns*
+  '((:m1 "M1" "private-closure cc")
+    (:cc-no-and-or "a/o1" "AND/OR as 1")
+    (:cc-flat "flat" "flat dispatch as one"))
+  "The columns on cc's own scale, so each can move a function across
+   *CC-THRESHOLD*: (KEY HEADING TITLE). Crossings is a count of values, not
+   a cc, and moves nothing across the band.")
+
+(defun column-movers (rows column &optional (threshold 20))
+  "(values UP DOWN): the ROWS COLUMN would move across THRESHOLD — UP those
+   at or under it on cc and over it on COLUMN, DOWN the reverse — each
+   sorted by how far COLUMN puts it from cc, furthest first."
+  (flet ((by-gap (list)
+           (sort (copy-list list) #'>
+                 :key (lambda (r) (abs (- (getf r column) (getf r :cc)))))))
+    (values (by-gap (remove-if-not (lambda (r) (and (<= (getf r :cc) threshold)
+                                                    (> (getf r column) threshold)))
+                                   rows))
+            (by-gap (remove-if-not (lambda (r) (and (> (getf r :cc) threshold)
+                                                    (<= (getf r column) threshold)))
+                                   rows)))))
+
+(defun columns-report (&key (subdir "src/") (top 25) (limit nil) (threshold 20) rows
+                            (stream *standard-output*) (prefix "  "))
+  "The columns beside cc (decision of 2026-12-11), REPORT ONLY: how many functions
+   each column puts over THRESHOLD, the TOP by M1 with every column, and
+   the functions each column would move across THRESHOLD, up and down
+   (LIMIT names per list; NIL for all). ROWS, when given, are COLUMN-ROWS'
+   own. Returns the rows. Nothing here is booked or ratcheted."
+  (multiple-value-bind (rows n-read n-files)
+      (if rows (values rows nil nil) (column-rows :subdir subdir))
+    (flet ((row-line (r)
+             (format stream "~A  ~4D ~5D ~5D ~5D ~4D ~5D   ~A:~@[~D~] ~A~%"
+                     prefix (getf r :cc) (getf r :cc-no-and-or) (getf r :cc-flat)
+                     (getf r :m1) (getf r :helpers) (getf r :crossings)
+                     (getf r :file) (getf r :line) (getf r :name)))
+           (head ()
+             (format stream "~A  ~4@A ~5@A ~5@A ~5@A ~4@A ~5@A   ~A~%"
+                     prefix "cc" "a/o1" "flat" "M1" "hlp" "xing" "definition")))
+      (format stream "~&~Acolumns beside cc (decision of 2026-12-11; report only — the ratchet's rule, ~
+                      band and ledger are unchanged)~%" prefix)
+      (format stream "~A  ~D functions~@[ in ~D files~]~@[, ~D read to the end~]~%"
+              prefix (length rows) n-files n-read)
+      (format stream "~A  over ~D: cc ~D~{, ~A~}~%" prefix threshold
+              (count-if (lambda (r) (> (getf r :cc) threshold)) rows)
+              (loop for (key nil title) in *band-columns*
+                    collect (format nil "~A ~D" title
+                                    (count-if (lambda (r) (> (getf r key) threshold)) rows))))
+      (format stream "~A  a/o1 = AND/OR as 1; flat = flat dispatch as one (decision of 2026-12-11); ~
+                      M1 = cc + decisions of helpers only it calls; hlp = those helpers; ~
+                      xing = values passed into them~%" prefix)
+      (when (and top (plusp top))
+        (format stream "~%~A  top ~D by M1:~%" prefix top)
+        (head)
+        (dolist (r (subseq (sort (copy-list rows) #'> :key (lambda (r) (getf r :m1)))
+                           0 (min top (length rows))))
+          (row-line r)))
+      (loop for (key nil title) in *band-columns*
+            do (multiple-value-bind (up down) (column-movers rows key threshold)
+                 (loop for (movers dir) in (list (list up "up") (list down "down"))
+                       do (format stream "~%~A  ~A moves ~D ~A across ~D:~%"
+                                  prefix title (length movers) dir threshold)
+                          (when movers
+                            (head)
+                            (dolist (r (if limit (subseq movers 0 (min limit (length movers))) movers))
+                              (row-line r))
+                            (when (and limit (> (length movers) limit))
+                              (format stream "~A    ... and ~D more — (crap:columns-report :limit nil)~%"
+                                      prefix (- (length movers) limit)))))))
+      rows)))
 
 (defun %history-rows (subdir sha)
   "One row per function under SUBDIR: complexity from the working tree, and
    the change DATES (newest first) of its definition as of commit SHA —
    dates, not ages, so a cached row stays true as time passes."
-  (let ((index (uiop:symbol-call :rev-uri :history-index "cl-xml-vocabularies" sha subdir :compare :tokens))
-        (rows '()))
-    (dolist (f (collect-defs :subdir subdir) (nreverse rows))
+  (let* ((files (collect-defs :subdir subdir))
+         ;; a short read is refused before anything is indexed or cached:
+         ;; HISTORY-ROWS keys its cache on the commit, the tree and the tools,
+         ;; not the image, so a bare image's rows would be served to every
+         ;; later caller (internal record of 2026-12-08)
+         (index (progn (refuse-short-read (count :ok files :key (lambda (f) (getf f :status)))
+                                          subdir "HISTORY-ROWS")
+                       (uiop:symbol-call :rev-uri :history-index "cl-xml-vocabularies" sha subdir :compare :tokens)))
+         (rows '()))
+    (dolist (f files (nreverse rows))
       (let* ((file (getf f :file))
              (ages (cdr (assoc file index :test #'string=)))
              (text (uiop:read-file-string (merge-pathnames file (project-root))))
@@ -815,7 +1297,7 @@
     (pathname (format nil "~a/cl-xml-vocabularies/crap/history-report/~a.sexp" (string-right-trim "/" xdg) key))))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -1768,7 +2250,7 @@
    in the band NOW; LEDGER is the accepted ((key . value) ...).
    Returns (values PASS FAIL UNCHECKED).
 
-   EXACT (the CC ratchet; internal record plan-0144, review G8): the ledger counts exactly,
+   EXACT (the CC ratchet; internal record of 2026-11-09, review G8): the ledger counts exactly,
    so an entry whose value fell under its ceiling, or whose definition left
    the band, is a FAILURE until the ledger is re-emitted — a ceiling left
    above its reading is room a regression grows into unseen, gate-40's
@@ -1785,12 +2267,21 @@
            (incf fail)
            (format stream "~&  ~A ENTERED the band: ~A (~A)~%"
                    label key (funcall describe d))
-           (format stream "    Nothing accepted it. Split it, test it, or add~%")
-           (format stream "    it to the ledger in tools/crap.lisp saying why.~%"))
+           ;; decision of 2026-12-08: the ledger is lowered, never raised, by a fix;
+           ;; accepting a function into it, or raising a ceiling, is David's
+           (format stream "    Nothing accepted it. Split it or test it; a raise needs a decision.~%")
+           ;; decisions of 2026-12-11 and 2026-12-11: the split that clears the band by moving
+           ;; decisions, not removing them, is the one this ratchet rewards
+           (format stream "    A split that moves its decisions into helpers only it calls is a displacement~%~
+                           ~4@Tsplit: book it with a reason instead. Never hoist LABELS or split a flat~%~
+                           ~4@Tdispatch for the band (crap.lisp, THE BAND AND THE SPLIT).~%"))
           ((> value (cdr entry))
            (incf fail)
            (format stream "~&  ~A WORSE: ~A is ~A, ceiling ~A~%"
-                   label key value (cdr entry)))
+                   label key value (cdr entry))
+           (format stream "    Split it or test it; a raise needs a decision. A displacement split, LABELS~%~
+                           ~4@Thoisted or a flat dispatch cut for the band is not a fix (crap.lisp, THE~%~
+                           ~4@TBAND AND THE SPLIT).~%"))
           ((and exact (< value (cdr entry)))
            (incf fail)
            (format stream "~&  ~A improved: ~A is ~A, ceiling ~A — STALE: re-emit the ledger (crap:emit-cc-ceilings :write t)~%"
@@ -1825,6 +2316,15 @@
    being accepted, and no accepted function may grow. Needs no
    coverage, no instrumentation and no engine — this is exactly the
    half of CRAP that can be checked on every change.
+
+   WHAT IT REWARDS, AND WHAT IT MUST NOT (decisions of 2026-12-11, 2026-12-11): the
+   ratchet reads one body, so moving decisions into helpers only the
+   function calls passes it with nothing removed (internal record of 2026-12-11). A
+   displacement split is booked with a reason instead; LABELS is not
+   hoisted and a flat dispatch is not cut for the band — the file header's
+   THE BAND AND THE SPLIT. The columns it prints after the verdict (M1,
+   crossings, AND/OR as 1, flat dispatch as one) make that visible and
+   count for nothing.
 
    Returns (values PASS FAIL)."
   (multiple-value-bind (over unreadable n-read) (functions-over *cc-threshold* :subdir subdir)
@@ -1897,6 +2397,13 @@
                             must say so rather than agree with you.~%"
                 unchecked (length *cc-ceilings*) n-read (+ n-read (length unreadable)))
         (incf fail))
+      ;; THE COLUMNS BESIDE CC (decision of 2026-12-11), printed where the gate's
+      ;; reader already looks — and never counted: PASS and FAIL above are
+      ;; the ratchet's, on cc alone. A fault in the report is a line, not a
+      ;; red, because nothing here is a judgment yet (David decides).
+      (handler-case (columns-report :subdir subdir :top 0 :limit 15 :stream stream
+                                    :threshold *cc-threshold* :prefix "  cc-ratchet ")
+        (error (e) (format stream "~&  cc-ratchet columns: not reported — ~A~%" e)))
       (values pass fail))))
 
 (defun risky-definitions (scored)
@@ -1979,7 +2486,7 @@
    generator now READS BEFORE IT WRITES.
 
    It reads everything EMIT-LEDGER writes, or the second emit loses
-   what the first kept (internal record plan-0167, decision 148). Two places did not
+   what the first kept (internal record of 2026-11-10, decision of 2026-11-10). Two places did not
    read until then. The first row's block begins ON the list's opening
    `'(' line — EMIT-LEDGER writes the block's first line straight after
    it — so the text after `'(' is that block's first line; read as
@@ -2104,6 +2611,10 @@
                             :files-read n-read
                             :files-total (+ n-read (length unreadable))
                             :threshold *cc-threshold*)))
+      ;; writing is refused, not warned: every row in an unread file would
+      ;; leave the ledger (internal record of 2026-12-08; LAND-FIX:TIGHTEN asks first, internal record of 2026-12-08,
+      ;; but a direct call did not)
+      (when write (refuse-short-read n-read subdir "EMIT-CC-CEILINGS :WRITE"))
       (when (and *cc-ledger-provenance*
                  (< n-read (getf *cc-ledger-provenance* :files-read 0)))
         (format stream "~&  WARNING: this image reads ~D files; the current ledger ~
@@ -2140,14 +2651,14 @@
       (nreverse kept))))
 
 (defun cc-ledger-fixpoint (&key (stream *standard-output*))
-  "THE EMITTER'S FIXPOINT, gate half (internal record plan-0174, decision 167). Copy the
+  "THE EMITTER'S FIXPOINT, gate half (internal record of 2026-11-10, decision of 2026-11-10). Copy the
    committed CC ledger to a temp file, EMIT-CC-CEILINGS into it twice with
    *CC-LEDGER-FILE* bound to it, and require each emit equal to the
    committed ledger outside its provenance (LEDGER-LINES-SANS-PROVENANCE).
    The committed file is never written.
 
    WHY. A ledger is only safely regenerable if the generator reproduces
-   everything in it, and until internal record plan-0167 it did not: the first row's first
+   everything in it, and until internal record of 2026-11-10 it did not: the first row's first
    comment line was lost on every emit, and an orphaned annotation survived
    exactly one. Nothing in the gate could see that, because the ratchet
    reads the rows and only the rows. Two emits, because the first loss
@@ -2250,6 +2761,71 @@
     (2 (defun f (x) (or a b))                             "OR is n-1"))
   "(EXPECTED-CC FORM DESCRIPTION), every expectation counted by hand.")
 
+(defparameter *column-cases*
+  '(;; --- AND/OR as 1 (the :CC-NO-AND-OR column) ----------------------
+    (:and-or 2 ((defun f (x) (if (and a b c) (or d e) 1)))
+     "AND/OR as 1: the IF alone (5 with AND/OR as n-1)")
+    ;; --- flat dispatch as one (decision of 2026-12-11) -------------------------
+    (:flat 2 ((defun f (x) (case x (1 :a) (2 (g)) (3 'c) (t nil))))
+     "flat CASE: three simple arms are one decision (4 as cc)")
+    (:flat 3 ((defun f (x) (case x (1 (if y 1 2)) (2 :b))))
+     "CASE with an arm of ONE decision is flat, the arm's decision still counted (2420): 3 (4 as cc)")
+    (:flat 5 ((defun f (x) (case x (1 (if a 1 2)) (2 (when b 3)) (3 (or c d)))))
+     "CASE whose every arm has one decision: 1 + the three arms' (7 as cc)")
+    (:flat 5 ((defun f (x) (case x (1 (if y (if z 1 2) 3)) (2 :b))))
+     "an arm of TWO decisions is a sub-algorithm: the CASE is not flat, 5 either way")
+    (:flat 5 ((defun f (x) (case x (1 :a) (2 :b) (t (if p (if q 1 2) 3)))))
+     "the fall-through arm counts as an arm: two decisions there, not flat, 5 either way")
+    (:flat 4 ((defun f (x) (cond ((eq x :a) (when y 1)) ((stringp x) 2) (t (if z 3 4)))))
+     "flat COND with arms of one decision: 1 + the two arms' (5 as cc)")
+    (:flat 6 ((defun f (x) (cond ((eq x :a) (when y (when z 1))) ((stringp x) 2) (t (if w 3 4)))))
+     "COND with an arm of two decisions is not flat: 6 either way")
+    (:flat 2 ((defun f (x) (cond ((eq x :a) 1) ((stringp x) 2) ((numberp x) (g x)) (t 4))))
+     "flat COND: simple tests of one subject, simple arms (4 as cc)")
+    (:flat 3 ((defun f (x) (cond ((eq x :a) 1) ((stringp y) 2))))
+     "COND over two subjects is not flat: 3 either way")
+    (:flat 4 ((defun f (x) (cond ((and (consp x) (eq (car x) 'a)) 1) ((stringp x) 2))))
+     "COND with an AND test is not flat: 4 either way")
+    (:flat 2 ((defun f (x) (typecase x (string 1) (integer 2) (symbol (list x)))))
+     "flat TYPECASE (4 as cc)")
+    (:flat 3 ((defun f (x) (case (if p x y) (1 :a) (2 :b))))
+     "the keyform's own decisions still count (4 as cc)")
+    (:flat 2 ((defun f (x) (case x (1 :a))))
+     "a one-armed CASE is not a set: 2 either way")
+    (:flat 3 ((defun f (x) (if p (case x (1 :a) (2 :b) (3 :c)) 0)))
+     "a flat dispatch nested in an IF (5 as cc)")
+    ;; --- M1, private-closure cc (decision of 2026-12-11) -----------------------
+    (:m1 3 ((defun f (x) (g x)) (defun g (y) (if y (if x 1 2) 3)))
+     "M1: a helper only F calls adds its decisions")
+    (:m1 1 ((defun f (x) (h x)) (defun k (x) (h x)) (defun h (y) (if y 1 2)))
+     "M1: a helper two functions call is not F's")
+    (:m1 3 ((defun f (x) (g x)) (defun g (y) (if y (h y) 0)) (defun h (z) (when z 1)))
+     "M1: the closure is transitive (f -> g -> h)")
+    (:m1 2 ((defun f (x) (g x)) (defun g (y) (when y (g (cdr y)))))
+     "M1: a helper's call to itself is not a second caller")
+    (:m1 1 ((defun f (x) (g x)) (defun g (y) (if y 1 2)) (register 'g))
+     "M1: a mention from a top-level form makes the helper shared")
+    (:m1 2 ((defun f (x) (labels ((g (y) (if y 1 2))) (g x))))
+     "M1 of a LABELS function: its cc, 2")
+    (:m1 2 ((defun f (x) (g x)) (defun g (y) (if y 1 2)))
+     "M1 of the same function hoisted: 2, as LABELS gets")
+    (:m1 3 ((defun f (x) (g x) (h x)) (defun g (y) (if y (h y) 0)) (defun h (z) (when z 1)))
+     "M1: hoisted siblings that call each other are still F's (X03's shape)")
+    (:m1 3 ((defun f (x) (g x)) (defun g (y) (when y (h y))) (defun h (z) (when z (g z))))
+     "M1: a mutually recursive pair only F reaches is F's")
+    ;; --- crossings (decision of 2026-12-11) ------------------------------------
+    (:crossings 2 ((defun f (a b) (g a b 3 :k)) (defun g (p q r s) (list p q r s)))
+     "crossings: two variables passed; constants and keywords are not values crossing")
+    (:crossings 2 ((defun f (a) (g a) (g a) (h a)) (defun g (p) p) (defun h (p) p))
+     "crossings: one per variable per private helper, however many calls")
+    (:crossings 1 ((defun f (a) (funcall #'g a)) (defun g (p) p))
+     "crossings: FUNCALL of #'helper counts")
+    (:crossings 0 ((defun f (a) (h a)) (defun k (a) (h a)) (defun h (p) p))
+     "crossings: a shared helper's arguments do not count"))
+  "(COLUMN EXPECTED FORMS DESCRIPTION), every expectation counted by hand:
+   the value of COLUMN for F, the first definition of FORMS, read as one
+   file (decision of 2026-12-11; :FLAT is decision of 2026-12-11's column).")
+
 (defun self-test (&key (stream *standard-output*))
   "Check the walker against hand-counted forms. Returns (values PASS FAIL)."
   (let ((pass 0) (fail 0))
@@ -2311,7 +2887,7 @@
                        ;; made the first cc-ratchet report green over a tree
                        ;; it had not read.
                        (list "unreadable is UNCHECKED, not gone" (run '() '("f.lisp")) '(0 0 2))
-                       ;; EXACT, the CC ratchet's mode (internal record plan-0144): a
+                       ;; EXACT, the CC ratchet's mode (internal record of 2026-11-09): a
                        ;; ceiling above its reading, or an entry whose
                        ;; definition left the band, FAILS; unread stays
                        ;; UNCHECKED
@@ -2349,6 +2925,56 @@
         (if (equal got '(0 1))
             (progn (incf pass) (format stream "    ok   risk-ratchet refuses on an unloaded ledger file~%"))
             (progn (incf fail) (format stream "    FAIL risk-ratchet unloaded file: ~S~%" got)))))
+    ;; A SHORT READ IS REFUSED, NOT PROJECTED (internal record of 2026-12-08, decision of 2026-12-08).
+    ;; Known-bad by construction: before it EMIT-CC-CEILINGS :WRITE warned
+    ;; and wrote a ledger without the rows of an unread file, and
+    ;; %HISTORY-ROWS indexed and returned a prefix that HISTORY-ROWS caches.
+    ;; A planted measurement, 197 files read where the ledger read 378; the
+    ;; history index is stubbed, so the base reaches it and stops at once.
+    (let* ((temp (merge-pathnames (format nil "crap-short-read-~36R.lisp" (random (expt 36 8) (make-random-state t)))
+                                  (uiop:temporary-directory)))
+           (index (let ((p (find-package "REV-URI"))) (and p (find-symbol "HISTORY-INDEX" p))))
+           (held (list (fdefinition 'functions-over) (fdefinition 'collect-defs)
+                       (and index (fboundp index) (fdefinition index)))))
+      (flet ((answer (thunk)
+               (handler-case (progn (funcall thunk) "ran")
+                 (error (e) (princ-to-string e))))
+             (cell (ok why got)
+               (if ok
+                   (progn (incf pass) (format stream "    ok   ~A~%" why))
+                   (progn (incf fail) (format stream "    FAIL ~A: ~A~%" why got)))))
+        (unwind-protect
+             (let ((*cc-ledger-provenance* '(:files-read 378 :files-total 394))
+                   (*cc-ledger-file* (namestring temp)))
+               (setf (fdefinition 'functions-over)
+                     (lambda (threshold &key subdir) (declare (ignore threshold subdir))
+                       (values '() '("f.lisp") 197))
+                     (fdefinition 'collect-defs)
+                     (lambda (&key subdir count-and-or verify) (declare (ignore subdir count-and-or verify))
+                       (list (list :file "f.lisp" :status '(:partial :at 1 :why "planted") :defs '()))))
+               (when (third held)
+                 (setf (fdefinition index) (lambda (&rest args) (declare (ignore args)) (error "history index reached"))))
+               (let ((emit (answer (lambda () (emit-cc-ceilings :write t :stream (make-broadcast-stream))))))
+                 (cell (and (search "files-read 197 < 378" emit) (not (probe-file temp)))
+                       "emit: a short read is refused, nothing written" emit))
+               (let ((rows (answer (lambda () (%history-rows "src/" "0000000")))))
+                 (cell (search "files-read 0 < 378" rows)
+                       "history rows: a short read is refused before the index" rows)))
+          (setf (fdefinition 'functions-over) (first held)
+                (fdefinition 'collect-defs) (second held))
+          (when (third held) (setf (fdefinition index) (third held)))
+          (ignore-errors (delete-file temp)))))
+    ;; THE COLUMNS BESIDE CC (decision of 2026-12-11; :FLAT is decision of 2026-12-11's):
+    ;; each on small fixtures read as one file, counted by hand. An error
+    ;; is a failure, never a skip.
+    (dolist (case *column-cases*)
+      (destructuring-bind (column expected forms why) case
+        (let ((got (handler-case (column-of-forms column forms)
+                     (error (e) (format nil "an error: ~A" e)))))
+          (if (eql got expected)
+              (progn (incf pass) (format stream "    ok   ~(~A~) ~2D  ~A~%" column got why))
+              (progn (incf fail)
+                     (format stream "    FAIL ~(~A~) expected ~D, got ~A — ~A~%" column expected got why))))))
     (format stream "~%  ~D passed, ~D failed~%~%" pass fail)
     (values pass fail)))
 

@@ -1,4 +1,4 @@
-;;;; test/live-includes-tests.lisp — change told through XInclude (internal record plan-0734):
+;;;; test/live-includes-tests.lisp — change told through XInclude (internal record of 2026-12-04):
 ;;;; which includes an edit touches, and the event stream that names them.
 ;;;;
 ;;;; THE MAPPING (src/xinclude/live.lisp) is held two ways: by cells, one edit
@@ -87,7 +87,19 @@
     ("an edit inside, then the fragment gone" "s3"
      ((:replace-value "xpointer(//*[@id='s3']/*[2]/text())" :value "new") (:delete "s2")) :nodes)
     ("the whole document, any edit" nil ((:delete "p2")) :inside)
-    ("the whole document, a comment after it" nil ((:insert-after "element(/1)" :content "<!-- c -->")) nil)
+    ;; the document node's own children (decision of 2026-12-04, internal record of 2026-12-05): told as a
+    ;; root replacement is, to every include of the root element or in it; NIL
+    ;; until internal record of 2026-12-05. The whole document's nodes are its top-level items
+    ;; (internal record of 2026-12-06), the new comment among them: other nodes, :NODES; :DOCUMENT
+    ;; until internal record of 2026-12-06
+    ("the whole document, a comment after it" nil ((:insert-after "element(/1)" :content "<!-- c -->")) :nodes)
+    ("a section, a comment before the document element" "s1"
+     ((:insert-before "element(/1)" :content "<!-- c -->")) :document)
+    ("a section, a comment put after the document element and taken out again" "s1"
+     ((:insert-after "element(/1)" :content "<!-- c -->") (:delete "xpointer(/comment()[last()])")) :document)
+    ("a section, an edit inside it and a comment after the document element" "s1"
+     ((:replace-value "xpointer(//*[@id='s1']/@class)" :value "cold") (:insert-after "element(/1)" :content "<!-- c -->"))
+     :document)
     ("no edit" "s1" () nil))
   "(LABEL POINTER EDITS HOW): EDITS, each DOM:APPLY-CHANGE's with its target an
    XPointer and its content text, made as one set over the corpus's document;
@@ -443,6 +455,76 @@
                       (uiop:read-file-string (merge-pathnames "typed.xhtml" root)))))))
    :pointers '("s1" "s2")))
 
+(defun check-edit-sets ()
+  "internal record of 2026-12-06 (decision of 2026-12-05): a commit is one edit set (DOM::WITH-EDIT-SET),
+   not a copy of the document. E1 a set of two edits takes no copy
+   (DOM::PD-CHECKPOINT) and opens one set; a failing one the same, and leaves
+   the file and the document as they were."
+  (call-with-root
+   (lambda (log root)
+     (let ((copies 0) (sets 0)
+           (units (merge-pathnames "units.xhtml" root)))
+       (sb-int:encapsulate 'dom::pd-checkpoint 'plan-0791-count
+                           (lambda (f d) (incf copies) (funcall f d)))
+       (sb-int:encapsulate 'dom::call-with-edit-set 'plan-0791-count
+                           (lambda (f &rest a) (incf sets) (apply f a)))
+       (unwind-protect
+            (progn
+              (check "internal record of 2026-12-06 E1 a commit: one edit set, no copy" '(1 1 0)
+                     (list (commit-cells log `(:replace-value ,+p2-text+ :value "zeta")
+                                         '(:delete "element(s1/1)"))
+                           sets copies))
+              (setf sets 0 copies 0)
+              (let ((file (uiop:read-file-string units)))
+                (check "internal record of 2026-12-06 E1 a failing commit: one edit set, no copy, the file and the document kept"
+                       (list :caught 1 0 file 2)
+                       (list (handler-case (commit-cells log `(:replace-value ,+p2-text+ :value "gone")
+                                                         '(:delete "nowhere"))
+                               (cl-xml-vocabularies/xpointer:xpointer-unresolved () :caught))
+                             sets copies (uiop:read-file-string units)
+                             (commit-cells log `(:replace-value ,+p2-text+ :value "eta"))))))
+         (sb-int:unencapsulate 'dom::pd-checkpoint 'plan-0791-count)
+         (sb-int:unencapsulate 'dom::call-with-edit-set 'plan-0791-count))))
+   :pointers '("s1" "s2")))
+
+(defun check-history-view ()
+  "internal record of 2026-12-06 (decisions of 2026-12-05, 2026-12-05): the change log a view of the document's
+   edit history (DOM::DOCUMENT-EDIT-HISTORY). E2 each set of edits names the
+   history's set it is, labelled with the log's document, and a file changed
+   by another hand names none; E3 an edit a savepoint inside the set rolled
+   back is told to no reader: the set names the fragment its kept edit
+   touched, not the one the undone edit did."
+  (call-with-root
+   (lambda (log root)
+     (let ((document nil))
+       (told log "assembly=host.xhtml")
+       (flet ((history () (dom::document-edit-history (dom::pn-document document))))
+         (web:commit-changes log "units.xhtml"
+                             (lambda (d edit)
+                               (setf document d)
+                               (apply edit (edit-arguments d `(:replace-value ,+p2-text+ :value "zeta")))))
+         (check "internal record of 2026-12-06 E2 a set names its edit-history set, labelled with the log's document"
+                '(1 (1 (:change-log "units.xhtml") (:replace-value)))
+                (list (web::set-history (first (web::log-sets log)))
+                      (let ((h (first (history))))
+                        (list (getf h :revision) (getf h :label) (mapcar #'dom:change-kind (getf h :changes))))))
+         (write-text (merge-pathnames "units.xhtml" root)
+                     (let* ((text (uiop:read-file-string (merge-pathnames "units.xhtml" root))) (at (search "delta" text)))
+                       (concatenate 'string (subseq text 0 at) "DELTA" (subseq text (+ at 5)))))
+         (check "internal record of 2026-12-06 E2 a file another hand changed: a set that names no history"
+                '(2 nil) (list (web:refresh-document log "units.xhtml") (web::set-history (first (web::log-sets log)))))
+         (check "internal record of 2026-12-06 E3 an edit a savepoint rolled back inside the set is told to no reader"
+                '(3 (("change" 3 ("s2")) 3))
+                (list (web:commit-changes log "units.xhtml"
+                                          (lambda (d edit)
+                                            (apply edit (edit-arguments d `(:replace-value ,+p2-text+ :value "eta")))
+                                            (handler-case (dom::with-edit-set ()
+                                                            (apply edit (edit-arguments d '(:delete "element(s1/2)")))
+                                                            (error "internal record of 2026-12-06 savepoint"))
+                                              (simple-error () nil))))
+                      (told log "assembly=host.xhtml" (web:revision-id log 2)))))))
+   :pointers '("s1" "s2")))
+
 (defun save-text (app doc text)
   "The status of the editor server APP's answer to TEXT saved as DOC."
   (let ((octets (babel:string-to-octets text :encoding :utf-8)))
@@ -451,7 +533,7 @@
                               :content-length (length octets) :headers (make-hash-table :test 'equal))))))
 
 (defun check-saves ()
-  "The editor server's save beside a log (internal record plan-0741): told, with what another
+  "The editor server's save beside a log (internal record of 2026-12-04): told, with what another
    hand wrote since the log last read the file; what changed nothing is not."
   (call-with-root
    (lambda (log root)
@@ -508,7 +590,7 @@
   "xpointer identifies no subresource: its result holds an item that is not a node")
 
 (defparameter *refused-requests*
-  `(;; a pointer that answers what is no node (internal record plan-0734 F7), alone and among nodes
+  `(;; a pointer that answers what is no node (internal record of 2026-12-04 F7), alone and among nodes
     ("doc=units.xhtml&xpointer=xpointer(count(//*))" 404 ,+no-node-body+)
     ("doc=units.xhtml&xpointer=xpointer('text')" 404 ,+no-node-body+)
     ("doc=units.xhtml&xpointer=xpointer(true())" 404 ,+no-node-body+)
@@ -517,7 +599,7 @@
     ("doc=units.xhtml&xpointer=xpointer(map{})" 404 ,+no-node-body+)
     ("doc=units.xhtml&xpointer=xpointer([1,2])" 404 ,+no-node-body+)
     ("doc=units.xhtml&xpointer=xpointer(count%231)" 404 ,+no-node-body+)
-    ;; a doc that names no document (internal record plan-0734 F7: the empty one)
+    ;; a doc that names no document (internal record of 2026-12-04 F7: the empty one)
     ("doc=" 400 "empty 'doc' query parameter: it names no document")
     ("doc=.&xpointer=s1" 404 "doc names a directory, not a document")
     ("doc=sub/" 404 "doc names a directory, not a document")
@@ -539,7 +621,7 @@
 (defun check-refusals ()
   "No request of the fragment endpoint reaches the client as a Lisp error: each
    has a status and a body naming why, the same from the endpoint and the live
-   one, and no body names a path of the server's (internal record plan-0741)."
+   one, and no body names a path of the server's (internal record of 2026-12-04)."
   (call-with-root
    (lambda (log root)
      (ensure-directories-exist (merge-pathnames "sub/" root))
@@ -664,7 +746,7 @@
            (content (get-json record "content"))
            (value (get-json record "value")))
       (case kind
-        ;; what an editor does beside an edit (internal record plan-0741)
+        ;; what an editor does beside an edit (internal record of 2026-12-04)
         (:merge-text (dom:merge-text-under target))
         (:declare-namespace (dom:declare-namespace target (get-json value "prefix") (get-json value "uri")))
         (t (apply #'dom:apply-change kind target
@@ -823,12 +905,83 @@
            (clack:stop server)))))
    :pointers '("s1" "s2")))
 
+(defun answered-items (text)
+  "TEXT, a fragment the endpoint answered in its wrapper, as (KIND NAME-OR-STRING)
+   for each item in it: an element's local name, another node's string."
+  (mapcar (lambda (n)
+            (list (dom:node-type n)
+                  (if (eq (dom:node-type n) :element) (dom:local-name n) (dom:string-value n))))
+          (dom:child-nodes (dom:document-element (corpus:parse-text text)))))
+
+(defparameter +beside-root+ "<!--c--><?p d?><r><a>t</a></r><!--e-->"
+  "A document with comments and a processing instruction beside its root element.")
+
+(defun check-top-level ()
+  "What an include with no pointer includes, and what a change beside the root
+   element tells (decisions of 2026-12-05 and 2026-12-05, internal record of 2026-12-06): XInclude 1.0 §4.2.1, the
+   top-level included items are the document's children but a document type
+   declaration."
+  ;; decision of 2026-12-05: an edit OF a node beside the root element is a :DOCUMENT
+  ;; change too; a processing instruction renamed there was told to no include
+  ;; of the root element until internal record of 2026-12-06
+  (let* ((document (corpus:parse-text (concatenate 'string corpus:+source+ "<?p d?>")))
+         (watched (xi:watch-address "units.xhtml" "s1" document))
+         (instruction (find :processing-instruction (dom:child-nodes document) :key #'dom:node-type)))
+    (check "a section, the processing instruction after the document element renamed" :document
+           (xi:include-touched-p watched document
+                                 (list (xi:change-effect (dom:apply-change :rename instruction :value '(nil "q" nil)))))))
+  (call-with-root
+   (lambda (log root)
+     (let ((units (merge-pathnames "units.xhtml" root)))
+       (check "the endpoint, no pointer, an unchanged answer where nothing is beside the root element"
+              (web::serialize-result (list (dom:document-element (corpus:parse-text corpus:+source+))))
+              (endpoint-text log nil))
+       (write-text units +beside-root+)
+       (check "the endpoint, no pointer: the comments and processing instruction beside the root element, in order"
+              '((:comment "c") (:processing-instruction "d") (:element "r") (:comment "e"))
+              (answered-items (endpoint-text log nil)))
+       (check "the endpoint, xpointer(/comment()): the comments beside the root element"
+              '((:comment "c") (:comment "e"))
+              (answered-items (endpoint-text log "xpointer(/comment())")))
+       (check "the editor server's /api/fragment, no pointer, answers as the endpoint"
+              (list 200 t)
+              (let ((web:*document-root* root) (web::*editor-write-root* nil))
+                (destructuring-bind (status headers (body))
+                    (funcall (web:make-editor-app)
+                             (list :request-method :get :path-info "/api/fragment" :query-string "doc=units.xhtml"
+                                   :headers (make-hash-table :test 'equal)))
+                  (declare (ignore headers))
+                  (list status (and (search (web::json-string (endpoint-text log nil)) body) t)))))
+       (write-text units "<!DOCTYPE r><!--c--><r/><?p d?>")
+       (check "the endpoint, no pointer, a DOCTYPE: not among the items"
+              '(((:comment "c") (:element "r") (:processing-instruction "d")) nil)
+              (let ((text (endpoint-text log nil)))
+                (list (answered-items text) (search "DOCTYPE" text))))
+       (write-text units corpus:+source+)
+       (told log "assembly=host.xhtml")
+       (write-text units (concatenate 'string corpus:+source+ "<!-- c -->"))
+       (check "another hand's comment after the root element: the include with no pointer told"
+              t
+              (and (web:refresh-document log "units.xhtml")
+                   (member nil (third (first (told log "assembly=host.xhtml" (web:revision-id log 0)))))
+                   t))
+       ;; decision of 2026-12-05: told as an edit beside the root element is (:DOCUMENT)
+       (check "another hand's comment after the root element: the include of an element in it told too"
+              '("s1")
+              (remove nil (third (first (told log "assembly=host.xhtml" (web:revision-id log 0))))))
+       (write-text units corpus:+source+)
+       (check "another hand's comment taken away again: the include of an element in it told"
+              '("s1")
+              (and (web:refresh-document log "units.xhtml")
+                   (remove nil (third (first (told log "assembly=host.xhtml" (web:revision-id log 1)))))))))
+   :pointers '(nil "s1")))
+
 (defun run ()
   "The label live-includes: (values PASS FAIL). An error in one part is a red
    cell of it, and the next parts run."
   (let ((*pass* 0) (*fail* 0))
     (loop for (part . arguments) in '((check-mapping-cells) (check-corpus) (check-stream) (check-containment)
-                                      (check-commits) (check-saves) (check-refusals) (check-pages) (check-receiver 12 20) (check-socket))
+                                      (check-commits) (check-edit-sets) (check-history-view) (check-saves) (check-top-level) (check-refusals) (check-pages) (check-receiver 12 20) (check-socket))
           do (handler-case (apply part arguments)
                (error (c) (check (format nil "~(~a~) runs to its end" part) :ran (princ-to-string c)))))
     (format t "~&  live-includes: ~d pass, ~d fail~%" *pass* *fail*)

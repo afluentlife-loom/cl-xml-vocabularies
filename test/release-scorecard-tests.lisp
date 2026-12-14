@@ -1,6 +1,6 @@
 ;;;; test/release-scorecard-tests.lisp — the gate suite release-scorecard:
 ;;;; what a reader is shown about the engine is a function of records
-;;;; (tools/release-scorecard.lisp; internal record plan-0647, decision 1089).
+;;;; (tools/release-scorecard.lisp; internal record of 2026-11-29, decision of 2026-11-29).
 ;;;;
 ;;;;   FIXTURES  test/release-scorecard/green.xml, a three-suite stream,
 ;;;;             reads to a summary whose page is green.md byte for byte and
@@ -15,7 +15,7 @@
 ;;;;             the declined table with one total row changed is refused.
 ;;;;   HEADS     neither page says it is generated, or not to be edited, in
 ;;;;             its first twelve lines (the docs/ artefact rule).
-;;;;   README    README.md (internal record plan-0707): standard-readme's shape — its title,
+;;;;   README    README.md (internal record of 2026-12-02): standard-readme's shape — its title,
 ;;;;             its description the .asd's :description, the load line and
 ;;;;             the licence in the first screen, Background, Install, Usage,
 ;;;;             Contributing and License in order, License last; the .asd's
@@ -23,16 +23,16 @@
 ;;;;             data/release-scorecard.sexp's; every relative link of it and
 ;;;;             of its docs/ pages resolving in the published tree. Each judge
 ;;;;             proved first on planted texts.
-;;;;   docs/techniques/  (internal record plan-0710) every section with its stable id, its
+;;;;   docs/techniques/  (internal record of 2026-12-02) every section with its stable id, its
 ;;;;             prior art, its code and its measurement; every file and
 ;;;;             definition it names existing; its links with README's.
-;;;;   ONBOARDING (internal record plan-0713) README's and docs/usage.md's Lisp examples run
+;;;;   ONBOARDING (internal record of 2026-12-02) README's and docs/usage.md's Lisp examples run
 ;;;;             as they are printed, by exported names; what README says of
 ;;;;             another SBCL and of Saxon's source, CONTRIBUTING.md's clean
 ;;;;             room, and docs/techniques/README.md naming every record given
 ;;;;             sections of the functional description.
 ;;;; Known-bad: each repair removed alone reddens its cells here
-;;;; (internal record plan-0647/s3-falsify.txt).
+;;;; (internal record of 2026-11-29/s3-falsify.txt).
 
 (defpackage #:release-scorecard-tests
   (:use #:cl)
@@ -67,14 +67,14 @@
 
 (defun readme-bands ()
   "The gate suites README.md's Conformance table names, with its label for
-   each: the three bands a QT3 / QT4 comparison names (internal record plan-0707)."
+   each: the three bands a QT3 / QT4 comparison names (internal record of 2026-12-02)."
   '(("qt3-implemented" . "QT3's XPath band")
     ("qt3-xquery-band-booked" . "QT3's XQuery band")
     ("qt4-gate" . "QT4: XPath and XQuery 4.0 drafts")))
 
 (defun readme-corpora ()
   "The corpora of the scorecard's :CORPORA README.md's case table names,
-   with its label for each (internal record plan-0707)."
+   with its label for each (internal record of 2026-12-02)."
   '(("qt3" . "QT3 (XPath and XQuery 3.1)")
     ("qt4" . "QT4 (XPath and XQuery 4.0 drafts)")
     ("xslt30" . "XSLT 3.0")
@@ -88,7 +88,7 @@
   "The lines README.md must carry for the scorecard DATA
    (data/release-scorecard.sexp read): the gate's commit, its total in the
    opening paragraph and its table row, QT3's case count, a row for each
-   band of (README-BANDS) and each corpus of (README-CORPORA) (internal record plan-0707:
+   band of (README-BANDS) and each corpus of (README-CORPORA) (internal record of 2026-12-02:
    every number README claims is the scorecard's)."
   (let* ((total (getf data :total))
          (corpora (getf data :corpora))
@@ -134,7 +134,7 @@
 
 (defun section-ids (text)
   "The ids TEXT, a Markdown page, gives its sections: each line that is
-   `<a id=\"ID\"></a>' and nothing else (internal record plan-0710), in order."
+   `<a id=\"ID\"></a>' and nothing else (internal record of 2026-12-02), in order."
   (loop for line in (lines-of text)
         when (and (eql 0 (search "<a id=\"" line))
                   (> (length line) 13)
@@ -150,7 +150,7 @@
           (section-ids text)))
 
 (defun readme-shape-problems (text description)
-  "What README TEXT fails of the shape internal record plan-0707 gave it: the title line
+  "What README TEXT fails of the shape internal record of 2026-12-02 gave it: the title line
    `# cl-xml-vocabularies'; the first line after it that is not blank equal
    to DESCRIPTION (the .asd's :description, standard-readme's short
    description) and under 120 characters; the engine's load line and the
@@ -185,7 +185,7 @@
 
 (defun unpublished-prefixes ()
   "Paths tools/public-snapshot.sh's NOT_PUBLISHED leaves out of the
-   published tree: a link into one is broken there (internal record plan-0707)."
+   published tree: a link into one is broken there (internal record of 2026-12-02)."
   '("docs/investigations/" "docs/view/" "docs/rules.md" "docs/saxon-ee-answers/" "specs/" "experiments/"))
 
 (defun link-problems (text file)
@@ -223,7 +223,7 @@
     (nreverse problems)))
 
 (defun technique-pages ()
-  "docs/techniques/'s pages (internal record plan-0710), its README.md left out, as paths
+  "docs/techniques/'s pages (internal record of 2026-12-02), its README.md left out, as paths
    from the repository's root."
   (sort (loop for file in (uiop:directory-files (path "docs/techniques/") "*.md")
               unless (string= (pathname-name file) "README")
@@ -232,7 +232,7 @@
 
 (defun readme-pages ()
   "README.md, the docs/ pages its reference and explanation moved to
-   (internal record plan-0707) and docs/techniques/ (internal record plan-0710), whose links README-CELLS
+   (internal record of 2026-12-02) and docs/techniques/ (internal record of 2026-12-02), whose links README-CELLS
    holds."
   (append '("README.md" "docs/usage.md" "docs/systems.md" "docs/testing.md" "docs/status.md" "docs/extensions.md"
             "docs/techniques/README.md")
@@ -263,7 +263,7 @@
         (list (format nil "no file ~a" (first ticks))))))
 
 (defun technique-problems (text)
-  "What TEXT, a docs/techniques/ page, fails of its form (internal record plan-0710): every
+  "What TEXT, a docs/techniques/ page, fails of its form (internal record of 2026-12-02): every
    level-two heading directly under its id, no id used twice, each section
    holding Prior art, Where it is and Measured, and every file and name under
    Where it is existing (TECHNIQUE-ROW-PROBLEMS). A list of strings."
@@ -303,7 +303,7 @@
   (format nil "~{~a~^~%~}" (remove line (lines-of text) :test #'string=)))
 
 (defun readme-cells ()
-  "README.md (internal record plan-0707): its shape (README-SHAPE-PROBLEMS against the
+  "README.md (internal record of 2026-12-02): its shape (README-SHAPE-PROBLEMS against the
    .asd's :description), the .asd's :long-description a paragraph of it,
    its numbers the scorecard's (README-NUMBER-PROBLEMS), and every relative
    link of it and of (README-PAGES) resolving in the published tree — each
@@ -352,7 +352,7 @@
        (list "every relative link of README.md and its docs/ pages resolves in the published tree" (null p) p)))))
 
 (defun technique-cells ()
-  "docs/techniques/ (internal record plan-0710): TECHNIQUE-PROBLEMS proved on planted pages,
+  "docs/techniques/ (internal record of 2026-12-02): TECHNIQUE-PROBLEMS proved on planted pages,
    then asked of every page, and each page in its README's table. (NAME OK
    DETAIL) per cell."
   (let* ((good (format nil "# T~%~%<a id=\"a\"></a>~%## A~%~%### Prior art~%~%### Where it is~%~%- `src/dom/scaffold.lisp`: `scaffold-parse`~%~%### Measured~%"))
@@ -392,7 +392,7 @@
 
 (defun internal-names (code)
   "The PACKAGE::NAME spellings in CODE, Lisp text, whose PACKAGE exists: a
-   published example uses exported names only (internal record plan-0713). An XPath axis
+   published example uses exported names only (internal record of 2026-12-02). An XPath axis
    (child::) names no package."
   (flet ((constituent (c) (or (alphanumericp c) (find c "-/.+*%"))))
     (loop for at = (search "::" code) then (search "::" code :start2 (+ at 2))
@@ -404,7 +404,7 @@
 
 (defun example-problems (text)
   "What goes wrong when the Lisp blocks of TEXT, a Markdown page, are typed
-   in order at one prompt, as they are printed (internal record plan-0713): an INTERNAL-NAMES
+   in order at one prompt, as they are printed (internal record of 2026-12-02): an INTERNAL-NAMES
    spelling, a form that does not read or signals, or a form whose printed
    values are not the `;; => TEXT' that follows it. The load line, (ql:quickload
    :SYSTEM), is not run: SYSTEM must be loaded already. The forms are read in
@@ -452,9 +452,9 @@
 
 (defun undisclosed-records (records page not-given)
   "The ids of RECORDS, each (ID . TEXT), whose TEXT names the functional
-   description (of Saxon-HE 13's techniques, internal record plan-0653) and which neither
+   description (of Saxon-HE 13's techniques, internal record of 2026-11-29) and which neither
    PAGE, docs/techniques/README.md's text, names nor NOT-GIVEN lists: a plan
-   given sections of it and not disclosed (internal record plan-0713, decision 1222)."
+   given sections of it and not disclosed (internal record of 2026-12-02, decision of 2026-12-02)."
   (loop for (id . text) in records
         for words = (remove "" (uiop:split-string (string-downcase text) :separator '(#\Space #\Newline #\Tab))
                             :test #'string=)
@@ -465,9 +465,9 @@
           collect id))
 
 (defun onboarding-cells ()
-  "The point update of internal record plan-0713: README.md's and docs/usage.md's Lisp
+  "The point update of internal record of 2026-12-02: README.md's and docs/usage.md's Lisp
    examples run as printed (EXAMPLE-PROBLEMS), README's showing the doors
-   decision 1216 asked for; what README says of another SBCL and of Saxon's
+   decision of 2026-12-02 asked for; what README says of another SBCL and of Saxon's
    source, and CONTRIBUTING.md of the clean room; every record given sections
    of the functional description named in docs/techniques/README.md
    (UNDISCLOSED-RECORDS). Each judge proved first on planted texts. (NAME OK
@@ -510,8 +510,8 @@
  description, section 4") ("plan-2" . "functional description") ("plan-3" . "functional description") ("plan-4" . "no"))
                                      "| plan-2 |" '("plan-3"))))
          (list "a record naming the functional description and not disclosed is caught" (equal p '("plan-1")) p))
-       ;; not given any: internal record plan-0653 wrote it; internal record plan-0656 says none was released
-       ;; to it; internal record plan-0713 is this disclosure; internal record plan-0704 says none was read,
+       ;; not given any: internal record of 2026-11-29 wrote it; internal record of 2026-11-30 says none was released
+       ;; to it; internal record of 2026-12-02 is this disclosure; internal record of 2026-12-02 says none was read,
        ;; and none was given to it
        (let ((p (undisclosed-records records (slurp (path "docs/techniques/README.md"))
                                      '("plan-0653" "plan-0656" "plan-0704" "plan-0713"))))
@@ -563,7 +563,7 @@
       (dolist (page '("docs/release-scorecard.md" "docs/compatibility-matrix.md"))
         (cell (format nil "~a's first twelve lines claim no generator" page)
               (head-clean-p (slurp (path page)))))
-      ;; README.md (internal record plan-0707): shape, numbers, links; docs/techniques/ (internal record plan-0710)
+      ;; README.md (internal record of 2026-12-02): shape, numbers, links; docs/techniques/ (internal record of 2026-12-02)
       (loop for (name ok detail) in (append (readme-cells) (technique-cells) (onboarding-cells))
             do (cell name ok)
                (unless ok (format t "~&     ~s~%" detail))))

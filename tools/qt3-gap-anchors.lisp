@@ -813,7 +813,7 @@ a type error is raised [err:XPTY0004].")
         (format t "~&  [qt3-gap-anchors: QT3 ledgers unreachable — UNCHECKED]~%")
         (return-from check (values 0 0 1)))
       (unless (spec-ids :fn-31)
-        ;; the copy named when this tree lacks it (SPEC-COPIES, internal record plan-0683)
+        ;; the copy named when this tree lacks it (SPEC-COPIES, internal record of 2026-12-01)
         (format t "~&  [qt3-gap-anchors: specs/ documents unreadable~@[ — ~A~] — UNCHECKED]~%"
                 (and (find-package "SPEC-COPIES")
                      (funcall (find-symbol "SKIP-REASON" "SPEC-COPIES") '("fn-31"))))

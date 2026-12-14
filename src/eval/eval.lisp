@@ -26,7 +26,7 @@
 
    An XPath or XQuery host (*XSLT-FUNCTIONS-VISIBLE* NIL): that context
    value, or NIL when it is absent. THIS IS OUR READING, NOT THE CURRENT
-   DRAFTS' RULE (David, 2026-10-31; internal record plan-0066). The tracked drafts, the
+   DRAFTS' RULE (David, 2026-10-31; internal record of 2026-10-31). The tracked drafts, the
    QT4 CG Editor's Drafts of 28 October 2026 as those of 13 October before
    them, say nothing of an XPath or XQuery current value: they define
    fn:current in XSLT alone, spec:xslt-40#func-current (cites), and
@@ -34,7 +34,7 @@
    (spec-queries :find of `current value' is empty in fn-40, xpath-40 and
    xquery-40). The rule is the Editor's Drafts of 15 September 2026's,
    tracked from 6e89ece2 until 06cfdbfe replaced them and held since in
-   specs/drafts/ (internal record plan-0069), which had moved fn:current into F&O (Issue
+   specs/drafts/ (internal record of 2026-10-31), which had moved fn:current into F&O (Issue
    2867 PR 2868). F&O 4.0's fn:current there,
    spec:fn-40@2026-09-15#func-current (cites) “In XPath and XQuery, the current value is the context value with which evaluation of the expression or query was initiated”.
    XQuery 4.0's Dynamic Context there,
@@ -42,8 +42,8 @@
    spec:xquery-40@2026-09-15#eval_context (cites) “While the body of a function declaration or the initializing expression of a variable declaration is evaluated, it reverts to the context value of the query prolog”.
    XPath 4.0's there,
    spec:xpath-40@2026-09-15#eval_context (cites) “In XPath, the current value is initialized to the context value that is supplied when evaluation of the expression is initiated, and no construct changes it”.
-   A reading in internal record plan-0057 R6's sense, which this seam applies; the
-   citations name the revision they read (internal record plan-0073), and the errata
+   A reading in internal record of 2026-10-30 R6's sense, which this seam applies; the
+   citations name the revision they read (internal record of 2026-10-31), and the errata
    register that would give the reading itself a checked form is not
    built.
 
@@ -82,7 +82,7 @@
    this project's own CAPTURE-DYNAMIC-CONTEXT precedent: one place a
    context becomes usable elsewhere, not two.
 
-   An engine entry point (internal record plan-0384): outside every engine scope it
+   An engine entry point (internal record of 2026-11-19): outside every engine scope it
    re-enters itself inside NAV:WITH-ENGINE-SCOPE, so a standalone
    evaluation's run state is its own."
   (nav:enter-engine-scope eval-ir-with-environment (eval-ir-with-environment ir environment))
@@ -153,7 +153,7 @@
       ;; than wrapping it.
       (static-check-ir ir)
       ;; by its compiled closures once it is evaluated again (EVALUATE-IR,
-      ;; closures.lisp; internal record plan-0703)
+      ;; closures.lisp; internal record of 2026-12-02)
       (evaluate-ir ir *environment*))))
 
 (defparameter +fn-namespace-uri+ "http://www.w3.org/2005/xpath-functions"
@@ -166,7 +166,7 @@
    and then as %FN-PREFIX-RESOLVER reads F&O's own names (the predeclared
    fn, issue #20 call 1). Named out of EVALUATE-XPATH's own lambda
    2026-10-08 so that a harness reading a SequenceType alone — the QT3 driver's
-   assert-type — passes it through the same door (internal record plan-0003 S1: twelve
+   assert-type — passes it through the same door (internal record of 2026-10-26 S1: twelve
    QT4 assert-types of fn:dateTime-record were skipped as `not
    resolvable' because the driver's copy of the type never met it)."
   (lambda (qualifier local)
@@ -201,13 +201,13 @@
         ;; (use-when, static parameters, pattern evaluation) pass T.
         (*xslt-functions-visible* (and xslt-host t))
         ;; …and its `for' is XPath 3.1 §3.9's, though a query called it
-        ;; (*FOR-EXPRESSION-NAME*, decision 860)
+        ;; (*FOR-EXPRESSION-NAME*, decision of 2026-11-24)
         (*for-expression-name* "a for expression"))
-    ;; THE DOOR (internal record plan-0382): a foreign node in the caller's context item
+    ;; THE DOOR (internal record of 2026-11-19): a foreign node in the caller's context item
     ;; or variables is admitted — copied once into a piece tree — so the
     ;; evaluator holds only the engine's nodes. Not for the XSLT engine's
     ;; own calls (XSLT-HOST): their nodes were admitted at TRANSFORM's door.
-    ;; AND BACK (internal record plan-0390): the caller receives its own nodes, each node of
+    ;; AND BACK (internal record of 2026-11-19): the caller receives its own nodes, each node of
     ;; an admitted copy as its FOREIGN-ORIGIN (NAV:ORIGIN-VALUE); the XSLT
     ;; engine's own calls keep the copy's.
     (let* ((env (let ((given (or environment *environment*)))
@@ -220,7 +220,7 @@
               ;; (issue #20 call 1). Until 2026-10-19 (afl-i82 I6) this lambda
               ;; restated that resolver's `fn' rule instead of calling it.
               ;; a raw non-Char in EXPR is XPST0003 before it is parsed, under
-              ;; the generation bound above (internal record plan-0246)
+              ;; the generation bound above (internal record of 2026-11-15)
               (expand-builtin-record-types (parse:parse-xpath
                                             (cl-xml-vocabularies/fn::refuse-raw-xpath-non-char expr))
                                            (environment-type-name-resolver env))
@@ -229,7 +229,7 @@
 
 ;; The function library, which loads before this layer, names which of two
 ;; causes left one of its hooks uninstalled by asking whether the evaluator is
-;; loaded (FN::%UNINSTALLED-HOOK-ERROR): it is, now (internal record plan-0747, decision 1276;
+;; loaded (FN::%UNINSTALLED-HOOK-ERROR): it is, now (internal record of 2026-12-04, decision of 2026-12-04;
 ;; until then it looked EVALUATE-XPATH up by name).
 (setf cl-xml-vocabularies/fn::*evaluator-loaded-p* t)
 
@@ -568,7 +568,7 @@
    ATOMIZE-FOR-FUNCTION both splice one.
 
    The walk's pending members are a stack on the heap, pushed last first
-   so they are atomized in order: until internal record plan-0605 (decision 1022) it
+   so they are atomized in order: until internal record of 2026-11-28 (decision of 2026-11-27) it
    recursed a frame a level and 23,123 nested arrays ended the image."
   (let ((out '())
         (pending (coerce arr 'list)))
@@ -694,7 +694,7 @@
 ;; The function library loads before this layer and keys a node by its
 ;; atomized value (XSLT 3.0 §20.2.2): it asks *NODE-ATOMIZER*, declared there
 ;; and filled here, with the symbol, so a wrapper encapsulating ATOMIZE is
-;; seen (internal record plan-0747, decision 1276; until then it looked ATOMIZE up by name).
+;; seen (internal record of 2026-12-04, decision of 2026-12-04; until then it looked ATOMIZE up by name).
 (setf cl-xml-vocabularies/fn::*node-atomizer* 'atomize)
 
 (defun %unatomizable-item-p (x)
@@ -719,7 +719,7 @@
    a map or a function item is atomized too, which is ATOMIZE's
    FOTY0013 (`Raised by fn:data, or by implicit atomization, if the
    sequence to be atomized contains a function item'). Not strict, they
-   pass, as for the :ATOMIC default this also serves (internal record plan-0003 S12,
+   pass, as for the :ATOMIC default this also serves (internal record of 2026-10-26 S12,
    2026-10-08: duplicate-values((1, true#0)) answered (1))."
   (loop for x in items
         for v = (if (or (cl-xml-vocabularies/dom:gnode-p x) ; XNode or JNode
@@ -806,7 +806,7 @@
     ;; A JNode atomizes too (spec:xpath-40#id-atomization “Atomization”): NAV:GNODE-P, 2026-10-14.
     ;; STRICT — an xs:anyAtomicType* FUNCTION ARGUMENT (COERCE-FN-ARG-STRICT):
     ;; a map or a function item is atomized too, so it is FOTY0013, alone
-    ;; or in a sequence (internal record plan-0003 S12, 2026-10-08). Not strict, they pass
+    ;; or in a sequence (internal record of 2026-10-26 S12, 2026-10-08). Not strict, they pass
     ;; to the caller's own check, as a map constructor's key does (its
     ;; XPTY0004, +KEYLESS-MAP-ENTRY-EVALUATION-CELLS+).
     (cond ((or (cl-xml-vocabularies/dom:gnode-p v)
@@ -838,13 +838,13 @@
    (SEQ:SEQUENCE-CARRIER-P) — is read as its items, at most two taken:
    one decides the comparison, two the caller's more-than-one refusal, and
    `2 eq (1 to 100000000000)' needs no materialization to be XPTY0004.
-   Until internal record plan-0478 (decision 777) the struct reached XPATH-VALUE-COMPARE
+   Until internal record of 2026-11-23 (decision of 2026-11-23) the struct reached XPATH-VALUE-COMPARE
    whole, as one value whose B.2 family was xs:anyAtomicType: `2 eq (2 to
    2)', `let $r := 2 to 2 return 2 eq $r' and `(10, 20,
    30)[position() eq 2 to 2]' were XPTY0004 \"no comparison is defined
    between xs:numeric and xs:anyAtomicType\" where the one item compares
    (a list, as fn:subsequence answers, already did), and the streamed
-   `position() eq 2 to 2' followed them (internal record plan-0435 R2)."
+   `position() eq 2 to 2' followed them (internal record of 2026-11-22 R2)."
   (atomize-for-anyatomic*
    (cond ((or (listp val) (not (seq:sequence-carrier-p val))) val)
          ((seq:range-carrier-p val)
@@ -1037,7 +1037,7 @@
     ("parse-xml"           :atomic :node)
     ("parse-xml-fragment"  :atomic :node)
     ;; …and the $options map spec:fn-40#func-collection “fn:collection” and spec:fn-40#func-uri-collection “fn:uri-collection” gained in the
-    ;; draft of 28 October 2026 (internal record plan-0080 S3)
+    ;; draft of 28 October 2026 (internal record of 2026-11-04 S3)
     ("collection"          :atomic :node)
     ("uri-collection"      :atomic :node)
     ("in-scope-prefixes"   :node)
@@ -1440,7 +1440,7 @@
     ("slice"               :item* :integer :integer :integer)
     ;; xs:anyAtomicType: fn:is-NaN asks what the VALUE is, and a node's
     ;; string-value "NaN" is correctly false. :ANYATOMIC*, strict, since
-    ;; internal record plan-0003 S13 (2026-10-08): an array atomizes to its members and a
+    ;; internal record of 2026-10-26 S13 (2026-10-08): an array atomizes to its members and a
     ;; function item or map is FOTY0013 (QT4 is-NaN-008, -903, -904); :atomic
     ;; passed both through
     ("is-NaN"              :anyatomic*)
@@ -1451,7 +1451,7 @@
     ;; result hands values back (duplicate-values) or the type decides
     ;; equality (atomic-equal); all-equal / all-different answer a
     ;; boolean through fn:distinct-values and take its default.
-    ;; fn:subsequence-where's row went with its definition (internal record plan-0182):
+    ;; fn:subsequence-where's row went with its definition (internal record of 2026-11-11):
     ;; the tracked draft has no such function
     ("index-where"         :item* :item*)
     ("take-while"          :item* :item*)
@@ -1474,7 +1474,7 @@
     ;; functions as values (afl-f4 F5): a function, a map, any items —
     ;; fn:type-of must see a node as a node
     ("partial-apply"       :node :node)
-    ;; new in the draft of 28 October 2026 (internal record plan-0080 S3): spec:fn-40#func-generate “fn:generate”'s
+    ;; new in the draft of 28 October 2026 (internal record of 2026-11-04 S3): spec:fn-40#func-generate “fn:generate”'s
     ;; $init is item() — an array is one state, never its members — and
     ;; its $step a function; spec:fn-40#func-update “fn:update”'s $value a node, map or array,
     ;; its $select a function, its $replacement any items
@@ -1498,13 +1498,13 @@
     ("build-uri"           :node :node)
     ;; --- F&O 4.0, the CSV functions (2026-10-12): the text, and the
     ;; options map (:node, as above). fn:csv-to-arrays' row went with its
-    ;; definition (internal record plan-0182): the tracked draft dropped it into fn:parse-csv
+    ;; definition (internal record of 2026-11-11): the tracked draft dropped it into fn:parse-csv
     ("parse-csv"           (:atomic :xs-string) :node)
     ("csv-to-xml"          (:atomic :xs-string) :node)
     ;; --- F&O 4.0, the element-to-map family (2026-10-12): nodes and
     ;; maps, :node throughout (src/eval/fn40-element-map.lisp).
     ;; $input as (document-node() | element())*, a sequence: :item*
-    ;; (internal record plan-0088 S8; :node until then — the body took either)
+    ;; (internal record of 2026-11-05 S8; :node until then — the body took either)
     ("element-to-map-plan" :item*)
     ("element-to-map"      :node :node)
     ("map-to-element"      :node :node)
@@ -1543,7 +1543,7 @@
     ;; --- the J1 queue (2026-10-14). spec:fn-40#functions-on-jnodes “Functions on JNodes”: fn:jtree wraps ANY
     ;; value, unatomized (item()*); the two accessors take a JNode
     ;; (jnode()?), which :node passes through unatomized and unwrapped.
-    ;; fn:jposition's row went with its definition (internal record plan-0180): the
+    ;; fn:jposition's row went with its definition (internal record of 2026-11-11): the
     ;; tracked draft has no such function
     ("jtree"                  :item*)
     ("jkey"                   :node)
@@ -1587,22 +1587,22 @@
    it an EXTENSION (EXTENSION-FUNCTION-P): the table no longer EQ to
    *ENGINE-FN-ARG-CONVENTIONS*, and the row not one of the engine's. An
    extension is handed the caller's own nodes at its :NODE positions and
-   what it answers is admitted (internal record plan-0390). A function with NO row cannot
+   what it answers is admitted (internal record of 2026-11-19). A function with NO row cannot
    be told from a built-in: a foreign node it answers (an stp:element of a
    document it was handed, as fn:wml-style-of answers) enters the evaluator
-   unadmitted, its NAME interned per call (internal record plan-0390 R3, internal record plan-0392).")
+   unadmitted, its NAME interned per call (internal record of 2026-11-19 R3, internal record of 2026-11-19).")
 
 (defparameter *engine-fn-arg-conventions* *fn-arg-conventions*
   "The rows of *FN-ARG-CONVENTIONS* the engine declares: the table's value
    as this file loads it. A row a dependent pushes on afterwards
    (cl-archive-xpath-wml's eight) names an EXTENSION function
    (EXTENSION-FUNCTION-P): handed the caller's own nodes at its :NODE
-   positions, its result admitted (internal record plan-0390, decision 648). A
+   positions, its result admitted (internal record of 2026-11-19, decision of 2026-11-19). A
    DEFPARAMETER beside the table's, so a reload of this file takes the
    table's new rows with it.")
 
 (defvar *arg-conventions-memo*
-  (make-hash-table :test 'eq :synchronized t :weakness :key)
+  (host:make-hash-table* :test 'eq :synchronized t :weakness :key)
   "Name-IR object -> convention list. The name of a call site is the
    same object on every evaluation, and the answer is a function of
    the name alone; the EQUAL assoc over *FN-ARG-CONVENTIONS* it
@@ -1638,7 +1638,7 @@
 (defparameter *array-arg-conventions*
   '(("append"        :node :item*)
     ("filter"        :node :item*)
-    ;; $input as item()*, a sequence: :item* (internal record plan-0088 S8; :node, which
+    ;; $input as item()*, a sequence: :item* (internal record of 2026-11-05 S8; :node, which
     ;; unwraps a one-item sequence, until then — the body took either)
     ("flatten"       :item*)
     ("fold-left"     :node :item* :item*)
@@ -1848,9 +1848,9 @@
    (*ENGINE-FN-ARG-CONVENTIONS*). Such a function is Lisp written against
    the caller's own tree — cl-archive-xpath-wml's take the stp:element
    doc() answered — so CONVERT-FN-ARGS hands it the caller's nodes and
-   BUILTIN-RESULT-DOOR admits what it answers (internal record plan-0390, decision 648). A
+   BUILTIN-RESULT-DOOR admits what it answers (internal record of 2026-11-19, decision of 2026-11-19). A
    built-in is handed the engine's node: one handed the caller's would hand
-   it back into the evaluator (fn:root). Measured at internal record plan-0390 S2: the row
+   it back into the evaluator (fn:root). Measured at internal record of 2026-11-19 S2: the row
    tells the two apart exactly — the dependent's eight functions are the
    eight rows the engine did not declare, while a declared signature does
    not (23 of the engine's own fn: functions have none). Memoised on the
@@ -1871,12 +1871,12 @@
    a tail: the table still EQ to the engine's, the row one of its conses),
    is answered NIL here, as a built-in: the second handed the engine's copy
    at its :NODE positions, and for both a foreign node it answers enters
-   the evaluator unadmitted (internal record plan-0390 R3, internal record plan-0392). *FN-ARG-CONVENTIONS* says how a
+   the evaluator unadmitted (internal record of 2026-11-19 R3, internal record of 2026-11-19). *FN-ARG-CONVENTIONS* says how a
    dependent registers.
 
-   THE MEMO IS THE TABLE'S (internal record plan-0608): (TABLE . ANSWER), the answer taken
+   THE MEMO IS THE TABLE'S (internal record of 2026-11-28): (TABLE . ANSWER), the answer taken
    while *FN-ARG-CONVENTIONS* was TABLE, and taken again under any other.
-   Until internal record plan-0608 it was the answer alone, taken once and never again, so
+   Until internal record of 2026-11-28 it was the answer alone, taken once and never again, so
    a function asked while one dependent's row was on the table, before its
    own was pushed, stayed a built-in after its registration (S1's stale
    cell, red at 512ee612)."
@@ -1909,7 +1909,7 @@
    nilled(\"\") is the empty sequence — gap-35 read \"\" for \"false\".
 
    The prefixes are the :functions rows of DOM's one table of standard
-   namespaces (internal record plan-0088 S4; a COND of its own, in another order, until
+   namespaces (internal record of 2026-11-05 S4; a COND of its own, in another order, until
    then): a lookup by URI, whose URIs the table holds once each, so no
    order is read."
   (if (and (consp prefix) (eq (car prefix) :uri))
@@ -2006,15 +2006,15 @@
    is not. XPath 3.1 has no such rule (B.1 promotes a decimal to xs:float
    and xs:double only), so below 4.0 the answer is NIL.
 
-   TWO OWNERS OF THE RULE, EACH FOR ITS OWN PATH (measured: internal record plan-0478 S3,
-   internal record plan-0494 S1, by cg: and door cells). RELABEL-ATOMIC owns the general
+   TWO OWNERS OF THE RULE, EACH FOR ITS OWN PATH (measured: internal record of 2026-11-23 S3,
+   internal record of 2026-11-23 S1, by cg: and door cells). RELABEL-ATOMIC owns the general
    rule at the 4.0 signature door — every argument a DECLARED type converts
    (CONVERT-FN-ITEM): function arguments, lookups `?(1.0)', dynamic calls
    `$a(1.0)', `array:get($a, 1.0)', `remove($s, 2.0)' (QT4 Lookup-018a,
    -019a, -118a, -119a; afl-q4c Q3d, 2026-10-22), to xs:integer and to
    every other derived type. THIS function is the xs:integer case where no
    declared type converts, at three doors:
-     - the operands of `to' (ATOMIZE-FOR-RANGE, internal record plan-0434);
+     - the operands of `to' (ATOMIZE-FOR-RANGE, internal record of 2026-11-22);
      - an xs:integer parameter with a convention and no F&O signature row,
        which COERCE-FN-ARG alone converts (COERCE-INTEGER-ARG): XSLT's
        fn:regex-group and fn:function-available in a 4.0 stylesheet,
@@ -2124,8 +2124,8 @@
       ;; a parameter with no F&O signature row, XSLT's fn:regex-group and
       ;; fn:function-available, so `regex-group(1.0)' in a 4.0 stylesheet.
       ;; `[7,8,9](2.0)', `?(1.0)' and `array:get($a, 1.0)' are relabeled
-      ;; before this by RELABEL-ATOMIC at the signature door (internal record plan-0478 S3,
-      ;; internal record plan-0494 S1)
+      ;; before this by RELABEL-ATOMIC at the signature door (internal record of 2026-11-23 S3,
+      ;; internal record of 2026-11-23 S1)
       ((relabeled-integer a))
       ;; A typed-value counts only under an xs:integer-DERIVED type
       ;; (xs:byte …): substitution, not value.
@@ -2666,7 +2666,7 @@
                ;; stylesheet (COERCE-FN-ARG-BC), where no declared type
                ;; converts first: `codepoints-to-string((72.0, 105))' in an
                ;; xsl:value-of version="1.0"; elsewhere RELABEL-ATOMIC has
-               ;; relabeled it at the signature door (internal record plan-0494 S1)
+               ;; relabeled it at the signature door (internal record of 2026-11-23 S1)
                ((relabeled-integer item) (list (relabeled-integer item)))
                ;; xs:untypedAtomic: CAST per the function conversion
                ;; rules (§3.1.5.2), not unwrapped as a string — its
@@ -2735,7 +2735,7 @@
 (defun xpath-1.0-compat-in-force ()
   "*XPATH-1.0-COMPAT* where this is called. The function library, which loads
    before this layer, reads it for function-available's XSLT 1.0 set through
-   FN::*XPATH-1.0-COMPAT-READER*, filled below (internal record plan-0747, decision 1276;
+   FN::*XPATH-1.0-COMPAT-READER*, filled below (internal record of 2026-12-04, decision of 2026-12-04;
    until then it looked the variable up by name)."
   *xpath-1.0-compat*)
 
@@ -2847,7 +2847,7 @@
    :NUMERIC, :INTEGER and (:ATOMIC TYPE) coercers unwrap a singleton and
    atomize nodes themselves, so an array reached them whole — now spliced
    once, at the door, by %DECLARED-ATOMIC-ARRAYS-SPLICED: `abs([-3])' and `array:slice($a, [2])' were
-   XPTY0004 until 2026-10-27 (internal record plan-0017 S8, QT4 array-slice-168..170).
+   XPTY0004 until 2026-10-27 (internal record of 2026-10-27 S8, QT4 array-slice-168..170).
    Members are left as they are — nodes and xs:untypedAtomic for the
    coercer's own atomization and cast — so this only removes the arrays.
    An array is a vector that is not a string, ATOMIZE-FOR-FUNCTION's test.
@@ -2878,7 +2878,7 @@
 (defun coerce-fn-arg-strict (value convention &optional fn-name position)
   "Apply CONVENTION's coercion to VALUE.
 
-   REACHED ONLY WHERE NO DECLARED TYPE CONVERTS FIRST (internal record plan-0158 S2): a
+   REACHED ONLY WHERE NO DECLARED TYPE CONVERTS FIRST (internal record of 2026-11-09 S2): a
    position with no F&O signature, and XPath 1.0 compatibility's strict
    arms (COERCE-FN-ARG-BC). Where the declared type has converted the
    argument, SHAPE-FN-ARG shapes it instead and nothing converts twice.
@@ -2946,7 +2946,7 @@
        ;; fn:sum/avg/min/max need a node's untypedAtomic identity to
        ;; survive atomization, which the default :atomic convention's
        ;; CAST-UNTYPED-FOR-PARAMETER step erases.
-       ;; strict: a function item or map in it is FOTY0013 (internal record plan-0003 S12)
+       ;; strict: a function item or map in it is FOTY0013 (internal record of 2026-10-26 S12)
        ((:anyatomic* :anyatomic*-sum) (atomize-for-anyatomic* value t))
        (:numeric      (coerce-numeric-arg value fn-name position))
       ;; xs:integer parameters — fn:round / fn:round-half-to-even's
@@ -2977,9 +2977,9 @@
         ((xt:typed-value-p item) (xt:tv-value item))
         (t item)))
 
-;; SHAPE-FN-ARG's two steps, split out for crap-cc-ratchet (internal record plan-0158 S3) and
+;; SHAPE-FN-ARG's two steps, split out for crap-cc-ratchet (internal record of 2026-11-09 S3) and
 ;; inline because they run on every argument of every built-in call: as
-;; calls they cost fn-strings +0.78% (internal record plan-0159 S2, measured)
+;; calls they cost fn-strings +0.78% (internal record of 2026-11-09 S2, measured)
 (declaim (inline %spliced-shape-value %typed-atomic-carrier))
 
 (defun %spliced-shape-value (value convention)
@@ -3011,7 +3011,7 @@
 (defun shape-fn-arg (value convention plan fn-name)
   "VALUE, an argument F&O's declared type PLAN has already CONVERTED
    (CHECK-FN-VALUE), SHAPED for the implementation by its CONVENTION
-   keyword — and nothing converted (internal record plan-0158 S2, David 2026-11-09).
+   keyword — and nothing converted (internal record of 2026-11-09 S2, David 2026-11-09).
 
    SHAPING IS ALL THAT IS LEFT: a singleton list as its item (every
    convention but :ITEM*); a list that holds lists as their items spliced
@@ -3023,9 +3023,9 @@
    :ATOMIC). A range or lazy carrier is already materialised by
    %CONVERT-FN-ARG.
 
-   ▶ WHY THE CONVERSIONS WENT. Since internal record plan-0132 the declared type converts
+   ▶ WHY THE CONVERSIONS WENT. Since internal record of 2026-11-09 the declared type converts
    every argument first, and COERCE-FN-ARG-STRICT's arms then converted it
-   AGAIN, by a second table: internal record plan-0158's value census measured that they
+   AGAIN, by a second table: internal record of 2026-11-09's value census measured that they
    changed a converted value in two places only, both against F&O. The
    default :ATOMIC arm cast an xs:untypedAtomic to xs:string at an
    xs:anyAtomicType parameter, where the function conversion rules keep it
@@ -3041,7 +3041,7 @@
    given as xs:NCName('ab') was ignored where FOCH0002 is due (fn:sort,
    fn:index-of, fn:distinct-values, fn:min/max, fn:contains-token …), and
    fn:format-integer's picture, fn:json-to-xml's input and
-   fn:normalize-unicode's form were Lisp TYPE-ERRORs (internal record plan-0158 S1's box
+   fn:normalize-unicode's form were Lisp TYPE-ERRORs (internal record of 2026-11-09 S1's box
    census, 120 cells).
 
    ▶ WHAT KEEPS THE OLD ARMS, and why: XPath 1.0 compatibility
@@ -3093,7 +3093,7 @@
    skill cleanroom-audit and narrative sparql-2026-05.md for the
    contamination class and the canonical fix."
   `(handler-case (progn ,@body)
-     ((or type-error sb-pcl::no-applicable-method-error
+     ((or type-error host:no-applicable-method-error
           arithmetic-error) (c)
        (declare (ignore c))
        (eval-error :XPTY0004
@@ -3189,8 +3189,9 @@
    `2147483647 * 2147483647` an exact integer, where the spec (and
    SaxonJ-HE 13.0) give 0.3333333333333333, INF and 4.6116860141324206E18."
   (cond ((not *xpath-1.0-compat*) x)
-        ((xn:xpath-decimal-p x) (coerce (xn:xpath-decimal-value x) 'double-float))
-        ((realp x) (coerce x 'double-float))
+        ;; rounded by the engine, INF past the range (internal record of 2026-12-08)
+        ((xn:xpath-decimal-p x) (xn:promote-to-float (xn:xpath-decimal-value x) 'double-float))
+        ((realp x) (xn:promote-to-float x 'double-float))
         (t x)))
 
 ;; inline: asked of every arithmetic operand that is not a node (J1d,
@@ -3293,7 +3294,7 @@
         ;; over a strictly validated person answered FORG0001). An
         ;; unvalidated node keeps the string-value fast path: its typed
         ;; value IS untypedAtomic, and this is the hot door.
-        ;; ITEM-NODE-P: a number never pays NODE-P's dispatch (internal record plan-0576)
+        ;; ITEM-NODE-P: a number never pays NODE-P's dispatch (internal record of 2026-11-26)
         ((cl-xml-vocabularies/dom:item-node-p v)
          (if (cl-xml-vocabularies/dom:validated-annotation-p v)
              (atomize-for-arithmetic (atomize v))
@@ -3379,8 +3380,8 @@
    whole number is then RELABELED as that xs:integer — spec:xpath-40#id-range-expressions “Range Expressions”:
    `Each of the operands is coerced to the required type xs:integer? using
    the coercion rules', and RELABELED-INTEGER owns the coercion rule; an
-   xs:double or xs:float is no xs:decimal and is not relabeled (internal record plan-0434,
-   decision 704). The caller's BOUND refuses what is still not an integer
+   xs:double or xs:float is no xs:decimal and is not relabeled (internal record of 2026-11-22,
+   decision of 2026-11-20). The caller's BOUND refuses what is still not an integer
    with XPTY0004: under 3.1 a double or a decimal, whole or not; under 4.0
    a double or a float, whole or not, and a decimal that is not whole.
 
@@ -3417,7 +3418,7 @@
         ;; stylesheet is 1 2 3 (SaxonJ-HE 13.0), not XPTY0004.
         ;; Under 4.0 the operand is COERCED to xs:integer?, and coercion
         ;; relabels a whole xs:decimal as xs:integer (RELABELED-INTEGER);
-        ;; under 3.1 that answers NIL and BOUND refuses it (internal record plan-0434).
+        ;; under 3.1 that answers NIL and BOUND refuses it (internal record of 2026-11-22).
         (t (let ((n (%atomize-for-arithmetic-1 val)))
              (or (relabeled-integer n) n)))))))
 
@@ -3474,6 +3475,17 @@
           (if ok n xn:+nan+))
         v)))
 
+(defun val-to-float-number (val)
+  "VAL-TO-NUMBER for the xs:float constructor: a lexical form is read
+   STRAIGHT to the float, rounded once (XN:PARSE-XNUM-FLOAT; internal record of 2026-12-08,
+   decision of 2026-12-08), not to a double and then narrowed. :nan when it does
+   not parse; numbers pass through."
+  (let ((v (xt:unwrap val)))
+    (if (stringp v)
+        (multiple-value-bind (n ok) (xn:parse-xnum-float v)
+          (if ok n xn:+nan+))
+        v)))
+
 (defun %non-simple-xsd-type-name-p (prefix local)
   "Is PREFIX:LOCAL xs:untyped or xs:anyType — a type of the in-scope schema
    types that is not simple, the cast door's XQST0052 under 4.0
@@ -3513,7 +3525,7 @@
    processor has one code for this door, whatever the host; translated
    here, at the cast door, so `instance of xs:untyped' keeps XPST0051.
 
-   UNDER 4.0 THE TWO CODES SPLIT (internal record plan-0429). spec:xpath-40#id-cast “Cast”
+   UNDER 4.0 THE TWO CODES SPLIT (internal record of 2026-11-23). spec:xpath-40#id-cast “Cast”
    keeps XQST0052 for `The name of a type defined in the in-scope schema
    types, which must be a simple type', and a cast target written as a
    TypeName is read as an item type designator, for which
@@ -3811,7 +3823,7 @@
    internal runs to one space. S itself when it is already collapsed — no
    tab, line feed or return, no space at either end, no two together — which
    nearly every validated value is: the typed-value parser applies this to
-   every atomization since internal record plan-0682 (F-boolean), and the string stream it
+   every atomization since internal record of 2026-12-01 (F-boolean), and the string stream it
    made for each was a third more on iTunes's first atomization."
   (when (let ((n (length s)))
           (or (zerop n)
@@ -3844,7 +3856,7 @@
 
 (defun cast-apply-whitespace-facet (s type-name)
   ;; three names, compared by length first: asked on every atomization of
-  ;; a validated node since internal record plan-0682 (F-boolean)
+  ;; a validated node since internal record of 2026-12-01 (F-boolean)
   (case (or (and (<= 6 (length type-name) 16)
                  (cdr (assoc type-name +cast-whitespace-facets+ :test #'string=)))
             :collapse)
@@ -4063,7 +4075,7 @@
 (defun cast-lexical-valid-p (s type-name)
   "S in TYPE-NAME's lexical space by +CAST-LEXICAL-TESTS+ (absent: every
    string). The table hashed once: the typed-value parser asks this on every
-   atomization since internal record plan-0682 (F-lenient), and an ASSOC by STRING= over the
+   atomization since internal record of 2026-12-01 (F-lenient), and an ASSOC by STRING= over the
    alist — every string-family type missing all of it — cost iTunes's first
    atomization a fifth more."
   (let ((test (gethash type-name
@@ -4282,8 +4294,8 @@
         when found return found))
 
 ;; fn:type-available, in the function library that loads before this layer,
-;; asks for an imported type through FN::*SCHEMA-TYPE-FINDER* (internal record plan-0747,
-;; decision 1276; until then it looked this function up by name).
+;; asks for an imported type through FN::*SCHEMA-TYPE-FINDER* (internal record of 2026-12-04,
+;; decision of 2026-12-04; until then it looked this function up by name).
 (setf cl-xml-vocabularies/fn::*schema-type-finder* 'find-in-scope-schema-type)
 
 (defun function-name-schema-type (name env)
@@ -4330,7 +4342,7 @@
 ;; knows nothing of schema types, so it holds the hook and this layer
 ;; fills it (item 18, section 13). Without it a stamped value prints
 ;; as its ancestor keyword, which would read as a plain xs:string.
-(setf xt:*schema-type-labeller* #'schema-type-label)
+(setf xt:*schema-type-labeller* 'schema-type-label)
 
 (defun schema-type-builtin-ancestor-name (type)
   "Local name of the nearest xs: built-in in TYPE's base chain, or NIL.
@@ -4376,7 +4388,7 @@
    XSD::APPLY-WHITE-SPACE-FACET, the one schema validation applies, which
    walks the derivation (XSD-FACET-EFFECTIVE), so an inherited facet holds
    too. A datum the transform leaves as it is comes back as PARSED itself
-   (internal record plan-0137)."
+   (internal record of 2026-11-09)."
   (let* ((datum (xt:unwrap parsed))
          (normal (if (stringp datum)
                      (cl-xml-vocabularies/xsd::apply-white-space-facet datum type)
@@ -4394,7 +4406,7 @@
    a cast to a type derived by restriction holds `if the value satisfies
    the facets of the target type'. CAST-TO-SCHEMA-TYPE's atomic and union
    arms ask it; its list arm judges the lexical form through
-   XSD:VALIDATE-VALUE-AGAINST-TYPE, which asks the facet itself (internal record plan-0481)."
+   XSD:VALIDATE-VALUE-AGAINST-TYPE, which asks the facet itself (internal record of 2026-11-24)."
   (let* ((assertions (cl-xml-vocabularies/xsd:xsd-effective-assertions type))
          ;; judged only while the validator's hook is installed: one switch
          ;; for every door an assertion is judged through
@@ -4406,6 +4418,40 @@
       (eval-error :FORG0001 "cast as ~A: the value fails the assertion ~S"
                   (schema-type-label type) (cl-xml-vocabularies/xsd:xsd-assertion-test failed)))
     value))
+
+(defun %cast-patterns-hold-p (v parsed type)
+  "Do TYPE's pattern facets, every step's (XSD 1.1 Part 2 §4.3.4.2: ANDed),
+   hold for a cast of V that gave PARSED? The facet's own validator passes
+   every value that is no string, so a cast whose PARSED is none asks here:
+   spec:fn-40#casting-across-hierarchy “Casting across the type hierarchy”,
+   `If SV is an instance of xs:string or xs:untypedAtomic, check its value
+   against the pattern facet of TT'; and spec:fn-40#casting-within-branch
+   “Casting within a branch of the type hierarchy”, `the pattern is tested
+   against the canonical representation of the value' — an xs:decimal's,
+   XSD 1.1 Part 2 §3.3.3 decimal's canonical mapping, is its xs:string cast
+   (spec:fn-40#casting-numeric-to-string, decimalCanonicalMap), so an
+   integral value has no point. A float's or double's canonical form is not
+   its xs:string cast, and is not asked (internal record of 2026-12-04).
+
+   A STRING'S OWN FORM ALONE: spec:fn-40#casting-from-strings “Casting from
+   xs:string and xs:untypedAtomic”, `the lexical form is first checked
+   against the pattern' — and not the canonical form of the value it then
+   gives, which spec:fn-40#casting-across-hierarchy “Casting across the type
+   hierarchy”'s three steps would ask, read literally: that refuses
+   a literal the type's own lexical space holds, `1000.000' for a pattern
+   \\d{4}\\.\\d{3}, and with it the typed value of a node validated against
+   that type (XSLT30TS as-1803)."
+  (let ((patterns (loop for current = type then (cl-xml-vocabularies/xsd:xsd-type-base current)
+                        while (typep current 'cl-xml-vocabularies/xsd:xsd-atomic-type)
+                        when (cdr (assoc :pattern (cl-xml-vocabularies/xsd:xsd-atomic-type-validators current)))
+                          collect it))
+        (value (xt:unwrap parsed)))
+    (flet ((holds (s) (every (lambda (p) (funcall p s)) patterns)))
+      (cond ((or (null patterns) (stringp value)) t)
+            ((stringp (xt:unwrap v))
+             (holds (string-trim '(#\Space #\Tab #\Newline #\Return) (xt:unwrap v))))
+            (t (or (not (rationalp value))
+                   (holds (cl-xml-vocabularies/fn::to-xpath-string parsed))))))))
 
 (defun cast-to-schema-type (v type)
   "Cast V to the user-defined schema TYPE: parse in the built-in
@@ -4491,7 +4537,7 @@
   (when (typep type 'cl-xml-vocabularies/xsd:xsd-union-type)
     (return-from cast-to-schema-type
       ;; the union's own assertions facet over the active member's value
-      ;; (XSD 1.1 Part 2 §4.3.13.3; internal record plan-0481)
+      ;; (XSD 1.1 Part 2 §4.3.13.3; internal record of 2026-11-24)
       (%cast-assertions-hold (cast-to-union-type v type) type)))
   ;; the qualified names: no lexical parser, a namespace context instead
   (when (cl-xml-vocabularies/xsd:type-derived-from-qname-or-notation-p type)
@@ -4515,6 +4561,10 @@
           (eval-error :FORG0001 "cast as ~A: value ~A violates ~S"
                       (schema-type-label type)
                       (cl-xml-vocabularies/fn:message-value (xt:unwrap parsed)) kind)))
+      ;; the pattern, of what the facet's validator does not see (internal record of 2026-12-04)
+      (unless (%cast-patterns-hold-p v parsed type)
+        (eval-error :FORG0001 "cast as ~A: ~A does not match its pattern"
+                    (schema-type-label type) (cl-xml-vocabularies/fn:message-value v)))
       ;; The WRAPPED value is the result: it carries the built-in
       ;; ancestor's type identity, which is what downstream comparisons
       ;; and instance-of tests read -- PLUS, since item 18 (section 13,
@@ -4523,7 +4573,7 @@
       ;; string-derived type stays usable wherever an xs:string is
       ;; wanted); the schema type is what lets `instance of my:t` and
       ;; `as="my:t"` answer at all. The assertions facet first: $value is
-      ;; the nearest built-in's value PARSED holds (internal record plan-0481).
+      ;; the nearest built-in's value PARSED holds (internal record of 2026-11-24).
       (stamp-schema-type (%cast-assertions-hold parsed type) type))))
 
 (defun cast-to-union-type (v type)
@@ -4703,7 +4753,7 @@
    type. An array or a map is itself; a JNode is taken by its content, which
    is all the coercion rules do beyond that for either type
    (%SPLICE-JNODES-FOR-ITEM-TYPE). The one door of cast, castable and the CSV
-   output method's input (CSV-INPUT). Until internal record plan-0748 nothing was coerced, and
+   output method's input (CSV-INPUT). Until internal record of 2026-12-04 nothing was coerced, and
    `jtree([1]) cast as array(*)' was XPTY0004."
   (let ((items (instance-of-items val)))
     (if (%jnode-coercion-due-p items)
@@ -4801,7 +4851,7 @@
    type (`if T is a valid CastTarget')? A generalized atomic type is one but
    for the three of spec:xpath-40#id-cast “Cast”, `the target type cannot be
    xs:NOTATION, xs:anySimpleType, or xs:anyAtomicType'; an array, a map and a
-   record type are. Until internal record plan-0748 the three were tried, and `[<a/>] cast as
+   record type are. Until internal record of 2026-12-04 the three were tried, and `[<a/>] cast as
    array(xs:anyAtomicType)' was the static XPST0080, through `castable' too."
   (or (member (car item-type) '(:array-test :map-test))
       ;; a recursive named one too (2026-10-19)
@@ -5180,7 +5230,7 @@
 
    F&O 18.1.2.3 is a SELECTION where 18.1.2.4 is not, and until
    2026-10-28 that difference was read as the reason these two casts
-   answered differently above 2^63; since internal record plan-0023 both answer the
+   answered differently above 2^63; since internal record of 2026-10-28 both answer the
    exact value, NUMERIC-CAST-TO-INTEGER truncating the same rational
    this returns. 18.1.2.3: \"If ST is
    xs:float or xs:double, then TV is the xs:decimal value, WITHIN THE
@@ -5232,7 +5282,7 @@
    that exact truncation — no string, no widening, no bound.
 
    REVERSED 2026-10-28 (David, \"go ahead with the exact expansion\";
-   internal record plan-0023, answering internal record plan-0017 R3). From 02aa07ad (2026-08-28) until
+   internal record of 2026-10-28, answering internal record of 2026-10-27 R3). From 02aa07ad (2026-08-28) until
    then, a float above 2^63 took the SHORTEST round-trip representative,
    as SaxonC did (1e30 gave 10^30), on the reading that once nothing is
    discarded the sentence leaves the representative unchosen, and on
@@ -5243,7 +5293,7 @@
    is exactly equal to the mantissa times 2 to the power of the unbiased
    exponent\"). The integer cast and FLOAT-TO-EXACT-DECIMAL now read the
    same exact rational, so xs:integer(D) = xs:integer(xs:decimal(D)) =
-   D idiv 1 for every finite D (internal record plan-0023 H3); before, the cast alone
+   D idiv 1 for every finite D (internal record of 2026-10-28 H3); before, the cast alone
    disagreed. Pinned by test-xquery-reader-gd2-05-integer-cast-exact.
 
    NaN and ±INF never reach the arithmetic: they arrive as the keywords
@@ -5462,14 +5512,14 @@
   ;; An array or a map TARGET (XPath 4.0) takes its operand whole: there
   ;; is nothing to atomize first (CAST-TO-ARRAY-TYPE, 2026-10-12); nor a
   ;; RECORD target (CAST-TO-RECORD-TYPE, 2026-10-14).
-  ;; THE TARGET'S NAME BEFORE THE OPERAND (internal record plan-0429): a name that names no
+  ;; THE TARGET'S NAME BEFORE THE OPERAND (internal record of 2026-11-23): a name that names no
   ;; type is a STATIC error (spec:xpath-40#id-matching-item “Item Types”,
   ;; XPST0051; spec:xpath-31#id-cast “Cast”, XQST0052), owed whatever the
   ;; operand is — until then a map operand's FOTY0013 came first (QT4
   ;; castable-record-906), where `cast as' already judged the name first.
   (when (eq (car (second single-type-ir)) :atomic-type)
     (extract-single-type single-type-ir))
-  ;; UNDER 4.0 ATOMIZING IS PART OF THE QUESTION (internal record plan-0748): the cast below
+  ;; UNDER 4.0 ATOMIZING IS PART OF THE QUESTION (internal record of 2026-12-04): the cast below
   ;; atomizes, and its failure answers false. spec:xpath-40#id-castable
   ;; “Castable”: `An error that occurs while atomizing the operand of a
   ;; castable expression now results in the expression returning false, not in
@@ -5505,23 +5555,92 @@
    floating-point-overflow and floating-point-underflow on these
    coercions; we catch them and return the spec-correct value.
 
-   Used by xs:double constructor."
-  (handler-case (coerce n 'double-float)
-    (floating-point-overflow ()
-      (if (and (numberp n) (minusp n)) :-inf :+inf))
+   Used by xs:double constructor. A rational (an integer or decimal, or
+   PARSE-XNUM's integer of an integral lexical form) is rounded by xnum's
+   own RATIONAL-TO-FLOAT, not the host's COERCE (internal record of 2026-12-08, decision of 2026-12-08)."
+  (if (rationalp n)
+      (xn:rational-to-float n 'double-float)
+      ;; a float: widened, and an infinity or NaN it is (or an overflow)
+      ;; is the engine's by XN:WITH-HOST-FLOAT, not a caught trap (internal record of 2026-12-09)
+      (handler-case (xn:with-host-float (coerce n 'double-float))
+        (floating-point-underflow ()
+          (if (and (numberp n) (minusp n)) -0.0d0 0d0)))))
+
+(nav:define-reading-switch :float-narrowing
+  :languages (:xpath :xquery :xslt)
+  :values (:nearest :truncate)
+  :bundles (:default :nearest :strict-text :truncate :suite-compatible :nearest)
+  :departs (:nearest)
+  :sections ((:fn-31 "casting-to-float") (:fn-40 "casting-to-float"))
+  :read-at :run
+  :sites ("CL-XML-VOCABULARIES/EVAL::SAFE-COERCE-TO-SINGLE")
+  :governs "the 19 QT3/QT4 case runs internal record of 2026-12-08 found expecting nearest (CastAs206, predicates-11, predicatesns-11, cbcl-distinct-values-002b/-002c, cbcl-duplicate-values-002c, xs-float-005/-006, extvardeclwithtype-6, casthcds8/10, schema-import-5/9/13/17/25)"
+  :doc "An xs:double VALUE cast to xs:float (`cast as', xs:float(), through APPLY-XS-CONSTRUCTOR's
+   xs:float arm). :NEAREST (decisions of 2026-12-08, 2026-12-08: `Nearest is reasonable and the more conventional
+   choice'): IEEE round to nearest, ties to even — what the W3C suites expect. :TRUNCATE: F&O 3.1
+   §19.1.2.1's own arithmetic, `This is integer division (in effect, the binary value of the
+   mantissa is truncated on the right)', E > 104 INF and E < -149 a signed zero, with m × 2^e read
+   as the odd mantissa (TRUNCATE-DOUBLE-TO-FLOAT; internal record of 2026-12-08). Arithmetic on floats
+   (ARITHMETIC-RESULT-IN-OPERAND-TYPE) is IEEE arithmetic, not a cast, and is not governed.")
+
+(defun truncate-double-to-float (d)
+  "F&O 3.1 §19.1.2.1 (F&O 4.0's Casting to xs:float, spec:fn-40#casting-to-float, word for word), a finite xs:double D cast to xs:float
+   by the text's arithmetic: D = m × 2^e with m odd (the representation with the largest e, the
+   one reading under which every float survives a round trip through xs:double; internal record of 2026-12-08 Q3);
+   when |m| > 2^24 - 1 it is divided by 2^N, N the least that brings it in range, `This is
+   integer division (in effect, the binary value of the mantissa is truncated on the right)',
+   and e increased by N; `if E exceeds 104 … INF or -INF depending on the sign of M'; `if E is
+   less than -149 … positive or negative zero'; otherwise M × 2^E, exact. Signed zeros pass
+   through; INF and NaN never reach here. :+INF / :-INF as SAFE-COERCE-TO-SINGLE answers them."
+  (if (zerop d)
+      (if (minusp (float-sign d)) -0.0f0 0.0f0)
+      (let* ((r (rational d))
+             (a (abs r))
+             (m (if (integerp a) a (numerator a)))
+             (e (if (integerp a) 0 (- 1 (integer-length (denominator a))))))
+        (let ((z (1- (integer-length (logand m (- m)))))) ; m's trailing zeros: make it odd
+          (setf m (ash m (- z)) e (+ e z)))
+        (when (> m (1- (expt 2 24)))
+          (let ((n (- (integer-length m) 24)))
+            (setf m (ash m (- n)) e (+ e n))))
+        (cond ((> e 104) (if (minusp r) :-inf :+inf))
+              ((< e -149) (if (minusp r) -0.0f0 0.0f0))
+              (t (xn:rational-to-float (* (if (minusp r) (- m) m) (expt 2 e)) 'single-float))))))
+
+(defun nearest-single (n)
+  "N coerced to single-float by IEEE round to nearest, ties to even — :FLOAT-NARROWING's
+   :NEAREST — or :+INF / :-INF / a signed zero where single-float's range is left. Pure."
+  ;; past the range ±INF by XN:WITH-HOST-FLOAT, not a caught trap (internal record of 2026-12-09)
+  (handler-case (xn:with-host-float (coerce n 'single-float))
     (floating-point-underflow ()
-      (if (and (numberp n) (minusp n)) -0.0d0 0d0))))
+      (if (and (numberp n) (minusp n)) -0.0 0.0))))
 
 (defun safe-coerce-to-single (n)
   "Coerce N to single-float with the same IEEE-754 / spec
    semantics as safe-coerce-to-double. xs:float has the smaller
    single-float range, so 1.1234E99 (well within double range)
-   overflows single — caller renders the result as ±Infinity."
-  (handler-case (coerce n 'single-float)
-    (floating-point-overflow ()
-      (if (and (numberp n) (minusp n)) :-inf :+inf))
-    (floating-point-underflow ()
-      (if (and (numberp n) (minusp n)) -0.0 0.0))))
+   overflows single — caller renders the result as ±Infinity. A rational
+   goes straight to the float by xnum's RATIONAL-TO-FLOAT (F&O 3.1
+   19.1.2.1: a decimal or integer is cast `(SV cast as xs:string)', one
+   rounding; internal record of 2026-12-08, decision of 2026-12-08).
+   A double is narrowed as the reading switch :FLOAT-NARROWING says (internal record of 2026-12-09, decisions of 2026-12-08,
+   2167): :NEAREST, the default, by COERCE (IEEE nearest, ties to even; NEAREST-SINGLE);
+   :TRUNCATE, the strict-text bundle's, by F&O 3.1 §19.1.2.1's arithmetic
+   (TRUNCATE-DOUBLE-TO-FLOAT). Read here at run time, from the profile the API door bound: a
+   cast reaches this door from every compiled form of `cast as' and xs:float(), and the doors
+   keep the run's profile the compiled one's (a prepared stylesheet refuses another). The
+   reading decides — and says so — only where the two narrowings differ: both are pure, so
+   where a notice could be said the double is narrowed both ways and compared (internal record of 2026-12-09,
+   decision of 2026-12-09)."
+  (cond ((rationalp n)
+         (xn:rational-to-float n 'single-float))
+        ((and (typep n 'double-float)
+              (nav:reading-decides :float-narrowing :truncate
+                                   (lambda () (not (eql (truncate-double-to-float n)
+                                                        (nearest-single n))))))
+         (truncate-double-to-float n))
+        (t
+         (nearest-single n))))
 
 (defun validate-xs-builtin-or-error (type-name value)
   "Validate VALUE against xs:TYPE-NAME's compiled facet validators
@@ -5760,7 +5879,8 @@
                        (xn:make-xpath-decimal (rational n))))))))))
     ;; xs:float
     ((string= type-name "float")
-     (let ((n (val-to-number val)))
+     ;; a lexical form read straight to the float (internal record of 2026-12-08)
+     (let ((n (val-to-float-number val)))
        (cond ((xn:nan-p n) (xt:make-typed-value :type :float :value :nan))
              ((xn:infinite-p n) (xt:make-typed-value :type :float :value (xt:unwrap n)))
              ((numberp n)
@@ -5902,13 +6022,14 @@
                           ;; only the registry made every
                           ;; `xs:QName('my:local')` an FONS0004.
                           ;;
-                          ;; NAV:RESOLVE-NAME-TEST-PREFIX is the same
-                          ;; resolver the name-test path uses; this was
-                          ;; the last site still asking the registry
-                          ;; directly.
-                          (or (nav:resolve-name-test-prefix prefix nil)
-                              (let ((pkg (cl-xml-xmlns:find-prefix-package prefix)))
-                                (and pkg (cl-xml-xmlns:find-namespace-uri pkg)))
+                          ;; NAV:RESOLVE-LEXICAL-QNAME-PREFIX: in a
+                          ;; stylesheet, the namespaces in scope on the
+                          ;; expression's own element and nothing else —
+                          ;; neither the stylesheet-wide union nor the
+                          ;; registry; elsewhere the name-test resolver,
+                          ;; then (:REGISTRY) the registered vocabulary
+                          ;; prefixes, as before (internal record of 2026-12-13).
+                          (or (nav:resolve-lexical-qname-prefix prefix :registry t)
                               (eval-error :FONS0004
                                           "xs:QName: no namespace binding for prefix ~S"
                                           prefix))
@@ -5963,7 +6084,7 @@
    default an extension may register over (src/xquery/eval.lisp's :try,
    which cl-xml-vocabularies/xquery-update's EVAL-XQUF-TRY takes), so a
    reload of the core file after the extension leaves the extension's
-   entry where it was. Until internal record plan-0348 (decision 569) the reload put
+   entry where it was. Until internal record of 2026-11-17 (decision of 2026-11-17) the reload put
    EVAL-TRY back, and XQUF 3.0 §7.5's try clause lost its updates."
   (check-type head keyword)
   (when (or replace (null (gethash head *ir-extension-forms*)))
@@ -6016,8 +6137,8 @@
         (eval-path (list ir) env))))
 
 (defun eval-logical-ir (ir env)
-  "(:and A B) / (:or A B), in EVERY mode by one rule (decision 1269, David
-   2026-12-04; internal record plan-0743): left to right, A's effective boolean value first,
+  "(:and A B) / (:or A B), in EVERY mode by one rule (decision of 2026-12-04, David
+   2026-12-04; internal record of 2026-12-04): left to right, A's effective boolean value first,
    and B not evaluated at all when A decides — `false and <error>' is false,
    `true or <error>' true, `false and <a recursion that never ends>' false.
 
@@ -6035,19 +6156,20 @@
    (spec:xpath-31#id-handling-dynamic “Handling Dynamic Errors”: `expr1 and
    expr2 may return the value false if either operand returns false, or
    may raise a dynamic error if either operand raises'), and until
-   internal record plan-0743 this engine RAISED there, evaluating both operands (the
-   documented :and-false / :or-true law of engine-gaps). Decision 1269
+   internal record of 2026-12-04 this engine RAISED there, evaluating both operands (the
+   documented :and-false / :or-true law of engine-gaps). Decision of 2026-12-04
    chose the short-circuit for 3.1 too, so that one rule holds and a
    stylesheet that guards its right operand by its left runs here as on
-   Saxon-HE (XT-Speedo's xquery-lexer-test, internal record plan-0729 F2: `count($xq-token)
+   Saxon-HE (XT-Speedo's xquery-lexer-test, internal record of 2026-12-03 F2: `count($xq-token)
    eq 1 and $xq-token/@class eq 'whitespace''). An error in A is raised in
    every mode: B never rescues it."
+  ;; an operand that is a path asks only whether it is empty (EBV-OF-IR,
+  ;; internal record of 2026-12-07)
   (let* ((and-p (eq (car ir) :and))
-         (first (xt:xpath-effective-boolean-value (eval-xpath-ir (second ir) env))))
+         (first (ebv-of-ir (second ir) env #'xt:xpath-effective-boolean-value)))
     (cond ((and and-p (not first)) :false)
           ((and (not and-p) first) :true)
-          (t (xt:xpath-bool (xt:xpath-effective-boolean-value
-                             (eval-xpath-ir (third ir) env)))))))
+          (t (xt:xpath-bool (ebv-of-ir (third ir) env #'xt:xpath-effective-boolean-value))))))
 
 (defun static-prefix-bound-p (prefix env)
   "Does PREFIX name a namespace in the static context of ENV? Either source
@@ -6636,6 +6758,11 @@
                      ((eq (car form) :default-element-namespace)
                       (let ((nav:*default-element-namespace* (second form)))
                         (walk (third form) bound)))
+                     ;; the language stamp: its names resolve in the
+                     ;; language it names (decision of 2026-12-04)
+                     ((eq (car form) :xpath-language-version)
+                      (let ((ck:*language-version* (second form)))
+                        (walk (third form) bound)))
                      ;; an XPath 4.0 namespace prolog's stamp (2026-10-18):
                      ;; its declarations open their scope for the walk, as
                      ;; the evaluator's :IN-SCOPE-NAMESPACES arm opens it
@@ -6692,7 +6819,7 @@
    (EVAL-IR-WITH-ENVIRONMENT) and by XQuery for a query body and each
    declared function (XQ::EVAL-MODULE-1), in the scope each runs in: the
    namespaces, functions and in-scope schemas they are evaluated under.
-   Added 2026-10-09 (Q1). Since internal record plan-0087 S4 a FORM whose names resolve is
+   Added 2026-10-09 (Q1). Since internal record of 2026-11-05 S4 a FORM whose names resolve is
    asked STATIC-CHECK-BUILTIN-ARGUMENTS too: a built-in call's argument
    that is certainly a type error is raised here, evaluated or not."
   (multiple-value-bind (unresolved scope-env namespaces default-element-namespace)
@@ -6708,12 +6835,12 @@
             (nav:*default-element-namespace* default-element-namespace))
         (refuse-unresolved-name unresolved scope-env resolve-constructor-name)))
     ;; the names resolve: a built-in's argument that no value of its
-    ;; inferred type survives is refused here too (internal record plan-0087 S4)
+    ;; inferred type survives is refused here too (internal record of 2026-11-05 S4)
     (static-check-builtin-arguments form env)))
 
 (DEFUN EVAL-XPATH-IR (IR ENV)
   "Evaluate an XPath IR s-expression in ENV.
-   Every node is one step of the evaluation's meter (internal record plan-0459)."
+   Every node is one step of the evaluation's meter (internal record of 2026-11-22)."
   (NAV:METER-TICK)
   (COND ((NULL IR) NIL) ((NUMBERP IR) IR) ((STRINGP IR) IR) ((EQ IR T) T)
         ((NOT (CONSP IR)) (EVAL-ERROR "unexpected atom in IR: ~S" IR))
@@ -6771,6 +6898,15 @@
            ;; take it through FN:STATIC-BASE-LOCAL-PATH / -URI-STRING.
            (:STATIC-BASE-URI
             (CL-XML-VOCABULARIES/FN:WITH-XPATH-CONTEXT (:XSLT-BASE-URI (SECOND IR))
+              (EVAL-XPATH-IR (THIRD IR) ENV)))
+           ;; The XPath LANGUAGE VERSION the expression was written in: an
+           ;; XSLT region's, in a stylesheet whose regions differ
+           ;; (XSLT::ELEMENT-LANGUAGE-VERSION, decision of 2026-12-04). The same
+           ;; scalar LET-rebind as the arms above. Not XQuery's module
+           ;; wrapper (:LANGUAGE-VERSION V MODULE), which EVAL-S-XQUERY
+           ;; evaluates.
+           (:XPATH-LANGUAGE-VERSION
+            (LET ((CK:*LANGUAGE-VERSION* (SECOND IR)))
               (EVAL-XPATH-IR (THIRD IR) ENV)))
            (:VARIABLE
             ;; NAV:RESOLVE-LEXICAL-QNAME — a reference written `$b:v`
@@ -6854,7 +6990,7 @@
            ;; sequences; true if any pair satisfies the corresponding
            ;; value comparison (§3.7.1). One arm, EVAL-GENERAL-COMPARISON-IR,
            ;; which also reads an operand the predicate hoist lifted out of
-           ;; a filter's candidate loop already atomized (internal record plan-0651 R1).
+           ;; a filter's candidate loop already atomized (internal record of 2026-11-30 R1).
            ((:= :/= :< :<= :> :>=) (eval-general-comparison-ir ir env))
            ;; Value comparisons (eq, ne, lt, le, gt, ge)
            ((:EQ :NE :LT :LE :GT :GE)
@@ -6896,7 +7032,7 @@
             ;; 4.0 the operands are coerced (spec:xpath-40#id-range-expressions “Range Expressions”),
             ;; coercion relabels a whole xs:decimal as xs:integer, and
             ;; ATOMIZE-FOR-RANGE asks RELABELED-INTEGER: there it is 1, 2
-            ;; (internal record plan-0434, decision 704). The untypedAtomic
+            ;; (internal record of 2026-11-22, decision of 2026-11-20). The untypedAtomic
             ;; step is ATOMIZE-FOR-RANGE's — §3.4.1 @range-casts-untyped casts it to
             ;; xs:integer, where §3.5 arithmetic casts to xs:double; this
             ;; clause rode on the arithmetic atomizer until 2026-09-11,
@@ -6933,7 +7069,7 @@
            ;; the right operand is not evaluated when the left decides —
            ;; required with XPath 1.0 compatibility (XPath 3.1 §3.8) and
            ;; under :4.0 (spec:xpath-40#id-logical-expressions “Logical Expressions”), chosen for
-           ;; XPath 3.1 too by decision 1269 (internal record plan-0743), where the base
+           ;; XPath 3.1 too by decision of 2026-12-04 (internal record of 2026-12-04), where the base
            ;; raised (EVAL-LOGICAL-IR).
            ((:OR :AND) (eval-logical-ir ir env))
            (:IF (EVAL-IF-EXPRESSION IR ENV))
@@ -6952,7 +7088,7 @@
             (XT:XPATH-BOOL
               (CHECK-INSTANCE-OF (EVAL-XPATH-IR (SECOND IR) ENV) (THIRD IR))))
            ;; a tree of unions of nameless child and attribute steps in one
-           ;; walk of each axis (EVAL-UNION-IR, internal record plan-0701 R2)
+           ;; walk of each axis (EVAL-UNION-IR, internal record of 2026-12-02 R2)
            (:UNION (eval-union-ir ir env))
            (:INTERSECT
             (LET ((A (AS-SEQUENCE (EVAL-XPATH-IR (SECOND IR) ENV)))
@@ -6983,9 +7119,9 @@
            ;; extension table: 2026-10-12 (Y4b), it was registered there
            ;; and the manifest said 74 where this CASE dispatched 72.
            ;; …and spec:xpath-40#id-with-expression “The but with
-           ;; Operator”, `A but with B' (internal record plan-0209 S2): the XPath 4.0
+           ;; Operator”, `A but with B' (internal record of 2026-11-12 S2): the XPath 4.0
            ;; operator heads share one arm, EVAL-XPATH-40-OPERATOR; `E
-           ;; coerce as T' (spec:xpath-40#id-coerce, internal record plan-0329 S2) too
+           ;; coerce as T' (spec:xpath-40#id-coerce, internal record of 2026-11-16 S2) too
            ((:PIPELINE :BUT-WITH :COERCE) (eval-xpath-40-operator ir env))
            (:QNAME-LITERAL (eval-qname-literal ir))
            ;; XPath 3.1: `map{k:v, ...}` — build a hash-table-backed map.
@@ -7008,7 +7144,7 @@
              ;; in *XPATH-AXIS-KEYWORDS* and in the step evaluator, but
              ;; not in the one list that decides a head is an axis.
              :NAMESPACE
-             ;; XPath 4.0's item axis (internal record plan-0197), here for the same reason
+             ;; XPath 4.0's item axis (internal record of 2026-11-12), here for the same reason
              :ITEM)
             ;; …unless IR is a computed namespace constructor, which
             ;; shares the head (EVAL-AXIS-HEAD-FORM).
@@ -7056,6 +7192,17 @@
   (or (typep d 'cl-xml-vocabularies/datetime:xpath-year-month-duration)
       (typep d 'cl-xml-vocabularies/datetime:xpath-day-time-duration)))
 
+(defun duration-factor-exact (value)
+  "A finite duration scale factor VALUE as an exact rational: a float at
+   its EXACT value, CL:RATIONAL — 1e-1 is 3602879701896397/2^55,
+   0.1000000000000000055511151231257827... — never RATIONALIZE's simplest
+   rational within the float's precision (1/10), which is not the value
+   the xs:double holds (internal record of 2026-12-08, decision of 2026-12-08). The exact product or
+   quotient is then rounded once, as decimal division rounds
+   (TM:ROUND-TO-DECIMAL-DIVISION, decision of 2026-12-08): no float reaches a
+   duration's seconds."
+  (if (floatp value) (rational value) value))
+
 (defun duration-scale-factor (n op)
   "The scale factor for duration multiply/divide, with the spec's
    rules for the degenerate cases.
@@ -7091,8 +7238,9 @@
            (eval-error :FODT0002 "duration multiplied by an infinite factor")))
       ((and (eq op :divide) (zerop value))
        (eval-error :FODT0002 "duration divided by zero"))
-      ;; Exact operands stay exact; only inexact ones stay inexact.
-      (t value))))
+      ;; Exact operands stay exact; a float is taken at its exact value
+      ;; (DURATION-FACTOR-EXACT, internal record of 2026-12-08).
+      (t (duration-factor-exact value)))))
 
 (defun duration-arithmetic-result (d)
   "D, the result of duration arithmetic — op:add-yearMonthDurations,
@@ -7132,12 +7280,15 @@
                 "only xs:yearMonthDuration and xs:dayTimeDuration can be scaled"))
   (let ((f (duration-scale-factor factor op)))
     (if (eq f :zero)
-        (cl-xml-vocabularies/datetime:duration-multiply dur 0)
+        (cl-xml-vocabularies/datetime:duration-multiply dur 0 #'tm:round-to-decimal-division)
         (duration-arithmetic-result
          (handler-case
+             ;; the seconds as decimal division rounds them (internal record of 2026-12-08)
              (if (eq op :divide)
-                 (cl-xml-vocabularies/datetime:duration-divide-by-number dur f)
-                 (cl-xml-vocabularies/datetime:duration-multiply dur f))
+                 (cl-xml-vocabularies/datetime:duration-divide-by-number
+                  dur f #'tm:round-to-decimal-division)
+                 (cl-xml-vocabularies/datetime:duration-multiply
+                  dur f #'tm:round-to-decimal-division))
            (xpath-evaluation-error (e) (error e))
            (error () (eval-error :FODT0002 "duration overflow")))))))
 
@@ -7374,10 +7525,13 @@
                  (tb (if (%float-special-operand-p raw-b) :float (xt:xpath-type-of b))))
              (and (or (eq ta :float) (eq tb :float))
                   (not (eq ta :double)) (not (eq tb :double)))))
-      ;; a finite xs:float is a bare single-float; a special, a typed value
-      (if (floatp result)
-          (coerce result 'single-float)
-          (xt:make-typed-value :type :float :value result))
+      ;; a finite xs:float is a bare single-float; a special, a typed value —
+      ;; a double past the float's range narrowed to ±INF by XN:WITH-HOST-FLOAT
+      ;; (internal record of 2026-12-09), where the trap signalled
+      (let ((narrowed (if (floatp result) (xn:with-host-float (coerce result 'single-float)) result)))
+        (if (floatp narrowed)
+            narrowed
+            (xt:make-typed-value :type :float :value narrowed)))
       result))
 
 (defmacro define-arithmetic-arm (name op &key (error-op op) binary unary refuse doc)
@@ -7575,8 +7729,13 @@
           ;; disagreed with this engine and turned out to be right.
           ((and (rationalp (xt:unwrap a)) (rationalp (xt:unwrap b)))
            (truncate (xt:unwrap a) (xt:unwrap b)))
-          (t (truncate (/ (coerce a 'double-float)
-                          (coerce b 'double-float)))))))
+          ;; a rational rounded by the engine (internal record of 2026-12-08); one it
+          ;; promotes past the range is INF, which the arms above decide
+          (t (let ((pa (xn:promote-to-float a 'double-float))
+                   (pb (xn:promote-to-float b 'double-float)))
+               (if (or (keywordp pa) (keywordp pb))
+                   (%idiv-values pa pb)
+                   (truncate (/ pa pb))))))))
 
 (define-arithmetic-arm eval-idiv :idiv
   :binary %idiv-values
@@ -7644,34 +7803,36 @@
    +1.7% — the measurement that found this door.
 
    THE GUARD is everything ENV-RESOLVE-FUNCTION reads: the environment's
-   NAMESPACE-PACKAGES, the dynamic NAV:*STATIC-NAMESPACE-BINDINGS*, and
-   CK:*LANGUAGE-VERSION* (the 4.0 gate) — the two alists compared by
-   content (EQ, else EQUAL: both are rebuilt per evaluation, and an EQ-only
-   guard refused nearly every hit, internal record plan-0636 R1), the version by EQ
-   (CALL-SITE-MEMO-HIT). Declared functions (xsl:function, XQuery) are NOT in the
+   NAMESPACE-PACKAGES, the dynamic NAV:*STATIC-NAMESPACE-BINDINGS*, the
+   environment's own NAMESPACE-BINDINGS (ENV-BINDINGS: an XQuery prolog's,
+   an API caller's, which FUNCTION-PREFIX-NAMESPACE asks first since
+   internal record of 2026-12-06) and CK:*LANGUAGE-VERSION* (the 4.0 gate) — the three alists
+   compared by content (EQ, else EQUAL: they are rebuilt per evaluation,
+   and an EQ-only guard refused nearly every hit, internal record of 2026-11-29 R1), the
+   version by EQ (CALL-SITE-MEMO-HIT). Declared functions (xsl:function, XQuery) are NOT in the
    entry: RESOLVE-DECLARED-FUNCTION is still asked on every call, before
    this, so a declaration still shadows a built-in in every context."
-  packages bindings version
+  packages bindings env-bindings version
   fn-sym admitted-p context-plan conventions display-name shortcut-p
   ;; NIL, or the function that takes this built-in's first argument as
   ;; octets (*OCTET-INPUT-FUNCTIONS*)
   octet-fn
   ;; NIL, or (TABLE . ANSWER): EXTENSION-FUNCTION-P asked while
-  ;; *FN-ARG-CONVENTIONS* was TABLE (CALL-SITE-EXTENSION-P, internal record plan-0608)
+  ;; *FN-ARG-CONVENTIONS* was TABLE (CALL-SITE-EXTENSION-P, internal record of 2026-11-28)
   (extension-memo nil)
   ;; what converts the call's arguments (BUILTIN-CONVERTER): the ledger
-  ;; asked only for a builtin the census has a row for (internal record plan-0488)
+  ;; asked only for a builtin the census has a row for (internal record of 2026-11-23)
   (converter #'convert-fn-args :type function)
   ;; NIL, or (ARITY . PLANS): FN-DECLARED-ARG-PLANS at the arity of the
   ;; site's last call, kept here so no call reads the symbol's plist
-  ;; (CALL-SITE-DECLARED-ARG-PLANS, internal record plan-0598)
+  ;; (CALL-SITE-DECLARED-ARG-PLANS, internal record of 2026-11-27)
   (arg-plans nil)
   ;; NIL, or (ARITY . PLAN): BUILTIN-RESULT-PLAN at the arity of the site's
-  ;; last call under 4.0 (CALL-SITE-RESULT-PLAN, internal record plan-0608)
+  ;; last call under 4.0 (CALL-SITE-RESULT-PLAN, internal record of 2026-11-28)
   (result-plan-memo nil))
 
 (defvar *call-site-memo*
-  (make-hash-table :test 'eq :synchronized t :weakness :key)
+  (host:make-hash-table* :test 'eq :synchronized t :weakness :key)
   "Call IR (NAME . ARGS), by identity -> its CALL-SITE. Weak on the key,
    like *XSL-FUNCTION-MEMO*, so an expression's entries go when its IR
    does; synchronized because one compiled expression can run on several
@@ -7681,7 +7842,7 @@
 (defvar *call-site-memo-front* (make-array 9 :initial-element nil)
   "*CALL-SITE-MEMO*'s last eight answers (%MEMO-FRONT-GET), read before the
    table: a weak table is synchronized, so every read took the system lock —
-   7% to 9% of a transform that calls functions (internal record plan-0676 R8). Holds its
+   7% to 9% of a transform that calls functions (internal record of 2026-11-30 R8). Holds its
    eight keys and values strongly, which the weak table does not.")
 
 (defun %memo-front-put (front table key value)
@@ -7702,7 +7863,7 @@
    reads TABLE and keeps what it found. Each entry is replaced whole, so a
    thread reads an entry or its successor, never half of one; the caller's
    own guard on VALUE (CALL-SITE-MEMO-HIT's, RESOLVE-XSL-FUNCTION's) is
-   unchanged (internal record plan-0676 R8)."
+   unchanged (internal record of 2026-11-30 R8)."
   (declare (type simple-vector front))
   (dotimes (k 8)
     (let ((e (svref front k)))
@@ -7761,18 +7922,18 @@
           (values octets start end node))))))
 
 (defun call-site-memo-hit (ir env)
-  "The CALL-SITE *CALL-SITE-MEMO* holds for the call IR, when the three
-   things resolution read still say the same (the CALL-SITE guard); else
+  "The CALL-SITE *CALL-SITE-MEMO* holds for the call IR, when the four
+   things resolution read (three until internal record of 2026-12-06) still say the same (the CALL-SITE guard); else
    NIL. The one owner of that test: CALL-SITE-RESOLUTION asks it before
    resolving, and EVAL-FUNCTION-CALL asks it before judging the call's
    argument list (2026-10-12, PR2).
 
-   THE TABLES BY CONTENT (internal record plan-0636 R1, decision 1072): the package table
+   THE TABLES BY CONTENT (internal record of 2026-11-29 R1, decision of 2026-11-29): the package table
    and the namespace bindings are alists of prefix and URI strings (a
    prefix NIL, or ENV-RESOLVE-FUNCTION's (:uri U)), so two that are EQUAL
    resolve every name alike. Both are rebuilt per evaluation, so an EQ
    guard refused nearly every hit: 1,786,972 of 1,803,113 in
-   XT-Speedo's map-wordmap4-1 (internal record plan-0636 S1; internal record plan-0621 F3), each then
+   XT-Speedo's map-wordmap4-1 (internal record of 2026-11-29 S1; internal record of 2026-11-29 F3), each then
    resolving the name again and making a CALL-SITE. EQ first, EQUAL only
    when that fails; the version stays by identity (a keyword)."
   (let ((site (%memo-front-get *call-site-memo-front* *call-site-memo* ir)))
@@ -7782,6 +7943,11 @@
                (equal (call-site-packages site) packages)))
          (or (eq (call-site-bindings site) nav:*static-namespace-bindings*)
              (equal (call-site-bindings site) nav:*static-namespace-bindings*))
+         ;; …and the environment's own bindings, which FUNCTION-PREFIX-
+         ;; NAMESPACE asks first (internal record of 2026-12-06)
+         (let ((own (environment-namespace-bindings env)))
+           (or (eq (call-site-env-bindings site) own)
+               (equal (call-site-env-bindings site) own)))
          (eq (call-site-version site) ck:*language-version*)
          (fboundp (call-site-fn-sym site))
          site)))
@@ -7797,6 +7963,7 @@
                 (%make-call-site
                  :packages (environment-namespace-packages env)
                  :bindings nav:*static-namespace-bindings*
+                 :env-bindings (environment-namespace-bindings env)
                  :version ck:*language-version*
                  :fn-sym fn-sym
                  :admitted-p (multiple-value-bind (admitted decided)
@@ -7810,12 +7977,14 @@
                  :display-name (function-name-for-message name)
                  :octet-fn (cdr (assoc fn-sym *octet-input-functions*))
                  :converter (builtin-converter fn-sym)
-                 ;; TRY-FOR-EXPRESSION-SHORTCUT acts on these six local
+                 ;; TRY-FOR-EXPRESSION-SHORTCUT acts on these nine local
                  ;; names and on nothing else (slice and
-                 ;; starts-with-subsequence over fn:generate, internal record plan-0084 S7)
-                 :shortcut-p (and (member (fn-call-local-name name)
+                 ;; starts-with-subsequence over fn:generate, internal record of 2026-11-05 S7;
+                 ;; count, boolean and not over a counted path, internal record of 2026-12-07)
+                 :shortcut-p (and (member (fn-call-local-name name env)
                                           '("head" "exists" "empty" "subsequence"
-                                            "slice" "starts-with-subsequence")
+                                            "slice" "starts-with-subsequence"
+                                            "count" "boolean" "not")
                                           :test #'equal)
                                   t)))))))
 
@@ -7829,12 +7998,12 @@
    (the symbol and CK:*LANGUAGE-VERSION*), as the CONVENTIONS and
    CONTEXT-PLAN the site keeps do.
 
-   WHY NOT THE SYMBOL'S MEMO ON EVERY CALL (internal record plan-0598). FN-DECLARED-ARG-PLANS
+   WHY NOT THE SYMBOL'S MEMO ON EVERY CALL (internal record of 2026-11-27). FN-DECLARED-ARG-PLANS
    is a GET of the symbol's plist and an ASSOC of the arity in the alist
    found there, and both are walks whose length the image's history sets:
    a property, and an arity, asked later is pushed on the head. So what
    one call cost moved with every arity and memo any other door had asked
-   of the same built-in before. Measured in the gate's own image on m4
+   of the same built-in before. Measured in the gate's own image on the Apple M4 Max machine
    (fn:string's plans first on its plist): FN-DECLARED-ARG-PLANS 233.1
    instructions a call fresh and 271.1 after the gate's suites,
    %CONVERT-FN-ARGS 922.6 and 959.7, every other function on the call's
@@ -7848,7 +8017,7 @@
 
 ;;; Inline: each is asked once on every static built-in call, and as full
 ;;; calls the two cost 37 instructions each over a 1,000,000-call loop at a
-;;; 3.1 site, against the EXTENSION-FUNCTION-P asks they replace (internal record plan-0608
+;;; 3.1 site, against the EXTENSION-FUNCTION-P asks they replace (internal record of 2026-11-28
 ;;; S2: a 3.1 call +26 with them called, fn-string +0.82%).
 (declaim (inline call-site-result-plan call-site-extension-p))
 
@@ -7862,8 +8031,8 @@
    own (CALL-SITE's guard compares it), as CALL-SITE-DECLARED-ARG-PLANS'
    plans hang on it.
 
-   WHY (internal record plan-0608 S1). BUILTIN-RESULT-PLAN is a GET of the symbol's plist
-   and an ASSOC of the arity, the walks internal record plan-0598 measured in
+   WHY (internal record of 2026-11-28 S1). BUILTIN-RESULT-PLAN is a GET of the symbol's plist
+   and an ASSOC of the arity, the walks internal record of 2026-11-27 measured in
    FN-DECLARED-ARG-PLANS: 111 instructions a 4.0 call over the loop fresh,
    and in the gate's image up to 159 (fn:string: the memo third on its
    plist, arity 0 asked after arity 1), each property ahead 15 and each
@@ -7884,7 +8053,7 @@
    on the table's head, a new cons, so a registration after the site was
    memoised is another table, and the site asks again.
 
-   WHY (internal record plan-0608 S1). Once a dependent registers, EXTENSION-FUNCTION-P
+   WHY (internal record of 2026-11-28 S1). Once a dependent registers, EXTENSION-FUNCTION-P
    reads its memo off the symbol's plist, 98 instructions an ask over the
    loop with the memo first and 15 more for each property the image put
    ahead of it, and a built-in call asked it twice."
@@ -7899,10 +8068,10 @@
 
 (defmacro %evaluate-child (evaluate ir env)
   "IR evaluated in ENV by EVALUATE when the arm was handed one — a compiled
-   tree's evaluator of its children (closures.lisp, internal record plan-0703) — else by
+   tree's evaluator of its children (closures.lisp, internal record of 2026-12-02) — else by
    EVAL-XPATH-IR, a direct call as before the arms took one: a default of
    #'EVAL-XPATH-IR called through FUNCALL cost the interpreter 3.0% of
-   micro-subscripting-40000 (internal record plan-0703 S3)."
+   micro-subscripting-40000 (internal record of 2026-12-02 S3)."
   (let ((e (gensym "EVALUATE")))
     `(let ((,e ,evaluate))
        (if ,e
@@ -7915,7 +8084,7 @@
    shortcut, the arity refusal, the context-item check, arguments left
    to right, conversion, apply — reading what the site already knows.
    The arguments are evaluated by EVALUATE when given (a compiled tree's
-   evaluator of them, internal record plan-0703), else by EVAL-XPATH-IR (%EVALUATE-CHILD)."
+   evaluator of them, internal record of 2026-12-02), else by EVAL-XPATH-IR (%EVALUATE-CHILD)."
   (when (call-site-shortcut-p site)
     (multiple-value-bind (shortcut-val applied-p)
         (try-for-expression-shortcut name arg-irs env)
@@ -7956,7 +8125,7 @@
                   (plan (call-site-result-plan site (length args))))
               ;; BUILTIN-RESULT-DOOR answers RESULT itself when neither is
               ;; true: a call of it, 70 instructions, only when one is
-              ;; (internal record plan-0608 S2)
+              ;; (internal record of 2026-11-28 S2)
               (if (or extension-p plan)
                   (builtin-result-door fn-sym (length args) result display extension-p plan)
                   result)))))))
@@ -7994,7 +8163,7 @@
    application' — so 4.0's incompatibility note records what 3.1
    processors did, not what 3.1 said. Asked under every version outside
    XPath 1.0 compatibility mode (EVAL-PARTIAL-APPLICATION; under 4.0 only
-   until internal record plan-0090 S1); the converted value is not kept, the call
+   until internal record of 2026-11-06 S1); the converted value is not kept, the call
    converting the same argument again, so only when the error is raised
    moves. A built-in is checked by its own door's steps (%CONVERT-FN-ARG),
    a declared function by its parameter types (CONVERT-FN-VALUE); a
@@ -8032,12 +8201,12 @@
    defaulted (`format-date(?, ?)'). XPath 3.1 §3.1.5.1 makes every partially
    applied function's name absent. Until 2026-10-29 the name was absent
    under 4.0 too, so `count(?) => function-name()' was empty (QT4
-   fn-function-name-025, -026; internal record plan-0045 S9). Withdrawn the same day,
+   fn-function-name-025, -026; internal record of 2026-10-29 S9). Withdrawn the same day,
    because a NAMED item took its name's F&O 3.1 signature and nine
    misc/BuiltInKeywords cases (`fn:string-join(values := ?, separator :=
    ?) instance of function(xs:anyAtomicType*, xs:string?) as xs:string')
    went false; re-landed once the item takes its 4.0 signature
-   (internal record plan-0047 S2; since internal record plan-0085 S3 %BUILTIN-ITEM-SIGNATURE, which every
+   (internal record of 2026-10-29 S2; since internal record of 2026-11-05 S3 %BUILTIN-ITEM-SIGNATURE, which every
    partial application asks, named or not)."
   (let ((n (length slots)))
     (when (and (eq ck:*language-version* :4.0)
@@ -8047,18 +8216,18 @@
       (cl-xml-vocabularies/fn:xpath-function-item-name
        (eval-named-fn-ref (list :named-fn-ref name n) env)))))
 
-;;; The stylesheet-function protocol (internal record plan-0747, decision 1276). The evaluator
+;;; The stylesheet-function protocol (internal record of 2026-12-04, decision of 2026-12-04). The evaluator
 ;;; calls, references and partially applies stylesheet functions, which the
 ;;; XSLT layer defines and which loads after this one; these generic
 ;;; functions are what it asks, and the XSLT layer's methods (src/xslt/
 ;;; instructions.lisp, beside CALL-USER-XSL-FUNCTION) answer for its
-;;; XSLT-FUNCTION and XSLT-STYLESHEET. Until internal record plan-0747 each was a FIND-SYMBOL
+;;; XSLT-FUNCTION and XSLT-STYLESHEET. Until internal record of 2026-12-04 each was a FIND-SYMBOL
 ;;; of an XSLT name — a call door's, at every stylesheet function call.
 (defgeneric stylesheet-function-call (fn args env)
   (:documentation "Call the stylesheet function FN with ARGS, ENV the caller's (an optional parameter's default reads the caller's context value)."))
 
 (defgeneric stylesheet-function-tail-call (fn args env)
-  (:documentation "Run the stylesheet function FN with ARGS in the place of the running one, its call in tail position of that one's body (internal record plan-0729 H1)."))
+  (:documentation "Run the stylesheet function FN with ARGS in the place of the running one, its call in tail position of that one's body (internal record of 2026-12-03 H1)."))
 
 (defgeneric stylesheet-function-parameter-list (fn)
   (:documentation "The names of the stylesheet function FN's parameters, as a keyword argument matches them (XSLT 4.0 optional parameters)."))
@@ -8091,7 +8260,7 @@
    stylesheet-function protocol, so eval does not depend on the XSLT system; a
    declared item carries its own, DECLARED-FUNCTION-ITEM). Unknown for a
    built-in, whose signature its item's static form gives at the question
-   (%PARTIAL-APPLICATION-SIGNATURE). internal record plan-0088 S7 (internal record plan-0085 Q3)."
+   (%PARTIAL-APPLICATION-SIGNATURE). internal record of 2026-11-05 S7 (internal record of 2026-11-05 Q3)."
   (cond
     (xsl-fn
      (let ((params (stylesheet-function-params xsl-fn)))
@@ -8166,7 +8335,7 @@
          (declared (and (null xsl-fn)
                         (nth-value 0 (resolve-declared-function-item name (length arg-irs) env))))
          ;; a stylesheet or declared target's types, put on the item here,
-         ;; where the target is known (internal record plan-0088 S7)
+         ;; where the target is known (internal record of 2026-11-05 S7)
          (target (multiple-value-list
                   (%static-partial-target-signature xsl-fn declared (length arg-irs))))
          (typed (and (third target) (= (length (first target)) (length arg-irs)))))
@@ -8174,7 +8343,7 @@
       (%refuse-undeclared-partial-arity name (length arg-irs) env xsl-fn))
     ;; 3.1 and 4.0 alike: XPath 3.1 §3.1.5.1 converts each argument value
     ;; before `The remainder depends on whether or not FC is a partial
-    ;; function application' (internal record plan-0090 S1; under 4.0 only until then, so
+    ;; function application' (internal record of 2026-11-06 S1; under 4.0 only until then, so
     ;; 3.1's count(contains(?, $x)) with $x 23 answered 1). Not in XPath
     ;; 1.0 compatibility mode, whose conversions are not these.
     (unless *xpath-1.0-compat*
@@ -8189,7 +8358,7 @@
      ;; as the result type of FD.' A built-in's are read at the question
      ;; from its static form; a stylesheet or declared function's static
      ;; form is the function itself, which FUNCTION-ITEM-SIGNATURE does not
-     ;; read, so they ride on the item. Until internal record plan-0088 S7 they were absent,
+     ;; read, so they ride on the item. Until internal record of 2026-11-05 S7 they were absent,
      ;; and `local:f(?, 1) instance of function(xs:string) as xs:integer'
      ;; was true for local:f($x as xs:integer, …).
      :param-types (and typed
@@ -8201,7 +8370,7 @@
      ;; none (afl-fa FA1, 2026-10-17)
      :annotations (%function-item-annotations declared)
      ;; XQUF 3.0 §7.10: `a simple expression returning an updating
-     ;; function' (internal record plan-0362)
+     ;; function' (internal record of 2026-11-18)
      :updating (%function-item-updating-p declared)
      ;; spec:fn-40#properties-of-functions “Properties of functions”: the static form is the target and where the holes
      ;; are, the captured context the bound arguments
@@ -8300,7 +8469,7 @@
 (defun builtin-signature-prefix (fn-sym)
   "The derived signature tables' prefix (fn, math, map, array, xs) for the
    built-in function FN-SYM, from its home package's registered URI and
-   DOM:STANDARD-NAMESPACES's :functions rows (internal record plan-0383: no longer the
+   DOM:STANDARD-NAMESPACES's :functions rows (internal record of 2026-11-19: no longer the
    home's NAME through a table of names), or NIL."
   (car (rassoc (cl-xml-xmlns:find-namespace-uri (symbol-package fn-sym))
                (nav:standard-namespaces :functions) :test #'equal)))
@@ -8317,7 +8486,7 @@
                               (symbol-name fn-sym)
                               arity))
 
-(defvar *empty-binds-default-positions* (make-hash-table :test 'eq :synchronized t)
+(defvar *empty-binds-default-positions* (host:make-hash-table* :test 'eq :synchronized t)
   "FN-SYM -> ((ARITY . EMPTY-BINDS-DEFAULT-POSITIONS's answer) …), each
    computed once: the derived table is walked on the first call of a
    built-in at an arity that is handed an empty sequence, not on every such
@@ -8342,7 +8511,7 @@
      itself, and binding the default changes nothing but that the call may
      then be taken at the lower arity.
 
-   A SOURCE OF VALUES, NOT OF TYPES (internal record plan-0087 S2). Every such parameter's
+   A SOURCE OF VALUES, NOT OF TYPES (internal record of 2026-11-05 S2). Every such parameter's
    declared type admits the empty sequence, and since the 4.0 index reads
    F&O 4.0's types for every function (%FN-40-DECLARED-TYPE-ROWS) the row
    the call door checks admits it too; so nothing asks this function whether
@@ -8350,7 +8519,7 @@
    default value the implementation is handed. Until then the 4.0 row was
    F&O 3.1's outside +FN-40-SIGNATURES-ADOPTED+ (string-join's separator
    xs:string), and this was the second source that let () through
-   (internal record plan-0086 finding)."
+   (internal record of 2026-11-05 finding)."
   (let ((cell (assoc arity (gethash fn-sym *empty-binds-default-positions*))))
     (if cell
         (cdr cell)
@@ -8366,6 +8535,41 @@
           (push (cons arity positions) (gethash fn-sym *empty-binds-default-positions*))
           positions))))
 
+(defun %coerced-empty-p (value plan)
+  "Is VALUE, a built-in's argument as evaluated, the empty sequence once the
+   coercion rules have made it the argument — the declared type's, PLAN's
+   (FN-DECLARED-ARG-PLANS; NIL, VALUE as it is)? The emptiness
+   BIND-EMPTY-DEFAULTS asks of a default-on-empty parameter (internal record of 2026-12-07,
+   decision of 2026-12-07: spec:fn-40#id-function-signatures-signature `If the parameter
+   is marked (:default-on-empty:), the default value is also used when the
+   supplied argument is the empty sequence.' — the argument AFTER the coercion,
+   so f($e) and f(data($e)) agree). Asked at the coercion's own forms, never a
+   second model of them: a JNode that does not match is its jvalue
+   (%SPLICE-JNODES-FOR-ITEM-TYPE), and at a generalized atomic type an array
+   or a validated node is its atomized items (%SPLICE-FOR-ATOMIC-TYPE,
+   internal record of 2026-12-07) — spec:xpath-40#id-item-coercion-rules `J is atomized to
+   produce a sequence of atomic items JJ'. So a nilled element (its typed
+   value spec:xdm-31#TypedValueDetermination `If the nilled property of the
+   node in question is true, then the typed value is the empty sequence.'),
+   an element of a list type with no tokens and an empty array are the empty
+   sequence there, and the default is bound. Until internal record of 2026-12-07 only NIL or an
+   empty range was: normalize-unicode('a', $e) of a nilled element handed the
+   body () as its form, FOCH0003, where normalize-unicode('a', data($e))
+   answered a (internal record of 2026-12-07's F2)."
+  (let ((items (cond ((null value) nil)
+                     ((consp value) value)
+                     ((or (seq:xpath-range-p value) (seq:xpath-lazy-seq-p value))
+                      (seq:materialize value))
+                     (t (list value)))))
+    (or (null items)
+        (and plan
+             (let ((item-type (svref plan 1)))
+               (null (%splice-for-atomic-type
+                      (if (%jnode-coercion-due-p items)
+                          (%splice-jnodes-for-item-type items item-type)
+                          items)
+                      item-type)))))))
+
 (defun bind-empty-defaults (fn-sym args env)
   "ARGS, a built-in FN-SYM's arguments as evaluated, with each empty
    sequence at a parameter EMPTY-BINDS-DEFAULT-POSITIONS names bound to
@@ -8379,30 +8583,40 @@
    spec:xpath-40#id-eval-static-function-call “Evaluating Static Function Calls”: `all argument expressions, including default value
    expressions, are evaluated in the dynamic context of the function
    call'). The one owner of the rule: every door that applies a built-in
-   to evaluated arguments asks it before CONVERT-FN-ARGS."
+   to evaluated arguments asks it before CONVERT-FN-ARGS.
+
+   EMPTY AFTER THE COERCION (internal record of 2026-12-07, decision of 2026-12-07): an argument is empty
+   when %COERCED-EMPTY-P, asked with its position's declared plan, says so —
+   a nilled element, a list-typed element with no tokens or an empty array
+   at an atomic parameter binds the default as () does. The cheap test that
+   decides whether to look at all admits, beside NIL and a lazy carrier, a
+   value whose first item the coercion can make no item
+   (%TYPED-VALUE-SPLICED-P, or a JNode): a sequence is empty after the
+   coercion only if every item is, so its first is asked alone."
   (flet ((maybe-empty-p (v)
-           (or (null v) (seq:xpath-range-p v) (seq:xpath-lazy-seq-p v)))
-         (empty-p (v)
-           (or (null v)
-               (and (or (seq:xpath-range-p v) (seq:xpath-lazy-seq-p v))
-                    (null (seq:materialize v))))))
+           (or (null v) (seq:xpath-range-p v) (seq:xpath-lazy-seq-p v)
+               (let ((item (if (consp v) (car v) v)))
+                 (or (%typed-value-spliced-p item)
+                     (cl-xml-vocabularies/dom:jnode-p item))))))
     (let ((positions (and (eq ck:*language-version* :4.0)
                           (some #'maybe-empty-p args)
                           (empty-binds-default-positions fn-sym (length args)))))
       (if (null positions)
           args
           (let* ((vector (coerce args 'simple-vector))
-                 (end (length vector)))
-            (loop while (and (plusp end)
-                             (assoc (1- end) positions)
-                             (empty-p (svref vector (1- end))))
-                  do (decf end))
-            (loop for i from 0 below end
-                  for v = (svref vector i)
-                  for default = (assoc i positions)
-                  collect (if (and default (empty-p v))
-                              (eval-xpath-ir (cdr default) env)
-                              v)))))))
+                 (end (length vector))
+                 (plans (fn-declared-arg-plans fn-sym end)))
+            (flet ((empty-p (i)
+                     (%coerced-empty-p (svref vector i) (and plans (svref plans i)))))
+              (loop while (and (plusp end)
+                               (assoc (1- end) positions)
+                               (empty-p (1- end)))
+                    do (decf end))
+              (loop for i from 0 below end
+                    for default = (assoc i positions)
+                    collect (if (and default (empty-p i))
+                                (eval-xpath-ir (cdr default) env)
+                                (svref vector i)))))))))
 
 (defun static-call-parameters (name arity env)
   "The parameters of the function definition a static call to NAME with
@@ -8620,7 +8834,7 @@
    ~7% and fn-string ~8%, the keyword one being Y2's whole step.
 
    EVALUATE, when given, evaluates a memoised site's arguments
-   (EVAL-RESOLVED-CALL): a compiled tree's evaluator of them (internal record plan-0703);
+   (EVAL-RESOLVED-CALL): a compiled tree's evaluator of them (internal record of 2026-12-02);
    every other arm, and a call given none, keeps EVAL-XPATH-IR."
   (let* ((name (car ir))
          (arg-irs (cdr ir)))
@@ -8888,7 +9102,7 @@
     "Q{http://www.w3.org/2005/xpath-functions/map}new")
   "The expanded name of map:new, the XSLT 3.0 drafts' map constructor
    function, which the Recommendation does not have: what
-   PRE-RECOMMENDATION-FUNCTION-HINT asks of a name (internal record plan-0729 item 3).")
+   PRE-RECOMMENDATION-FUNCTION-HINT asks of a name (internal record of 2026-12-03 item 3).")
 
 (defun pre-recommendation-function-hint (name env)
   "Text to append to the XPST0017 for an unresolved function NAME: when NAME
@@ -8897,7 +9111,7 @@
    sentence saying so, led by `declined:pre-recommendation-map-syntax'; else
    the empty string. The MESSAGE only — the code stays XPST0017 (XPath 3.1
    §3.1.5), the information an implementation may add to it (XPath 3.1
-   §2.3.2) naming the construct, as Saxon-HE 13.0 names `:=' (internal record plan-0729
+   §2.3.2) naming the construct, as Saxon-HE 13.0 names `:=' (internal record of 2026-12-03
    item 3; docs/declined-features.md)."
   ;; by name identity, the expanded name's symbol (as +XSL-ORIGINAL-FUNCTION-
   ;; NAME+ is compared), never its parts as text (discipline guard I2); a
@@ -8983,12 +9197,12 @@
                    "unknown function: ~A~@[; ~A~]~A~A"
                    (function-name-for-message name)
                    ;; fn:put, say, when its optional extension is off
-                   (let ((local (fn-call-local-name name)))
+                   (let ((local (fn-call-local-name name env)))
                      (and local (optional-extension-hint :function local)))
                    ;; …naming the optional system when one provides the
                    ;; namespace (E1, 2026-10-23)
                    (optional-function-library-hint name env)
-                   ;; …and map:new as the drafts' (internal record plan-0729 item 3)
+                   ;; …and map:new as the drafts' (internal record of 2026-12-03 item 3)
                    (pre-recommendation-function-hint name env)))))
 
 (defun static-function-resolvable-p (name arity env)
@@ -9017,7 +9231,7 @@
 
 (defun function-name-for-message (name)
   "Render an IR function name as a reader would write it: an EQName call,
-   (:QFUNC (:URI U) L), as Q{U}L — until internal record plan-0084 S1 the designator's
+   (:QFUNC (:URI U) L), as Q{U}L — until internal record of 2026-11-05 S1 the designator's
    Lisp print, `(URI http://…):abs', which no lift could read back."
   (cond ((stringp name) name)
         ((and (consp name) (eq (car name) :qfunc) (consp (second name))
@@ -9063,17 +9277,27 @@
            ;; `unknown function: (:QFUNC "xs" "NOTATION")`.
            (t (eval-error :XPST0017 "unknown function: ~A~@[; ~A~]"
                           (function-name-for-message name)
-                          (let ((local (fn-call-local-name name)))
+                          (let ((local (fn-call-local-name name env)))
                             (and local (optional-extension-hint :function local)))))))))))
 
-(defun fn-call-local-name (name)
-  "The F&O local name of a function-call IR NAME, or NIL when the
-   call targets a non-fn namespace. Mirrors arg-conventions-for-fn's
-   recognition (unprefixed and `fn:`-prefixed forms)."
+(defun fn-call-local-name (name env)
+  "The F&O local name of a function-call IR NAME, or NIL when the call
+   targets a non-fn namespace: an unprefixed name, or one whose prefix
+   names the standard function namespace in ENV (FUNCTION-PREFIX-NAMESPACE:
+   its in-scope binding, else a predeclared prefix's row). Until internal record of 2026-12-06
+   the SPELLING `fn' was read as that namespace, so the expression shortcuts
+   (TRY-FOR-EXPRESSION-SHORTCUT) answered fn:head for `fn:head(for …)' with
+   fn bound to another namespace, where XPST0017 is due (decision of 2026-12-06)."
   (cond ((stringp name) name)
         ((and (consp name) (eq (car name) :qfunc))
          (let ((pfx (second name)))
-           (when (or (null pfx) (equal pfx "fn"))
+           (when (or (null pfx)
+                     ;; the namespace by its registration (FUNCTION-NAMESPACE-
+                     ;; PACKAGE, the home ENV-RESOLVE-FUNCTION finds), not
+                     ;; its text
+                     (let ((ns (and (stringp pfx) (function-prefix-namespace pfx env))))
+                       (and ns (eq (function-namespace-package ns)
+                                   (function-namespace-package +fn-namespace-uri+)))))
              (third name))))))
 
 (defun try-for-expression-shortcut (name arg-irs env)
@@ -9088,7 +9312,7 @@
    deliberately NOT short-circuited: the engine's sequence EBV is
    `some` over ALL items, so a take-1 would change behaviour."
   (flet ((for-ir-p (x) (and (consp x) (eq (car x) :for))))
-    (let ((local (fn-call-local-name name)))
+    (let ((local (fn-call-local-name name env)))
       (cond
         ((and (equal local "head")
               (= (length arg-irs) 1)
@@ -9115,10 +9339,37 @@
                                             (+ start len -1))))
                  (values (nthcdr (1- start) taken) t))
                (values nil nil))))
-        ;; …and over an fn:generate call (TRY-GENERATE-SHORTCUT, internal record plan-0080 S3)
+        ;; …over a path counted without its nodes (TRY-TALLY-SHORTCUT, internal record of 2026-12-07)
+        ((and (= (length arg-irs) 1) (path-tally-steps (first arg-irs)))
+         (try-tally-shortcut name local (first arg-irs) env))
+        ;; …and over an fn:generate call (TRY-GENERATE-SHORTCUT, internal record of 2026-11-04 S3)
         ((and arg-irs (generate-call-ir-p (first arg-irs) env))
          (try-generate-shortcut name local arg-irs env))
         (t (values nil nil))))))
+
+(defun try-tally-shortcut (name local arg-ir env)
+  "TRY-FOR-EXPRESSION-SHORTCUT's arm for a call of fn:count, fn:exists,
+   fn:empty, fn:boolean or fn:not whose one argument ARG-IR is a path
+   EVAL-IR-TALLY can count: the answer from the path's count — all of it
+   for fn:count, at most one for the other four, which ask only whether it
+   is empty (a node sequence's effective boolean value is true when it is
+   not, XPath 3.1 §2.4.3) — so its last step's nodes are never made over a
+   scaffold (internal record of 2026-12-07, decision of 2026-12-07). (values RESULT T), or (values NIL
+   NIL) when LOCAL is another name, NAME resolves to another function than
+   fn:LOCAL in ENV (the site's namespace may not be fn's), or EVAL-IR-TALLY
+   declines — before it has evaluated anything, so the call then runs as
+   always."
+  (let ((fn (and (member local '("count" "exists" "empty" "boolean" "not") :test #'equal)
+                 (find-symbol local (cl-xml-vocabularies/eqname:fn-home)))))
+    (if (and fn (eq (resolve-function env name) fn))
+        (let ((n (eval-ir-tally arg-ir env (if (equal local "count") nil 1))))
+          (cond ((null n) (values nil nil))
+                ((equal local "count") (values n t))
+                (t (values (xt:xpath-bool (if (member local '("exists" "boolean") :test #'equal)
+                                              (plusp n)
+                                              (zerop n)))
+                           t))))
+        (values nil nil))))
 
 (defun try-generate-shortcut (name local arg-irs env)
   "TRY-FOR-EXPRESSION-SHORTCUT's arm for an fn:generate call as the first
@@ -9129,10 +9380,10 @@
    fn:subsequence or fn:slice with a defined end point. Use of numeric
    predicates, for example $in[100] or $in[1 to 100]. Use of the function
    fn:starts-with-subsequence.' fn:head, and fn:subsequence with constant
-   bounds (internal record plan-0080 S3); fn:slice with a defined end point
+   bounds (internal record of 2026-11-04 S3); fn:slice with a defined end point
    (SLICE-GENERATE-BOUND) and fn:starts-with-subsequence over a
    subsequence whose length the query text fixes (STATIC-ITEM-COUNT-IR),
-   each applied by NAME to the prefix and its other arguments (internal record plan-0084
+   each applied by NAME to the prefix and its other arguments (internal record of 2026-11-05
    S7). A bound the text does not fix — a variable, a negative or absent
    end, an argument still a keyword or a placeholder here — is no
    shortcut: the call reads whole, under fn:generate's limits. (values RESULT APPLIED-P), (values nil nil) for
@@ -9200,7 +9451,7 @@
    draws on is at most max($S, $E), and the slice of that prefix is the
    slice of the whole (a negative step reverses the prefix as it would the
    whole: positions counted from the end of either name the same items).
-   internal record plan-0084 S7."
+   internal record of 2026-11-05 S7."
   (when (<= (length irs) 3)
     (flet ((value (ir)
              (if (or (null ir) (equal ir '(:sequence))) 0 (constant-signed-integer-ir ir))))
@@ -9220,7 +9471,7 @@
    equivalent, `count($input) ge count($subsequence) and every(
    for-each-pair($input, $subsequence, …))', looks at no item of $input
    past that count, so a prefix of that length answers as the whole does
-   (internal record plan-0084 S7)."
+   (internal record of 2026-11-05 S7)."
   (cond ((or (constant-signed-integer-ir ir)
              (and (consp ir) (member (car ir) '(:number :literal))))
          1)
@@ -9431,7 +9682,7 @@
     (values nil nil)))
 
 (defvar *xsl-function-memo*
-  (make-hash-table :test 'eq :synchronized t :weakness :key)
+  (host:make-hash-table* :test 'eq :synchronized t :weakness :key)
   "Name-IR object -> (stylesheet fns count . ((arity fn . found-p) ...)).
    RESOLVE-XSL-FUNCTION's memo; see there.")
 
@@ -9441,11 +9692,11 @@
    XSLT layer's APPLY-USER-XSL-FUNCTION around a body whose value is its
    items, NIL around every other evaluation. A call whose argument list is
    one of them is handed to TAIL-CALL-USER-XSL-FUNCTION, its arguments
-   evaluated with this NIL, rather than applied (internal record plan-0729 H1).")
+   evaluated with this NIL, rather than applied (internal record of 2026-12-03 H1).")
 
 (defvar *xsl-function-memo-front* (make-array 9 :initial-element nil)
   "*XSL-FUNCTION-MEMO*'s last eight answers, read before the table
-   (%MEMO-FRONT-GET; internal record plan-0676 R8): RESOLVE-XSL-FUNCTION asks at every
+   (%MEMO-FRONT-GET; internal record of 2026-11-30 R8): RESOLVE-XSL-FUNCTION asks at every
    function call under a stylesheet. Holds its eight name IRs and their
    memos — a memo names its stylesheet — strongly.")
 
@@ -9500,8 +9751,8 @@
   "Look up user-defined xsl:function by NAME, and by ARITY when the
    caller knows it. Returns (values fn found-p). Reads the stylesheet's
    table through STYLESHEET-USER-FUNCTIONS, which the XSLT layer, loaded
-   after this one, answers (internal record plan-0747; until then a FIND-SYMBOL, kept once
-   since internal record plan-0676 R3).
+   after this one, answers (internal record of 2026-12-04; until then a FIND-SYMBOL, kept once
+   since internal record of 2026-11-30 R3).
 
    Name AND arity identify a function (XSLT 3.0 §10.3); the arity-keyed entry
    is tried first and the bare name is the fallback for callers that
@@ -9613,7 +9864,7 @@
    ;; a call in tail position of the running function's body (its
    ;; XSLT-FUNCTION-TAIL-SITES, bound by the XSLT layer): its arguments
    ;; evaluated as any call's, then handed to the XSLT layer to run in the
-   ;; caller's place (internal record plan-0729 H1)
+   ;; caller's place (internal record of 2026-12-03 H1)
    (if (and *xsl-tail-call-sites* (member arg-irs *xsl-tail-call-sites* :test #'eq))
        (stylesheet-function-tail-call
         fn
@@ -9642,7 +9893,7 @@
    from the location of the inline function expression'. A module's stamps
    bind such a special dynamically around its own expressions, so without
    this an item's body, evaluated later, reads its CALLER's. The update
-   facility registers :revalidation (internal record plan-0564, decision 931; until then a
+   facility registers :revalidation (internal record of 2026-11-26, decision of 2026-11-25; until then a
    main module's inline function called inside a library declaring strict
    applied its copy modify in strict, XQDY0084).")
 
@@ -9678,7 +9929,7 @@
    Inside that stamp, the value in force of every setting an optional
    extension that is on registers (*INLINE-FUNCTION-STATIC-CONTEXT*), so
    the item carries its module's static context there too — the update
-   facility's revalidation mode since internal record plan-0564 (decision 931): a main
+   facility's revalidation mode since internal record of 2026-11-26 (decision of 2026-11-25): a main
    module's inline function called inside a library declaring strict
    applies its copy modify in the main module's mode, and a library's
    called from a main module in the library's (XQUF 3.0 §5.6, `the
@@ -9737,7 +9988,7 @@
    function made FROM F (a partial application, a coercion) inherits, and
    what REFUSE-UPDATING-DYNAMIC-CALL asks. XQUF 3.0 §7.10: a partial
    application of an updating function `is a simple expression returning an
-   updating function'. Added internal record plan-0362 (decision 595)."
+   updating function'. Added internal record of 2026-11-18 (decision of 2026-11-18)."
   (and (cl-xml-vocabularies/fn:xpath-function-item-p f)
        (cl-xml-vocabularies/fn:xpath-function-item-updating f)
        t))
@@ -9749,7 +10000,7 @@
    updating function', and the bare keyword `behaves exactly as if the
    %updating annotation was specified instead' (the reader writes it so).
    Where an item is made from what was written (EVAL-INLINE-FN,
-   XQ::DECLARED-FUNCTION-ITEM), its UPDATING flag is this; internal record plan-0362."
+   XQ::DECLARED-FUNCTION-ITEM), its UPDATING flag is this; internal record of 2026-11-18."
   (some (lambda (a)
           (and (equal (cl-xml-vocabularies/fn:xpath-qname-local-name (car a)) "updating")
                (equal (cl-xml-vocabularies/fn:xpath-qname-namespace (car a))
@@ -9932,7 +10183,7 @@
    found its body updating under neither %updating nor %simple and wrote
    `:updating t' (XQ::XQUF-MARK-UPDATING-INLINE-FUNCTION; XQUF 3.0 §7.9) —
    which is not an annotation, so fn:function-annotations does not report
-   it (internal record plan-0362, decision 595)."
+   it (internal record of 2026-11-18, decision of 2026-11-18)."
   (destructuring-bind (tag params return-type body &key annotations updating) ir
     (declare (ignore tag))
     (let* ((names (mapcar (lambda (p)
@@ -10239,7 +10490,7 @@
                                 ;; spec:fn-40#func-function-lookup “fn:function-lookup” likewise.
                                 ;; Without it name#0 on a map answered "" and
                                 ;; path#0 a Lisp error, both versions
-                                ;; (internal record plan-0203, decision 276)
+                                ;; (internal record of 2026-11-12, decision of 2026-11-12)
                                 (check-fn-context-slot
                                  context-plan
                                  (cl-xml-vocabularies/fn:xpath-runtime-context-item captured-rt)
@@ -10381,8 +10632,8 @@
    (spec-code :initarg :spec-code :initform "XPTY0004"
               :reader xpath-fn-error-spec-code)
    ;; the host's predeclared prefixes WHEN THE ERROR WAS MADE, since the
-   ;; report may print after the query has returned (internal record plan-0084 S4; the
-   ;; family's since internal record plan-0088 S5, the conversion error's before)
+   ;; report may print after the query has returned (internal record of 2026-11-05 S4; the
+   ;; family's since internal record of 2026-11-05 S5, the conversion error's before)
    (message-namespace-role :initform cl-xml-vocabularies/dom:*message-namespace-role*
                            :reader xpath-fn-error-message-namespace-role))
   (:report (lambda (c stream)
@@ -10418,7 +10669,7 @@
     the INITIALIZE-INSTANCE method below, so the string face keeps
     working and there is still only one place the code is written.
 
-    ▶ AN XPATH-TYPE-ERROR SINCE PLAN-0640 (decision 1082): the family's
+    ▶ AN XPATH-TYPE-ERROR SINCE PLAN-0640 (decision of 2026-11-29): the family's
     code is XPTY0004 — SPEC-CODE's default, and no site passes another —
     a type error (XPath 3.1 §2.3.1 Kinds of Errors; XPath 3.1 Appendix F:
     `It is a type error if …'), so its class is the class EVAL-ERROR and
@@ -10430,8 +10681,8 @@
    canonically, under the host's predeclared prefixes when C was made
    (FN:MESSAGE-FUNCTION-REFERENCE) — or NIL when C names none. The one
    spelling of the family's `function ~A' clause: the conversion error's
-   since internal record plan-0084 S1; this report's, the arity error's and the
-   cardinality error's since internal record plan-0088 S5, which printed the call site's
+   since internal record of 2026-11-05 S1; this report's, the arity error's and the
+   cardinality error's since internal record of 2026-11-05 S5, which printed the call site's
    spelling, `function abs', `function Q{http://www.w3.org/2005/xpath-functions}abs'."
   (let ((cl-xml-vocabularies/dom:*message-namespace-role*
           (xpath-fn-error-message-namespace-role c)))
@@ -10459,6 +10710,17 @@
    code (DOM:+SKIPPED-REC-FEATURES+): the same keyword face, so a catch or a
    driver selecting on codes sees CXSR0002 and not an untyped error."
   (intern (cl-xml-vocabularies/dom:skipped-rec-feature-refused-code c) :keyword))
+
+(defmethod xpath-error-code ((c cl-xml-vocabularies/text:unicode-pack-absent))
+  "A run whose Unicode version is installable but not installed (TEXT:UNICODE-PACK-ABSENT):
+   the engine-defined code CXUP0001 (decision of 2026-12-09, +SPEC-ERROR-CODES+'s :CX family),
+   the keyword face of the code its report leads with."
+  :CXUP0001)
+
+(defmethod xpath-error-code ((c cl-xml-vocabularies/text:unicode-pack-refused))
+  "A run whose installed Unicode pack fails its SHA-256 (TEXT:UNICODE-PACK-REFUSED):
+   the engine-defined code CXUP0002 (decision of 2026-12-09)."
+  :CXUP0002)
 
 (define-condition xpath-fn-arity-error (xpath-fn-error)
   ((expected :initarg :expected :reader xpath-fn-arity-error-expected)
@@ -10490,10 +10752,10 @@
                   :reader xpath-fn-conversion-error-expected-type)
    (value :initarg :value :reader xpath-fn-conversion-error-value))
   (:report (lambda (c stream)
-             ;; the value through MESSAGE-VALUE (internal record plan-0076), the expected
-             ;; type through MESSAGE-SEQUENCE-TYPE (internal record plan-0079 S2): it
+             ;; the value through MESSAGE-VALUE (internal record of 2026-11-01), the expected
+             ;; type through MESSAGE-SEQUENCE-TYPE (internal record of 2026-11-04 S2): it
              ;; printed as IR with ~S, over many lines; the function
-             ;; canonically (MESSAGE-FUNCTION-REFERENCE, internal record plan-0084 S1): it
+             ;; canonically (MESSAGE-FUNCTION-REFERENCE, internal record of 2026-11-05 S1): it
              ;; printed as the call site spelled it, `function abs' beside
              ;; `function fn:root', `function (URI …):abs' for an EQName
              (let ((cl-xml-vocabularies/dom:*message-namespace-role*
@@ -10547,24 +10809,107 @@
         (occ)
         (t :exactly-one)))
 
-(defun %splice-arrays-for-atomic-type (items item-type)
-  "ITEMS with each ARRAY replaced by its atomized members when ITEM-TYPE is
-   an atomic type — XPath 3.1 §3.1.5.2 Function Conversion Rules: when the
-   expected type is a sequence of a generalized atomic type, `Atomization is
-   applied to the given value, resulting in a sequence of atomic values', and
-   an array atomizes to its members (XPath 3.1 §2.4.2, ATOMIZE). Before the
-   cardinality is counted, so `[1, 2, 3]' to an `xs:integer*' parameter is
-   three integers. Until 2026-10-09 the array reached CONVERT-FN-ITEM whole
-   and was XPTY0004 (QT3 FunctionCall-022). Other items are left to
-   CONVERT-FN-ITEM's own atomization. A choice of atomic types and an
-   enumeration type are generalized atomic types too
-   (GENERALIZED-ATOMIC-ITEM-TYPE-P, 2026-10-12)."
-  (if (and (consp item-type) (member (car item-type) '(:atomic-type :choice-type :enum-type))
-           (some (lambda (i) (and (vectorp i) (not (stringp i)))) items)
-           (generalized-atomic-item-type-p item-type))
-      (loop for i in items
-            append (if (and (vectorp i) (not (stringp i))) (atomize i) (list i)))
-      items))
+(declaim (inline %typed-value-spliced-p))
+
+(defun %typed-value-spliced-p (item)
+  "Can ITEM's atomization be other than the one item ITEM is — an ARRAY (its
+   atomized members, XPath 3.1 §2.4.2), or a VALIDATED XNode, whose typed value
+   may be the empty sequence (nilled) or several items (a list type)? An
+   unvalidated node's typed value is always its one xs:untypedAtomic, so it
+   answers no without its value being read (NAV:VALIDATED-ANNOTATION-P).
+   %SPLICE-FOR-ATOMIC-TYPE and CHECK-FN-VALUE's first count ask it
+   (internal record of 2026-12-07)."
+  (or (and (vectorp item) (not (stringp item)))
+      (and (cl-xml-vocabularies/dom:node-p item)
+           (cl-xml-vocabularies/dom:validated-annotation-p item))))
+
+(defun %choice-spliced-items (item item-type)
+  "ITEM, one item of an argument whose declared item type ITEM-TYPE is a CHOICE that is not a
+   generalized atomic type, as the items the call door counts: ITEM itself, unless ITEM is an
+   array or a validated node (%TYPED-VALUE-SPLICED-P) that matches no alternative and the first
+   alternative that takes it, in order, is a generalized atomic type — then its atomized items.
+   spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”: `If J matches (is an instance of)
+   one of the alternatives in R, then J is coerced to the first alternative in R that J matches.
+   … Otherwise, the item coercion rules (the rules in this section) are applied to J recursively
+   with R set to each of the alternatives in the choice or union item type, in order, until an
+   alternative is found that does not result in a type error', and at a generalized atomic R `J
+   is atomized to produce a sequence of atomic items JJ … The result is the sequence
+   concatenation of the V values' — zero items for a nilled element, an element of a list type
+   with no tokens or an empty array, several for a longer list. So fn:deep-equal#3's and
+   fn:format-number#3's $options, `(xs:string | map(*))?', and fn:replace's $replacement,
+   `(xs:string | fn(…))?', take a nilled element as the empty sequence, as data() of it
+   (internal record of 2026-12-07, decision of 2026-12-07; internal record of 2026-12-07's question 1) — XPTY0004 until then, the item reaching
+   COERCE-ITEM-TO-CHOICE whole, where an atomization of other than one item fits no alternative.
+   An alternative is TRIED as COERCE-ITEM-TO-CHOICE tries it (CONVERT-FN-ITEM, each atomized
+   item at an atomic one); an item no alternative takes is left as it is, for that function to
+   refuse with the first alternative's code."
+  (if (or (not (%typed-value-spliced-p item))
+          (some (lambda (alternative) (check-item-type item alternative))
+                (item-type-alternatives item-type)))
+      (list item)
+      (dolist (alternative (item-type-alternatives item-type) (list item))
+        (handler-case
+            (return
+              (if (generalized-atomic-item-type-p alternative)
+                  (let* ((a (atomize item))
+                         (atoms (if (listp a) a (list a))))
+                    (dolist (atom atoms atoms)
+                      (convert-fn-item atom alternative nil nil)))
+                  (progn (convert-fn-item item alternative nil nil)
+                         (list item))))
+          ;; a type error moves on to the next alternative, as in
+          ;; COERCE-ITEM-TO-CHOICE (the same codes); any other is raised
+          (xpath-evaluation-error (c)
+            (unless (or (typep c 'xpath-fn-conversion-error)
+                        (member (xpath-error-code c) '(:XPTY0004 :XPTY0117 :FORG0001 :FOTY0013)))
+              (error c)))))))
+
+(defun %splice-for-atomic-type (items item-type)
+  "ITEMS with each item whose atomization is not that one item replaced by
+   its atomized items, when ITEM-TYPE is an atomic type — XPath 3.1 §3.1.5.2
+   Function Conversion Rules: when the expected type is a sequence of a
+   generalized atomic type, `Atomization is applied to the given value,
+   resulting in a sequence of atomic values', and only then `If, after the
+   above conversions, the resulting value does not match the expected type
+   according to the rules for SequenceType Matching, a type error is raised
+   [err:XPTY0004]'. So the count CONVERT-FN-VALUE judges next is the ATOMIZED
+   sequence's.
+
+   AN ARRAY atomizes to its members (XPath 3.1 §2.4.2, ATOMIZE): `[1, 2, 3]'
+   to an `xs:integer*' parameter is three integers (until 2026-10-09 the array
+   reached CONVERT-FN-ITEM whole and was XPTY0004, QT3 FunctionCall-022).
+
+   A VALIDATED NODE whose typed value is not one item is spliced the same way
+   (internal record of 2026-12-07, decision of 2026-12-06; internal record of 2026-12-05's F3): a NILLED element's typed value
+   is the empty sequence (spec:xdm-31#TypedValueDetermination `If the nilled
+   property of the node in question is true, then the typed value is the
+   empty sequence.'), a list type's is one item per token. Until internal record of 2026-12-07
+   such a node was one item at the count and CONVERT-FN-ITEM atomized it as
+   one: string-length(.) of a nilled xs:token element was XPTY0004 (its
+   atomization, NIL, is no xs:string) where fn:string-length(()) is 0, and
+   concat(., '') of a two-item list passed the list whole to concat's body,
+   `xy', where F&O 3.1's xs:anyAtomicType? refuses two items — F&O 4.0's
+   xs:anyAtomicType* admits them, and the row in force decides
+   (+FN-40-SIGNATURES-ADOPTED+). A node whose typed value IS one item stays
+   itself, for CONVERT-FN-ITEM's own atomization, as every other item does.
+
+   A choice of atomic types and an enumeration type are generalized atomic
+   types too (GENERALIZED-ATOMIC-ITEM-TYPE-P, 2026-10-12). A choice that is NOT one — an atomic
+   alternative beside a map, an element or a function type — has each such item tried against
+   its alternatives in order (%CHOICE-SPLICED-ITEMS; internal record of 2026-12-07, decision of 2026-12-07)."
+  (cond ((not (and (consp item-type) (member (car item-type) '(:atomic-type :choice-type :enum-type))
+                   (some #'%typed-value-spliced-p items)))
+         items)
+        ((generalized-atomic-item-type-p item-type)
+         (loop for i in items
+               append (cond ((and (vectorp i) (not (stringp i))) (atomize i))
+                            ((%typed-value-spliced-p i)
+                             (let ((a (atomize i)))
+                               (if (listp a) a (list i))))
+                            (t (list i)))))
+        ((eq (car item-type) :choice-type)
+         (loop for i in items append (%choice-spliced-items i item-type)))
+        (t items)))
 
 (declaim (inline %jnode-coercion-due-p))
 
@@ -10580,7 +10925,7 @@
    version first, as ever): the same answer, and a 3.1 comparison operand —
    asked by %COMPARISON-OPERAND of both sides of every comparison — fails
    on its header without reading the special. The version first cost
-   xslt-vars and xslt-params ~0.2% (internal record plan-0166 S3)."
+   xslt-vars and xslt-params ~0.2% (internal record of 2026-11-10 S3)."
   (if (listp value)
       (and (eq ck:*language-version* :4.0)
            (loop for i in value thereis (cl-xml-vocabularies/dom:jnode-p i)))
@@ -10630,7 +10975,7 @@
    that item — all as the pipeline does.
 
    FOR FUNCTION COERCION'S WRAPPER (COERCE-FUNCTION-ITEM), which converts
-   every argument and the result on every call: until internal record plan-0132 S2 each
+   every argument and the result on every call: until internal record of 2026-11-09 S2 each
    built a fresh list of the items it was handed, and once the wrapper
    reached a built-in's body that was +67% on `count(filter(1 to 200000,
    …))'."
@@ -10650,7 +10995,7 @@
    then per-item conversion. POSITION is the 1-based argument index,
    or NIL for the return value. SEQ-TYPE NIL (undeclared) passes
    VALUE through untouched. A caller that holds SEQ-TYPE's plan decides
-   the identity first and cheaper: %CONVERT-BY-PLAN (internal record plan-0132 S2)."
+   the identity first and cheaper: %CONVERT-BY-PLAN (internal record of 2026-11-09 S2)."
   (if (null seq-type)
       value
       (destructuring-bind (tag item-type &optional occ) seq-type
@@ -10676,7 +11021,10 @@
                             (t (list value))))
                ;; a JNode that does not match is its jvalue, under 4.0
                ;; (%SPLICE-JNODES-FOR-ITEM-TYPE, 2026-10-15)
-               (items (%splice-arrays-for-atomic-type
+               ;; …and an array or a validated node atomized first, when the
+               ;; type is atomic, so the count below is the atomized
+               ;; sequence's (%SPLICE-FOR-ATOMIC-TYPE, internal record of 2026-12-07)
+               (items (%splice-for-atomic-type
                        (if (%jnode-coercion-due-p items)
                            (%splice-jnodes-for-item-type items item-type)
                            items)
@@ -10687,7 +11035,7 @@
                    :fn-name fn-name :position position
                    :occurrence (sequence-type-occurrence-label item-type occ)
                    :got-count n))
-          ;; THE IDENTITY ELIDED (internal record plan-0132 S2): when every item is already
+          ;; THE IDENTITY ELIDED (internal record of 2026-11-09 S2): when every item is already
           ;; an instance — CONVERT-FN-ITEM's own first arm, which returns the
           ;; item unchanged — the items are the result and no list is built.
           ;; A function coercion's wrapper converts each argument and each
@@ -10728,7 +11076,7 @@
    only the arguments ITEM declares, spec:xpath-40#id-function-coercion “Function Coercion”). An
    XQuery function test may trail `:annotations' — its function
    assertions, each with its constants (XQ:ANNOTATED-FUNCTION-TEST,
-   2026-10-08; whole since internal record plan-0462) — which this engine
+   2026-10-08; whole since internal record of 2026-11-23) — which this engine
    recognises none of, so they wrap nothing either: XQuery 3.1 §2.5.5.7,
    an unrecognised assertion `has no effect on the semantics of the
    function test'."
@@ -10736,7 +11084,7 @@
     (declare (ignore tag assertions))
     ;; spec:xpath-40#id-function-coercion “Function Coercion”: a substantively
     ;; disjoint parameter or result type is refused here, before any call
-    ;; (internal record plan-0089)
+    ;; (internal record of 2026-11-05)
     (refuse-substantively-disjoint-coercion item param-types return-type)
     (if (eq param-types :wildcard)
         item
@@ -10750,7 +11098,7 @@
                              ((functionp item) nil)
                              (t 1)))
                ;; the plans, once per coercion: each call decides the
-               ;; identity from them (%CONVERT-BY-PLAN, internal record plan-0132 S2)
+               ;; identity from them (%CONVERT-BY-PLAN, internal record of 2026-11-09 S2)
                (arg-plans (mapcar #'%make-fn-check-plan param-types))
                (return-plan (%make-fn-check-plan return-type)))
           (cl-xml-vocabularies/fn:make-xpath-function-item
@@ -10762,7 +11110,7 @@
            ;; spec:xquery-40#id-function-coercion “Function Coercion”: `Annotations is set to
            ;; the annotations of F.' (afl-fa FA1, 2026-10-17)
            :annotations (%function-item-annotations item)
-           ;; the coerced function is the one called (internal record plan-0362)
+           ;; the coerced function is the one called (internal record of 2026-11-18)
            :updating (%function-item-updating-p item)
            ;; spec:fn-40#properties-of-functions “Properties of functions”: the coercion, and the item coerced
            :equivalence (list (list :coerced param-types return-type) (list item) nil)
@@ -10791,7 +11139,7 @@
 (defun %datum-in-value-space-p (datum ty)
   "Does DATUM meet the value-space conditions of the XSD type TY that TY's
    compiled facets do not check? TY is a built-in (%RELABELS-TO-DERIVED-P)
-   or a schema's atomic type (%RELABEL-TO-SCHEMA-TYPE, internal record plan-0137), whose
+   or a schema's atomic type (%RELABEL-TO-SCHEMA-TYPE, internal record of 2026-11-09), whose
    whiteSpace is its own or inherited (XSD-FACET-EFFECTIVE). Asked of the datum ITSELF, nothing
    normalized first: relabeling keeps the datum, so the datum is what must
    be in R's value space (spec:xpath-40#id-item-coercion-rules “Item
@@ -10808,7 +11156,7 @@
    datum: spec:xsd-11-2#dayTimeDuration “dayTimeDuration” is duration
    `restricted to those whose ·months· property is 0', and
    spec:xsd-11-2#yearMonthDuration “yearMonthDuration” to those whose
-   `·seconds· property is 0' (internal record plan-0123; Rust plan-0121 F1)."
+   `·seconds· property is 0' (internal record of 2026-11-09; Rust plan-0121 F1)."
   (flet ((under-p (local)
            (let ((builtin (cl-xml-vocabularies/xsd:find-type
                            cl-xml-vocabularies/xsd:*builtin-registry*
@@ -10839,7 +11187,7 @@
    means one thing in this engine and not two. The facets do not hold the
    whole value space: what they leave unchecked — whiteSpace as a
    constraint, a duration subtype's months or seconds — is asked of the
-   datum first (%DATUM-IN-VALUE-SPACE-P; internal record plan-0123)."
+   datum first (%DATUM-IN-VALUE-SPACE-P; internal record of 2026-11-09)."
   (let* ((qname (cl-xml-vocabularies/xsd:make-qname
                   "http://www.w3.org/2001/XMLSchema" target-name))
          (ty (and qname (cl-xml-vocabularies/xsd:find-type
@@ -10878,9 +11226,9 @@
    against TYPE's facets (XSD:VALIDATE-AGAINST-TYPE). A list or union type
    has no single built-in ancestor and is not relabeled to.
 
-   Until internal record plan-0137 TYPE's own value space was asked only of its facets, so
+   Until internal record of 2026-11-09 TYPE's own value space was asked only of its facets, so
    under 4.0 ' a' was relabeled to a restriction of xs:string with whiteSpace
-   collapse, the datum outside it (internal record plan-0123 F3)."
+   collapse, the datum outside it (internal record of 2026-11-09 F3)."
   (let* ((builtin-name (schema-type-builtin-ancestor-name type))
          (builtin (and builtin-name (intern (string-upcase builtin-name) :keyword)))
          (tat (and builtin (cl-xml-vocabularies/atomic-types:keyword->atype builtin)))
@@ -10907,7 +11255,7 @@
 
    The one owner of the judgment: CONVERT-FN-ITEM asks it for the XQuery
    and XPath doors, and the XSLT coercion host's RELABEL operation asks it
-   for as= (internal record plan-0003 S6). Until 2026-10-08 the rule was written inline in
+   for as= (internal record of 2026-10-26 S6). Until 2026-10-08 the rule was written inline in
    CONVERT-FN-ITEM alone, so an XSLT 4.0 template, variable or function
    declared as=\"xs:integer\" refused the xs:decimal 10. that a 4.0 query
    relabels (QT4 fn-transform-401, -402).
@@ -10916,7 +11264,7 @@
    rule covers as it covers a built-in — `If R is derived from some
    primitive atomic type P' — and which until 2026-10-08 nothing relabeled
    to: a choice of user-defined types refused the xs:integer 9 for
-   (my:hatsize | my:shoesize) (internal record plan-0003 S8, QT4 choice-type-200, -201,
+   (my:hatsize | my:shoesize) (internal record of 2026-10-26 S8, QT4 choice-type-200, -201,
    -206). The datum is relabeled to the type's built-in ancestor (by the
    built-in rule when that ancestor is itself derived), checked against the
    type's own facets, and stamped with it (STAMP-SCHEMA-TYPE), the shape a
@@ -10933,7 +11281,7 @@
    `(:atomic-type PREFIX LOCAL)': the schema's type the name resolves to
    (RESOLVE-ATOMIC-TYPE-KEYWORD), or else the built-in keyword TARGET.
    Out of CONVERT-FN-ITEM so that its relabeling arm stays one question
-   (internal record plan-0003 S8)."
+   (internal record of 2026-10-26 S8)."
   (let ((resolved (ignore-errors (resolve-atomic-type-keyword (second item-type) (third item-type)))))
     (if (schema-type-p resolved) resolved target)))
 
@@ -11009,7 +11357,7 @@
    A 4.0 rule: the caller asks it under the 4.0 language version only —
    3.1 refuses each of these (XPTY0004). The table is the coercion
    kernel's, CK:IMPLICITLY-CASTABLE-P, which the XSLT as= doors read too:
-   until internal record plan-0090 S4 this function held its own copy and the kernel none."
+   until internal record of 2026-11-06 S4 this function held its own copy and the kernel none."
   (ck:implicitly-castable-p target actual))
 
 (defun generalized-atomic-item-type-p (item-type)
@@ -11032,8 +11380,8 @@
    is raised only if all alternatives fail. The error code used in the event
    of failure should be the error code arising from the first unsuccessful
    matching attempt.' So the CODE is FIRST-ERROR's, and so are its function,
-   position and value; the type it names is the WHOLE CHOICE (internal record plan-0084 S5;
-   David, 2026-11-05, internal record plan-0079 Q5): `cannot convert \"c\" to (xs:int |
+   position and value; the type it names is the WHOLE CHOICE (internal record of 2026-11-05 S5;
+   David, 2026-11-05, internal record of 2026-11-04 Q5): `cannot convert \"c\" to (xs:int |
    xs:boolean)', where it named the first alternative, `to xs:int'. Only a
    refusal of ITEM itself is renamed: an alternative that failed inside
    ITEM (a map's entry, an array's member) names what failed there, and any
@@ -11284,18 +11632,27 @@
    Asked only where the wrapper is OBSERVABLE: a function whose parameter
    types are the test's own checks every argument as the wrapper would,
    and a matching return type admits nothing the wrapper would refuse, so
-   such an item binds as it is, unwrapped and uncopied. Maps and arrays
-   are left to the instance test: wrapping one that matches would take its
-   map- or array-ness away. A non-matching function is wrapped by
-   %STRUCTURALLY-COERCED as before."
-  (and (cl-xml-vocabularies/fn:xpath-function-item-p item)
-       (consp item-type) (eq (car item-type) :function-test)
+   such an item binds as it is, unwrapped and uncopied. A non-matching
+   function is wrapped by %STRUCTURALLY-COERCED as before.
+
+   A MAP OR AN ARRAY is wrapped too under 4.0, and the wrapper is no map or
+   array: spec:xpath-40#id-function-coercion “Function Coercion”, `When
+   function coercion is applied to a map or an array, the resulting function
+   is not a map or array, and cannot be used as such' (QT4 MapType-058a,
+   xqhof48; internal record of 2026-12-04). Under 3.1 it is left to the instance test, and stays
+   a map or array."
+  (and (consp item-type) (eq (car item-type) :function-test)
        (listp (second item-type))
-       (function-coercion-applies-p item item-type)
-       (not (equal (second item-type)
-                   (values (function-item-signature
-                            item (cl-xml-vocabularies/fn:xpath-function-item-arity item)))))
-       (check-item-type item item-type)))
+       (cond ((cl-xml-vocabularies/fn:xpath-function-item-p item)
+              (and (function-coercion-applies-p item item-type)
+                   (not (equal (second item-type)
+                               (values (function-item-signature
+                                        item (cl-xml-vocabularies/fn:xpath-function-item-arity item)))))
+                   (check-item-type item item-type)))
+             ((and (eq ck:*language-version* :4.0)
+                   (or (xm:xdm-map-p item) (and (vectorp item) (not (stringp item)))))
+              (and (function-coercion-applies-p item item-type)
+                   (check-item-type item item-type))))))
 
 (defun convert-fn-item (item item-type position fn-name)
   "Convert one ITEM to ITEM-TYPE per the function conversion rules:
@@ -11478,7 +11835,7 @@
   (mapcar (lambda (binding) (cons (cdr binding) (car binding)))
           (cl-xml-vocabularies/dom:standard-namespaces :functions))
   "(URI . PREFIX) for the :functions rows of DOM's one table of standard
-   namespaces (internal record plan-0084 S6): fn, math, map, array.
+   namespaces (internal record of 2026-11-05 S6): fn, math, map, array.
 
    The namespaces whose functions are CALLABLE BY NAME, and so subject
    to the function conversion rules. F&O 3.1 declares 402 signatures;
@@ -11540,7 +11897,7 @@
    as a type error so that it can be enforced via the function signature by
    implementations that generalize the type system in a suitable way.' The
    type is F&O 4.0's declared one, which states the same set, read as
-   %FN-40-CHECKABLE-TYPE reads it (output: as its URI). Until internal record plan-0150 the 3.1
+   %FN-40-CHECKABLE-TYPE reads it (output: as its URI). Until internal record of 2026-11-09 the 3.1
    door admitted anything: the serializer refused another element or an
    attribute with a SIMPLE-ERROR, and an integer was handed on as no
    parameters and serialized (Rust plan-0134 Q2).")
@@ -11622,7 +11979,7 @@
             (when node-ctx (push (list prefix local arity) implicit))))))
     ;; --- a 3.1 parameter whose rules require less than its declared
     ;; type admits: the door converts by the required type
-    ;; (+FN-31-RULE-DOOR-TYPES+, internal record plan-0150)
+    ;; (+FN-31-RULE-DOOR-TYPES+, internal record of 2026-11-09)
     (enter-fn-31-rule-door-types args)
     ;; --- the F&O 4.0 rows, for the 4.0-only functions this engine has
     ;;
@@ -11772,18 +12129,18 @@
     ;; INTERIOR () only to the default, which is () again (QT4
     ;; try-catch-map6: XPTY0004, caught by its own `catch *')
     ("fn" . "error")
-    ;; internal record plan-0017 S7 (2026-10-27): fn:substring's `$start as xs:numeric,
+    ;; internal record of 2026-10-27 S7 (2026-10-27): fn:substring's `$start as xs:numeric,
     ;; $length as xs:numeric? := ()' (spec:fn-40#func-substring “fn:substring”) — the 3.1 row's
     ;; xs:double gave substring#2 the 3.1 type (QT4 substring-40-002/-003)
     ;; and refused the () length; the body already rounds any numeric
     ("fn" . "substring")
-    ;; internal record plan-0029 S5 (2026-10-28): spec:fn-40#func-format-dateTime “fn:format-dateTime”, spec:fn-40#func-format-date “fn:format-date” and spec:fn-40#func-format-time “fn:format-time” make
+    ;; internal record of 2026-10-28 S5 (2026-10-28): spec:fn-40#func-format-dateTime “fn:format-dateTime”, spec:fn-40#func-format-date “fn:format-date” and spec:fn-40#func-format-time “fn:format-time” make
     ;; $language, $calendar and $place optional (`previously the function
     ;; required either 2 or 5 arguments', Issue 895 PR 901), so arities 3
     ;; and 4 exist under 4.0 (QT4 format-date-inpt-er4a and its two twins
     ;; were XPST0017); the bodies already take them &optional
     ("fn" . "format-dateTime") ("fn" . "format-date") ("fn" . "format-time")
-    ;; internal record plan-0080 S3 (2026-11-04), the draft of 28 October 2026: spec:fn-40#func-collection “fn:collection”
+    ;; internal record of 2026-11-04 S3 (2026-11-04), the draft of 28 October 2026: spec:fn-40#func-collection “fn:collection”
     ;; and spec:fn-40#func-uri-collection “fn:uri-collection” take `$source as xs:anyURI? := (), $options as
     ;; map(*)? := {}' (FN::%COLLECTION-OPTIONS). The draft's other
     ;; widenings, spec:fn-40#func-char “fn:char”, spec:fn-40#func-partial-apply “fn:partial-apply” and spec:fn-40#func-unix-dateTime “fn:unix-dateTime”, are of
@@ -11795,8 +12152,8 @@
    and the argument types 4.0 adds are admitted there and nowhere else
    (2026-10-12, afl-b B2). A 3.1 host keeps the 3.1 rows, and with them
    XPath 3.1 §3.1.5's XPST0017 for the arity and XPTY0004 for the type.
-   Since internal record plan-0087 S2 the TYPES are F&O 4.0's for every function under 4.0
-   (%FN-40-DECLARED-TYPE-ROWS, David's decision on internal record plan-0086 Q2): what this
+   Since internal record of 2026-11-05 S2 the TYPES are F&O 4.0's for every function under 4.0
+   (%FN-40-DECLARED-TYPE-ROWS, David's decision on internal record of 2026-11-05 Q2): what this
    list still decides is the ARITIES 4.0 adds.
 
    ADOPTED BY FAMILY, NOT WHOLESALE: a name joins when its implementation
@@ -11821,14 +12178,14 @@
    VARARGS-P. A function type with named parameters is read as written too
    (FN-SEQ-TYPE-IR drops the documentary names).
 
-   ▶ NO PARAMETER IS LEFT TO ITS BODY (internal record plan-0132 S2). Until 2026-11-09 a
+   ▶ NO PARAMETER IS LEFT TO ITS BODY (internal record of 2026-11-09 S2). Until 2026-11-09 a
    choice type (A | B) with no function type in it answered NIL — `no
    declared check at that position' — and an enumeration enum('a', …) was
    read as xs:string, `whose value the function itself judges'. That left
    eighteen 4.0 parameters unread at the door: fn:year-from-dateTime and
    its six siblings, fn:parse-xml(-fragment)'s $value, fn:serialize's,
    fn:format-number's, fn:unparsed-text*'s and fn:deep-equal's $options,
-   fn:namespace-uri-for-prefix's $value — and internal record plan-0132's census found the
+   fn:namespace-uri-for-prefix's $value — and internal record of 2026-11-09's census found the
    bodies judging them differently from the declared type: a Lisp
    TYPE-ERROR for fn:namespace-uri-for-prefix(1, $e), XPTY0004 where a
    function item's atomization is FOTY0013, two strings accepted where one
@@ -11910,7 +12267,7 @@
    trailing ` ...' type repeated. The ARITIES stay the 3.1 ones: which
    calls are admitted is the adoption list's to widen, family by family;
    the types the call door checks are F&O 4.0's for every function
-   (David, 2026-11-05, internal record plan-0086 Q2; internal record plan-0087 S2). A row F&O 4.0 does not
+   (David, 2026-11-05, internal record of 2026-11-05 Q2; internal record of 2026-11-05 S2). A row F&O 4.0 does not
    declare at that arity keeps its 3.1 reading.
 
    THE DEFAULT-ON-EMPTY RULE IS IN THE ROW. spec:fn-40#id-function-signatures-signature
@@ -11918,11 +12275,11 @@
    the default value is also used when the supplied argument is the empty
    sequence' — and F&O 4.0 declares every such parameter, and every one
    whose default is (), with an occurrence that admits the empty sequence
-   (119 parameters, no exception: internal record plan-0087 S2's census). So the 4.0 row
+   (119 parameters, no exception: internal record of 2026-11-05 S2's census). So the 4.0 row
    alone admits what the call door admits: string-join's $separator is
    `xs:string? := \"\"', where the 3.1 row read xs:string and only the second
    door, EMPTY-BINDS-DEFAULT-POSITIONS, let `string-join((1, 2), ())' through
-   (internal record plan-0086 S3, the 17 QT4 movers). That door stays for what a type cannot
+   (internal record of 2026-11-05 S3, the 17 QT4 movers). That door stays for what a type cannot
    carry: the default VALUE BIND-EMPTY-DEFAULTS hands the implementation in
    place of the empty argument."
   (let ((names-31 (make-hash-table :test #'equal)))
@@ -11957,7 +12314,7 @@
    row carries no varargs flag of its own). The context-item table is
    BASE's: no adopted function's implicit context argument changed. Every
    F&O 3.1 row left, in both tables, reads `node()' as `xnode()'
-   (%XNODE-ROWS-AT-40, 2026-10-15); and since internal record plan-0087 S2 every argument
+   (%XNODE-ROWS-AT-40, 2026-10-15); and since internal record of 2026-11-05 S2 every argument
    row of a name F&O 3.1 declares and the list does not adopt takes F&O
    4.0's declared types at its 3.1 arities (%FN-40-DECLARED-TYPE-ROWS), so
    the list now widens arities only."
@@ -12031,15 +12388,15 @@
                when (and row (cdr row))
                  return (car (last (car row))))))))
 
-(defvar *fn-seq-type-memo* (make-hash-table :test #'equal :synchronized t)
+(defvar *fn-seq-type-memo* (host:make-hash-table* :test #'equal :synchronized t)
   "SequenceType string -> CHECK PLAN. F&O's whole argument population is
    42 distinct strings, so this fills once and stops.
 
    SYNCHRONIZED because the fill is what races: evaluations on several
    threads at once are what WITH-ENGINE-SCOPE promises to isolate, and two
-   first fills corrupted it unsynchronized (`Corrupt NEXT-chain', internal record plan-0471
-   F11; internal record plan-0507's race cell red in 200 of 200 rounds). A hit is one
-   GETHASH either way: internal record plan-0507 measured the argument checks below at a
+   first fills corrupted it unsynchronized (`Corrupt NEXT-chain', internal record of 2026-11-24
+   F11; internal record of 2026-11-24's race cell red in 200 of 200 rounds). A hit is one
+   GETHASH either way: internal record of 2026-11-24 measured the argument checks below at a
    SYNC/PLAIN median of 1.001.
 
    A PLAN is #(SEQ-TYPE ITEM-TYPE OCC ATOMIC-TARGET ADMITS-EVERYTHING-P)
@@ -12153,14 +12510,14 @@
    the 4.0 grammar, so one grammar keeps the memo one answer per string.
 
    A BUILT-IN RECORD TYPE IS EXPANDED UNDER 4.0 TOO, for the same reason
-   (internal record plan-0104; wrong before 2026-11-06): the parse was bound to 4.0 but
+   (internal record of 2026-11-06; wrong before 2026-11-06): the parse was bound to 4.0 but
    EXPAND-BUILTIN-RECORD-TYPES read the caller's version, so a 3.1 caller
    asking first memoized `fn:location-record' declined (NIL), and every
-   later 4.0 caller in that image lost the type — internal record plan-0096 S4's export
+   later 4.0 caller in that image lost the type — internal record of 2026-11-06 S4's export
    image lost 27 QT4 cases so; a 4.0 caller first gave a 3.1 one the
    record. Expanding whatever the caller, not keying the memo by version:
    the 3.1 table declares no record type, and across QT3, QT4, XSLT 3.0
-   and XSLT 4.0 no 3.1 caller asks for one (internal record plan-0104 S2's census), so a
+   and XSLT 4.0 no 3.1 caller asks for one (internal record of 2026-11-06 S2's census), so a
    3.1 reading would only ever keep a tool reading F&O 4.0 unchecked."
   (multiple-value-bind (memo found) (gethash type-string *fn-seq-type-memo*)
     (if found
@@ -12176,7 +12533,7 @@
                   ;; record type itself (spec:xpath-40#id-labeled-record-types “Labeled Record Types”; nominative
                   ;; until the draft of 28 October 2026) (EXPAND-BUILTIN-RECORD-TYPES, issue
                   ;; #20 call 1), under 4.0 whatever the caller's version
-                  ;; (internal record plan-0104); one in no static context is still declined
+                  ;; (internal record of 2026-11-06); one in no static context is still declined
                   (%decline-record-type
                    type-string
                    (let ((ck:*language-version* :4.0))
@@ -12213,7 +12570,7 @@
   "Draft errata in F&O 4.0's Appendix C field types, each read by its evident
    intent (issue #20 call 4; docs/xslt-40-draft-errata.md), as (WRONG .
    RIGHT) text replacements. EMPTY since the draft of 28 October 2026
-   (internal record plan-0080 S3): its one row was fn:location-record's `line-number' and
+   (internal record of 2026-11-04 S3): its one row was fn:location-record's `line-number' and
    `column-number', declared `xs:positive-integer?', a type XSD does not
    have, and read as xs:positiveInteger; that draft declares both
    `xs:integer?' (spec:fn-40@2026-10-28#location-record “Record fn:location-record”), so
@@ -12226,7 +12583,7 @@
    prefix — `fn() as random-number-generator-record', `fn() as
    schema-type-record?' — read in the fn namespace, where `These
    definitions are all' (Appendix C). NAMES are the built-in records' local
-   names. The draft of 11 November 2026, adopted by internal record plan-0328, writes those
+   names. The draft of 11 November 2026, adopted by internal record of 2026-11-16, writes those
    five references `fn:X-record' itself, so the rewrite finds nothing in
    the tracked table (an already-prefixed name is left alone); it stays
    for a held revision's table, whose types it reads identically."
@@ -12238,12 +12595,12 @@
                   (format nil "(?<![:\\w-])~a(?![\\w-])" (cl-ppcre:quote-meta-chars name))
                   text (format nil "fn:~a" name))))))
 
-(defvar *builtin-record-references* (make-hash-table :test 'equal :synchronized t)
+(defvar *builtin-record-references* (host:make-hash-table* :test 'equal :synchronized t)
   "The one PARSER:NAMED-RECORD-TYPE of each built-in record type, by
    expanded name, made once (BUILTIN-RECORD-ENTRIES) and shared by every
    query: its identity is the type's. Synchronized because two threads'
    first asks both fill it, in place, through EXPAND-NAMED-TYPES'
-   :REFERENCES (internal record plan-0507).")
+   :REFERENCES (internal record of 2026-11-24).")
 
 (defvar *builtin-record-entries* nil
   "((URI . LOCAL) . (:record-ref NAMED)) for every built-in record type, or
@@ -12344,7 +12701,7 @@
    function is an instance of the required function type, no function
    coercion is necessary: the supplied function might not perform all
    required checks on the types of its arguments'
-   (spec:xpath-40#id-function-coercion). The census of internal record plan-0112 found
+   (spec:xpath-40#id-function-coercion). The census of internal record of 2026-11-08 found
    take reaching %RNG-TAKE raw by every route, and at *SAFETY* 0 replace's
    $r and get's untyped row decided by hand checks that disagreed with this
    rule. The item is anonymous (`name: absent'), so the error names no
@@ -12356,9 +12713,58 @@
           collect (convert-fn-value value type position nil))))
 
 ;; The function library's built-in records convert their fields' arguments
-;; through FN::*RECORD-FIELD-CONVERTER*, filled here (internal record plan-0747, decision
+;; through FN::*RECORD-FIELD-CONVERTER*, filled here (internal record of 2026-12-04, decision
 ;; 1276; until then it looked this function up by name).
 (setf cl-xml-vocabularies/fn::*record-field-converter* 'convert-record-field-arguments)
+
+(defun convert-option-value (value declared &optional function option)
+  "VALUE, the value an $options map gives an option, converted to DECLARED, the option's
+   required type as Functions and Operators 4.0 writes it (\"xs:integer*\"), by
+   CONVERT-FN-VALUE under 4.0, the version whose functions have option tables.
+   spec:fn-40#options “Options”: `The value that is actually supplied in the map is
+   converted to this required type using the coercion rules. This will result in an
+   error (typically [err:XPTY0004] or [err:FORG0001]) if conversion of the supplied value
+   to the required type is not possible', and `It is the responsibility of each function
+   implementation to invoke this conversion; it does not happen automatically as a
+   consequence of the function-calling rules.' So the rules are the ones a declared
+   parameter and a typed binding get (COERCE-TO-DECLARED-TYPE): a node atomized, an array
+   its members, an xs:untypedAtomic cast, a decimal relabeled as an integer, a choice
+   tried in order, then the occurrence (spec:xpath-40#id-coercion-rules “Coercion
+   Rules”). DECLARED is parsed once (FN-SEQ-TYPE-IR's memo). Asked with no argument
+   position and no function name, as a typed binding is. Called by the function library
+   through FN::*OPTION-VALUE-CONVERTER* (internal record of 2026-12-05).
+
+   FUNCTION and OPTION, when the caller gives them (\"fn:path\", \"lexical\"), name the call
+   in a refusal: its error is raised again with the SAME code, its message naming the
+   function, the option, DECLARED and VALUE by its lexical form (FN::MESSAGE-VALUE), then
+   the conversion's own text — `fn:xml-to-json: the option \"indent\" must be xs:boolean;
+   got xs:untypedAtomic(\"2\") (cast as boolean: …)'. Plan-0817, decision of 2026-12-06: from
+   internal record of 2026-12-06 to then the message was the bare conversion's, naming neither."
+  (let ((ck:*language-version* :4.0))
+    (if (null function)
+        (convert-fn-value value (fn-seq-type-ir declared) nil nil)
+        ;; a TRANSLATION, not a discharge: a coded refusal that leaves the conversion is
+        ;; raised again, from inside the handler, with its own code; nothing is unwound to
+        ;; a value, and a refusal the conversion handles itself (a choice's alternatives)
+        ;; never reaches this handler
+        (handler-bind ((xpath-evaluation-error
+                         (lambda (c)
+                           (let ((code (xpath-error-code c)))
+                             (when (keywordp code)
+                               (let* ((text (princ-to-string c))
+                                      (bracket (and (plusp (length text)) (char= (char text 0) #\[)
+                                                    (position #\] text))))
+                                 (eval-error code "~a: the option ~s must be ~a; got ~a (~a)"
+                                             function option declared
+                                             (cl-xml-vocabularies/fn::message-value value)
+                                             (if bracket
+                                                 (string-left-trim " " (subseq text (1+ bracket)))
+                                                 text))))))))
+          (convert-fn-value value (fn-seq-type-ir declared) nil nil)))))
+
+;; The function library's option readers convert an option's value through
+;; FN::*OPTION-VALUE-CONVERTER*, filled here (internal record of 2026-12-05).
+(setf cl-xml-vocabularies/fn::*option-value-converter* 'convert-option-value)
 
 ;;; The call door for a built-in's RESULT (issue #20 call 3).
 
@@ -12382,7 +12788,7 @@
 (defun safety-in-force ()
   "*SAFETY* where this is called. DOM:CURRENT-SAFETY, the one reader every
    system below this layer calls, reads it through DOM::*SAFETY-READER*,
-   filled below (internal record plan-0747, decision 1276; until then it looked the variable
+   filled below (internal record of 2026-12-04, decision of 2026-12-04; until then it looked the variable
    up by name)."
   *safety*)
 
@@ -12448,7 +12854,7 @@
    :4.0 only, and only for a function whose declared result mentions a
    record type (BUILTIN-RESULT-PLAN).
 
-   AND AN EXTENSION'S DOOR (internal record plan-0390, decision 648): what an EXTENSION
+   AND AN EXTENSION'S DOOR (internal record of 2026-11-19, decision of 2026-11-19): what an EXTENSION
    function answers (EXTENSION-FUNCTION-P) is admitted first — a node of
    the caller's tree it was handed (cl-archive-xpath-wml's fn:wml-style-of
    answers a w:style element of the styles document) lands on the copy's
@@ -12456,7 +12862,7 @@
 
    EXTENSION-P and PLAN are those two answers, asked here when not given; a
    static call's site passes the ones it keeps (CALL-SITE-EXTENSION-P and
-   CALL-SITE-RESULT-PLAN, internal record plan-0608), so no call of it walks the symbol's
+   CALL-SITE-RESULT-PLAN, internal record of 2026-11-28), so no call of it walks the symbol's
    plist."
   (when extension-p
     (setf result (nav:admit-value result)))
@@ -12609,14 +13015,14 @@
    Measured: `substring('abcdef', 2, 3)' passes xs:integers 400,000 times,
    and before this test every one of them ran the conversion pipeline.
 
-   ONLY AN ATOMIC ITEM CAN ANSWER YES (internal record plan-0132 S2). XT:XPATH-TYPE-OF
+   ONLY AN ATOMIC ITEM CAN ANSWER YES (internal record of 2026-11-09 S2). XT:XPATH-TYPE-OF
    answers :anyAtomicType for any value it does not recognise — a function
    item, a map, a node — and :anyAtomicType is a subtype of itself, so
    until 2026-11-09 a function item or a map at an xs:anyAtomicType
    parameter was `already an instance' and reached the body unatomized:
    map:remove(map{'2':'two'}, abs#1) returned the map, where atomizing a
    function item is FOTY0013 (spec:xpath-31#id-atomization; 320 known-bad
-   cells of internal record plan-0132's census, map:get, map:contains, map:find, fn:index-of,
+   cells of internal record of 2026-11-09's census, map:get, map:contains, map:find, fn:index-of,
    fn:all-equal and fn:random-number-generator among them). Such an item now
    goes the conversion's way, which atomizes it.
 
@@ -12660,7 +13066,7 @@
    lower-arity callback under 4.0 still needs the wrapper that drops the
    extra argument). fn:for-each, fn:fold-left, map:for-each, the
    array: folds take such callbacks; measured, wrapping them cost 23% of
-   `count(for-each(1 to 200000, function($x) { $x + 1 }))' (internal record plan-0132 S2).
+   `count(for-each(1 to 200000, function($x) { $x + 1 }))' (internal record of 2026-11-09 S2).
    A result type that atomizes or tests (xs:boolean for fn:filter,
    xs:anyAtomicType* for fn:sort's key) is not the identity, and those are
    wrapped."
@@ -12692,9 +13098,8 @@
    cannot hold it)."
   (when (and (rationalp value)
              (< (abs value) (if (eq target :double) 1d300 1f37)))
-    (if (eq target :double)
-        (coerce value 'double-float)
-        (coerce value 'single-float))))
+    ;; rounded by the engine (internal record of 2026-12-08): a decimal to xs:float in one step
+    (xn:promote-to-float value (if (eq target :double) 'double-float 'single-float))))
 
 (declaim (inline %fn-value-identity-p))
 
@@ -12720,6 +13125,24 @@
             (t (dolist (item value t)
                  (unless (same-p item) (return nil))))))))
 
+;; inline: CHECK-FN-VALUE is every built-in argument's door
+(declaim (inline %fn-count-refused-p))
+
+(defun %fn-count-refused-p (occ n target single items)
+  "CHECK-FN-VALUE's first count: is N items — the value as given, before its
+   conversion; one when SINGLE, else ITEMS' — refused by the occurrence OCC?
+   Not when OCC is `*', nor when N satisfies it. Nor when the atomization can
+   change the count — an atomic TARGET and a validated node among ITEMS, whose
+   typed value may be no item or several (%TYPED-VALUE-SPLICED-P): that count is
+   CONVERT-FN-VALUE's to judge, after it atomizes (%SPLICE-FOR-ATOMIC-TYPE;
+   spec:xpath-31#id-function-conversion-rules `Atomization is applied to the given
+   value'). Two nilled elements at fn:string-length's `?' are the empty sequence
+   there, and were XPTY0004 here until internal record of 2026-12-07 (decision of 2026-12-06); split out of
+   CHECK-FN-VALUE then, which the test took into the CC band."
+  (not (or (eq occ :*)
+           (fn-cardinality-satisfied-p occ n)
+           (and target (not single) (some #'%typed-value-spliced-p items)))))
+
 (defun check-fn-value (value plan position fn-name)
   "VALUE converted to the declared type PLAN holds (XPath 3.1 §3.1.5.2,
    spec:xpath-40#id-coercion-rules “Coercion Rules”): the value the built-in's body receives, or the
@@ -12729,11 +13152,11 @@
    CONVERT-FN-VALUE's result, the whole pipeline (atomization, the
    untypedAtomic cast, promotion, relabeling, function coercion).
 
-   ▶ THE CONVERSION IS UNCONDITIONAL (internal record plan-0132 S2, David 2026-11-09).
+   ▶ THE CONVERSION IS UNCONDITIONAL (internal record of 2026-11-09 S2, David 2026-11-09).
    Until then this function decided REFUSAL only and the caller handed the
    body the ORIGINAL value, converted again by the row's convention keyword
    — `check, then discard', which kept accepted calls bit-identical when
-   the refusals were added (2026-08-31). The census of internal record plan-0132 measured
+   the refusals were added (2026-08-31). The census of internal record of 2026-11-09 measured
    what it cost: fn:unix-dateTime(xs:untypedAtomic('1')) cast the argument
    to xs:integer here, threw the cast away, and the body refused the
    untypedAtomic it was given. Now the declared type's conversion IS the
@@ -12763,7 +13186,7 @@
            (n (cond (single 1)
                     ((eq occ :*) 0)   ; unused: `*' admits every count
                     (t (length items)))))
-      (unless (or (eq occ :*) (fn-cardinality-satisfied-p occ n))
+      (when (%fn-count-refused-p occ n target single items)
         (error 'xpath-fn-cardinality-error
                :fn-name fn-name :position position
                :occurrence (or occ :exactly-one) :got-count n))
@@ -12773,13 +13196,13 @@
         ;; B.1 numeric promotion of one Lisp integer or ratio (xs:integer,
         ;; xs:decimal) to xs:double or xs:float, made here rather than by
         ;; the constructor CONVERT-FN-ITEM would call: `substring('abcdef',
-        ;; 2, 3)' promotes twice a call (internal record plan-0132 S2, measured)
+        ;; 2, 3)' promotes twice a call (internal record of 2026-11-09 S2, measured)
         ((and single (member target '(:double :float))
               (%promoted-rational value target)))
         (t (convert-fn-value (if single value items) (svref plan 0) position fn-name))))))
 
 (defvar *fn-arity-memo*
-  (make-hash-table :test 'eq :synchronized t :weakness :key)
+  (host:make-hash-table* :test 'eq :synchronized t :weakness :key)
   "Function symbol -> ((arity admitted . decided) ...). The lookup below
    is three hash/list probes and this runs on EVERY built-in call, so it
    is memoised for the same reason *ARITY-MEMO* is — that one's docstring
@@ -12788,7 +13211,7 @@
    moved 3.11x -> 3.26x of calibration.")
 
 (defvar *fn-arity-memo-40*
-  (make-hash-table :test 'eq :synchronized t :weakness :key)
+  (host:make-hash-table* :test 'eq :synchronized t :weakness :key)
   "*FN-ARITY-MEMO*'s twin under CK:*LANGUAGE-VERSION* :4.0, where
    FN-SIGNATURE-INDEX answers from the 4.0 view: `fn:round#3' is admitted
    there and refused under 3.1, so one memo per version (2026-10-12).")
@@ -12894,17 +13317,17 @@
     (error "register-function-library: no package ~s for namespace ~a" package-name uri))
   ;; The library's package is the namespace's home unless one is already
   ;; registered: names are read back to their URI through the registration
-  ;; only (EQNAME:NAME-URI, internal record plan-0095), so an implementation symbol in a
+  ;; only (EQNAME:NAME-URI, internal record of 2026-11-06), so an implementation symbol in a
   ;; package nothing registered would answer no namespace. A package that
   ;; is already another namespace's home is left as it is: registering it
   ;; again would rewrite its reverse entry, which is how
-  ;; xmlns:a="com.afluentlife.fn" once took fn:concat's URI (internal record plan-0095 S1).
+  ;; xmlns:a="com.afluentlife.fn" once took fn:concat's URI (internal record of 2026-11-06 S1).
   (let ((package (find-package package-name)))
     (unless (or (cl-xml-xmlns:find-namespace-package uri)
                 (cl-xml-vocabularies/eqname:namespace-home-p package))
       (cl-xml-xmlns:register-namespace uri package))
     ;; the library DEFINES the namespace's names: its home is permanent,
-    ;; though the EXPath modules first make it on sight (internal record plan-0395)
+    ;; though the EXPath modules first make it on sight (internal record of 2026-11-20)
     (cl-xml-vocabularies/eqname:define-home (cl-xml-xmlns:find-namespace-package uri)))
   (setf *function-libraries*
         (cons (list :uri uri :package package-name :signatures signatures
@@ -13056,7 +13479,7 @@
                         (member (svref plan 2) '(nil :?))))
                ;; ITEM-NODE-P: a string argument, the common case, never pays
                ;; NODE-P's dispatch, 99 instructions on a character string
-               ;; fresh and 113 after the gate's suites (internal record plan-0598)
+               ;; fresh and 113 after the gate's suites (internal record of 2026-11-27)
                (nav:item-node-p node)
                (nav:untyped-annotation-p node))
       (nav:string-value node))))
@@ -13069,7 +13492,7 @@
    jvalue (%SPLICE-JNODES-FOR-ITEM-TYPE, the one row) — or V itself, the
    common case, when no plan, no 4.0 host or no JNode. The built-in door
    CHECKS a declared type and DISCARDS the converted value
-   (the contract until internal record plan-0132 S2), then hands the original to the
+   (the contract until internal record of 2026-11-09 S2), then hands the original to the
    implementation's convention; a JNode is the one item whose coercion the
    implementation cannot do itself (map:keys of a JNode, F&O 4.0's map
    functions' note: `the map is automatically extracted as if by the jvalue
@@ -13086,11 +13509,11 @@
                                    (extension-p (extension-function-p fn-sym)))
   "CONVERT-FN-ARGS's conversion with no ask of the ledger: what a builtin
    the census has no row for is called with, from its static call's site
-   (BUILTIN-CONVERTER, internal record plan-0488) and inside CONVERT-FN-ARGS itself. PLANS
+   (BUILTIN-CONVERTER, internal record of 2026-11-23) and inside CONVERT-FN-ARGS itself. PLANS
    are F&O's declared argument plans at this arity; a static call's site
-   passes the ones it keeps (CALL-SITE-DECLARED-ARG-PLANS, internal record plan-0598).
+   passes the ones it keeps (CALL-SITE-DECLARED-ARG-PLANS, internal record of 2026-11-27).
    EXTENSION-P is EXTENSION-FUNCTION-P's answer, which a static call's site
-   keeps too (CALL-SITE-EXTENSION-P, internal record plan-0608): only an extension's
+   keeps too (CALL-SITE-EXTENSION-P, internal record of 2026-11-28): only an extension's
    arguments go through EXTENSION-NODE-ARGUMENTS, which a built-in's leave
    unchanged."
   (let ((converted
@@ -13109,10 +13532,10 @@
   "Every argument of a call to the built-in FN-SYM, converted: F&O's
    declared SequenceType converts it or refuses it (§3.1.5.2), and CONVS
    — *FN-ARG-CONVENTIONS*' per-position keyword — shapes the CONVERTED
-   value for the implementation (internal record plan-0132 S2; until then the convention
+   value for the implementation (internal record of 2026-11-09 S2; until then the convention
    made the value from the original, and the declared type only refused).
    An extension function's :NODE positions are then the caller's own nodes
-   (EXTENSION-NODE-ARGUMENTS, internal record plan-0390).
+   (EXTENSION-NODE-ARGUMENTS, internal record of 2026-11-19).
 
    ONE FUNCTION FOR THREE DOORS. EVAL-FUNCTION-CALL,
    APPLY-NAMED-FUNCTION and EVAL-NAMED-FN-REF each carried a copy of
@@ -13124,13 +13547,13 @@
    this census planting a fourth copy.
 
    THE LEDGER'S ASK is made here, the meet of the three, from the converted
-   arguments and before the builtin runs (ASK-BUILTIN-ALLOCATION, internal record plan-0470).
+   arguments and before the builtin runs (ASK-BUILTIN-ALLOCATION, internal record of 2026-11-22).
    With no ledger kept, one test of DOM:*LEDGER* and the conversion's value
    in tail position: holding it across the ask cost every builtin call
-   twenty-odd instructions (internal record plan-0488 S1, fn-string +0.48%). A static
+   twenty-odd instructions (internal record of 2026-11-23 S1, fn-string +0.48%). A static
    call's site, which knows its builtin, calls the plain conversion
    (%CONVERT-FN-ARGS) instead when the census has no row for it
-   (BUILTIN-CONVERTER, internal record plan-0488): no test at all. PLANS and EXTENSION-P as
+   (BUILTIN-CONVERTER, internal record of 2026-11-23): no test at all. PLANS and EXTENSION-P as
    %CONVERT-FN-ARGS takes them."
   (if nav:*ledger*
       (let ((converted (%convert-fn-args fn-sym args convs fn-name plans extension-p)))
@@ -13138,15 +13561,15 @@
         converted)
       (%convert-fn-args fn-sym args convs fn-name plans extension-p)))
 
-;;; THE LEDGER'S ASKS (internal record plan-0470, decision 753): the port's census in code
-;;; (its funcs.rs ALLOCATION, internal record plan-0458), by the port's names and formulas,
+;;; THE LEDGER'S ASKS (internal record of 2026-11-22, decision of 2026-11-22): the port's census in code
+;;; (its funcs.rs ALLOCATION, internal record of 2026-11-22), by the port's names and formulas,
 ;;; over CL's byte model — ITEM a list cell per item, MEMBER an array's member
 ;;; or a list of sequences, ENTRY a map's entry beside its value's items, CHAR
 ;;; a character of a character string, NODE a node record. A builtin's bytes
 ;;; are computed from its CONVERTED arguments, before it runs, and only while
 ;;; a ledger is kept (NAV:WHEN-LEDGER).
 (defconstant +ledger-item+ 16
-  "Bytes a sequence holds per item: one list cell (internal record plan-0470's byte model).")
+  "Bytes a sequence holds per item: one list cell (internal record of 2026-11-22's byte model).")
 
 (defconstant +ledger-member+ 16
   "Bytes an array's member, or one sequence of a list of them, holds beside
@@ -13164,16 +13587,16 @@
 (defconstant +ledger-tree+ 1152
   "Bytes a parentless constructed node's own piece document holds beside the
    node (BUILD-DETACHED: a fresh builder per node, made light once built,
-   DOM:PD-MAKE-LIGHT). Measured (internal record plan-0511 S2, 100,000 held, after a full
+   DOM:PD-MAKE-LIGHT). Measured (internal record of 2026-11-25 S2, 100,000 held, after a full
    collection, less what each constructor asks besides): 954 a document
    node's, 968 an element of ten characters, 982 one nested, 1,023 an empty
    element, 1,052 a text node, 1,054 a comment, 1,102 a PI, 1,103 an
-   attribute — the largest rounded up to 64. 2,816 until internal record plan-0511, when
-   the document carried a builder's columns and a name table (internal record plan-0487
+   attribute — the largest rounded up to 64. 2,816 until internal record of 2026-11-25, when
+   the document carried a builder's columns and a name table (internal record of 2026-11-24
    S1).")
 
 (defun ledger-node-bytes (node)
-  "What a copy of NODE holds (internal record plan-0470's byte model): NODE a node — itself,
+  "What a copy of NODE holds (internal record of 2026-11-22's byte model): NODE a node — itself,
    its attributes, its descendants — and CHAR a character of its text and
    attribute values. A node constructor's copy (XQuery) and an XSLT result
    tree's (APPEND-COPY-OF) ask it."
@@ -13371,7 +13794,7 @@
                 ("array:flatten" (a) (* (ledger-flat-count a) +ledger-item+))
                 ("array:slice" (a) (ledger-container-bytes a))
                 ("array:sort" (a) (+ (* 2 (ledger-container-bytes a)) (* (ledger-flat-count a) +ledger-item+)))
-                ;; C, as internal record plan-0469 asked them in the port: a parse's text and
+                ;; C, as internal record of 2026-11-22 asked them in the port: a parse's text and
                 ;; its node records, a JSON value per separator, a
                 ;; normalization's expansion (U+FDFA: eighteen characters under
                 ;; NFKD; four, canonically), a collation key's weights
@@ -13387,8 +13810,8 @@
                 ("fn:collation-key" (x) (+ 16 (* 24 (ledger-chars x)))))
           do (setf (gethash name table) bytes))
     table)
-  "The census in code (internal record plan-0470; the port's ALLOCATION, internal record plan-0458 and
-   internal record plan-0469): a builtin's name -> the bytes its call is about to hold,
+  "The census in code (internal record of 2026-11-22; the port's ALLOCATION, internal record of 2026-11-22 and
+   internal record of 2026-11-22): a builtin's name -> the bytes its call is about to hold,
    from its converted arguments. CONVERT-FN-ARGS asks for them, by that
    name, while a ledger is kept (ASK-BUILTIN-ALLOCATION). A row the port
    asks in the builtin's own body is asked in CL's too: permute
@@ -13402,7 +13825,7 @@
    says what its call is about to hold (*BUILTIN-ALLOCATIONS*) — or NIL
    when the census has none. Found once per builtin and kept on its symbol
    (LEDGER-ROW): an armed call of a million builtins built a million names
-   (internal record plan-0470 S2, characters-011 under figure (a))."
+   (internal record of 2026-11-22 S2, characters-011 under figure (a))."
   (when (symbolp fn-sym)
     (let ((row (get fn-sym 'ledger-row :unknown)))
       (when (eq row :unknown)
@@ -13427,12 +13850,12 @@
    chosen once where the builtin is known before its calls (a static
    call's CALL-SITE): CONVERT-FN-ARGS, which asks the ledger, when the
    census has a row for it; else %CONVERT-FN-ARGS, which makes no test of
-   the ledger at all — one test a call was fn-string's +0.24% (internal record plan-0488
+   the ledger at all — one test a call was fn-string's +0.24% (internal record of 2026-11-23
    S2)."
   (if (builtin-ledger-row fn-sym) #'convert-fn-args #'%convert-fn-args))
 
 (defmethod seq:materialize :before ((r seq:xpath-range))
-  "The door `to' (the port's range, internal record plan-0458): CL's range is LAZY, so its
+  "The door `to' (the port's range, internal record of 2026-11-22): CL's range is LAZY, so its
    items are asked for where they are made — here, when a consumer
    materialises it — not where `to' is evaluated; and only when it will be
    made: past SEQ::*MATERIALIZE-LIMIT* the method refuses without
@@ -13448,7 +13871,7 @@
    position of CONVS holds the caller's own node where the evaluator held
    its admitted copy (NAV:ORIGIN-VALUE) — a node the engine made passes as
    itself; for a built-in, ARGS unchanged. The way back across the door for
-   Lisp written against the caller's tree (internal record plan-0390, decision 648:
+   Lisp written against the caller's tree (internal record of 2026-11-19, decision of 2026-11-19:
    cl-archive-xpath-wml's functions take the stp:element doc() answered)."
   (if (extension-function-p fn-sym)
       (loop for a in args
@@ -13482,8 +13905,8 @@
         ;; one unvalidated node to a string parameter: its string value,
         ;; neither checked nor atomized (UNTYPED-NODE-STRING-ARGUMENT)
         ;; …else the declared type's conversion, whose value — not the
-        ;; original — the convention shapes for the body (internal record plan-0132 S2) and
-        ;; no longer converts (SHAPE-FN-ARG, internal record plan-0158 S2); with no declared
+        ;; original — the convention shapes for the body (internal record of 2026-11-09 S2) and
+        ;; no longer converts (SHAPE-FN-ARG, internal record of 2026-11-09 S2); with no declared
         ;; type, or under XPath 1.0 compatibility, the convention's own
         ;; conversion (COERCE-FN-ARG)
         (or (untyped-node-string-argument v conv plan)
@@ -13508,7 +13931,7 @@
    atomic, atomization comes first, and the cardinality and type checks
    are of the atomized sequence — so `array:slice($a, [2])' passes one
    integer, and `abs([1, 2])' is two items against `xs:numeric?'
-   (XPTY0004). Until 2026-10-27 (internal record plan-0017 S8) the check saw the array
+   (XPTY0004). Until 2026-10-27 (internal record of 2026-10-27 S8) the check saw the array
    itself and refused it as no integer."
   ;; an atomic argument (no list, no array) is the common case: answer it
   ;; here without the call (perf-ratchet fn-string, gate i23g)
@@ -13528,7 +13951,7 @@
    range was materialised here, and `count(1 to 100000000000)' raised
    XPDY0130 at the 10,000,000-item limit (QT4 op/to RangeExpr-408f).
    fn:starts-with-subsequence and fn:ends-with-subsequence joined them
-   2026-10-27 (internal record plan-0017 S4): spec:fn-40#func-starts-with-subsequence “fn:starts-with-subsequence” and spec:fn-40#func-ends-with-subsequence “fn:ends-with-subsequence” take `$input as
+   2026-10-27 (internal record of 2026-10-27 S4): spec:fn-40#func-starts-with-subsequence “fn:starts-with-subsequence” and spec:fn-40#func-ends-with-subsequence “fn:ends-with-subsequence” take `$input as
    item()*', and they read only the window they compare
    (FN::%SUBSEQUENCE-END-ITEMS)."
   (and (seq:range-carrier-p value)
@@ -13549,11 +13972,11 @@
    (an inline function item — a dynamic call, a higher-order function's
    call) and XQ::APPLY-DECLARED-FUNCTION (an XQuery declared function — a
    static call, a named reference, a partial application,
-   fn:function-lookup). Until internal record plan-0596 (decision 1006) neither bounded
+   fn:function-lookup). Until internal record of 2026-11-27 (decision of 2026-11-27) neither bounded
    anything: QT3 K2-InternalVariablesWithout-6 at 3.1, two declared
    functions calling each other without end, ran into the guard page and
    ended the image — an unhandled CONTROL-STACK-EXHAUSTED, or fatal when
-   met while allocating (internal record plan-0591 F6). The code is the one XPath 3.1
+   met while allocating (internal record of 2026-11-27 F6). The code is the one XPath 3.1
    §2.3.1 Kinds of Errors gives an implementation's limit (`An error must
    be raised if such a limitation is exceeded [err:XPDY0130]'), a dynamic
    error: a try/catch may catch it, the stack unwound by then."
@@ -13663,7 +14086,7 @@
     new-env))
 
 (defvar *arity-memo*
-  (make-hash-table :test 'eq :synchronized t :weakness :key)
+  (host:make-hash-table* :test 'eq :synchronized t :weakness :key)
   "Function object -> ((arity . accepts-p) ...). The lambda-list
    introspection below ran per call — 1.1% of a real transform.")
 
@@ -13685,7 +14108,7 @@
 
 (defun %cl-function-accepts-arity-p (fn arity)
   (handler-case
-      (let* ((ll (sb-introspect:function-lambda-list fn))
+      (let* ((ll (host:function-lambda-list fn))
              (kw-pos (position-if (lambda (x) (member x lambda-list-keywords))
                                   ll))
              (required (or kw-pos (length ll)))
@@ -13717,7 +14140,7 @@
 
 ;; fn:function-available, in the function library that loads before this
 ;; layer, asks the same lookup fn:function-lookup uses, through
-;; FN::*NAMED-FUNCTION-LOOKUP* (internal record plan-0747, decision 1276; until then it looked
+;; FN::*NAMED-FUNCTION-LOOKUP* (internal record of 2026-12-04, decision of 2026-12-04; until then it looked
 ;; this function up by name).
 (setf cl-xml-vocabularies/fn::*named-function-lookup* 'lookup-named-function-as-item)
 
@@ -13763,9 +14186,14 @@
 
 (eval-when (:load-toplevel :execute)
   (setf cl-xml-vocabularies/fn::*function-invoke-hook*
-        #'invoke-inline-function)
+        'invoke-inline-function)
+  ;; BY NAME, not as a function object (decision of 2026-12-13): the library's
+  ;; fn:function-lookup then calls the function-references subsystem through
+  ;; its symbol, so a watcher's encapsulation of it sees those calls, and
+  ;; the symbol is the one place an override is swapped. Pinned by
+  ;; discipline-guards' guard41.
   (setf cl-xml-vocabularies/fn::*function-lookup-hook*
-        #'lookup-named-function-as-item))
+        'lookup-named-function-as-item))
 
 ;;; ===================================================================
 ;;; Control flow helpers
@@ -13869,16 +14297,36 @@
                     (bind-quantified-variable env value-name second value-type)
                     env))))))))
 
+;; declared, not derived: a derived (MEMBER T) would refuse the NIL of the
+;; arm that redefines %FOR-STEPPED-P (internal record of 2026-12-05 R2)
+(declaim (ftype (function () (values t &optional)) %for-stepped-p)
+         (notinline %for-stepped-p))
+
+(defun %for-stepped-p ()
+  "Whether %EVAL-FOR STEPS its binding collection and collects its results
+   at a tail (internal record of 2026-12-05 R2): a binding not under :OVER whose collection is
+   an integer range (SEQ:XPATH-RANGE) within SEQ::*MATERIALIZE-LIMIT* is
+   stepped from its start to its end, never MATERIALIZEd into a list first;
+   and a body's one item is consed onto the result's tail, not wrapped by
+   FLATTEN-XPATH-SEQUENCE in a fresh list for MAPCAN to splice (a body's
+   list or range is still flattened). The items, their order, their
+   bindings and each item's ledger ask are the MAPCAN path's. Measured on
+   micro-subscripting, where `1 to $n' made 160,000 conses twice and
+   FLATTEN-XPATH-SEQUENCE was 11.6% of the transform (internal record of 2026-12-05 S2).
+   NOT INLINE: a falsification arm redefines it to return NIL, which
+   restores the MAPCAN path."
+  t)
+
 (declaim (inline %eval-for))
 
 (defun %eval-for (bindings body env evaluate)
   "Evaluate for-expression bindings, collecting body results.
    Results are flattened into a proper XPath sequence. Each binding's
    sequence and the body are evaluated by EVALUATE when given (a compiled
-   tree's evaluator of its children, internal record plan-0703), else by EVAL-XPATH-IR.
+   tree's evaluator of its children, internal record of 2026-12-02), else by EVAL-XPATH-IR.
    INLINE, the body of two entries: EVAL-FOR, the interpreter's, whose
    constant NIL folds the evaluator's branches away (carried through its
-   calls, they cost the interpreter 0.4% of micro-subscripting, internal record plan-0703
+   calls, they cost the interpreter 0.4% of micro-subscripting, internal record of 2026-12-02
    S3), and EVAL-FOR-BY, a compiled tree's."
   (if (null bindings)
       (%evaluate-child evaluate body env)
@@ -13896,24 +14344,58 @@
                          (nav:resolve-lexical-qname (second binding))))
              ;; items, or the members / entries of a `for member' / `for
              ;; key' binding (FOR-BINDING-ITEMS, 2026-10-14)
-             (items (for-binding-items binding (%evaluate-child evaluate (third binding) env)))
+             (value (%evaluate-child evaluate (third binding) env))
              ;; how each item binds, decided once for the binding
              ;; (FOR-BINDING-BINDER: its declared type, its :OVER)
              (bind (for-binding-binder binding var-name))
-             ;; `a for expression', or in a query `a FLWOR' (decision 860)
+             ;; `a for expression', or in a query `a FLWOR' (decision of 2026-11-24)
              (name *for-expression-name*))
-        (mapcan (lambda (item)
-                  (let ((result (flatten-xpath-sequence
-                                 (if evaluate
-                                     (eval-for-by (cdr bindings) body (funcall bind env item) evaluate)
-                                     (eval-for (cdr bindings) body (funcall bind env item))))))
-                    ;; the innermost binding's results are what the for holds
-                    ;; (MAPCAN splices them): asked there, before they are
-                    ;; held (internal record plan-0506, decision 827)
-                    (unless (cdr bindings)
-                      (nav:meter-ask (* +ledger-item+ (length result)) name))
-                    result))
-                items))))
+        (flet ((run (item)
+                 (if evaluate
+                     (eval-for-by (cdr bindings) body (funcall bind env item) evaluate)
+                     (eval-for (cdr bindings) body (funcall bind env item))))
+               ;; the innermost binding's results are what the for holds:
+               ;; asked there, before they are held (internal record of 2026-11-24, decision of 2026-11-24)
+               (ask (n)
+                 (unless (cdr bindings)
+                   (nav:meter-ask (* +ledger-item+ n) name))))
+          (declare (inline run ask))
+          (if (%for-stepped-p)
+              ;; internal record of 2026-12-05 R2 (%FOR-STEPPED-P): a range stepped, a body's
+              ;; one item consed at the tail
+              (let* ((head (list nil)) (tail head))
+                (flet ((take (item)
+                         (let ((r (run item)))
+                           (if (or (consp r) (seq:xpath-range-p r))
+                               (let ((result (flatten-xpath-sequence r)))
+                                 (ask (length result))
+                                 (when result
+                                   (setf (cdr tail) result
+                                         tail (last result))))
+                               (progn
+                                 (ask (if r 1 0))
+                                 (when r
+                                   (setf tail (setf (cdr tail) (list r)))))))))
+                  (if (and (seq:xpath-range-p value)
+                           (null (getf (cdddr binding) :over))
+                           (or (null seq::*materialize-limit*)
+                               (<= (seq:count value) seq::*materialize-limit*)))
+                      (progn
+                        ;; the ledger asked as if the range were made: the
+                        ;; ask SEQ:MATERIALIZE's :BEFORE makes for `to', so a
+                        ;; quota reads as it did (xqueryx 0525's cell)
+                        (nav:when-ledger
+                          (nav:meter-ask (* +ledger-item+ (seq:count value)) "to"))
+                        (loop for i from (seq:range-start value) to (seq:range-end value)
+                              do (take i)))
+                      (dolist (item (for-binding-items binding value))
+                        (take item))))
+                (cdr head))
+              (mapcan (lambda (item)
+                        (let ((result (flatten-xpath-sequence (run item))))
+                          (ask (length result))
+                          result))
+                      (for-binding-items binding value)))))))
 
 (defun eval-for (bindings body env)
   "Evaluate for-expression bindings, collecting body results, every
@@ -13922,7 +14404,7 @@
 
 (defun eval-for-by (bindings body env evaluate)
   "EVAL-FOR with each binding's sequence and the body evaluated by EVALUATE,
-   a compiled tree's evaluator of its children (closures.lisp, internal record plan-0703)."
+   a compiled tree's evaluator of its children (closures.lisp, internal record of 2026-12-02)."
   (%eval-for bindings body env evaluate))
 
 (defun make-items-stepper (seq-val)
@@ -14016,7 +14498,7 @@
   "How many items of its base the postfix predicate OP can select from: N
    for a constant positive integer N (CONSTANT-POSITIONAL-PREDICATE), and
    for a constant range `M to N' with 1 <= M <= N; else NIL. Only
-   EVAL-FILTER's fn:generate prefix asks (internal record plan-0080 S3): positions in a
+   EVAL-FILTER's fn:generate prefix asks (internal record of 2026-11-04 S3): positions in a
    prefix of N items coincide with positions in the whole sequence, so the
    predicate itself still runs over the prefix."
   (or (constant-positional-predicate op)
@@ -14036,7 +14518,7 @@
        ;; resolved here — asked of the symbol table, not by spelling; the
        ;; resolver decides, and its refusal (a 3.1 host's XPST0017) is the
        ;; call's own, raised as it would be
-       (eq (find-symbol (or (fn-call-local-name (second ir)) "") (cl-xml-vocabularies/eqname:fn-home))
+       (eq (find-symbol (or (fn-call-local-name (second ir) env) "") (cl-xml-vocabularies/eqname:fn-home))
            'fn-ns:|generate|)
        (not (member (call-argument-form (cddr ir)) '(:keyword :placeholder)))
        (not (nth-value 2 (resolve-declared-function (second ir) 2)))
@@ -14051,7 +14533,7 @@
    fn:generate rebinds it before $step runs. spec:fn-40@2026-10-28#func-generate “fn:generate”: `users can
    reasonably expect that the expression generate(1, fn{.+1})[1 to 100]
    will deliver the first 100 positive integers and then terminate'
-   (internal record plan-0080 S3)."
+   (internal record of 2026-11-04 S3)."
   (let ((args (mapcar (lambda (a) (eval-xpath-ir a env)) (cddr ir))))
     (let ((cl-xml-vocabularies/fn::*generate-prefix* n))
       (as-sequence (apply-named-function (second ir) args env)))))
@@ -14104,8 +14586,8 @@
    because its site scan was case-sensitive and this dispatcher is
    written in upper case; the plain-value cells were worse and went
    unrecorded."
-  (if (cl-xml-vocabularies/fn:effective-boolean-value
-        (eval-xpath-ir (second ir) env))
+  ;; a test that is a path asks only whether it is empty (EBV-OF-IR, internal record of 2026-12-07)
+  (if (ebv-of-ir (second ir) env #'cl-xml-vocabularies/fn:effective-boolean-value)
       (eval-xpath-ir (third ir) env)
       (eval-xpath-ir (fourth ir) env)))
 
@@ -14349,8 +14831,8 @@
    “Record Types”: `A record R matches a record type T if and only if the
    type annotation of R is a subtype of T') — is a change here alone.
    Added 2026-10-14 (R1). The draft of 28 October 2026 is such a reading,
-   and this owner follows it since 2026-11-06 (internal record plan-0091 S2, David's
-   decision on internal record plan-0088 Q1): `A map M matches a simple record type T if
+   and this owner follows it since 2026-11-06 (internal record of 2026-11-06 S2, David's
+   decision on internal record of 2026-11-05 Q1): `A map M matches a simple record type T if
    and only if the following conditions are satisfied'
    (spec:xpath-40#id-simple-record-types “Simple Record Types”), its entries
    and no annotation; coercion to one gives `a map N'
@@ -14365,15 +14847,6 @@
    itself among the record types, by RECORD-TYPE-SUBTYPE-P (2026-10-19,
    issue #20 call 2)."
   (and (consp item-type) (member (car item-type) '(:record-type :record-ref)) t))
-
-(defun record-reference-p (item-type)
-  "Is ITEM-TYPE a reference to a recursive named record type, (:record-ref
-   NAMED)? spec:xpath-40@2026-09-15#id-itemtype-subtype-aliases “Subtyping of Named Item Types”: `Recursive
-   record types are considered to be, in the terminology of the computer
-   science literature, iso-recursive (rather than equi-recursive). This
-   means that a recursive type name is not treated as being equivalent to
-   its expansion (at any depth).' Added 2026-10-19 (issue #20 call 2)."
-  (and (consp item-type) (eq (car item-type) :record-ref)))
 
 (defun record-type-definition (record-type)
   "The record type's IR that RECORD-TYPE is made of — (:record-type :wildcard)
@@ -14390,8 +14863,8 @@
   "Are A and B references to the same named record type — the same
    expanded name, declared for the same module instance (PARSER:NAMED-
    RECORD-TYPE-ORIGIN: the query's own modules, or one fn:load-xquery-module
-   load)? A record type two loads declare is two types (decision 520,
-   internal record plan-0324: QT4 fn-load-xquery-module-940); until then the name decided."
+   load)? A record type two loads declare is two types (decision of 2026-11-15,
+   internal record of 2026-11-15: QT4 fn-load-xquery-module-940); until then the name decided."
   (and (record-reference-p a) (record-reference-p b)
        (equal (cl-xml-vocabularies/parser:named-record-type-name (second a))
               (cl-xml-vocabularies/parser:named-record-type-name (second b)))
@@ -14410,8 +14883,8 @@
    labeled record types, then A ⊆ B is true if and only if A and B are
    references to the same labeled record type (they are the same type only
    if they are declared in the same record type declaration), or A is
-   declared to extend B, directly or indirectly'. Added by internal record plan-0330
-   (decision 525, #2567)."
+   declared to extend B, directly or indirectly'. Added by internal record of 2026-11-16
+   (decision of 2026-11-16, #2567)."
   (or (%same-record-reference-p a b)
       (and (record-reference-p a) (record-reference-p b)
            (eq (cl-xml-vocabularies/parser:named-record-type-origin (second a))
@@ -14443,7 +14916,7 @@
      thing it matches is an empty map'.
    Added 2026-10-14 (R1); the structural rule by the entries since
    2026-10-19; a simple record type matches a map, not only a record, since
-   2026-11-06 (internal record plan-0091 S2: the draft of 13 October 2026, `A record R
+   2026-11-06 (internal record of 2026-11-06 S2: the draft of 13 October 2026, `A record R
    matches a structural record type T', asked a record)."
   (cond ((record-reference-p record-type)
          (let ((label (record-annotation item)))
@@ -14456,26 +14929,6 @@
                            (and present (check-instance-of value (second field)))))
                        (rest record-type))
                 t))))
-
-(defun record-annotation (item)
-  "The labeled record type ITEM is an instance of — its label, a reference
-   to the labeled record type (RECORD-REFERENCE-P) — or NIL when ITEM is no
-   record (an ordinary map among them, and a map that matches or was
-   coerced to a simple record type). WHAT A RECORD IS, asked here alone:
-   spec:xpath-40#id-simple-record-types “Simple Record Types”, `The syntax
-   record(*) matches any record: that is, any map with a type annotation
-   identifying it as an instance of a labeled record type'; a simple record
-   type gives none (spec:xpath-40#id-item-coercion-rules “Item Coercion
-   Rules”, `If R is a simple record type, and J is a map, then J is
-   converted to a map N'). A record is made by COERCE-MAP-TO-RECORD,
-   CAST-TO-RECORD-TYPE or BUILTIN-RESULT-DOOR, and the map protocol keeps
-   the label (XM:MAP-RECORD-TYPE). Added 2026-10-14 (R1); a label of a
-   labeled record type only since 2026-11-06 (internal record plan-0091 S2: the 13
-   October draft's record(*) matched `any map with a type annotation
-   identifying it as a record', a map coerced to a simple record type
-   among them)."
-  (let ((label (and (xm:xdm-map-p item) (xm:map-record-type item))))
-    (and (record-reference-p label) label)))
 
 (defun record-type-subtype-p (a b)
   "Item type A ⊑ B where A, B or both is a record type and the other a
@@ -14497,7 +14950,7 @@
    `matches any record: that is, any map with a type annotation identifying
    it as an instance of a labeled record type' (`person ⊆ record(*)'); no
    simple record type is, since a map that matches one need carry no label
-   (no rule of either section gives it; until 2026-11-06, internal record plan-0091 S2,
+   (no rule of either section gives it; until 2026-11-06, internal record of 2026-11-06 S2,
    every record type was, 13 October's reading); record(*), being abstract
    (`every instance belongs to some labeled record type'), is within no
    typed record type; and no map type that is not a record type is within a
@@ -14517,7 +14970,7 @@
    record type is within a labeled one.
 
    Added 2026-10-14 (R1); references 2026-10-19 (issue #20); until
-   internal record plan-0330 (decision 525) a reference was within a simple record type its
+   internal record of 2026-11-16 (decision of 2026-11-16) a reference was within a simple record type its
    definition was within, spec:xpath-40@2026-10-28#id-item-subtype-labeled-records
    “Subtyping of Labeled Record Types”: `If A is a reference to a labeled
    record type and B is a simple record type, then A ⊆ B is true if A and B
@@ -14558,14 +15011,14 @@
    An importer reads a library for its types and holds its OWN copy of
    each, on which nothing is installed; INSTALLED-RECORD-TYPE finds the
    declaring module's by name and module instance. Bound by XQ:EVAL-MODULE
-   with the query's import instances. Added by internal record plan-0350 (decision 559,
-   internal record plan-0330 R1).")
+   with the query's import instances. Added by internal record of 2026-11-17 (decision of 2026-11-16,
+   internal record of 2026-11-16 R1).")
 
 (defun file-installed-record-type (named)
   "Record NAMED, a PARSER:NAMED-RECORD-TYPE whose declaring module has
    just installed its initializers and constraint, as the one an importer's
    copy of it resolves to (*INSTALLED-RECORD-TYPES*). Nothing outside a
-   query's module processing. Added by internal record plan-0350."
+   query's module processing. Added by internal record of 2026-11-17."
   (when *installed-record-types*
     (setf (gethash (cons (cl-xml-vocabularies/parser:named-record-type-name named)
                          (cl-xml-vocabularies/parser:named-record-type-origin named))
@@ -14582,7 +15035,7 @@
    types, not types with their names: so a map coerced or cast to an
    imported labeled type in the importer takes the defaults and answers
    the constraint its declaration gives, as in the declaring module. Until
-   internal record plan-0350 (decision 559) the importer's copy carried neither."
+   internal record of 2026-11-17 (decision of 2026-11-16) the importer's copy carried neither."
   (or (and (or (cl-xml-vocabularies/parser:named-record-type-defaults named)
                (cl-xml-vocabularies/parser:named-record-type-constraint named))
            named)
@@ -14593,35 +15046,52 @@
       named))
 
 (defun item-language-version ()
-  "The generation a function item made now keeps: :4.0 when
-   CK:*LANGUAGE-VERSION* is :4.0, else NIL — a 3.1 item keeps none and is
-   called under its caller's. spec:xquery-40#id-version-declaration
-   “Version Declaration”: a version declaration `can identify the
-   applicable XQuery syntax and semantics for a module'; the item's body is
-   that module's. Asked by INSTALLED-RECORD-TYPES-SCOPE (internal record plan-0362,
-   decision 603)."
-  (and (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0) :4.0))
+  "The language a function item made now keeps: CK:*LANGUAGE-VERSION*, the
+   language in force where it is made — :3.1 as well as :4.0 — so its body
+   runs under that language wherever it is called (INSTALLED-RECORD-TYPES-
+   SCOPE rebinds it). The language is lexical: spec:xslt-40#backwards
+   “Backwards Compatible Processing” (confirms) `The effective version of an
+   element in a stylesheet module or package manifest is the decimal value of
+   the [xsl:]version attribute', and an item's body keeps the static context
+   of where it is written: spec:xpath-40#id-inline-func “Inline Function
+   Expressions” (confirms) `The static context for the function body is
+   inherited from the location of the inline function expression'. For
+   XQuery, spec:xquery-40#id-version-declaration “Version Declaration”: a
+   version declaration `can identify the applicable XQuery syntax and
+   semantics for a module'.
+
+   Until internal record of 2026-12-08 this answered :4.0 or NIL (internal record of 2026-11-18, decision of 2026-11-18): a
+   3.1 item kept none and ran under its caller's, so at the 4.0 processor
+   level an item made in a version=\"3.0\" region and called from a 4.0 one
+   compared as 4.0 does, while the mirror was right (internal record of 2026-12-07 F2; internal record of 2026-12-04
+   F7(1)). Every door — an inline function, a named reference, a partial
+   application, fn:function-lookup, xsl:evaluate's result, a coercion's
+   wrapper — makes its item through MAKE-XPATH-FUNCTION-ITEM and so through
+   here."
+  cl-xml-vocabularies/coercion-kernel:*language-version*)
 
 (defun installed-record-types-scope ()
-  "FN:*FUNCTION-ITEM-SCOPE*'s answer for a function item made now: NIL
-   outside a query's module processing under 3.1; otherwise a function of
+  "FN:*FUNCTION-ITEM-SCOPE*'s answer for a function item made now: a
+   function of
    a thunk that calls it with *INSTALLED-RECORD-TYPES* bound to this
-   query's registry again, and CK:*LANGUAGE-VERSION* to :4.0 again when the
-   item is made under 4.0 (ITEM-LANGUAGE-VERSION). So a function item that
+   query's registry again, and CK:*LANGUAGE-VERSION* to the language the
+   item was made under (ITEM-LANGUAGE-VERSION). So a function item that
    escapes its query — returned, and called by the host or bound in a later
    query — coerces to, casts to and constructs an imported labeled record
    type with what its declaring module installed in the query that made
    the item, as it would have inside it (INSTALLED-RECORD-TYPE), and under
-   the rules of the generation it was read under. Until internal record plan-0358
-   (decision 586, internal record plan-0350 R2) the registry was gone once the query
+   the rules of the generation it was read under. Until internal record of 2026-11-18
+   (decision of 2026-11-17, internal record of 2026-11-17 R2) the registry was gone once the query
    returned: an escaped item found the importer's copy bare — no default,
    no constraint, a %fixed field neither filled nor guarded — and a type
    the importer derived XPST0003 `no installed initializing expression'.
-   Until internal record plan-0362 (decision 603, internal record plan-0358 R2) the item ran under the
+   Until internal record of 2026-11-18 (decision of 2026-11-18, internal record of 2026-11-18 R2) the item ran under the
    generation of whoever called it: a host's default 3.1 applied 3.1's
    coercion rules to a 4.0 query's item, with no labeled record coercion
-   and no relabelling. A 3.1 item carries no generation, and runs under
-   its caller's, as before."
+   and no relabelling. Until internal record of 2026-12-08 a 3.1 item carried no generation
+   and ran under its caller's, so a 4.0 caller compared a 3.1 region's item
+   as 4.0 does; now every item carries the language it was made under, and
+   so every item has a scope."
   (let ((registry *installed-record-types*)
         (version (item-language-version)))
     (and (or registry version)
@@ -14631,7 +15101,7 @@
                    (or version cl-xml-vocabularies/coercion-kernel:*language-version*)))
              (funcall thunk))))))
 
-;; installed as *FUNCTION-INVOKE-HOOK* is (internal record plan-0358)
+;; installed as *FUNCTION-INVOKE-HOOK* is (internal record of 2026-11-18)
 (eval-when (:load-toplevel :execute)
   ;; by NAME, so a redefinition — or a falsification's removal — is the
   ;; function the hook calls
@@ -14650,7 +15120,7 @@
    record (PARSER:NAMED-RECORD-TYPE-DEFAULTS, XQ::INSTALL-RECORD-DEFAULTS),
    which evaluates each initializer as a global variable's — on the
    declaring module's copy of the type, which an importer's copy resolves
-   to (INSTALLED-RECORD-TYPE, internal record plan-0350). Added 2026-10-19."
+   to (INSTALLED-RECORD-TYPE, internal record of 2026-11-17). Added 2026-10-19."
   (let ((defaults (and (record-reference-p record-type)
                        (cl-xml-vocabularies/parser:named-record-type-defaults
                         (installed-record-type (second record-type))))))
@@ -14679,9 +15149,9 @@
    installed with the type's defaults (XQ::INSTALL-RECORD-DEFAULTS) and
    answers the effective boolean value of its predicate with MAP as its
    singleton focus; an error it raises is a constraint not satisfied.
-   Added by internal record plan-0330 (decision 525). The constraint is the declaring
+   Added by internal record of 2026-11-16 (decision of 2026-11-16). The constraint is the declaring
    module's, which an importer's copy of the type resolves to
-   (INSTALLED-RECORD-TYPE, internal record plan-0350)."
+   (INSTALLED-RECORD-TYPE, internal record of 2026-11-17)."
   (let ((constraint (cl-xml-vocabularies/parser:named-record-type-constraint
                      (installed-record-type (second record-type)))))
     (unless (or (null constraint)
@@ -14705,7 +15175,7 @@
    xs:anyURI key spelling the name is that entry). The empty sequence's
    refusal is the conversion error the field's own coercion raises. Added
    2026-10-14 (R1); a simple record type gives a map since 2026-11-06
-   (internal record plan-0091 S2: the draft of 13 October 2026 made `a new record N' of
+   (internal record of 2026-11-06 S2: the draft of 13 October 2026 made `a new record N' of
    every TypedRecordType).
 
    A reference to a recursive named record type is coerced by its
@@ -14736,7 +15206,7 @@
    used unchanged if its label is R or a type that extends R, directly or
    indirectly'), so a fixed field's entry is always refused. The
    initializers' values come from RECORD-FIELD-DEFAULT; the new record is
-   labeled by LABEL-RECORD, after R's integrity constraints (internal record plan-0330)."
+   labeled by LABEL-RECORD, after R's integrity constraints (internal record of 2026-11-16)."
   (cond
     ((eq (second (record-type-definition record-type)) :wildcard) nil)
     ((not (record-reference-p record-type))
@@ -14790,7 +15260,7 @@
    empty sequence does not match the declared type of F.' The surplus entry
    is refused first, as the rule orders it; a key is matched to a field as
    the map matches keys (XM:*MAP-KEY-TEST*, op:same-key). Added 2026-11-06
-   (internal record plan-0091 S2)."
+   (internal record of 2026-11-06 S2)."
   (let ((fields (rest record-type))
         (pairs '())
         (filled '()))
@@ -14828,7 +15298,7 @@
    target record type are discarded.' The result is %CAST-RECORD-PRODUCT's:
    a record labeled RECORD-TYPE when it is a labeled record type, else a map.
    Added 2026-10-14 (R1); a simple target gives a map since 2026-11-06
-   (internal record plan-0091 S2). A reference to a recursive named record type is
+   (internal record of 2026-11-06 S2). A reference to a recursive named record type is
    cast by its definition's fields and annotated with the reference
    (COERCE-MAP-TO-RECORD's reading, 2026-10-19, issue #20 call 2). A
    labeled record type's initializers and %fixed fields, as the draft of 13
@@ -14840,7 +15310,7 @@
    record type and if F has an initializing expression, then the result of
    evaluating the initializing expression and coercing the result to the
    required type ST' (RECORD-FIELD-DEFAULT). The integrity constraints are
-   %CAST-RECORD-PRODUCT's (internal record plan-0330)."
+   %CAST-RECORD-PRODUCT's (internal record of 2026-11-16)."
   (let ((items (instance-of-items val))
         (definition (record-type-definition record-type)))
     (cond
@@ -14878,9 +15348,9 @@
    of M0 appear in their original order, followed by the added fields in the
    order of their declarations.' So a simple target's fields are put in
    OPERAND's order, those it has no entry for after. Added 2026-11-06
-   (internal record plan-0091 S2). A labeled record is labeled by LABEL-RECORD, after the
+   (internal record of 2026-11-06 S2). A labeled record is labeled by LABEL-RECORD, after the
    type's integrity constraints, which the section's draft of 11 November
-   2026 asks of a cast as the coercion rules do (internal record plan-0330)."
+   2026 asks of a cast as the coercion rules do (internal record of 2026-11-16)."
   (if (record-reference-p record-type)
       (label-record (xm:map-from-pairs pairs) record-type "cast as a record type")
       (let ((retained '()))
@@ -14906,7 +15376,7 @@
    an array there, since xs:anyAtomicType is no cast target
    (CAST-TARGET-ITEM-TYPE-P); the same section has its rows `after the required
    coercion', whose rules atomize both, and that is read here, as QT4's
-   Serialization-csv-24, -27 and -30 read it (internal record plan-0748)."
+   Serialization-csv-24, -27 and -30 read it (internal record of 2026-12-04)."
   (let ((items (composite-cast-operand items '(:map-test))))
     (multiple-value-bind (rows columns)
         (if (and items (null (rest items)) (xm:xdm-map-p (first items)))
@@ -15257,7 +15727,7 @@
    answered by the KIND lattice alone (map ⊑ function), so `record(i as
    xs:decimal) ⊆ function(xs:string) as xs:decimal' was true — wrong twice:
    a lookup of an absent key is the empty sequence. XSLT 4.0 record-122,
-   -124, -125 (WSL X41b)."
+   -124, -125 (the x86-64 Linux machine X41b)."
   (let ((pb (second b))
         (any '(:seq-type (:kind-test :item) :*)))
     (flet ((param-fits (kind) (sequence-type-subtype-p (first pb) (getf +container-function-key-types+ kind)))
@@ -15279,7 +15749,7 @@
                 ;; a labeled record type as record(*), within
                 ;; map(xs:string, item()*) and no further (#2567,
                 ;; RECORD-TYPE-SUBTYPE-P; by its definition, one level,
-                ;; from 2026-10-19 until internal record plan-0330)
+                ;; from 2026-10-19 until internal record of 2026-11-16)
                 (and (param-fits :map)
                      (sequence-type-subtype-p any r)))
                (:record-type
@@ -15350,10 +15820,10 @@
    spec:xpath-40#id-xs-error “The type xs:error”: it `has an empty value space'.
    Until 2026-10-29 xs:error? was judged as an atomic type, so F&O 4.0's
    `xs:error(…) as xs:error?' was not a subtype of empty-sequence() (QT4
-   xs-error-007/-007a, once the item took its 4.0 signature; internal record plan-0047
+   xs-error-007/-007a, once the item took its 4.0 signature; internal record of 2026-10-29
    S2). Until 2026-10-30 the categories applied only under 4.0, so a 3.1
    run judged `(function() as xs:error? { () }) instance of function() as
-   empty-sequence()' false (internal record plan-0057 R1; internal record plan-0060 S2)."
+   empty-sequence()' false (internal record of 2026-10-30 R1; internal record of 2026-10-30 S2)."
   (let ((it (second seq-type)))
     (when (and (consp it) (eq (car it) :atomic-type) (equal (third it) "error")
                (eq (ignore-errors (resolve-atomic-type-keyword (second it) (third it))) :error))
@@ -15412,7 +15882,7 @@
    judgment subtype-assertions(AnnotationsA, AnnotationsB)” leaves the
    effect of an understood function assertion on the relation
    implementation-defined;
-   here (decision 730 (c), internal record plan-0455) the updating function assertions
+   here (decision of 2026-11-22 (c), internal record of 2026-11-22) the updating function assertions
    (FUNCTION-TEST-UPDATING-ADMITS) are compared only between two tests
    that BOTH carry a mark — two written in an XQuery query while the
    facility is on — A's admitted set inside B's. A side with no mark (a
@@ -15421,7 +15891,7 @@
    the function types for every type no query wrote: comparing the
    default with a written mark turned qt4 misc/Subtyping.xml
    subtyping-032 and -159 (item() against a choice holding function(*))
-   false in internal record plan-0439's prototype."
+   false in internal record of 2026-11-21's prototype."
   (let ((pa (second a)) (pb (second b))
         (ma (function-test-updating-admits a))
         (mb (function-test-updating-admits b)))
@@ -15435,7 +15905,7 @@
               (every (lambda (want have) (sequence-type-subtype-p want have))
                      pb pa))))))                                     ; contravariant
 
-;;; SUBSTANTIVE DISJOINTNESS (internal record plan-0089). spec:xpath-40#id-implausible-coercions
+;;; SUBSTANTIVE DISJOINTNESS (internal record of 2026-11-05). spec:xpath-40#id-implausible-coercions
 ;;; “Implausible Coercions”: `[Definition: Two sequence types are deemed to be
 ;;; substantively disjoint if (a) neither is a subtype of the other (see 3.3.1
 ;;; Subtypes of Sequence Types) and (b) the only values that are instances of
@@ -15448,7 +15918,7 @@
 ;;; fail') over atomic types alone. The two could share the atomic overlap
 ;;; below (%ATOMIC-ITEM-TYPES-OVERLAP-P is that function's `neither is a
 ;;; subtype of the other' half, with unions and enumerations); they are not
-;;; merged (internal record plan-0089, the record's note). Where this engine cannot decide
+;;; merged (internal record of 2026-11-05, the record's note). Where this engine cannot decide
 ;;; an overlap (an unread type, a wildcard name, a schema union annotation)
 ;;; it answers that the types overlap: the answer that does not raise.
 
@@ -15739,12 +16209,12 @@
    or two or more items of any common kind — a sequence of two empty maps is
    none of the three values, so map(xs:integer, node())* and map(xs:string,
    node())* are NOT disjoint where the exactly-one pair is (the literal
-   reading, which is also the one that does not raise: internal record plan-0089
+   reading, which is also the one that does not raise: internal record of 2026-11-05
    QUESTIONS.md). The draft's examples: xs:integer* and xs:string*;
    map(xs:integer, node()) and map(xs:string, node()); array(xs:integer)
    and array(xs:string); xs:dayTimeDuration? and xs:numeric?; xs:string*
    and xs:numeric?. Instances only: xs:integer and xs:double are disjoint,
-   though a call would promote one to the other (internal record plan-0089 S4). An
+   though a call would promote one to the other (internal record of 2026-11-05 S4). An
    undeclared end (NIL, :NONE) is disjoint from nothing."
   (cond
     ((or (null a) (null b) (eq a :none) (eq b :none)) nil)
@@ -15791,13 +16261,13 @@
    and xs:boolean) is refused too. Six QT4 cases pass such a pair and expect
    success (DynamicFunctionCall-140, fn-filter-405, every-37, some-37,
    hof-919a, fn-regex-032), and three more do at fn:replace's choice-typed
-   $replacement, read by the door since internal record plan-0107 S2 (fn-replace-117,
+   $replacement, read by the door since internal record of 2026-11-07 S2 (fn-replace-117,
    fn-replace-270 and fo-test-fn-replace-011, F&O 4.0's own non-normative
    example); they are booked against the draft's definition,
    and a reading that lets a coercion bridge the pair, measured, moves
-   choice-type-167 instead (internal record plan-0089 S4, QUESTIONS.md Q1).
+   choice-type-167 instead (internal record of 2026-11-05 S4, QUESTIONS.md Q1).
    Called by COERCE-FUNCTION-ITEM, the one place every coercion door wraps a
-   function (internal record plan-0089 S1); added by internal record plan-0089 S3."
+   function (internal record of 2026-11-05 S1); added by internal record of 2026-11-05 S3."
   (when (and (eq ck:*language-version* :4.0) (listp param-types))
     (multiple-value-bind (params result known)
         (cond ((xm:xdm-map-p item)
@@ -15823,7 +16293,7 @@
                                  disjoint"
                       result return-type))))))
 
-(defvar *builtin-item-signatures* (make-hash-table :test #'equal :synchronized t)
+(defvar *builtin-item-signatures* (host:make-hash-table* :test #'equal :synchronized t)
   "(LANGUAGE-VERSION PREFIX LOCAL ARITY) -> (PARAMS RETURN KNOWN-P), what
    %BUILTIN-ITEM-SIGNATURE read from the derived tables, once per key.")
 
@@ -15844,7 +16314,7 @@
    is taken only when the derived tables themselves key rows by it
    (*DERIVED-TABLE-PREFIXES*), as the default function namespace and the XSD
    prefix are bound in every static context this engine builds; the XSD
-   namespace is the prefix of the tables' constructor rows. Until internal record plan-0085
+   namespace is the prefix of the tables' constructor rows. Until internal record of 2026-11-05
    S3 the name was split at its FIRST colon, so the EQName every
    fn:function-lookup result and every EQName reference carries gave the
    prefix `Q{http' and no signature: 449 of 450 F&O 4.0 (function, arity)
@@ -15935,7 +16405,7 @@
    PREFIX:LOCAL (%BUILTIN-FUNCTION-PARTS) at ARITY: the declared types of
    the derived table of the language version in force (%DERIVED-SIGNATURE-ROW),
    else a registered library's row, else — for an fn: name neither F&O
-   table declares — FN::FN-SIGNATURE, whose rows since internal record plan-0087 S3 are
+   table declares — FN::FN-SIGNATURE, whose rows since internal record of 2026-11-05 S3 are
    the same derived F&O 3.1 rows (INSTALL-DERIVED-FN-SIGNATURES) and, the
    only ones this fallback can reach, XSLT 3.0's fn:snapshot and fn:copy-of
    (FN::*XSLT-FN-SIGNATURES*); an XSLT function in neither, such as
@@ -15949,18 +16419,18 @@
    an enumeration, xnode() and a labeled record type are read as declared;
    a type it cannot read leaves the whole row unknown, never guessed.
 
-   Until internal record plan-0085 S3 (%FN-40-ITEM-SIGNATURE) a 4.0 row with a choice or an
+   Until internal record of 2026-11-05 S3 (%FN-40-ITEM-SIGNATURE) a 4.0 row with a choice or an
    xnode() parameter, or fn:concat beyond its one declared parameter, was
    left its F&O 3.1 hand row — none at all for fn:char, fn:parse-xml,
    fn:year-from-dateTime and 37 more, so any test of their arity matched
-   (internal record plan-0085 S1); and a 3.1 item took the hand table alone, keyed by local
+   (internal record of 2026-11-05 S1); and a 3.1 item took the hand table alone, keyed by local
    name, so 169 of 274 F&O 3.1 pairs had no signature and array:reverse#1
    carried fn:reverse's. The xnode() exception had been kept for QT4
    instanceof122/-123/-402/-403, `name#1 instance of function(node()?) as
    xs:string', which the draft's `$node as xnode()? := .' makes false
    (spec:fn-40#func-name “fn:name”; spec:xpath-40#id-generalized-node-types
    “Generalized Node Types”: node() is jnode() | xnode()); they are booked
-   against the draft (internal record plan-0085 S3)."
+   against the draft (internal record of 2026-11-05 S3)."
   (let ((key (list ck:*language-version* prefix local arity)))
     (multiple-value-bind (hit found) (gethash key *builtin-item-signatures*)
       (values-list
@@ -15995,7 +16465,7 @@
 
 (defun install-derived-fn-signatures ()
   "Set FN::*FN-SIGNATURES* and FN::*FN-VARIADIC-SIGNATURES* from the one
-   signature table (internal record plan-0087 S3, David's decision on internal record plan-0086 Q5): every
+   signature table (internal record of 2026-11-05 S3, David's decision on internal record of 2026-11-05 Q5): every
    fn row of F&O 3.1 as *DERIVED-FN-SIGNATURES* reads it out of the
    document's markup, the notation section (+FN-SIGNATURE-NOTATION-SECTION+)
    left out, in the hand table's row format (LOCAL ARITY (PARAM-TYPE …)
@@ -16033,7 +16503,7 @@
    Function Application”: `The parameters in the returned function are the
    parameters of FD that have been identified as placeholder parameters,
    retaining the order in which the placeholders appear in the function
-   call.' Split out of %PARTIAL-APPLICATION-SIGNATURE (internal record plan-0088 S7), which
+   call.' Split out of %PARTIAL-APPLICATION-SIGNATURE (internal record of 2026-11-05 S7), which
    a built-in's item asks at the question, so EVAL-PARTIAL-APPLICATION can
    ask it of a declared or stylesheet target as the item is made."
   (let ((placeholder-params (loop for hole in holes for p in params when hole collect p)))
@@ -16065,9 +16535,9 @@
    a dynamic call was made on, first of CAPTURED (fn:partial-apply makes the
    same form), whose own signature is asked. A stylesheet function or a
    host's declared function as a STATIC target is not read here: its item
-   carries the types itself (EVAL-PARTIAL-APPLICATION, internal record plan-0088 S7), and
+   carries the types itself (EVAL-PARTIAL-APPLICATION, internal record of 2026-11-05 S7), and
    FUNCTION-ITEM-SIGNATURE reads those first.
-   Until internal record plan-0085 S3 every partial application was unknown, so any typed
+   Until internal record of 2026-11-05 S3 every partial application was unknown, so any typed
    test of its arity matched it."
   (destructuring-bind (target holes hole-order) (rest form)
     (multiple-value-bind (params return-type known)
@@ -16100,8 +16570,8 @@
    (:PARTIAL TARGET HOLES HOLE-ORDER) (%PARTIAL-APPLICATION-SIGNATURE). A
    name alone is the last resort. Unknown is (values nil nil nil), and a
    typed test then asks only the arity (TYPED-FUNCTION-TEST-P): the rows
-   that remain so are counted by internal record plan-0085 S3, never guessed. Until
-   internal record plan-0085 S3 only the NAME was asked, so an item made by any route but a
+   that remain so are counted by internal record of 2026-11-05 S3, never guessed. Until
+   internal record of 2026-11-05 S3 only the NAME was asked, so an item made by any route but a
    prefixed named reference was unknown."
   (let ((declared-params (and (cl-xml-vocabularies/fn:xpath-function-item-p item)
                               (cl-xml-vocabularies/fn:xpath-function-item-param-types item)))
@@ -16145,8 +16615,8 @@
    `:updating-admits' mark XQ:ANNOTATED-FUNCTION-TEST writes on a test an
    XQuery query writes while the facility is on (XQUF 3.0 §2.3.2) — or NIL
    when it carries none: the XPath parser's test, an XSLT stylesheet's, a
-   built-in signature's, one read with the facility off. Decision 730 (b),
-   internal record plan-0455: a test with no mark admits both."
+   built-in signature's, one read with the facility off. Decision of 2026-11-22 (b),
+   internal record of 2026-11-22: a test with no mark admits both."
   (getf (if (eq (second item-type) :wildcard) (cddr item-type) (cdddr item-type))
         :updating-admits))
 
@@ -16157,7 +16627,7 @@
    (%FUNCTION-ITEM-UPDATING-P) is refused by a test marked :SIMPLE, a
    simple one (a map, an array, every other function) by one marked
    :UPDATING; :BOTH, or no mark (FUNCTION-TEST-UPDATING-ADMITS), admits
-   either. Asked by the matcher and the coercion gate (internal record plan-0455)."
+   either. Asked by the matcher and the coercion gate (internal record of 2026-11-22)."
   (let ((updating (%function-item-updating-p item)))
     (ecase (or (function-test-updating-admits item-type) :both)
       (:simple (not updating))
@@ -16191,9 +16661,9 @@
 
    AN UPDATING FUNCTION is never coerced to a test that admits only
    simple ones (FUNCTION-TEST-ADMITS-ITEM-P), so the conversion ends in
-   XPTY0004 at the coercion, under 3.1 and 4.0 — decision 730 (a),
-   internal record plan-0455: coercion keeps F's annotations (XQuery 3.1 §3.1.5.3,
-   spec:xquery-40#id-function-coercion “Function Coercion”, internal record plan-0362's
+   XPTY0004 at the coercion, under 3.1 and 4.0 — decision of 2026-11-22 (a),
+   internal record of 2026-11-22: coercion keeps F's annotations (XQuery 3.1 §3.1.5.3,
+   spec:xquery-40#id-function-coercion “Function Coercion”, internal record of 2026-11-18's
    updating flag the same), and the coerced item must then match the
    expected type (spec:xquery-40#id-item-coercion-rules “Item Coercion
    Rules”), which XQUF 3.0
@@ -16261,7 +16731,7 @@
    Before any of that, the test's updating function assertion
    (FUNCTION-TEST-ADMITS-ITEM-P, XQUF 3.0 §2.3.2): an updating function
    matches no test that admits only simple ones, a map or an array no test
-   that requires an updating one. Until internal record plan-0455 (2026-11-22) no
+   that requires an updating one. Until internal record of 2026-11-22 (2026-11-22) no
    assertion was asked, so `fn:put#2 instance of function(*)' was true."
   (cond
     ((not (function-test-admits-item-p item item-type)) nil)
@@ -16358,7 +16828,7 @@
                   item))))
 
 (defvar *atomic-type-memo*
-  (make-hash-table :test 'eq :synchronized t :weakness :key)
+  (host:make-hash-table* :test 'eq :synchronized t :weakness :key)
   "LOCAL string object (from the parser IR) -> (prefix bindings . keyword).
    RESOLVE-ATOMIC-TYPE-KEYWORD's memo; see there.")
 
@@ -16571,7 +17041,7 @@
    §2.5.5.3 @element-name-test).
 
    THE ONE RULE, the navigator's (NAV:%KIND-TEST-NAME-MATCHES-P, which
-   steps and patterns ask), since internal record plan-0385: until then this door carried
+   steps and patterns ask), since internal record of 2026-11-19: until then this door carried
    its own copy of it, comparing LOCAL-NAME and NAMESPACE-URI strings,
    beside its own unprefixed arm and target. ITEM's own kind stands in for
    the test's — the callers have already required them to agree — so an
@@ -16601,7 +17071,12 @@
    for the Name argument, and the one the type matcher read as a
    (:qname …) with no THIRD until 2026-09-03, so `element(*, T)' never
    matched an unprefixed user type (XSLT30TS si-lre-101/102/105/111/
-   112/115). An unprefixed name is in the default element namespace."
+   112/115). An unprefixed name is in the default element namespace — and
+   in XML Schema's under ##any: spec:xpath-40#id-element-test “Element
+   Types”, `If the default namespace for elements and types has the special
+   value ##any, then an unprefixed type name T is interpreted as
+   Q{http://www.w3.org/2001/XMLSchema}T' (internal record of 2026-12-04; no namespace until
+   then, X51b)."
   (let* ((resolved-p (and (consp type-form) (eq (car type-form) :qname-uri)))
          (bare-list-p (and (consp type-form) (stringp (car type-form))
                            (null (cdr type-form))))
@@ -16613,7 +17088,7 @@
                       (second type-form))))
     (values (cond (resolved-p (second type-form))
                   (prefix (kind-test-name-prefix-uri prefix))
-                  (t (%default-name-namespace)))
+                  (t (%default-item-type-namespace)))
             local)))
 
 (defun annotation-derives-from-p (annotation target-uri local)
@@ -16945,7 +17420,7 @@
                 ;; string-join over an xs:NMTOKENS attribute joined ONE
                 ;; string; 2026-09-06) — the same cast the constructor
                 ;; xs:NMTOKENS(...) makes.
-                ;; THE WHITE-SPACE FACET FIRST (internal record plan-0682 F-boolean): the
+                ;; THE WHITE-SPACE FACET FIRST (internal record of 2026-12-01 F-boolean): the
                 ;; typed value is the value of the schema normalized
                 ;; string, and APPLY-XS-CONSTRUCTOR — the cast's
                 ;; constructor step — trusts its input already passed
@@ -16962,7 +17437,7 @@
                       (normal (cast-apply-whitespace-facet string local)))
                   (if item
                       (ignore-errors (cast-to-xsd-list string local item))
-                      ;; …THEN THE LEXICAL TEST (internal record plan-0682 F-lenient): the
+                      ;; …THEN THE LEXICAL TEST (internal record of 2026-12-01 F-lenient): the
                       ;; constructor step is lenient — xs:integer "x" made
                       ;; :NAN, xs:boolean "TRUE" :FALSE, xs:decimal "1e3"
                       ;; 1000 — so a form the type's lexical space refuses
@@ -17039,7 +17514,7 @@
 ;; keyword-hierarchy walk (XT:XPATH-SUBTYPE-P) lives in this layer,
 ;; not the dom layer patterns.lisp compiles against.
 (setf cl-xml-vocabularies/dom:*kind-test-annotation-derives-from-p*
-      #'kind-test-type-matches-p)
+      'kind-test-type-matches-p)
 
 ;; Schema-aware arc 8: the substitution-group query XSLT match
 ;; patterns' schema-element(N)/schema-attribute(N) arms consult, and
@@ -17254,7 +17729,7 @@
 
 ;; fn:deep-equal's element rule asks the same registry what variety an
 ;; element's annotation has (DOM:ELEMENT-CONTENT-VARIETY).
-(setf cl-xml-vocabularies/dom:*annotation-content-variety-hook* #'%xsd-content-variety-of-annotation)
+(setf cl-xml-vocabularies/dom:*annotation-content-variety-hook* '%xsd-content-variety-of-annotation)
 
 (defun %default-attribute-prefix (element uri use)
   "The [prefix] of a DEFAULTED attribute in namespace URI on ELEMENT,
@@ -17325,12 +17800,12 @@
                                element prefix invented-p)))))))))
 
 (setf cl-xml-vocabularies/dom:*default-attribute-materializer*
-      #'%materialize-default-attributes)
+      '%materialize-default-attributes)
 
-(defvar *type-alternative-ir-memo* (make-hash-table :test 'equal :synchronized t)
+(defvar *type-alternative-ir-memo* (host:make-hash-table* :test 'equal :synchronized t)
   "Parsed XPath per xs:alternative test string — a schema's alternatives
    are asked of every element the declaration governs. Synchronized
-   because validations on several threads fill it (internal record plan-0507).")
+   because validations on several threads fill it (internal record of 2026-11-24).")
 
 (defun %type-alternative-ir (test)
   (or (gethash test *type-alternative-ir-memo*)
@@ -17350,7 +17825,7 @@
     (cl-xml-vocabularies/fn:effective-boolean-value
      (eval-ir-with-environment (%type-alternative-ir test) env))))
 
-(setf cl-xml-vocabularies/xsd:*type-alternative-test-fn* #'%type-alternative-test)
+(setf cl-xml-vocabularies/xsd:*type-alternative-test-fn* '%type-alternative-test)
 
 (defun %assertion-root-copy (element)
   "ELEMENT as the root of the data model instance an xs:assert is judged
@@ -17452,7 +17927,7 @@
         (value-fn (lambda () (mapcar (lambda (pair) (cast-value (car pair) (cdr pair))) items))))
     (find-if-not (lambda (a) (%assertion-holds-p a context value-fn)) assertions)))
 
-(setf cl-xml-vocabularies/xsd:*assertion-test-fn* #'%first-false-assertion)
+(setf cl-xml-vocabularies/xsd:*assertion-test-fn* '%first-false-assertion)
 
 (defun %xsd-id-kind-of-annotation (uri local)
   "Does the type Q{URI}LOCAL derive from xs:ID or xs:IDREF(S) — by
@@ -17585,8 +18060,8 @@
    But first the type is asked whether any value of it can hold an ID or
    an IDREF at all (%ANNOTATION-MAY-HOLD-ID-P, XSD::ID-TABLE-TYPE-P, the
    validator's own question): a list of xs:integer, or a union of xs:integer
-   and xs:string, answers NIL from its type alone, no value read (internal record plan-0502,
-   decision 818; :BY-VALUE until then, internal record plan-0495's finding)."
+   and xs:string, answers NIL from its type alone, no value read (internal record of 2026-11-24,
+   decision of 2026-11-23; :BY-VALUE until then, internal record of 2026-11-23's finding)."
   (or (%xsd-id-kind-of-annotation uri local)
       (and (%annotation-may-hold-id-p uri local)
            (cond (node (%typed-value-id-kind node uri local))
@@ -17598,7 +18073,7 @@
 ;; *IN-SCOPE-SCHEMA-VOCABULARIES*, neither of which src/fn depends on.
 (setf cl-xml-vocabularies/fn:*attribute-id-kind-fn*
       (lambda (attr)
-        ;; An attribute named xml:id is an ID by its name (internal record plan-0456:
+        ;; An attribute named xml:id is an ID by its name (internal record of 2026-11-22:
         ;; FN::%XML-ID-ATTRIBUTE-P); then the PROPERTY (an attribute
         ;; stripped of its annotation keeps is-id / is-idrefs, XSLT 3.0
         ;; §25.1), then the annotation.
@@ -17609,7 +18084,7 @@
 
 ;; The dom layer's copy-under-strip asks the same question of an
 ;; annotation it is about to drop.
-(setf cl-xml-vocabularies/dom:*annotation-id-kind-hook* #'%id-kind-of-annotation)
+(setf cl-xml-vocabularies/dom:*annotation-id-kind-hook* '%id-kind-of-annotation)
 
 ;; Schema-aware arc 6c: fn:analyze-string's result stamped with F&O's
 ;; OWN analyze-string-result schema — unlike every other
@@ -17861,7 +18336,7 @@
    forms (KIND-TEST-NAME-MATCHES-P's NIL/* arms, which never reach
    here — see that function's short-circuit). The navigator's
    NAV:%KIND-TEST-TARGET-NAME, the one owner of a kind-test Name's target
-   since internal record plan-0385, asked with KIND, the node kind the test names, the
+   since internal record of 2026-11-19, asked with KIND, the node kind the test names, the
    default element namespace and this door's refusal
    (KIND-TEST-NAME-PREFIX-URI) — so an unprefixed ElementName is in
    NAV:*DEFAULT-ELEMENT-NAMESPACE* (XPath 3.1 §2.5.5.3) and an unprefixed
@@ -17869,7 +18344,7 @@
    KIND-TEST-NAME-MATCHES-P and DOM:SCHEMA-DECLARED-TYPE-OK-P resolve
    them, and a name this function fails to resolve is one the name arm
    could not have matched either.
-   Until internal record plan-0481 (decision 812) it was asked with no kind, so an
+   Until internal record of 2026-11-24 (decision of 2026-11-23) it was asked with no kind, so an
    unprefixed name was in NO namespace here while the name arm put it in
    the default: under a default element namespace, schema-element(ITEM)
    admitted no member of ITEM's substitution group and judged no
@@ -19046,7 +19521,7 @@
    xpath-value-compare — see the note at the promotion there. Kept
    because the answer it gives is right; what is missing is the other
    producers agreeing to mark themselves."
-  (or (nav:item-node-p v)                ; no dispatch for an atomic V (internal record plan-0576)
+  (or (nav:item-node-p v)                ; no dispatch for an atomic V (internal record of 2026-11-26)
       (and (xt:typed-value-p v) (eq (xt:tv-type v) :untypedatomic))
       (and (consp v) (null (cdr v)) (untyped-operand-p (car v)))))
 
@@ -19360,7 +19835,7 @@
             (ecase op
               (:lt (< c 0)) (:le (<= c 0)) (:gt (> c 0)) (:ge (>= c 0))))))))
 
-;; inline: asked of both operands of every comparison (internal record plan-0166 S2)
+;; inline: asked of both operands of every comparison (internal record of 2026-11-10 S2)
 (declaim (inline %comparison-operand))
 
 (defun %comparison-operand (x)
@@ -19376,10 +19851,10 @@
 
    INLINE: every value and general comparison asks this of both operands.
    Behind a full call the split cost xslt-vars and xslt-params ~65
-   instructions an item, +0.4-0.5% (9044e483, internal record plan-0166 S1). The JNode arm
+   instructions an item, +0.4-0.5% (9044e483, internal record of 2026-11-10 S1). The JNode arm
    stays the call door's question, which xqueryx-tests' j1c census of
    JNODE-P's callers holds to (why a 3.1 run never holds a JNode)."
-  (cond ((nav:item-node-p x) (atomize x))  ; no dispatch for an atomic X (internal record plan-0576)
+  (cond ((nav:item-node-p x) (atomize x))  ; no dispatch for an atomic X (internal record of 2026-11-26)
         ((and (not (listp x)) (%jnode-coercion-due-p x)) (unwrap-singleton (atomize x)))
         (t x)))
 
@@ -19632,7 +20107,7 @@
           (:le (xpath-less-or-equal-p a b))
           (:gt (xpath-greater-p a b))
           (:ge (xpath-greater-or-equal-p a b)))
-      ((or type-error sb-pcl::no-applicable-method-error) (c)
+      ((or type-error host:no-applicable-method-error) (c)
         (declare (ignore c))
         (eval-error :XPTY0004
                     "Type error in XPath ~A comparison: cannot compare ~S and ~S"
@@ -19684,14 +20159,14 @@
           (values nil nil)))))
 
 (defvar *integer-set-memo*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Sequence (a list) -> (SET . LAST-CONS), SET an EQL hash set of its
    members when every one is a CL integer (an xs:integer), else NIL:
    %INTEGER-SET-GENERAL-COMPARE's set, built once per list object and kept
    (weak on the key, as *NAVIGATIONAL-STEP-MEMO* is, so a list the
    evaluator drops is collected). An XPath value is not mutated; LAST-CONS
    no longer last means a scratch list was extended in place, and the set
-   is built again. Added 2026-11-13 (internal record plan-0224 S2).")
+   is built again. Added 2026-11-13 (internal record of 2026-11-13 S2).")
 
 (defun %integer-set-general-compare (op a b)
   "(values RESULT DECIDED) — `v = S' (either way round) for ONE CL integer V
@@ -19703,7 +20178,7 @@
    list) is left UNDECIDED for the general path. Until 2026-11-13 every
    such comparison scanned S: XSLT30TS unicode-90's $validrange[not(. =
    $c)] compared each of 1,112,032 integers with every member of a
-   category, 89% of a timed-out case's time (internal record plan-0224 S1)."
+   category, 89% of a timed-out case's time (internal record of 2026-11-13 S1)."
   (flet ((single-integer (x)
            (let ((v (if (and (consp x) (null (cdr x))) (car x) x)))
              (and (integerp v) v)))
@@ -19737,7 +20212,7 @@
    that raises files :FAILED and answers :UNKNOWN, so the comparison
    atomizes VALUE itself, at the point and in the order the scan always
    did, and raises there: the lifted operand never raises an error the
-   scan would not, nor swallows one it would (decision 1097; internal record plan-0651
+   scan would not, nor swallows one it would (decision of 2026-11-29; internal record of 2026-11-30
    R1). Atomizing a node is a function of the node, and a hoisted value is
    one step's own list, so the atoms are VALUE's for as long as CELL is."
   (let ((cell (and (consp operand-ir) (eq (car operand-ir) :literal) (third operand-ir))))
@@ -19785,7 +20260,7 @@
 (defun %extreme-general-compare (op as bs)
   "(values RESULT DECIDED) — an ORDERED general comparison (OP :lt :le :gt
    :ge) of the atomized operands AS and BS answered from one side's
-   EXTREME, as the min/max reduction decision 1116 names: XPath 3.1 §3.7.2
+   EXTREME, as the min/max reduction decision of 2026-11-29 names: XPath 3.1 §3.7.2
    is existential, so `some a, some b: a < b' holds iff some a is less than
    the MAXIMUM of the b's (the minimum for > and >=), and the extreme
    stands for its side. Exact only where the reduction is, so DECIDED is
@@ -19828,7 +20303,7 @@
    of a tokenize's tokens — asks only whether either operand is one: the
    atoms' door cost map-wordmap1 4.8% of its transform when every
    comparison took it. The one tail of the interpreter's arm
-   (EVAL-GENERAL-COMPARISON-IR) and of a compiled comparison (internal record plan-0703)."
+   (EVAL-GENERAL-COMPARISON-IR) and of a compiled comparison (internal record of 2026-12-02)."
   (let ((op (case (car ir)
               (:= :eq) (:/= :ne) (:< :lt) (:<= :le) (:> :gt) (t :ge)))
         (x (second ir))
@@ -19844,9 +20319,9 @@
    evaluated: both operands through EVAL-XPATH-IR, left then right, and
    compared by %GENERAL-COMPARISON-OF (XPATH-GENERAL-COMPARE) — with an
    operand the predicate hoist lifted out of the candidate loop handed over
-   already atomized (%HOISTED-OPERAND-ATOMS; internal record plan-0651 R1). Every operand
+   already atomized (%HOISTED-OPERAND-ATOMS; internal record of 2026-11-30 R1). Every operand
    is still evaluated, so the evaluation's meter counts what it counted. A
-   compiled comparison (closures.lisp, internal record plan-0703) evaluates its operands by
+   compiled comparison (closures.lisp, internal record of 2026-12-02) evaluates its operands by
    their closures and calls the same %GENERAL-COMPARISON-OF."
   (%general-comparison-of ir (eval-xpath-ir (second ir) env) (eval-xpath-ir (third ir) env)))
 
@@ -19859,7 +20334,7 @@
 
    A-ATOMS / B-ATOMS, when not :UNKNOWN, are A's / B's atomization already
    made (%HOISTED-OPERAND-ATOMS: an operand lifted out of a filter's
-   candidate loop, atomized once for all its candidates; internal record plan-0651 R1).
+   candidate loop, atomized once for all its candidates; internal record of 2026-11-30 R1).
 
    Under *XPATH-1.0-COMPAT* the comparison is BC-GENERAL-COMPARE's —
    XPath 3.1 §3.7.2's @general-rule-list own rule list for that mode, which is not a
@@ -19883,9 +20358,9 @@
         (bs (if (eq b-atoms :unknown) (%atomize-spliced (as-sequence b)) b-atoms)))
     ;; LISTS, said: an atoms argument's type is unknown to the compiler, and
     ;; a SOME over a sequence of unknown type dispatches on it at each call
-    ;; (226 instructions a comparison, measured 2026-11-30, internal record plan-0651 R1)
+    ;; (226 instructions a comparison, measured 2026-11-30, internal record of 2026-11-30 R1)
     (declare (list as bs))
-    ;; an ordered comparison of many numbers: one side's extreme (internal record plan-0651 R3)
+    ;; an ordered comparison of many numbers: one side's extreme (internal record of 2026-11-30 R3)
     (multiple-value-bind (result decided)
         (if (and (or (cdr as) (cdr bs)) (not (eq op :eq)) (not (eq op :ne)))
             (%extreme-general-compare op as bs)
@@ -19923,7 +20398,7 @@
 
    A-ATOMS / B-ATOMS as XPATH-GENERAL-COMPARE's: an operand's atomization
    already made, read in step 2 — unless step 1 replaced that operand by
-   its effective boolean value, whose atomization it is not (internal record plan-0651 R1)."
+   its effective boolean value, whose atomization it is not (internal record of 2026-11-30 R1)."
   (flet ((single-boolean-p (v)
            (let ((items (as-sequence v)))
              (and items (null (cdr items))
@@ -19944,7 +20419,7 @@
     ;; would apply a second, different set.
     (let ((*xpath-1.0-compat* nil))
       ;; an ordered comparison's operands are all numbers by now (step 3):
-      ;; one side's extreme answers it where that is exact (internal record plan-0651 R3)
+      ;; one side's extreme answers it where that is exact (internal record of 2026-11-30 R3)
       (when (and (or (cdr as) (cdr bs)) (member op '(:lt :le :gt :ge)))
         (multiple-value-bind (result decided) (%extreme-general-compare op as bs)
           (when decided (return-from bc-general-compare result))))
@@ -19977,7 +20452,7 @@
     :following-sibling :preceding-sibling
     :following :preceding
     :self :attribute :namespace
-    ;; XPath 4.0's item axis (internal record plan-0197); the -or-self axes never reach
+    ;; XPath 4.0's item axis (internal record of 2026-11-12); the -or-self axes never reach
     ;; the IR as heads (PARSER::AXIS-STEP-FORM)
     :item)
   "Keywords that head a traditional (axis test &rest predicates)
@@ -20021,7 +20496,7 @@
    %MARK-AXIS-KEYWORDS left on each of them, in constant time: EVAL-PATH asks
    this three or four times a step of every path evaluated, a predicate's
    path once a candidate, and the list's search was 14% of xmark-q1-1's
-   transform (internal record plan-0669)."
+   transform (internal record of 2026-11-30)."
   (and (consp step)
        (keywordp (car step))
        (get (car step) '%xpath-axis-keyword)
@@ -20058,7 +20533,7 @@
    context value reference raises a type error [err:XPDY0002]. Note: Being
    absent is not the same thing as being empty.' Written by XQuery 4.0's
    `declare context value := ()' (XQ::CONTEXT-VALUE-FOCUS) and, since
-   2026-10-27 (internal record plan-0017 S3), by EVAL-PIPELINE for `() -> E', so no 3.1
+   2026-10-27 (internal record of 2026-10-27 S3), by EVAL-PIPELINE for `() -> E', so no 3.1
    evaluation meets it; RESOLVE-CONTEXT-ITEM-CHECKS reads it as the empty
    sequence. A keyword, like :ABSENT, so it equals no node or atomic; the
    fn runtime's marker (FN:+EMPTY-CONTEXT-VALUE+, which its
@@ -20071,11 +20546,7 @@
    eagerly: :ABSENT (xsl:context-item use=\"absent\" forcing the
    effective context to nothing — never a genuine context item,
    since nodes/atomics never equal a bare keyword) raises XPDY0002
-   (context-item-017); :REQUIRED-CONTEXT-ITEM-ABSENT (use=\"required\",
-   or its default, and no item was ever supplied) raises XTTE3090
-   (context-item-enforcement-2026-08 stage 1 — context-item-006/014's
-   error, and context-item-009's own required-but-unread `t` template,
-   which must NOT error since its p=6 call never reads `.`); a
+   (context-item-017); a
    DEFERRED-TYPED-CONTEXT-ITEM raises XTTE0590 if its ITEM does not
    match its declared TYPE, else unwraps to ITEM. Anything else — a
    real item — passes through unchanged.
@@ -20108,10 +20579,15 @@
 
    ▶ :DEFER T returns the :ABSENT token for the absent cases instead
    of raising, for the one caller (EVAL-PATH) that must run static
-   checks before a dynamic refusal. The XTTE3090 and XTTE0590 arms
-   are NOT deferred: those are XSLT type errors on a context item
-   that was declared, and no static analysis of the path can precede
-   them."
+   checks before a dynamic refusal. The XTTE0590 arm is NOT
+   deferred: that is an XSLT type error on a context item that was
+   declared, and no static analysis of the path can precede it.
+
+   ▶ XTTE3090 is not raised here. A template declaring use=\"required\"
+   refuses a missing item at its entry (TEMPLATE-INVOCATION-CONTEXT,
+   internal record of 2026-12-05 C5), so the keyword this once read for the lazy form of
+   that check had no producer left; internal record of 2026-12-06 (decision of 2026-12-05) removed
+   its arm."
   (cond
     ((or (null ctx) (eq ctx :absent))
      ;; DEFER returns the :ABSENT token instead of raising, so
@@ -20120,8 +20596,6 @@
      ;; token is safe as a sentinel for the same reason :ABSENT
      ;; already was: a node or atomic never equals a bare keyword.
      (if defer :absent (eval-error :XPDY0002 "context item is absent")))
-    ((eq ctx :required-context-item-absent)
-     (eval-error :XTTE3090 "a required context item was not supplied"))
     ;; present and empty (XQuery 4.0 `declare context value := ()')
     ((eq ctx +empty-context-value+) nil)
     ((deferred-typed-context-item-p ctx)
@@ -20176,7 +20650,7 @@
         ;; after this conversion, the sequence contains a value that is not a
         ;; GNode, a type error is raised' — the step's origins are the
         ;; sequence's items, each refused or followed by the step fold.
-        ;; Seeded as ONE item until 2026-10-27 (internal record plan-0017 S3, QT4
+        ;; Seeded as ONE item until 2026-10-27 (internal record of 2026-10-27 S3, QT4
         ;; pipeline-004).
         ((and (consp ctx) (not root)) (values ctx nil))
         ;; and an ABSOLUTE path from it starts at each item's root: XQuery
@@ -20187,7 +20661,7 @@
         ;; duplicates eliminated' (spec:xquery-40#id-absolute-double-slash “Absolute Path Expressions: Double Slash” the same for `//'). An item with
         ;; no GNode root seeds the one non-node the step fold refuses, as a
         ;; single item does. The one-item reading until 2026-10-28
-        ;; (internal record plan-0024 S2, internal record plan-0017 R2).
+        ;; (internal record of 2026-10-28 S2, internal record of 2026-10-27 R2).
         ((consp ctx)
          (let ((roots (mapcar #'root-of ctx)))
            (values (if (member nil roots)
@@ -20262,7 +20736,7 @@
   "The `/' on its own (STEPS, the path's steps after it, empty) of a
    context item with no GNode root: ROOTS, SEED-PATH-FROM-FOCUS's seed,
    holds NIL for each such item, which a following step would refuse
-   (%GNODE-STEP-SELECTION) — and a bare `/' has none, so until internal record plan-0363
+   (%GNODE-STEP-SELECTION) — and a bare `/' has none, so until internal record of 2026-11-18
    the NIL was the path's value: `1 ! (/)' answered one item, which a
    later step or string() read as an absent focus (XPDY0002, the answer
    QT4 PathExpr-30 refuses). spec:xpath-40#id-absolute-single-slash
@@ -20274,7 +20748,7 @@
    Expressions” (XPath 3.1 §3.3), `/' is `fn:root(self::node()) treat as
    document-node()', and `If the context item is not a node, a type error
    is raised [err:XPTY0020]' — the step's codes, so one refusal for both
-   (decision 601, internal record plan-0356 R4)."
+   (decision of 2026-11-18, internal record of 2026-11-18 R4)."
   (when (and (null steps) (member nil roots))
     (xpath-type-error (if (eq ck:*language-version* :4.0) "XPTY0004" "XPTY0020")
                       "the context item of `/' is not a node, and has no root a path can start from")))
@@ -20332,6 +20806,30 @@
     (let ((result (nreverse out)))
       (if (rest nodes) (nav:sort-into-document-order result) result))))
 
+(defun %element-fold (test)
+  "%DESCENDANT-FOLD's choice for an element-only child TEST: :QNAME for a
+   name the :QNAME fold can intern — a (:qname …), or a bare string unless
+   the default element namespace is \"##any\", where an unprefixed name is
+   the wildcard *:N (%UNPREFIXED-ELEMENT-NAME-TEST) — else :ELEMENT-TEST."
+  (if (and (or (stringp test)
+               (and (consp test) (eq (car test) :qname)))
+           (not (and (stringp test)
+                     (equal nav:*default-element-namespace* "##any"))))
+      :qname
+      :element-test))
+
+(defun %attribute-fold-p (next nodes)
+  "May %DESCENDANT-FOLD take NEXT, the step after descendant-or-self::node(),
+   as :ATTRIBUTES over NODES? An attribute step whose predicates cannot be
+   positional, no evaluation quota or ledger (they count the per-element
+   steps), and every origin an element or document record of one scaffold
+   (NAV:SLICE-COLUMN-ORIGINS, attributes asked) — internal record of 2026-12-07 R9."
+  (and (eq (first next) :attribute)
+       (every #'non-positional-predicate-p (cddr next))
+       (null nav:*meter*) (null nav:*ledger*)
+       (nav:slice-column-origins nodes t)
+       t))
+
 (defun %descendant-fold (step steps nodes)
   "How EVAL-PATH may fold STEP — descendant-or-self::node() — with the
    step after it, or NIL:
@@ -20346,6 +20844,33 @@
                    node of a projected code DOM).
                    Both only with predicates that cannot be positional —
                    see THE DESCENDANT FOLD in EVAL-PATH.
+     :DESCENDANT   any other child step — a kind test, `node()', `text()'
+                   — with predicates that cannot be positional, every
+                   origin an XNode: descendant::TEST through APPLY-STEP
+                   (internal record of 2026-12-07 R6). `//node()' was the context set below and
+                   a child step after it: every element wrapped and held as
+                   a context, every child wrapped again by the step, and the
+                   joined children sorted. The rule is the name tests'
+                   own, spec:xpath-31#abbrev “Abbreviated Syntax”: \"The path
+                   expression //para[1] does not mean the same as the path
+                   expression /descendant::para[1]\" — the difference is the
+                   predicate's position, which a non-positional predicate
+                   never reads; the node test is never the difference, since
+                   the child axis of a node holds no attribute or namespace
+                   node and neither does the descendant axis.
+     :ATTRIBUTES   an attribute step — any name test, `@*', `@n', `@p:*',
+                   `@*:l' — with predicates that cannot be positional,
+                   every origin an element or document record of one
+                   scaffold (NAV:SLICE-COLUMN-ORIGINS): the attribute
+                   records of the origins' subtree ranges, wrapped only
+                   when the test selects them (APPLY-SUBTREE-ATTRIBUTE-STEP,
+                   internal record of 2026-12-07 R9). The context set below made a wrapper for
+                   every element, held only for the step. The line is
+                   :DESCENDANT's, the same section of
+                   spec:xpath-31#abbrev “Abbreviated Syntax”: a non-
+                   positional predicate selects the same attributes from
+                   all of them as from each element's. No quota or ledger: they count
+                   the per-element steps.
      :CONTEXTS     anything else before a child or attribute step: the
                    step is only a CONTEXT set, and only the origins and
                    their elements can give that step anything
@@ -20359,15 +20884,14 @@
       (cond ((and (eq (first next) :child)
                   (nav:element-only-test-p (second next) :child)
                   (every #'non-positional-predicate-p (cddr next)))
-             ;; an unprefixed name under the default element namespace
-             ;; "##any" is the wildcard *:N (%UNPREFIXED-ELEMENT-NAME-TEST),
-             ;; not one name the :QNAME fold can intern
-             (if (and (or (stringp (second next))
-                          (and (consp (second next)) (eq (car (second next)) :qname)))
-                      (not (and (stringp (second next))
-                                (equal nav:*default-element-namespace* "##any"))))
-                 :qname
-                 :element-test))
+             (%element-fold (second next)))
+            ((and nav:*element-only-paths*
+                  (eq (first next) :child)
+                  (every #'non-positional-predicate-p (cddr next))
+                  (every #'nav:node-p nodes))
+             :descendant)
+            ((and nav:*element-only-paths* (%attribute-fold-p next nodes))
+             :attributes)
             ((and nav:*element-only-paths*
                   (member (first next) '(:child :attribute))
                   (every #'nav:node-p nodes))
@@ -20378,14 +20902,159 @@
    descendant-or-self::node(), consumed by :QNAME and :ELEMENT-TEST."
   (ecase fold
     (:qname (apply-descendant-qname-step nodes (second next) env (cddr next)))
-    (:element-test (apply-step nodes (list* :descendant (second next) (cddr next)) env))
+    ((:element-test :descendant)
+     (apply-step nodes (list* :descendant (second next) (cddr next)) env))
+    (:attributes (apply-subtree-attribute-step nodes next env))
     (:contexts (element-context-nodes nodes))))
 
-(defun eval-path (steps env)
+(defun apply-subtree-attribute-step (nodes step env)
+  "descendant-or-self::node()/STEP over NODES, STEP an attribute step whose
+   predicates cannot be positional and NODES the element or document records
+   of one scaffold (%DESCENDANT-FOLD's :ATTRIBUTES): the attribute records of
+   the origins' merged subtree ranges that STEP's test selects, in record
+   order, which is document order, each wrapped as it is handed on
+   (NAV:SLICE-AXIS-TALLY's :SUBTREE-ATTRIBUTES) — no element wrapper made —
+   then each predicate over them all, as APPLY-DESCENDANT-QNAME-STEP applies
+   a non-positional one (internal record of 2026-12-07 R9, decision of 2026-12-07).
+
+   The test is resolved by the step's own door (%RESOLVED-STEP-TEST, so an
+   unbound prefix is XPST0081 as there). A test the columns cannot read
+   (NAV:SLICE-COLUMN-TEST), or a dynamic test {E} — never evaluated here,
+   so it is evaluated once — takes the way it always took: the origins and
+   their elements as the attribute step's contexts (ELEMENT-CONTEXT-NODES)."
+  (let* ((written (second step))
+         (test (and (not (and (consp written) (eq (car written) :dynamic-node-test)))
+                    (nav:slice-column-test
+                     (let ((nav:*static-namespace-bindings*
+                             (or (environment-namespace-bindings env)
+                                 nav:*static-namespace-bindings*)))
+                       (%resolved-step-test written :attribute (first nodes)))
+                     :attribute))))
+    (if (null test)
+        (apply-step (element-context-nodes nodes) step env)
+        (let ((found (nth-value 1 (nav:slice-axis-tally
+                                   (nav:sn-document (first nodes))
+                                   (nav:slice-column-origins nodes t)
+                                   :subtree-attributes test :collect t))))
+          (dolist (pred (cddr step) found)
+            (setf found (apply-predicate found pred env :single-origin t)))))))
+
+(defun %tally-step-p (step)
+  "Can STEP, a path's LAST step, be counted without its nodes (internal record of 2026-12-07)?
+   An axis step on the child, descendant, descendant-or-self or attribute
+   axis with NO predicate — a predicate needs each node as its focus, so a
+   step with one is never counted bare — and no dynamic node test {E}. A
+   counted step's own value is never made: its count is its value's length,
+   and the path's union removes no duplicate the columns count twice
+   (NAV:SLICE-AXIS-TALLY)."
+  (and (axis-step-p step)
+       (consp (cdr step)) (null (cddr step))
+       (member (first step) '(:child :descendant :descendant-or-self :attribute))
+       (not (and (consp (second step)) (eq (car (second step)) :dynamic-node-test)))))
+
+(defun path-tally-steps (ir)
+  "The steps of IR when IR is a path — (:PATH STEP…) or one bare axis step —
+   whose LAST step can be counted (%TALLY-STEP-P), else NIL: the shape EVAL-
+   PATH's TALLY mode takes. Purely syntactic. A path's value ends in its last
+   step's nodes, so its count is that step's, and its effective boolean value
+   is whether that step selects anything (XPath 3.1 §2.4.3: a sequence whose
+   first item is a node is true)."
+  (cond ((atom ir) nil)
+        ((eq (car ir) :path)
+         (and (cdr ir) (%tally-step-p (car (last ir))) (cdr ir)))
+        ((%tally-step-p ir) (list ir))))
+
+(defun %column-tally (nodes step steps env limit)
+  "EVAL-PATH's TALLY arm: the count of the path's tail — STEP when it is
+   the last, or descendant-or-self::node() and the child or attribute step
+   after it — from NODES, read from the scaffold's record columns with no
+   wrapper made (NAV:SLICE-AXIS-TALLY), stopping at LIMIT; else NIL, and the
+   tail is evaluated as always and its list counted.
+
+   Taken only where the reference engine's answer is the columns' (plan-
+   0872): NAV:*ELEMENT-ONLY-PATHS* (NIL is the reference engine), no
+   evaluation quota or ledger counting the steps (%APPLY-STEP-JOIN declines
+   for them too), every origin an element or document record of one
+   scaffold (NAV:SLICE-COLUMN-ORIGINS), and a test the columns can read
+   (NAV:SLICE-COLUMN-TEST). The test is resolved by the step's own door
+   (%RESOLVED-STEP-TEST), so an unbound prefix is XPST0081 here as there.
+
+   The pair is the step the descendant fold makes of it
+   (%DESCENDANT-FOLD): descendant-or-self::node()/child::T selects
+   descendant::T, and descendant-or-self::node()/attribute::T the attributes
+   of the origins and their descendants (internal record of 2026-12-07 R9). The spec's line,
+   the positional predicate, is not met: a counted step has none."
+  (let* ((pair (and steps (null (cdr steps))
+                    (equal step '(:descendant-or-self :node))
+                    (member (car (first steps)) '(:child :attribute))))
+         (last (if pair (first steps) step)))
+    (when (and (or pair (null steps))
+               (%tally-step-p last)
+               nav:*element-only-paths*
+               (null nav:*meter*) (null nav:*ledger*))
+      (let* ((attributes-p (eq (first last) :attribute))
+             (axis (cond ((not pair) (first last))
+                         (attributes-p :subtree-attributes)
+                         (t :descendant)))
+             (origins (nav:slice-column-origins nodes attributes-p))
+             (test (and origins
+                        (nav:slice-column-test
+                         (let ((nav:*static-namespace-bindings*
+                                 (or (environment-namespace-bindings env)
+                                     nav:*static-namespace-bindings*)))
+                           (%resolved-step-test (second last) (first last) (first nodes)))
+                         (if attributes-p :attribute :child)))))
+        (and test
+             (values (nav:slice-axis-tally (nav:sn-document (first nodes)) origins axis test
+                                           :limit limit)))))))
+
+(defun %tally-result (nodes tally counted)
+  "EVAL-PATH's value: NODES; or, in TALLY mode, the count %COLUMN-TALLY made
+   (COUNTED), else NODES' length — at most TALLY when TALLY is a limit."
+  (cond ((or (null tally) counted) nodes)
+        ((integerp tally) (min tally (length nodes)))
+        (t (length nodes))))
+
+(defun taken-tally-steps (ir)
+  "PATH-TALLY-STEPS of IR when a count may be taken now — NAV:*ELEMENT-ONLY-
+   PATHS* (NIL is the reference engine), and no evaluation quota or ledger,
+   which count the IR nodes EVAL-XPATH-IR ticks — else NIL (internal record of 2026-12-07)."
+  (and nav:*element-only-paths* (null nav:*meter*) (null nav:*ledger*)
+       (path-tally-steps ir)))
+
+(defun eval-ir-tally (ir env &optional limit)
+  "The number of items IR's value holds, at most LIMIT, when IR is a path
+   EVAL-PATH can count (PATH-TALLY-STEPS) — its last step counted from the
+   record columns where it can be (%COLUMN-TALLY), its list's length where
+   not — else NIL, and nothing is evaluated: the caller evaluates IR as
+   always. Declined under an evaluation quota or ledger, which count the IR
+   nodes EVAL-XPATH-IR ticks (internal record of 2026-12-07)."
+  (let ((steps (taken-tally-steps ir)))
+    (and steps (eval-path steps env (or limit :all)))))
+
+(defun ebv-of-ir (ir env door)
+  "The effective boolean value of IR's value in ENV: whether it selects
+   anything, when IR is a path EVAL-IR-TALLY can count (a node sequence is
+   true when it is not empty, XPath 3.1 §2.4.3), the walk stopping at the
+   first node; else DOOR (an EBV function) of IR's value, evaluated as
+   always. The consumers that ask a path only whether it is empty — `if',
+   `and', `or' — ask here (internal record of 2026-12-07)."
+  (let ((n (eval-ir-tally ir env 1)))
+    (if n
+        (plusp n)
+        (funcall door (eval-xpath-ir ir env)))))
+
+(defun eval-path (steps env &optional tally)
   "Evaluate a path expression. STEPS is a list of step IR forms.
    The first step may be (:root :node) for absolute paths, or a
    non-axis expression (e.g. `$var` / filter) that seeds the node
    set independent of the context item.
+
+   TALLY (:ALL, or a limit), given only by EVAL-IR-TALLY for a path
+   PATH-TALLY-STEPS admits: the value is the NUMBER of items the path
+   selects (at most the limit), its last step counted from the record
+   columns where %COLUMN-TALLY can, so no node of it is made; every
+   other step, and every refusal in its order, as without it (internal record of 2026-12-07).
 
    AN ABSENT FOCUS IS REFUSED AFTER THE STEP FOLD, NOT BEFORE, AND
    THE ORDER IS NORMATIVE. XPath 3.1 §2.3.2 @order-is-normative: \"The dynamic evaluation
@@ -20409,7 +21078,9 @@
         ;; a variable, a filter — or an expression step; an axis step
         ;; yields nodes, and a bare relative path's first step reads the
         ;; focus itself (XPTY0020 is its own). See %REFUSE-NON-NODE-E1.
-        (e1-may-hold-items nil))
+        (e1-may-hold-items nil)
+        ;; TALLY mode: NODES holds the tail's count (%COLUMN-TALLY)
+        (counted nil))
     (cond
       ;; Absolute path: start from document root.
       ((and steps (equal (car steps) '(:root :node)))
@@ -20419,7 +21090,7 @@
        (multiple-value-setq (nodes focus-absent)
          (seed-path-from-focus env :root t))
        (pop steps)
-       ;; …and `/' on its own refuses a non-node itself (internal record plan-0363)
+       ;; …and `/' on its own refuses a non-node itself (internal record of 2026-11-18)
        (%refuse-bare-root-non-gnode nodes steps))
       ;; Explicit context item: `./foo`.
       ((and steps (equal (car steps) '(:context-item)))
@@ -20488,6 +21159,10 @@
                (setf nodes (%implicit-jtree-e1 nodes e1-may-hold-items))
                (%refuse-non-node-e1 nodes e1-may-hold-items step)
                (cond
+                 ;; TALLY: the tail counted from the columns, or declined
+                 ((and tally
+                       (let ((n (%column-tally nodes step steps env (and (integerp tally) tally))))
+                         (when n (setf nodes n counted t steps nil) t))))
                  ;; THE DESCENDANT FOLD and the context rewrite: which,
                  ;; and when, is %DESCENDANT-FOLD's to say
                  ((let ((fold (%descendant-fold step steps nodes)))
@@ -20508,18 +21183,27 @@
     ;; absent focus.
     (when focus-absent
       (eval-error :XPDY0002 "context item is absent"))
-    ;; Return as list or single node
-    nodes))
+    ;; Return as list or single node — or, in TALLY mode, their number
+    (%tally-result nodes tally counted)))
 
 (defun non-positional-predicate-p (ir)
   "T iff predicate IR can NEVER select by position: its value is a
    boolean (a comparison, and/or, not/exists/empty/boolean/true/false) or
    a node sequence (an axis step, or a path whose LAST step is an axis
-   step), and no position() or last() call occurs anywhere inside it —
-   over-conservative on purpose (a nested `[position()=1]' inside the path
-   would be fine, and is refused). Such a predicate applies the same way
-   to descendant::x as to child::x per parent, which is what lets the
+   step), and it calls or references no position, last or function-lookup
+   outside a nested predicate. Such a predicate applies the same way to
+   descendant::x as to child::x per parent, which is what lets the
    descendant fold keep it.
+
+   The second half is stream-type's %POSITIONAL-CALL-P, THE ONE OWNER of
+   `does this predicate call position, last or function-lookup' (internal record of 2026-12-07,
+   internal record of 2026-12-07 F1/F4). Until 2026-12-07 a walker here matched a STRING call
+   name only, so fn:position(), fn:last(), Q{…}position(), position#0(),
+   fn:position#0() and function-lookup(…)() passed as non-positional: the
+   `//' folds (%DESCENDANT-FOLD, %ATTRIBUTE-FOLD-P) and the XSLT pattern
+   matcher evaluated them over the wrong sequence, `count(//b[fn:position()
+   = 1])' answering 1 where every b first among its siblings is meant. A
+   nested `[position()=1]' (its own focus) no longer refuses.
 
    XPath 3.1 §3.2.1 Filter Expressions: \"If the value of the predicate
    expression is a singleton atomic value of a numeric type or derived
@@ -20533,30 +21217,22 @@
    Syntax) selects the second b of every parent. A relative path and a
    bare axis step (`[@code]', `[t]') are node sequences too, and were
    refused for no reason; so were true() and false() (PS1/PS2, afl-ps)."
-  (labels ((mentions-focus-position-p (x)
-             (and (consp x)
-                  (or (and (call-ir-p x) (stringp (call-name x))
-                           (member (call-name x) '("position" "last") :test #'string=))
-                      ;; by its conses: a namespace stamp's alist holds
-                      ;; dotted pairs, which SOME refused as improper
-                      ;; lists (internal record plan-0722 H5, function-5013)
-                      (loop for tail on x thereis (mentions-focus-position-p (car tail)))))))
-    (and (consp ir)
-         (not (mentions-focus-position-p ir))
-         (or (axis-step-p ir)
-             (case (car ir)
-               ((:= :!= :< :<= :> :>= :eq :ne :lt :le :gt :ge :and :or :is) t)
-               (:path (and (consp (second ir))
-                           (or (member (car (second ir)) '(:root :variable))
-                               (axis-step-p (second ir)))
-                           (cddr ir)
-                           (axis-step-p (car (last ir)))
-                           t))
-               (t (and (call-ir-p ir) (stringp (call-name ir))
-                       (member (call-name ir) '("not" "exists" "empty" "boolean" "contains"
-                                                "starts-with" "ends-with" "matches"
-                                                "true" "false")
-                               :test #'string=))))))))
+  (and (consp ir)
+       (not (%positional-call-p ir))
+       (or (axis-step-p ir)
+           (case (car ir)
+             ((:= :!= :< :<= :> :>= :eq :ne :lt :le :gt :ge :and :or :is) t)
+             (:path (and (consp (second ir))
+                         (or (member (car (second ir)) '(:root :variable))
+                             (axis-step-p (second ir)))
+                         (cddr ir)
+                         (axis-step-p (car (last ir)))
+                         t))
+             (t (and (call-ir-p ir) (stringp (call-name ir))
+                     (member (call-name ir) '("not" "exists" "empty" "boolean" "contains"
+                                              "starts-with" "ends-with" "matches"
+                                              "true" "false")
+                             :test #'string=)))))))
 
 (defun %unprefixed-element-name-test (local)
   "The resolved node test for the unprefixed name LOCAL on an axis whose
@@ -20637,7 +21313,7 @@
    SLICE-NAME-TEST-SYMBOL), in document order, by a walk of the
    element children — APPLY-DESCENDANT-QNAME-STEP's arm for every origin
    but a scaffold's, matching with NAV:NAMED-NODE-P, the one name matcher.
-   Until internal record plan-0385 it compared LOCAL-NAME and a memoised NAMESPACE-URI, and
+   Until internal record of 2026-11-19 it compared LOCAL-NAME and a memoised NAMESPACE-URI, and
    a piece origin (a temporary tree, a result, an admitted foreign tree)
    took that string walk though its NAME is stored. A fresh list, for ONE
    origin.
@@ -20649,7 +21325,7 @@
    the earlier origins' order reversed for the final sort to repair.
 
    The walk's pending siblings are a stack on the heap (each entry a list
-   of children still to visit): until internal record plan-0605 (decision 1022) it recursed
+   of children still to visit): until internal record of 2026-11-28 (decision of 2026-11-27) it recursed
    a frame a level and a constructed tree of 25,465 nested elements ended
    the image."
   (let ((found '())
@@ -20715,7 +21391,7 @@
               result))))))
 
 (defvar *navigational-step-memo*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "IR object -> T or NIL, NAVIGATIONAL-STEP-IR-P's verdict on it. Whether an
    expression is navigational (spec:xpath-40#id-path-operator “Path Operator (/)”) is a property of its
    syntax, so it is judged once per IR object and kept (weak on the key, as
@@ -21017,10 +21693,10 @@
       written))
 
 (defvar *join-index-memo*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Scaffold document -> (predicate IR -> (slot -> ENTRY)), the implicit
-   join indexes of %JOIN-SELECTION and %RANGE-JOIN-SELECTION (internal record plan-0651 R4,
-   R4b; decision 1094), SLOT an origin's record index (or, for a step over
+   join indexes of %JOIN-SELECTION and %RANGE-JOIN-SELECTION (internal record of 2026-11-30 R4,
+   R4b; decision of 2026-11-29), SLOT an origin's record index (or, for a step over
    many origins, the first one's, negated less one): ENTRY a simple-vector
    #(STATE COUNT RECORDS TABLE) — STATE :SEEN (one scan made, none built),
    :INDEX (TABLE the index) or :UNUSABLE (a key of no index class, or an
@@ -21100,9 +21776,9 @@
    slot compared record for record each time, as long as the walk the
    probe makes anyway; for one origin's, its number and two ends)."
   (let* ((per-doc (or (gethash doc *join-index-memo*)
-                      (setf (gethash doc *join-index-memo*) (make-hash-table :test 'eq :synchronized t))))
+                      (setf (gethash doc *join-index-memo*) (host:make-hash-table* :test 'eq :synchronized t))))
          (per-pred (or (gethash original per-doc)
-                       (setf (gethash original per-doc) (make-hash-table :test 'eql :synchronized t))))
+                       (setf (gethash original per-doc) (host:make-hash-table* :test 'eql :synchronized t))))
          (entry (gethash slot per-pred)))
     (flet ((records ()
              (map '(simple-array fixnum (*)) #'nav:sn-index selected))
@@ -21155,8 +21831,8 @@
                    when (= 1 (sbit hits pos)) collect node))))
 
 (defun %join-selection (selected original pred env doc slot)
-  "(values SELECTION DECIDED) — the implicit HASH JOIN (internal record plan-0651 R4,
-   decisions 1094 and 1097) for a step's first predicate PRED (ORIGINAL as
+  "(values SELECTION DECIDED) — the implicit HASH JOIN (internal record of 2026-11-30 R4,
+   decisions of 2026-11-29 and 2026-11-29) for a step's first predicate PRED (ORIGINAL as
    written, PRED with its invariant subexpressions hoisted): SELECTED, the
    candidates (of one origin, or of all a step's origins in document order,
    %APPLY-STEP-JOIN), filtered by `KEY = V' (either way round,
@@ -21174,7 +21850,7 @@
    is a string comparison in XPath 1.0 compatibility mode too (no boolean,
    no number); every candidate a node of DOC, a read-only scaffold; and
    every candidate's key of that class (%JOIN-BUILD). The table of the
-   conditions and key classes a port follows is internal record plan-0651's record's."
+   conditions and key classes a port follows is internal record of 2026-11-30's record's."
   (multiple-value-bind (key value-ir) (%join-equality-plan pred)
     (let* ((atoms (if (and key (nthcdr 15 selected) (not nav:*meter*) (not nav:*ledger*)
                            (not (cl-xml-vocabularies/collation:default-collation-strength)))
@@ -21319,8 +21995,8 @@
                    when (= 1 (sbit hits pos)) collect node))))
 
 (defun %range-join-selection (selected original pred env doc slot)
-  "(values SELECTION DECIDED) — the SORT-MERGE join (internal record plan-0651 R4b,
-   decision 1097: `sort-merge for the ordered comparisons where it pays')
+  "(values SELECTION DECIDED) — the SORT-MERGE join (internal record of 2026-11-30 R4b,
+   decision of 2026-11-29: `sort-merge for the ordered comparisons where it pays')
    for a step's first predicate PRED, `KEY op V' or `V op KEY' with op one
    of < <= > >= (%RANGE-JOIN-PLAN), V the operand lifted out of the
    candidate loop and KEY a numeric join key: the candidates' keys sorted
@@ -21358,7 +22034,7 @@
 
 (defun %first-predicate-join (selected original pred env doc slot)
   "(values SELECTION DECIDED): PRED, a step's first predicate, over
-   SELECTED by the hash join (`=', %JOIN-SELECTION, internal record plan-0651 R4) or the
+   SELECTED by the hash join (`=', %JOIN-SELECTION, internal record of 2026-11-30 R4) or the
    sort-merge join (< <= > >=, %RANGE-JOIN-SELECTION, R4b), the index kept
    under DOC and SLOT; DECIDED NIL (the scan) for any other predicate,
    fewer than 16 candidates, or a join that declines."
@@ -21373,7 +22049,7 @@
    order (XPath 3.1 §3.3.3: each predicate over the previous one's
    result), ORIGINALS the predicates as written beside their hoisted forms.
    The FIRST, whose candidates are the axis's own, may be answered by a
-   join (%FIRST-PREDICATE-JOIN, internal record plan-0651 R4 and R4b) when ORIGIN is a
+   join (%FIRST-PREDICATE-JOIN, internal record of 2026-11-30 R4 and R4b) when ORIGIN is a
    scaffold node; every other one, and the first when the join declines,
    by APPLY-PREDICATE."
   (loop for pred in predicates
@@ -21404,7 +22080,7 @@
    it per origin), and these read neither: V is lifted and KEY is a
    function of the candidate. xmark-q11's `open_auction/initial[...]' has
    one candidate an origin, 480 origins: no origin alone reaches a join's
-   16 (internal record plan-0651 R4b). NIL — the per-origin path — for any other step, and
+   16 (internal record of 2026-11-30 R4b). NIL — the per-origin path — for any other step, and
    while an evaluation quota or ledger counts the per-origin steps."
   (let ((pred (first predicates)))
     (when (and (rest nodes) predicates (null (rest predicates))
@@ -21421,6 +22097,40 @@
             (%first-predicate-join candidates (first (cddr step)) pred env
                                    (nav:sn-document (first nodes)) (- -1 (nav:sn-index (first nodes))))
           (list (if decided joined (apply-predicate candidates pred env))))))))
+
+(defun %resolved-step-test (node-test axis-kw anchor)
+  "NODE-TEST, a step's test as APPLY-STEP matches with it (after
+   %EVALUATED-NODE-TEST), with its name RESOLVED against ANCHOR, the step's
+   first context node, under the NAV:*STATIC-NAMESPACE-BINDINGS* the caller
+   bound — once a step, not per candidate. An unbound prefix is a property
+   of the expression, so it is reported whatever the axis turns up,
+   including nothing at all: XPST0081.
+
+   An UNPREFIXED name is a NAME — resolved HERE, with the prefixes, so it
+   reaches the symbol walkers (SLICE-NAME-SYMBOL) like any other: an element
+   in the default element namespace (\"\" when none is declared), an
+   attribute in no namespace (a default never applies to it). Only the
+   namespace axis keeps a string — its names are prefixes. Until 2026-09-28
+   a bare string matched by LOCAL NAME in any namespace through the -LOCAL
+   walkers — a second identity beside the symbol one, now gone
+   (symbol-identity-node-tests); benchmarked at parity on XMark.
+
+   APPLY-STEP's own lines until internal record of 2026-12-07, which made them one door for the
+   step and for the column tally (%COLUMN-TALLY), so the two resolve and
+   refuse alike."
+  (multiple-value-bind (resolved unresolved)
+      (nav:resolve-node-test node-test anchor)
+    (when unresolved
+      (xpath-type-error
+        "XPST0081"
+        "namespace prefix `~A' in a name test is not bound in the static context"
+        unresolved))
+    (if (stringp resolved)
+        (case axis-kw
+          (:namespace resolved)
+          (:attribute (list :qname-uri "" resolved))
+          (t (%unprefixed-element-name-test resolved)))
+        resolved)))
 
 (defun apply-step (nodes step env)
   "Apply one location step to a set of nodes.
@@ -21453,32 +22163,8 @@
            (or (environment-namespace-bindings env)
                nav:*static-namespace-bindings*)))
     ;; Resolve the name test's prefix ONCE, against the step's context
-    ;; node — not per candidate. An unbound prefix is a property of the
-    ;; expression, so it must be reported whatever the axis turns up,
-    ;; including nothing at all.
-    (multiple-value-bind (resolved unresolved)
-        (nav:resolve-node-test node-test (first nodes))
-      (when unresolved
-        (xpath-type-error
-          "XPST0081"
-          "namespace prefix `~A' in a name test is not bound in the static context"
-          unresolved))
-      ;; An UNPREFIXED name is a NAME — resolved HERE, with the prefixes,
-      ;; so it reaches the symbol walkers (SLICE-NAME-SYMBOL) like any
-      ;; other: an element in the default element namespace ("" when none
-      ;; is declared), an attribute in no namespace (a default never
-      ;; applies to it). Only the namespace axis keeps a string — its
-      ;; names are prefixes. Until 2026-09-28 a bare string matched by
-      ;; LOCAL NAME in any namespace through the -LOCAL walkers — a second
-      ;; identity beside the symbol one, now gone
-      ;; (symbol-identity-node-tests); benchmarked at parity on XMark.
-      (setf node-test
-            (if (stringp resolved)
-                (case axis-kw
-                  (:namespace resolved)
-                  (:attribute (list :qname-uri "" resolved))
-                  (t (%unprefixed-element-name-test resolved)))
-                resolved)))
+    ;; node — not per candidate (%RESOLVED-STEP-TEST).
+    (setf node-test (%resolved-step-test node-test axis-kw (first nodes)))
     ;; Traverse axis for each input node, filter by node test
     (let* ((result '())
           ;; each origin's selection, joined through a tail pointer
@@ -21490,7 +22176,7 @@
           ;; ONCE per step (one INTERN; it was two STRING-TO-OCTETS
           ;; allocations feeding two byte loops per candidate), and each
           ;; candidate is ONE EQ on its stored NAME — NAV:NAMED-NODE-P, the
-          ;; one name matcher (internal record plan-0385). The closure serves the axes the
+          ;; one name matcher (internal record of 2026-11-19). The closure serves the axes the
           ;; slice walkers below do NOT specialise, on every backend.
           (slice-name-symbol
             (when (and (consp node-test) (eq (car node-test) :qname-uri))
@@ -21546,9 +22232,10 @@
                    ;; transform (2026-08-18). The predicate is consumed here.
                    (sibling-p (and (nav:slice-node-p node) slice-name-symbol
                                    (member axis-kw '(:following-sibling :preceding-sibling))))
-                   (literal-k (and (or slice-child-p sibling-p)
-                                   predicates (null (cdr predicates))
-                                   (literal-position (first predicates))))
+                   ;; …and `preceding-sibling::node()[1]', `preceding::c[1]':
+                   ;; a reverse axis's K-th match by the walk that stops there
+                   ;; (internal record of 2026-12-08, decision of 2026-12-08), %AXIS-SELECTION's arm
+                   (literal-k (%step-literal-k axis-kw slice-child-p sibling-p predicates))
                    (selected
                      (cond
                        ((and literal-k slice-child-p)
@@ -21569,15 +22256,11 @@
                              (eq axis-kw :attribute))
                         (nav:slice-matching-attributes node slice-name-symbol))
                        (t
-                        (let ((acc '()))
-                          (dolist (n (traverse-axis node axis-kw element-only))
-                            (when (funcall matcher n)
-                              (push n acc)))
-                          (nreverse acc))))))
+                        (%axis-selection node axis-kw element-only matcher literal-k)))))
               (unless literal-k
                 (setf selected (%apply-step-predicates selected predicates (cddr step) env node)))
               ;; each origin's selection asked for before it joins the union
-              ;; (internal record plan-0470; the port's `an axis step'): N nested nodes hold
+              ;; (internal record of 2026-11-22; the port's `an axis step'): N nested nodes hold
               ;; about N²/2 items before document order removes the duplicates
               (nav:meter-ask (* +ledger-item+ (length selected)) "an axis step")
               (add-step-segment segments selected))))
@@ -21712,13 +22395,58 @@
     (dolist (pred predicates selected)
       (setf selected (apply-predicate selected pred env :single-origin t)))))
 
+(defun %step-literal-k (axis-kw slice-child-p sibling-p predicates)
+  "APPLY-STEP's K: the step's predicates are one bare positive numeric
+   literal [K] (LITERAL-POSITION) that a walk answers without the sequence's
+   size, on a step that has such a walk — a scaffold child or sibling step by
+   name (SLICE-CHILD-P, SIBLING-P), or since internal record of 2026-12-08 (decision of 2026-12-08) any
+   preceding-sibling or preceding step (%AXIS-SELECTION, %REVERSE-AXIS-KTH).
+   The walk consumes the predicate. Out of APPLY-STEP since internal record of 2026-12-08, which
+   kept APPLY-STEP's complexity at its ceiling (crap-cc-ratchet)."
+  (and (or slice-child-p sibling-p (member axis-kw '(:preceding-sibling :preceding)))
+       predicates (null (cdr predicates))
+       (literal-position (first predicates))))
+
+(defun %reverse-axis-kth (node axis-kw matcher k)
+  "The K-th node MATCHER accepts on NODE's reverse AXIS-KW
+   (:PRECEDING-SIBLING or :PRECEDING), counted in the axis's own order —
+   nearest first, which is what a positional predicate on a reverse step
+   counts (XPath 3.1 §3.3.3) — as a one-node list, or NIL. Walks
+   NAV:MAP-PRECEDING-SIBLINGS or NAV:MAP-PRECEDING and stops at the K-th
+   match: until internal record of 2026-12-08 (decision of 2026-12-08) the whole axis was built first,
+   the parent's whole child list under it — `preceding-sibling::*[1]' was
+   156 µs from the last of 10,000 children (internal record of 2026-12-08/s1-cells.txt)."
+  (let ((seen 0))
+    (declare (type fixnum seen))
+    (flet ((visit (n)
+             (when (and (funcall matcher n) (= (incf seen) k))
+               (return-from %reverse-axis-kth (list n)))))
+      (ecase axis-kw
+        (:preceding-sibling (nav:map-preceding-siblings #'visit node))
+        (:preceding (nav:map-preceding #'visit node nil))))
+    nil))
+
+(defun %axis-selection (node axis-kw element-only matcher k)
+  "APPLY-STEP's general arm: NODE's nodes on AXIS-KW that MATCHER accepts,
+   in the axis's own order (TRAVERSE-AXIS; ELEMENT-ONLY as there). With K —
+   %STEP-LITERAL-K's, which reaches this arm only for a preceding-sibling
+   step no scaffold name walker took or a preceding step — the K-th of them
+   alone, by the walk that stops there (%REVERSE-AXIS-KTH, internal record of 2026-12-08)."
+  (if k
+      (%reverse-axis-kth node axis-kw matcher k)
+      (let ((acc '()))
+        (dolist (n (traverse-axis node axis-kw element-only))
+          (when (funcall matcher n)
+            (push n acc)))
+        (nreverse acc))))
+
 (defun traverse-axis (node axis-kw &optional element-only)
   "Traverse the named axis from NODE. Returns list of nodes. ELEMENT-ONLY
    (the step's node test can match only elements, NAV:ELEMENT-ONLY-TEST-P)
    walks the child and descendant axes through NAV:ELEMENT-CHILDREN, so a
    backend that makes its text nodes on demand is not asked for them.
 
-   The item axis (XPath 4.0, internal record plan-0197) is the one axis with an arm for
+   The item axis (XPath 4.0, internal record of 2026-11-12) is the one axis with an arm for
    each kind of origin, and this is the meet every origin reaches (APPLY-STEP's
    XNode arm and %GNODE-STEP-SELECTION alike): a JNode takes
    DOM:J-ITEM-AXIS, the definition; an XNode is refused, spec:xpath-40#axes
@@ -21753,7 +22481,7 @@
    test names nothing — :ELEMENTS (child::*), :NODE (child::node(), every
    kind of child), :TEXT, :COMMENT, :PROCESSING-INSTRUCTION (with no
    target), :ATTRIBUTES (attribute::* or attribute::node()) — else NIL
-   (%FLAT-UNION-SHAPE, internal record plan-0701 R2)."
+   (%FLAT-UNION-SHAPE, internal record of 2026-12-02 R2)."
   (when (and (consp f) (consp (cdr f)) (null (cddr f)))
     (let* ((test (second f))
            (kind (if (eq test '*)
@@ -21777,7 +22505,7 @@
    attributes and each kind of child, and how many IR nodes the tree is (the
    steps EVAL-XPATH-IR would have ticked); else NIL. The identity rule's
    `*|@*|comment()|processing-instruction()|text()' and `@*|node()' are such
-   trees (internal record plan-0701 R2). No name test is taken: a name owes its prefix's
+   trees (internal record of 2026-12-02 R2). No name test is taken: a name owes its prefix's
    resolution, a static error the step fold raises (EVAL-PATH)."
   (let ((a 0) (e 0) (x 0) (c 0) (p 0) (n 0))
     (labels ((walk (f)
@@ -21797,11 +22525,11 @@
 
 (defun eval-union-ir (ir env)
   "(:UNION A B), EVAL-XPATH-IR's arm: the distinct nodes of A and B in
-   document order (XPath 3.1 §3.3.3 Combining Node Sequences, XPTY0004 for
+   document order (XPath 3.1 §3.4.2 Combining Node Sequences, XPTY0004 for
    an operand item that is no node: XPATH-SET-UNION). A tree of unions of
    %FLAT-UNION-SHAPE over a context item that is an XNode is answered in
    one walk of its attributes and one of its children, each child kept when
-   a branch selects its kind (internal record plan-0701 R2): the nodes the steps select,
+   a branch selects its kind (internal record of 2026-12-02 R2): the nodes the steps select,
    distinct, the attributes first — XDM 3.1 §2.4 Document Order puts an
    element's attributes before its children, and each axis is walked in
    document order (TRAVERSE-AXIS, as APPLY-STEP walks it). The steps' ticks
@@ -21843,7 +22571,7 @@
                 (nreverse kept)))))))
 
 (defvar *sequence-vector-memo*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "List object -> the same items as a simple-vector. Sequences are
    lists in this engine, so `$x[$i]` over a long `$x` is NTH — O(i) —
    and `for $i in 1 to $n return $x[$i]` is O(n²) however the
@@ -21855,13 +22583,13 @@
    memo sound.")
 
 (defvar *sequence-vector-last*
-  (cons (sb-ext:make-weak-pointer nil) (sb-ext:make-weak-pointer nil))
+  (cons (host:make-weak-pointer nil) (host:make-weak-pointer nil))
   "The last list SEQUENCE-ITEM-AT read through *SEQUENCE-VECTOR-MEMO* and
    its vector, as (WEAK-LIST . WEAK-VECTOR): `for $i in 1 to $n return
    $x[$i]' subscripts ONE list n times, and the memo is a weak,
    synchronized table — a system lock and a weak lookup at every subscript,
    about 630 of the 1,540 instructions `$x[$i]' cost on XT-Speedo
-   micro-subscripting-160000 (internal record plan-0656 R1). The cell is replaced whole,
+   micro-subscripting-160000 (internal record of 2026-11-30 R1). The cell is replaced whole,
    never written in place, so a reader on another thread sees an old pair
    or a new one, never half of each; both halves are weak, so it keeps
    nothing alive the memo would not (the memo holds the vector exactly as
@@ -21877,7 +22605,7 @@
    Expressions (spec:xpath-31#id-filter-expression “Filter Expressions”),
    `the predicate truth value is true if the value of the predicate
    expression is equal (by the eq operator) to the context position' — no
-   host TYPE-ERROR (QT4 predicate-511, internal record plan-0313)."
+   host TYPE-ERROR (QT4 predicate-511, internal record of 2026-11-15)."
   (declare (type list list) (type unsigned-byte index))
   (cond
     ((not (typep index 'fixnum)) +no-item+)
@@ -21886,21 +22614,21 @@
        (if tail (car tail) +no-item+)))
     (t
      ;; the last list read answers from its cell, any other from the memo
-     ;; (*SEQUENCE-VECTOR-LAST*, internal record plan-0656 R1)
+     ;; (*SEQUENCE-VECTOR-LAST*, internal record of 2026-11-30 R1)
      (let* ((last *sequence-vector-last*)
-            (vec (or (and (eq (sb-ext:weak-pointer-value (car last)) list)
-                          (sb-ext:weak-pointer-value (cdr last)))
+            (vec (or (and (eq (host:weak-pointer-value (car last)) list)
+                          (host:weak-pointer-value (cdr last)))
                      (let ((v (or (gethash list *sequence-vector-memo*)
                                   (setf (gethash list *sequence-vector-memo*)
                                         (coerce list 'simple-vector)))))
                        (setf *sequence-vector-last*
-                             (cons (sb-ext:make-weak-pointer list) (sb-ext:make-weak-pointer v)))
+                             (cons (host:make-weak-pointer list) (host:make-weak-pointer v)))
                        v))))
        (declare (type simple-vector vec))
        (if (< index (length vec)) (svref vec index) +no-item+)))))
 
 (defvar *predicate-invariance-memo*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Predicate IR object -> :free / :document / :none. The verdict is a
    property of the IR, asked once per apply-step call — 4,800 times per
    person in xmark-q11.")
@@ -21935,7 +22663,7 @@
    memo justified by its worst case is paid for by its best one. The
    test below is what keeps the justification and the payment attached
    to the same cases."
-  ;; THE LAST VERDICT FIRST (internal record plan-0676 R4): APPLY-PREDICATE asks once per
+  ;; THE LAST VERDICT FIRST (internal record of 2026-11-30 R4): APPLY-PREDICATE asks once per
   ;; context node of its step, so the IR asked about is nearly always the
   ;; one asked about last — and its verdict is CONFIRMED by identity, one
   ;; EQ, before the locked weak table is read again. The cell holds an
@@ -22082,7 +22810,7 @@
                ;; A GENERAL COMPARISON's invariant operand is lifted with a
                ;; CELL for its atoms, (:LITERAL VALUE CELL): the comparison
                ;; atomizes it once for every candidate of the step
-               ;; (%HOISTED-OPERAND-ATOMS; internal record plan-0651 R1, decision 1116's
+               ;; (%HOISTED-OPERAND-ATOMS; internal record of 2026-11-30 R1, decision of 2026-11-29's
                ;; `lifted out of the loop and remembered').
                (if (and (consp sub)
                         (not (member (car sub) '(:literal :number :variable :context-item)))
@@ -22165,7 +22893,7 @@
    does a literal past the fixnum range, which the walkers' K (declared
    FIXNUM, DOM:SLICE-NTH-MATCHING-CHILD) cannot hold: `/r/a[2^62]' raised
    the host's TYPE-ERROR, where it selects nothing (QT4 predicate-511's
-   shape on a step, internal record plan-0313)."
+   shape on a step, internal record of 2026-11-15)."
   (let ((v (cond ((integerp predicate-ir) predicate-ir)
                  ((and (consp predicate-ir)
                        (member (car predicate-ir) '(:number :literal))
@@ -22259,7 +22987,7 @@
 
 (defun apply-predicate (nodes predicate-ir env &key single-origin evaluate)
   "Filter NODES by evaluating PREDICATE-IR for each node, by EVALUATE when
-   given (a compiled tree's evaluator of it, internal record plan-0703), else by
+   given (a compiled tree's evaluator of it, internal record of 2026-12-02), else by
    EVAL-XPATH-IR.
    A numeric result selects by position; boolean filters normally.
 
@@ -22312,8 +23040,11 @@
               (subseq nodes (1- lo) (min hi size)))))))
   (let ((result '())
         (size (length nodes))
-        (pos 0))
-    ;; ONE RUNTIME COPY FOR THE STEP, its focus MOVED per item (internal record plan-0676
+        (pos 0)
+        ;; a predicate that is a path is a node sequence: it selects when it
+        ;; is not empty, asked of its count (EVAL-PATH's TALLY, internal record of 2026-12-07)
+        (tally-steps (taken-tally-steps predicate-ir)))
+    ;; ONE RUNTIME COPY FOR THE STEP, its focus MOVED per item (internal record of 2026-11-30
     ;; R6): the copy is this loop's own, so setting its context item and
     ;; position in place is seen by nothing but this item's evaluation —
     ;; whatever keeps a focus past it (a focus function item,
@@ -22335,12 +23066,14 @@
           ;; whole static context removes the hazard rather than relying on
           ;; the fallback to keep covering it. The environment stays one an
           ;; item: an inline function item closes over it.
-          (let* ((pred-env (%make-environment
-                            :variables (environment-variables env)
-                            :context-item node
-                            :static (environment-static env)))
-                 (pred-val (%evaluate-child evaluate predicate-ir pred-env)))
-            (when (predicate-value-selects-p pred-val pos)
+          (let ((pred-env (%make-environment
+                           :variables (environment-variables env)
+                           :context-item node
+                           :static (environment-static env))))
+            (when (if tally-steps
+                      (plusp (eval-path tally-steps pred-env 1))
+                      (predicate-value-selects-p
+                       (%evaluate-child evaluate predicate-ir pred-env) pos))
               (push node result))))))
     (nreverse result)))
 
@@ -22350,7 +23083,7 @@
    SELECTION's numeric arm: exactly one position or none, the rule
    PREDICATE-VALUE-SELECTS-P applies per item (exact equality, no rounding),
    answered with one indexed read. A fixnum, a subscript's usual value, is
-   its own position without the generic FLOOR and ROUND (internal record plan-0695 R2).
+   its own position without the generic FLOOR and ROUND (internal record of 2026-12-01 R2).
    FLOOR, not FFLOOR: FFLOOR of an integer is a SINGLE-FLOAT, which is not
    = to an integer position above 2^24, and `(1 to
    100000000000)[100000000000]' selected nothing."
@@ -22550,7 +23283,7 @@
                    (t (cl-xml-vocabularies/fn::to-xpath-string v))))))
     (let ((a (operand-string a-ir))
           (b (operand-string b-ir)))
-      ;; the door `||' asks for its result (internal record plan-0470; the port's)
+      ;; the door `||' asks for its result (internal record of 2026-11-22; the port's)
       (nav:meter-ask (* +ledger-char+ (+ (length a) (length b))) "||")
       (concatenate 'string a b))))
 
@@ -22599,7 +23332,7 @@
              :context-size size)
           (let ((r (flatten-xpath-sequence (eval-xpath-ir b-ir step-env))))
             ;; the door a held map's result is asked at, before it is held
-            ;; (internal record plan-0506, decision 827)
+            ;; (internal record of 2026-11-24, decision of 2026-11-24)
             (nav:meter-ask (* +ledger-item+ (length r)) "a simple map")
             (push r results)))))
     ;; Flatten one level: each element of `results` is already a list.
@@ -22609,7 +23342,7 @@
   "One arm of EVAL-XPATH-IR for the XPath 4.0 operator heads, each to its
    evaluator: (:pipeline A B), `A -> B' (EVAL-PIPELINE), and (:but-with A
    B), `A but with B' (EVAL-BUT-WITH), and (:coerce E T), `E coerce as T'
-   (EVAL-COERCE, internal record plan-0329 S2). Grouped 2026-11-12 (internal record plan-0209 S2), when the
+   (EVAL-COERCE, internal record of 2026-11-16 S2). Grouped 2026-11-12 (internal record of 2026-11-12 S2), when the
    second head would have taken EVAL-XPATH-IR past its CC ceiling
    (crap-cc-ratchet): a dispatch on the head, not new logic there."
   (ecase (car ir)
@@ -22627,7 +23360,7 @@
    E return $V'. So V is converted as a typed let binding's value is, by
    that binding's one owner, COERCE-TO-DECLARED-TYPE (XPTY0004 when it
    cannot be), and the converted value is the result. Added 2026-11-16
-   (internal record plan-0329 S2, decision 525)."
+   (internal record of 2026-11-16 S2, decision of 2026-11-16)."
   (destructuring-bind (operand type) (rest ir)
     (coerce-to-declared-type (eval-xpath-ir operand env) type)))
 
@@ -22645,7 +23378,7 @@
    is not defined here. THE EMPTY S is +EMPTY-CONTEXT-VALUE+, which
    `declare context value := ()' already writes: NIL in the focus is
    absence, so `() -> count(.)' raised XPDY0002 where the draft answers 0
-   until 2026-10-27 (internal record plan-0017 S3, QT4 pipeline-003, pipeline-01). Added
+   until 2026-10-27 (internal record of 2026-10-27 S3, QT4 pipeline-003, pipeline-01). Added
    2026-10-12 (Y4), at first reached through the IR-extension table; an
    arm of EVAL-XPATH-IR since Y4b the same day, because the head is the
    core manifest's and tools/ir-manifest-conformance.lisp holds the
@@ -22681,20 +23414,20 @@
    coerced to R as a let binding's value is (COERCE-TO-DECLARED-TYPE):
    COERCE-MAP-TO-RECORD makes the new record labeled R, refusing with
    XPTY0004 a key that names no field of R or a value its field's type does
-   not admit. Added 2026-11-12 (internal record plan-0209 S2). R's integrity constraints
-   are asked of the result by that coercion (LABEL-RECORD, internal record plan-0330):
+   not admit. Added 2026-11-12 (internal record of 2026-11-12 S2). R's integrity constraints
+   are asked of the result by that coercion (LABEL-RECORD, internal record of 2026-11-16):
    spec:xpath-40#id-with-expression “The but with Operator”, `the
    expression R(1, 1) but with {'x':2} but with {'y':2} will fail, because
    the intermediate result R(2, 1) is invalid'.
 
-   A %FIXED FIELD, OUR READING OF THE DRAFT (decision 329, internal record plan-0217 S2;
+   A %FIXED FIELD, OUR READING OF THE DRAFT (decision of 2026-11-09, internal record of 2026-11-13 S2;
    raised nowhere). The section ends: `The above rules ensure that the but
    with expression cannot be used to override the value of a field in a
    labeled record type that is declared as %fixed.' Taken literally the
    equivalence cannot do only that: the merged map always holds A's entry
    for the fixed field, it is not yet an instance of R, and the coercion
    refuses every fixed entry of such a map (COERCE-MAP-TO-RECORD), so every
-   `but with' on the type would be XPTY0004 (internal record plan-0209 K9). We read the
+   `but with' on the type would be XPTY0004 (internal record of 2026-11-12 K9). We read the
    prose: A's entries for R's %fixed fields are left out of the merge
    (RECORD-FIELD-DEFAULT says which are), the coercion fills each from its
    initializing expression — the value present in every instance of R, so
@@ -22891,7 +23624,7 @@
   "Build a vector whose members are the flattened items of EXPR-IR."
   (let* ((v (eval-xpath-ir expr-ir env))
          (items (flatten-xpath-sequence v)))
-    ;; the door `array{}' asks for a member per item (internal record plan-0470; the port's)
+    ;; the door `array{}' asks for a member per item (internal record of 2026-11-22; the port's)
     (nav:meter-ask (* (length items) (+ +ledger-item+ +ledger-member+)) "array{}")
     (coerce items 'vector)))
 
@@ -22905,11 +23638,11 @@
   "CURRENT filtered by the predicate OP, EVAL-FILTER's predicate arm. A
    SUBSCRIPT — a variable reference or a literal, `$x[$i]', `[1]' — over a
    nonempty sequence is applied by position from its one value
-   (FREE-PREDICATE-SELECTION; internal record plan-0695 R2): the verdict APPLY-PREDICATE
+   (FREE-PREDICATE-SELECTION; internal record of 2026-12-01 R2): the verdict APPLY-PREDICATE
    would reach through PREDICATE-INVARIANCE's walk is :FREE by the head
    alone (TRIVIALLY-INVARIANT-HEAD-P), and the walk, the selection's generic
    arithmetic and the general path around it were about 520 instructions a
-   subscript, 35% of XT-Speedo micro-subscripting (internal record plan-0685 F6). An empty
+   subscript, 35% of XT-Speedo micro-subscripting (internal record of 2026-12-01 F6). An empty
    sequence, and every other predicate, takes APPLY-PREDICATE, which
    evaluates no predicate for an empty one. OP is evaluated by EVALUATE
    when given (EVAL-FILTER's), else by EVAL-XPATH-IR; APPLY-PREDICATE is
@@ -22929,11 +23662,11 @@
      - XPath 3.1 lookup `(:lookup-op key-spec)`
      - XPath 3.1 dynamic function call `(:dynamic-call args...)`
    The primary and each predicate are evaluated by EVALUATE when given (a
-   compiled tree's evaluator of its children, internal record plan-0703), else by
+   compiled tree's evaluator of its children, internal record of 2026-12-02), else by
    EVAL-XPATH-IR. INLINE, the body of two entries: EVAL-FILTER, the
    interpreter's, whose constant NIL folds the evaluator's branches away
    (with %FILTER-BY-PREDICATE's: carried through, they cost the interpreter
-   0.7% of micro-subscripting, internal record plan-0703 S3), and EVAL-FILTER-BY, a compiled
+   0.7% of micro-subscripting, internal record of 2026-12-02 S3), and EVAL-FILTER-BY, a compiled
    tree's."
   (let* ((primary-ir (second ir))
          (ops (cddr ir))
@@ -22949,7 +23682,7 @@
                       (constant-positional-predicate (first ops))))
          ;; …and `fn:generate(…)[N]' or `[M to N]' its first N items, which
          ;; is what makes an unbounded generation usable (EVAL-GENERATE-
-         ;; PREFIX, internal record plan-0080 S3)
+         ;; PREFIX, internal record of 2026-11-04 S3)
          (generate-n (and (not take-n)
                           ops
                           (let ((n (constant-positional-extent (first ops))))
@@ -22977,7 +23710,7 @@
               (eq (predicate-invariance op) :free))
          (setf current (free-predicate-selection current (%evaluate-child evaluate op env))))
         ;; …and any other through %FILTER-BY-PREDICATE: a subscript by
-        ;; position, the rest by APPLY-PREDICATE (internal record plan-0695 R2)
+        ;; position, the rest by APPLY-PREDICATE (internal record of 2026-12-01 R2)
         (t
          (setf current (%filter-by-predicate current op env evaluate)))))
     ;; Return single item if the result is a singleton list
@@ -22992,7 +23725,7 @@
 
 (defun eval-filter-by (ir env evaluate)
   "EVAL-FILTER with the primary and each predicate evaluated by EVALUATE, a
-   compiled tree's evaluator of its children (closures.lisp, internal record plan-0703)."
+   compiled tree's evaluator of its children (closures.lisp, internal record of 2026-12-02)."
   (%eval-filter ir env evaluate))
 
 (defun %dynamic-call-targets (target)
@@ -23000,8 +23733,8 @@
    replaced by the items of its jvalue, under a 4.0 host.
    spec:xpath-40@2026-10-28#id-eval-dynamic-function-call “Evaluating Dynamic Function Calls”: `The base expression of the
    function call is evaluated, and the coercion rules are applied to the
-   result with a required type of function(*)*', and §3.4.2 Item Coercion
-   Rules: `If J is a JNode and does not match R, then each item in the
+   result with a required type of function(*)*', and
+   spec:xpath-40@2026-10-28#id-item-coercion-rules “Item Coercion Rules”: `If J is a JNode and does not match R, then each item in the
    jvalue of J is coerced to type R by applying the coercion rules
    recursively.' So `$m/B ! .(\"C\")' calls the map the JNode wraps (QT4
    K2-Steps-40, PathExpr-J-150..154). Through the call door's coercion
@@ -23030,15 +23763,39 @@
    3.0 §7.9, a reference to a declared one, and a partial application or a
    coercion of any of them, which keeps its target's flag. EVAL-FILTER's
    dynamic call arm asks it; invoke updating (XQUF 3.0 §5.5) calls
-   APPLY-DYNAMIC-CALL past that arm. Added internal record plan-0348 (decision 558): until
-   then the call applied the function's updates. Until internal record plan-0362 (decision
-   595) it read the item's %updating annotation, which internal record plan-0354 wrote into
+   APPLY-DYNAMIC-CALL past that arm. Added internal record of 2026-11-17 (decision of 2026-11-16): until
+   then the call applied the function's updates. Until internal record of 2026-11-18 (decision
+   595) it read the item's %updating annotation, which internal record of 2026-11-17 wrote into
    an unannotated inline function's annotations."
   (flet ((updating-p (item) (%function-item-updating-p item)))
     (when (and (some #'updating-p (if (consp target) target (list target)))
                (notany #'placeholder-ir-p arg-irs)
                (extension-loaded-p :xquery-update))
       (eval-error :XUDY0038 "a dynamic function call of an updating function; XQUF 3.0 calls one by invoke updating"))))
+
+(defun coerce-partial-argument (target position value)
+  "VALUE, the argument a partial application of TARGET binds at POSITION,
+   converted to that parameter's declared type when TARGET is partially
+   applied: spec:xpath-40#id-partial-function-application “Partial Function
+   Application”, `Explicitly supplied parameters ... are evaluated and
+   converted to the required type using the rules for a static function
+   call', and spec:fn-40#func-partial-apply “fn:partial-apply” the same. A
+   target whose signature is unknown (FUNCTION-ITEM-SIGNATURE), a map or an
+   array, converts nothing here, and its call converts as before. Under 4.0
+   only (internal record of 2026-12-04); FN::*PARTIAL-ARGUMENT-HOOK* is this."
+  (if (and (eq ck:*language-version* :4.0)
+           (cl-xml-vocabularies/fn:xpath-function-item-p target))
+      (multiple-value-bind (params result known)
+          (function-item-signature target (cl-xml-vocabularies/fn:xpath-function-item-arity target))
+        (declare (ignore result))
+        (let ((type (and known (nth (1- position) params))))
+          (if type
+              (convert-fn-value value type position (cl-xml-vocabularies/fn:xpath-function-item-name target))
+              value)))
+      value))
+
+(eval-when (:load-toplevel :execute)
+  (setf cl-xml-vocabularies/fn::*partial-argument-hook* 'coerce-partial-argument))
 
 (defun apply-dynamic-call (target arg-irs env)
   "XPath 3.1 §3.1.5 — invoke TARGET as a function with ARG-IRS
@@ -23075,15 +23832,17 @@
                      target))))))
   (cond
     ((some #'placeholder-ir-p arg-irs)
-     (let* ((slots (mapcar (lambda (a)
-                             (if (placeholder-ir-p a)
-                                 *placeholder-hole*
-                                 (eval-xpath-ir a env)))
-                           arg-irs))
+     (let* ((slots (loop for a in arg-irs
+                         for i from 1
+                         collect (if (placeholder-ir-p a)
+                                     *placeholder-hole*
+                                     ;; converted when partially applied
+                                     ;; (COERCE-PARTIAL-ARGUMENT, internal record of 2026-12-04)
+                                     (coerce-partial-argument target i (eval-xpath-ir a env)))))
             (nholes (count *placeholder-hole* slots :test #'eq)))
        ;; the target is ONE function, and its arity is the ArgumentList's,
        ;; holes included, when the partial application is made (XPath 3.1
-       ;; §3.1.5.1) — both halves, as a call asks them (internal record plan-0118: until
+       ;; §3.1.5.1) — both halves, as a call asks them (internal record of 2026-11-08: until
        ;; then only the arity, and `()(?)' minted an item under 3.1)
        (%require-dynamic-function-target target)
        (%require-dynamic-target-arity target (length arg-irs))
@@ -23094,7 +23853,7 @@
          ;; The annotations of FI.' (afl-fa FA1, 2026-10-17)
          :annotations (%function-item-annotations target)
          ;; XQUF 3.0 §7.11's partial application of an updating function
-         ;; returns one (internal record plan-0362)
+         ;; returns one (internal record of 2026-11-18)
          :updating (%function-item-updating-p target)
          ;; spec:fn-40#properties-of-functions “Properties of functions”: the target is a value here, so captured
          :equivalence (partial-application-equivalence :dynamic slots nil target)
@@ -23151,7 +23910,7 @@
    function(*)* (a sequence of zero or more function items) then a type
    error is raised.' The one refusal of a non-function target, for a call
    (APPLY-DYNAMIC-TARGET's last arm) and a partial application
-   (APPLY-DYNAMIC-CALL's placeholder branch), which until internal record plan-0118 asked
+   (APPLY-DYNAMIC-CALL's placeholder branch), which until internal record of 2026-11-08 asked
    only the arity, so `()(?)', `1(?)' and `(abs#1, abs#1)(?)' answered a
    function item under 3.1 and `1(?)' under 4.0, the XPTY0004 deferred to
    the item's first call."
@@ -23171,7 +23930,7 @@
    Read once per (map or array) × (3.1 or 4.0) and kept in a vector of this
    function's own: both are fixed by F&O's signature, and reading them
    through the symbols' plists on every call was most of what routing an
-   array call through the built-in door cost (internal record plan-0132 S2, sb-sprof)."
+   array call through the built-in door cost (internal record of 2026-11-09 S2, sb-sprof)."
   (let ((doors (load-time-value (make-array 4 :initial-element nil)))
         (i (+ (if map-p 0 2) (if (eq ck:*language-version* :4.0) 1 0))))
     (or (svref doors i)
@@ -23194,7 +23953,7 @@
    %CONVERT-FN-ARG, and the built-in's body answers — one conversion, the
    one a direct call to map:get or array:get gets.
 
-   Until internal record plan-0132 S2 each door converted by hand, and differently: the
+   Until internal record of 2026-11-09 S2 each door converted by hand, and differently: the
    dynamic call's array arm by COERCE-INTEGER-ARG (XPTY0004 for a function
    item, where atomizing it is FOTY0013; a Lisp TYPE-ERROR for ()), its map
    arm by ATOMIZE-FOR-ANYATOMIC* (a function item or a map key answered ());
@@ -23216,8 +23975,8 @@
         (array-ns:|get| target key))))
 
 ;; The function library's coercion door (FN::COERCE-TO-XPATH-FUNCTION) calls a
-;; map or an array through FN::*MAP-OR-ARRAY-CALLER*, filled here (internal record plan-0747,
-;; decision 1276; until then it looked this function up by name).
+;; map or an array through FN::*MAP-OR-ARRAY-CALLER*, filled here (internal record of 2026-12-04,
+;; decision of 2026-12-04; until then it looked this function up by name).
 (setf cl-xml-vocabularies/fn::*map-or-array-caller* 'call-map-or-array)
 
 (defun apply-dynamic-target (target args env)
@@ -23256,7 +24015,7 @@
       ;; A RECORD called so refuses a key naming none of its fields, as its
       ;; lookup does (REFUSE-ABSENT-RECORD-FIELD), and the argument is
       ;; converted by map:get#2's declared type at the built-in door
-      ;; (CALL-MAP-OR-ARRAY, internal record plan-0132 S2).
+      ;; (CALL-MAP-OR-ARRAY, internal record of 2026-11-09 S2).
       ;; Array-as-function: $a($pos) → array:get($a, $pos), the same way:
       ;; FOAY0001 outside 1..size is array:get's own.
       ((or (xm:xdm-map-p target)
@@ -23267,7 +24026,7 @@
       ;; Not exactly one function item — XPTY0004 (§3.1.5: the base
       ;; expression must evaluate to a single function). Covers empty
       ;; and multi-item sequences as well as non-function items; the
-      ;; refusal a partial application asks too (internal record plan-0118).
+      ;; refusal a partial application asks too (internal record of 2026-11-08).
       (t (%require-dynamic-function-target target)))))
 
 ;;; ===================================================================
@@ -23353,7 +24112,7 @@
    type identified by its label. … There is no such error when $V is a map
    other than a record: in this case, the call on $V(.) returns the empty
    sequence.' A map coerced to a simple record type is such a map since
-   2026-11-06 (internal record plan-0091 S2). A record holds an entry for every field and no other (XPath
+   2026-11-06 (internal record of 2026-11-06 S2). A record holds an entry for every field and no other (XPath
    4.0 spec:xpath-40#id-record-test “Record Types”: `A record always contains an entry for every field declared
    in its record type'), so a key it has no entry for is a key that names no
    field. Asked by LOOKUP-ONE, the postfix and unary lookups' one door;
@@ -23366,11 +24125,11 @@
    a record of type T, then $R($S) fails if $S is not one of the defined
    fields of T. The lookup expression $R?$S fails in a similar way. The
    function call map:get($S) succeeds'. Until 2026-10-08 the call answered
-   the empty sequence (internal record plan-0003 S5, QT4 fn-random-number-generator-31a);
+   the empty sequence (internal record of 2026-10-26 S5, QT4 fn-random-number-generator-31a);
    map:get still does.
 
    A key with no entry is asked of the record's TYPE, not its entries
-   (internal record plan-0349; kept by its H5 when decision 582 reversed 563): a record
+   (internal record of 2026-11-17; kept by its H5 when decision of 2026-11-17 reversed 563): a record
    made by coercion or a cast has an entry for every field, but one only
    LABELED — BUILTIN-RESULT-DOOR under *SAFETY* 0 — can lack a declared
    field's entry, and its lookup is then the empty sequence, as a lookup

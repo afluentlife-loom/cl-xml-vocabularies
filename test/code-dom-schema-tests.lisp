@@ -84,7 +84,7 @@
              (lambda () (mutated (lambda (f)
                                    (let ((n (find-node f (tagged "when"))))
                                      (setf (cdr (assoc "operator" (cd:node-attributes-alist n) :test #'string=)) "WHEN"))))))
-       ;; internal record plan-0581: an IF's arguments past the third, each an extra after else
+       ;; internal record of 2026-11-27: an IF's arguments past the third, each an extra after else
        (cons "an IF of five arguments validates, its extras after else"
              (lambda () (rng:validate start (project-text "(defun f () (if a b c (p1) (p2)))"))))
        (cons "drift: an extra before else fails"

@@ -122,9 +122,9 @@
    implementation must support at least one of the three revalidation
    modes. If a Revalidation Declaration specifies a revalidation mode that
    is not supported by the current implementation, a static error is
-   raised [err:XUST0026].' This processor supports all three (internal record plan-0480:
+   raised [err:XUST0026].' This processor supports all three (internal record of 2026-11-23:
    strict and lax through upd:revalidate, src/xquery-update/pul.lisp
-   REVALIDATE), so XUST0026 is never raised; until internal record plan-0480 it supported
+   REVALIDATE), so XUST0026 is never raised; until internal record of 2026-11-23 it supported
    skip alone and refused the others with it."
   (let ((count 0))
     (labels ((walk (p)

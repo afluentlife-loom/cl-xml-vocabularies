@@ -343,13 +343,6 @@
 (defconstant +fast-xnum-max-significand-digits+ 15
   "10^15 < 2^53, so the significand is exact as a double.")
 
-(declaim (type (simple-array double-float (16)) +fast-xnum-powers+))
-(defparameter +fast-xnum-powers+
-  (make-array 16 :element-type 'double-float
-                 :initial-contents (loop for k below 16
-                                         collect (coerce (expt 10 k) 'double-float)))
-  "10^k exactly, k ≤ 15.")
-
 (defun fast-parse-xnum (string)
   "(values value t) for the shapes named above, or (values nil nil)
    meaning DECLINED — not `invalid`. Every decline falls through to the
@@ -408,8 +401,8 @@
        (values (if negative (- value) value) t))
       ((> digits +fast-xnum-max-significand-digits+) (values nil nil))
       (t
-       (let ((d (/ (coerce value 'double-float)
-                   (aref +fast-xnum-powers+ frac-digits))))
+       ;; xnum's own fast path (Clinger): one IEEE divide of two exact doubles
+       (let ((d (cl-xml-vocabularies/xnum:decimal-to-float value (- frac-digits) 'double-float)))
          (values (if negative (- d) d) t))))))
 
 (defun parse-xnum-via-reader (string)

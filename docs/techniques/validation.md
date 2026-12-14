@@ -66,9 +66,9 @@ ordinary parser left.
 
 Validating a music library of one repetitive vocabulary: 19,638 million
 instructions before, 11,661 million after a repair to the general validator,
-and 5,453 million with this pass (internal record plan-0682). It helps little where its
+and 5,453 million with this pass (internal record of 2026-12-01). It helps little where its
 features stop: over the W3C's XML Schema tests the saving was 2.6%
-(internal record plan-0672).
+(internal record of 2026-11-30).
 
 <a id="perfect-hash"></a>
 ## Not adopted: a perfect hash of the schema's names
@@ -92,6 +92,6 @@ with O(1) Worst Case Access Time", Journal of the ACM 31(3), 1984,
 
 ### Measured
 
-internal record plan-0672. Interning names was 10.2% of the parse of the music library and
+internal record of 2026-11-30. Interning names was 10.2% of the parse of the music library and
 13.9% of that of a file of transactions, and that is all a better name table
 could have saved.

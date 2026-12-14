@@ -6,7 +6,7 @@ implementation-defined choices are `src/eval/spec-rules.lisp`'s rules.
 
 ## The CL-qualified name test `pkg::sym`
 
-(internal record plan-0365, decision 605.)
+(internal record of 2026-11-18, decision of 2026-11-18.)
 
 *Door:* `code-query` (`cl-xml-vocabularies/code-dom`), XPath over a code
 DOM — Common Lisp source projected as elements — and no other: in the

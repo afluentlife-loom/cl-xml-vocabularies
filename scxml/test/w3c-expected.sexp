@@ -1,7 +1,7 @@
 ;;;; scxml/test/w3c-expected.sexp — what the W3C SCXML IRP suite's tests give on
 ;;;; this system: (ID CONFORMANCE RESULT) in manifest order, the suite read by
 ;;;; scxml/test/w3c.lisp. Taken from selvedge-scxml fe79a64 on this engine at
-;;;; 1b2b5645 (internal record plan-0560 S1, the same test by test as its own results.sexp),
+;;;; 1b2b5645 (internal record of 2026-11-26 S1, the same test by test as its own results.sexp),
 ;;;; then 436 run under the null data model (SCXML 1.0 Appendix B.1), which
 ;;;; selvedge-scxml skips: at least as selvedge-scxml answers it, every test.
 ;;;; 241 and 244 fail by the suite's own contradiction with 240 (warp

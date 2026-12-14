@@ -1,5 +1,7 @@
 # Lazy DFA — scope
 
+<!-- audience: contributor -->
+
 **Branch `lazy-dfa`, opened 2026-08-20.** Narrative:
 `memory/narrative/lazy-dfa-2026-08.md`. Third rung of the ladder from
 the tagged-alternation verdict correction; the brief in the

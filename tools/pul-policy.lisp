@@ -1,15 +1,15 @@
 ;;;; tools/pul-policy.lisp — the capability check a receiver runs over a
 ;;;; decoded pending update list before it applies it, and the static survey
-;;;; of a parsed module beside it (internal record plan-0446, decision 717(d)).
+;;;; of a parsed module beside it (internal record of 2026-11-21, decision of 2026-11-21(d)).
 ;;;;
-;;;; WHY (internal record plan-0433 F3 C2, R5)
+;;;; WHY (internal record of 2026-11-21 F3 C2, R5)
 ;;;;
 ;;;; pul-wire's reader (APPLY-PUL) refuses a list computed against another
 ;;;; state and re-runs upd:compatibilityCheck (XQUF 3.0 §8.2.3), but nothing
-;;;; asks what a list REACHES: internal record plan-0446 S1 had it apply a list over a
+;;;; asks what a list REACHES: internal record of 2026-11-21 S1 had it apply a list over a
 ;;;; document no one granted, a rename outside the granted nodes, nine
 ;;;; primitives, 100,000 characters of content, and a put's edits before
-;;;; the put failed. A receiver-only device (internal record plan-0433 F1) evaluates
+;;;; the put failed. A receiver-only device (internal record of 2026-11-21 F1) evaluates
 ;;;; nothing, so the list is the only thing it can check: the POLICY — a
 ;;;; shipped artefact's manifest, intersected with the device's own ceiling
 ;;;; for the signer's tier — is checked against the decoded list, and a
@@ -26,7 +26,7 @@
 ;;;; §8.1's primitive name; content is counted in characters of its
 ;;;; canonical form (pul-wire's NODE-JSON), a replaceValue's string with it.
 ;;;;
-;;;; THE RULES (*RULES*, each load-bearing alone, internal record plan-0446 S3): document,
+;;;; THE RULES (*RULES*, each load-bearing alone, internal record of 2026-11-21 S3): document,
 ;;;; path, kind, count, content. THE STATIC SURVEY (STATIC-SURVEY,
 ;;;; *STATIC-RULES*) walks XQ::PARSE-XQUERY's form for XQUF 3.0 §2.2's basic
 ;;;; updating expressions and the source and storage functions' calls; it
@@ -36,10 +36,10 @@
 ;;;;
 ;;;; USAGE (a cold image with the engine and cl-xml-vocabularies/xquery-update):
 ;;;;   (load "tools/pul-policy.lisp")   ; loads tools/pul-wire.lisp first
-;;;;   (pul-policy:export-cases #p"internal record plan-0433 (spike.json)"
-;;;;                            #p"internal record plan-0446 (policy-cases.json)")
-;;;;   (pul-policy:check-cases #p"internal record plan-0446 (policy-cases.json)"
-;;;;                           #p"internal record plan-0433 (spike.json)")
+;;;;   (pul-policy:export-cases #p"internal record of 2026-11-21"
+;;;;                            #p"internal record of 2026-11-21")
+;;;;   (pul-policy:check-cases #p"internal record of 2026-11-21"
+;;;;                           #p"internal record of 2026-11-21")
 ;;;;   (pul-policy:check-static)
 
 (unless (find-package "PUL-WIRE")
@@ -142,7 +142,7 @@
     ("count" . rule-count) ("content" . rule-content))
   "The list check's rules, (NAME . FUNCTION), each called with the list,
    the policy and the receiver's URIS and answering its violations. A
-   parameter so that internal record plan-0446 S3 can remove each alone in a cold image.")
+   parameter so that internal record of 2026-11-21 S3 can remove each alone in a cold image.")
 
 (defun check-list (list policy uris)
   "The capability check over the decoded LIST (pul-wire's form) under
@@ -176,7 +176,7 @@
     (pw:apply-pul list roots)))
 
 (defun spike-policy ()
-  "The policy the spike grants (internal record plan-0446 H2): the document
+  "The policy the spike grants (internal record of 2026-11-21 H2): the document
    urn:ccms:doc/r.xml, in it /r alone and /r/a with its subtree; insertInto
    and rename; at most 8 primitives and 4,096 content characters."
   (obj "format" "xquf-pul-policy" "version" 1
@@ -406,7 +406,7 @@
     ("Q3" "insert node <x/> into function-lookup(xs:QName(\"fn:doc\"), 1)(\"urn:ccms:doc/secret.xml\")/r" ("lookup"))
     ("Q4" "let $f := doc#1 return insert node <x/> into $f(\"urn:ccms:doc/secret.xml\")/r" ("reference"))
     ("Q5" "insert node <leak>{unparsed-text(\"file:///etc/hosts\")}</leak> into /r" ("source")))
-  "internal record plan-0446 H3's queries, (NAME TEXT RULES): the static rules expected to
+  "internal record of 2026-11-21 H3's queries, (NAME TEXT RULES): the static rules expected to
    refuse each under SPIKE-POLICY, () for one admitted.")
 
 (defun q5-list ()

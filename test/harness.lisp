@@ -61,7 +61,7 @@
    read bare therefore moves by up to a region or more at each end, by
    how full the regions happen to be: fn/dateTime.xml read 1.93 to 2.15
    MB across five gate-order images of the same trees, against an exact
-   2,055,536 bytes (integration i75, decision 154 (a)). Closed first,
+   2,055,536 bytes (integration i75, decision of 2026-11-10 (a)). Closed first,
    two readings in the same order differ only by what the code did.
 
    Only the CALLING thread's region is closed; the conformance runners
@@ -71,7 +71,17 @@
    up by name when this file is loaded. A build without it reads
    GET-BYTES-CONSED bare — the region-granular figure the ceilings were
    read with before 2026-11-10 — and says so once, at load, never an
-   error."
+   error.
+
+   ANOTHER LISP (internal record of 2026-12-12) reads the host layer's count,
+   HOST:BYTES-CONSED, with no region to close. Not the LOAD-TIME-VALUE
+   below: Clozure CL 1.14's COMPILE-FILE takes a LOAD-TIME-VALUE whose
+   value is NIL for true where it is tested bare (WHEN CLOSE), and
+   funcalls NIL (data/host-differences.sexp ccl-load-time-value-nil-test,
+   held by the ccl-smoke label's load-time-value census)."
+  #-sbcl
+  (cl-xml-vocabularies/host:bytes-consed)
+  #+sbcl
   (let ((close (load-time-value
                 (let ((s (find-symbol "CLOSE-THREAD-ALLOC-REGION" "SB-VM")))
                   (if (and s (fboundp s))
@@ -94,7 +104,7 @@
   "Cells this host could not run, each counted by SKIP-CHECK with the
    facility it lacks named. A cell that needs swiftc, osascript or an
    optional corpus was simply absent on a host without it, so one suite
-   reported 1777 cells on the Intel MBP and 1730 on WSL, both `skip 0'
+   reported 1777 cells on the x86-64 Intel Mac MBP and 1730 on the x86-64 Linux machine, both `skip 0'
    (intel-gh H1, 2026-10-22): the populations differed and nothing said
    why. A skip keeps the population and says why.")
 
@@ -144,7 +154,7 @@
 
 (defvar *case-selector* nil
   "NIL, or a function of (SET CASE) choosing which cases of a set a driver
-   runs — a BAND's selection (internal record plan-0595, decisions 1003 and 1004: QT4's
+   runs — a BAND's selection (internal record of 2026-11-28, decisions of 2026-11-27 and 2026-11-27: QT4's
    3.1-only cases at 3.1, XSLT 4.0's 3.0-only cases at 3.0, each in a set
    whose other cases the 4.0 gate runs). SET is the driver's name for the
    set (the QT3 driver's file path, the XSLT driver's set name), CASE the
@@ -174,7 +184,7 @@
    :FAIL on *CASE-VALUES*; it is rendered and digested only when the gate
    writes the set's records (CASE-VALUE-DIGEST), outside the window a set's
    consing is measured in. Bound per set by WITH-CASE-RECORDS; cleared by
-   each NOTE-CASE (internal record plan-0638, decision 1077).")
+   each NOTE-CASE (internal record of 2026-11-29, decision of 2026-11-29).")
 
 (defvar *case-value-renderer* nil
   "The function of one value that renders *CASE-VALUE* as the text its
@@ -186,13 +196,13 @@
    RENDERER), collected by NOTE-CASE while WITH-CASE-RECORDS collects for an
    observer, and read by the gate's case observer inside that extent: a
    :FAIL record's wrong value, digested when the gate writes the set
-   (internal record plan-0638).")
+   (internal record of 2026-11-29).")
 
 (defvar *case-pass-code* nil
   "True when the verdict path of the case being judged passed a raise
    whose code no comparison fixed — the catalogue accepts any code, or one
    of several, or the mismatch is declared — so NOTE-CASE records the pass
-   with its code (NOTE-CASE-PASS-CODE; internal record plan-0638). Cleared by each
+   with its code (NOTE-CASE-PASS-CODE; internal record of 2026-11-29). Cleared by each
    NOTE-CASE.")
 
 (defmacro with-case-records ((corpus set) &body body)
@@ -203,7 +213,7 @@
    set, and cleared by each NOTE-CASE, so a driver need not bind them per
    case and nothing it leaves in them escapes the set. So are the failing
    cases' values (*CASE-VALUES*, with *CASE-VALUE* and its renderer) and
-   *CASE-PASS-CODE* (internal record plan-0638), which the observer reads inside this
+   *CASE-PASS-CODE* (internal record of 2026-11-29), which the observer reads inside this
    extent."
   `(let ((*case-records* (if *case-observer* '() :off))
          (*case-code* nil)
@@ -223,7 +233,7 @@
    *CASE-CODE* and *CASE-REASON*; a pass carries neither, unless its path
    marked its code as one no comparison fixed (*CASE-PASS-CODE*), when it
    is recorded (NAME :PASS CODE NIL). A :FAIL whose evaluation answered
-   keeps its value for the observer (*CASE-VALUES*; internal record plan-0638)."
+   keeps its value for the observer (*CASE-VALUES*; internal record of 2026-11-29)."
   (when (listp *case-records*)
     ;; a pass is its NAME alone: one cons per passing case, not five, inside
     ;; the window a set's consing is measured in (CASE-RECORD reads it)
@@ -256,12 +266,12 @@
   "The case being judged raised CONDITION-OR-CODE — a condition, read with
    the engine's ERROR-CODE-NAME, or a code string. Kept only while records
    are collected, so a gate without an observer pays one test. The reader
-   is called bare (internal record plan-0568): its failure is raised, never recorded as a
+   is called bare (internal record of 2026-11-26): its failure is raised, never recorded as a
    case that raised no code.
 
-   A condition's code is recorded BY ITS EXPANDED NAME (decision 1121,
-   internal record plan-0658), as QT3-RAISED-CODE renders it: the local part in the
-   standard error namespace, else the EQName `Q{uri}local'. Until internal record plan-0658
+   A condition's code is recorded BY ITS EXPANDED NAME (decision of 2026-11-29,
+   internal record of 2026-12-01), as QT3-RAISED-CODE renders it: the local part in the
+   standard error namespace, else the EQName `Q{uri}local'. Until internal record of 2026-12-01
    it was ERROR-CODE-QNAME's lexical form with its prefix cut, so fn-error-2's
    myerr:toohighsal was registered `toohighsal', and a code moving to
    another namespace with the same local name moved nothing."
@@ -287,7 +297,7 @@
 (defun note-case-value (value renderer)
   "The case being judged returned VALUE, rendered for its digest by
    RENDERER (a function of one value answering a string). Kept only while
-   records are collected; NOTE-CASE keeps it for a :FAIL (internal record plan-0638). Two
+   records are collected; NOTE-CASE keeps it for a :FAIL (internal record of 2026-11-29). Two
    assignments: nothing is rendered or consed here, inside the window a
    set's consing is measured in."
   (when (listp *case-records*)
@@ -297,20 +307,20 @@
   "The case being judged passes a raise whose code no comparison fixed
    (any code accepted, one of several, a declared mismatch): NOTE-CASE
    records the pass with the code NOTE-CASE-CODE noted, so the gate's case
-   register sees the code move (internal record plan-0638, decision 1077)."
+   register sees the code move (internal record of 2026-11-29, decision of 2026-11-29)."
   (when (listp *case-records*)
     (setf *case-pass-code* t)))
 
 (defun case-raise-code (condition)
   "The code a case that ended in CONDITION is registered with, in a suite
-   whose cases name no error codes (internal record plan-0658, decision 1120: the DAWG,
+   whose cases name no error codes (internal record of 2026-12-01, decision of 2026-11-29: the DAWG,
    Schematron and RELAX NG suites; a case another suite's driver crashed
    in): the engine's code BY ITS EXPANDED NAME when the condition
    carries one (XSLT:ERROR-CODE-QNAME without its fallback, then
    ERROR-CODE-NAME, as NOTE-CASE-CODE records one), else `condition:' and
    the condition's type, package-qualified, lower case — never a code the
-   engine did not raise (internal record plan-0563 F2). Both readers are called bare
-   (internal record plan-0568). The gate's flush calls this for a record whose code is a
+   engine did not raise (internal record of 2026-11-26 F2). Both readers are called bare
+   (internal record of 2026-11-26). The gate's flush calls this for a record whose code is a
    condition (VERIFY::%FLUSH-PENDING-CASES)."
   (if (funcall (find-symbol "ERROR-CODE-QNAME" "CL-XML-VOCABULARIES/XSLT") condition nil)
       (funcall (find-symbol "ERROR-CODE-NAME" "CL-XML-VOCABULARIES/XSLT") condition)
@@ -326,7 +336,7 @@
    FNV-1a over its characters' codes, 16 hex digits. A rendering that
    signals is digested as `unrenderable:' and the condition's type, so the
    digest names its own failure rather than vanishing. Called when the
-   gate writes a set's records, never inside the set (internal record plan-0638)."
+   gate writes a set's records, never inside the set (internal record of 2026-11-29)."
   (let ((text (handler-case
                   (cl-ppcre:regex-replace-all " ?\\{[0-9A-Fa-f]{6,}\\}" (funcall renderer value) "")
                 (error (e) (format nil "unrenderable:~a" (type-of e)))))
@@ -335,6 +345,156 @@
           do (setf h (logand (* (logxor h (char-code ch)) #x100000001b3)
                              #xFFFFFFFFFFFFFFFF)))
     (format nil "~16,'0x" h)))
+
+;;; ------------------------------------------------------------------
+;;; A CHILD'S case sets, carried to its parent (internal record of 2026-12-07)
+;;; ------------------------------------------------------------------
+;;;
+;;; A suite the gate runs in a child SBCL (tools/verify-everything.lisp's
+;;; RUN-SUITE-IN-CHILD, -RETRYING) has no *CASE-OBSERVER* of the gate's: its
+;;; WITH-CASE-RECORDS collected nothing, and scxml's set vanished from the
+;;; results when internal record of 2026-12-07 moved it into a child (gate i420b's case-register,
+;;; 47 findings). When the parent has an observer, the child's ENTRY runs inside
+;;; CALL-COLLECTING-CASE-SETS, whose observer SERIALISES each set into the
+;;; child's CHILD-RESULT answer; the parent hands each to REPLAY-CASE-SET,
+;;; which gives its own *CASE-OBSERVER* the set through WITH-CASE-RECORDS
+;;; itself, as the suite would have in the parent's image.
+
+(defun %case-wire-string (string)
+  "STRING as it crosses the child's one-line CHILD-RESULT: itself when it
+   holds no line break, else (:WIRE . ESCAPED), backslash, LF and CR written
+   \\\\, \\n and \\r. %CASE-UNWIRE reverses it."
+  (if (find-if (lambda (c) (member c '(#\Newline #\Return))) string)
+      (cons :wire
+            (with-output-to-string (out)
+              (loop for c across string
+                    do (case c
+                         (#\\ (write-string "\\\\" out))
+                         (#\Newline (write-string "\\n" out))
+                         (#\Return (write-string "\\r" out))
+                         (t (write-char c out))))))
+      string))
+
+(defun %case-unwire (x)
+  "X with every (:WIRE . ESCAPED) of %CASE-WIRE-STRING read back to its
+   string, through conses."
+  (cond ((and (consp x) (eq (car x) :wire) (stringp (cdr x)))
+         (let ((s (cdr x)))
+           (with-output-to-string (out)
+             (loop with i = 0
+                   while (< i (length s))
+                   do (let ((c (char s i)))
+                        (if (and (char= c #\\) (< (1+ i) (length s)))
+                            (progn (write-char (case (char s (1+ i))
+                                                 (#\n #\Newline)
+                                                 (#\r #\Return)
+                                                 (t (char s (1+ i))))
+                                               out)
+                                   (incf i 2))
+                            (progn (write-char c out) (incf i))))))))
+        ((consp x) (cons (%case-unwire (car x)) (%case-unwire (cdr x))))
+        (t x)))
+
+(defun %case-wire-reason (reason)
+  "A record's REASON as it crosses: a keyword or NIL itself; another symbol as
+   the keyword of its name (written the same, its name downcased); a string
+   wired; anything else its PRINC text, wired."
+  (cond ((null reason) nil)
+        ((keywordp reason) reason)
+        ((symbolp reason) (intern (symbol-name reason) "KEYWORD"))
+        ((stringp reason) (%case-wire-string reason))
+        (t (%case-wire-string (princ-to-string reason)))))
+
+(defun %case-wire-record (record)
+  "One NOTE-CASE RECORD as a child sends it: a passing NAME itself; else
+   (NAME OUTCOME CODE REASON), a CODE that is a CONDITION named as the gate's
+   flush names one (CASE-RAISE-CODE, which the parent would have called on
+   it), every string wired. Readable with *READ-EVAL* off in CL-USER."
+  (if (stringp record)
+      (%case-wire-string record)
+      (destructuring-bind (name outcome &optional code reason) record
+        (list (%case-wire-string (if (stringp name) name (princ-to-string name)))
+              outcome
+              (cond ((null code) nil)
+                    ((typep code 'condition) (%case-wire-string (case-raise-code code)))
+                    ((stringp code) (%case-wire-string code))
+                    (t (%case-wire-string (princ-to-string code))))
+              (%case-wire-reason reason)))))
+
+(defun %case-wire-value (entry)
+  "One *CASE-VALUES* ENTRY, (NAME VALUE RENDERER), as a child sends it:
+   (NAME TEXT), TEXT what CASE-VALUE-DIGEST hashes before it takes the
+   addresses out — RENDERER's text, or `unrenderable:' and the condition's
+   type when it signals — so the parent's digest of TEXT under #'IDENTITY is
+   the one the gate would have taken of VALUE."
+  (destructuring-bind (name value renderer) entry
+    (list (%case-wire-string (if (stringp name) name (princ-to-string name)))
+          (%case-wire-string
+           (handler-case (funcall renderer value)
+             (error (e) (format nil "unrenderable:~a" (type-of e))))))))
+
+(defun %case-wire-set (corpus set records values)
+  "One set's (CORPUS SET RECORDS VALUES) as a child sends it, an element of
+   CALL-COLLECTING-CASE-SETS' :CASE-SETS: %CASE-WIRE-RECORD of each record
+   and %CASE-WIRE-VALUE of each failing value, newest first as *CASE-VALUES*
+   holds them."
+  (list (%case-wire-string (princ-to-string corpus))
+        (%case-wire-string (if (stringp set) set (princ-to-string set)))
+        (mapcar #'%case-wire-record records)
+        (mapcar #'%case-wire-value values)))
+
+(defun %child-plist-answer-p (x)
+  "True when X is one proper plist with integer :PASS and :FAIL — the plist
+   answer a child's ENTRY may give (VERIFY::%CHILD-PLIST-ANSWER's shape)."
+  (and (consp x)
+       (null (cdr (last x)))
+       (evenp (length x))
+       (integerp (getf x :pass))
+       (integerp (getf x :fail))))
+
+(defun call-collecting-case-sets (thunk)
+  "In a CHILD SBCL whose parent has a case observer: call THUNK, which
+   answers ENTRY's values as a list, with *CASE-OBSERVER* one that SERIALISES
+   each set (%CASE-WIRE-SET, inside the set's extent, where *CASE-VALUES* is
+   bound) — never the gate's own — and answer the list the child prints as
+   CHILD-RESULT. With no set collected, THUNK's list itself: the base's
+   answer. Else ONE plist: ENTRY's own plist answer (%CHILD-PLIST-ANSWER-P)
+   with :CASE-SETS added, or (:VALUES LIST :CASE-SETS SETS); SETS in run
+   order, each (CORPUS SET RECORDS VALUES). The parent reads it with
+   VERIFY::%CHILD-CASE-SETS and replays each set (REPLAY-CASE-SET;
+   internal record of 2026-12-07)."
+  (let* ((sets '())
+         (values (let ((*case-observer*
+                         (lambda (corpus set records)
+                           (push (%case-wire-set corpus set records *case-values*) sets)))
+                       (*case-corpus* nil))
+                   (funcall thunk))))
+    (cond ((null sets) values)
+          ((and (= 1 (length values)) (%child-plist-answer-p (first values)))
+           (list (append (first values) (list :case-sets (reverse sets)))))
+          (t (list (list :values values :case-sets (reverse sets)))))))
+
+(defun replay-case-set (corpus set records values)
+  "Hand one set a CHILD collected (CALL-COLLECTING-CASE-SETS) to this image's
+   *CASE-OBSERVER* exactly as the suite's WITH-CASE-RECORDS would have here:
+   through WITH-CASE-RECORDS itself, CORPUS as the child resolved it
+   (*CASE-CORPUS* NIL), RECORDS in run order, and the failing cases' values
+   bound as *CASE-VALUES* for the observer to read in the extent — each
+   (NAME TEXT #'IDENTITY), so the digest the gate takes (CASE-VALUE-DIGEST)
+   is the one it would have taken in-image. With no observer it does
+   nothing, as the macro does. Answers how many records the set held
+   (internal record of 2026-12-07)."
+  (let ((corpus (%case-unwire corpus))
+        (set (%case-unwire set))
+        (records (%case-unwire records))
+        (values (%case-unwire values))
+        (*case-corpus* nil))
+    (with-case-records (corpus set)
+      (when (listp *case-records*)
+        (setf *case-records* (reverse records)
+              *case-values* (mapcar (lambda (v) (list (first v) (second v) #'identity))
+                                    values))))
+    (length records)))
 
 (defun reset-counts ()
   (setf *test-count* 0
@@ -352,7 +512,7 @@
    ceiling a later regression can hide under. Advisory one by one — a gate
    must not go red because something got better — but not unbounded:
    RUN-ALL's advisory-cap suite fails when more are outstanding than its
-   cap (internal record plan-0144, review G8: 54 such lines in gate i69a, none red). RUN-ALL
+   cap (internal record of 2026-11-09, review G8: 54 such lines in gate i69a, none red). RUN-ALL
    empties it before the first suite.")
 
 (defun note-advisory (suite text)
@@ -395,8 +555,79 @@
               :captured (copy-alist *current-test-captures*))
         *failure-records*))
 
+(defvar *unicode-pack-cells* nil
+  "T inside WITH-UNICODE-PACK-CELLS: cells that ask for an installable Unicode
+   version, which this host answers only from an installed pack (internal record of 2026-12-08
+   slice 3, the in-repo sets left). A cell whose evaluation was refused
+   UNICODE-PACK-ABSENT for the host's own pack directory is then a SKIP-CHECK
+   naming the pack, never a failure: not applicable here, by name.")
+
+(defvar *unicode-pack-absent* nil
+  "The version a cell's evaluation found not installed (NOTE-UNICODE-PACK-ABSENT),
+   read and cleared by the CHECK of that cell.")
+
+(defvar *host-unicode-pack-directory*
+  (let ((p (find-package "CL-XML-VOCABULARIES/TEXT")))
+    (and p (symbol-value (find-symbol "*UNICODE-PACK-DIRECTORY*" p))))
+  "The host's pack directory, as the image loaded it (NIL in a test system
+   without the text layer). A cell that binds its own (a scratch directory, to
+   provoke the refusal) is judged as written.")
+
+(defun note-unicode-pack-absent (c)
+  "Inside WITH-UNICODE-PACK-CELLS, note C's version when C refuses a pack of
+   the host's own directory; declines, so the cell's own handler sees C."
+  (flet ((text (name) (symbol-function (find-symbol name "CL-XML-VOCABULARIES/TEXT"))))
+    (when (and *unicode-pack-cells*
+               (equal (funcall (text "UNICODE-PACK-ABSENT-DIRECTORY") c) *host-unicode-pack-directory*))
+      (setf *unicode-pack-absent* (funcall (text "UNICODE-VERSION-REFUSED-REQUESTED") c)))))
+
+(defun call-with-unicode-pack-cells (thunk name)
+  "Call THUNK, the test function NAME, with the pack-absent note armed. The
+   note is taken where the refusal is signalled — an encapsulation of
+   TEXT:CANONICAL-UNICODE-VERSION, removed after — so it runs inside any
+   handler a cell establishes, which usually turns the refusal into a value
+   (CHECK then counts the cell a skip). A refusal no cell handles ends NAME:
+   its remaining cells are one skip naming the pack."
+  (let* ((*unicode-pack-cells* t) (*unicode-pack-absent* nil)
+         (text (find-package "CL-XML-VOCABULARIES/TEXT"))
+         (canonical (find-symbol "CANONICAL-UNICODE-VERSION" text))
+         (absent (find-symbol "UNICODE-PACK-ABSENT" text)))
+    (host:unencapsulate canonical 'unicode-pack-cells)
+    (host:encapsulate canonical 'unicode-pack-cells
+                        (lambda (f version)
+                          (handler-bind ((condition (lambda (c) (when (typep c absent) (note-unicode-pack-absent c)))))
+                            (funcall f version))))
+    (unwind-protect
+         (block run
+           (handler-bind ((condition
+                            (lambda (c)
+                              (when (and (typep c absent) *unicode-pack-absent*)
+                                (let ((v (shiftf *unicode-pack-absent* nil)))
+                                  (return-from run
+                                    (skip-check (format nil "~(~a~): its remaining cells" name)
+                                                (format nil "Unicode pack unicode-~a.tsv (tools/ucd-tables.sh pack ~a)" v v))))))))
+             (funcall thunk)))
+      (host:unencapsulate canonical 'unicode-pack-cells))))
+
+(defmacro with-unicode-pack-cells (&body forms)
+  "Run FORMS, each a test function's call whose cells may ask for an
+   installable Unicode version, each under CALL-WITH-UNICODE-PACK-CELLS: a
+   cell whose pack this host lacks is a skip naming the pack (internal record of 2026-12-08
+   slice 3), and a function the refusal ends skips its remaining cells, by
+   its name. The gate hosts build every pack, and there every cell runs."
+  `(progn
+     ,@(mapcar (lambda (form)
+                 `(call-with-unicode-pack-cells (lambda () ,form) ',(if (consp form) (first form) form)))
+               forms)))
+
 (defun check (name expected actual &key (test #'equalp))
-  "Compare EXPECTED and ACTUAL. Track pass/fail."
+  "Compare EXPECTED and ACTUAL. Track pass/fail. Inside
+   WITH-UNICODE-PACK-CELLS, a cell whose Unicode pack this host has not
+   installed is a SKIP-CHECK naming it instead."
+  (when *unicode-pack-absent*
+    (let ((v (shiftf *unicode-pack-absent* nil)))
+      (return-from check
+        (skip-check name (format nil "Unicode pack unicode-~a.tsv (tools/ucd-tables.sh pack ~a)" v v)))))
   (incf *test-count*)
   (cond ((funcall test expected actual)
          (incf *pass-count*)
@@ -443,7 +674,7 @@
 
 (defmacro with-spec-copies ((name &rest copies) &body body)
   "Run BODY, a cell or a run of cells that reads the spec copies COPIES (spec-
-   cache keys, as SPEC-COPIES:COPY-PRESENT-P takes them; internal record plan-0683). When one
+   cache keys, as SPEC-COPIES:COPY-PRESENT-P takes them; internal record of 2026-12-01). When one
    is absent — the public snapshot carries no specs/ — the cell NAME counts
    as one skip naming the copy (SKIP-CHECK), and BODY is not run. A reader
    inside BODY that reaches a copy COPIES does not list (SPEC-COPIES:
@@ -481,12 +712,12 @@
    loaded, loaded again — in the order first met; NIL when none was. A
    system first loaded during THUNK is not one. RESULT is THUNK's values,
    as a list. Such a reload puts each reloaded file's code back over
-   whatever the run redefined (internal record plan-0583 F6: a falsification arm,
+   whatever the run redefined (internal record of 2026-11-26 F6: a falsification arm,
    silently), and a reload that compiles nothing leaves no new load time to
-   see it by (internal record plan-0225), so the watch is on the action, not the times.
+   see it by (internal record of 2026-11-14), so the watch is on the action, not the times.
 
-   Made for the xforms label (internal record plan-0589, its XR1) and moved here so every
-   label's run is watched (internal record plan-0599, decision 1012): RUN-ALL's
+   Made for the xforms label (internal record of 2026-11-27, its XR1) and moved here so every
+   label's run is watched (internal record of 2026-11-27, decision of 2026-11-27): RUN-ALL's
    RUN-SUITE-FN calls each label through it. Re-entrant: each call
    encapsulates ASDF:PERFORM under a name of its own, so a watch inside a
    watch (xforms' inside its label's) sees what the outer one sees."
@@ -494,7 +725,7 @@
         (reloaded '())
         (name (make-symbol "RELOAD-WATCH"))
         (result '()))
-    (sb-int:encapsulate 'asdf:perform name
+    (host:encapsulate 'asdf:perform name
                         (lambda (perform operation component &rest more)
                           (when (typep operation 'asdf:load-op)
                             (let ((system (asdf:component-name (asdf:component-system component))))
@@ -502,7 +733,7 @@
                                 (pushnew system reloaded :test #'string=))))
                           (apply perform operation component more)))
     (unwind-protect (setf result (multiple-value-list (funcall thunk)))
-      (sb-int:unencapsulate 'asdf:perform name))
+      (host:unencapsulate 'asdf:perform name))
     (values (reverse reloaded) result)))
 
 (defun load-without-reload (system &rest keys)
@@ -513,18 +744,75 @@
    session loads SYSTEM and those of its dependencies not yet loaded, and
    performs nothing on the rest.
 
-   Why not ASDF:REQUIRE-SYSTEM (internal record plan-0599 F3): in ASDF 3.3.1 that is
+   Why not ASDF:REQUIRE-SYSTEM (internal record of 2026-11-27 F3): in ASDF 3.3.1 that is
    (UNLESS (COMPONENT-LOADED-P S) (LOAD-SYSTEM S)) with no :FORCE-NOT, so
    a session for an absent system plans every loaded system below it, and
-   in an image that met serapeum's cold-cache race (internal record plan-0225) reloads ~40
+   in an image that met serapeum's cold-cache race (internal record of 2026-11-14) reloads ~40
    of them under the run — TEST-X51C's load of schematron did. Every
-   in-image load in test/ and tools/ that internal record plan-0599 censused as a mid-run
-   load calls this (decision 1023, internal record plan-0606). A file LOADed where the test
+   in-image load in test/ and tools/ that internal record of 2026-11-27 censused as a mid-run
+   load calls this (decision of 2026-11-28, internal record of 2026-11-28). A file LOADed where the test
    system may not be reaches this very DEFUN through
    tools/load-without-reload.lisp, which reads it out of this file."
   (unless (asdf:component-loaded-p system)
     (apply #'asdf:load-system system :force-not (asdf:already-loaded-systems) keys))
   (asdf:find-system system))
+
+(defun %feature-gated-files ()
+  "(PATHNAME . FEATURE) for each source file of this project's registered
+   systems that ASDF loads only under an :IF-FEATURE (internal record of 2026-12-09: the layer's
+   backends, src/host/facade.lisp under :SBCL and src/host/ccl.lisp under
+   :CCL). Two such files under different features are ALTERNATIVES: one
+   image loads one of them. Here, beside the harness, because two checks ask
+   SM:DUPLICATE-FUNCTION-DEFINITIONS and must answer alike: discipline-guards'
+   TEST-GUARD-NO-DUPLICATE-FUNCTION-DEFINITIONS and xqueryx-tests' L8."
+  (let ((out '()))
+    (labels ((walk (c)
+               (let ((f (asdf/component:component-if-feature c)))
+                 (when (and f (typep c 'asdf:cl-source-file))
+                   (push (cons (namestring (asdf:component-pathname c)) f) out)))
+               (when (typep c 'asdf:parent-component)
+                 (mapc #'walk (asdf:component-children c)))))
+      (dolist (name (asdf:registered-systems))
+        (when (and (>= (length name) 19) (string= "cl-xml-vocabularies" name :end2 19))
+          (let ((s (asdf:find-system name nil))) (when s (walk s))))))
+    out))
+
+(defun %feature-gated-alternatives-p (sites &optional (gated (%feature-gated-files)))
+  "True when SITES, a duplicate's ((OPERATOR FILE ORDINAL) …) from
+   SM:DUPLICATE-FUNCTION-DEFINITIONS, are once in each of several files no
+   image loads together — each under its own :IF-FEATURE (GATED, from
+   %FEATURE-GATED-FILES): a backend's alternatives, not a replacement
+   (internal record of 2026-12-09's facade.lisp and ccl.lisp)."
+  (let ((features (mapcar (lambda (s) (cdr (assoc (namestring (second s)) gated
+                                                  :test #'string=)))
+                          sites)))
+    (and (every #'identity features)
+         (= (length sites)
+            (length (remove-duplicates (mapcar (lambda (s) (namestring (second s))) sites)
+                                       :test #'string=))
+            (length (remove-duplicates features :test #'equal))))))
+
+(defun settle-heap ()
+  "Prepare an allocation measurement: a full GC, then the post-collection
+   work it queued, run HERE. GET-BYTES-CONSED is process-global, and on
+   SBCL 2.6.9 a collection hands its after-work to the finalizer thread
+   (src/code/final.lisp's RUN-PENDING-FINALIZERS: the after-GC hooks, the
+   user finalizers, and on x86-64 SB-VM::IMMOBILE-CODE-DEALLOC-1 for every
+   dead code object in immobile space), which then conses inside whatever
+   is measured next. Called here it drains that queue on this thread,
+   before the reading.
+
+   Found twice on x86-64 (WSL2), never on the arm64 Macs, which have no
+   immobile space: 2026-10-07, \"guard15 steady-state match-p conses zero
+   bytes\" read 229,344 — the regex consed nothing (without the GC, or with
+   a 0.5 s pause after it, 0); drained, every guard15 measurement is 0 on
+   both. 2026-12-06 (internal record of 2026-12-06), xqueryx-tests' \"B1 bytes per
+   xslt-params iteration\" read 3,587 against 1,150 in the label's image
+   and 802 alone: the first full GC there left 14,208 dead code objects,
+   whose deallocation consed 7,109,184 bytes on the finalizer thread inside
+   the pin's 4000-iteration reading."
+  (host:gc :full t)
+  (host:run-pending-finalizers))
 
 ;;; Post-run accessors — probe *FAILURE-RECORDS* without hand-crafting
 ;;; GETF chains.

@@ -48,14 +48,14 @@
 ;;;; link target, is
 ;;;; an OPEN tag to HTML5, so the tree is rebuilt around it and every
 ;;;; element the parser reopens inside it carries its id again. SCXML 1.0
-;;;; did this (internal record plan-0560 F5): a body CHECK called byte-identical, 222 id
+;;;; did this (internal record of 2026-11-26 F5): a body CHECK called byte-identical, 222 id
 ;;;; values duplicated, caught only by spec-licence. Such a page is
 ;;;; tracked by the XML recipe instead, the one specs/svg11-rec2e.xml's
 ;;;; {xml-fix} header records: the retrieved file with its DOCTYPE removed
 ;;;; and NOTHING else changed (specs/scxml-rec20150901.xml: the same, each
 ;;;; nbsp written as U+00A0, its recipe checked by
-;;;; internal record plan-0560 (spec-recipe.lisp)). CONVERT signals
-;;;; XHTML-INPUT on one, naming that recipe (decision 968, internal record plan-0580); an
+;;;; internal record of 2026-11-26). CONVERT signals
+;;;; XHTML-INPUT on one, naming that recipe (decision of 2026-11-26, internal record of 2026-11-27); an
 ;;;; XML declaration alone, or an XHTML DOCTYPE without one, is converted
 ;;;; as before.
 ;;;;
@@ -87,7 +87,7 @@
 (in-package #:spec-convert)
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -137,7 +137,7 @@
     ("relaxng-compact-20021121"       "https://relaxng.org/compact-20021121.html"       :utf-8)
     ("relaxng-compatibility-20011203" "https://relaxng.org/compatibility-20011203.html" :utf-8)
     ("relaxng-xsd-20010907"           "https://relaxng.org/xsd-20010907.html"           :utf-8)
-    ;; SVG 2 and CSS Transforms 1, added 2026-11-14 (internal record plan-0244): the texts
+    ;; SVG 2 and CSS Transforms 1, added 2026-11-14 (internal record of 2026-11-14): the texts
     ;; the Rust port's svg-syntax readings rely on where they relax SVG 1.1
     ;; (svg11-rec2e.xml, XHTML already, is not here). Both dated Candidate
     ;; Recommendations, both meta charset utf-8; under the W3C Software and
@@ -147,11 +147,43 @@
     ("css-transforms-1-cr20190214"
      "https://www.w3.org/TR/2019/CR-css-transforms-1-20190214/"              :utf-8)
     ;; The XQuery Update Facility 3.0 Working Group Note, added 2026-11-15
-    ;; (internal record plan-0306, decisions 501 and 502): the Update Facility the engine
+    ;; (internal record of 2026-11-15, decisions of 2026-11-15 and 2026-11-10): the Update Facility the engine
     ;; builds, against which qt4tests' upd/ cases are judged. Dated, meta
     ;; charset utf-8, under the W3C Document License.
     ("xquery-update-30-note20170124"
      "https://www.w3.org/TR/2017/NOTE-xquery-update-30-20170124/"            :utf-8)
+    ;; The RDF 1.1 Recommendations of 25 February 2014, added 2026-12-08
+    ;; (internal record of 2026-12-08, decision of 2026-12-08): ReSpec HTML with a bare DOCTYPE, meta
+    ;; charset utf-8. Four are well-formed XML as served, but N-Triples and
+    ;; N-Quads carry raw `<http:…>' in script elements, so all six take
+    ;; CONVERT, whose CHECK is a function of the retrieval. (The 2013
+    ;; SPARQL Recommendations beside them are XHTML and take the XML recipe,
+    ;; internal record of 2026-12-08; not here.)
+    ("n-triples-rec11"     "https://www.w3.org/TR/2014/REC-n-triples-20140225/"     :utf-8)
+    ("n-quads-rec11"       "https://www.w3.org/TR/2014/REC-n-quads-20140225/"       :utf-8)
+    ("trig-rec11"          "https://www.w3.org/TR/2014/REC-trig-20140225/"          :utf-8)
+    ("rdf-concepts-rec11"  "https://www.w3.org/TR/2014/REC-rdf11-concepts-20140225/" :utf-8)
+    ("rdf-semantics-rec11" "https://www.w3.org/TR/2014/REC-rdf11-mt-20140225/"      :utf-8)
+    ("rdf-schema-rec11"    "https://www.w3.org/TR/2014/REC-rdf-schema-20140225/"    :utf-8)
+    ;; OWL 2 Profiles (Second Edition), REC 11 December 2012, added
+    ;; 2026-12-08 (internal record of 2026-12-08, decision of 2026-12-08): MediaWiki-generated XHTML 1.0
+    ;; Transitional with NO XML declaration (so not refused as XHTML-INPUT)
+    ;; and named HTML entities (&nbsp;, &le;, ...), so not well-formed XML;
+    ;; its only self-closed elements are void ones
+    ("owl2-profiles-rec2e" "https://www.w3.org/TR/2012/REC-owl2-profiles-20121211/" :utf-8)
+    ;; The RDF 1.2 and SPARQL 1.2 W3C drafts, added 2026-12-08 (internal record of 2026-12-08,
+    ;; decision of 2026-12-08): ReSpec HTML5, meta charset utf-8, each by its DATED
+    ;; "This version" (a TR draft is frozen at its date, unlike the QT4
+    ;; editor's drafts below), each held in specs/drafts/register.xml
+    ("rdf12-concepts"        "https://www.w3.org/TR/2026/CRD-rdf12-concepts-20261116/"     :utf-8)
+    ("rdf12-n-triples"       "https://www.w3.org/TR/2026/WD-rdf12-n-triples-20261122/"     :utf-8)
+    ("rdf12-n-quads"         "https://www.w3.org/TR/2026/WD-rdf12-n-quads-20261120/"       :utf-8)
+    ("rdf12-turtle"          "https://www.w3.org/TR/2026/WD-rdf12-turtle-20261111/"        :utf-8)
+    ("rdf12-trig"            "https://www.w3.org/TR/2026/WD-rdf12-trig-20261126/"          :utf-8)
+    ("sparql12-query"        "https://www.w3.org/TR/2026/WD-sparql12-query-20261201/"      :utf-8)
+    ("sparql12-update"       "https://www.w3.org/TR/2026/WD-sparql12-update-20261125/"     :utf-8)
+    ("sparql12-results-json" "https://www.w3.org/TR/2026/WD-sparql12-results-json-20261119/" :utf-8)
+    ("sparql12-results-xml"  "https://www.w3.org/TR/2026/WD-sparql12-results-xml-20261119/"  :utf-8)
 
     ;; ------------------------------------------------------------------
     ;; THE 4.0 GENERATION, added 2026-09-20 — AND THE URLs ARE NOT DATED.
@@ -189,10 +221,40 @@
      "https://qt4cg.org/specifications/xslt-xquery-serialization-40/Overview.html" :utf-8)
     ("xpath-datamodel-40"
      "https://qt4cg.org/specifications/xpath-datamodel-40/Overview.html"        :utf-8)
-    ;; XSLT Streaming 4.0, added 2026-10-17 (WSL X41a): where XSLT 4.0's
+    ;; XSLT Streaming 4.0, added 2026-10-17 (the x86-64 Linux machine X41a): where XSLT 4.0's
     ;; streamability rules now live; the same QT4 CG shape as the six above
     ("xslt-streaming-40"
-     "https://qt4cg.org/specifications/xslt-streaming-40/Overview.html"        :utf-8))
+     "https://qt4cg.org/specifications/xslt-streaming-40/Overview.html"        :utf-8)
+    ;; EXPath Binary 4.0 and File 4.0, added 2026-12-10 (internal record of 2026-12-10, decision
+    ;; 2382): the QT4 CG drafts src/expath/ implements by default, the same
+    ;; undated shape as the seven above, so each header carries its SHA-256.
+    ;; Their 1.0 modules are XHTML 1.0 and take the XML recipe
+    ;; (internal record of 2026-12-10); not here.
+    ("expath-binary-40"
+     "https://qt4cg.org/specifications/expath-binary-40/Overview.html"         :utf-8)
+    ("expath-file-40"
+     "https://qt4cg.org/specifications/expath-file-40/Overview.html"           :utf-8)
+    ;; The Unicode Standard 18.0.0, chapter 3 (internal record of 2026-12-10, decision of 2026-12-10): the
+    ;; version of the engine's tables, whose 3.9 the octets meet reads by.
+    ;; Versioned, so frozen like a dated REC; Astro HTML, meta charset UTF-8
+    ("unicode-18-ch03"
+     "https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/"    :utf-8)
+    ;; The terms the five documents above (and the two EXPath 1.0 modules)
+    ;; name, added 2026-12-10 (internal record of 2026-12-10, decision of 2026-12-10): the W3C Community
+    ;; Final Specification Agreement (Binary 1.0) and Contributor License
+    ;; Agreement (File 1.0), each with its deed, and the Unicode Terms of
+    ;; Use (the chapter's footer). UNDATED pages, edited in place, so each
+    ;; header carries its SHA-256; meta charset UTF-8 in all five
+    ("w3c-cg-final-agreement"
+     "https://www.w3.org/community/about/agreements/final/"                   :utf-8)
+    ("w3c-cg-final-deed"
+     "https://www.w3.org/community/about/agreements/fsa-deed/"                :utf-8)
+    ("w3c-cg-cla"
+     "https://www.w3.org/community/about/agreements/cla/"                     :utf-8)
+    ("w3c-cg-cla-deed"
+     "https://www.w3.org/community/about/agreements/cla-deed/"                :utf-8)
+    ("unicode-terms-of-use"
+     "https://www.unicode.org/copyright.html"                                 :utf-8))
   "(KEY SOURCE-URL INPUT-ENCODING) for each document whose tracked body
    is CONVERT of the retrieved file. The XHTML 1.0 and ReSpec documents
    are not here: they are XML already and their recipe is a DOCTYPE
@@ -369,10 +431,10 @@
   ((doctype :initarg :doctype :reader xhtml-input-doctype))
   (:report
    (lambda (c stream)
-     (format stream "spec-convert: the input begins with an XML declaration and an XHTML DOCTYPE (~A). It is XHTML, which CONVERT's HTML5 parser misreads: a self-closing non-void element (HTML Tidy's <a id=\"...\"/>) is an open tag to it, the tree is rebuilt around it and ids are duplicated (internal record plan-0560 F5). Track it by the XML recipe instead, specs/svg11-rec2e.xml's: the retrieved file with its DOCTYPE removed and nothing else changed (specs/scxml-rec20150901.xml: the same, nbsp written as U+00A0), the recipe in its {xml-fix} header."
+     (format stream "spec-convert: the input begins with an XML declaration and an XHTML DOCTYPE (~A). It is XHTML, which CONVERT's HTML5 parser misreads: a self-closing non-void element (HTML Tidy's <a id=\"...\"/>) is an open tag to it, the tree is rebuilt around it and ids are duplicated (internal record of 2026-11-26 F5). Track it by the XML recipe instead, specs/svg11-rec2e.xml's: the retrieved file with its DOCTYPE removed and nothing else changed (specs/scxml-rec20150901.xml: the same, nbsp written as U+00A0), the recipe in its {xml-fix} header."
              (xhtml-input-doctype c))))
   (:documentation
-   "CONVERT's refusal of an XHTML page (decision 968, internal record plan-0580): an
+   "CONVERT's refusal of an XHTML page (decision of 2026-11-26, internal record of 2026-11-27): an
     ERROR of its own type, so a caller can tell `this input wants the XML
     recipe' from a converter fault."))
 

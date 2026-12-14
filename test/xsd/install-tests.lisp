@@ -262,12 +262,12 @@
 (defun test-install-engine-initargs ()
   "The engine slots (XSD:CONTENT, XSD:SIMPLE-CONTENT, XSD:EXTENSION-ATTRS) take
    their own symbols as initargs, which no attribute's initarg can spell
-   (internal record plan-0396, decision 653). An attribute's initarg is the keyword of its
+   (internal record of 2026-11-20, decision of 2026-11-19). An attribute's initarg is the keyword of its
    local name as written, so `content' spells :|content| and never met the
    engine; the attributes named CONTENT, SIMPLE-CONTENT and EXTENSION-ATTRS
    spelled :CONTENT, :SIMPLE-CONTENT and :EXTENSION-ATTRS, the engine slots'
    own keywords until then, and MAKE-INSTANCE filled both slots."
-  (format t "~%=== install: the engine slots' initargs (internal record plan-0396) ===~%")
+  (format t "~%=== install: the engine slots' initargs (internal record of 2026-11-20) ===~%")
   (let* ((ns "http://example.com/install-test-engine-initargs")
          (tree `(,(xs "schema")
                  ((,(xmlns-sym "xs") . ,+xs-uri+)
@@ -328,12 +328,12 @@
 (defun test-install-constructor-name-reader ()
   "An attribute whose local name is also a top-level element of complex
    type shares that element constructor's home symbol, and gets no reader
-   (internal record plan-0398, decision 657): the constructor's SETF FDEFINITION replaced
+   (internal record of 2026-11-20, decision of 2026-11-20): the constructor's SETF FDEFINITION replaced
    the reader (which then ran the constructor), and a second install
    failed on the ordinary function, leaving the classes half-reinstalled
    (the other readers' methods gone). The shape of cl-ooxml's wml
    `comments'; `solo', with no element of its name, keeps its reader."
-  (format t "~%=== install: no reader where an element constructor holds the name (internal record plan-0398) ===~%")
+  (format t "~%=== install: no reader where an element constructor holds the name (internal record of 2026-11-20) ===~%")
   (let* ((ns "http://example.com/install-test-constructor-name")
          (tree `(,(xs "schema")
                  ((,(xmlns-sym "xs") . ,+xs-uri+)

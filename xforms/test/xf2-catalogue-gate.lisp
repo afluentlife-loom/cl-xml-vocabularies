@@ -101,7 +101,7 @@
 
 (defun xf2-checks-rendering (checks)
   "A failing case's CHECKS, ((KIND (OUTCOME PROBLEMS…)) …) as CASE-OUTCOMES
-   gives them, as the text the gate's case register digests (internal record plan-0658): one
+   gives them, as the text the gate's case register digests (internal record of 2026-12-01): one
    line per check, its kind, outcome and problems, printed plainly."
   (let ((*print-pretty* nil) (*print-case* :downcase))
     (format nil "~{~a~%~}" (mapcar #'prin1-to-string checks))))
@@ -130,7 +130,7 @@
                                                 '(:form-model :compiler :xpath-compat :catalogue :renderer :out-of-slice))
                                         (stringp (getf (rest c) :reason))))
                        (getf booking :causes))))
-    ;; Decision 739 (internal record plan-0461): the booking ships, so its :measured names
+    ;; Decision of 2026-11-22 (internal record of 2026-11-22): the booking ships, so its :measured names
     ;; the host it was measured on only by the placeholder.
     (check "xf2 the booking names its measuring host by the placeholder <host>" t
            (let ((m (getf booking :measured))) (and (stringp m) (search ", <host>, " m) t)))
@@ -141,8 +141,8 @@
                                                          (uiop:symbol-call :xforms11-runner :read-catalogue))
                            (error (e) (list (list "run" :error (princ-to-string e))))))
                (findings (uiop:symbol-call :xforms11-runner :judge-booking outcomes booking)))
-          ;; every case recorded for the gate's case register (internal record plan-0658,
-          ;; decision 1120): a pass by its id; any other verdict with the
+          ;; every case recorded for the gate's case register (internal record of 2026-12-01,
+          ;; decision of 2026-11-29): a pass by its id; any other verdict with the
           ;; exception its form halted on, a failure with a digest of its
           ;; checks, a check not run with why (the runner's NOT-RUN-CLASS),
           ;; so a booked failure whose exception or failing check moves is

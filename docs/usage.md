@@ -39,7 +39,9 @@ scaffold all work.
 The slice scaffold parses a file in one pass over its octets; it has been
 checked node for node against cxml-stp over the W3C test tree. With a
 scaffold source and the piece sink, `xsl:copy-of` of a source subtree
-copies no content bytes.
+copies no content bytes. How much memory a parsed document and a query take,
+and the tree's size limits, are in
+[Performance considerations](performance.md#performance-considerations).
 
 ```lisp
 (with-open-file (o "big.xml" :direction :output :if-exists :supersede)
@@ -61,11 +63,13 @@ copies no content bytes.
 - `:document-resolver` — a function from a URI to a document or `nil`,
   consulted first by `fn:doc`.
 - `:initial-template` / `:initial-mode` — the XSLT 3.0 entry points.
-- `:result-sink` — `:tree` (cxml-stp) or `:pieces` (the piece table). The
-  output is byte-identical either way (`tools/piece-differential.lisp`
-  checks it), so the choice is a cost profile, not a semantic one.
-  `transform` alone also takes a sink you made, such as `make-octet-sink`'s
-  over a stream ([README's streams example](../README.md#examples)).
+- `:result-sink` — `:pieces` (the piece table, the default) or a sink you
+  made, such as `make-octet-sink`'s over a stream
+  ([README's streams example](../README.md#examples)). Anything else is
+  refused before the transform runs, with a sentence naming these. `:tree`
+  (a cxml-stp result tree) was retired by internal record of 2026-12-06: for an STP tree, copy
+  the piece result out with `piece-materialize-stp`
+  (`cl-xml-vocabularies/dom-stp`).
 - `:validation` (on `transform`) — `:strict` or `:lax` validates the
   principal result against the stylesheet's imported schemas, with the codes
   XSLT 3.0 §25.4.2 Validating Document Nodes gives (`XTTE1510`, `XTTE1512`,
@@ -90,6 +94,55 @@ copies no content bytes.
   document is finished ([below](#what-a-consumer-of-a-result-is-told)).
 - `:progress` (on `transform`) — `(every function)`: `function` is called
   as a `:streamed-source` is read ([below](#what-a-consumer-of-a-result-is-told)).
+
+## Libraries for `xsl:use-package`
+
+A package that a stylesheet names in `xsl:use-package` is found in
+`*package-library*`. `register-package` files a compiled package there,
+under the name and version its `xsl:package` element declares, or under a
+name and version you pass:
+
+```lisp
+(let ((cl-xml-vocabularies/xslt:*package-library* (make-hash-table :test 'equal))
+      (parse (lambda (text) (cl-xml-vocabularies/dom:parse-xml text))))
+  (cl-xml-vocabularies/xslt:register-package
+    (cl-xml-vocabularies/xslt:compile-stylesheet
+      (funcall parse
+        "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' version='3.0'
+                         xmlns:p='urn:p'>
+           <xsl:function name='p:shown' visibility='public'><xsl:sequence select='1'/></xsl:function>
+           <xsl:function name='p:kept'><xsl:sequence select='2'/></xsl:function>
+         </xsl:stylesheet>"))
+    "urn:p" "1.0.0")
+  (cl-xml-vocabularies/xslt:transform-to-string
+    (funcall parse
+      "<xsl:package xmlns:xsl='http://www.w3.org/1999/XSL/Transform' version='3.0'
+                    name='urn:main' package-version='1.0.0' xmlns:p='urn:p'
+                    exclude-result-prefixes='p'>
+         <xsl:use-package name='urn:p' package-version='1.0.0'/>
+         <xsl:template name='main' visibility='public'><out><xsl:value-of select='p:shown()'/></out></xsl:template>
+       </xsl:package>")
+    nil :initial-template "main"))
+;; => "<?xml version=\"1.0\" encoding=\"UTF-8\"?><out>1</out>"
+```
+
+The standard lets only an `xsl:package` be used this way. A plain
+`xsl:stylesheet` is an unnamed package that "can only be used as the “top
+level” of an application" (XSLT 3.0 §3.5 Packages). This engine lets you
+register one under a name all the same, and then treats it as that
+section's expansion of a stylesheet into a package does. A package that
+uses it sees only:
+
+- its functions, global variables and attribute sets declared
+  `visibility="public"` or `"final"`;
+- its named templates and modes;
+- its `xsl:param`s.
+
+A function, variable or attribute set with no `visibility` attribute stays
+private to the stylesheet. Above, `p:shown()` is visible to `urn:main`.
+Calling `p:kept()` there instead fails to compile with `XPST0017`, as a
+call to a function that does not exist would. Declare `visibility="public"`
+on whatever a library stylesheet is meant to share.
 
 ## What a consumer of a result is told
 
@@ -137,6 +190,25 @@ What you can be told, as it happens:
    (format t "~&complete: ~s~%" (cl-xml-vocabularies/xslt:result-completed-href c))))
 ;; prints complete: "side.xml", then complete: ""
 ```
+
+## What an `xsl:try` catches
+
+An `xsl:try` catches a dynamic error raised while its content runs, with
+one exception: a variable's error belongs to the try/catch context where
+the variable is declared, wherever it is first read. A global variable's
+error is never caught by an `xsl:try`, and the lazily evaluated local of
+an `xsl:function` is caught only by a try that was running where it was
+declared. XSLT 3.0 §8.3 Try/Catch: "any expression that is so rearranged
+must carry its try/catch context with it".
+
+A function item can carry such a local out of the `xsl:try` it was
+declared in. The local is evaluated only when the item is called. If it
+is called inside another `xsl:try` that was already running when the
+local was declared (the caller's try, around the call that made the
+item), that try catches the local's error. The try the local was
+declared in has ended and catches nothing. With no try around the call,
+the error escapes. Evaluating the local where it is declared would have
+let the inner try's `xsl:catch` answer instead.
 
 ## From a shell
 

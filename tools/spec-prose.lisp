@@ -88,7 +88,7 @@
    revision of each language first — ERROR-PROSE searches in this
    order and reports which document answered. ALL: every registered
    document, its copy present or not — so a caller can tell a key this
-   file does not carry from a copy this tree lacks (internal record plan-0683)."
+   file does not carry from a copy this tree lacks (internal record of 2026-12-01)."
   (remove nil
           (mapcar (lambda (entry)
                     (destructuring-bind (key . name) entry
@@ -211,13 +211,22 @@
    with whitespace removed — is what found it, on its first run, for
    all thirteen documents."
   (let ((out (make-string-output-stream))
+        ;; Character data since the last piece of markup, decoded when
+        ;; markup ends it. CDATA content is written to OUT as it stands:
+        ;; it holds no references, and the 1.2 drafts' JSON-LD carries a
+        ;; literal `&amp;' there, which decoding the whole output made
+        ;; `&' (internal record of 2026-12-08: strip≡parse red for all nine drafts)
+        (text (make-string-output-stream))
         (n (length string))
         (i 0))
-    (flet ((skip-past (marker)
-             ;; Advance past the next MARKER, or to EOF when unclosed.
-             (let ((at (search marker string :start2 i)))
-               (setf i (if at (+ at (length marker)) n)))
-             (write-char #\Space out)))
+    (labels ((flush ()
+               (write-string (%decode-entities (get-output-stream-string text)) out))
+             (skip-past (marker)
+               ;; Advance past the next MARKER, or to EOF when unclosed.
+               (let ((at (search marker string :start2 i)))
+                 (setf i (if at (+ at (length marker)) n)))
+               (flush)
+               (write-char #\Space out)))
       (loop while (< i n)
             do (let ((c (char string i)))
                  (cond
@@ -225,19 +234,33 @@
                     (skip-past "-->"))
                    ((and (char= c #\<) (string= "<![CDATA[" string :start2 i :end2 (min n (+ i 9))))
                     (let ((end (search "]]>" string :start2 i)))
+                      (flush)
                       (write-string string out :start (+ i 9) :end (or end n))
                       (setf i (if end (+ end 3) n))))
                    ((and (char= c #\<) (string= "<?" string :start2 i :end2 (min n (+ i 2))))
                     (skip-past "?>"))
                    ((char= c #\<)
-                    (let ((close (position #\> string :start i)))
+                    ;; The tag ends at the first `>' OUTSIDE a quoted
+                    ;; attribute value: XML lets a value carry `>'
+                    ;; unescaped, and RDF 1.1 N-Triples, N-Quads and TriG
+                    ;; (ReSpec's data-grammar-* attributes) do, so a scan
+                    ;; to the first `>' leaked the rest of the value as
+                    ;; prose (internal record of 2026-12-08: strip≡parse red for all three)
+                    (let ((close (loop with quote = nil
+                                       for j from (1+ i) below n
+                                       for d = (char string j)
+                                       do (cond (quote (when (char= d quote) (setf quote nil)))
+                                                ((or (char= d #\") (char= d #\')) (setf quote d))
+                                                ((char= d #\>) (return j))))))
                       ;; An unclosed `<` at EOF: keep the rest as text
                       ;; rather than silently dropping the tail.
                       (setf i (if close (1+ close) n))
                       ;; A removed tag is a word boundary, not a join.
+                      (flush)
                       (write-char #\Space out)))
-                   (t (write-char c out) (incf i))))))
-    (let* ((raw (%decode-entities (get-output-stream-string out)))
+                   (t (write-char c text) (incf i)))))
+      (flush))
+    (let* ((raw (get-output-stream-string out))
            (collapsed (make-string-output-stream))
            (pending-space nil)
            (started nil))

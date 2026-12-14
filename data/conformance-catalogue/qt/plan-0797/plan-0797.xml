@@ -1,0 +1,2276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2010/09/qt-fots-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0797">
+  <description>internal record of 2026-12-06's text-derived cells (247 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0797-pm-dyn-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 2); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v := 1 idiv count(()); string-join((try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-dyn-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 3); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $a := try { $b } catch * { 'caught ' || local-name-from-QName($err:code) }; declare variable $b := 1 idiv count(()); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-dyn-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 4); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v external := 1 idiv count(()); string-join((try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-ctx-dyn-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 5); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare context item := 1 idiv count(()); string-join((try { . } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-dyn-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 6); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((let $v := 1 idiv count(()) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-dyn-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 7); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { let $v := 1 idiv count(()) return $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-dyn-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 8); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $v in 1 idiv count(()) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-dyn-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 9); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { for $v in 1 idiv count(()) return $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-dyn-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 10); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $x in 1 group by $v := 1 idiv count(()) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-dyn-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 11); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { for $x in 1 group by $v := 1 idiv count(()) return $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-dyn-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 12); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for tumbling window $v in 1 idiv count(()) start when true() return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-dyn-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 13); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { for tumbling window $v in 1 idiv count(()) start when true() return $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-dyn-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 14); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:h(1 idiv count(()))) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-dyn-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 15); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { $v }; string-join((try { local:h(1 idiv count(())) } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-dyn-body-call-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-functions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 16); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := 1 idiv count(())); string-join((try { local:r()?a } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-dyn-body-out-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-item-types">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 17); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := 1 idiv count(())); string-join((try { (let $m as local:r := map{} return $m?a) } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-type-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 18); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join((try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-type-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 19); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $a := try { $b } catch * { 'caught ' || local-name-from-QName($err:code) }; declare variable $b as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-type-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 20); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v as xs:integer external := (if (count(()) eq 0) then 'a' else 1); string-join((try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-ctx-type-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 21); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare context item as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join((try { . } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-type-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 22); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((let $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-type-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 23); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { let $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-type-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 24); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $v as xs:integer in (if (count(()) eq 0) then 'a' else 1) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-type-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 25); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { for $v as xs:integer in (if (count(()) eq 0) then 'a' else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-type-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 26); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $x in 1 group by $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-type-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 27); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { for $x in 1 group by $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-type-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 28); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for tumbling window $v as xs:integer* in (if (count(()) eq 0) then 'a' else 1) start when true() return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-type-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 29); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { for tumbling window $v as xs:integer* in (if (count(()) eq 0) then 'a' else 1) start when true() return $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-type-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 30); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v as xs:integer) { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:h((if (count(()) eq 0) then 'a' else 1))) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-type-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 31); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v as xs:integer) { $v }; string-join((try { local:h((if (count(()) eq 0) then 'a' else 1)) } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-type-body-call-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-functions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 32); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a as xs:integer := (if (count(()) eq 0) then 'a' else 1)); string-join((try { local:r()?a } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-type-body-out-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-item-types">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 33); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a as xs:integer := (if (count(()) eq 0) then 'a' else 1)); string-join((try { (let $m as local:r := map{} return $m?a) } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-fnerr-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 34); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join((try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-fnerr-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 35); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $a := try { $b } catch * { 'caught ' || local-name-from-QName($err:code) }; declare variable $b := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-fnerr-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 36); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v external := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join((try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-ctx-fnerr-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 37); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare context item := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join((try { . } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-fnerr-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 38); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((let $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-fnerr-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 39); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { let $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-fnerr-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 40); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-fnerr-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 41); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { for $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-fnerr-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 42); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $x in 1 group by $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-fnerr-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 43); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { for $x in 1 group by $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-fnerr-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 44); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for tumbling window $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) start when true() return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-fnerr-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 45); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { for tumbling window $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) start when true() return $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-fnerr-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 46); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:h((if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1))) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-fnerr-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 47); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { $v }; string-join((try { local:h((if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)) } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-fnerr-body-call-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-functions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 48); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)); string-join((try { local:r()?a } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-fnerr-body-out-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-item-types">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 49); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)); string-join((try { (let $m as local:r := map{} return $m?a) } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exn-absent-body-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-variables">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 50); expected as its census gives it: caught XPDY0002</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v external; string-join((try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPDY0002</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-tr-dyn-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 51); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { transform(map{'stylesheet-text': &quot;&lt;xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'&gt;&lt;xsl:variable name='g' select='1 idiv count(())'/&gt;&lt;xsl:template name='xsl:initial-template'&gt;&lt;xsl:sequence select='$g'/&gt;&lt;/xsl:template&gt;&lt;/xsl:stylesheet&gt;&quot;, 'initial-template': QName('http://www.w3.org/1999/XSL/Transform', 'initial-template')})?output } catch * { 'caught ' || local-name-from-QName($err:code) }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-dyn-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 52); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v := 1 idiv count(()); declare function local:g() { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-dyn-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 53); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $a := local:t(); declare function local:t() { try { $b } catch * { 'caught ' || local-name-from-QName($err:code) } }; declare variable $b := 1 idiv count(()); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-dyn-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 54); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v external := 1 idiv count(()); declare function local:g() { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-dyn-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 55); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { let $v := 1 idiv count(()) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-dyn-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 56); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { let $v := 1 idiv count(()) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-dyn-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 57); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { for $v in 1 idiv count(()) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-dyn-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 58); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { for $v in 1 idiv count(()) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-dyn-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 59); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { for $x in 1 group by $v := 1 idiv count(()) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-dyn-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 60); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { for $x in 1 group by $v := 1 idiv count(()) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-dyn-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 61); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { for tumbling window $v in 1 idiv count(()) start when true() return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-dyn-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 62); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { for tumbling window $v in 1 idiv count(()) start when true() return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-dyn-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 63); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; declare function local:g() { local:h(1 idiv count(())) }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-dyn-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 64); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { $v }; declare function local:g() { try { local:h(1 idiv count(())) } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-dyn-fn-call-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-functions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 65); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := 1 idiv count(())); declare function local:g() { try { local:r()?a } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-dyn-fn-out-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-item-types">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 66); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := 1 idiv count(())); declare function local:g() { try { (let $m as local:r := map{} return $m?a) } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-type-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 67); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v as xs:integer := (if (count(()) eq 0) then 'a' else 1); declare function local:g() { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-type-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 68); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $a := local:t(); declare function local:t() { try { $b } catch * { 'caught ' || local-name-from-QName($err:code) } }; declare variable $b as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-type-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 69); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v as xs:integer external := (if (count(()) eq 0) then 'a' else 1); declare function local:g() { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-type-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 70); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { let $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-type-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 71); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { let $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-type-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 72); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { for $v as xs:integer in (if (count(()) eq 0) then 'a' else 1) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-type-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 73); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { for $v as xs:integer in (if (count(()) eq 0) then 'a' else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-type-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 74); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { for $x in 1 group by $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-type-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 75); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { for $x in 1 group by $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-type-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 76); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { for tumbling window $v as xs:integer* in (if (count(()) eq 0) then 'a' else 1) start when true() return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-type-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 77); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { for tumbling window $v as xs:integer* in (if (count(()) eq 0) then 'a' else 1) start when true() return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-type-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 78); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v as xs:integer) { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; declare function local:g() { local:h((if (count(()) eq 0) then 'a' else 1)) }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-type-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 79); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v as xs:integer) { $v }; declare function local:g() { try { local:h((if (count(()) eq 0) then 'a' else 1)) } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-type-fn-call-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-functions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 80); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a as xs:integer := (if (count(()) eq 0) then 'a' else 1)); declare function local:g() { try { local:r()?a } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-type-fn-out-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-item-types">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 81); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a as xs:integer := (if (count(()) eq 0) then 'a' else 1)); declare function local:g() { try { (let $m as local:r := map{} return $m?a) } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-fnerr-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 82); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); declare function local:g() { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-fnerr-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 83); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $a := local:t(); declare function local:t() { try { $b } catch * { 'caught ' || local-name-from-QName($err:code) } }; declare variable $b := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-fnerr-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 84); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v external := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); declare function local:g() { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-fnerr-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 85); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { let $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-fnerr-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 86); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { let $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-fnerr-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 87); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { for $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-fnerr-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 88); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { for $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-fnerr-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 89); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { for $x in 1 group by $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-fnerr-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 90); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { for $x in 1 group by $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-fnerr-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 91); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { for tumbling window $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) start when true() return try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-fnerr-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 92); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { for tumbling window $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) start when true() return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-fnerr-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 93); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; declare function local:g() { local:h((if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)) }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-fnerr-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 94); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { $v }; declare function local:g() { try { local:h((if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)) } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-fnerr-fn-call-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-functions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 95); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)); declare function local:g() { try { local:r()?a } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-fnerr-fn-out-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-item-types">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 96); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)); declare function local:g() { try { (let $m as local:r := map{} return $m?a) } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exn-absent-fn-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-variables">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 97); expected as its census gives it: caught XPDY0002</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v external; declare function local:g() { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPDY0002</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-tr-dyn-fn-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 98); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:g() { try { transform(map{'stylesheet-text': &quot;&lt;xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'&gt;&lt;xsl:variable name='g' select='1 idiv count(())'/&gt;&lt;xsl:template name='xsl:initial-template'&gt;&lt;xsl:sequence select='$g'/&gt;&lt;/xsl:template&gt;&lt;/xsl:stylesheet&gt;&quot;, 'initial-template': QName('http://www.w3.org/1999/XSL/Transform', 'initial-template')})?output } catch * { 'caught ' || local-name-from-QName($err:code) } }; string-join((local:g()) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-dyn-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 99); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v := 1 idiv count(()); string-join((try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-dyn-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 100); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $a := try { try { $b } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }; declare variable $b := 1 idiv count(()); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-dyn-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 101); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v external := 1 idiv count(()); string-join((try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-ctx-dyn-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 102); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare context item := 1 idiv count(()); string-join((try { try { . } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-dyn-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 103); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((let $v := 1 idiv count(()) return try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-dyn-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 104); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { let $v := 1 idiv count(()) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-dyn-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 105); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $v in 1 idiv count(()) return try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-dyn-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 106); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { for $v in 1 idiv count(()) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-dyn-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 107); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $x in 1 group by $v := 1 idiv count(()) return try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-dyn-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 108); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { for $x in 1 group by $v := 1 idiv count(()) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-dyn-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 109); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for tumbling window $v in 1 idiv count(()) start when true() return try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-dyn-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 110); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { for tumbling window $v in 1 idiv count(()) start when true() return $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-dyn-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 111); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' } }; string-join((local:h(1 idiv count(()))) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-dyn-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 112); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { $v }; string-join((try { try { local:h(1 idiv count(())) } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-dyn-nested-call-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-functions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 113); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := 1 idiv count(())); string-join((try { try { local:r()?a } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-dyn-nested-out-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-item-types">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 114); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := 1 idiv count(())); string-join((try { try { (let $m as local:r := map{} return $m?a) } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-type-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 115); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join((try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-type-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 116); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $a := try { try { $b } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }; declare variable $b as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-type-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 117); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v as xs:integer external := (if (count(()) eq 0) then 'a' else 1); string-join((try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-ctx-type-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 118); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare context item as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join((try { try { . } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-type-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 119); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((let $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-type-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 120); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { let $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-type-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 121); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $v as xs:integer in (if (count(()) eq 0) then 'a' else 1) return try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-type-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 122); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { for $v as xs:integer in (if (count(()) eq 0) then 'a' else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-type-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 123); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $x in 1 group by $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-type-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 124); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { for $x in 1 group by $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-type-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 125); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for tumbling window $v as xs:integer* in (if (count(()) eq 0) then 'a' else 1) start when true() return try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-type-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 126); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { for tumbling window $v as xs:integer* in (if (count(()) eq 0) then 'a' else 1) start when true() return $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-type-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 127); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v as xs:integer) { try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' } }; string-join((local:h((if (count(()) eq 0) then 'a' else 1))) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-type-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 128); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v as xs:integer) { $v }; string-join((try { try { local:h((if (count(()) eq 0) then 'a' else 1)) } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-type-nested-call-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-functions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 129); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a as xs:integer := (if (count(()) eq 0) then 'a' else 1)); string-join((try { try { local:r()?a } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-type-nested-out-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-item-types">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 130); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a as xs:integer := (if (count(()) eq 0) then 'a' else 1)); string-join((try { try { (let $m as local:r := map{} return $m?a) } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-fnerr-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 131); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join((try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-fnerr-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 132); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $a := try { try { $b } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }; declare variable $b := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-fnerr-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 133); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v external := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join((try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-ctx-fnerr-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 134); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare context item := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join((try { try { . } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-fnerr-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 135); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((let $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-fnerr-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 136); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { let $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-fnerr-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 137); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-fnerr-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 138); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { for $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-fnerr-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 139); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $x in 1 group by $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-fnerr-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 140); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { for $x in 1 group by $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-fnerr-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 141); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for tumbling window $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) start when true() return try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-fnerr-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 142); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { for tumbling window $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) start when true() return $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-fnerr-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 143); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' } }; string-join((local:h((if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1))) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-fnerr-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 144); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { $v }; string-join((try { try { local:h((if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)) } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-fnerr-nested-call-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-functions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 145); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)); string-join((try { try { local:r()?a } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-fnerr-nested-out-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-item-types">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 146); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)); string-join((try { try { (let $m as local:r := map{} return $m?a) } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exn-absent-nested-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-variables">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 147); expected as its census gives it: caught XPDY0002</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v external; string-join((try { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPDY0002</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-tr-dyn-nested-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 148); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { try { transform(map{'stylesheet-text': &quot;&lt;xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'&gt;&lt;xsl:variable name='g' select='1 idiv count(())'/&gt;&lt;xsl:template name='xsl:initial-template'&gt;&lt;xsl:sequence select='$g'/&gt;&lt;/xsl:template&gt;&lt;/xsl:stylesheet&gt;&quot;, 'initial-template': QName('http://www.w3.org/1999/XSL/Transform', 'initial-template')})?output } catch * { 'caught ' || local-name-from-QName($err:code) } } catch * { 'outer' }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-dyn-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 149); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v := 1 idiv count(()); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-dyn-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 150); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $a := try { error(QName('urn:p797', 'p:X9')) } catch * { try { $b } catch * { 'caught ' || local-name-from-QName($err:code) } }; declare variable $b := 1 idiv count(()); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-dyn-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 151); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v external := 1 idiv count(()); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-ctx-dyn-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 152); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare context item := 1 idiv count(()); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { . } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-dyn-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 153); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((let $v := 1 idiv count(()) return try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-dyn-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 154); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { let $v := 1 idiv count(()) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-dyn-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 155); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $v in 1 idiv count(()) return try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-dyn-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 156); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { for $v in 1 idiv count(()) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-dyn-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 157); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $x in 1 group by $v := 1 idiv count(()) return try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-dyn-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 158); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { for $x in 1 group by $v := 1 idiv count(()) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-dyn-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 159); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for tumbling window $v in 1 idiv count(()) start when true() return try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-dyn-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 160); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { for tumbling window $v in 1 idiv count(()) start when true() return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-dyn-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 161); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } }; string-join((local:h(1 idiv count(()))) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-dyn-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 162); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { $v }; string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { local:h(1 idiv count(())) } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-dyn-catch-call-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-functions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 163); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := 1 idiv count(())); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { local:r()?a } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-dyn-catch-out-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-item-types">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 164); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := 1 idiv count(())); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { (let $m as local:r := map{} return $m?a) } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-type-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 165); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-type-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 166); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $a := try { error(QName('urn:p797', 'p:X9')) } catch * { try { $b } catch * { 'caught ' || local-name-from-QName($err:code) } }; declare variable $b as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-type-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 167); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v as xs:integer external := (if (count(()) eq 0) then 'a' else 1); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-ctx-type-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 168); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare context item as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { . } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-type-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 169); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((let $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-type-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 170); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { let $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-type-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 171); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $v as xs:integer in (if (count(()) eq 0) then 'a' else 1) return try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-type-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 172); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { for $v as xs:integer in (if (count(()) eq 0) then 'a' else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-type-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 173); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $x in 1 group by $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-type-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 174); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { for $x in 1 group by $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-type-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 175); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for tumbling window $v as xs:integer* in (if (count(()) eq 0) then 'a' else 1) start when true() return try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-type-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 176); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { for tumbling window $v as xs:integer* in (if (count(()) eq 0) then 'a' else 1) start when true() return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-type-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 177); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v as xs:integer) { try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } }; string-join((local:h((if (count(()) eq 0) then 'a' else 1))) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-type-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 178); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v as xs:integer) { $v }; string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { local:h((if (count(()) eq 0) then 'a' else 1)) } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-type-catch-call-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-functions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 179); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a as xs:integer := (if (count(()) eq 0) then 'a' else 1)); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { local:r()?a } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-type-catch-out-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-item-types">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 180); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a as xs:integer := (if (count(()) eq 0) then 'a' else 1)); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { (let $m as local:r := map{} return $m?a) } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-fnerr-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 181); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-fnerr-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 182); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $a := try { error(QName('urn:p797', 'p:X9')) } catch * { try { $b } catch * { 'caught ' || local-name-from-QName($err:code) } }; declare variable $b := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-fnerr-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 183); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v external := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-ctx-fnerr-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 184); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare context item := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { . } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-fnerr-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 185); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((let $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-fnerr-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 186); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { let $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-fnerr-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 187); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-fnerr-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 188); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { for $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-fnerr-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 189); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for $x in 1 group by $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-fnerr-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 190); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { for $x in 1 group by $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-fnerr-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 191); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((for tumbling window $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) start when true() return try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-fnerr-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 192); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { for tumbling window $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) start when true() return $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-fnerr-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 193); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } } }; string-join((local:h((if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1))) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-fnerr-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 194); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare function local:h($v) { $v }; string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { local:h((if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)) } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-fnerr-catch-call-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-functions">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 195); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { local:r()?a } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-fnerr-catch-out-xquery-4.0" ccx:spec-anchor="spec:xquery-40#named-records-as-item-types">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 196); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <test>declare record local:r(a := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)); string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { (let $m as local:r := map{} return $m?a) } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exn-absent-catch-out-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-variables">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 197); expected as its census gives it: caught XPDY0002</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v external; string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { $v } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPDY0002</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-tr-dyn-catch-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 198); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>string-join((try { error(QName('urn:p797', 'p:X9')) } catch * { try { transform(map{'stylesheet-text': &quot;&lt;xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'&gt;&lt;xsl:variable name='g' select='1 idiv count(())'/&gt;&lt;xsl:template name='xsl:initial-template'&gt;&lt;xsl:sequence select='$g'/&gt;&lt;/xsl:template&gt;&lt;/xsl:stylesheet&gt;&quot;, 'initial-template': QName('http://www.w3.org/1999/XSL/Transform', 'initial-template')})?output } catch * { 'caught ' || local-name-from-QName($err:code) } }) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-self-xpst0008-body-in-xquery-3.1" ccx:spec-anchor="spec:xquery-31#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 199); expected as its census gives it: E XPST0008</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <test>declare variable $v := try { $v } catch * { 'caught ' || local-name-from-QName($err:code) }; string-join(($v) ! string(.), ' ')</test>
+    <result>
+      <error code="XPST0008"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-dyn-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 200); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare variable $v := 1 idiv count(()); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-dyn-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 201); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare variable $a := copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $b }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c); declare variable $b := 1 idiv count(()); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-dyn-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 202); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare variable $v external := 1 idiv count(()); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-ctx-dyn-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 203); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare context item := 1 idiv count(()); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ . }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-dyn-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 204); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((let $v := 1 idiv count(()) return copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-dyn-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 205); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ let $v := 1 idiv count(()) return $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-dyn-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 206); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((for $v in 1 idiv count(()) return copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-dyn-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 207); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ for $v in 1 idiv count(()) return $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-dyn-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 208); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((for $x in 1 group by $v := 1 idiv count(()) return copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-dyn-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 209); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ for $x in 1 group by $v := 1 idiv count(()) return $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-dyn-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 210); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((for tumbling window $v in 1 idiv count(()) start when true() return copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-dyn-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 211); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ for tumbling window $v in 1 idiv count(()) start when true() return $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-dyn-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 212); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare function local:h($v) { copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c) }; string-join((local:h(1 idiv count(()))) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-dyn-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 213); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare function local:h($v) { $v }; string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ local:h(1 idiv count(())) }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-dyn-update-call-xquery-4.0" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 214); expected as its census gives it: caught FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare record local:r(a := 1 idiv count(())); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ local:r()?a }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught FOAR0001</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-dyn-update-out-xquery-4.0" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 215); expected as its census gives it: E FOAR0001</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare record local:r(a := 1 idiv count(())); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ (let $m as local:r := map{} return $m?a) }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="FOAR0001"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-type-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 216); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare variable $v as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-type-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 217); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare variable $a := copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $b }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c); declare variable $b as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-type-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 218); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare variable $v as xs:integer external := (if (count(()) eq 0) then 'a' else 1); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-ctx-type-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 219); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare context item as xs:integer := (if (count(()) eq 0) then 'a' else 1); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ . }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-type-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 220); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((let $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-type-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 221); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ let $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-type-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 222); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((for $v as xs:integer in (if (count(()) eq 0) then 'a' else 1) return copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-type-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 223); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ for $v as xs:integer in (if (count(()) eq 0) then 'a' else 1) return $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-type-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 224); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((for $x in 1 group by $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-type-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 225); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ for $x in 1 group by $v as xs:integer := (if (count(()) eq 0) then 'a' else 1) return $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-type-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 226); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((for tumbling window $v as xs:integer* in (if (count(()) eq 0) then 'a' else 1) start when true() return copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-type-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 227); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ for tumbling window $v as xs:integer* in (if (count(()) eq 0) then 'a' else 1) start when true() return $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-type-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 228); expected as its census gives it: E XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare function local:h($v as xs:integer) { copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c) }; string-join((local:h((if (count(()) eq 0) then 'a' else 1))) ! string(.), ' ')</test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-type-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 229); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare function local:h($v as xs:integer) { $v }; string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ local:h((if (count(()) eq 0) then 'a' else 1)) }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-type-update-call-xquery-4.0" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 230); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare record local:r(a as xs:integer := (if (count(()) eq 0) then 'a' else 1)); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ local:r()?a }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-type-update-out-xquery-4.0" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 231); expected as its census gives it: caught XPTY0004</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare record local:r(a as xs:integer := (if (count(()) eq 0) then 'a' else 1)); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ (let $m as local:r := map{} return $m?a) }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPTY0004</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-pm-fnerr-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 232); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare variable $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-dep-fnerr-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 233); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare variable $a := copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $b }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c); declare variable $b := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join(($a) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exd-fnerr-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 234); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare variable $v external := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-ctx-fnerr-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 235); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare context item := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ . }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-fnerr-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 236); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((let $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-let-fnerr-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 237); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ let $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-fnerr-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 238); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((for $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-for-fnerr-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 239); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ for $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-fnerr-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 240); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((for $x in 1 group by $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-gb-fnerr-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 241); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ for $x in 1 group by $v := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) return $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-fnerr-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 242); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((for tumbling window $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) start when true() return copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-win-fnerr-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 243); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ for tumbling window $v in (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1) start when true() return $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-fnerr-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 244); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare function local:h($v) { copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c) }; string-join((local:h((if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1))) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-fp-fnerr-update-in-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 245); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare function local:h($v) { $v }; string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ local:h((if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)) }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recc-fnerr-update-call-xquery-4.0" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 246); expected as its census gives it: caught E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare record local:r(a := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ local:r()?a }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught E1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-recv-fnerr-update-out-xquery-4.0" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 247); expected as its census gives it: E E1</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ40+"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare record local:r(a := (if (count(()) eq 0) then error(QName('urn:p797', 'p:E1')) else 1)); string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ (let $m as local:r := map{} return $m?a) }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <error code="Q{urn:p797}E1"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0797-exn-absent-update-out-xquery-3.1" ccx:spec-anchor="spec:xquf-30#id-try-catch">
+    <description>internal record of 2026-12-06's catalogue candidate (internal record of 2026-12-06 line 248); expected as its census gives it: caught XPDY0002</description>
+    <created by="plan-0797" on="2026-12-06"/>
+    <dependency type="spec" value="XQ31"/>
+    <dependency type="feature" value="XQUpdate"/>
+    <test>declare variable $v external; string-join((copy $c := &lt;a/&gt; modify (try { insert node &lt;b&gt;{ $v }&lt;/b&gt; into $c } catch * { insert node &lt;b&gt;{ 'caught ' || local-name-from-QName($err:code) }&lt;/b&gt; into $c }) return string($c)) ! string(.), ' ')</test>
+    <result>
+      <assert-string-value>caught XPDY0002</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

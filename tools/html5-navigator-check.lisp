@@ -21,7 +21,7 @@
 ;;;; XML/xlink attribute namespaces, doctype exclusion, attribute
 ;;;; identity, document order — with expectations written from the
 ;;;; HTML and XDM specifications, not from a run. And one thing the
-;;;; converter route must NOT take (internal record plan-0580): an XHTML page, an XML
+;;;; converter route must NOT take (internal record of 2026-11-27): an XHTML page, an XML
 ;;;; declaration and an XHTML DOCTYPE, is refused by name, since the HTML5
 ;;;; DOM of HTML Tidy's self-closing anchors is not the document.
 ;;;;
@@ -30,7 +30,7 @@
 ;;;; the fixtures and reports the differential as SKIPPED, per document,
 ;;;; rather than failing on an absent cache.
 
-;; SPEC-COPIES (tools/spec-copies.lisp, internal record plan-0683): a differential cell
+;; SPEC-COPIES (tools/spec-copies.lisp, internal record of 2026-12-01): a differential cell
 ;; whose semantic stylesheet under specs/ is absent skips by its name
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "SPEC-COPIES")
@@ -140,12 +140,12 @@
 
 (defun run-raw-prefix-fixtures (note)
   "The raw NAMESPACE-URI-FOR-PREFIX at elements of an HTML document
-   answers the generic's contract (internal record plan-0181, decision 220; the expected
-   values are internal record plan-0181/s2-cells.tsv section C): the element's own
+   answers the generic's contract (internal record of 2026-11-11, decision of 2026-11-11; the expected
+   values are internal record of 2026-11-11/s2-cells.tsv section C): the element's own
    namespace for \"\" and for NIL (the default prefix), the XML namespace
    for xml, the xmlns namespace for xmlns, a declared prefix where an
    xmlns:p attribute binds it, else NIL. No XPath reaches the raw
-   generic, so it is called directly. Until internal record plan-0181 the html5 method
+   generic, so it is called directly. Until internal record of 2026-11-11 the html5 method
    answered NIL for xmlns and for NIL."
   (let* ((doc (parse-html "<!DOCTYPE html><html><body><p xmlns:x='urn:p181:x'>t</p><svg><g/></svg></body></html>"))
          (find-el (lambda (name)
@@ -178,9 +178,9 @@
   "spec-convert's CONVERT refuses an XHTML page, one that begins with an
    XML declaration and an XHTML DOCTYPE, by SPEC-CONVERT:XHTML-INPUT, its
    report naming the XML recipe (specs/svg11-rec2e.xml's), and converts
-   the same page without either half of that signature (decision 968,
-   internal record plan-0580; the SCXML 1.0 page, HTML Tidy's XHTML, converted with 222
-   id values duplicated until then, internal record plan-0560 F5). Strings, not
+   the same page without either half of that signature (decision of 2026-11-26,
+   internal record of 2026-11-27; the SCXML 1.0 page, HTML Tidy's XHTML, converted with 222
+   id values duplicated until then, internal record of 2026-11-26 F5). Strings, not
    retrievals, so the pin needs no specs/retrieved/. Returns (values PASS
    FAIL SKIP)."
   (let ((convert (sym "CONVERT" "SPEC-CONVERT"))
@@ -224,7 +224,7 @@
    the live DOM and the converter route agree on SIGNATURE and on the
    semantic transform's output. Skips a document whose retrieval is
    absent, and one whose semantic stylesheet under specs/ is (SPEC-COPIES,
-   internal record plan-0683: the stylesheet is read when a document needs it, and named
+   internal record of 2026-12-01: the stylesheet is read when a document needs it, and named
    in the skip). Returns (values pass fail skip)."
   (let ((pass 0) (fail 0) (skip 0)
         (convert-file (sym "CONVERT-FILE" "SPEC-CONVERT"))

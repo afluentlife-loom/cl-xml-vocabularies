@@ -1,7 +1,7 @@
-;;;; xforms/test/xsc4-gesture-endings.lisp — XSC4 (internal record plan-0253, 2026-11-14): a
+;;;; xforms/test/xsc4-gesture-endings.lisp — XSC4 (internal record of 2026-11-14, 2026-11-14): a
 ;;;; player's finished gesture runs the XForms action its s:ending names,
 ;;;; with the gesture's result as event context; a session of gestures
-;;;; replays byte for byte (internal record plan-0008's directive, for gestures).
+;;;; replays byte for byte (internal record of 2026-10-26's directive, for gestures).
 
 (in-package #:cl-xml-vocabularies-xforms/test)
 
@@ -29,8 +29,8 @@
             fm p)))
 
 (defun test-xquery-reader-xsc4-gesture-endings ()
-  "XSC4 (internal record plan-0253): the IR's endings, gestures as events, replay, refusal."
-  (format t "~%--- XSC4: gesture endings (internal record plan-0253) ---~%")
+  "XSC4 (internal record of 2026-11-14): the IR's endings, gestures as events, replay, refusal."
+  (format t "~%--- XSC4: gesture endings (internal record of 2026-11-14) ---~%")
   ;; H1: endings in the IR
   (let ((ir (xf:compile-form (xsc1-parse (xsc2-source)))))
     (check "xsc4 H1: the node graph's three ending actions carry `ending' in the IR"

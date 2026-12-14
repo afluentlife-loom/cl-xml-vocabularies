@@ -2,11 +2,11 @@
 ;;;; (specs/drafts/register.xml): read it, resolve KEY@REV, check it.
 ;;;;
 ;;;; WHY. A QT4 Community Group draft is edited in place behind an undated
-;;;; URL. Until internal record plan-0069 each was tracked under one fixed name
+;;;; URL. Until internal record of 2026-10-31 each was tracked under one fixed name
 ;;;; (specs/xpath-40.xml) and OVERWRITTEN when a newer draft was adopted, so
 ;;;; the revision a citation was written against survived only as a git
 ;;;; coordinate (git show 06cfdbfe~1:specs/…), which history clean-up would
-;;;; erase. internal record plan-0066 R3 needed more: the current value is OUR READING of
+;;;; erase. internal record of 2026-10-31 R3 needed more: the current value is OUR READING of
 ;;;; the Editor's Drafts of 15 September 2026, and the current drafts are
 ;;;; silent, so the sentence the reading keeps can be quoted only from that
 ;;;; revision. David, 2026-10-31: academic citation of internet documents
@@ -17,14 +17,14 @@
 ;;;; The current revision is named the same way, so naming a revision never
 ;;;; depends on whether it has been superseded yet. KEY@SHA16 — the first
 ;;;; hex digits of the retrieval's SHA-256, as *DRAFT-REVISIONS* in
-;;;; tools/citation-target-check.lisp and internal record plan-0057's errata design write a
+;;;; tools/citation-target-check.lisp and internal record of 2026-10-30's errata design write a
 ;;;; revision — resolves to the same entry. KEY alone is the current one.
 ;;;;
 ;;;; THE CHECK (CHECK), every row from the files, never from the register's
 ;;;; own say-so: the register validates against register.rnc; every file's
 ;;;; SHA-256 and size are the register's; every git-history source's blob is
 ;;;; its file's git blob id, recomputed (its locator is the PATH it was
-;;;; tracked at, with no commit since internal record plan-0083 S7); every revision's title and date
+;;;; tracked at, with no commit since internal record of 2026-11-05 S7); every revision's title and date
 ;;;; line are in its converted document's markup at the anchor the register
 ;;;; names, and the date line spells the revision's date; a converted file's
 ;;;; {xml-fix} header and a retrieved file's own bytes both hash to the
@@ -32,22 +32,22 @@
 ;;;; spec-queries tracks it under; every current revision's retrieved HTML
 ;;;; tracked (below); and every file under specs/drafts/ is registered.
 ;;;;
-;;;; ADOPTING A NEWER DRAFT (internal record plan-0069 R2, amended by internal record plan-0077, internal record plan-0078
-;;;; and internal record plan-0080) is ONE CALL, run first on a scratch copy of the tree:
+;;;; ADOPTING A NEWER DRAFT (internal record of 2026-10-31 R2, amended by internal record of 2026-11-01, internal record of 2026-11-04
+;;;; and internal record of 2026-11-04) is ONE CALL, run first on a scratch copy of the tree:
 ;;;;   (spec-drafts:supersede "KEY" #p".../retrieved.html"
 ;;;;     :url URL :retrieved "YYYY-MM-DD" :at "…T…Z" :last-modified "…"
 ;;;;     :step "plan-NNNN#Sn" :root #p"/scratch/copy/")
 ;;;; which does every step below and reports each (SUPERSEDE's docstring);
 ;;;; then the same call on the tree, and ONE commit of what it wrote. The
 ;;;; register names the adopting STEP (adopted by=, superseded by=), never a
-;;;; commit (David, 2026-11-04, internal record plan-0073 Q4): the adopting record carries
+;;;; commit (David, 2026-11-04, internal record of 2026-10-31 Q4): the adopting record carries
 ;;;; the commit, so a history rewrite stales nothing here and no second
 ;;;; commit writes the first's hash. An adoption from before plan records is
-;;;; recorded-by= the step that recorded it with its commit (internal record plan-0069 S1);
+;;;; recorded-by= the step that recorded it with its commit (internal record of 2026-10-31 S1);
 ;;;; CHECK holds every name to a step of a record under internal record docs/investigations/
 ;;;; (RECORD-STEP-P). What SUPERSEDE does not do is the engine's half:
 ;;;; derived tables and grammars stay at the draft they were rendered from
-;;;; until a plan adopts the draft's engine changes (internal record plan-0073 H1, internal record plan-0080),
+;;;; until a plan adopts the draft's engine changes (internal record of 2026-10-31 H1, internal record of 2026-11-04),
 ;;;; and *DRAFT-REVISIONS* in tools/citation-target-check.lisp is updated by
 ;;;; hand to the :sha16 it returns, its review queue read. The steps, in
 ;;;; ONE commit: the current specs/STEM.xml moves byte for byte to
@@ -55,21 +55,21 @@
 ;;;; new retrieval is converted into specs/STEM.xml; and the new retrieval's
 ;;;; HTML ITSELF is committed as specs/drafts/STEM-YYYYMMDD.html (the new
 ;;;; draft's own date), registered on the new current entry as its
-;;;; form="retrieved" file. Until internal record plan-0077 the current HTML stayed in the
+;;;; form="retrieved" file. Until internal record of 2026-11-01 the current HTML stayed in the
 ;;;; ignored specs/retrieved/ until superseded, and the 13 October 2026 HTML
 ;;;; of all seven QT4 drafts was lost that way: fetched on another host,
 ;;;; overwritten by the next fetch. CHECK refuses a current entry without
 ;;;; its tracked HTML, beyond *CURRENT-WITHOUT-HTML*, the entries adopted
-;;;; before the rule with no copy held anywhere (none since internal record plan-0083 S5).
+;;;; before the rule with no copy held anywhere (none since internal record of 2026-11-05 S5).
 ;;;;   A WIKI PAGE (XForms 2.0) is adopted by the same steps BY HAND, as
-;;;; internal record plan-0083 S5 adopted MediaWiki revision 2857: SUPERSEDE wants a
+;;;; internal record of 2026-11-05 S5 adopted MediaWiki revision 2857: SUPERSEDE wants a
 ;;;; SPEC-CONVERT source for the key, a date line that ends in the draft's
 ;;;; date (the wiki's footer ends `…, at 14:48.'), and an {xml-fix} header
 ;;;; that carries that date line verbatim, and XForms' has none of the three.
 ;;;; Its header is a person's to rewrite; the register entry is written to
 ;;;; the same shape SUPERSEDE writes; CHECK then judges it like any other.
 ;;;;
-;;;; THEN, CONTINUITY (internal record plan-0078; David, 2026-11-04: a stable anchor makes the
+;;;; THEN, CONTINUITY (internal record of 2026-11-04; David, 2026-11-04: a stable anchor makes the
 ;;;; check cheap, and without one a fuller text examination confirms
 ;;;; continuity of reference). Once the new draft is registered, run
 ;;;;   (spec-continuity:adoption-report "KEY" "PREVIOUS-DATE" nil)
@@ -93,7 +93,7 @@
 ;;;; each routes to (spec-continuity:continuity KEY ANCHOR PREVIOUS-DATE nil),
 ;;;; and only its :changed and :no-successor reach a person. LAST, apart from
 ;;;; the verdicts and changing none, the report prints tier 2's ADVISORY list
-;;;; (internal record plan-0083 S6; David, 2026-11-05): every title-stable anchor, cited or
+;;;; (internal record of 2026-11-05 S6; David, 2026-11-05): every title-stable anchor, cited or
 ;;;; not, whose text is nearer another section, with its citing lines — tier
 ;;;; 1's blind spot (#shallow-copy, #id-record-test from 15 September), for a
 ;;;; person to read.
@@ -105,7 +105,7 @@
 
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a
-  ;; system loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+  ;; system loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 
@@ -127,7 +127,7 @@
 
 (defparameter *register* nil
   "The register file; NIL means ROOT's specs/drafts/register.xml. Bind it
-   to a planted register to falsify what reads it (internal record plan-0069 S5).")
+   to a planted register to falsify what reads it (internal record of 2026-10-31 S5).")
 
 (defun root ()
   (or *root* (asdf:system-source-directory :cl-xml-vocabularies)))
@@ -135,7 +135,7 @@
 (defun register-path ()
   "*REGISTER*, else ROOT's specs/drafts/register.xml — asked for through
    SPEC-COPIES:REQUIRE-COPY when it is this checkout's and absent, so the cell
-   reading it skips by its name (internal record plan-0683)."
+   reading it skips by its name (internal record of 2026-12-01)."
   (or *register*
       (let ((path (merge-pathnames "specs/drafts/register.xml" (root))))
         (when (and (null *root*) (not (probe-file path)))
@@ -205,7 +205,7 @@
 (defun git-blob (path)
   "The git blob id of PATH's bytes, lowercase hex: SHA-1 of `blob N' NUL
    and the bytes, as git hash-object computes it, with no repository asked.
-   A git-history source names its file by this alone since internal record plan-0083 S7, so
+   A git-history source names its file by this alone since internal record of 2026-11-05 S7, so
    CHECK recomputes it from the file."
   (let* ((n (file-bytes path))
          (bytes (make-array n :element-type '(unsigned-byte 8)))
@@ -235,10 +235,10 @@
    :key :date :status, :title and :date-line (each (ANCHOR TEXT)),
    :retrieval-sha256, :licence, :adopted and :superseded — each (ATTRIBUTE
    STEP DATE), ATTRIBUTE \"by\" or \"recorded-by\" and STEP plan-NNNN#Sn
-   (internal record plan-0080 S6), NIL when absent — and :files — one plist per file, :path
+   (internal record of 2026-11-04 S6), NIL when absent — and :files — one plist per file, :path
    (repository-relative) :form :sha256 :bytes :source-kind, and the
    source's :locator and :blob (a git-history source's PATH and git blob
-   id, internal record plan-0083 S7; NIL where the source has none)."
+   id, internal record of 2026-11-05 S7; NIL where the source has none)."
   (flet ((text-of (e) (normalized (dom:string-value e)))
          (one (e local) (first (elements e local)))
          (step-of (e)
@@ -320,11 +320,11 @@
     (and file (concatenate 'string "specs/" file))))
 
 (defparameter *current-without-html*
-  ;; empty since internal record plan-0083 S5 (2026-11-05): its one line, xforms-20@2026-04-02,
+  ;; empty since internal record of 2026-11-05 S5 (2026-11-05): its one line, xforms-20@2026-04-02,
   ;; went when revision 2857 was adopted with its HTML tracked
   '()
   "Current revisions that may stand WITHOUT their retrieved HTML, as
-   (KEY@DATE . WHY): each adopted before internal record plan-0077 made the HTML part of
+   (KEY@DATE . WHY): each adopted before internal record of 2026-11-01 made the HTML part of
    adoption, with no copy of it held. The list may only shrink. CHECK reds
    an entry here that has gained its HTML or is no longer current, so a
    line cannot outlive what it excuses, and a new adoption cannot be added
@@ -334,7 +334,7 @@
   "Is STEP, plan-NNNN#Sn, a step of an investigation record under ROOT —
    internal record docs/investigations/plan-NNNN-….xml, whose record is plan-NNNN and which
    has <step id=\"Sn\">? The register names the step that adopted a
-   revision, and the record carries the commit (internal record plan-0080 S6); this is what
+   revision, and the record carries the commit (internal record of 2026-11-04 S6); this is what
    holds the name to something that exists."
   (let ((hash (position #\# step)))
     (and hash
@@ -376,7 +376,7 @@
                       name (getf f :path) (and sha (subseq sha 0 16)) bytes
                       (and sha (string/= sha (getf f :sha256)) (subseq (getf f :sha256) 0 16)))
                 ;; 2b. a git-history source names the bytes by their blob
-                ;;     alone (no commit since internal record plan-0083 S7), so the blob is
+                ;;     alone (no commit since internal record of 2026-11-05 S7), so the blob is
                 ;;     recomputed from the file
                 (when (and there (equal (getf f :source-kind) "git-history"))
                   (let ((blob (git-blob path)))
@@ -399,7 +399,7 @@
                                               (string= (getf f :form) "retrieved") (subseq claimed 0 16))
                               "no {xml-fix} sha256 to say"))))))
             ;; 3b. who adopted it, and who superseded it: a step of a record
-            ;; (internal record plan-0080 S6) — a superseded revision names both, a current
+            ;; (internal record of 2026-11-04 S6) — a superseded revision names both, a current
             ;; one only its adoption
             (let ((current-p (string= (getf r :status) "current")))
               (note (and (getf r :adopted) (if current-p (null (getf r :superseded)) (getf r :superseded)))
@@ -439,7 +439,7 @@
             (note (= (length dates) (length (remove-duplicates dates :test #'string=)))
                   "~A revisions have distinct dates (~{~A~^ ~})" key dates)
             ;; 5b. the current revision's retrieved HTML is TRACKED, as
-            ;;     specs/drafts/STEM-YYYYMMDD.html (internal record plan-0077), or the
+            ;;     specs/drafts/STEM-YYYYMMDD.html (internal record of 2026-11-01), or the
             ;;     revision is one *CURRENT-WITHOUT-HTML* names — and an
             ;;     excuse that no longer describes anything reds too
             (dolist (r current)
@@ -516,7 +516,7 @@
   "HEADER, a converted file's {xml-fix} comment, rewritten for a new
    retrieval: the draft's date line OLD-LINE becomes NEW-LINE, `retrieved
    DATE.' RETRIEVED, and `Retrieved file: N bytes, sha256 HEX' BYTES and
-   SHA256 — the three things internal record plan-0073 S2 changed by hand in each header.
+   SHA256 — the three things internal record of 2026-10-31 S2 changed by hand in each header.
    Each must occur exactly once, or this is an error: a header of another
    shape is a person's to rewrite."
   (flet ((once (text regex replacement what)
@@ -538,12 +538,12 @@
                               (root (root)) (continuity t) (stream *standard-output*))
   "ADOPT the newer draft of KEY whose served page is the file HTML, in the
    checkout ROOT (default this system's; a SCRATCH COPY to try it), by the
-   procedure the file header states (internal record plan-0069 R2, internal record plan-0077, internal record plan-0078;
-   built by internal record plan-0080 S6). URL and RETRIEVED (YYYY-MM-DD) are the
+   procedure the file header states (internal record of 2026-10-31 R2, internal record of 2026-11-01, internal record of 2026-11-04;
+   built by internal record of 2026-11-04 S6). URL and RETRIEVED (YYYY-MM-DD) are the
    retrieval's, AT and LAST-MODIFIED (optional) its time and the server's
    Last-Modified for the note; STEP is the plan step adopting it,
    plan-NNNN#Sn, written on the new entry's adopted and on the old one's
-   superseded (never a commit: internal record plan-0073 Q4); ADOPTED is the adoption's
+   superseded (never a commit: internal record of 2026-10-31 Q4); ADOPTED is the adoption's
    date.
 
    In order: (1) specs/STEM.xml moves byte for byte to
@@ -551,11 +551,11 @@
    (spec-convert's CONVERT-FILE, under the document's declared encoding)
    under the old {xml-fix} header rewritten for the new retrieval
    (%RETRIEVAL-HEADER) into specs/STEM.xml; (3) HTML itself is committed
-   beside it as specs/drafts/STEM-NEW.html (internal record plan-0077: the current
+   beside it as specs/drafts/STEM-NEW.html (internal record of 2026-11-01: the current
    revision's retrieved HTML is tracked); (4) the register's current entry
    becomes superseded — its converted file at its drafts/ path, sourced
    from git history by its blob and the PATH it was tracked at, no commit
-   (internal record plan-0083 S7) — and the new current entry is written, its
+   (internal record of 2026-11-05 S7) — and the new current entry is written, its
    title and date line read from the converted document; (5) CHECK runs on
    ROOT; (6) with CONTINUITY, spec-continuity's ADOPTION-REPORT runs over
    every anchor citation of KEY from the previous revision. NEW is the new
@@ -567,7 +567,7 @@
    tools/citation-target-check.lisp now acknowledges, by hand: that table
    is the review queue of what cites the moved draft). It does not
    regenerate a derived table or a grammar: adopting a draft and adopting
-   its engine changes are two acts (internal record plan-0073 H1), and ontology-freshness
+   its engine changes are two acts (internal record of 2026-10-31 H1), and ontology-freshness
    says which tables the new draft moved."
   (unless (find-package "SPEC-CONVERT")
     (load (merge-pathnames "tools/spec-convert.lisp" (asdf:system-source-directory :cl-xml-vocabularies))))
@@ -630,7 +630,7 @@
                        (swap (format nil "<file path=\"~A\" form=\"converted\"" converted)
                              (format nil "<file path=\"~A\" form=\"converted\"" moved))
                        (swap (format nil "<source kind=\"tracked\" locator=\"~A\"/>" converted)
-                             ;; PATH and blob, no commit (internal record plan-0083 S7)
+                             ;; PATH and blob, no commit (internal record of 2026-11-05 S7)
                              (format nil "<source kind=\"git-history\" locator=\"~A\" blob=\"~A\"/>" converted blob))
                        (let* ((a (search "    <adopted " e)) (b (1+ (position #\Newline e :start a))))
                          (setf e (concatenate 'string (subseq e 0 b)
@@ -651,7 +651,7 @@
                              html-path html-sha html-bytes (%xml-text url) retrieved)
                      (format o "~A~%" licence)
                      (format o "    <adopted by=\"~A\" date=\"~A\"/>~%" step adopted)
-                     (format o "    <note>Retrieved ~A~@[ (served with Last-Modified: ~A)~]; the draft's own date line is ~A. The retrieved HTML is tracked as ~A, these bytes as served, while this revision is current (internal record plan-0077). Adopted by ~A through SPEC-DRAFTS:SUPERSEDE.</note>~%"
+                     (format o "    <note>Retrieved ~A~@[ (served with Last-Modified: ~A)~]; the draft's own date line is ~A. The retrieved HTML is tracked as ~A, these bytes as served, while this revision is current (internal record of 2026-11-01). Adopted by ~A through SPEC-DRAFTS:SUPERSEDE.</note>~%"
                              (or at retrieved) last-modified (subseq new-line (- (length new-line) (length (spelled-date new-date))))
                              html-path step)
                      (format o "  </revision>"))))

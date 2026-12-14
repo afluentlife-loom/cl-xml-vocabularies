@@ -2,6 +2,7 @@
 
 (defpackage #:cl-xml-vocabularies/collation
   (:use #:cl)
+  (:local-nicknames (#:host #:cl-xml-vocabularies/host))
   (:export
    ;; Generator
    #:generate-collation-tables

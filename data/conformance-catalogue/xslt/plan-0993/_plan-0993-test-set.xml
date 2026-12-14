@@ -1,0 +1,1270 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0993">
+  <description>internal record of 2026-12-09's text-derived cells (88 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0993-40-feg-by-tree-RD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree RD, group-by: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; every item its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-RD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-composite-RD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree-composite RD: XSLT 4.0 14.1 `Composite grouping keys are equal if they contain the same number of items and the items are pairwise equal'; 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-composite-RD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-streamed-copies-RD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-streamed-copies RD, streamed group-by over grounded copies: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-streamed-copies-RD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-DR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree DR, group-by: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; every item its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-DR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-composite-DR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree-composite DR: XSLT 4.0 14.1 `Composite grouping keys are equal if they contain the same number of items and the items are pairwise equal'; 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-composite-DR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-streamed-copies-DR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-streamed-copies DR, streamed group-by over grounded copies: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-streamed-copies-DR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-RF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree RF, group-by: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; every item its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-RF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-composite-RF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree-composite RF: XSLT 4.0 14.1 `Composite grouping keys are equal if they contain the same number of items and the items are pairwise equal'; 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-composite-RF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-streamed-copies-RF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-streamed-copies RF, streamed group-by over grounded copies: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-streamed-copies-RF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-FR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree FR, group-by: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; every item its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-FR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-composite-FR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree-composite FR: XSLT 4.0 14.1 `Composite grouping keys are equal if they contain the same number of items and the items are pairwise equal'; 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-composite-FR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-streamed-copies-FR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-streamed-copies FR, streamed group-by over grounded copies: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-streamed-copies-FR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-RDF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree RDF, group-by: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; every item its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-RDF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-composite-RDF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree-composite RDF: XSLT 4.0 14.1 `Composite grouping keys are equal if they contain the same number of items and the items are pairwise equal'; 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-composite-RDF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-streamed-copies-RDF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-streamed-copies RDF, streamed group-by over grounded copies: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-streamed-copies-RDF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-RFD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree RFD, group-by: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; every item its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-RFD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-composite-RFD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree-composite RFD: XSLT 4.0 14.1 `Composite grouping keys are equal if they contain the same number of items and the items are pairwise equal'; 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-composite-RFD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-streamed-copies-RFD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-streamed-copies RFD, streamed group-by over grounded copies: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-streamed-copies-RFD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-DRF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree DRF, group-by: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; every item its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-DRF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-composite-DRF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree-composite DRF: XSLT 4.0 14.1 `Composite grouping keys are equal if they contain the same number of items and the items are pairwise equal'; 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-composite-DRF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-streamed-copies-DRF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-streamed-copies DRF, streamed group-by over grounded copies: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-streamed-copies-DRF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-DFR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree DFR, group-by: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; every item its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-DFR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-composite-DFR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree-composite DFR: XSLT 4.0 14.1 `Composite grouping keys are equal if they contain the same number of items and the items are pairwise equal'; 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-composite-DFR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-streamed-copies-DFR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-streamed-copies DFR, streamed group-by over grounded copies: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-streamed-copies-DFR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-FRD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree FRD, group-by: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; every item its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-FRD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-composite-FRD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree-composite FRD: XSLT 4.0 14.1 `Composite grouping keys are equal if they contain the same number of items and the items are pairwise equal'; 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-composite-FRD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-streamed-copies-FRD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-streamed-copies FRD, streamed group-by over grounded copies: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-streamed-copies-FRD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-FDR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree FDR, group-by: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; every item its own group; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-FDR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-tree-composite-FDR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-tree-composite FDR: XSLT 4.0 14.1 `Composite grouping keys are equal if they contain the same number of items and the items are pairwise equal'; 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-tree-composite-FDR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-by-streamed-copies-FDR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-by-streamed-copies FDR, streamed group-by over grounded copies: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-by-streamed-copies-FDR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-RD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree RD: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; no item the same as its preceding item; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-RD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-composite-RD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree-composite RD: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-composite-RD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-RD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed RD, over streamed nodes: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-RD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-composite-RD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed-composite RD: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-composite-RD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-DR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree DR: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; no item the same as its preceding item; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-DR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-composite-DR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree-composite DR: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-composite-DR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-DR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed DR, over streamed nodes: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-DR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-composite-DR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed-composite DR: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-composite-DR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-RF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree RF: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; no item the same as its preceding item; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-RF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-composite-RF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree-composite RF: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-composite-RF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-RF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed RF, over streamed nodes: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-RF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-composite-RF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed-composite RF: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-composite-RF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-FR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree FR: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; no item the same as its preceding item; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-FR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-composite-FR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree-composite FR: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-composite-FR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-FR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed FR, over streamed nodes: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-FR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-composite-FR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed-composite FR: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-composite-FR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-RDF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree RDF: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; no item the same as its preceding item; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-RDF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-composite-RDF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree-composite RDF: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-composite-RDF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-RDF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed RDF, over streamed nodes: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-RDF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-composite-RDF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed-composite RDF: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-composite-RDF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-RFD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree RFD: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; no item the same as its preceding item; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-RFD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-composite-RFD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree-composite RFD: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-composite-RFD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-RFD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed RFD, over streamed nodes: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-RFD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-composite-RFD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed-composite RFD: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-composite-RFD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-DRF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree DRF: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; no item the same as its preceding item; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-DRF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-composite-DRF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree-composite DRF: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-composite-DRF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-DRF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed DRF, over streamed nodes: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-DRF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-composite-DRF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed-composite DRF: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-composite-DRF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-DFR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree DFR: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; no item the same as its preceding item; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-DFR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-composite-DFR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree-composite DFR: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-composite-DFR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-DFR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed DFR, over streamed nodes: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-DFR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-composite-DFR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed-composite DFR: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-composite-DFR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-FRD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree FRD: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; no item the same as its preceding item; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-FRD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-composite-FRD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree-composite FRD: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-composite-FRD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-FRD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed FRD, over streamed nodes: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-FRD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-composite-FRD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed-composite FRD: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-composite-FRD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-FDR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree FDR: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; no item the same as its preceding item; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-FDR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-tree-composite-FDR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-tree-composite FDR: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-tree-composite-FDR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-FDR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed FDR, over streamed nodes: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-FDR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-streamed-composite-FDR" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-streamed-composite FDR: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-streamed-composite-FDR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][1][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-key-tree-RDF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values spec:xslt-40#func-current-grouping-key">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-key-tree RDF (internal record of 2026-12-09's four): 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; each group's key its one item's; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-key-tree-RDF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1:R][1:D][1:F]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-key-streamed-RDF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values spec:xslt-40#func-current-grouping-key">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-key-streamed RDF: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-key-streamed-RDF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1:R][1:D][1:F]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-key-tree-RFD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values spec:xslt-40#func-current-grouping-key">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-key-tree RFD (internal record of 2026-12-09's four): 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; each group's key its one item's; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-key-tree-RFD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1:R][1:F][1:D]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-key-streamed-RFD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values spec:xslt-40#func-current-grouping-key">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-key-streamed RFD: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-key-streamed-RFD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1:R][1:F][1:D]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-key-tree-DRF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values spec:xslt-40#func-current-grouping-key">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-key-tree DRF (internal record of 2026-12-09's four): 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; each group's key its one item's; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-key-tree-DRF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1:D][1:R][1:F]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-key-streamed-DRF" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values spec:xslt-40#func-current-grouping-key">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-key-streamed DRF: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-key-streamed-DRF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1:D][1:R][1:F]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-key-tree-FRD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values spec:xslt-40#func-current-grouping-key">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-key-tree FRD (internal record of 2026-12-09's four): 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; each group's key its one item's; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-key-tree-FRD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1:F][1:R][1:D]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-feg-adjacent-key-streamed-FRD" ccx:spec-anchor="spec:xslt-40#xsl-for-each-group spec:xslt-40#incompatibilities spec:fn-40#func-distinct-values spec:xslt-40#func-current-grouping-key">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp feg-adjacent-key-streamed FRD: 4.0: XSLT 4.0 14.1 `Atomic grouping keys are compared using the rules of the distinct-values function'; F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals'; R, D, F pairwise unequal; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-feg-adjacent-key-streamed-FRD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1:F][1:R][1:D]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xslt-distinct-values-RD" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xslt-distinct-values RD: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-xslt-distinct-values-RD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>R D</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xslt-distinct-values-DR" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xslt-distinct-values DR: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-xslt-distinct-values-DR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>D R</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xslt-distinct-values-RF" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xslt-distinct-values RF: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-xslt-distinct-values-RF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>R F</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xslt-distinct-values-FR" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xslt-distinct-values FR: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-xslt-distinct-values-FR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>F R</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xslt-distinct-values-RDF" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xslt-distinct-values RDF: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-xslt-distinct-values-RDF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>R D F</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xslt-distinct-values-RFD" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xslt-distinct-values RFD: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-xslt-distinct-values-RFD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>R F D</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xslt-distinct-values-DRF" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xslt-distinct-values DRF: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-xslt-distinct-values-DRF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>D R F</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xslt-distinct-values-DFR" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xslt-distinct-values DFR: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-xslt-distinct-values-DFR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>D F R</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xslt-distinct-values-FRD" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xslt-distinct-values FRD: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-xslt-distinct-values-FRD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>F R D</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0993-40-xslt-distinct-values-FDR" ccx:spec-anchor="spec:fn-40#func-distinct-values">
+    <description>internal record of 2026-12-09: internal record of 2026-12-09 cells.lisp xslt-distinct-values FDR: F&amp;O 4.0 fn:distinct-values `values of different numeric types are converted to unlimited-precision decimals' and `The items that are returned appear in the order of their first appearance'; R, D, F pairwise unequal, every item kept; cl=meets</description>
+    <created by="plan-0993" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT40+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0993-40-xslt-distinct-values-FDR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>F D R</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

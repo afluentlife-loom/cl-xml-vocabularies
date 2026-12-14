@@ -1,6 +1,6 @@
 ;;;; tools/port-citations.lisp — do the sections a port cites exist?
-;;;; A port's citations judged by the engine's own judge (internal record plan-0716,
-;;;; decision 1226).
+;;;; A port's citations judged by the engine's own judge (internal record of 2026-12-03,
+;;;; decision of 2026-12-02).
 ;;;;
 ;;;; USAGE — a port's step runs it (its tools/citations.sh), development
 ;;;; time only:
@@ -535,7 +535,7 @@
 
 (defparameter +table-header+
   "# docs/citations.tsv — what this port's sources cite, and that it is there
-# (cl internal record plan-0716, decision 1226). One row a cited section or quotation, judged by
+# (cl internal record of 2026-12-03, decision of 2026-12-02). One row a cited section or quotation, judged by
 # the Common Lisp engine's own judge over its copies of the specifications.
 # tools/citations.sh writes it and checks it; tools/citations.tsv says what a
 # bare number means and which engine commit judges. Tab-separated:

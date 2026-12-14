@@ -9,7 +9,7 @@
 ;;;; outside this tree (clgrep and the structure editors are ai-interact-mcp's
 ;;;; own). :counts (FILE FUNCTION) names the function whose DOCSTRING states
 ;;;; the unit the instrument's answer counts, in a paragraph beginning
-;;;; "Unit:" (internal record plan-0170; decision 194): the page quotes it, never this table.
+;;;; "Unit:" (internal record of 2026-11-10; decision of 2026-11-10): the page quotes it, never this table.
 ;;;; A FILE "aim:PATH" is PATH in ai-interact-mcp's source.
 
 ((:name "clgrep" :file nil :package "AI-INTERACT-MCP/CL-MCP/UTILS/CLGREP" :prefix nil
@@ -23,7 +23,7 @@
  (:name "code-graph" :file "tools/code-graph.lisp" :package "CODE-GRAPH" :prefix "cg"
   :shapes (:callers)
   :use "Who calls F; what breaks if F changes (callers, impact, reaches)? Run (cg:impact \"FN\") before any risky refactor."
-  :not "Strings and comments (clgrep). A FUNCALL of a looked-up function is seen only when its registry is declared (cg:*registries*; a run-time hook through what src/ binds it to, cg:hook-bindings; cg:undeclared-dispatch-sites lists the rest), and a reach takes every branch, run or not."
+  :not "Strings and comments (clgrep). A FUNCALL of a looked-up function is seen only when its registry is declared (cg:*registries*; a run-time hook through what src/ binds it to, cg:hook-bindings; cg:undeclared-dispatch-sites lists the rest), and a reach takes every branch, run or not. A tools/ file's functions are nodes only when cg:*extra-project-packages* names its package around (cg:build); a constant-name FIND-SYMBOL call into one is then a dispatch edge, in cg:callers' second value."
   :load "(asdf:load-system \"cl-xml-vocabularies/code-tools\") then (cg:build) after loading the code to analyse."
   :load-form "(asdf:load-system \"cl-xml-vocabularies/code-tools\")"
   :call "(cg:impact \"FN\")"
@@ -68,6 +68,20 @@
   :load-form "(progn (asdf:load-system \"cl-xml-vocabularies/impl\") (load (merge-pathnames \"tools/spec-queries.lisp\" (asdf:system-source-directory \"cl-xml-vocabularies\"))))"
   :call "(spec-queries:query :error-definition :xslt-30 :code \"XTSE0265\")"
   :counts ("tools/spec-queries.lisp" "QUERY"))
+ (:name "sbcl-dependence" :file "tools/sbcl-dependence.lisp" :package "CL-XML-VOCABULARIES/SBCL-DEPENDENCE" :prefix "sbcl-dependence"
+  :use "Where does the code reach into SBCL, and what would an SBCL upgrade touch: the census's names by concern (memory, float bits, the control stack …), by file (directly or through the facade, src/host/facade.lisp), by tier (internal, extension, contrib), by name, or through the facade; and which SBCL versions and platforms the census has been checked against (docs/sbcl-dependence.md's summary and matrix)."
+  :not "What an internal name touches inside SBCL (the architecture guide, docs/sbcl-architecture/, part 6); names that are not SBCL's (code-graph, clgrep); whether a name's behaviour changed in a new SBCL (the gate, the upgrade's step 4)."
+  :load "(load \"tools/sbcl-dependence.lisp\") in any SBCL; nothing of the engine is needed."
+  :load-form "(load (merge-pathnames \"tools/sbcl-dependence.lisp\" (asdf:system-source-directory \"cl-xml-vocabularies\")))"
+  :call "(sbcl-dependence:query :concern :memory :stream t)"
+  :counts ("tools/sbcl-dependence.lisp" "QUERY"))
+ (:name "decision-trace" :file "tools/decision-trace.lisp" :package "DECISION-TRACE" :prefix "decision-trace"
+  :use "What did decision N change — the plans, commits, files and forms that carry it out, each with how it was reached (a Decision: trailer, a Reason naming the decision, the register's own followed commits, a message naming it, a plan the row names) — and which decisions explain this line or form (git blame or the edit notes -> commit -> its trailers and plan -> the register). A decision that calls for no change (a no, a keep, a rule, a publication choice) says so explicitly. The register's rows with their computed `carried out by': docs/decisions/carried-out.md (WRITE-VIEW, private, untracked)."
+  :not "Whether a decision is right, or what it says (docs/decisions/register.xml, register.md); decisions no plan, trailer or message reaches (a plan's commits are all of the plan's: a plan carrying out two decisions answers both until Decision: trailers tell them apart); history before the edit notes for forms (use DECISIONS-AT on a line)."
+  :load "(load \"tools/decision-trace.lisp\") in any SBCL with ASDF finding cl-xml-vocabularies and git on PATH; nothing of the engine is needed."
+  :load-form "(load (merge-pathnames \"tools/decision-trace.lisp\" (asdf:system-source-directory \"cl-xml-vocabularies\")))"
+  :call "(decision-trace:report 1745)"
+  :counts ("tools/decision-trace.lisp" "CHANGES"))
  (:name "structure-editors" :file nil :package "AI-INTERACT-MCP" :prefix nil
   :surface "the lisp-patch-form / lisp-edit-form / lisp-outline MCP tools"
   :shapes (:edit)

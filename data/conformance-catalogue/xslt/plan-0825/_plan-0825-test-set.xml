@@ -1,0 +1,912 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0825">
+  <description>internal record of 2026-12-06's text-derived cells (62 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0825-F1-fn-undeclared" ccx:spec-anchor="spec:xslt-30#static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F1-fn-undeclared (internal record of 2026-12-06 line 8); expected as its cells give it: XPST0081</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F1-fn-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0081"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F2-fn-standard" ccx:spec-anchor="spec:xslt-30#static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F2-fn-standard (internal record of 2026-12-06 line 9); expected as its cells give it: VALUE 1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F2-fn-standard.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F3-fn-elsewhere-no-function" ccx:spec-anchor="spec:xslt-30#static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F3-fn-elsewhere-no-function (internal record of 2026-12-06 line 10); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F3-fn-elsewhere-no-function.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F4-fn-elsewhere-user-function" ccx:spec-anchor="spec:xslt-30#static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F4-fn-elsewhere-user-function (internal record of 2026-12-06 line 11); expected as its cells give it: VALUE U1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F4-fn-elsewhere-user-function.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>U1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F5-fn-elsewhere-unprefixed" ccx:spec-anchor="spec:xslt-30#static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F5-fn-elsewhere-unprefixed (internal record of 2026-12-06 line 12); expected as its cells give it: VALUE 1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F5-fn-elsewhere-unprefixed.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F6-fn-elsewhere-named-ref" ccx:spec-anchor="spec:xslt-30#static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F6-fn-elsewhere-named-ref (internal record of 2026-12-06 line 13); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F6-fn-elsewhere-named-ref.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F7-fn-elsewhere-partial" ccx:spec-anchor="spec:xslt-30#static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F7-fn-elsewhere-partial (internal record of 2026-12-06 line 14); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F7-fn-elsewhere-partial.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F8-fn-elsewhere-head-shortcut" ccx:spec-anchor="spec:xslt-30#static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F8-fn-elsewhere-head-shortcut (internal record of 2026-12-06 line 15); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F8-fn-elsewhere-head-shortcut.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F9-math-elsewhere" ccx:spec-anchor="spec:xslt-30#static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F9-math-elsewhere (internal record of 2026-12-06 line 16); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F9-math-elsewhere.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F10-fn-bound-to-array-head" ccx:spec-anchor="spec:xslt-30#static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F10-fn-bound-to-array-head (internal record of 2026-12-06 line 17); expected as its cells give it: XPTY0004</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F10-fn-bound-to-array-head.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F11-fn-elsewhere-unevaluated" ccx:spec-anchor="spec:xslt-30#static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F11-fn-elsewhere-unevaluated (internal record of 2026-12-06 line 18); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F11-fn-elsewhere-unevaluated.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F12-unknown-standard-unevaluated" ccx:spec-anchor="spec:xslt-30#static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F12-unknown-standard-unevaluated (internal record of 2026-12-06 line 19); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F12-unknown-standard-unevaluated.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F1e-fn-undeclared" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F1e-fn-undeclared (internal record of 2026-12-06 line 20); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F1e-fn-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F2e-fn-standard" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F2e-fn-standard (internal record of 2026-12-06 line 21); expected as its cells give it: VALUE 1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F2e-fn-standard.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F3e-fn-elsewhere-no-function" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F3e-fn-elsewhere-no-function (internal record of 2026-12-06 line 22); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F3e-fn-elsewhere-no-function.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F4e-fn-elsewhere-user-function" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F4e-fn-elsewhere-user-function (internal record of 2026-12-06 line 23); expected as its cells give it: VALUE U1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F4e-fn-elsewhere-user-function.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>U1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F5e-fn-elsewhere-unprefixed" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F5e-fn-elsewhere-unprefixed (internal record of 2026-12-06 line 24); expected as its cells give it: VALUE 1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F5e-fn-elsewhere-unprefixed.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F6e-fn-elsewhere-named-ref" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F6e-fn-elsewhere-named-ref (internal record of 2026-12-06 line 25); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F6e-fn-elsewhere-named-ref.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F7e-fn-elsewhere-partial" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F7e-fn-elsewhere-partial (internal record of 2026-12-06 line 26); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F7e-fn-elsewhere-partial.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F8e-fn-elsewhere-head-shortcut" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F8e-fn-elsewhere-head-shortcut (internal record of 2026-12-06 line 27); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F8e-fn-elsewhere-head-shortcut.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F9e-math-elsewhere" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F9e-math-elsewhere (internal record of 2026-12-06 line 28); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F9e-math-elsewhere.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F10e-fn-bound-to-array-head" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F10e-fn-bound-to-array-head (internal record of 2026-12-06 line 29); expected as its cells give it: XPTY0004</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F10e-fn-bound-to-array-head.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F11e-fn-elsewhere-unevaluated" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F11e-fn-elsewhere-unevaluated (internal record of 2026-12-06 line 30); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F11e-fn-elsewhere-unevaluated.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F12e-unknown-standard-unevaluated" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F12e-unknown-standard-unevaluated (internal record of 2026-12-06 line 31); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F12e-unknown-standard-unevaluated.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F3n-fn-elsewhere-by-namespace-context" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F3n-fn-elsewhere-by-namespace-context (internal record of 2026-12-06 line 32); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F3n-fn-elsewhere-by-namespace-context.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-F2n-fn-standard-by-namespace-context" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate F2n-fn-standard-by-namespace-context (internal record of 2026-12-06 line 33); expected as its cells give it: VALUE 1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-F2n-fn-standard-by-namespace-context.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-lookup-undeclared" ccx:spec-anchor="spec:xslt-30#function-lookup">
+    <description>internal record of 2026-12-06's catalogue candidate V-lookup-undeclared (internal record of 2026-12-06 line 61); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-lookup-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-available-undeclared" ccx:spec-anchor="spec:xslt-30#func-function-available">
+    <description>internal record of 2026-12-06's catalogue candidate V-available-undeclared (internal record of 2026-12-06 line 62); expected as its cells give it: VALUE true</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-available-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-call-undeclared" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate V-call-undeclared (internal record of 2026-12-06 line 63); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-call-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-evaluate-undeclared" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate V-evaluate-undeclared (internal record of 2026-12-06 line 64); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-evaluate-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-initial-function-undeclared" ccx:spec-anchor="spec:xslt-30#invoking-initial-function">
+    <description>internal record of 2026-12-06's catalogue candidate V-initial-function-undeclared (internal record of 2026-12-06 line 65); expected as its cells give it: XTDE0041</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-initial-function-undeclared.xsl"/>
+      <initial-function xmlns:ccf="urn:p" name="ccf:f">
+        <param select="0"/>
+      </initial-function>
+    </test>
+    <result>
+      <error code="XTDE0041"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-fn-transform-undeclared" ccx:spec-anchor="spec:fn-31#func-transform">
+    <description>internal record of 2026-12-06's catalogue candidate V-fn-transform-undeclared (internal record of 2026-12-06 line 66); expected as its cells give it: XTDE0041|FOXT0003</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-fn-transform-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="XTDE0041"/><error code="FOXT0003"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-use-package-undeclared" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-use-package-undeclared (internal record of 2026-12-06 line 67); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-081672fc50f8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0825-V-use-package-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-lookup-public" ccx:spec-anchor="spec:xslt-30#function-lookup">
+    <description>internal record of 2026-12-06's catalogue candidate V-lookup-public (internal record of 2026-12-06 line 68); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-lookup-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-available-public" ccx:spec-anchor="spec:xslt-30#func-function-available">
+    <description>internal record of 2026-12-06's catalogue candidate V-available-public (internal record of 2026-12-06 line 69); expected as its cells give it: VALUE true</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-available-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-call-public" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate V-call-public (internal record of 2026-12-06 line 70); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-call-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-evaluate-public" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate V-evaluate-public (internal record of 2026-12-06 line 71); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-evaluate-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-initial-function-public" ccx:spec-anchor="spec:xslt-30#invoking-initial-function">
+    <description>internal record of 2026-12-06's catalogue candidate V-initial-function-public (internal record of 2026-12-06 line 72); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-initial-function-public.xsl"/>
+      <initial-function xmlns:ccf="urn:p" name="ccf:f">
+        <param select="0"/>
+      </initial-function>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-fn-transform-public" ccx:spec-anchor="spec:fn-31#func-transform">
+    <description>internal record of 2026-12-06's catalogue candidate V-fn-transform-public (internal record of 2026-12-06 line 73); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-fn-transform-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-use-package-public" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-use-package-public (internal record of 2026-12-06 line 74); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-1340157d67b5.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0825-V-use-package-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-lookup-private" ccx:spec-anchor="spec:xslt-30#function-lookup">
+    <description>internal record of 2026-12-06's catalogue candidate V-lookup-private (internal record of 2026-12-06 line 75); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-lookup-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-available-private" ccx:spec-anchor="spec:xslt-30#func-function-available">
+    <description>internal record of 2026-12-06's catalogue candidate V-available-private (internal record of 2026-12-06 line 76); expected as its cells give it: VALUE true</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-available-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-call-private" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate V-call-private (internal record of 2026-12-06 line 77); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-call-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-evaluate-private" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate V-evaluate-private (internal record of 2026-12-06 line 78); expected as its cells give it: XTDE3160</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-evaluate-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE3160"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-initial-function-private" ccx:spec-anchor="spec:xslt-30#invoking-initial-function">
+    <description>internal record of 2026-12-06's catalogue candidate V-initial-function-private (internal record of 2026-12-06 line 79); expected as its cells give it: XTDE0041</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-initial-function-private.xsl"/>
+      <initial-function xmlns:ccf="urn:p" name="ccf:f">
+        <param select="0"/>
+      </initial-function>
+    </test>
+    <result>
+      <error code="XTDE0041"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-fn-transform-private" ccx:spec-anchor="spec:fn-31#func-transform">
+    <description>internal record of 2026-12-06's catalogue candidate V-fn-transform-private (internal record of 2026-12-06 line 80); expected as its cells give it: XTDE0041|FOXT0003</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-fn-transform-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="XTDE0041"/><error code="FOXT0003"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-use-package-private" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-use-package-private (internal record of 2026-12-06 line 81); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-afaa01ec7698.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0825-V-use-package-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-lookup-final" ccx:spec-anchor="spec:xslt-30#function-lookup">
+    <description>internal record of 2026-12-06's catalogue candidate V-lookup-final (internal record of 2026-12-06 line 82); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-lookup-final.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-available-final" ccx:spec-anchor="spec:xslt-30#func-function-available">
+    <description>internal record of 2026-12-06's catalogue candidate V-available-final (internal record of 2026-12-06 line 83); expected as its cells give it: VALUE true</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-available-final.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>true</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-call-final" ccx:spec-anchor="spec:xslt-30#visibility">
+    <description>internal record of 2026-12-06's catalogue candidate V-call-final (internal record of 2026-12-06 line 84); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-call-final.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-evaluate-final" ccx:spec-anchor="spec:xslt-30#evaluate-static-context">
+    <description>internal record of 2026-12-06's catalogue candidate V-evaluate-final (internal record of 2026-12-06 line 85); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-evaluate-final.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-initial-function-final" ccx:spec-anchor="spec:xslt-30#invoking-initial-function">
+    <description>internal record of 2026-12-06's catalogue candidate V-initial-function-final (internal record of 2026-12-06 line 86); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-initial-function-final.xsl"/>
+      <initial-function xmlns:ccf="urn:p" name="ccf:f">
+        <param select="0"/>
+      </initial-function>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-fn-transform-final" ccx:spec-anchor="spec:fn-31#func-transform">
+    <description>internal record of 2026-12-06's catalogue candidate V-fn-transform-final (internal record of 2026-12-06 line 87); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0825-V-fn-transform-final.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-use-package-final" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-use-package-final (internal record of 2026-12-06 line 88); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-e73ce0b2b004.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0825-V-use-package-final.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-initial-function-package-undeclared" ccx:spec-anchor="spec:xslt-30#invoking-initial-function">
+    <description>internal record of 2026-12-06's catalogue candidate V-initial-function-package-undeclared (internal record of 2026-12-06 line 89); expected as its cells give it: XTDE0041</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0825-V-initial-function-package-undeclared.xsl"/>
+      <initial-function xmlns:ccf="urn:p" name="ccf:f">
+        <param select="0"/>
+      </initial-function>
+    </test>
+    <result>
+      <error code="XTDE0041"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-initial-function-package-exposed-public" ccx:spec-anchor="spec:xslt-30#invoking-initial-function">
+    <description>internal record of 2026-12-06's catalogue candidate V-initial-function-package-exposed-public (internal record of 2026-12-06 line 90); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0825-V-initial-function-package-exposed-public.xsl"/>
+      <initial-function xmlns:ccf="urn:p" name="ccf:f">
+        <param select="0"/>
+      </initial-function>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-initial-function-package-public-exposed-private" ccx:spec-anchor="spec:xslt-30#invoking-initial-function">
+    <description>internal record of 2026-12-06's catalogue candidate V-initial-function-package-public-exposed-private (internal record of 2026-12-06 line 91); expected as its cells give it: XTDE0041</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0825-V-initial-function-package-public-exposed-private.xsl"/>
+      <initial-function xmlns:ccf="urn:p" name="ccf:f">
+        <param select="0"/>
+      </initial-function>
+    </test>
+    <result>
+      <error code="XTDE0041"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-initial-function-package-wildcard-public" ccx:spec-anchor="spec:xslt-30#invoking-initial-function">
+    <description>internal record of 2026-12-06's catalogue candidate V-initial-function-package-wildcard-public (internal record of 2026-12-06 line 92); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0825-V-initial-function-package-wildcard-public.xsl"/>
+      <initial-function xmlns:ccf="urn:p" name="ccf:f">
+        <param select="0"/>
+      </initial-function>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-use-package-included-stylesheet-undeclared" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-use-package-included-stylesheet-undeclared (internal record of 2026-12-06 line 93); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-87b9101a7aeb.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0825-V-use-package-included-stylesheet-undeclared.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-use-package-included-stylesheet-public" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-use-package-included-stylesheet-public (internal record of 2026-12-06 line 94); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-f9803cddb96c.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0825-V-use-package-included-stylesheet-public.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-use-package-included-stylesheet-private" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-use-package-included-stylesheet-private (internal record of 2026-12-06 line 95); expected as its cells give it: XPST0017</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-d9d4471d13f8.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0825-V-use-package-included-stylesheet-private.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPST0017"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0825-V-use-package-included-stylesheet-final" ccx:spec-anchor="spec:xslt-30#accepting-components">
+    <description>internal record of 2026-12-06's catalogue candidate V-use-package-included-stylesheet-final (internal record of 2026-12-06 line 96); expected as its cells give it: VALUE P1</description>
+    <created by="plan-0825" on="2026-12-06"/>
+    <environment>
+      <package role="secondary" file="pkg-556194d7a83e.xsl" uri="urn:p" package-version="1.0.0"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <package role="principal" file="plan-0825-V-use-package-included-stylesheet-final.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>P1</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

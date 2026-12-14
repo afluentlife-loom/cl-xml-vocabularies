@@ -1,4 +1,4 @@
-;;;; xforms/test/xsc6-scene-player.lisp — XSC6 (internal record plan-0254 H7, 2026-11-15): the
+;;;; xforms/test/xsc6-scene-player.lisp — XSC6 (internal record of 2026-11-15 H7, 2026-11-15): the
 ;;;; HEADLESS scene player (scene-player.lisp). It folds every golden set to
 ;;;; the trees XSC1's independent player and the Swift player hold, refuses a
 ;;;; gap or a bad op whole, answers XPath over its tree, and joined to a
@@ -8,7 +8,7 @@
 (in-package #:cl-xml-vocabularies-xforms/test)
 
 (defun xsc6-lines (name)
-  "The lines of internal record plan-0250's or internal record plan-0254's file NAME (\"internal record plan-0254/golden-folds.txt\")."
+  "The lines of internal record of 2026-11-14's or internal record of 2026-11-15's file NAME (\"internal record of 2026-11-15/golden-folds.txt\")."
   (remove "" (uiop:split-string
               (uiop:read-file-string
                (asdf:system-relative-pathname "cl-xml-vocabularies-xforms" (format nil "../docs/investigations/~a" name))
@@ -55,15 +55,15 @@
                               (cl-ppcre:regex-replace-all " s:label=\"[^\"]*\"" text "") ""))
 
 (defun xsc6-label-pins ()
-  "H8 (internal record plan-0254; David, 2026-11-15: \"Yes, add s:label\")."
+  "H8 (internal record of 2026-11-15; David, 2026-11-15: \"Yes, add s:label\")."
   (let* ((golden (uiop:read-file-string (asdf:system-relative-pathname "cl-xml-vocabularies-xforms" "../docs/investigations/plan-0250/golden-frames.txt")
                                         :external-format :utf-8))
          (sha (lambda (s) (string-downcase (ironclad:byte-array-to-hex-string
                                             (ironclad:digest-sequence :sha256 (babel:string-to-octets s :encoding :utf-8)))))))
-    (check "xsc6 H8: the golden frames with s:label taken out are internal record plan-0250's, byte for byte (dc9d533a…b304)"
+    (check "xsc6 H8: the golden frames with s:label taken out are internal record of 2026-11-14's, byte for byte (dc9d533a…b304)"
            "dc9d533a827ab5148853f4e6d70b013fca378294d8d73871ea02207e9263b304"
            (funcall sha (xsc6-strip-labels golden)))
-    (check "xsc6 H8 (planted): the golden frames as they are now are not internal record plan-0250's"
+    (check "xsc6 H8 (planted): the golden frames as they are now are not internal record of 2026-11-14's"
            nil (string= (funcall sha golden) "dc9d533a827ab5148853f4e6d70b013fca378294d8d73871ea02207e9263b304")))
   (let* ((fm (xf:make-form-model (xsc1-parse (uiop:read-file-string (asdf:system-relative-pathname "cl-xml-vocabularies-xforms" "data/address.xhtml")))))
          (s (xf:make-scene-session fm))
@@ -87,7 +87,7 @@
              :test #'equal))))
 
 (defun xsc6-slice-pins ()
-  "internal record plan-0261 (David, 2026-11-15: \"Yes, both steps\"): s:live reaches a
+  "internal record of 2026-11-15 (David, 2026-11-15: \"Yes, both steps\"): s:live reaches a
    frame, and a live drag's dependency slice is derived from the form alone."
   (let* ((inv (asdf:system-relative-pathname "cl-xml-vocabularies-xforms" "../docs/investigations/"))
          (producer (lambda (rel)
@@ -98,47 +98,47 @@
          (plain (funcall producer "plan-0235/node-graph-scene.xml"))
          (live-frame (xf:scene-first-frame live))
          (plain-frame (xf:scene-first-frame plain)))
-    (check "xsc6 internal record plan-0261 S1: s:live reaches each node item of the live form's first frame, and only there"
+    (check "xsc6 internal record of 2026-11-15 S1: s:live reaches each node item of the live form's first frame, and only there"
            '(2 nil t)
            (list (cl-ppcre:count-matches "s:live=\"drag\"" live-frame)
                  (and (search "s:live" plain-frame) t)
                  (string= plain-frame (cl-ppcre:regex-replace-all " s:live=\"drag\"" live-frame "")))
            :test #'equal)
-    (check "xsc6 internal record plan-0261 S1: the live frame is valid against scene-delta.rnc; planted, an s:live naming no gesture it allows is not"
+    (check "xsc6 internal record of 2026-11-15 S1: the live frame is valid against scene-delta.rnc; planted, an s:live naming no gesture it allows is not"
            '(t nil)
            (list (and (xsc1-valid-p live-frame) t)
                  (and (xsc1-valid-p (cl-ppcre:regex-replace "s:live=\"drag\"" live-frame "s:live=\"tap\"")) t))
            :test #'equal)
     (let* ((slice (xsc1-parse (xf:scene-drag-slice live)))
            (q (lambda (path) (xc-xpath-strings (format nil "(~a) ! string(.)" path) slice))))
-      (check "xsc6 internal record plan-0261 H3: the live form's slice ships the layout and graph instances, both nodes' writes, six reads (each node's transform, the edge's four endpoints), nothing refused"
+      (check "xsc6 internal record of 2026-11-15 H3: the live form's slice ships the layout and graph instances, both nodes' writes, six reads (each node's transform, the edge's four endpoints), nothing refused"
              '(("graph" "layout") ("nodes~i2~e1" "nodes~i3~e1") 6 0)
              (list (funcall q "/*/*[local-name()='instance']/@id")
                    (sort (funcall q "/*/*[local-name()='write']/@item") #'string<)
                    (length (funcall q "/*/*[local-name()='read']"))
                    (length (funcall q "/*/*[local-name()='refused']")))
              :test #'equal)
-      (check "xsc6 internal record plan-0261 H3: an edge end's expression, its instance() a variable, read with its dep as context"
+      (check "xsc6 internal record of 2026-11-15 H3: an edge end's expression, its instance() a variable, read with its dep as context"
              '("$instance-layout/pos[@of = current()/../@name]/@x + 120" "graph" "*[1]/*[1]")
              (append (funcall q "/*/*[local-name()='read'][@name='x1']/*")
                      (funcall q "/*/*[local-name()='read'][@name='x1']/@context-instance")
                      (funcall q "/*/*[local-name()='read'][@name='x1']/@context"))
              :test #'equal)
-      (check "xsc6 internal record plan-0261 H3: a write's setvalue, event() a variable"
+      (check "xsc6 internal record of 2026-11-15 H3: a write's setvalue, event() a variable"
              '("$instance-layout/pos[@of = $event-item/@name]/@x" "$event-x")
              (append (funcall q "(/*/*[local-name()='write'])[1]/*[1]/@ref")
                      (funcall q "(/*/*[local-name()='write'])[1]/*[1]/@value"))
              :test #'equal))
-    (check "xsc6 internal record plan-0261 H3 (planted): any other XForms function refuses; a plain XPath call does not"
+    (check "xsc6 internal record of 2026-11-15 H3 (planted): any other XForms function refuses; a plain XPath call does not"
            '("index" nil)
            (list (nth-value 2 (xf::slice-rewrite "instance('a')/x[index('r')]"))
                  (nth-value 2 (xf::slice-rewrite "count(instance('a')/x) + string-length('index')")))
            :test #'equal)))
 
 (defun xsc6-slider-pins ()
-  "internal record plan-0262 S1 (David, 2026-11-16: bespoke controls): the vertical labelled
+  "internal record of 2026-11-16 S1 (David, 2026-11-16: bespoke controls): the vertical labelled
    slider, an xf:range with an SVG face. Its group carries the range's
-   semantics (H2), its hit strip a live PlaneSensor line sensor (internal record plan-0572:
+   semantics (H2), its hit strip a live PlaneSensor line sensor (internal record of 2026-11-26:
    s:track retired), and the sensor's slice is derived from the form alone;
    XForms's min, max and avg refuse."
   (let* ((form (lambda (plan)
@@ -149,27 +149,27 @@
                                                         :substrate (xsc1-parse (xf:scene-substrate-to-string source)))))
          (p (funcall make (funcall form "plan-0572")))
          (frame (xf:scene-first-frame p)))
-    (check "xsc6 internal record plan-0262 H2: the range's group carries its label and s:range \"0 100 5\"; the strip a live line sensor (internal record plan-0572) and, DEPRECATED, the live s:track it is read as (internal record plan-0583)"
+    (check "xsc6 internal record of 2026-11-16 H2: the range's group carries its label and s:range \"0 100 5\"; the strip a live line sensor (internal record of 2026-11-26) and, DEPRECATED, the live s:track it is read as (internal record of 2026-11-26)"
            '(1 1 1 1)
            (list (cl-ppcre:count-matches "s:key=\"level\" s:label=\"Level\" s:range=\"0 100 5\"" frame)
                  (cl-ppcre:count-matches "<insert parent=\"level~e12\"><s:PlaneSensor s:ending=\"set-level\" s:id=\"level~e13\" s:live=\"true\" s:maxPosition=\"0 200\" s:minPosition=\"0 0\"/></insert>" frame)
                  (cl-ppcre:count-matches "s:range=" frame)
                  (cl-ppcre:count-matches "s:id=\"level~e12\" s:live=\"track\" s:track=\"set-level\"" frame))
            :test #'equal)
-    (check "xsc6 internal record plan-0262 (internal record plan-0546 H3): a control with its own face emits its value text hidden, kept for a screen reader"
+    (check "xsc6 internal record of 2026-11-16 (internal record of 2026-11-26 H3): a control with its own face emits its value text hidden, kept for a screen reader"
            1 (cl-ppcre:count-matches "<svg:text s:id=\"level~t\" visibility=\"hidden\">40</svg:text>" frame))
-    ;; internal record plan-0571: the plant is a fault neither s:range nor the gesture's
+    ;; internal record of 2026-11-26: the plant is a fault neither s:range nor the gesture's
     ;; spelling carries (s:track or a sensor), so dropping either reddens
     ;; only the pins that read it; a plant that misses leaves the frame
     ;; valid, and the pin red
-    (check "xsc6 internal record plan-0262: the slider's frame is valid against scene-delta.rnc; planted, an s:edit naming no field kind on the range's group is not"
+    (check "xsc6 internal record of 2026-11-16: the slider's frame is valid against scene-delta.rnc; planted, an s:edit naming no field kind on the range's group is not"
            '(t nil)
            (list (and (xsc1-valid-p frame) t)
                  (and (xsc1-valid-p (cl-ppcre:regex-replace "s:key=\"level\"" frame "s:key=\"level\" s:edit=\"range\"")) t))
            :test #'equal)
     (let* ((slice (xsc1-parse (xf:scene-drag-slice p)))
            (q (lambda (path) (xc-xpath-strings (format nil "(~a) ! string(.)" path) slice))))
-      (check "xsc6 internal record plan-0262 H1 (internal record plan-0572, internal record plan-0583): the sensor's slice: its write and, DEPRECATED, the strip's (the s:track alias), with no repeat item, the sensor's reading $event-trackPoint_changed, the strip's $event-y; the thumb's cy and the fill's y and height, nothing refused"
+      (check "xsc6 internal record of 2026-11-16 H1 (internal record of 2026-11-26, internal record of 2026-11-26): the sensor's slice: its write and, DEPRECATED, the strip's (the s:track alias), with no repeat item, the sensor's reading $event-trackPoint_changed, the strip's $event-y; the thumb's cy and the fill's y and height, nothing refused"
              '(("level~e12" "level~e13") ("" "") (0 1) (1 0) ("level~e11:cy" "level~e4:height" "level~e4:y") 0)
              (list (funcall q "/*/*[local-name()='write']/@item")
                    (funcall q "/*/*[local-name()='write']/@item-instance")
@@ -180,7 +180,7 @@
                    (sort (funcall q "/*/*[local-name()='read']/concat(@item, ':', @name)") #'string<)
                    (length (funcall q "/*/*[local-name()='refused']")))
              :test #'equal))
-    (check "xsc6 internal record plan-0262 H1 (internal record plan-0572): the producer answers the sensor's record at y=100 with level 50, the thumb and fill moved"
+    (check "xsc6 internal record of 2026-11-16 H1 (internal record of 2026-11-26): the producer answers the sensor's record at y=100 with level 50, the thumb and fill moved"
            '(t t)
            (let ((f (xf:scene-handle-events p "<events xmlns=\"http://afluentlife.com/ns/ui-scene\" after-revision=\"0\"><gesture ending=\"set-level\" target=\"level~e13\"><with name=\"s:isActive\" value=\"true\"/><with name=\"s:trackPoint_changed\" value=\"0 100 0\"/></gesture></events>")))
              (list (and (search "<content id=\"level~t\">50</content>" f) t)
@@ -189,7 +189,7 @@
     (let* ((old (funcall make (funcall form "plan-0262")))
            (twin (funcall make (xsc6-investigation-source "plan-0583/slider-twin.xml")))
            (old-frame (xf:scene-first-frame old)))
-      (check "xsc6 internal record plan-0583 (decision 973, replacing internal record plan-0572's retirement pin): s:track is an alias — internal record plan-0262's slider and its sensor twin give byte-equal first frames, valid, holding the strip's live s:track and the PlaneSensor it is read as, and byte-equal slices"
+      (check "xsc6 internal record of 2026-11-26 (decision of 2026-11-26, replacing internal record of 2026-11-26's retirement pin): s:track is an alias — internal record of 2026-11-16's slider and its sensor twin give byte-equal first frames, valid, holding the strip's live s:track and the PlaneSensor it is read as, and byte-equal slices"
              '(t t 1 1 t)
              (list (string= old-frame (xf:scene-first-frame twin))
                    (and (xsc1-valid-p old-frame) t)
@@ -197,7 +197,7 @@
                    (cl-ppcre:count-matches "<insert parent=\"level~e12\"><s:PlaneSensor s:ending=\"set-level\" s:id=\"level~e13\" s:live=\"true\"/></insert>" old-frame)
                    (string= (xf:scene-drag-slice old) (xf:scene-drag-slice twin)))
              :test #'equal))
-    (check "xsc6 internal record plan-0262 (planted): XForms's min, max and avg refuse (they shadow XPath's: min((100, 50)) is NaN to XForms 1.1)"
+    (check "xsc6 internal record of 2026-11-16 (planted): XForms's min, max and avg refuse (they shadow XPath's: min((100, 50)) is NaN to XForms 1.1)"
            '("min" "max" "avg" nil)
            (list (nth-value 2 (xf::slice-rewrite "min((100, $v))"))
                  (nth-value 2 (xf::slice-rewrite "max((0, 1))"))
@@ -212,7 +212,7 @@
 
 (defun xsc6-slider-answers (rel mode)
   "The slider at internal record docs/investigations/REL answered at each of
-   internal record plan-0262/slider-answers.tsv's heights, one session: (Y CY FILL-Y
+   internal record of 2026-11-16/slider-answers.tsv's heights, one session: (Y CY FILL-Y
    FILL-HEIGHT LEVEL) each, or (Y :REFUSED), or (Y :NONE) when nothing is
    sent. MODE :PLAYER — a press and release on the strip through the
    headless player's sensors; :TRACK — the gesture a player reading s:track
@@ -248,21 +248,21 @@
                       (xf:scene-event-refused () (list y :refused)))))))
 
 (defun xsc6-track-alias-pins ()
-  "internal record plan-0583 (decision 973): s:track kept one release as an alias of the
-   PlaneSensor, DEPRECATED. A scene written with s:track (internal record plan-0262's
+  "internal record of 2026-11-26 (decision of 2026-11-26): s:track kept one release as an alias of the
+   PlaneSensor, DEPRECATED. A scene written with s:track (internal record of 2026-11-16's
    slider) and its sensor twin answer the same 39 heights through the
    headless player's PlaneSensor; a player that reads s:track (selvedge's
    ScenePlayer, not on this host) still drives the migrated slider
-   (internal record plan-0572's) — the frame carries s:track, the producer answers its
+   (internal record of 2026-11-26's) — the frame carries s:track, the producer answers its
    gesture, the slice holds the strip's write; the grammar marks s:track
    deprecated."
   (let ((want (rest (xsc6-lines "plan-0262/slider-answers.tsv"))))
-    (check "xsc6 internal record plan-0583 (decision 973): internal record plan-0262's s:track slider and its sensor twin, pressed and released at the 39 heights through the headless player, each answer as slider-answers.tsv"
+    (check "xsc6 internal record of 2026-11-26 (decision of 2026-11-26): internal record of 2026-11-16's s:track slider and its sensor twin, pressed and released at the 39 heights through the headless player, each answer as slider-answers.tsv"
            (list want want)
            (list (xsc6-slider-answers "plan-0262/slider.xml" :player)
                  (xsc6-slider-answers "plan-0583/slider-twin.xml" :player))
            :test #'equal)
-    (check "xsc6 internal record plan-0583 (decision 973): the migrated slider (internal record plan-0572) answers the s:track player's gesture, s:x and s:y to the strip, at the 39 heights as slider-answers.tsv"
+    (check "xsc6 internal record of 2026-11-26 (decision of 2026-11-26): the migrated slider (internal record of 2026-11-26) answers the s:track player's gesture, s:x and s:y to the strip, at the 39 heights as slider-answers.tsv"
            want (xsc6-slider-answers "plan-0572/slider.xml" :track) :test #'equal)
     (let* ((source (xsc6-investigation-source "plan-0572/slider.xml"))
            (p (xf:make-scene-producer (xf:make-form-model source)
@@ -271,7 +271,7 @@
            (slice (xf:scene-drag-slice p))
            (value (first (xc-xpath-strings "string((/*/*[local-name()='write'][@item='level~e12']/*[1]/@value)[1])"
                                            (xsc1-parse slice)))))
-      (check "xsc6 internal record plan-0583 (decision 973): the migrated slider's slice, the strip's write evaluated by plain XPath 3.1 with $event-x and $event-y bound (the s:track player's binding), gives the 39 levels"
+      (check "xsc6 internal record of 2026-11-26 (decision of 2026-11-26): the migrated slider's slice, the strip's write evaluated by plain XPath 3.1 with $event-x and $event-y bound (the s:track player's binding), gives the 39 levels"
              (mapcar (lambda (row) (fifth (uiop:split-string row :separator '(#\Tab)))) want)
              (mapcar (lambda (row)
                        (handler-case
@@ -283,7 +283,7 @@
                          (error () :error)))
                      want)
              :test #'equal)
-      (check "xsc6 internal record plan-0583: the migrated slider's frame and slice are internal record plan-0583's artefacts, byte for byte, and differ from internal record plan-0572's only by the strip's s:track and the strip's write"
+      (check "xsc6 internal record of 2026-11-26: the migrated slider's frame and slice are internal record of 2026-11-26's artefacts, byte for byte, and differ from internal record of 2026-11-26's only by the strip's s:track and the strip's write"
              '(t t t t)
              (list (string= frame (uiop:read-file-string (asdf:system-relative-pathname "cl-xml-vocabularies-xforms" "../docs/investigations/plan-0583/slider-frame0.xml")))
                    (string= slice (uiop:read-file-string (asdf:system-relative-pathname "cl-xml-vocabularies-xforms" "../docs/investigations/plan-0583/slider-slice.xml")))
@@ -302,19 +302,19 @@
                                                 for l = (string-trim " " (nth i lines))
                                                 while (and (>= (length l) 2) (string= "##" l :end2 2))
                                                 collect (string-trim " " (subseq l 2)))))))))
-        (check "xsc6 internal record plan-0583 (decision 973): the grammar marks s:track, and \"track\" in s:live, DEPRECATED, naming decision 973 and the release it goes in"
+        (check "xsc6 internal record of 2026-11-26 (decision of 2026-11-26): the grammar marks s:track, and \"track\" in s:live, DEPRECATED, naming decision of 2026-11-26 and the release it goes in"
                '(t t t t)
                (let ((track (doc-before "^\\s*attribute s:track \\{"))
                      (live (doc-before "^\\s*attribute s:live \\{")))
-                 (list (and track (search "DEPRECATED (decision 973)" track) t)
-                       (and track (search "it goes in the next main integration after the one that lands internal record plan-0572 and internal record plan-0583" track) t)
-                       (and live (search "\"track\": DEPRECATED (decision 973)" live) t)
+                 (list (and track (search "DEPRECATED (decision of 2026-11-26)" track) t)
+                       (and track (search "it goes in the next main integration after the one that lands internal record of 2026-11-26 and internal record of 2026-11-26" track) t)
+                       (and live (search "\"track\": DEPRECATED (decision of 2026-11-26)" live) t)
                        (and live (search "going with it in the same release" live) t)))
                :test #'equal)))))
 
 (defun test-xquery-reader-xsc6-scene-player ()
-  "XSC6 (internal record plan-0254 H7): the headless scene player."
-  (format t "~%--- XSC6: the headless scene player (internal record plan-0254 H7) ---~%")
+  "XSC6 (internal record of 2026-11-15 H7): the headless scene player."
+  (format t "~%--- XSC6: the headless scene player (internal record of 2026-11-15 H7) ---~%")
   (xsc6-label-pins)
   (xsc6-slice-pins)
   (xsc6-slider-pins)

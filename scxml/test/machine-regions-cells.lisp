@@ -1,7 +1,7 @@
-;;;; scxml/test/machine-regions-cells.lisp — internal record plan-0634: the handover's §9 Q3
+;;;; scxml/test/machine-regions-cells.lisp — internal record of 2026-12-02: the handover's §9 Q3
 ;;;; (David's "Reference-Driven State Machines for Loom", 2026-11-28),
-;;;; decision 1071. One object with lifecycle, review and ownership, built two
-;;;; ways on internal record plan-0625's machine layer and driven through one script:
+;;;; decision of 2026-11-29. One object with lifecycle, review and ownership, built two
+;;;; ways on internal record of 2026-11-29's machine layer and driven through one script:
 ;;;;
 ;;;;   (A) ONE machine, `application', a <parallel> of three regions;
 ;;;;   (B) THREE machines, `lifecycle', `review' and `ownership', on one object.
@@ -22,13 +22,13 @@
 ;;;; THE EXPORT: for each shape, every log prefix and every machine instance
 ;;;; then existing, one row of a fresh fold, with the joint error beside the
 ;;;; per-reference one and the deployment gate's verdicts on four
-;;;; candidates (both readings of internal record plan-0625 F3 for one of them).
+;;;; candidates (both readings of internal record of 2026-11-29 F3 for one of them).
 
 (in-package #:cl-xml-vocabularies-scxml/test)
 
 (defparameter +regions-form+
   "<h:html xmlns:h='http://www.w3.org/1999/xhtml' xmlns:xf='http://www.w3.org/2002/xforms'><h:head><xf:model id='m'><xf:instance><application><name/><email/><reviewer/><decision/><owner/></application></xf:instance></xf:model></h:head><h:body/></h:html>"
-  "The application form of internal record plan-0634: every field empty.")
+  "The application form of internal record of 2026-12-02: every field empty.")
 
 (defun regions-chart (shape machine &key (reviewing "reviewing") (approve t) withdraw-after-submit)
   "The SCXML definition of MACHINE in SHAPE: for :A the one machine
@@ -91,7 +91,7 @@
   (if (eq shape :a) "application" region))
 
 (defun regions-run (shape)
-  "Drive one machine runtime of SHAPE (:A or :B) through internal record plan-0634's script.
+  "Drive one machine runtime of SHAPE (:A or :B) through internal record of 2026-12-02's script.
    (values RUNTIME STEPS), STEPS ((NAME STATUS DETAIL LENGTH) …) as
    FIXTURE-RUN's, named alike in both shapes; a step that takes several
    entries in B (a deployment of every machine, an object with three
@@ -199,7 +199,7 @@
    each one version newer than its machine's in force. A review change
    (reviewing renamed assessing, mapped), the same without its approve
    route, and a lifecycle-only change (a DELETE from submitted) under both
-   of internal record plan-0625 F3's readings. In A every one is a version of the one
+   of internal record of 2026-11-29 F3's readings. In A every one is a version of the one
    machine; in B of review's or lifecycle's alone."
   (flet ((next (machine)
            (let ((contract (projection-contract projection machine)))
@@ -229,7 +229,7 @@
 (defparameter +regions-export-columns+
   '("shape" "k" "prefix-sha256" "instance" "machine" "version" "status" "c" "r" "e" "joint-e" "o"
     "unviable-p" "legal" "conflicts" "unviable-entries" "p" "deployment")
-  "The regions export's columns: internal record plan-0625's, with the shape first and the
+  "The regions export's columns: internal record of 2026-11-29's, with the shape first and the
    joint error (INSTANCE-JOINT-ERROR) beside the per-reference one.")
 
 (defun regions-export-rows (shape runtime)
@@ -281,7 +281,7 @@
 
 (defparameter +regions-rows-sha256+
   "d7108decaef19aac5c8fa7c0bd32758b25c4c40df860e7034baff5c903909e56"
-  "The SHA-256 of REGIONS-EXPORT-TEXT as internal record plan-0634 S2 wrote it (130 rows:
+  "The SHA-256 of REGIONS-EXPORT-TEXT as internal record of 2026-12-02 S2 wrote it (130 rows:
    30 of shape A over its log of 24 entries, 100 of shape B over its 32;
    table s2-regions-rows of the record, kept by tools/table-store.sh): the
    rows of both shapes a port is ratcheted against. A change that moves a
@@ -289,10 +289,10 @@
    commit that says why.")
 
 (defun test-machine-regions ()
-  "internal record plan-0634's cells: shape A's (one machine, three regions), shape B's
+  "internal record of 2026-12-02's cells: shape A's (one machine, three regions), shape B's
    (three machines on one object) and the comparison (C), each shape run
    once through REGIONS-RUN."
-  (format t "~&  -- regions or machines on one object (internal record plan-0634) --~%")
+  (format t "~&  -- regions or machines on one object (internal record of 2026-12-02) --~%")
   (multiple-value-bind (ra sa) (regions-run :a)
     (multiple-value-bind (rb sb) (regions-run :b)
       (labels ((len (steps name) (fourth (assoc name steps)))

@@ -1,4 +1,4 @@
-;;;; tools/engine-host.lisp — THE ENGINE HOST (internal record plan-0371, decisions 617 and
+;;;; tools/engine-host.lisp — THE ENGINE HOST (internal record of 2026-11-18, decisions of 2026-11-18 and
 ;;;; 618): one operation, XML-QUERY, run in a PINNED play image, never the
 ;;;; shared development image. tools/engine-host.sh starts the image
 ;;;; (tools/play-worktree.sh serve, with cl-xml-vocabularies/impl and
@@ -20,7 +20,7 @@
 ;;;; 3.1 §10 Adaptive Output Method; XSLT's own xsl:output for a stylesheet),
 ;;;; the item count, the time, and the W3C error codes.
 ;;;;
-;;;; THE TWO REPAIRS over the base's doors (internal record plan-0371 S1), each a switch so
+;;;; THE TWO REPAIRS over the base's doors (internal record of 2026-11-18 S1), each a switch so
 ;;;; S3 can remove it alone: R-ZIP (*ARCHIVE-DOOR* :ZIP) — cl-archive-xpath's
 ;;;; archive: handler, which displaces the engine's own archive: spelling when
 ;;;; loaded, answers cxml-stp documents the engine refuses XPTY0019; R-NS
@@ -68,13 +68,13 @@
   "R-ZIP. :ZIP reads an archive member through the engine's zip: handler
    (zip:file:ARCHIVE!/MEMBER); :ARCHIVE-XPATH through the archive: spelling,
    which cl-archive-xpath's handler answers with a cxml-stp document the
-   engine refuses XPTY0019 (internal record plan-0371 S1, A1).")
+   engine refuses XPTY0019 (internal record of 2026-11-18 S1, A1).")
 
 (defvar *bind-document-namespaces* t
   "R-NS. True: XPath and XQuery requests see the document element's
    in-scope namespaces as statically known namespaces; NIL: only the
    engine's predeclared prefixes, so `//w:p' over a .docx part is
-   XPST0081 (internal record plan-0371 S1, A6c).")
+   XPST0081 (internal record of 2026-11-18 S1, A6c).")
 
 (defvar *timeout-seconds* 120
   "A request still running after this many seconds is stopped and logged
@@ -178,7 +178,7 @@
 (defun report-string (condition)
   "CONDITION's report, printed with the printer bounded: a report that
    prints the item it refused with ~S printed a whole cxml-stp document
-   under F-ZIP and exhausted a 3 GB heap (internal record plan-0371 S3). NIL when the
+   under F-ZIP and exhausted a 3 GB heap (internal record of 2026-11-18 S3). NIL when the
    report itself fails."
   (ignore-errors
    (let ((*print-length* 8) (*print-level* 3) (*print-circle* t)
@@ -275,8 +275,8 @@
             (:xslt
              ;; the stylesheet through the engine's own principal-module
              ;; parse: text that does not parse is XTSE0165 by analogy, an
-             ;; error row with its code, not a host-error (internal record plan-0388; the
-             ;; seed was internal record plan-0371's R5)
+             ;; error row with its code, not a host-error (internal record of 2026-11-19; the
+             ;; seed was internal record of 2026-11-18's R5)
              (values (cl-xml-vocabularies/xslt:transform-to-string
                       (cl-xml-vocabularies/xslt:parse-stylesheet-text (stylesheet-text text))
                       document
@@ -327,7 +327,7 @@
          (status "ok") (result "") (count 0) (codes '()) (message nil))
     (handler-case
         (sb-ext:with-timeout *timeout-seconds*
-          ;; one request, one engine scope (internal record plan-0384): its fn:doc, its
+          ;; one request, one engine scope (internal record of 2026-11-19): its fn:doc, its
           ;; namespace query and its own evaluation share their run state,
           ;; and a request on another thread shares none of it
           (cl-xml-vocabularies/dom:with-engine-scope

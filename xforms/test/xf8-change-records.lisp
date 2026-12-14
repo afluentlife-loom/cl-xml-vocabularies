@@ -1,4 +1,4 @@
-;;;; xforms/test/xf8-change-records.lisp — XF8 (internal record plan-0733, decision 1258):
+;;;; xforms/test/xf8-change-records.lisp — XF8 (internal record of 2026-12-03, decision of 2026-12-03):
 ;;;; the XForms actions edit instance data through DOM:APPLY-CHANGE, the layer
 ;;;; the XQuery Update Facility stands on, and the change feed's batch is
 ;;;; built from the change records it answers. Each cell reads the OPEN batch,
@@ -88,7 +88,7 @@
     (if (listp r) r (list r))))
 
 (defun test-xquery-reader-xf8-change-records ()
-  "XF8 (internal record plan-0733, decision 1258): which edit each action makes and what its
+  "XF8 (internal record of 2026-12-03, decision of 2026-12-03): which edit each action makes and what its
    change record says, and that no XForms file edits a document any other
    way."
   (format t "~%--- XF8: the actions' edits and their change records ---~%")

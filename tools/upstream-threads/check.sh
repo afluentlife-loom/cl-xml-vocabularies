@@ -1,6 +1,6 @@
 #!/bin/sh
 # tools/upstream-threads/check.sh — re-engage the QT4CG threads the engine's
-# draft readings follow, in one command (internal record plan-0103 S2).
+# draft readings follow, in one command (internal record of 2026-11-06 S2).
 #
 #   tools/upstream-threads/check.sh
 #

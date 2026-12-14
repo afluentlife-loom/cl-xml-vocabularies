@@ -41,7 +41,7 @@ suite = element suite {
 
 # A suite run in a CHILD SBCL whose child died of the runtime — a fatal
 # error, a signal, no result form — and was retried once (verify-
-# everything's RUN-SUITE-IN-CHILD-RETRYING, WSL day9 item 00, 2026-10-22).
+# everything's RUN-SUITE-IN-CHILD-RETRYING, the x86-64 Linux machine day9 item 00, 2026-10-22).
 # RETRIED when the next attempt passed; absent when both died and the
 # suite is red. The text is the fatal line. Their count across gates is
 # the crash rate.
@@ -59,7 +59,7 @@ runtime-crash = element runtime-crash {
 # test-set name). <pass> lists the passing cases' names, one token each;
 # every other outcome is one <case>. The suite's <result> is unchanged:
 # these are the cases behind its counts, not a second count.
-# Since internal record plan-0195 (decision 243) three suites that are not W3C corpora
+# Since internal record of 2026-11-11 (decision of 2026-11-11) three suites that are not W3C corpora
 # record theirs the same way, the gate handing its observer to their
 # runners: xsd-test (set test/xsd, a case its CHECK label), xsd-migration-
 # test (set a cohort, a case its printed input) and relaxng (set
@@ -77,13 +77,13 @@ case = element case {
   attribute name { text },
   # pass appears here only for a name that cannot be a list token, or a pass
   # recorded with its code: a raise no comparison fixed — any code accepted,
-  # one of several, a declared mismatch (internal record plan-0638)
+  # one of several, a declared mismatch (internal record of 2026-11-29)
   attribute outcome { "pass" | "fail" | "refused" | "skipped" | "excluded" },
   # the error code a failing case raised, bare (XPTY0004) or an EQName; or
   # the code such a pass raised
   attribute code { text }?,
   # a failing case's wrong value, as the drivers render it, digested: 16 hex
-  # digits (harness CASE-VALUE-DIGEST; internal record plan-0638). The case register
+  # digits (harness CASE-VALUE-DIGEST; internal record of 2026-11-29). The case register
   # (test/case-register.sexp) compares it
   attribute digest { text }?,
   # why a case was skipped, refused or excluded: the driver's keyword
@@ -112,7 +112,7 @@ result = element result {
   attribute fail { xsd:nonNegativeInteger },
   attribute skip { xsd:nonNegativeInteger }?,
   # The failures a booking accounts for (qt4-gate, xslt40-gate,
-  # qt3-xquery-band-booked): apart from pass since internal record plan-0144 (2026-11-09),
+  # qt3-xquery-band-booked): apart from pass since internal record of 2026-11-09 (2026-11-09),
   # counted in it before. Absent for a suite that books none.
   attribute booked { xsd:nonNegativeInteger }?,
   attribute seconds { xsd:decimal }?,
@@ -149,7 +149,7 @@ total = element total {
   attribute pass { xsd:nonNegativeInteger },
   attribute fail { xsd:nonNegativeInteger },
   attribute skip { xsd:nonNegativeInteger },
-  # the run's booked failures (internal record plan-0144), when it has any
+  # the run's booked failures (internal record of 2026-11-09), when it has any
   attribute booked { xsd:nonNegativeInteger }?,
   attribute status { "GREEN" | "RED" }
 }

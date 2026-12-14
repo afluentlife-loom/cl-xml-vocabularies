@@ -9,7 +9,7 @@
    the end, as test/harness.lisp's *CASE-OBSERVER* is told a corpus set's:
    (\"xsd-test\" \"test/xsd\" RECORDS), each a passing case's id or (ID
    :FAIL NIL NIL), the id CHECK's label (NOTE-CASE). The gate passes its
-   own (internal record plan-0195).
+   own (internal record of 2026-11-11).
 
    Step C bite 9 deleted walker.lisp; walk-schema lives on as a
    thin wrapper around walk-xsd-form (in simple-type-strictness.
@@ -21,7 +21,7 @@
         (*case-records* (if case-observer '() :off))
         (*case-label-uses* (make-hash-table :test 'equal)))
     (test-registration)
-    ;; the schema-compiled validation pass held to the frames (internal record plan-0672)
+    ;; the schema-compiled validation pass held to the frames (internal record of 2026-11-30)
     (test-schema-compiled)
     (test-base-chains)
     (test-subtype-queries)
@@ -73,17 +73,17 @@
     (test-target-ns-enforcement)
     (test-uri-inferred-from-schema)
     ;; s-xml-to-xml-string and the form's namespace declarations; ATTR-VALUE
-    ;; of a string key (internal record plan-0139)
+    ;; of a string key (internal record of 2026-11-09)
     (test-s-xml-emit-namespace-declarations)
     ;; the round trip's losses (TAB, LF, CR written as references) and its
-    ;; artifacts (S-XML-FORM-EQUIVALENT-P) (internal record plan-0184)
+    ;; artifacts (S-XML-FORM-EQUIVALENT-P) (internal record of 2026-11-11)
     (test-s-xml-emit-round-trip)
     ;; the s-xml navigator's declarations: not attributes, in-scope
-    ;; bindings (internal record plan-0152)
+    ;; bindings (internal record of 2026-11-09)
     (test-sxml-navigator-namespaces)
-    ;; a (URI . LOCAL) name, an unregistered namespace (internal record plan-0153)
+    ;; a (URI . LOCAL) name, an unregistered namespace (internal record of 2026-11-10)
     (test-sxml-unregistered-names)
-    ;; a keyword or foreign-homed name refused at WRAP-SXML-TREE (internal record plan-0382)
+    ;; a keyword or foreign-homed name refused at WRAP-SXML-TREE (internal record of 2026-11-19)
     (test-sxml-refused-names)
     (test-only-target-ns-exports)
     (test-re-evaluation-safe)
@@ -123,9 +123,9 @@
     (test-install-extension-inheritance)
     (test-install-idempotent)
     (test-install-exports-class-symbol)
-    ;; the engine slots' initargs no attribute can spell (internal record plan-0396)
+    ;; the engine slots' initargs no attribute can spell (internal record of 2026-11-20)
     (test-install-engine-initargs)
-    ;; no attribute reader where an element constructor holds the name (internal record plan-0398)
+    ;; no attribute reader where an element constructor holds the name (internal record of 2026-11-20)
     (test-install-constructor-name-reader)
     ;; MOP MVP.4 — define-schema-vocabulary uses MOP classes
     (test-mvp4-class-installed)
@@ -245,7 +245,7 @@
     (test-instance-complaints)
     (test-node-content-questions)
     ;; src-resolve clause 4.1 on two W3C schemas, idC017a and idC019
-    ;; (internal record plan-0302, decision 454)
+    ;; (internal record of 2026-11-15, decision of 2026-11-14)
     (test-w3c-src-resolve-clause-4-1)
     (format t "~%========================================~%")
     (format t "  XSD TESTS: ~D pass, ~D fail~%" *pass* *fail*)

@@ -1,8 +1,8 @@
 ;;;; tools/literate-server.lisp — the code as literate views, served on
-;;;; localhost (internal record plan-0674, decision 1151: "navigate the code and link back
+;;;; localhost (internal record of 2026-11-30, decision of 2026-11-30: "navigate the code and link back
 ;;;; to the spec").
 ;;;;
-;;;; DESIGN FROM THE CATALOGUE (decision 897; warp's catalogue/). Every view
+;;;; DESIGN FROM THE CATALOGUE (decision of 2026-11-25; warp's catalogue/). Every view
 ;;;; is an XSLT stylesheet under tools/literate-server/, run by this engine
 ;;;; over ONE XML projection of a source file (literate-xhtml: "every new
 ;;;; view is a stylesheet over one source"). Lisp builds the projection and
@@ -39,7 +39,7 @@
 ;;;; VERIFY-SPEC-CACHE): the corpus service's pattern — a read-only,
 ;;;; digest-checked copy per manifest row under the XDG cache, seeded from
 ;;;; specs/ only. A row whose file specs/ lacks is refused as a download.
-;;;; The one exception is a FETCHED row (internal record plan-0681, decision 1164): a
+;;;; The one exception is a FETCHED row (internal record of 2026-12-01, decision of 2026-11-30): a
 ;;;; specification the code cites that specs/ does not hold, downloaded once
 ;;;; by FETCH-SPEC — called by hand, never by the fill — from its canonical
 ;;;; URL into the cache (never a tracked path), a redirect followed only on
@@ -161,7 +161,7 @@
 (defun case-index (&optional (root (root)))
   "Error code -> the case register's rows recording it, in register order:
    (SUITE CORPUS SET CASE OUTCOME CODE DIGEST REASON), test/case-register.sexp
-   (internal record plan-0638). The register books only what is not a plain pass, and a row
+   (internal record of 2026-11-29). The register books only what is not a plain pass, and a row
    names a case's code, not the code that produced it: a form raising C is
    joined to the cases recording C — a link through the code, \"where
    known\", not a measured coverage."
@@ -598,7 +598,7 @@
   "Every arcrole LINKBASE writes (under urn:cl-xml-vocabularies:literate-server:),
    and the only ones: each is defined in docs/ontology/specs.ttl (spec-cohesion's
    *LINK-VOCABULARY*), which tools/ontology-terms.lisp holds by reading this
-   list (internal record plan-0714). A new kind of arc is a row here and a definition there.")
+   list (internal record of 2026-12-02). A new kind of arc is a row here and a definition there.")
 
 (defparameter +roles+ '("spec-citations")
   "The role of the extended link LINKBASE writes (the first), declared and
@@ -695,7 +695,7 @@
                            (first v) (esc suite) (esc corpus) (esc set) (esc name) (esc outcome) (esc code))))
                (getf g :cases))
       (maphash (lambda (k role)
-                 ;; only the declared, defined arcroles (+ARCROLES+, internal record plan-0714)
+                 ;; only the declared, defined arcroles (+ARCROLES+, internal record of 2026-12-02)
                  (unless (member role +arcroles+ :test #'string=)
                    (error "literate-server: arcrole ~s is not one of +ARCROLES+, so docs/ontology/ does not define it" role))
                  (format o "<arc xlink:type=\"arc\" xlink:from=\"~a\" xlink:to=\"~a\" xlink:arcrole=\"~a~a\"/>~%"
@@ -765,7 +765,7 @@
 (defparameter +empty-ledger+
   "<?xml version=\"1.0\" encoding=\"UTF-8\"?>
 <!-- data/literate-feedback.xml: the literate code server's feedback ledger
-     (internal record plan-0674, decision 1151). One row a note: the page's address (a file,
+     (internal record of 2026-11-30, decision of 2026-11-30). One row a note: the page's address (a file,
      FILE#POINTER for a form, or a server route), the time (UTC) and the text
      as typed. The server appends; a later session reads the rows, and each
      round of David's feedback becomes the next small plan. -->
@@ -808,7 +808,7 @@
    :URL :SHA256 :BYTES :LICENCE — a third-party specification tracked in
    specs/ (a SEEDED row), or one fetched into the cache from its canonical
    URL (a FETCHED row, :SOURCE :FETCHED, with :RETRIEVED and :LICENCE-TEXT
-   as well; internal record plan-0681)."
+   as well; internal record of 2026-12-01)."
   (with-open-file (in path :external-format :utf-8)
     (with-standard-io-syntax
       (let ((*read-eval* nil) (*package* (find-package '#:literate-server)))
@@ -894,7 +894,7 @@
 (defun same-host-p (url location)
   "May a fetch of URL follow a redirect to LOCATION? Only when LOCATION stays
    on URL's scheme and host: a path, or an absolute URL whose scheme and host
-   are URL's (decision 1164: a URL that redirects off its host is refused and
+   are URL's (decision of 2026-11-30: a URL that redirects off its host is refused and
    reported)."
   (let ((from (quri:uri url)) (to (quri:uri location)))
     (and (or (null (quri:uri-scheme to)) (string-equal (quri:uri-scheme to) (quri:uri-scheme from)))
@@ -902,7 +902,7 @@
          (not (uiop:string-prefix-p "//" location)))))
 
 (defun fetch-spec (url file &key (cache-root *cache-root*) (max-redirects 5))
-  "THE ONE DOWNLOAD (decision 1164): URL, a specification's canonical URL, as
+  "THE ONE DOWNLOAD (decision of 2026-11-30): URL, a specification's canonical URL, as
    one request with a generic User-Agent over https, a redirect followed only
    on its own host (SAME-HOST-P), into the cache as FILE — read-only and
    digest-pinned by INSTALL-FETCHED-COPY. (values ROW HOPS BYTES): ROW the
@@ -957,10 +957,13 @@
    is its template's placeholder (REC-…-40-20000101)."
   (let ((doc (dom:scaffold-parse path)))
     (flet ((try (xpath)
-             ;; w3.org serves every document over https; a header written
-             ;; when it did not still says http
+             ;; w3.org serves every document over https, and so does
+             ;; expath.org (the EXPath 1.0 modules, measured 2026-12-10:
+             ;; byte-identical to the copies retrieved over http); a header
+             ;; written when it did not still says http
              (let ((s (xpath-string xpath doc)))
-               (and (plusp (length s)) (cl-ppcre:regex-replace "^http://www\\.w3\\.org/" s "https://www.w3.org/")))))
+               (and (plusp (length s))
+                    (cl-ppcre:regex-replace "^http://(www\\.w3\\.org|expath\\.org)/" s "https://\\1/")))))
       (or (try "string((for $c in /comment() return analyze-string($c, 'Source:\\s*(https?://[^\\s)>]+)')//*:group[@nr = 1])[1])")
           (try "string((//*:dt[starts-with(normalize-space(.), 'This version')]/following-sibling::*:dd[1]//@href)[1])")
           (try "string((for $c in /comment() return analyze-string($c, 'https?://[^\\s)>]+')/*:match)[1])")))))
@@ -970,14 +973,14 @@
    ROWS."
   (with-open-file (o path :direction :output :if-exists :supersede :external-format :utf-8)
     (format o ";;;; data/spec-cache.sexp — the specifications as a CACHE, not a published
-;;;; copy (internal record plan-0674, decision 1151): a row per third-party document tracked in
+;;;; copy (internal record of 2026-11-30, decision of 2026-11-30): a row per third-party document tracked in
 ;;;; specs/ (tools/spec-licence-check.lisp *LICENSED*), its spec-queries key,
 ;;;; canonical URL (its \"This version\", else its {xml-fix} Source), SHA-256,
 ;;;; size and licence. LITERATE-SERVER:FILL-SPEC-CACHE fills a read-only,
 ;;;; digest-checked copy per row from specs/ (the corpus service's pattern,
 ;;;; data/corpora.sexp); a row specs/ lacks is a download, refused. Written by
 ;;;; LITERATE-SERVER:WRITE-SPEC-MANIFEST; re-run it when a tracked spec moves.
-;;;; A :SOURCE :FETCHED row (internal record plan-0681, decision 1164) is a specification the
+;;;; A :SOURCE :FETCHED row (internal record of 2026-12-01, decision of 2026-11-30) is a specification the
 ;;;; code cites that specs/ does not hold, downloaded once from its canonical
 ;;;; URL by LITERATE-SERVER::FETCH-SPEC into the cache only (never a tracked
 ;;;; path), with its retrieval date and its licence's text as it states it;

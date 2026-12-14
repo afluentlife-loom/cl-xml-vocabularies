@@ -1,5 +1,5 @@
 ;;;; tools/export-manifest.lisp — the one manifest of what EXPORT-ALL wrote
-;;;; (internal record plan-0054 S4; Rust plan-0049 P1, R-C4, from its draft
+;;;; (internal record of 2026-10-30 S4; Rust plan-0049 P1, R-C4, from its draft
 ;;;; internal record docs/investigations/plan-0049/r-cl-export-manifest.lisp there).
 ;;;;
 ;;;; WHY. Each port keeps a hand-written manifest of what it took from the
@@ -34,10 +34,10 @@
 ;;;;
 ;;;; Deterministic: rows sorted by path, no time, no host, no absolute
 ;;;; path; a second EXPORT-ALL of the same revision writes the same bytes
-;;;; (internal record plan-0054 H1). The digest is ironclad's, which the engine already
+;;;; (internal record of 2026-10-30 H1). The digest is ironclad's, which the engine already
 ;;;; loads for fn:hash — the same bytes `shasum -a 256' reports.
 ;;;;
-;;;; THE HEADER LAYOUT RULE (internal record plan-0067 S3; Rust plan-0064 F1, Q3, R-3). Every
+;;;; THE HEADER LAYOUT RULE (internal record of 2026-10-31 S3; Rust plan-0064 F1, Q3, R-3). Every
 ;;;; JSON file EXPORT-ALL writes, this manifest included, is one object laid
 ;;;; out so:
 ;;;;
@@ -61,7 +61,7 @@
 ;;;; tools/emit-qt3-cases.lisp (EXPORT-CASES, WRITE-ORACLE,
 ;;;; EXPORT-QT4-ORACLE, EXPORT-XQUERY-CASES),
 ;;;; tools/emit-xquery-grammar.lisp (GRAMMAR-JSON) and this file. Until
-;;;; internal record plan-0067 the first line held two to five members, by format, so no
+;;;; internal record of 2026-10-31 the first line held two to five members, by format, so no
 ;;;; single rule described them.
 
 (defpackage #:cl-xml-vocabularies/export-manifest
@@ -82,7 +82,7 @@
 
 (defun engine-revision-short ()
   "The revision every banner prints: tools/emit-swift.lisp's ENGINE-REVISION
-   (8 hex digits, internal record plan-0054 S3), loaded on first use."
+   (8 hex digits, internal record of 2026-10-30 S3), loaded on first use."
   (unless (let ((p (find-package "CL-XML-VOCABULARIES/SWIFT-EMIT")))
             (and p (fboundp (find-symbol "ENGINE-REVISION" p))))
     (load (asdf:system-relative-pathname :cl-xml-vocabularies "tools/emit-swift.lisp")))
@@ -232,7 +232,7 @@
     (with-open-file (o out :direction :output :if-exists :supersede
                            :if-does-not-exist :create :external-format :utf-8)
       ;; THE HEADER LAYOUT RULE (above): each member after the first on a
-      ;; line of its own, in column 0 (internal record plan-0067 S3)
+      ;; line of its own, in column 0 (internal record of 2026-10-31 S3)
       (format o "{\"format\":\"cl-export-manifest\",~%\"version\":1,~%")
       (format o "\"engine\":{\"revision\":~a,\"short\":~a,\"dirty\":~:[false~;true~]},~%"
               (json-string (engine-revision-full)) (json-string short) (engine-dirty-p))

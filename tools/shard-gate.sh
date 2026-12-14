@@ -44,7 +44,7 @@ for entry in $hosts; do
   shard=${spec#"$plan".}
   name="shard-$plan-$shard-$short"
   if [ "$target" = local ]; then
-    "$INVOKER/tools/play-worktree.sh" new "$name" "$sha" >/dev/null 2>&1 || true
+    PLAY_PLAN=${PLAY_PLAN:-shard-gate $plan} "$INVOKER/tools/play-worktree.sh" new "$name" "$sha" >/dev/null 2>&1 || true
     ( "$INVOKER/tools/play-worktree.sh" gate "$name" $keys :shard ":$spec" > "$OUT/$shard.run" 2>&1 ) &
     pids="$pids $!"
     # play-worktree.sh's own rule: $PLAY_ROOT/.state/NAME (its STATE).

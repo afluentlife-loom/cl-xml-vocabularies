@@ -14,10 +14,10 @@
   (:export
    #:parse-xpath
    ;; the IR's nesting and its named limit, asked at each door where a
-   ;; text becomes IR (internal record plan-0596, decision 1006)
+   ;; text becomes IR (internal record of 2026-11-27, decision of 2026-11-27)
    #:+ir-nesting-limit+ #:ir-nesting-depth #:ir-nesting-past-limit-p
    ;; code-query's door: `pkg::sym' read as the CL-qualified name test
-   ;; there alone (internal record plan-0365)
+   ;; there alone (internal record of 2026-11-18)
    #:*cl-qualified-names*
    #:sequence-members
    ;; The inline-function shape's one owner (2026-10-07) — the XQuery
@@ -34,10 +34,10 @@
    ;; The pipeline, the focus function and the mapping arrow's one owners
    ;; (2026-10-12, Y4) — XPath / XQuery 4.0.
    #:pipeline
-   ;; The but with expression's one owner (internal record plan-0209 S2, 2026-11-12) —
+   ;; The but with expression's one owner (internal record of 2026-11-12 S2, 2026-11-12) —
    ;; XPath / XQuery 4.0's record update.
    #:but-with-expression
-   ;; The coerce expression's one owner (internal record plan-0329 S2, 2026-11-16) —
+   ;; The coerce expression's one owner (internal record of 2026-11-16 S2, 2026-11-16) —
    ;; XPath / XQuery 4.0's `E coerce as T'.
    #:coerce-expression
    ;; The QName literal's one owner (2026-10-12, Z2) — `#name', XPath /
@@ -89,10 +89,10 @@
    #:named-record-type #:named-record-type-p
    #:named-record-type-name #:named-record-type-definition
    #:named-record-type-defaults
-   ;; the module instance a labeled record type belongs to (internal record plan-0324)
+   ;; the module instance a labeled record type belongs to (internal record of 2026-11-15)
    #:named-record-type-origin #:*record-type-origin*
    ;; a derived record type's bases, its integrity constraint, and what an
-   ;; importer knows of its fields (internal record plan-0330)
+   ;; importer knows of its fields (internal record of 2026-11-16)
    #:named-record-type-ancestors #:named-record-type-constraint
    #:named-record-type-field-modes #:named-record-type-constrained
    #:string-parts-expression

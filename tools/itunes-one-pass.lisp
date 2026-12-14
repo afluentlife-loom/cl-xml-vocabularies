@@ -11,7 +11,7 @@
 ;;;;   how   sbcl --dynamic-space-size 3072 --non-interactive \
 ;;;;           --load tools/itunes-one-pass.lisp --eval '(itunes-one-pass:run)'
 ;;;;         (in a play worktree: tools/play-worktree.sh sbcl NAME ... the same)
-;;;;   cost  measured 2026-10-15 on the M4 Max (base 39bfcf60 + DQ1-DQ3):
+;;;;   cost  measured 2026-10-15 on the Apple M4 Max machine (base 39bfcf60 + DQ1-DQ3):
 ;;;;         2.5 s, 2,453 MB consed, peak RSS 576 MB — against the catalogue's
 ;;;;         own itunes case, run the same way: 103.9 s, 105,617 MB consed,
 ;;;;         peak RSS 584 MB.
@@ -47,7 +47,7 @@
 
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a
-  ;; system loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+  ;; system loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 

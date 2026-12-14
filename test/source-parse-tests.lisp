@@ -8,7 +8,7 @@
 ;;;;             between them but whitespace; and each reads to its end
 ;;;;             (CHECK-READING), the judgment the pre-commit hook asks.
 ;;;;   HOOK      that hook (tools/read-check.lisp) run by git on planted
-;;;;             files, the ones that do not read first (internal record plan-0728).
+;;;;             files, the ones that do not read first (internal record of 2026-12-03).
 ;;;;   PARITY    where the CL reader CAN read a file (it interns, so only
 ;;;;             where every package is present), the top-level forms it
 ;;;;             reads end where ours end.
@@ -209,7 +209,7 @@ check and answers 0 for anything else."
 
 (defun run-hook-cells (root)
   "Each of *HOOK-CELLS* staged alone in a planted repository and committed
-through ROOT's pre-commit hook (internal record plan-0728): refused, naming the file and
+through ROOT's pre-commit hook (internal record of 2026-12-03): refused, naming the file and
 exactly the lines expected, or committed. Then the parser's own source,
 staged broken: the copy HEAD holds judges it. Returns (values pass fail
 failures)."

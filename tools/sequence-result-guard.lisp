@@ -468,9 +468,15 @@
       ;; they are regression guards rather than evidence for it — which
       ;; is worth saying, per memory feedback_falsify_the_guard.
       (dolist (spec '(("XTDE3160 for a string that does not parse" "1 +" "XTDE3160")
-                      ("XPTY0004 for a static type error in the target" "fn:filter(1 to 10, 1)" "XPTY0004")
+                      ;; unprefixed since i418: internal record of 2026-12-06 judges the target's
+                      ;; prefixes against its own static context (the
+                      ;; instruction's in-scope namespaces, XSLT 3.0 §10.4.1),
+                      ;; and this sheet declares no fn: prefix, so fn:filter
+                      ;; would be XPST0081 before the type error is met; the
+                      ;; default function namespace reaches the same function
+                      ("XPTY0004 for a static type error in the target" "filter(1 to 10, 1)" "XPTY0004")
                       ("XPTY0004 for count(1)+xs:date(...)"
-                       "fn:count(1)+xs:date(&quot;2020-01-01&quot;)" "XPTY0004")
+                       "count(1)+xs:date(&quot;2020-01-01&quot;)" "XPTY0004")
                       ("FORG0001 for xs:integer(&quot;abc&quot;)"
                        "xs:integer(&quot;abc&quot;)" "FORG0001")
                       ("FOAR0001 for 1 idiv 0" "1 idiv 0" "FOAR0001")))

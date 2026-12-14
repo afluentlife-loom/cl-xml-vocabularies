@@ -1,5 +1,7 @@
 # Indexed Navigator for Large XML Documents
 
+<!-- audience: contributor -->
+
 > **Status: FUTURE WORK (post-XSLT-2).** Not blocking the XPath 3.1 or XSLT 2
 > tracks. The existing FXML/CXML navigators are correct and fast enough for
 > documents that fit comfortably in memory. Revisit once real large-document

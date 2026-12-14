@@ -39,8 +39,62 @@
          :ignore-inherited-configuration))
       (pushnew :cl-xml-vocabularies-dev-records-cache *features*))))
 
+;;; THE IMPLEMENTATION LAYER (internal record of 2026-12-09, decision of 2026-12-09): the package
+;;; CL-XML-VOCABULARIES/HOST (named …/SBCL until internal record of 2026-12-09, decision of 2026-12-09;
+;;; the old names — the system cl-xml-vocabularies/sbcl, the package nickname
+;;; CL-XML-VOCABULARIES/SBCL and the engine packages' local nickname SBCL —
+;;; were an alias for one release, shipped in 0.1.0 and REMOVED IN 0.2.0,
+;;; internal record of 2026-12-14) —
+;;; the interface (src/host/interface.lisp) and a
+;;; backend per implementation, facade.lisp for SBCL (internal record of 2026-12-06) and ccl.lisp
+;;; for Clozure CL — as a system of its own, below everything, so the systems
+;;; that have no other dependency (/records, /xdm-map) reach the
+;;; implementation through it too (docs/design/ccl-compatibility-layer.md).
+;;; It does NOT depend on cl-xml-vocabularies/ccl-store-patch (decision of 2026-12-14,
+;;; internal record of 2026-12-14): loading the engine changes nothing in Clozure CL's compiler;
+;;; that patch loads only when asked for (its comment, below).
+(asdf:defsystem #:cl-xml-vocabularies/host
+  :description "The implementation layer: one interface package, CL-XML-VOCABULARIES/HOST, and a backend per implementation (SBCL, Clozure CL)."
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :version "0.2.0"
+  :depends-on (;; the SBCL facade's system calls and lambda lists (internal record of 2026-12-06)
+               #+sbcl (:require #:sb-posix)
+               #+sbcl (:require #:sb-introspect)
+               ;; the mailbox (internal record of 2026-12-10), the DOM's stream source's queue
+               #+sbcl (:require #:sb-concurrency))
+  :components ((:module "src/host"
+                :serial t
+                :components
+                ((:file "interface")
+                 (:file "facade" :if-feature :sbcl)
+                 (:file "ccl" :if-feature :ccl)))))
+
+;;; THE CCL COMPILER PATCH, AN OPT-IN (internal record of 2026-12-13; internal record of 2026-12-13 made it the default, decision
+;;; 2478; internal record of 2026-12-14 took that back, decision of 2026-12-14): nothing in this repository depends on
+;;; this system, so loading the engine changes nothing in Clozure CL's compiler. A user who
+;;; wants the fix in their own image loads it explicitly, before compiling the code that
+;;; needs it: (asdf:load-system "cl-xml-vocabularies/ccl-store-patch"). On SBCL its one file is
+;;; :if-feature :ccl, so SBCL compiles and loads nothing from it. It redefines
+;;; CCL::ARM642- / X862-TARGET-REG-FOR-ASET with the one-line source fix of the nested
+;;; specialised store (data/host-differences.sexp ccl-arm64-store-value), guarded: applied
+;;; only on the CCL revisions it was tested on (1.14, master a150bf4b) and only when the
+;;; function's original source text matches; a no-op where the compiler already stores right.
+;;; One ";; CCL nested-store patch:" line at load says applied, not needed, or skipped and
+;;; why; it never signals. The engine does not need it: its own stores of that shape go
+;;; through host:setf-value, the host layer's workaround (internal record of 2026-12-12). The same file is the
+;;; upstream report's load-time-patch.lisp, so it names no plan and no engine path.
+(asdf:defsystem #:cl-xml-vocabularies/ccl-store-patch
+  :description "Clozure CL only, loaded only when asked for (the engine does not need it): a guarded load-time patch of CCL's compiler for the nested specialised-array store, applied only on the CCL revisions it was tested on (ARM64 and x86-64)."
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :version "0.2.0"
+  :components ((:module "src/host"
+                :components
+                ((:file "ccl-store-patch" :if-feature :ccl)))))
+
 ;;; THE TRUNK RULE — why most in-project dependencies below are written
-;;; (:require #:cl-xml-vocabularies/X) (internal record plan-0719, decision 1232).
+;;; (:require #:cl-xml-vocabularies/X) (internal record of 2026-12-02, decision of 2026-12-02).
 ;;;
 ;;; To ASDF the two spellings are ONE edge: for (:require NAME) it takes the
 ;;; system of that name when there is one, as there always is here, and only
@@ -67,18 +121,18 @@
 (asdf:defsystem #:cl-xml-vocabularies
   ;; The project's one-line description and its long description, as
   ;; README.md's first two paragraphs write them (standard-readme: the
-  ;; README's short description is the package's; internal record plan-0707). This system
+  ;; README's short description is the package's; internal record of 2026-12-02). This system
   ;; itself is the namespace vocabulary packages; the engine is
   ;; cl-xml-vocabularies/impl. release-scorecard's README cells hold both.
   :description "XPath, XSLT and XQuery in Common Lisp, with XML Schema, RELAX NG, Schematron, RDF and SPARQL, tested on W3C suites"
-  :long-description "An XML processing stack for SBCL: an XML reader, XPath 3.1 and the 4.0
+  :long-description "An XML processing stack for SBCL and Clozure CL. It includes an XML reader, XPath 3.1 and the 4.0
 drafts, XSLT 3.0 and the 4.0 draft, XQuery 3.1 and XQueryX, XML Schema 1.1
 types, RELAX NG, ISO Schematron, XLink, XPointer, XInclude, RDF 1.1 and
 SPARQL 1.1. XML namespaces map to Lisp packages and schema types to CLOS
 classes."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   ;; The repository's HOME: the one place in this repository that names a
   ;; hosting service or organisation (David, 2026-10-22: "make sure urls are
   ;; system agnostic"). The sibling repositories (cl-xml-xmlns, heddle,
@@ -88,7 +142,12 @@ classes."
   :homepage "https://github.com/afluentlife-loom/cl-xml-vocabularies"
   :source-control (:git "https://github.com/afluentlife-loom/cl-xml-vocabularies.git")
   :serial t
-  :depends-on (#:cl-xml-xmlns)
+  :depends-on (#:cl-xml-xmlns
+               ;; the implementation layer, CL-XML-VOCABULARIES/HOST: the SBCL
+               ;; facade (internal record of 2026-12-06, decision of 2026-12-06), since internal record of 2026-12-09 an
+               ;; interface with a backend per implementation, in a system
+               ;; of its own (above), renamed from …/SBCL by internal record of 2026-12-09
+               (:require #:cl-xml-vocabularies/host))
   :components ((:module "src/vocab"
                 ;; :SERIAL, as src/xsd, src/eval, src/types and src/parser
                 ;; (2026-10-20). Measured, no file here reads another at
@@ -127,7 +186,7 @@ classes."
                  ;; dynamic) and the coded raise that makes a refusal's
                  ;; condition of that kind — src/fn, src/types and
                  ;; src/protocol raise coded errors and load below
-                 ;; src/eval, which owns the classes (internal record plan-0640).
+                 ;; src/eval, which owns the classes (internal record of 2026-12-01).
                  (:file "error-kind")))))
 
 ;;; ── XDM value substrate: fine-grained leaf systems extracted from
@@ -141,7 +200,7 @@ classes."
   :description "Lean shared XDM atomic-type spine — type identity (name/base/primitive/keyword). Zero deps; /types and /xsd build on it (option B2)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :components ((:module "src/atomic-types"
                 :components
@@ -159,7 +218,7 @@ classes."
   :description "XML-free typing kernel — forest lattices, occurrence intervals, sequence types over a pluggable item order, total rule tables. Zero deps."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :components ((:module "src/typing-kernel"
                 ;; :SERIAL, as src/eval (2026-10-20): the system's :serial
@@ -179,7 +238,7 @@ classes."
   :description "XPath date/time/duration value types — parsers, arithmetic, comparison, string conversion."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :components ((:module "src/datetime"
                 ;; :SERIAL, as src/eval (2026-10-20): the system's :serial
@@ -194,10 +253,13 @@ classes."
   :description "Unicode Collation Algorithm (UCA) for XPath string compare / contains / starts-with / substring-before."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-ppcre                ; collation-URI parsing
-               #:puri)                   ; F&O §5.3.5 arm 3: relative collation URIs
+               #:puri                    ; F&O §5.3.5 arm 3: relative collation URIs
+               ;; the owned case mapping and normalisation (internal record of 2026-12-08); text
+               ;; depends only on the umbrella, so no cycle
+               #:cl-xml-vocabularies/text)
   :components ((:module "src/collation"
                 ;; :SERIAL, as src/eval (2026-10-20): the system's :serial
                 ;; orders its one module, not these files. Measured:
@@ -211,11 +273,13 @@ classes."
                  (:file "tailoring")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/xdm-map
-  :description "The XDM map protocol — the one owner of what an XDM map is: recognising, reading, iterating, building and persistent update. No dependencies: coercion-kernel and src/fn use it, below the map package that supplies op:same-key."
+  :description "The XDM map protocol — the one owner of what an XDM map is: recognising, reading, iterating, building and persistent update. No dependencies but the implementation layer: coercion-kernel and src/fn use it, below the map package that supplies op:same-key."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
+  ;; the implementation layer: the weak certificate table (internal record of 2026-12-09)
+  :depends-on ((:require #:cl-xml-vocabularies/host))
   :components ((:module "src/xdm-map"
                 ;; :SERIAL, as src/eval (2026-10-20): the system's :serial
                 ;; orders its one module, not these files. Measured, hamt
@@ -231,7 +295,7 @@ classes."
   :description "XPath 3.1 sequence protocol — head/tail/empty/count/fold/…, xpath-range, xpath-lazy-seq."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/xnum) ; xn: nickname (range/lazy-seq numerics)
   :components ((:module "src/protocol"
@@ -247,7 +311,7 @@ classes."
   :description "XPath type system — typed-value wrapper, xpath-type-of inference, subtype hierarchy, boolean abstraction / EBV, xpath-read-value (#$)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/atomic-types ; atype: identity spine
                #:cl-xml-vocabularies/typing-kernel ; the item-kind table is a kernel lattice
@@ -297,7 +361,7 @@ classes."
   :description "Aggregator facade over the XDM value substrate (namespaces + xnum + typed-math + reader + text + atomic-types + datetime + collation + sequences)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :depends-on (#:cl-xml-vocabularies         ; base namespaces / vocab packages
                (:require #:cl-xml-vocabularies/xnum)
                (:require #:cl-xml-vocabularies/typed-math)
@@ -324,7 +388,7 @@ classes."
   :description "XPath numeric type — IEEE 754 semantics, NaN / ±∞ / xs:decimal."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies)
   :components ((:module "src/xnum"
@@ -347,7 +411,7 @@ classes."
   :description "XPath/XSD-typed arithmetic via shadowed CL operators."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/xnum
                (:require #:cl-xml-vocabularies/coercion-kernel)) ; ck:promote-operands — B.2 promotion by the B.1 table
@@ -362,6 +426,45 @@ classes."
                  (:file "comparison")
                  (:file "math")))))
 
+;;; The engine's own Unicode library (internal record of 2026-12-12, decisions 2424-2427): step 1
+;;; of internal record of 2026-12-11's option A, a system in this repository that depends on
+;;; NOTHING in the engine (ASDF and UIOP; its own host shim). WORKING NAME:
+;;; the final name and home are David's (internal record of 2026-12-11 question 2). The protocol
+;;; is internal record of 2026-12-11 round 2's calling convention: one function per operation, the
+;;; backend chosen at load time, a handle remembered per version, a version
+;;; not held refused unless the caller asks for the fallback. Since internal record of 2026-12-12
+;;; the stock pack is the library's too, src/unicode/ucd/, and the XML
+;;; specifications' own Unicode notions (F&O's composing character and
+;;; FULLY-NORMALIZED, XSD 1.0's block names) are /text's, over it.
+(asdf:defsystem #:cl-xml-vocabularies/unicode-protocol
+  :description "The Unicode protocol alone: the package, the conditions every backend signals and the operations' names. A backend system (the owned one, cl-xml-vocabularies/unicode, or an adapter loaded in its place) defines the operations."
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :version "0.2.0"
+  :serial t
+  :components ((:module "src/unicode"
+                :serial t
+                :components
+                ((:file "package")
+                 (:file "protocol")))))
+
+(asdf:defsystem #:cl-xml-vocabularies/unicode
+  :description "The engine's own Unicode library with its OWNED backend (working name): versioned Unicode databases read from ucd-packs, general category, blocks, combining class, decomposition, UAX #15 normalisation, simple and full case mapping and folding, digit and numeric values; the protocol's handle, remembered per version, and refuse-by-default. Depends on nothing in the engine."
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :version "0.2.0"
+  :serial t
+  :depends-on (#:cl-xml-vocabularies/unicode-protocol)
+  :components ((:module "src/unicode"
+                ;; :SERIAL: the shim, then the seam (its tables and the
+                ;; protocol's door), then the owned case tables over it
+                :serial t
+                :components
+                ((:file "host")
+                 (:file "unicode-database")
+                 (:file "owned-unicode")
+                 (:file "case-mapping")))))
+
 ;;; Text-layer abstraction above CL's char-array string substrate.
 ;;; v0.1 scope: Unicode case mapping with variable-length expansion.
 ;;; Future scope (layer sized for): normalisation (NFC/NFD/NFKC/NFKD),
@@ -372,9 +475,17 @@ classes."
   :description "Text-layer abstraction: Unicode case mapping with expansion (v0.1); grows to normalisation, grapheme clusters, collation."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
-  :depends-on (#:cl-xml-vocabularies)
+  :depends-on (#:cl-xml-vocabularies
+               ;; octets.lisp's encodings past its own (internal record of 2026-12-10): the
+               ;; serializer's encoding parameter can name any of babel's
+               #:babel
+               ;; The Unicode layer itself (internal record of 2026-12-12, decision of 2026-12-11): the
+               ;; version seam, the owned tables, case mapping and
+               ;; normalisation moved to their own system; the package
+               ;; re-exports every name, so no caller changed
+               #:cl-xml-vocabularies/unicode)
   :components ((:module "src/text"
                 ;; :SERIAL, as src/eval (2026-10-20): the system's :serial
                 ;; orders its one module, not these files. The one edge is
@@ -382,17 +493,23 @@ classes."
                 :serial t
                 :components
                 ((:file "package")
-                 (:file "case-mapping")
-                 ;; The Unicode version seam (U1, 2026-10-22): one version
-                 ;; named, tables per version read lazily from src/text/ucd/
-                 ;; (GENERATED by tools/fn40-unicode-tables.sh).
-                 (:file "unicode-database")))))
+                 ;; The XML specifications' own Unicode notions over the
+                 ;; library (internal record of 2026-12-12): F&O's composing character and
+                 ;; FULLY-NORMALIZED, XSD 1.0's block names
+                 (:file "xml-unicode")
+                 ;; The one meet between octets and strings (internal record of 2026-12-10):
+                 ;; standard CL and babel only
+                 (:file "octets")
+                 ;; The host drift oracle over the owned tables (decision
+                 ;; 2381): the cross-check that asks the engine's host layer
+                 ;; (host:UNICODE-*), so it stays here, outside the library
+                 (:file "owned-unicode")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/reader
   :description "Single string→typed-value entry point with per-sink failure policy."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies
                (:require #:cl-xml-vocabularies/xnum))
@@ -425,8 +542,10 @@ classes."
   :description "define-record: DEFSTRUCT in release, a layout-stable record in development (feature :cl-xml-vocabularies-dev-records); equality OWNED by RECORD= / RECORD-HASH / MAKE-RECORD-TABLE, the same in both modes. docs/backlog/development-records.xhtml."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
-  ;; No dependencies: anything that defines a record can load this first.
+  :version "0.2.0"
+  ;; No dependencies but the implementation layer (RECORD='s hash-table
+  ;; test, internal record of 2026-12-09): anything that defines a record can load this first.
+  :depends-on ((:require #:cl-xml-vocabularies/host))
   :components ((:module "src/records"
                 :components ((:file "records")
                              (:static-file "equality-guard.sch")))))
@@ -435,7 +554,7 @@ classes."
   :description "The navigator protocol and our own tree representations (scaffold, piece, mutation, sink) — depends on NO XML library. Backends over cxml-stp / fxml / cxml are the dom-stp / dom-fxml / dom-cxml systems."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   ;; ▶ No cxml-stp, no fxml. This line is the point of the 2026-08-19
   ;; split: until then the core depended on both for its navigator
@@ -451,14 +570,14 @@ classes."
                #:cl-xml-vocabularies/records
                ;; a JNode wraps an XDM map and reads its entries through the
                ;; a JNode's jvalue may be a lazy range or sequence, read as
-               ;; its items by %JVALUE-ITEMS (jnode.lisp, internal record plan-0197);
+               ;; its items by %JVALUE-ITEMS (jnode.lisp, internal record of 2026-11-12);
                ;; sequences depends on xnum alone
                (:require #:cl-xml-vocabularies/sequences)
                ;; map protocol (jnode.lisp); xdm-map has no dependencies
                #:cl-xml-vocabularies/xdm-map
                ;; TEXT:COMPOSING-CHARACTER-P, the judgment behind
                ;; normalization-form="fully-normalized" (piece-xml's
-               ;; %REFUSE-COMPOSING-START; internal record plan-0063). text depends only on
+               ;; %REFUSE-COMPOSING-START; internal record of 2026-10-30). text depends only on
                ;; the umbrella, so this adds no cycle and no XML library.
                (:require #:cl-xml-vocabularies/text)
                ;; the stream source's bounded mailbox (stream-source.lisp)
@@ -476,7 +595,7 @@ classes."
                 ((:file "package")
                  ;; WITH-ENGINE-SCOPE, before every door it wraps (the
                  ;; scaffold scan, the stream source, the code trust here;
-                 ;; the evaluator's, XQuery's and XSLT's later; internal record plan-0384)
+                 ;; the evaluator's, XQuery's and XSLT's later; internal record of 2026-11-19)
                  (:file "engine-scope")
                  (:file "navigator")
                  (:file "sxml-navigator")
@@ -487,9 +606,12 @@ classes."
                  ;; HTML's named character references and HTML Standard §14.2's
                  ;; public identifiers (GENERATED by tools/fn40-unicode-tables.sh),
                  ;; and the one owner of an undeclared reference under an
-                 ;; unread external subset (the WSL E queue, 2026-10-15)
+                 ;; unread external subset (the the x86-64 Linux machine E queue, 2026-10-15)
                  (:file "html5-character-references")
                  (:file "readings")
+                 ;; The readings a user may choose: switches, bundles, profiles
+                 ;; (internal record of 2026-12-09, decisions of 2026-12-06, 2026-12-06)
+                 (:file "reading-profiles")
                  (:file "undeclared-entities")
                  ;; What a DTD declares, kept whole only when a parse asks
                  ;; (*DTD-MODEL*) — the declaration model a validator reads
@@ -506,6 +628,9 @@ classes."
                  ;; validator to hold (streamed validation step U, 2026-10-19)
                  (:file "declaration-units")
                  (:file "sibling-match")
+                 ;; The undo journal's write side: the open edit set and
+                 ;; JOURNALED-SETF, which piece.lisp's writers use (internal record of 2026-12-05)
+                 (:file "edit-journal")
                  (:file "piece")
                  ;; The event-sink protocol, over the piece builder and
                  ;; the text/item collectors. Any producer of a built
@@ -513,7 +638,7 @@ classes."
                  (:file "sink")
                  ;; A foreign tree (cxml-stp, FXML, cxml, cl-html5-parser)
                  ;; copied once where it enters, through the piece builder:
-                 ;; ADMIT-NODE and its way back (internal record plan-0382)
+                 ;; ADMIT-NODE and its way back (internal record of 2026-11-19)
                  (:file "foreign-door")
                  ;; THE SEAM between fn:parse-html and an HTML parser: one
                  ;; door, one protocol, no parser (the S queue's H1, 2026-10-14)
@@ -538,10 +663,10 @@ classes."
                  (:file "streamed-violations")
                  ;; Declared exact counts checked at a boundary: the size
                  ;; contract, its mismatch condition beside W1's, and the
-                 ;; internal boundaries at *safety* 2 (WSL day10, 2026-10-22)
+                 ;; internal boundaries at *safety* 2 (the x86-64 Linux machine day10, 2026-10-22)
                  (:file "size-contracts")
                  ;; What the engine is known to answer wrongly, said where a
-                 ;; run meets it (internal record plan-0727, decision 1247)
+                 ;; run meets it (internal record of 2026-12-03, decision of 2026-12-03)
                  (:file "conformance-notices")
                  ;; The document judged against its DTD AS IT IS READ: one
                  ;; validator core, a fold tap of obligations over it, and a
@@ -551,8 +676,11 @@ classes."
                  (:file "canonical")
                  (:file "mutation")
                  ;; One edit applied now and the record of what it changed: the
-                 ;; layer the XQuery Update Facility and XForms share (internal record plan-0733)
+                 ;; layer the XQuery Update Facility and XForms share (internal record of 2026-12-03)
                  (:file "change")
+                 ;; WITH-EDIT-SET: a set of edits made atomic by the undo
+                 ;; journal, and the edit history it keeps (internal record of 2026-12-05)
+                 (:file "edit-set")
                  ;; partial validation's records (valid / pending / violated
                  ;; per unit) and its DTD half (afl-fp, 2026-10-21)
                  (:file "dtd-partial")
@@ -618,7 +746,7 @@ classes."
   :description "XSD type model, registry, and built-in XSD 1.1 types."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                #:cl-xml-vocabularies/issues ; ic:with-issue-collector — collect-type-violations harvests all facet failures
@@ -726,7 +854,7 @@ classes."
                  ;; the schema-compiled validation pass: names by a perfect
                  ;; hash, content models as automata on name ids, typed
                  ;; values kept — a PROTOTYPE, off unless
-                 ;; *SCHEMA-COMPILED-VALIDATION* (internal record plan-0672, decision 1147)
+                 ;; *SCHEMA-COMPILED-VALIDATION* (internal record of 2026-11-30, decision of 2026-11-30)
                  (:file "schema-compiled")
                  ;; partial validation: valid / pending / violated per unit,
                  ;; completion sets, over the frames (afl-fp, 2026-10-21)
@@ -779,7 +907,7 @@ classes."
                 changes (docs/regex-engine-scope.md D′)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :depends-on (#:heddle #:heddle/xpath #:heddle/ppcre
                ;; heddle's \p, \d and \w answered from the engine's Unicode
                ;; version seam (U1, 2026-10-22): heddle has no provider seam,
@@ -800,7 +928,7 @@ classes."
   :description "XPath 2.0/3.1 front-end — lexer, yacc grammar, parse → list AST. Loadable alone as a grammar/parsing playground."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies         ; base QName / vocabulary packages
                (:require #:cl-xml-vocabularies/xnum)    ; xn: numeric literals
@@ -836,7 +964,7 @@ classes."
   :description "XPath 2.0/3.1 function & operator standard library (fn: / math: / map: / array:). Higher-order re-entry via *function-invoke-hook* — no static dep on the evaluator."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)         ; base vocabulary namespaces
                ;; PARSE-DECLARED-TYPE (src/fn/signatures.lisp:189) calls
@@ -865,10 +993,13 @@ classes."
                #:fxml
                #:named-readtables
                #:zip                          ; uri-schemes: the zip: archive-part reader
+               #:cl-xml-vocabularies/zip-order ; ...its entries in archive order (internal record of 2026-12-14)
                ;; fn:hash's digests (F&O 4.0, 2026-10-12). Not a new library
                ;; for the repository: /sparql and /impl already depend on it.
                #:ironclad
-               (:require "sb-introspect"))    ; fn/sequences: function-lambda-list
+               ;; SBCL's alone: fn/sequences' lambda lists, host:function-lambda-list
+               ;; since internal record of 2026-12-12 (CCL's is CCL:ARGLIST, no module)
+               #+sbcl (:require "sb-introspect"))    ; fn/sequences: function-lambda-list
   :components ((:module "src/math"
                 ;; :SERIAL, as src/fn (2026-10-20): the system's :serial
                 ;; orders the two modules, not the files inside them. The
@@ -948,7 +1079,7 @@ classes."
                  (:file "json")
                  ;; after json: fn:regex's record calls fn:analyze-string
                  (:file "fn40-regex")
-                 ;; fn:update (the draft of 28 October 2026, internal record plan-0080
+                 ;; fn:update (the draft of 28 October 2026, internal record of 2026-11-04
                  ;; S3): fn40's %ITEMS-OF and fn:jtree, the piece
                  ;; builder's sink protocol
                  (:file "fn40-update")))
@@ -981,7 +1112,7 @@ classes."
   :description "XPath 2.0/3.1 evaluator — environment + tree-walking eval over the list AST. Depends on the syntax stage (AST/parse) and the fn stage (function library + invoke-hook)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                (:require #:cl-xml-vocabularies/xnum)
@@ -1043,7 +1174,7 @@ classes."
                  (:file "environment")
                  (:file "eval")
                  ;; the XPath IR compiled to closures beside the interpreter,
-                 ;; the doors' evaluation (internal record plan-0703)
+                 ;; the doors' evaluation (internal record of 2026-12-02)
                  (:file "closures")
                  ;; F&O 4.0 §14.6, the element-to-map family (2026-10-12).
                  ;; Here and not in src/fn because a conversion plan's
@@ -1087,7 +1218,7 @@ classes."
   :description "XPath 2.0/3.1 engine facade — aggregates xpath-syntax + xpath-fn + xpath-eval."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :depends-on ((:require #:cl-xml-vocabularies/xpath-syntax)
                (:require #:cl-xml-vocabularies/xpath-fn)
                (:require #:cl-xml-vocabularies/xpath-eval)
@@ -1109,7 +1240,7 @@ classes."
   :description "Streaming XPath over an event log — fragment classifier (spec-status communicated), stack-automaton fold, hybrid composition with the tree evaluator."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/xpath   ; parser IR + static side of the hybrid
                (:require #:cl-xml-vocabularies/dom)     ; tree adapter + island materialization
@@ -1154,7 +1285,7 @@ classes."
   :description "XML-free coercion kernel — the function conversion rules and type promotion over a pluggable host."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies/types)  ; xt: the atomic type spine, itself XML-free
                #:cl-xml-vocabularies/xnum   ; xn: the decimal struct PROMOTE-TO unwraps
@@ -1174,15 +1305,18 @@ classes."
   :description "XSLT 3.0 processor — pattern matcher, IR, template/instruction compiler, result serializer. Compiles onto the xpath evaluator."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)         ; xsl: instruction vocabulary
                #:cl-xml-vocabularies/xpath   ; eval + fn + parser + substrate
                (:require #:cl-xml-vocabularies/dom)     ; nav: result-tree construction
                ;; No dom-stp, no cxml-stp, no fxml — since 2026-08-19. The result
                ;; tree is a piece document; the serialiser is PIECE-TO-XML-OCTETS;
-               ;; the STP sink AND the fxml proxy serialiser are the optional
-               ;; xslt-stp system below. tools/dependency-guard.lisp asserts it.
+               ;; the STP sink AND the fxml proxy serialiser were the optional
+               ;; xslt-stp system until internal record of 2026-12-06 retired it (decision of 2026-12-06); a
+               ;; caller wanting an STP tree copies the piece result out with
+               ;; dom-stp's PIECE-MATERIALIZE-STP. tools/dependency-guard.lisp
+               ;; asserts it.
                (:require #:cl-xml-vocabularies/xsd)     ; xsl:import-schema (schema-aware)
                (:require #:cl-xml-vocabularies/coercion-kernel) ; ck: the function conversion rules
                #:alexandria
@@ -1222,7 +1356,7 @@ classes."
                  (:file "validate")
                  (:file "xslt")
                  ;; exsl:node-set, EXSLT common's one function here
-                 ;; (decision 1064, internal record plan-0632): registered through the
+                 ;; (decision of 2026-10-06, internal record of 2026-11-29): registered through the
                  ;; eval layer's function-library door when it loads.
                  (:file "exslt-common")
                  ;; Delivering secondary results to a URI — the outbound
@@ -1232,6 +1366,31 @@ classes."
                  ;; fn:transform (F&O 3.1 §16.3.2) — the engine behind
                  ;; the option map; after xslt.lisp's TRANSFORM.
                  (:file "fn-transform")))))
+
+(asdf:defsystem #:cl-xml-vocabularies/compilation-report
+  :description "OPTIONAL: the XSLT compilation report (internal record of 2026-12-11; decisions of 2026-12-11, 2026-12-11, 2026-12-11) — what the compiler decided about each component of a package (visibility, declared and resolved; the globals each body reads; every template rule's posture and sweep, declared or hypothetical) as a canonical XML document in urn:cl-xml-vocabularies:compilation-report (compilation-report.rnc), an architect's reference of tighten-only limits, and the check that observes the one against the other. OUTSIDE the compiler: it binds cl-xml-vocabularies/xslt:*compilation-observer*. Loaded by nothing in the default graph."
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :version "0.2.0"
+  :serial t
+  :depends-on (#:cl-xml-vocabularies/xslt
+               #:cl-xml-vocabularies/relaxng
+               #:uiop)
+  :components ((:module "src/compilation-report"
+                :serial t
+                :components
+                ((:static-file "compilation-report.rnc")
+                 ;; the namespace, a package registered for its URI
+                 (:file "vocabulary")
+                 (:file "package")
+                 ;; the writer: harvests the state the observer is handed
+                 (:file "writer")
+                 ;; the architect's reference: tighten-only, a looser child refused
+                 (:static-file "reference.rnc")
+                 (:file "reference")
+                 ;; the check: an XSLT stylesheet the engine runs, observations only
+                 (:static-file "check.xsl")
+                 (:file "check")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/http
   :author "David Hart <david@afluentlife.com>"
@@ -1259,30 +1418,11 @@ classes."
   :components ((:module "src/expath"
                 :components ((:file "file")))))
 
-(asdf:defsystem #:cl-xml-vocabularies/xslt-stp
-  :author "David Hart <david@afluentlife.com>"
-  :license "MIT"
-  :description "The cxml-stp result SINK for XSLT and its fxml sax-proxy SERIALISER — an stp:document built under nav:*sink*, serialised through the proxy chain. Optional: loaded by nothing in the default graph. `:result-sink :tree` asks for it and refuses if it is absent."
-  :depends-on (#:cl-xml-vocabularies/xslt (:require #:cl-xml-vocabularies/dom-stp) #:cxml-stp #:fxml)
-  :components ((:module "src/xslt"
-                :serial t
-                :components
-                ((:module "serializer"
-                  :serial t
-                  :components
-                  ((:file "empty-element")
-                   (:file "character-map")
-                   (:file "cdata-sections")
-                   (:file "meta-injector")
-                   (:file "html-raw-text")
-                   (:file "base")))
-                 (:file "stp-sink")))))
-
 (asdf:defsystem #:cl-xml-vocabularies/xquery
   :description "XQuery 1.0/3.1 — orient-stage compose language over XML trees; s-xquery AST, evaluated via the xpath core and xslt constructor primitives."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                #:cl-xml-vocabularies/xpath   ; eval + fn + substrate
@@ -1344,20 +1484,20 @@ classes."
                  ;;   grammar-xpath-31  GENERATED from src/xquery/grammar-xpath-31.xml,
                  ;;                the XPath 3.1 REC's grammar by the same
                  ;;                stylesheet; read only under *GRAMMAR*
-                 ;;                :XPATH-31 (internal record plan-0031, 2026-10-28)
+                 ;;                :XPATH-31 (internal record of 2026-10-28, 2026-10-28)
                  (:file "grammar-xpath-31")
                  ;;   grammar-xpath-40  GENERATED from src/xquery/grammar-xpath-40.xml,
                  ;;                the XPath 4.0 draft's grammar by the 4.0
                  ;;                stylesheet; a delta over grammar-xpath-31,
                  ;;                read only under *GRAMMAR* :XPATH-31 and :4.0
-                 ;;                (internal record plan-0035, 2026-10-28)
+                 ;;                (internal record of 2026-10-28, 2026-10-28)
                  (:file "grammar-xpath-40")
                  ;;   grammar-xslt-patterns-30, -40  GENERATED from
                  ;;                src/xquery/grammar-xslt-patterns-30.xml and
                  ;;                -40.xml: XSLT 3.0 §5.5.2's pattern grammar and
                  ;;                the XSLT 4.0 draft's appendix E, laid over
                  ;;                XPath's; read only while *PATTERN-PRODUCTIONS*
-                 ;;                is bound (internal record plan-0041, 2026-10-29)
+                 ;;                is bound (internal record of 2026-10-29, 2026-10-29)
                  (:file "grammar-xslt-patterns-30")
                  (:file "grammar-xslt-patterns-40")
                  (:file "actions")
@@ -1376,7 +1516,7 @@ classes."
   :description "XQuery Update Facility 3.0 — an OPTIONAL extension of cl-xml-vocabularies/xquery: loading it turns it on. Off, the reader refuses update syntax XPST0003 naming this system (docs/backlog/xquery-update.xhtml)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   ;; Depends on the system it extends and nothing the core needs; the core
   ;; owns the seams (the reader's grammar extensions and prolog readers,
@@ -1397,14 +1537,14 @@ classes."
                  ;; the expressions, copy modify, the snapshot
                  (:file "eval")
                  ;; the update forms in XQueryX, written and read
-                 ;; (XQUF 3.0 Appendix E, internal record plan-0496)
+                 ;; (XQUF 3.0 Appendix E, internal record of 2026-11-23)
                  (:file "xqueryx")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/xpointer
   :description "XPointer — URL-fragment locator language (framework + element() + xmlns() + xpointer() scheme hosted on XPath 3.1)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                #:cl-xml-vocabularies/xpath   ; xpointer() scheme on the eval core
@@ -1424,7 +1564,7 @@ classes."
   :description "XInclude 1.0 (Second Edition) — XML composition via <xi:include>, fragments resolved through xpointer; xi:fallback + htmx rewrite."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                #:cl-xml-vocabularies/xpointer
@@ -1433,14 +1573,14 @@ classes."
                ;; parse="text"'s decoding, go through fn:'s
                ;; RETRIEVE-RESOURCE / UNPARSED-TEXT-DECODE
                (:require #:cl-xml-vocabularies/xpath-fn)
-               ;; NO fxml, and no /dom-fxml (internal record plan-0541, decision 893): the
+               ;; NO fxml, and no /dom-fxml (internal record of 2026-11-25, decision of 2026-11-25): the
                ;; core reads with the engine's scaffold reader, builds the
                ;; result with its piece builder and serialises with its
                ;; serialiser, all in /dom. fxml was THE tree here from
                ;; 6e95a4e (2026-08-18) until then.
                ;; Declared 2026-08-30, having been used and unnamed:
                ;; ALEXANDRIA:STARTS-WITH-SUBSEQ in core.lisp (resolver.lisp
-               ;; until internal record plan-0541),
+               ;; until internal record of 2026-11-25),
                ;; BABEL:STRING-TO-OCTETS in htmx-rewrite.lisp. Both
                ;; arrive through the base system anyway — which is the
                ;; whole reason it was possible not to notice.
@@ -1450,20 +1590,20 @@ classes."
                 :serial t
                 :components
                 ((:file "package")
-                 ;; the engine core: each step a generic (internal record plan-0541)
+                 ;; the engine core: each step a generic (internal record of 2026-11-25)
                  (:file "core")
                  ;; the XInclude 1.0 facade over it
                  (:file "resolver")
                  ;; F&O 4.0's xinclude option of fn:doc / fn:parse-xml, a
                  ;; facade asking the calling code's trust; installs
-                 ;; FN::*XINCLUDE-HOOK* (internal record plan-0542)
+                 ;; FN::*XINCLUDE-HOOK* (internal record of 2026-11-26)
                  (:file "fn-option")
                  ;; a second policy over it
                  (:file "htmx-rewrite")
-                 ;; a third: the lazy assembly (internal record plan-0556)
+                 ;; a third: the lazy assembly (internal record of 2026-11-26)
                  (:file "lazy")
                  ;; which includes an edit touched, from its change
-                 ;; records (internal record plan-0734)
+                 ;; records (internal record of 2026-12-04)
                  (:file "live")))))
 
 ;;; ── XLink 1.1 — element-type classification + the six statically-
@@ -1475,12 +1615,12 @@ classes."
   :description "XLink 1.1 — element-type classification (simple/extended/locator/arc/resource/title/none), attribute accessors, and the six statically-checkable constraints."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                (:require #:cl-xml-vocabularies/dom)
                ;; the engine's URI machinery, reused rather than written
-               ;; twice (internal record plan-0059): the scheme test behind §5.5's "must
+               ;; twice (internal record of 2026-10-30): the scheme test behind §5.5's "must
                ;; not be relative", fn:base-uri / fn:resolve-uri for §5.4's
                ;; XML Base resolution, the shared resolver and the trust
                ;; door for §5.1.5's linkbases
@@ -1490,6 +1630,15 @@ classes."
                 :components
                 ((:file "package")
                  (:file "xlink")))))
+
+(asdf:defsystem #:cl-xml-vocabularies/zip-order
+  :description "A zip archive's entries in archive order (local-header offset), never the zip library's hash-table order, which is the host's: insertion order on SBCL, not on Clozure CL (internal record of 2026-12-14). The one walk the archive layer, the zip: URI scheme, xsl:result-document's archive delivery and the editor share."
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :version "0.2.0"
+  :depends-on (#:zip)
+  :components ((:module "src/zip-order"
+                :components ((:file "zip-order")))))
 
 ;;; ── OOXML (docx) — carved out of /impl 2026-07 (Phase 5). WordprocessingML
 ;;;    editing primitives + the archive/package layer (zip parts,
@@ -1502,13 +1651,14 @@ classes."
   :description "OOXML / docx — WordprocessingML editing + archive package layer (zip parts, relationships, placeholder substitution). Engine-independent."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies
                (:require #:cl-xml-vocabularies/dom)     ; nav: navigator-delegation
                (:require #:cl-xml-vocabularies/dom-fxml) ; backend: fxml.dom parts
                #:fxml                        ; fxml.dom
                #:zip
+               #:cl-xml-vocabularies/zip-order ; entries in archive order (internal record of 2026-12-14)
                #:babel
                #:flexi-streams
                #:alexandria
@@ -1540,7 +1690,7 @@ classes."
   :description "CL Code DOM — CL source as a navigable s-xml-shaped tree; code-query (XPath over code) + structural edit/refactor operations."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                (:require #:cl-xml-vocabularies/dom)     ; nav:
@@ -1572,7 +1722,7 @@ classes."
   :description "RDF 1.1 — graph data model + syntaxes (N-Triples, Turtle, RDF/XML) + RDFS + OWL 2 RL entailment. The graph-branch base; independent of the XML vocabulary packages."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   ;; NO cxml-stp. The RDF/XML reader walks a DOM, and since 2026-08-18
   ;; that DOM is OURS — `nav:parse-xml` over the scaffold reader, read
@@ -1605,7 +1755,7 @@ classes."
   :description "SPARQL 1.1 query + update over the RDF data model. FILTER/BIND expressions reuse the XPath value engine (parse-xpath / eval-xpath-ir) — the shared value layer, not XML structure (§9)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)         ; com.afluentlife.fn namespace pkg
                (:require #:cl-xml-vocabularies/rdf)
@@ -1654,9 +1804,9 @@ classes."
   :description "Umbrella — the full XML engine (xpath + xslt/xquery/xpointer/xinclude + ooxml + code-dom + rdf/sparql). The load-everything handle for existing consumers."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
-  :depends-on ((:require "sb-introspect") ; src/fn/sequences: function-lambda-list (compile+load)
+  :depends-on (#+sbcl (:require "sb-introspect") ; src/fn/sequences: function-lambda-list (compile+load); SBCL's alone (internal record of 2026-12-12)
                #:cl-xml-vocabularies/xpath ; XPath engine facade (syntax + fn + eval); transitively brings xdm-core substrate
                ;; Language layer extracted 2026-07 (§14); /impl stays the
                ;; umbrella so existing consumers keep loading the whole
@@ -1678,10 +1828,12 @@ classes."
                #:yacc
                #:fxml
                ;; No cxml-stp (2026-10-02, narrative/stp-out-of-core-2026-10):
-               ;; no file this umbrella compiles reads STP. The engine's last
-               ;; STP user, /xquery, declares it itself; until its
-               ;; constructors leave STP the umbrella's closure still reaches
-               ;; cxml-stp through that line, and no further.
+               ;; no file this umbrella compiles reads STP, and nothing in its
+               ;; closure declares cxml-stp: /xquery, the engine's last STP
+               ;; user, dropped its own line the same day (0fc72010f), its
+               ;; constructors building pieces. internal record of 2026-12-06 measured it: a cold
+               ;; image of the umbrella holds no CXML-STP package. A caller
+               ;; reading STP trees loads dom-stp.
                #:zip
                #:babel
                #:ironclad
@@ -1778,7 +1930,7 @@ classes."
   :description "Is this tree's copy of a specification here? SPEC-COPIES:
    COPY-PRESENT-P, by spec-cache key (data/spec-cache.sexp), the one
    predicate a gate cell asks before it reads specs/ — the public snapshot
-   carries none (internal record plan-0683) — and the skip's reason naming the copy. No
+   carries none (internal record of 2026-12-01) — and the skip's reason naming the copy. No
    dependencies, so it loads on a tree where the engine does not."
   :components ((:module "tools"
                 :components ((:file "spec-copies")))))
@@ -1805,7 +1957,7 @@ classes."
   :description "All registered XML vocabularies: XPath/XSchema + SVG, XHTML5, MathML"
   :depends-on (#:cl-xml-vocabularies
                ;; the vocabulary family, renamed together cl-xmlns-*
-               ;; (decision 1154, internal record plan-0673): Quicklisp's cl-svg is an
+               ;; (decision of 2026-11-30, internal record of 2026-12-01): Quicklisp's cl-svg is an
                ;; unrelated library
                #:cl-xmlns-svg
                #:cl-xmlns-xhtml5
@@ -1819,11 +1971,11 @@ classes."
 ;;; Definitions only: nothing in it is loaded, and none of its dependencies
 ;;; is needed, until one of its systems is asked for. The optional CONTRIB
 ;;; systems (the Clack endpoint, the lwcells navigator, the form schema) are
-;;; named cl-xml-vocabularies-contrib/X since internal record plan-0723 (decision 1238):
+;;; named cl-xml-vocabularies-contrib/X since internal record of 2026-12-03 (decision of 2026-12-03):
 ;;; ASDF and a dist's index find them through cl-xml-vocabularies-contrib.asd
 ;;; itself, and this file does not read it.
 ;;;
-;;; READ ON DEMAND, NOT AS THIS FILE IS READ (internal record plan-0711, decision 1213). A
+;;; READ ON DEMAND, NOT AS THIS FILE IS READ (internal record of 2026-12-02, decision of 2026-12-02). A
 ;;; dist indexes a repository by reading each .asd and keeping the systems
 ;;; registered while it is read whose primary name is the file's name
 ;;; (Ultralisp's quickdist, GET-SYSTEMS): read from here eagerly, the 35 tier

@@ -71,12 +71,12 @@
 
 (defun edge-locator-key (e)
   "EDGE-SITE with the cited DOCUMENT: the key the locator actually groups
-   by since 2026-10-30 (internal record plan-0062, EMIT-LINKBASE-XML's site-key). Two
+   by since 2026-10-30 (internal record of 2026-10-30, EMIT-LINKBASE-XML's site-key). Two
    citations of one section id in two documents — spec:fn-31#X and
    spec:fn-40#X — are two sites, and need no slug between them."
   (let ((key (sym "EDGE-SPEC-KEY" "CL-XML-VOCABULARIES/SPEC-COHESION"))
         (rev (sym "EDGE-REVISION" "CL-XML-VOCABULARIES/SPEC-COHESION")))
-    ;; and its REVISION when one is named (internal record plan-0073), as the site-key has it
+    ;; and its REVISION when one is named (internal record of 2026-10-31), as the site-key has it
     (append (edge-site e) (list (and key (funcall key e)))
             (let ((r (and rev (funcall rev e)))) (and r (list r))))))
 

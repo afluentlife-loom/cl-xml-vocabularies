@@ -89,7 +89,8 @@
     (cl-xml-vocabularies/xsd:validate-instance . :tree-validations)
     (cl-xml-vocabularies/xslt::stream-degrade-context . :degrade)
     (cl-xml-vocabularies/xslt::stream-snapshot . :snapshot)
-    (cl-xml-vocabularies/xslt::%sw-new-capture . :capture))
+    (cl-xml-vocabularies/xslt::%sw-new-capture . :capture)
+    (note-case-value . :value))
   "What the census counts, by the function that does it. A degrade's
    snapshot whose context is the document node or the document element
    (depth 0 or 1) holds the whole document: :WHOLE-DOCUMENT (FR,
@@ -97,9 +98,12 @@
    independent of the size of the source document'). The walk's OWN copies
    of the document node or element — a snapshot of the context node taken
    as a kernel's copy, outside any degrade, and a capture of a copied
-   element — hold it too, with no degrade: :WHOLE-COPY (internal record plan-0712 S1, the
+   element — hold it too, with no degrade: :WHOLE-COPY (internal record of 2026-12-02 S1, the
    blind spot of docs/backlog/full-streaming.xhtml S1: a variable bound to
-   snapshot(/) held the whole document unseen).")
+   snapshot(/) held the whole document unseen). The value the driver notes
+   for the case register (NOTE-CASE-VALUE: the raw result, else the result
+   tree, as the assertions see it) is kept, not counted: :VALUE, the row's
+   :MD5 (internal record of 2026-12-07, decision of 2026-12-07).")
 
 (defvar *census-in-degrade* nil
   "True inside a degrade (STREAM-DEGRADE-CONTEXT): its snapshot is counted
@@ -132,6 +136,8 @@
                                     (:tap (%census-tap-kind (second args)))
                                     (:degrade (%census-degrade-kind (first args)))
                                     ((:snapshot :capture) (%census-whole-copy-kind key args))
+                                    (:value (setf (getf *census-counts* :value) (list (first args)))
+                                     nil)
                                     (t key))))
                            (when k (incf (getf *census-counts* k 0)))))
                        (if (eq key :degrade)
@@ -188,9 +194,26 @@
          :static-error)
         (t :not-requested)))
 
+(defun census-value-md5 (noted)
+  "The row's :MD5: NOTED, a list of the value NOTE-CASE-VALUE was given (NIL
+   when the case noted none — a static error, a raise, a skip), as the MD5
+   of its CASE-VALUE-RENDERING in UTF-8, 32 lower-case hex digits; NIL for
+   no value. The digest internal record of 2026-12-02 added to the census and internal record of 2026-12-07's
+   re-print lost (internal record of 2026-12-07, decision of 2026-12-07): a re-measure that keeps every
+   other column can still say whether a case's output moved."
+  (when noted
+    (require :sb-md5)
+    (format nil "~(~{~2,'0x~}~)"
+            (coerce (uiop:symbol-call :sb-md5 :md5sum-sequence
+                                      (sb-ext:string-to-octets (case-value-rendering (first noted))
+                                                               :external-format :utf-8))
+                    'list))))
+
 (defun census-measure-case (set ts-root tc ts-dir)
   "One census row: (NAME :SET SET :RESULT R :OPENED N :WHY W :DEGRADES
-   ((REASON . EVENTS) …) :XSD-STREAM N :DTD-STREAM N :TREE-VALIDATIONS N)."
+   ((REASON . EVENTS) …) :XSD-STREAM N :DTD-STREAM N :TREE-VALIDATIONS N
+   :WHOLE-DOCUMENT N :WHOLE-COPY N :MD5 M), M the digest of the case's
+   output (CENSUS-VALUE-MD5)."
   (cl-xml-vocabularies/xslt::reset-stream-counters)
   (let* ((*census-counts* (list :opened 0))
          (*xslt30-stream-route* nil)
@@ -211,7 +234,8 @@
           :dtd-stream (getf *census-counts* :dtd-stream 0)
           :tree-validations (getf *census-counts* :tree-validations 0)
           :whole-document (getf *census-counts* :whole-document 0)
-          :whole-copy (getf *census-counts* :whole-copy 0))))
+          :whole-copy (getf *census-counts* :whole-copy 0)
+          :md5 (census-value-md5 (getf *census-counts* :value)))))
 
 (defun measure-streaming-census (&key sets)
   "The census rows for every streaming case (or those of the set names
@@ -254,14 +278,14 @@
      "si-copy-of-101" "si-copy-of-102" "si-copy-of-105" "si-copy-of-106" "si-copy-of-107"
      "si-copy-of-108" "si-copy-of-109" "si-copy-of-110" "si-copy-of-121" "si-copy-of-122"
      "si-copy-of-125" "si-copy-of-126" "si-copy-of-127" "si-copy-of-128")
-    ("XSLT 3.0 §18.4 fn:snapshot: `For parentless nodes, the effect of snapshot($x) is identical to the effect of copy-of($x)' — under xsl:source-document the context is the document node, which is parentless, so `snapshot(.)' IS a copy of the whole document, held as a value (S1, WSL day13, 2026-10-24)"
+    ("XSLT 3.0 §18.4 fn:snapshot: `For parentless nodes, the effect of snapshot($x) is identical to the effect of copy-of($x)' — under xsl:source-document the context is the document node, which is parentless, so `snapshot(.)' IS a copy of the whole document, held as a value (S1, the x86-64 Linux machine day13, 2026-10-24)"
      "sf-snapshot-0311"))
   "Whole-document cases whose snapshot the specification makes the answer,
-   each group under its citation, read case by case (WSL day8,
+   each group under its citation, read case by case (the x86-64 Linux machine day8,
    2026-10-22). CENSUS-SUMMARY counts them apart
    (:WHOLE-DOCUMENT-SPEC-HELD): the drain's remaining work is
    :WHOLE-DOCUMENT less these. A case is named here only when every
-   whole-document degrade it takes is of this kind. G13 (WSL day9,
+   whole-document degrade it takes is of this kind. G13 (the x86-64 Linux machine day9,
    2026-10-22) took si-copy-of-111, -112 and -115 off the list: a
    validated xsl:copy-of of copy-of(/*/*) copies each child of the
    document element, which the walk now delivers one at a time, so it
@@ -287,7 +311,7 @@
                        (and (plusp (n r :whole-document))
                             (some (lambda (group) (member (first r) (rest group) :test #'string=))
                                   +census-spec-held-cases+))))
-          ;; the walk's own copies of the document, no degrade (internal record plan-0712)
+          ;; the walk's own copies of the document, no degrade (internal record of 2026-12-02)
           :whole-copy (count-if* (lambda (r) (plusp (n r :whole-copy))))
           :validation
           (list :xsd-stream (count-if* (lambda (r) (plusp (n r :xsd-stream))))
@@ -329,13 +353,15 @@
 (defun write-streaming-census (rows &key (path (streaming-census-path)) (measured "unstated")
                                          (xquery-side (census-xquery-side)))
   "Print the census of ROWS to PATH: the header, the summary, the
-   CEILINGS, and one line per case. Re-measure and re-print; never edit."
+   CEILINGS, and one line per case, its output's :MD5 with it
+   (CENSUS-MEASURE-CASE). Re-measure and re-print; never edit."
   (with-open-file (s path :direction :output :if-exists :supersede :external-format :utf-8)
     (with-standard-io-syntax
       (let ((*print-pretty* nil) (*print-readably* nil))
         (format s ";;;; test/streaming-census.sexp — the streaming cases of the XSLT 3.0 catalogue (test/streaming-census.lisp).~%")
         (format s ";;;; Measured ~a. Printed by WRITE-STREAMING-CENSUS; do not edit by hand — re-measure and re-print.~%" measured)
         (format s ";;;; :CEILINGS hold each reason's case and event counts (docs/backlog/full-streaming.xhtml, F0).~%")
+        (format s ";;;; A case's :MD5 digests its output as the assertions saw it (CENSUS-VALUE-MD5); NIL, no output.~%")
         (format s "(:corpus :xslt30-test~% :measured ~s~% :summary ~s~% :xquery-side ~s~% :sets ~s~% :ceilings~% (~%"
                 measured (census-summary rows) xquery-side
                 (remove-duplicates (mapcar (lambda (r) (getf (cdr r) :set)) rows) :test #'equal :from-end t))
@@ -394,7 +420,7 @@
           (push (list (<= n cap) "ceiling: cases snapshotting the whole document"
                       (format nil "~d/~d" n cap))
                 findings))))
-    ;; the walk's own whole-document copies (internal record plan-0712): a ceiling, and the
+    ;; the walk's own whole-document copies (internal record of 2026-12-02): a ceiling, and the
     ;; column still SEES each case booked in it — a counter that went blind
     ;; reads 0 everywhere and would pass the ceiling alone
     (let ((cap (getf (getf booked :summary) :whole-copy)))
@@ -496,7 +522,15 @@
      "XPath 3.1 §3.3.1.1 Path operator (/): `The resulting node sequence is returned in document order.' — reverse(…)/@id is in document order; the case's description cites bug 24125")
     ("si-fork-953" :corpus-defect
      "XSLT 3.0 §19.8.4.19 Streamability of xsl:for-each-group: group-by and xsl:sort are roaming only `if … the instruction is not a child of xsl:fork', and here it is one; XSLT 3.0 §19.8.4.20 gives the fork that posture, so XTSE3430 is not owed")
-    ;; si-copy-023 and si-element-023 left (internal record plan-0154 S2, 2026-11-09): their
+    ;; internal record of 2026-12-06 (decision of 2026-12-06), named here by internal record of 2026-12-07: it fails since
+    ;; internal record of 2026-12-06, booked in the xslt30 ceilings and the xslt40 ledger
+    ("si-result-document-024" :corpus-defect
+     "XSLT 3.0 §25.4.1.1 Validation using the [xsl:]validation Attribute: `Any nodes whose validation outcome is a validity property of notKnown are annotated as xs:anyType in the case of an element' — xsl:result-document validation=\"lax\" with no declaration for out, where the case expects xs:untyped")
+    ;; internal record plan-1001 (decision of 2026-12-09, David: `Follow the text, book 013'): it fails
+    ;; since internal record plan-1001, booked in the xslt30 ceilings and the xslt40 ledger
+    ("si-apply-templates-013" :corpus-defect
+     "spec:xslt-30#validating-using-validation-attribute: `The value preserve indicates that nodes that are copied will retain their type annotations, but nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements' — the built-in shallow-copy rule is xsl:copy validation=\"preserve\", so its element copy is xs:anyType where the case expects xs:untyped; spec:xslt-30#schema-aware-conformance reads preserve as strip only for a non-schema-aware processor, and the case declares no schema_aware=false dependency")
+    ;; si-copy-023 and si-element-023 left (internal record of 2026-11-09 S2, 2026-11-09): their
     ;; :spec-held reading quoted the copy's own xs:anyType and missed the
     ;; enclosing <out>'s strip, which `the new node and each of the
     ;; contained nodes' (spec:xslt-30#validation “Validation”) — they pass
@@ -582,7 +616,7 @@
    NAMED SKIP (values 0 0 1) while it reads NOT MET — the skip line says so
    and how many of the four hold — and (values 0 1) only when it could not
    be computed at all. Until 2026-11-09 NOT MET was (values 1 0), a pass the
-   gate's total counted for a condition that did not hold (internal record plan-0144,
+   gate's total counted for a condition that did not hold (internal record of 2026-11-09,
    review G4)."
   (format t "~&--- streaming done (four conditions) ---~%")
   (handler-case

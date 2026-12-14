@@ -128,11 +128,11 @@
 (defpackage #:cl-xml-vocabularies/xquery
   (:nicknames #:xq)
   (:use #:cl)
-  ;; a code's kind and the coded raise (src/vocab/error-kind.lisp, internal record plan-0640)
+  ;; a code's kind and the coded raise (src/vocab/error-kind.lisp, internal record of 2026-12-01)
   (:import-from #:cl-xml-vocabularies/error-kind #:error-code-kind #:coded-error)
   (:local-nicknames
    ;; the homes this code writes names in (fn-ns:|trace|, no-ns::|%xquf-uri|):
-   ;; NECESSARY by name here, a defpackage's only designator (internal record plan-0383)
+   ;; NECESSARY by name here, a defpackage's only designator (internal record of 2026-11-19)
    (#:fn-ns    #:|com.afluentlife.fn|)
    (#:array-ns #:|com.afluentlife.array|)
    (#:no-ns    #:|com.afluentlife.no-namespace|)
@@ -153,7 +153,9 @@
    (#:xt     #:cl-xml-vocabularies/types)
    ;; XML 1.0 §2.3 [4]/[4a], for the reader's name scanner — one
    ;; transcription, in the umbrella (src/vocab/xml-names.lisp).
-   (#:xname  #:cl-xml-vocabularies/xml-names))
+   (#:xname  #:cl-xml-vocabularies/xml-names)
+   ;; the implementation layer (decision of 2026-12-09): host:make-hash-table* (internal record of 2026-12-10)
+   (#:host   #:cl-xml-vocabularies/host))
   (:export
    ;; Public entry points
    #:eval-s-xquery               ; evaluate an s-xquery form, return result
@@ -328,7 +330,7 @@
    #:emit-xqueryx                ; IR [namespaces] -> XQueryX text (xqueryx-emit.lisp)
    #:xqueryx-emit-unsupported
    #:xqueryx-emit-unsupported-head
-   #:xqueryx-no-standard-spelling        ; a kind of the above, with its reason (internal record plan-0501)
+   #:xqueryx-no-standard-spelling        ; a kind of the above, with its reason (internal record of 2026-11-24)
    #:xqueryx-no-standard-spelling-reason
 
    ;; Introspection — what the translator covers, for corpus surveys

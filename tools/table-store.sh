@@ -1,6 +1,6 @@
 #!/bin/sh
-# tools/table-store.sh — investigation tables OUTSIDE git (internal record plan-0376,
-# decision 626). A record commits a table's DIFF against its base, the
+# tools/table-store.sh — investigation tables OUTSIDE git (internal record of 2026-11-18,
+# decision of 2026-11-18). A record commits a table's DIFF against its base, the
 # command that regenerates it and its SHA-256 (a <table> in the record's
 # <tables>; internal record docs/investigations/investigation.rnc); the full table lives here.
 #
@@ -15,7 +15,7 @@
 # from the repository root, as in the record.
 #
 # THE STORE: $TABLE_STORE, default ${PLAY_ROOT:-~/play/cl-xml-vocabularies}/.state/tables
-# — on the M5, beside the play worktrees' state and outside every checkout —
+# — on the Apple M5 Max machine, beside the play worktrees' state and outside every checkout —
 # laid out RECORD/NAME.SHA256.tsv, so a name never overwrites another
 # table's bytes. MIRRORED to another host by `mirror' (TABLE_STORE_MIRROR, e.g.
 # gate-host.local:play/cl-xml-vocabularies/.state/tables/); rsync, so a no-op is cheap.

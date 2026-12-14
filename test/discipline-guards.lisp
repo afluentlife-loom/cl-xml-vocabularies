@@ -1019,21 +1019,8 @@
 ;;; pinned allocation. This does. It is gate-safe where a TIMING
 ;;; assertion would not be: GET-BYTES-CONSED counts allocation exactly
 ;;; and deterministically for a fixed code path, so zero means zero on
-;;; any machine at any load.
-
-(defun settle-heap ()
-  "Prepare a zero-allocation measurement: a full GC, then the finalizers it
-   queued, run HERE. GET-BYTES-CONSED is process-global, and a full GC
-   queues finalizers for earlier objects that SBCL then runs inside
-   whatever is measured next. Found 2026-10-07 on the first x86-64 gate
-   (WSL2): \"guard15 steady-state match-p conses zero bytes\" read 229,344
-   — the regex consed nothing (matching-only and non-matching-only loops
-   read 0; without the GC, or with a 0.5 s pause after it, 0), the
-   finalizers' work was billed to it. On the arm64 Mac they had already
-   run. Drained before the baseline, every guard15 measurement is 0 on
-   both."
-  (sb-ext:gc :full t)
-  (sb-kernel:run-pending-finalizers))
+;;; any machine at any load. Its heap is settled by SETTLE-HEAP
+;;; (test/harness.lisp, since internal record of 2026-12-06).
 
 (defun allocation-region-bytes ()
   "The size of one allocation region, as this SBCL's collector has it:
@@ -1663,7 +1650,7 @@
           ;; :EXPANSION — :thompson unrolls counted repetition; QT3
           ;; cbcl-matches-038 (`a{2147483647}`, expected false) exhausted a 3 GB
           ;; heap in the no-PCRE2 image before this rule (2026-09-15). Since
-          ;; internal record plan-0233 (decision 488) :native counts a large repetition and
+          ;; internal record of 2026-11-15 (decision of 2026-11-15) :native counts a large repetition and
           ;; :auto sends it there, not to :ppcre, whose matcher recursed
           (check "guard18 an unrolling-sized count goes to an engine that counts (:native)"
                  '((:native :expansion) (:native :expansion))
@@ -1725,17 +1712,17 @@
                                    (funcall (funcall sym "PARSE-REGEX") p))
                           t))))))))
 
-;;; Guard 18, at every Unicode version (internal record plan-0310, closing internal record plan-0232's E1).
+;;; Guard 18, at every Unicode version (internal record of 2026-11-16, closing internal record of 2026-11-15's E1).
 ;;; cl-ppcre answers \p from its own tables: the version seam
 ;;; (src/text/heddle-unicode.lisp) reaches heddle's node tests, never
 ;;; cl-ppcre's. E1 was :AUTO sending a count past the NFA limit there
-;;; (:EXPANSION, before decision 488), so unicode-90's fn-matches22 read
+;;; (:EXPANSION, before decision of 2026-11-15), so unicode-90's fn-matches22 read
 ;;; U+0560 as Ll at 9.0.0. Each row of REGEX-ROUTING-INFO's table, built on
 ;;; \p{Ll}, is compiled through the engine's own door at every shipped
 ;;; version but the default and asked about U+0560 (Cn before 11.0): no
 ;;; route may reach :ppcre, and every answer must be the version's. The
 ;;; fallback is the image's, never bound here, so a fallback or table that
-;;; sends a route to :ppcre is what this sees (internal record plan-0310 s3-falsify.txt).
+;;; sends a route to :ppcre is what this sees (internal record of 2026-11-16 s3-falsify.txt).
 
 (defparameter *routing-version-shapes*
   '(("^\\p{Ll}$" t 1) ("^(\\p{Ll}*)+$" t 1) ("^(\\p{Ll}*)+$" nil 1) ("^(\\p{Ll})\\1$" t 2)
@@ -1747,7 +1734,9 @@
 
 (defun test-guard-auto-routing-unicode-versions ()
   (let* ((sym (lambda (name package) (and (find-package package) (find-symbol name package))))
-         (versions (funcall sym "+SHIPPED-UNICODE-VERSIONS+" "CL-XML-VOCABULARIES/TEXT"))
+         ;; the installable versions, each answered from its installed pack
+         ;; since the in-repo sets left (internal record of 2026-12-08 slice 3)
+         (versions (funcall sym "+INSTALLABLE-UNICODE-VERSIONS+" "CL-XML-VOCABULARIES/TEXT"))
          (default (funcall sym "+DEFAULT-UNICODE-VERSION+" "CL-XML-VOCABULARIES/TEXT"))
          (compile-pattern (funcall sym "COMPILE-PATTERN" "CL-XML-VOCABULARIES/FN")))
     (if (not (and versions default compile-pattern (funcall sym "REGEX-ROUTING-INFO" "HEDDLE")))
@@ -1771,7 +1760,18 @@
                                                        (make-string copies :initial-element (code-char #x0560)))
                                               t)))))))
           (let ((routes '()))
-            (dolist (version (symbol-value versions))
+            (dolist (version (remove-if-not
+                              (lambda (v)
+                                ;; a version this host has no pack for: its two cells
+                                ;; are skips naming the pack, not failures
+                                (or (probe-file (funcall (funcall sym "PACK-FILE" "CL-XML-VOCABULARIES/TEXT") v
+                                                         :directory (symbol-value (funcall sym "*UNICODE-PACK-DIRECTORY*"
+                                                                                           "CL-XML-VOCABULARIES/TEXT"))))
+                                    (let ((pack (format nil "Unicode pack unicode-~a.tsv (tools/ucd-tables.sh pack ~a)" v v)))
+                                      (skip-check (format nil "guard18 at Unicode ~a no :auto route reaches :ppcre" v) pack)
+                                      (skip-check (format nil "guard18 at Unicode ~a every :auto route answers U+0560 from the version (Cn before 11.0)" v) pack)
+                                      nil)))
+                              (symbol-value versions)))
               (let ((cells (cells version)))
                 (push (mapcar #'first cells) routes)
                 (unless (string= version (symbol-value default))
@@ -2123,11 +2123,11 @@
     ;; attribute names are qualified names, prefix and all (XML 1.0 §3.3,
     ;; not namespace-aware). 0/1.
     ("src/dom/dtd-partial.lisp" "%dtd-attribute-disposition" 0 1)
-    ;; internal record plan-0348 (decision 558): REFUSE-UPDATING-DYNAMIC-CALL asks whether
+    ;; internal record of 2026-11-17 (decision of 2026-11-16): REFUSE-UPDATING-DYNAMIC-CALL asks whether
     ;; a function item is annotated %updating — one fixed name of XQUF 3.0
     ;; §2.3.1's vocabulary, in the reserved XQuery namespace, as fn:put#2's
     ;; item and FUNCTION-ANNOTATION-VALUES write it (an xs:QName, which has
-    ;; no interned name to compare instead). 0/1. Since internal record plan-0362 (decision
+    ;; no interned name to compare instead). 0/1. Since internal record of 2026-11-18 (decision
     ;; 595) the refusal reads the item's UPDATING flag, and the one
     ;; comparison is UPDATING-ANNOTATION-P's, where an item is made from
     ;; what was written.
@@ -2159,7 +2159,7 @@
     ;; namespace is the XS namespace — the prefixed arm goes through
     ;; XSD-NAMESPACE-DESIGNATOR-P; the unprefixed one compares the
     ;; default namespace's URI. 1/0 (QT3 cbcl-cast-derived-001).
-    ;; extract-single-type's comparison until internal record plan-0748, which shares it
+    ;; extract-single-type's comparison until internal record of 2026-12-04, which shares it
     ("src/eval/eval.lisp" "non-constructor-target-type-p" 1 0)
     ;; W4 (2026-10-10, booked at integration): a built-in is an XSD type
     ;; object whose QName is in the XS namespace — the namespace picks
@@ -2173,14 +2173,6 @@
     ;; for wildcards in XNode steps'). 1/0. The XNode reading of {E} goes
     ;; through NAV:NODE-TEST-MATCHES-P and adds nothing here.
     ("src/eval/eval.lisp" "%jkey-selected-p" 1 0)
-    ;; A DTD is NOT namespace-aware (XML 1.0 §3.3): an ATTLIST names its
-    ;; element type and attribute as WRITTEN, `p:e' and `e' being two
-    ;; types, so matching a declaration to a node IS a comparison of the
-    ;; written names as text — there is no expanded name to compare.
-    ;; Added 2026-09-24 with DTD-declared ID / IDREF(S).
-    ("src/dom/scaffold.lisp" "%mark-dtd-id-attributes" 2 0)
-    ;; 4/2 -> 2/2 (2026-09-30): tightened at the guard's advice.
-    ("src/eval/eval.lisp" "kind-test-name-matches-p" 2 2)
     ;; `xsl:default-collation` on a literal result element (XSLT 3.0
     ;; §3.4), added 2026-09-02 with the default-collation carrier
     ;; (narrative/collations-2026-09.md, Arc 1). The element side goes
@@ -2196,6 +2188,13 @@
     ;; vocabulary comparison, against the table's key, 2026-09-09
     ;; (narrative/streamed-execution-2026-09.md).
     ("src/xslt/streamed.lisp" "stream-kernel-usage" 0 1)
+    ;; The same key shape for the one fn: call whose absorbed operand the
+    ;; walk delivers as its STRING VALUE, not its typed value: fn:string,
+    ;; by the call's RESOLVED prefix "fn" and its local name (XSLT 3.0
+    ;; §19.3 Operand Roles names both absorptions; internal record of 2026-12-05). Two
+    ;; vocabulary comparisons, the prefix and the name, so that a
+    ;; stylesheet's own my:string is not taken for it.
+    ("src/xslt/streamed.lisp" "%stream-reads-string-value-p" 0 2)
     ;; The same key shape for the walked filter-category functions
     ;; (XSLT 3.0 §19.8.9) and fn:outermost: the call's RESOLVED prefix is
     ;; "fn" and its local name selects the arity row. One vocabulary
@@ -2207,7 +2206,7 @@
     ;; vocabulary comparison, against the table's key (G3, 2026-10-21).
     ;; Moved from %STREAM-COPY-RETURNING-PARENT-P to the owner both it and
     ;; G13's walked fn:copy-of read (%STREAM-COPY-OF-ARG), 0/1 -> 0/1, the
-    ;; ceiling unchanged (WSL day9, 2026-10-22).
+    ;; ceiling unchanged (the x86-64 Linux machine day9, 2026-10-22).
     ("src/xslt/streamed.lisp" "%stream-fn-copy-kind" 0 1)
     ;; The same key shape for the fn: functions whose answer on a node is
     ;; not a function of its subtree (root, path, generate-id,
@@ -2215,7 +2214,7 @@
     ;; local name is looked up in +STREAM-BEYOND-SUBTREE-FUNCTIONS+, so a
     ;; simple map's operand is walked over fn:copy-of's copies only when it
     ;; reads none (XSLT 3.0 §18.3). One vocabulary comparison, against the
-    ;; table's key (internal record plan-0717 H2, 2026-12-02).
+    ;; table's key (internal record of 2026-12-02 H2, 2026-12-02).
     ("src/xslt/streamed.lisp" "%stream-subtree-only-p" 0 1)
     ;; The PI TARGET comparison, split out of CHECK-ITEM-TYPE when the
     ;; arm stopped ignoring its argument (kind-test-prefix-resolution-
@@ -2228,13 +2227,6 @@
     ;; in its own PI arm.
     ("src/eval/eval.lisp" "kind-test-pi-target-matches-p" 1 0)
     ("src/eval/eval.lisp" "schema-type-instance-of-p" 1 0)
-    ;; apply-descendant-qname-step, apply-step 2 -> 1 (2026-09-28): the
-    ;; local-name-only arms went with the second identity
-    ;; (symbol-identity-node-tests). The descendant step's general-backend
-    ;; walk, and its one comparison, moved into %DESCENDANT-QNAME-WALK
-    ;; (2026-10-10, PS1: one origin's walk per call, not the whole result).
-    ("src/eval/eval.lisp" "%descendant-qname-walk" 1 0)
-    ("src/eval/eval.lisp" "apply-step" 1 0)
     ;; *DEFAULT-ATTRIBUTE-MATERIALIZER*'s body (default-attribute-
     ;; value-2026-09): does an XSD attribute-use ALREADY have a real
     ;; attribute present, by (namespace-uri, local-name)? Both
@@ -2255,7 +2247,8 @@
     ;; (strip-space-018), so the local name is compared as text ONCE and the
     ;; namespace is checked beside it — one text comparison of four name
     ;; uses, where it was two of three.
-    ("src/xslt/builder.lisp" "rule-matches-element-p" 1 4)
+    ;; 1/4 -> 1/1 (internal record of 2026-12-08, decision of 2026-12-08): tightened to %I2-SCAN's count.
+    ("src/xslt/builder.lisp" "rule-matches-element-p" 1 1)
     ;; 2026-09-19: the xml:space attribute is FOUND in one place, which
     ;; both the value test and the closest-ancestor walk (§4.4.2) share —
     ;; the same two comparisons, moved from XML-SPACE-PRESERVE-P.
@@ -2288,18 +2281,9 @@
     ;; NIL/"" now selects through UNQUALIFIED-ATTRIBUTE-P.
     ("src/xslt/compiler.lisp" "attr-value" 2 0)
     ("src/xslt/instructions.lisp" "make-detached-namespace" 0 1)
-    ;; 2 -> 1 (2026-09-28): an unprefixed pattern name resolves to the
-    ;; qname form at compile time.
-    ("src/xslt/patterns.lisp" "compile-node-test" 1 0)
     ;; 0/2 -> 0/1 (2026-09-30): tightened at the guard's advice.
     ("src/xslt/static-exclusion.lisp" "static-parameter-bindings" 0 1)
     ("src/xslt/static-exclusion.lisp" "shadow-attribute-p" 0 1)
-    ("src/xslt/stp-sink.lisp" "nav:%sink-start-element" 0 1)
-    ("src/xslt/stp-sink.lisp" "nav:%sink-attribute" 0 1)
-    ("src/xslt/stp-sink.lisp" "nav:%sink-copy" 0 1)
-    ("src/xslt/stp-sink.lisp" "copy-element-to-stp" 0 2)
-    ("src/xslt/stp-sink.lisp" "make-stp-element-like" 0 1)
-    ("src/xslt/stp-sink.lisp" "result-is-fragment-p" 0 1)
     ("src/xslt/validate.lisp" "validate-stylesheet" 1 0)
     ("src/xslt/validate.lisp" ":XTSE0090" 0 2)
     ("src/xslt/validate.lisp" ":XTSE0020" 1 1)
@@ -2315,38 +2299,17 @@
     ("src/dom/fxml-navigator.lisp" "attributes" 0 1)
     ("src/dom/fxml-navigator.lisp" "namespace-uri-for-prefix" 1 0)
     ("src/dom/mutation.lisp" "%pb-filtered-attributes" 0 2)
-    ;; XQUF 3.0 §8.1.11 upd:rename (WSL day12 item 01, 2026-10-23): whether
+    ;; XQUF 3.0 §8.1.11 upd:rename (the x86-64 Linux machine day12 item 01, 2026-10-23): whether
     ;; PREFIX already resolves to URI at the renamed element is asked of the
     ;; resolved URI — the namespace binding IS the (prefix . URI) pair, so
     ;; the comparison is the vocabulary's, and there is no identity to ask
     ("src/dom/mutation.lisp" "%pd-bind-namespace" 0 1)
-    ;; internal record plan-0456 (decision 733): %PD-KEEP-NAMESPACES asks, of each binding
+    ;; internal record of 2026-11-22 (decision of 2026-11-22): %PD-KEEP-NAMESPACES asks, of each binding
     ;; in scope before a rename, whether its prefix is the new name's and
     ;; whether it still resolves to its URI — the same (prefix . URI) pair
     ;; %PD-BIND-NAMESPACE compares, with no identity to ask instead. 0/2.
     ("src/dom/mutation.lisp" "%pd-keep-namespaces" 0 2)
     ("src/dom/navigator.lisp" "node-xsi-nil-p" 0 2)
-    ;; 1/0 -> 3/4 (2026-08-27, kind-test path door): the matcher now
-    ;; compares the EXPANDED QName -- local name AND namespace URI --
-    ;; where it compared local name only, which is the defect fixed
-    ;; (`element(Q{urn:x}e)` matched a no-namespace <e/>). The URI
-    ;; compare is a legitimate string comparison (URIs are not
-    ;; interned), same argument as NODE-TEST-MATCHES-P's row; the
-    ;; identity rises are the resolved-:qname-uri local-name arms.
-    ;; The exact precedent is the SIBLING door, eval.lisp's
-    ;; KIND-TEST-NAME-MATCHES-P above, allowlisted 4/2 for the same
-    ;; 2.5.5.3 comparison when the instance-of side was fixed.
-    ;; 3/4 -> 0/2 (2026-09-30): tightened at the guard's advice.
-    ("src/dom/navigator.lisp" "%kind-test-name-matches-p" 0 2)
-    ;; typed-patterns (2026-09-06): the unprefixed and prefixed arms of
-    ;; that door moved into their own functions — XPath 3.1 §2.5.5.3/
-    ;; §2.5.5.4's rule that an unprefixed AttributeName is in no
-    ;; namespace and an ElementName in the default element/type
-    ;; namespace is the vocabulary comparison each carries — and the
-    ;; expression door in eval.lisp gained the same unprefixed helper.
-    ("src/dom/navigator.lisp" "%kind-test-prefixed-name-matches-p" 0 2)
-    ("src/dom/navigator.lisp" "%kind-test-unprefixed-name-matches-p" 1 1)
-    ("src/eval/eval.lisp" "%kind-test-unprefixed-name-matches-p" 1 1)
     ;; 2026-10-19 (afl-i82 I6; PR #33's built-in record types): F&O 4.0
     ;; Appendix C writes its record names with the `fn' prefix, and a
     ;; PREFIX is lexical — there is no interned symbol to dispatch on, so
@@ -2361,7 +2324,8 @@
     ("src/dom/navigator.lisp" "kind-test-name-40-matches-p" 1 2)
     ;; 7 -> 6 (2026-09-28): an element string test delegates to the NAME
     ;; arm; its local-name-in-any-namespace comparison is gone.
-    ("src/dom/navigator.lisp" "node-test-matches-p" 6 2)
+    ;; 6/2 -> 3/0 (internal record of 2026-12-08, decision of 2026-12-08): tightened to %I2-SCAN's count.
+    ("src/dom/navigator.lisp" "node-test-matches-p" 3 0)
     ("src/dom/octet-sink.lisp" "%sink-attribute" 1 0)
     ("src/dom/stp-navigator.lisp" "nav:child-nodes" 0 1)
 )
@@ -2374,6 +2338,17 @@
    xsl-vocabulary-dispatch second cut folded the paired
    namespace+local-name tests into XSL-ELEMENT-P: 10 identity and 28
    vocabulary comparisons left the tree).
+
+   TIGHTENED 2026-12-08 (internal record of 2026-12-08, decision of 2026-12-08) by the same scanner,
+   to what the tree holds: 62 definitions, 31 identity, 64 vocabulary.
+   Two rows fell (RULE-MATCHES-ELEMENT-P 1/4 -> 1/1, NODE-TEST-MATCHES-P
+   6/2 -> 3/0) and fourteen left the table because the tree no longer
+   compares there: the six src/xslt/stp-sink.lisp rows (the file retired
+   by internal record of 2026-12-06), COMPILE-NODE-TEST, APPLY-STEP, %DESCENDANT-QNAME-WALK,
+   eval.lisp's KIND-TEST-NAME-MATCHES-P and %KIND-TEST-UNPREFIXED-NAME-
+   MATCHES-P, and navigator.lisp's %KIND-TEST-NAME-MATCHES-P, %KIND-TEST-
+   PREFIXED-NAME-MATCHES-P and %KIND-TEST-UNPREFIXED-NAME-MATCHES-P.
+   TEST-PLAN-0943-I2-ALLOWLIST-IS-THE-TREE pins the table to the scan.
 
    The spec's §7e asked for an allowlist and the first cut of this
    guard built a COUNT. A count is the weaker instrument: remove a
@@ -2992,18 +2967,16 @@
              0 (%count-type-spellings
                 '(defun probe (x) (equal x "template")) '("integer"))))))
 
-(defun test-guard-i2-name-comparisons ()
-  "Guard 26 — invariant I2 as a per-definition allowlist ratchet.
-
-   Falsify it by adding `(equal (nav:local-name x) (nav:local-name y))`
-   to any definition under src/eval, src/xslt, src/xpath-stream or
-   src/dom: that definition's identity count rises (or the definition
-   appears) and this goes red, naming it."
-  (format t "~%--- Guard 26: I2 name-comparison allowlist ---~%")
-  (let* ((found (%i2-scan))
-         (allowed (mapcar (lambda (e) (cons (cons (first e) (second e)) (cddr e)))
-                          +i2-allowlist+))
-         (new '()) (risen '()) (fallen 0))
+(defun %i2-judge (found &optional (allowlist +i2-allowlist+))
+  "Guard 26's judgment of FOUND (%I2-SCAN's rows) against ALLOWLIST, as
+   (values NEW RISEN FALLEN GONE): NEW and RISEN the lines naming a
+   definition outside the table or above its allowance (each red); FALLEN
+   the number of rows below their allowance and GONE the rows the tree no
+   longer holds (each a note asking to tighten). A table equal to the tree
+   answers NIL NIL 0 NIL (internal record of 2026-12-08, decision of 2026-12-08)."
+  (let ((allowed (mapcar (lambda (e) (cons (cons (first e) (second e)) (cddr e)))
+                         allowlist))
+        (new '()) (risen '()) (fallen 0))
     (dolist (f found)
       (destructuring-bind ((file . def) id voc) f
         (let ((a (cdr (assoc (cons file def) allowed :test #'equal))))
@@ -3013,17 +2986,29 @@
                                (first a) (second a))
                        risen))
                 ((or (< id (first a)) (< voc (second a))) (incf fallen))))))
-    (check "guard26 no definition compares names as text outside the allowlist"
-           nil new :test #'equal)
-    (check "guard26 no allowed definition compares more names than it did"
-           nil risen :test #'equal)
-    (dolist (n new) (format t "     NEW: ~a~%" n))
-    (dolist (r risen) (format t "     RISEN: ~a~%" r))
-    (when (plusp fallen)
-      (format t "     ~d definition~:p below allowance — tighten +I2-ALLOWLIST+~%" fallen))
-    (let ((gone (remove-if (lambda (a) (assoc (car a) found :test #'equal)) allowed)))
+    (values new risen fallen
+            (remove-if (lambda (a) (assoc (car a) found :test #'equal)) allowed))))
+
+(defun test-guard-i2-name-comparisons ()
+  "Guard 26 — invariant I2 as a per-definition allowlist ratchet.
+
+   Falsify it by adding `(equal (nav:local-name x) (nav:local-name y))`
+   to any definition under src/eval, src/xslt, src/xpath-stream or
+   src/dom: that definition's identity count rises (or the definition
+   appears) and this goes red, naming it. The judgment is %I2-JUDGE's."
+  (format t "~%--- Guard 26: I2 name-comparison allowlist ---~%")
+  (let ((found (%i2-scan)))
+    (multiple-value-bind (new risen fallen gone) (%i2-judge found)
+      (check "guard26 no definition compares names as text outside the allowlist"
+             nil new :test #'equal)
+      (check "guard26 no allowed definition compares more names than it did"
+             nil risen :test #'equal)
+      (dolist (n new) (format t "     NEW: ~a~%" n))
+      (dolist (r risen) (format t "     RISEN: ~a~%" r))
+      (when (plusp fallen)
+        (format t "     ~d definition~:p below allowance — tighten +I2-ALLOWLIST+~%" fallen))
       (when gone
-        (format t "     ~d allowed definition~:p no longer compare~:p — remove from +I2-ALLOWLIST+~%"
+        (format t "     ~d allowed definition~:p no longer compare — remove from +I2-ALLOWLIST+~%"
                 (length gone))))
     ;; Totals, the coarse view the first cut had.
     ;; 41/62 -> 40/63 at the T-A2 review: one comparison in
@@ -3048,8 +3033,10 @@
     ;; 67 -> 69 (2026-09-05, default-attribute-value carrier): the
     ;; %MATERIALIZE-DEFAULT-ATTRIBUTES row above, +2 vocabulary — the
     ;; ceiling moves by exactly that row's delta.
-    (check "guard26 identity comparisons <= 44"
-           t (<= (reduce #'+ found :key #'second) 44))
+    ;; 44 -> 31 (2026-12-08, internal record of 2026-12-08, decision of 2026-12-08): tightened to the
+    ;; tree with the table, %I2-SCAN's total.
+    (check "guard26 identity comparisons <= 31"
+           t (<= (reduce #'+ found :key #'second) 31))
     ;; 69 -> 73 (2026-09-06, typed-patterns): the two kind-test name
     ;; doors gained the unprefixed-name rule (XPath 3.1 §2.5.5.3/4).
     ;; 73 -> 74 (2026-10-19, afl-i82 I6): the %FN-PREFIX-RESOLVER row
@@ -3057,24 +3044,47 @@
     ;; EVALUATE-XPATH's copy of the same comparison was removed, not booked.
     ;; 74 -> 75 (2026-10-21, intel-fs F2): the %STREAM-SEQUENCE-FUNCTION
     ;; row above, +1 vocabulary — by exactly that row's delta.
-    ;; 75 -> 76 (2026-10-21, G3 on WSL day7): the
+    ;; 75 -> 76 (2026-10-21, G3 on the x86-64 Linux machine day7): the
     ;; %STREAM-COPY-RETURNING-PARENT-P row above, +1 vocabulary — by
     ;; exactly that row's delta.
     ;; 76 -> 77 (2026-10-22, afl-fp P2): the %DTD-ATTRIBUTE-DISPOSITION row
     ;; above, +1 vocabulary; DTD-VALIDATE's row moved with its comparison
     ;; to %DTD-VALIDATE-WITH, +0.
-    ;; 77 -> 78 (2026-10-23, WSL day12 item 01): the %PD-BIND-NAMESPACE row
+    ;; 77 -> 78 (2026-10-23, the x86-64 Linux machine day12 item 01): the %PD-BIND-NAMESPACE row
     ;; above, +1 vocabulary — by exactly that row's delta.
-    ;; 78 -> 79 (2026-11-17, internal record plan-0348): the REFUSE-UPDATING-DYNAMIC-CALL
+    ;; 78 -> 79 (2026-11-17, internal record of 2026-11-17): the REFUSE-UPDATING-DYNAMIC-CALL
     ;; row above, +1 vocabulary — by exactly that row's delta.
-    (check "guard26 vocabulary comparisons <= 79"
-           t (<= (reduce #'+ found :key #'third) 79))
+    ;; 79 -> 64 (2026-12-08, internal record of 2026-12-08, decision of 2026-12-08): tightened to the
+    ;; tree with the table, %I2-SCAN's total.
+    (check "guard26 vocabulary comparisons <= 64"
+           t (<= (reduce #'+ found :key #'third) 64))
     ;; The instrument has to be able to SEE one, or it is guarding
     ;; nothing: this is the shape it counts.
     (check "guard26 the scan recognises an identity comparison"
            t (plusp (reduce #'+ found :key #'second)))
     (check "guard26 ...and tells it from a vocabulary one"
            t (plusp (reduce #'+ found :key #'third)))))
+
+(defun test-plan-0943-i2-allowlist-is-the-tree ()
+  "internal record of 2026-12-08 (decision of 2026-12-08): +I2-ALLOWLIST+ is what %I2-SCAN finds in the
+   tree, so guard 26 passes with no note — no row below its allowance, no
+   row the tree no longer holds — and a planted definition outside the
+   table is red, named. Before the tightening the first two were red (2
+   rows below, 14 gone: internal record of 2026-12-08 F8's note)."
+  (format t "~%--- internal record of 2026-12-08: +I2-ALLOWLIST+ is the tree ---~%")
+  (let ((found (%i2-scan)))
+    (multiple-value-bind (new risen fallen gone) (%i2-judge found)
+      (check "0943 i2: no allowlist row is below the tree's count (no tighten note)"
+             0 fallen)
+      (check "0943 i2: every allowlist row is still in the tree (no remove note)"
+             '() (mapcar (lambda (a) (format nil "~a ~a" (caar a) (cdar a))) gone)
+             :test #'equal)
+      (check "0943 i2: the tree passes the judgment (no NEW, no RISEN)"
+             '(nil nil) (list new risen) :test #'equal))
+    (let ((new (%i2-judge (append found
+                                  '((("src/eval/eval.lisp" . "plan-0943-planted") 1 0))))))
+      (check "0943 i2: a planted definition outside the table is red, by name"
+             '("src/eval/eval.lisp plan-0943-planted (1/0)") new :test #'equal))))
 
 (defun test-guard-components-are-symbols ()
   "Guard 25 — a COMPONENT is identified by (kind, symbol[, arity]),
@@ -3836,7 +3846,7 @@
 ;;; PRE-DATE the arc (verified by re-running the sweep at 82418c0),
 ;;; declared rather than fixed, so a NEW failure is a gate
 ;;; failure while the known three stay visible and named. Since
-;;; internal record plan-0483 (decision 779) the declaration is not here: it is the
+;;; internal record of 2026-11-24 (decision of 2026-11-23) the declaration is not here: it is the
 ;;; manifest ceilings' booking, read by GUARD33-DECLARED-FAILURES.
 ;;;
 ;;; NOT the whole corpus: RUN-MANIFEST cannot follow mf:include, so
@@ -3856,8 +3866,8 @@
    a directory does not silently change what the gate asserts.")
 
 (defun guard33-declared-failures ()
-  "The cases guard33 lets fail, `DIR/NAME': since 2026-11-24 (internal record plan-0483,
-   decision 779) no list of its own but the names
+  "The cases guard33 lets fail, `DIR/NAME': since 2026-11-24 (internal record of 2026-11-24,
+   decision of 2026-11-23) no list of its own but the names
    *MANIFEST-UNAPPROVED-CEILINGS* (test/sparql-dawg/manifest.lisp, the one
    home for the gate's SPARQL failure bookings) books for the sparql10
    manifests it runs, read through BOOKED-MANIFEST-FAILURES. A booking
@@ -3866,10 +3876,10 @@
 
    Its own list held, until then, `open-world/date-1' (mf:requires
    mf:XsdDateOperations; its reason now beside its booking there), as the
-   ceilings did: internal record plan-0475's R2. Before that it held
+   ceilings did: internal record of 2026-11-23's R2. Before that it held
    `optional-filter/dawg-optional-filter-005-not-simplified', REMOVED
    2026-11-23 (passes since the OPTIONAL translation lifts only the body's
-   own filters, SPARQL 1.1 Query §18.2.2.6, internal record plan-0475), and `expr-ops/Unary
+   own filters, SPARQL 1.1 Query §18.2.2.6, internal record of 2026-11-23), and `expr-ops/Unary
    Plus with various datatype', REMOVED 2026-08-24 (passing as a side
    effect of task_2178bf17's NUMERIC-LESS-P/NUMERIC-COERCE-ONE
    XNUM:XPATH-DECIMAL clauses; guard 33 itself caught the stale entry).
@@ -3927,8 +3937,8 @@
             ;; 280 measured 2026-08-24 after the three followup commits
             ;; (261 before them); 281 at 7ae32c03, 279 while sort-6 and
             ;; sort-8 were judged in order and failed, booked by name
-            ;; (internal record plan-0611, decision 1030), and 281 again since the kinds
-            ;; are ranked first in ORDER BY (internal record plan-0633, decision 1067).
+            ;; (internal record of 2026-11-28, decision of 2026-11-28), and 281 again since the kinds
+            ;; are ranked first in ORDER BY (internal record of 2026-11-29, decision of 2026-10-06).
             ;; A shrink means coverage was lost, which an all-green
             ;; failure check alone cannot see.
             (check "guard33 the sweep has not shrunk" t (>= passed 281)))))))
@@ -3955,7 +3965,7 @@
 ;;; Ratcheted, not asserted-green: 2 cases fail for reasons unrelated
 ;;; to this fix (GROUP BY over a function call, COUNT(DISTINCT *) with
 ;;; GROUP BY) — declared rather than chased, exactly as guard 33
-;;; declares its own three; since internal record plan-0483 (decision 779) the
+;;; declares its own three; since internal record of 2026-11-24 (decision of 2026-11-23) the
 ;;; declaration is the manifest ceilings' booking, read by
 ;;; GUARD34-DECLARED-FAILURES.
 ;;;
@@ -3966,7 +3976,7 @@
 ;;; (main.lisp SP-CHECK-AGGREGATE-PROJECTION): 40/47 → 45/47.
 
 (defun guard34-declared-failures ()
-  "The cases guard34 lets fail: since 2026-11-24 (internal record plan-0483, decision 779)
+  "The cases guard34 lets fail: since 2026-11-24 (internal record of 2026-11-24, decision of 2026-11-23)
    no list of its own but the names *MANIFEST-UNAPPROVED-CEILINGS*
    (test/sparql-dawg/manifest.lisp, the one home for the gate's SPARQL
    failure bookings) books for sparql11/aggregates, read through
@@ -4913,7 +4923,7 @@
 (defparameter +late-bound-hooks+
   '(("CL-XML-VOCABULARIES/TYPES" "*SCHEMA-TYPE-LABELLER*"
      "src/eval/eval.lisp" "src/types/registry.lisp")
-    ;; internal record plan-0747 (decision 1276): the layer hooks and load-order lookups a
+    ;; internal record of 2026-12-04 (decision of 2026-12-04): the layer hooks and load-order lookups a
     ;; lower file made by name, each now a hook it declares and a later
     ;; layer fills when it loads
     ("CL-XML-VOCABULARIES/FN"    "*NODE-ATOMIZER*"
@@ -4932,8 +4942,16 @@
      "src/eval/eval.lisp" "src/fn/context.lisp")
     ("CL-XML-VOCABULARIES/FN"    "*EVALUATOR-LOADED-P*"
      "src/eval/eval.lisp" "src/fn/runtime.lisp")
+    ;; internal record of 2026-12-04: fn:partial-apply coerces what it binds by the evaluator's
+    ;; rules, which load after it
+    ("CL-XML-VOCABULARIES/FN"    "*PARTIAL-ARGUMENT-HOOK*"
+     "src/eval/eval.lisp" "src/fn/runtime.lisp")
     ("CL-XML-VOCABULARIES/FN"    "*RECORD-FIELD-CONVERTER*"
      "src/eval/eval.lisp" "src/fn/runtime.lisp")
+    ;; internal record of 2026-12-05: the 4.0 functions' option readers convert an option's value
+    ;; by the evaluator's coercion rules, which load after them
+    ("CL-XML-VOCABULARIES/FN"    "*OPTION-VALUE-CONVERTER*"
+     "src/eval/eval.lisp" "src/fn/fn40-options.lisp")
     ("CL-XML-VOCABULARIES/FN"    "*MAP-OR-ARRAY-CALLER*"
      "src/eval/eval.lisp" "src/fn/sequences.lisp")
     ("CL-XML-VOCABULARIES/ERROR-KIND" "*CODE-CONDITION-CLASS-FINDER*"
@@ -4954,7 +4972,7 @@
     ("CL-XML-VOCABULARIES/FN"    "*FUNCTION-LOOKUP-HOOK*"
      "src/eval/eval.lisp" "src/fn/sequences.lisp")
     ;; the scope a function item keeps for a later call: its query's
-    ;; installed record types (internal record plan-0358)
+    ;; installed record types (internal record of 2026-11-18)
     ("CL-XML-VOCABULARIES/FN"    "*FUNCTION-ITEM-SCOPE*"
      "src/eval/eval.lisp" "src/fn/runtime.lisp")
     ("CL-XML-VOCABULARIES/DOM"   "*ANNOTATION-VALUE-PARSER*"
@@ -4966,7 +4984,7 @@
     ("CL-XML-VOCABULARIES/XSD"   "*TYPE-ALTERNATIVE-TEST-FN*"
      "src/eval/eval.lisp" "src/xsd/instance-validator.lisp")
     ;; XSD 1.1 assertions: the validator asks the evaluator for the first
-    ;; false xs:assert or assertions facet (internal record plan-0481)
+    ;; false xs:assert or assertions facet (internal record of 2026-11-24)
     ("CL-XML-VOCABULARIES/XSD"   "*ASSERTION-TEST-FN*"
      "src/eval/eval.lisp" "src/xsd/instance-validator.lisp")
     ("CL-XML-VOCABULARIES/FN"    "*ANALYZE-STRING-RESULT-ANNOTATOR*"
@@ -5005,7 +5023,7 @@
     ;; after the parse, which src/xquery owns and /fn cannot see
     ("CL-XML-VOCABULARIES/FN"    "*XSD-VALIDATION-HOOK*"
      "src/xquery/fn40-xsd-validator.lisp" "src/fn/context.lisp")
-    ;; fn:doc's and fn:parse-xml's xinclude option (internal record plan-0542, decision
+    ;; fn:doc's and fn:parse-xml's xinclude option (internal record of 2026-11-26, decision
     ;; 894): /xinclude depends on /xpath-fn's resolver, so /fn cannot see it
     ("CL-XML-VOCABULARIES/FN"    "*XINCLUDE-HOOK*"
      "src/xinclude/fn-option.lisp" "src/fn/context.lisp")
@@ -5081,6 +5099,74 @@
    file no longer writes it at all (main f35c918 made the legacy
    implementation PARSE-XNUM's NIL fallback), so it has one writer and
    no default-install to race. Guard 21 asserts its wiring.")
+
+(defparameter +hooks-installed-by-name+
+  '(("CL-XML-VOCABULARIES/FN" "*FUNCTION-LOOKUP-HOOK*"
+     "CL-XML-VOCABULARIES/EVAL" "LOOKUP-NAMED-FUNCTION-AS-ITEM")
+    ("CL-XML-VOCABULARIES/FN" "*NAMED-FUNCTION-LOOKUP*"
+     "CL-XML-VOCABULARIES/EVAL" "LOOKUP-NAMED-FUNCTION-AS-ITEM")
+    ;; decision of 2026-12-06: every other hook installed with a named function
+    ("CL-XML-VOCABULARIES/TYPES" "*SCHEMA-TYPE-LABELLER*"
+     "CL-XML-VOCABULARIES/EVAL" "SCHEMA-TYPE-LABEL")
+    ("CL-XML-VOCABULARIES/FN" "*PARTIAL-ARGUMENT-HOOK*"
+     "CL-XML-VOCABULARIES/EVAL" "COERCE-PARTIAL-ARGUMENT")
+    ;; the hottest: every inline function call. Timed by name against the
+    ;; function object before it moved — about 11 instructions a call, a
+    ;; quarter of a percent of an inline call's own work
+    ("CL-XML-VOCABULARIES/FN" "*FUNCTION-INVOKE-HOOK*"
+     "CL-XML-VOCABULARIES/EVAL" "INVOKE-INLINE-FUNCTION")
+    ("CL-XML-VOCABULARIES/DOM" "*KIND-TEST-ANNOTATION-DERIVES-FROM-P*"
+     "CL-XML-VOCABULARIES/EVAL" "KIND-TEST-TYPE-MATCHES-P")
+    ("CL-XML-VOCABULARIES/XSD" "*TYPE-ALTERNATIVE-TEST-FN*"
+     "CL-XML-VOCABULARIES/EVAL" "%TYPE-ALTERNATIVE-TEST")
+    ("CL-XML-VOCABULARIES/XSD" "*ASSERTION-TEST-FN*"
+     "CL-XML-VOCABULARIES/EVAL" "%FIRST-FALSE-ASSERTION")
+    ("CL-XML-VOCABULARIES/TYPES" "*EBV-EXTENSION*"
+     "CL-XML-VOCABULARIES/SPARQL" "SPARQL-EBV-EXTENSION")
+    ("CL-XML-VOCABULARIES/TYPES" "*EBV-NODE-PREDICATE*"
+     "CL-XML-VOCABULARIES/DOM" "GNODE-P")
+    ("CL-XML-VOCABULARIES/TYPES" "*EBV-SEQUENCE-VIEW*"
+     "CL-XML-VOCABULARIES/FN" "EBV-SEQUENCE-VIEW")
+    ("CL-XML-VOCABULARIES/FN" "*SERIALIZE-HOOK*"
+     "CL-XML-VOCABULARIES/XSLT" "SERIALIZE-ITEMS-FOR-FN")
+    ("CL-XML-VOCABULARIES/EVAL" "*XSL-DYNAMIC-FUNCTION-FILTER*"
+     "CL-XML-VOCABULARIES/XSLT" "DYNAMIC-FUNCTION-ANSWER")
+    ("CL-XML-VOCABULARIES/DOM" "*ANNOTATION-ID-KIND-HOOK*"
+     "CL-XML-VOCABULARIES/EVAL" "%ID-KIND-OF-ANNOTATION")
+    ("CL-XML-VOCABULARIES/DOM" "*ANNOTATION-CONTENT-VARIETY-HOOK*"
+     "CL-XML-VOCABULARIES/EVAL" "%XSD-CONTENT-VARIETY-OF-ANNOTATION")
+    ("CL-XML-VOCABULARIES/DOM" "*DEFAULT-ATTRIBUTE-MATERIALIZER*"
+     "CL-XML-VOCABULARIES/EVAL" "%MATERIALIZE-DEFAULT-ATTRIBUTES")
+    ("CL-XML-VOCABULARIES/EVAL" "*STREAM-USER-FUNCTION-PARAM-TYPES*"
+     "CL-XML-VOCABULARIES/XSLT" "SA-USER-FUNCTION-PARAM-TYPES"))
+  "(HOOK-PACKAGE HOOK-NAME TARGET-PACKAGE TARGET-NAME) for each late-bound hook
+   that must hold its target's SYMBOL, never the function object (decision
+   2465): a relied-on component another party serves is installed by name, so
+   a call through the hook passes through the name — which an encapsulation
+   (the watcher's mechanism) sees and an override swaps. A function object
+   hides those calls: fn:function-lookup's, through *FUNCTION-LOOKUP-HOOK*,
+   were invisible until the hook was installed by name.
+
+   Since decision of 2026-12-06 every hook of +LATE-BOUND-HOOKS+ installed with a
+   NAMED function is here. Those still holding a function object hold a
+   LAMBDA (no name to install yet: *ANNOTATION-VALUE-PARSER*,
+   *ANALYZE-STRING-RESULT-ANNOTATOR*, *JSON-TO-XML-VALIDATOR*,
+   *RELATIVE-COLLATION-BASE*, *SUBSTITUTION-GROUP-HEADS-FN*,
+   *SCHEMA-DECLARATION-TYPE-FN*, *ATTRIBUTE-ID-KIND-FN*,
+   *XSL-ORIGINAL-RESOLVER*); a hook installed with #'NAME is a row here or,
+   when its cost by name is measured and declined, of +HOOKS-HELD-AS-OBJECTS+.")
+
+(defparameter +hooks-held-as-objects+
+  '(("CL-XML-VOCABULARIES/XNUM" "*TYPED-VALUE-UNWRAPPER*"
+     "CL-XML-VOCABULARIES/TYPES" "UNWRAP"
+     "every numeric test (nan-p, infinite-p ...) calls through it: by its symbol, perf-ratchet's
+      rows read up to 1.2% more instructions, 0.6% on their geometric mean (decision of 2026-12-06's
+      measurement; the other fifteen hooks moved together read 0.07% less)"))
+  "(HOOK-PACKAGE HOOK-NAME TARGET-PACKAGE TARGET-NAME WHY) for each late-bound
+   hook that holds a NAMED function's object on purpose: its install by name
+   was measured and costs what WHY says. Guard41's fifth check passes it, and
+   only while it holds exactly that target's function object: a hook here is
+   one the watcher cannot see through by decision, not by oversight.")
 
 (defun %late-bound-hook-scan ()
   "Every cross-module load-time write of a special variable in src/.
@@ -5172,7 +5258,48 @@
                                          ((not (boundp s)) :unbound)
                                          (t :nil)))
                     unwired)))))
-      (check "guard41 every late-bound hook is wired" '() unwired))))
+      (check "guard41 every late-bound hook is wired" '() unwired))
+    ;; 4. BY NAME (decision of 2026-12-13). Each hook of +HOOKS-INSTALLED-BY-NAME+
+    ;;    holds its target's symbol, fbound: a function object installed
+    ;;    there again hides the calls through it from the watcher.
+    (check "guard41 the relied-on hooks are installed by name, not as function objects"
+           '()
+           (loop for (hpkg hname tpkg tname) in +hooks-installed-by-name+
+                 for hook = (and (find-package hpkg) (find-symbol hname hpkg))
+                 for target = (and (find-package tpkg) (find-symbol tname tpkg))
+                 for value = (and hook (boundp hook) (symbol-value hook))
+                 unless (and target (fboundp target) (eq value target))
+                   collect (list hname (cond ((null hook) :no-hook)
+                                             ((null target) :no-target)
+                                             ((functionp value) :function-object)
+                                             (t value)))))
+    ;; 5. NO NAMED FUNCTION AS AN OBJECT (decision of 2026-12-06). A hook of
+    ;;    +LATE-BOUND-HOOKS+ holding a global function's object — an
+    ;;    install written #'NAME — hides its calls as 4 says; it belongs in
+    ;;    +HOOKS-INSTALLED-BY-NAME+, installed as 'NAME — or, its cost by
+    ;;    name measured and declined, in +HOOKS-HELD-AS-OBJECTS+, which it
+    ;;    must then match (a row there whose hook holds anything but its
+    ;;    target's object is stale). A lambda has no name to install and is
+    ;;    not this check's.
+    (check "guard41 no late-bound hook holds a named function as an object, but those declared so"
+           '()
+           (append
+            (loop for (pkg name) in +late-bound-hooks+
+                  for hook = (and (find-package pkg) (find-symbol name pkg))
+                  for value = (and hook (boundp hook) (symbol-value hook))
+                  for fname = (and (functionp value)
+                                   (nth-value 2 (function-lambda-expression value)))
+                  when (and fname (symbolp fname) (fboundp fname)
+                            (eq (fdefinition fname) value)
+                            (not (find name +hooks-held-as-objects+ :key #'second :test #'string=)))
+                    collect (list name fname))
+            (loop for (hpkg hname tpkg tname) in +hooks-held-as-objects+
+                  for hook = (and (find-package hpkg) (find-symbol hname hpkg))
+                  for target = (and (find-package tpkg) (find-symbol tname tpkg))
+                  unless (and hook target (boundp hook) (fboundp target)
+                              (eq (symbol-value hook) (fdefinition target)))
+                    collect (list hname :declared-held-as-object-but-is
+                                  (and hook (boundp hook) (symbol-value hook))))))))
 
 (defparameter *capture-cells*
   ;; Guard 42 — capture groups, pinned before :thompson has any
@@ -5854,13 +5981,13 @@
    Until 2026-10-08 the child ran under `/usr/bin/env timeout 300 sbcl':
    `timeout' is GNU coreutils, present on a Homebrew Mac and absent from a
    stock one, where env exited 127 before any SBCL started — guard49's
-   three cold checks then read `got: NIL' on the Intel Mac's baseline with
+   three cold checks then read `got: NIL' on the x86-64 Intel Mac Mac's baseline with
    nothing saying a child never ran. The limit is now this image's own
    (RUN-PROGRAM :WAIT NIL and a deadline), and the output goes through a
    FILE so nothing has to serve events while the child runs.
 
    The child compiles into a scratch FASL translation of its own, never
-   into this image's cache (decision 355, internal record plan-0225: the gate's one owner,
+   into this image's cache (decision of 2026-11-09, internal record of 2026-11-14: the gate's one owner,
    CL-XML-VOCABULARIES/VERIFY:CALL-WITH-CHILD-FASL-SCRATCH); COLD names the
    source directories it is to compile cold, as that owner takes them."
   (unless (find-package "CL-XML-VOCABULARIES/VERIFY")
@@ -5950,13 +6077,13 @@
                  ;; a subprocess finding current FASLs compiles nothing and warns
                  ;; nothing: the first cut passed a core that called the dialect's
                  ;; parser, because the gate image had already compiled it.
-                 ;; INTO A SCRATCH CACHE of its own (internal record plan-0214, decision 320):
+                 ;; INTO A SCRATCH CACHE of its own (internal record of 2026-11-13, decision of 2026-11-12):
                  ;; a child that shared the gate image's FASL cache rewrote,
                  ;; by this forced recompile, the FASLs the image had loaded
                  ;; heddle from, so the gate's next load reaching heddle
                  ;; reloaded it and recompiled and reloaded its 18 dependents.
-                 ;; Every child's scratch is %COLD-SBCL's now (decision 355,
-                 ;; internal record plan-0225); :COLD keeps heddle's FASLs out of it, so the
+                 ;; Every child's scratch is %COLD-SBCL's now (decision of 2026-11-09,
+                 ;; internal record of 2026-11-14); :COLD keeps heddle's FASLs out of it, so the
                  ;; compile is cold as well as forced
                  (list "(asdf:load-system \"heddle\" :force t)"
                        "(format t \"~&GUARD49-PACKAGES ~s~%\" (remove nil (mapcar #'find-package '(\"CL-PPCRE\" \"CL-PCRE2\" \"CL-UNICODE\"))))"
@@ -6295,7 +6422,9 @@
 (defun %load-ordered-sources (system)
   "SYSTEM's Lisp source files in the order a load compiles them: this
    project's systems it depends on first, then each module's children
-   with every sibling dependency ahead of its dependent.
+   with every sibling dependency ahead of its dependent, a component whose
+   :IF-FEATURE does not hold in this image left out, as a load leaves it
+   (internal record of 2026-12-09: the layer's CCL backend in an SBCL image).
 
    Walked by hand, not planned. An ASDF plan of a LOADED system holds no
    actions, so a planned version of this scanned ZERO files and called
@@ -6305,7 +6434,11 @@
                (let ((n (string-downcase (if (consp name) (second name) (string name)))))
                  (and (>= (length n) 19) (string= "cl-xml-vocabularies" n :end2 19) n)))
              (component (c)
-               (unless (gethash c seen)
+               ;; a component under an :IF-FEATURE that does not hold is not
+               ;; loaded here (ASDF's own rule): src/host/ccl.lisp in SBCL
+               (unless (or (gethash c seen)
+                           (let ((f (asdf/component:component-if-feature c)))
+                             (and f (not (uiop:featurep f)))))
                  (setf (gethash c seen) t)
                  (let ((parent (asdf:component-parent c)))
                    (when parent
@@ -6407,7 +6540,7 @@
     ("src/xslt/fn-transform.lisp" "%FN-TRANSFORM-RESULT-MAP"
      "the transform's result-documents table (href → document), not an XDM map")
     ("src/xslt/fn-transform.lisp" "%FN-TRANSFORM-MARK-RESULTS"
-     "the same result-documents table, its values marked when untrusted (internal record plan-0161), not an XDM map")
+     "the same result-documents table, its values marked when untrusted (internal record of 2026-11-09), not an XDM map")
     ("src/xslt/ir-shapes.lisp" "VALIDATE-STYLESHEET-IR"
      "the compiler's own tables inside the stylesheet IR")
     ("src/xslt/xslt.lisp" "CALL-WITH-TRANSFORM-SCOPE"
@@ -6630,16 +6763,20 @@
   '(("CL-XML-VOCABULARIES/XSLT" "*COMPILE-EFFECTIVE-VERSION*")
     ("CL-XML-VOCABULARIES/XSLT" "*VALIDATING-VERSION*")
     ("CL-XML-VOCABULARIES/XSLT" "PARSE-VERSION-DECIMAL")
-    ("CL-XML-VOCABULARIES/XSLT" "ELEMENT-DECLARED-VERSION"))
+    ("CL-XML-VOCABULARIES/XSLT" "ELEMENT-DECLARED-VERSION")
+    ("CL-XML-VOCABULARIES/XSLT" "TREE-EFFECTIVE-VERSION"))
   "The symbols through which src/ reads the version a stylesheet declares:
    the compiler's and the validator's effective version in scope, the one
-   parser of a version attribute, and the validator's per-element reading.
+   parser of a version attribute, the validator's per-element reading, and
+   the effective version read from the tree (internal record of 2026-12-11).
    A form that names none of these does not know a stylesheet's version
    (intel-x6 X1, 2026-10-14).")
 
 (defparameter +xslt-40-door-version-readers+
   '(("src/xslt/compiler.lisp" "xslt-40-compile-p" :door
      "the door itself")
+    ("src/xslt/compiler.lisp" "xslt-40-version-keyed-p" :asks-door
+     "a rule the draft keys on the version itself (spec:xslt-40#apply-imports “Overriding Template Rules”): the door, and the version 4.0 or later unless switch 1 is processor-level (reading D keeps it keyed; internal record of 2026-12-10, decision of 2026-12-06)")
     ("src/xslt/compiler.lisp" "*compile-effective-version*" :scope
      "its definition")
     ("src/xslt/compiler.lisp" "parse-version-decimal" :scope
@@ -6650,10 +6787,10 @@
      "binds a declaration's own version")
     ("src/xslt/compiler.lisp" "compile-template-header" :scope
      "binds a template's own version")
-    ("src/xslt/compiler.lisp" "compile-body-element" :scope
-     "binds an instruction's own version")
-    ("src/xslt/compiler.lisp" "compile-literal-result-element" :scope
-     "binds a literal result element's xsl:version")
+    ;; internal record of 2026-12-07 S5 moved COMPILE-BODY-ELEMENT's and
+    ;; COMPILE-LITERAL-RESULT-ELEMENT's bindings here (internal record of 2026-12-08 S2c)
+    ("src/xslt/compiler.lisp" "call-with-element-static-context" :scope
+     "binds an element's effective version (its own [xsl:]version, else inherited): an instruction, a literal result element, every non-instruction carrier")
     ("src/xslt/compiler.lisp" "schedule-deferred-body" :scope
      "carries the version in scope to a deferred body")
     ("src/xslt/compiler.lisp" "compiled-fallback-body" :scope
@@ -6666,6 +6803,14 @@
      "fixed-namespaces, read where the module root's version passes the door")
     ("src/xslt/compiler.lisp" "stylesheet-language-version" :asks-door
      "the XPath language version: :4.0 where the principal module's version passes the door (X2, 2026-10-14)")
+    ("src/xslt/compiler.lisp" "element-language-version" :asks-door
+     "a region's XPath language: :4.0 where its effective version passes the door (decision of 2026-12-04, internal record of 2026-12-04)")
+    ("src/xslt/compiler.lisp" "region-language-version" :asks-door
+     "the same, for the element the compiler enters (decision of 2026-12-04, internal record of 2026-12-04)")
+    ("src/xslt/compiler.lisp" "static-element-language-version" :asks-door
+     "the same, for a static expression's element, its version read from the tree (decision of 2026-12-04, internal record of 2026-12-04)")
+    ("src/xslt/compiler.lisp" "tree-effective-version" :scope
+     "an element's effective version read from the tree, the innermost [xsl:]version (STATIC-ELEMENT-LANGUAGE-VERSION's reading, given one owner by internal record of 2026-12-11)")
     ("src/xslt/compiler.lisp" "enclosing-mode-templates" :asks-door
      "enclosing modes, read where the xsl:mode's version passes the door")
     ("src/xslt/compiler.lisp" "forwards-compatible-compile-p" :forwards
@@ -6674,15 +6819,21 @@
      "the same, for an element's own version attribute")
     ("src/xslt/compiler.lisp" "bc-compile-p" :backwards
      "XSLT 1.0 compatibility: below 2.0")
+    ("src/xslt/compiler.lisp" "%xslt-processor-admits-40-catch-variables-p" :judged
+     "a warning only: a clause below 4.0 naming XSLT 4.0's catch variables at the 4.0 level is reported whatever switch 1 reads, the door open for it under reading D (decision of 2026-12-07(a); internal record of 2026-12-11 round 2); what is declared is the level's")
+    ("src/xslt/compiler.lisp" "%xslt-40-function-use-reported-p" :judged
+     "a warning only: a region below 4.0 calling an F&O 4.0 function the 4.0 level admits is reported whatever switch 1 reads, its language 4.0 under reading D (internal record of 2026-12-11, as internal record of 2026-12-11 round 2 for the catch variables); what resolves is the level's")
+    ("src/xslt/compiler.lisp" "%report-compile-time-xslt-40-function-use" :judged
+     "the same report at compile time, the version of the element the call is written on (internal record of 2026-12-11)")
     ("src/xslt/builder.lisp" "%principal-version-1.0-p" :backwards
      "the 1.0 output-method default for an html result")
-    ;; moved from %USE-WHEN-ERROR-DISCHARGED-P (internal record plan-0074, reading B): the
+    ;; moved from %USE-WHEN-ERROR-DISCHARGED-P (internal record of 2026-10-31, reading B): the
     ;; discharge now asks only whether forwards compatible processing
     ;; ignores the element, and this is where the version is read
     ("src/xslt/static-exclusion.lisp" "%forwards-compatible-ignored-p" :forwards
      "an element forwards compatible processing ignores — above the processor's version — has its static-expression error discharged")
     ("src/xslt/fn-transform.lisp" "%fn-transform-processor-version" :scope
-     "fn:transform's requested XSLT version (F&O 4.0) selects the processor's level the door reads (internal record plan-0639)")
+     "fn:transform's requested XSLT version (F&O 4.0) selects the processor's level the door reads (internal record of 2026-12-01)")
     ("src/xslt/static-exclusion.lisp" "discarded-xsl-note-p" :asks-door
      "xsl:note, discarded where its version passes the door (2026-10-14)")
     ("src/xslt/validate.lisp" "*validating-version*" :scope
@@ -6691,8 +6842,10 @@
      "an element's own [xsl:]version")
     ("src/xslt/validate.lisp" "validate-stylesheet" :scope
      "binds the validator's version per element; an island is forwards compatible")
-    ("src/xslt/validate.lisp" "validating-as-xslt-30-p" :asks-door
-     "XSLT 3.0's schema applies at 3.0 or below where the door is shut (2026-10-14)")
+    ("src/xslt/validate.lisp" "validating-as-xslt-30-p" :judged
+     "a region at 3.0 or below is judged by a schema; decoupled from the door, which no longer suspends it (internal record of 2026-12-10, decision of 2026-12-06)")
+    ("src/xslt/validate.lisp" "validating-under-xslt-40-rules-p" :asks-door
+     "which rules judge a region at 3.0 or below: XSLT 4.0's where the door is open for it, else XSLT 3.0's (internal record of 2026-12-10)")
     ("src/xslt/validate.lisp" "%function-parameter-under-40-p" :asks-door
      "required=\"no\" on a function parameter, where the door is open")
     ("src/xslt/validate.lisp" "xtse0010" :forwards
@@ -6702,8 +6855,9 @@
    ROLE is :DOOR (XSLT-40-COMPILE-P itself), :SCOPE (binds or computes the
    effective version the door reads), :FORWARDS (XSLT 3.0's forwards
    compatible processing, above 3.0), :BACKWARDS (XSLT 1.0 compatibility,
-   below 2.0), or :ASKS-DOOR (reads a version only to hand it to the door).
-   intel-x6 X1, 2026-10-14.")
+   below 2.0), :ASKS-DOOR (reads a version only to hand it to the door), or :JUDGED (the
+   validator's threshold: a region at 3.0 or below is judged by a schema, which one being an
+   :ASKS-DOOR reader's answer; internal record of 2026-12-10). intel-x6 X1, 2026-10-14.")
 
 (defun %xslt-40-door-scan ()
   "(FILE DEFINITION) for every top-level form in src/ that names one of
@@ -6768,7 +6922,7 @@
              :test #'equal)
       (check "every listed reader has a known role"
              '()
-             (remove-if (lambda (a) (member (third a) '(:door :scope :forwards :backwards :asks-door)))
+             (remove-if (lambda (a) (member (third a) '(:door :scope :forwards :backwards :asks-door :judged)))
                         +xslt-40-door-version-readers+)
              :test #'equal))))
 
@@ -6801,7 +6955,10 @@
 (defun test-guard-no-duplicate-function-definitions ()
   "Guard — no function name is defined twice in one package (DEFUN,
    DEFMACRO or DEFGENERIC, in one file or across files) unless
-   +DUPLICATE-FUNCTION-DEFINITIONS-ALLOWED+ says why.
+   +DUPLICATE-FUNCTION-DEFINITIONS-ALLOWED+ says why. A name defined once
+   in each of several files ASDF loads under different :IF-FEATUREs
+   (%FEATURE-GATED-FILES) is a backend's alternatives and passes: no
+   image loads two of them (internal record of 2026-12-09).
 
    The later definition replaces the earlier one silently: SBCL warns
    only when both are compiled in one file, and a warm image loading
@@ -6815,9 +6972,15 @@
    file of the same package: that name goes red, with both sites."
   (format t "~%--- Guard: no function defined twice in one package ---~%")
   (multiple-value-bind (dups files) (%duplicate-function-definition-scan)
-    (let ((root (asdf:system-source-directory :cl-xml-vocabularies))
-          (allowed (mapcar (lambda (e) (cons (first e) (second e)))
-                           +duplicate-function-definitions-allowed+)))
+    (let* ((root (asdf:system-source-directory :cl-xml-vocabularies))
+           (allowed (mapcar (lambda (e) (cons (first e) (second e)))
+                            +duplicate-function-definitions-allowed+))
+           (gated (%feature-gated-files))
+           ;; once in each of several files no image loads together (each
+           ;; under its own :IF-FEATURE) is a backend's alternatives, not a
+           ;; replacement: internal record of 2026-12-09's facade.lisp and ccl.lisp — the rule
+           ;; in test/harness.lisp, which xqueryx-tests' L8 asks too
+           (dups (remove-if (lambda (d) (%feature-gated-alternatives-p (cdr d) gated)) dups)))
       ;; a scan that reads nothing finds nothing (the specials guard's lesson)
       (check "duplicate-definition guard read src/, tools/ and test/"
              t (>= files 500))
@@ -6840,12 +7003,12 @@
 
 (defun test-guard-suite-failure-line-whole ()
   "Guard — RUN-SUITE-FN's line for a runner that signals prints the
-   condition WHOLE, its lines folded into one (internal record plan-0300, decision 449;
-   pinned by internal record plan-0318, decision 508). It was cut to 80 characters, and on
-   the Intel's temporary path the cut fell inside cxv-PID, so the line named
+   condition WHOLE, its lines folded into one (internal record of 2026-11-15, decision of 2026-11-14;
+   pinned by internal record of 2026-11-16, decision of 2026-11-15). It was cut to 80 characters, and on
+   the x86-64 Intel Mac's temporary path the cut fell inside cxv-PID, so the line named
    the gate's process directory as refusing a subdirectory when the message
    went on to name another directory and its cause. No suite checked the
-   line: internal record plan-0300's F4 put the cut back and every pin stayed green.
+   line: internal record of 2026-11-15's F4 put the cut back and every pin stayed green.
 
    A planted condition of two lines and more than 80 characters, its tail a
    marker, through RUN-SUITE-FN with the gate's state bound inert — no shard
@@ -6879,7 +7042,7 @@
                   t))))
 
 ;;; ===================================================================
-;;; Guard — every IR pin binds the update facility's state (internal record plan-0570)
+;;; Guard — every IR pin binds the update facility's state (internal record of 2026-11-26)
 ;;; ===================================================================
 
 (defparameter +facility-binding-ir-producers+
@@ -6887,10 +7050,10 @@
     ("CL-XML-VOCABULARIES/XQUERYX" "TRANSLATE-FILE")
     ("CL-XML-VOCABULARIES/XQUERY" "PARSE-XQUERY"))
   "(PACKAGE NAME) of each function whose value is an XQuery IR the update
-   facility's state decides (internal record plan-0565): the XQueryX translator's, the
+   facility's state decides (internal record of 2026-11-26): the XQueryX translator's, the
    reader's. While the facility is loaded and on, a main module's IR is
    stamped (:revalidation :skip IR) (XQuery Update Facility 3.0 §5.6,
-   decision 906) and a function test's carries :UPDATING-ADMITS (XQuery
+   decision of 2026-11-25) and a function test's carries :UPDATING-ADMITS (XQuery
    Update Facility 3.0 §2.3.2).")
 
 (defparameter +facility-binding-opaque-calls+
@@ -6906,16 +7069,16 @@
      "its checks compare counts RUN-XQUERYX-DIFFERENTIAL accumulates by INCF over the translator's and the parser's IR")
     ("TEST-XQUERY-READER-PLAN-0027-S3-XQUERY-CASES"
      "its checks read rows of the JSON tools/emit-qt3-cases.lisp writes from the reader's IR"))
-  "(PIN WHY) for each pin of internal record plan-0565's census whose IR reaches its checks
-   by a route the walk does not follow (internal record plan-0570 F2): each must bind the
+  "(PIN WHY) for each pin of internal record of 2026-11-26's census whose IR reaches its checks
+   by a route the walk does not follow (internal record of 2026-11-26 F2): each must bind the
    facility's state as the walked pins do.")
 
 (defparameter +facility-binding-allowed-unbound+
   '()
   "Pins of the shape allowed NOT to bind the update facility's state: none.
    Plan-0570 allowed 63 by name, each green with the facility on and off
-   with the cases it held (internal record plan-0570 F1); internal record plan-0585 bound them all
-   (decision 977) — 62 (with-update-facility (:off) …), and
+   with the cases it held (internal record of 2026-11-26 F1); internal record of 2026-11-27 bound them all
+   (decision of 2026-11-26) — 62 (with-update-facility (:off) …), and
    TEST-PLAN-0462-FUNCTION-TEST-ASSERTION-ARGUMENTS (:on), the state its
    cases declare — so a comparison that reads a main module's stamp (XQuery
    Update Facility 3.0 §5.6) or a function test's :UPDATING-ADMITS (XQuery
@@ -7190,26 +7353,26 @@
 
 (defun test-guard-facility-binding (&optional (file "test/xqueryx-tests.lisp"))
   "Guard — every pin that compares an XQuery front end's IR binds the update
-   facility's state for its own extent (internal record plan-0570, decision 954; internal record plan-0565
+   facility's state for its own extent (internal record of 2026-11-26, decision of 2026-11-26; internal record of 2026-11-26
    R3). While the facility is loaded and on, a main module's IR is stamped
-   (:revalidation :skip IR) (XQuery Update Facility 3.0 §5.6, decision 906)
+   (:revalidation :skip IR) (XQuery Update Facility 3.0 §5.6, decision of 2026-11-25)
    and a function test's carries :UPDATING-ADMITS (XQuery Update Facility
    3.0 §2.3.2), so such a pin reads the image's state unless it says which
    state it asserts under (WITH-UPDATE-FACILITY, test/xqueryx-tests.lisp).
    The gate never meets it — xqueryx-tests' image loads no extension
-   (internal record plan-0214) — so this reads the pins instead: FILE's DEFUNs walked from
+   (internal record of 2026-11-13) — so this reads the pins instead: FILE's DEFUNs walked from
    source (%FB-SCAN-FORMS) for each CHECK whose expected or actual value
    carries the translator's or the reader's IR, through the file's own
    helpers, and whether it lies inside the binding.
 
-   Built on internal record plan-0565's census: the walk finds 183 of its 185 pins; the two
+   Built on internal record of 2026-11-26's census: the walk finds 183 of its 185 pins; the two
    whose IR travels another way are +FACILITY-BINDING-INDIRECT-PINS+, and
    each must bind. No pin of the shape is allowed unbound:
-   +FACILITY-BINDING-ALLOWED-UNBOUND+ is empty since internal record plan-0585 bound
-   internal record plan-0570's 63 (decision 977), and an entry there fails the last check.
+   +FACILITY-BINDING-ALLOWED-UNBOUND+ is empty since internal record of 2026-11-27 bound
+   internal record of 2026-11-26's 63 (decision of 2026-11-26), and an entry there fails the last check.
    A new pin of the shape that binds nothing fails here by name.
 
-   ITS LIMIT (decision 978): the walk reads FILE alone —
+   ITS LIMIT (decision of 2026-11-26): the walk reads FILE alone —
    test/xqueryx-tests.lisp, its pins and their CHECKs, through that file's
    own DEFUNs. A pin in another file of test/, and an IR that reaches its
    CHECK by a route the walk does not follow (an aggregate it accumulates,
@@ -7217,9 +7380,9 @@
    in +FACILITY-BINDING-INDIRECT-PINS+, with its route, and must bind.
 
    Falsify it by adding to %RUN-XQUERYX-TESTS a pin that compares
-   (xq:parse-xquery \"1\") with a literal, unbound (internal record plan-0570 S2), or by
-   removing one pin's (with-update-facility (:off) …) (internal record plan-0570 S3,
-   internal record plan-0585 S3): that pin goes red, named."
+   (xq:parse-xquery \"1\") with a literal, unbound (internal record of 2026-11-26 S2), or by
+   removing one pin's (with-update-facility (:off) …) (internal record of 2026-11-26 S3,
+   internal record of 2026-11-27 S3): that pin goes red, named."
   (format t "~%--- Guard: every IR pin binds the update facility's state ---~%")
   (let* ((r (%facility-binding-scan file))
          (pins (getf r :pins))
@@ -7233,7 +7396,7 @@
            (list (getf r :early) (mapcar #'car (getf r :unread))
                  (>= (getf r :defs) 1000) (>= (length pins) 900))
            :test #'equal)
-    (check "facility-binding guard found internal record plan-0565's census in the shape (at least 183 bound pins)"
+    (check "facility-binding guard found internal record of 2026-11-26's census in the shape (at least 183 bound pins)"
            t (>= (count-if (lambda (p) (and (member p shape) (member p (getf r :binds)))) pins) 183))
     (check "every pin that compares an XQuery front end's IR binds the update facility's state"
            '() (loop for (pin kind) in unbound
@@ -7304,22 +7467,22 @@
 
 (defun test-guard-gate-image-extension-pins (&optional (file "test/xqueryx-tests.lisp"))
   "Guard — the gate image stays free of the QT4 extensions by its pins'
-   order and calls, read from source (internal record plan-0585, decision 987; internal record plan-0584
+   order and calls, read from source (internal record of 2026-11-27, decision of 2026-11-26; internal record of 2026-11-26
    R3). TEST-PLAN-0214-QT4-EXTENSIONS-ABSENT proves none of the optional
-   extension systems loaded in xqueryx-tests' image (decision 321), but only
+   extension systems loaded in xqueryx-tests' image (decision of 2026-11-12), but only
    for what ran before it, and only for a load: so (a) it is the LAST pin
-   %RUN-XQUERYX-TESTS calls — internal record plan-0584 found eight pins run after it, one
+   %RUN-XQUERYX-TESTS calls — internal record of 2026-11-26 found eight pins run after it, one
    loading the update facility unseen — and (b) no pin %RUN-XQUERYX-TESTS
    calls reaches a pin of the child suite qt4-extension-pins
    (QT4-EXTENSION-PINS:+PINS+, the pins that load an extension) through
-   FILE's DEFUNs — internal record plan-0568's X4 site called internal record plan-0501's pin, which loads
+   FILE's DEFUNs — internal record of 2026-11-26's X4 site called internal record of 2026-11-24's pin, which loads
    the update facility. Each failure names the pin, and for (b) its route.
    Like TEST-GUARD-FACILITY-BINDING it reads FILE alone: a pin defined in
    another file is not followed.
 
    Falsify it by moving (test-plan-0214-qt4-extensions-absent) earlier in
    %RUN-XQUERYX-TESTS (a), or by adding to it a pin that calls
-   TEST-PLAN-0501-XQUERYX-GAPS (b) (internal record plan-0585 S3): that check alone goes
+   TEST-PLAN-0501-XQUERYX-GAPS (b) (internal record of 2026-11-27 S3): that check alone goes
    red, naming it."
   (format t "~%--- Guard: the gate image's pins call no extension pin; the absence pin last ---~%")
   (let* ((r (%gate-image-extension-reach file))
@@ -7342,7 +7505,7 @@
            :test #'equal)))
 
 (defun %direct-load-census (path)
-  "The census at PATH (internal record plan-0599's, as internal record plan-0606 and internal record plan-0616 re-ran it) as
+  "The census at PATH (internal record of 2026-11-27's, as internal record of 2026-11-28 and internal record of 2026-12-02 re-ran it) as
    ((CLASS FILE TEXT) …), one per entry of its body: a line CLASS FILE:LINE
    followed by a line of fourteen spaces and the occurrence's text, cut to
    117 characters and \"...\" past 120. Its header's lines are not entries."
@@ -7370,7 +7533,7 @@
    ASDF:MAKE, UIOP:SYMBOL-CALL of an ASDF or Quicklisp load, FIND-SYMBOL of
    its name, CL:REQUIRE of a module that is not a contrib (SB-…, ASDF,
    UIOP). An entry JUSTIFIES an occurrence of its file when its class is one
-   internal record plan-0599's census justifies — GUARDED, SUBJECT, CHILD, CHILD-STRING,
+   internal record of 2026-11-27's census justifies — GUARDED, SUBJECT, CHILD, CHILD-STRING,
    LAUNCHER, OBJECT, COMMENT — and its text is the line's, whole or (cut)
    its first 117 characters; each entry justifies one occurrence. CONVERT
    (now a LOAD-WITHOUT-RELOAD call), REQUIRE and HELPER justify nothing."
@@ -7426,26 +7589,26 @@
 
 (defun test-guard-direct-loads ()
   "Guard — no direct ASDF / Quicklisp load in test/, tools/ or xforms/tools/
-   outside the classes the census justifies (internal record plan-0616, decision 1040;
-   internal record plan-0606 R2). A load of an absent system from a running image goes
+   outside the classes the census justifies (internal record of 2026-12-02, decision of 2026-11-28;
+   internal record of 2026-11-28 R2). A load of an absent system from a running image goes
    through LOAD-WITHOUT-RELOAD (test/harness.lisp; tools/load-without-reload.lisp
    for a LOADed file), which reloads no system already loaded: ASDF 3.3.1's
-   REQUIRE-SYSTEM and LOAD-SYSTEM do (internal record plan-0599 F3, internal record plan-0606 F1). Every
+   REQUIRE-SYSTEM and LOAD-SYSTEM do (internal record of 2026-11-27 F3, internal record of 2026-11-28 F1). Every
    other load site is a case the census justifies by its class — guarded,
    a pin's subject, a child image's code or a printed command, a launcher,
    an operation object, a comment — and the census
-   (internal record plan-0616 (census.txt), internal record plan-0599's re-run) is the
+   (internal record of 2026-12-02, internal record of 2026-11-27's re-run) is the
    guard's only list: %DIRECT-LOAD-SCAN reads it and the tree, and a line
    that loads which no entry of its file carries fails here, named. The
    helper's own LOAD-SYSTEM is excepted by its form.
 
    A NEW SITE: call the helper; or, when it is one of the justified kinds,
-   re-run the census (a plan's census, its classes internal record plan-0599's) and point
+   re-run the census (a plan's census, its classes internal record of 2026-11-27's) and point
    %DIRECT-LOAD-SCAN's CENSUS at it.
 
    Falsify it by planting (asdf:load-system \"cl-xml-vocabularies/corpora\")
    in a tools/ file, or a second copy of a GUARDED line in its own file
-   (internal record plan-0616 S3): that line goes red, named."
+   (internal record of 2026-12-02 S3): that line goes red, named."
   (format t "~%--- Guard: no direct ASDF / Quicklisp load outside the census's justified classes ---~%")
   (let ((r (%direct-load-scan)))
     ;; a scan that reads nothing finds nothing (the specials guard's lesson)
@@ -7457,6 +7620,884 @@
     (check "no direct ASDF / Quicklisp load in test/, tools/ or xforms/tools/ outside the census's justified classes"
            '() (getf r :unjustified)
            :test #'equal)))
+
+;;; ---- every child suite with the harness carries registered records or is listed (internal record of 2026-12-07) ----
+
+(defun %child-census-forms ()
+  "tools/verify-everything.lisp's top-level forms, (values FORMS EARLY) as
+   %SOURCE-FORMS reads them: what TEST-GUARD-CHILD-SUITE-CASE-RECORDS's
+   census reads (internal record of 2026-12-07). A function of its own so a falsification arm
+   can plant a call site with one redefinition."
+  (%source-forms (merge-pathnames "tools/verify-everything.lisp"
+                                  (asdf:system-source-directory :cl-xml-vocabularies))))
+
+(defun %census-named-p (x name)
+  "True when X is a symbol named NAME, in whatever package the census read it."
+  (and x (symbolp x) (string= (symbol-name x) name)))
+
+(defun %census-value (x env)
+  "X's value as the code states it: a string, keyword, number, NIL or T is
+   itself; a quoted form its datum; a variable ENV binds its binding; any
+   other form :UNKNOWN."
+  (cond ((or (null x) (eq x t) (stringp x) (keywordp x) (numberp x)) x)
+        ((and (consp x) (%census-named-p (first x) "QUOTE")) (second x))
+        ((symbolp x) (let ((b (assoc x env))) (if b (cdr b) :unknown)))
+        (t :unknown)))
+
+(defun %census-bind (pattern value env)
+  "ENV with PATTERN — a variable, or a destructuring tree as DOLIST, LOOP
+   FOR … IN and DESTRUCTURING-BIND take it (&OPTIONAL read past) — bound to
+   VALUE's parts; a part of an :UNKNOWN value is :UNKNOWN."
+  (cond ((null pattern) env)
+        ((symbolp pattern) (acons pattern value env))
+        ((not (consp pattern)) env)
+        ((%census-named-p (car pattern) "&OPTIONAL") (%census-bind (cdr pattern) value env))
+        (t (let ((known (and (listp value) value)))
+             (%census-bind (cdr pattern) (if (listp value) (cdr known) :unknown)
+                           (%census-bind (car pattern) (if (listp value) (car known) :unknown)
+                                         env))))))
+
+(defun %child-suite-sites (forms)
+  "(values SITES CALLERS DEFUNS) of FORMS (%CHILD-CENSUS-FORMS): every
+   RUN-SUITE-IN-CHILD / RUN-SUITE-IN-CHILD-RETRYING call, as a plist —
+   :RUNNER, :LABEL (the enclosing RUN-SUITE-FN's, else NIL), :OWNER (the
+   top-level DEFUN holding it), :CHILD (-RETRYING's own label), :FILE,
+   :PACKAGE, :SYSTEMS — its arguments as the code states them
+   (%CENSUS-VALUE): a variable bound by DOLIST, LOOP FOR … IN or
+   DESTRUCTURING-BIND over a quoted list is walked once per element, an IF,
+   WHEN or UNLESS on a value so known takes its branch, so a list of suites
+   yields one site per suite; an argument the code does not state is
+   :UNKNOWN. CALLERS: (LABEL . SYMBOL-NAMES) of each RUN-SUITE-FN with a
+   stated label, the names its body mentions; DEFUNS: (NAME .
+   SYMBOL-NAMES) of each top-level DEFUN."
+  (let ((sites '()) (callers '()) (defuns '()))
+    (labels ((names (tree)
+               (let ((out '()))
+                 (labels ((w (x) (cond ((and x (symbolp x)) (pushnew (symbol-name x) out :test #'string=))
+                                       ((consp x) (w (car x)) (w (cdr x))))))
+                   (w tree))
+                 out))
+             (walk-all (xs env label owner)
+               (loop for y on xs while (consp y) do (walk (car y) env label owner)))
+             (walk (x env label owner)
+               (when (consp x)
+                 (let ((head (first x)))
+                   (cond
+                     ((%census-named-p head "QUOTE"))
+                     ((%census-named-p head "RUN-SUITE-FN")
+                      (let ((l (%census-value (second x) env)))
+                        (when (stringp l) (push (cons l (names (cddr x))) callers))
+                        (walk-all (cddr x) env (if (stringp l) l label) owner)))
+                     ((or (%census-named-p head "RUN-SUITE-IN-CHILD")
+                          (%census-named-p head "RUN-SUITE-IN-CHILD-RETRYING"))
+                      (let* ((retrying (%census-named-p head "RUN-SUITE-IN-CHILD-RETRYING"))
+                             (args (if retrying (cddr x) (cdr x))))
+                        (push (list :runner (symbol-name head) :label label :owner owner
+                                    :child (and retrying (%census-value (second x) env))
+                                    :file (%census-value (first args) env)
+                                    :package (%census-value (second args) env)
+                                    :systems (%census-value (third args) env))
+                              sites)
+                        (walk-all (cdr x) env label owner)))
+                     ((and (%census-named-p head "DOLIST") (consp (second x)))
+                      (let ((v (%census-value (second (second x)) env)))
+                        (if (listp v)
+                            (dolist (e v)
+                              (walk-all (cddr x) (%census-bind (first (second x)) e env) label owner))
+                            (walk-all (cddr x) env label owner))))
+                     ((%census-named-p head "LOOP")
+                      (let ((in (position-if (lambda (s) (%census-named-p s "IN")) x)))
+                        (if (and in (>= in 3) (%census-named-p (nth (- in 2) x) "FOR"))
+                            (let ((v (%census-value (nth (1+ in) x) env))
+                                  (body (nthcdr (+ in 2) x)))
+                              (if (listp v)
+                                  (dolist (e v)
+                                    (walk-all body (%census-bind (nth (1- in) x) e env) label owner))
+                                  (walk-all body env label owner)))
+                            (walk-all (cdr x) env label owner))))
+                     ((%census-named-p head "DESTRUCTURING-BIND")
+                      (walk-all (cdddr x) (%census-bind (second x) (%census-value (third x) env) env)
+                                label owner))
+                     ((and (or (%census-named-p head "IF") (%census-named-p head "WHEN")
+                               (%census-named-p head "UNLESS"))
+                           (not (eq (%census-value (second x) env) :unknown)))
+                      (let ((true (%census-value (second x) env)))
+                        (cond ((%census-named-p head "IF")
+                               (walk (if true (third x) (fourth x)) env label owner))
+                              ((eq (not true) (%census-named-p head "UNLESS"))
+                               (walk-all (cddr x) env label owner)))))
+                     ((and (%census-named-p head "DEFUN") (symbolp (second x)))
+                      (push (cons (symbol-name (second x)) (names (cdddr x))) defuns)
+                      (walk-all (cdddr x) env label (symbol-name (second x))))
+                     (t (walk-all x env label owner)))))))
+      (dolist (f forms) (walk f '() nil nil)))
+    (values (nreverse sites) callers defuns)))
+
+(defun %child-site-labels (site callers defuns)
+  "The suite labels SITE (%CHILD-SUITE-SITES) runs under: its enclosing
+   RUN-SUITE-FN's; else each RUN-SUITE-FN whose body names its DEFUN (#'F, a
+   call), followed up through the DEFUNs that name it, four levels at most."
+  (or (and (getf site :label) (list (getf site :label)))
+      (let ((labels '()) (seen '()))
+        (labels ((up (name depth)
+                   (unless (or (null name) (> depth 4) (member name seen :test #'string=))
+                     (push name seen)
+                     (loop for (label . names) in callers
+                           when (member name names :test #'string=)
+                             do (pushnew label labels :test #'string=))
+                     (loop for (caller . names) in defuns
+                           when (and (string/= caller name) (member name names :test #'string=))
+                             do (up caller (1+ depth))))))
+          (up (getf site :owner) 0))
+        (sort labels #'string<))))
+
+(defun %system-holds-harness-p (name)
+  "True when the ASDF system NAME has test/harness.lisp (this checkout's) as
+   a component: the system whose load puts the harness's package, and so
+   CALL-COLLECTING-CASE-SETS, in an image."
+  (let ((system (asdf:find-system name nil))
+        (harness (asdf:system-relative-pathname :cl-xml-vocabularies "test/harness.lisp")))
+    (labels ((holds (c)
+               (or (and (typep c 'asdf:source-file)
+                        (uiop:pathname-equal (asdf:component-pathname c) harness))
+                   (and (typep c 'asdf:parent-component)
+                        (some #'holds (asdf:component-children c))))))
+      (and system (holds system) t))))
+
+(defun %child-image-harness (systems)
+  "The system of SYSTEMS' transitive closure (SYSTEMS themselves included,
+   %SYSTEM-CLOSURE) that holds the harness, or NIL: a child that loads
+   SYSTEMS has the harness's package when its entry runs — the test
+   %CHILD-COMMAND's collector makes — exactly when this is not NIL."
+  (find-if #'%system-holds-harness-p
+           (remove-duplicates (append (mapcar #'string-downcase systems)
+                                      (mapcan #'%system-closure systems))
+                              :test #'string=)))
+
+(defun %case-register-suites ()
+  "The suite labels heading rows of the tracked case register
+   (READ-CASE-REGISTER): the suites whose records the register expects, so
+   which must arrive. A function of its own for a falsification arm."
+  (sort (remove-duplicates (mapcar #'first (read-case-register)) :test #'string=)
+        #'string<))
+
+(defun %suites-without-case-outcomes-read (forms)
+  "+SUITES-WITHOUT-CASE-OUTCOMES+ as its DEFPARAMETER among FORMS
+   (%CHILD-CENSUS-FORMS) states it, a list of labels, or :UNKNOWN. Read from
+   the code, as the census is; a function of its own for a falsification
+   arm."
+  (let ((f (find-if (lambda (f)
+                      (and (consp f) (%census-named-p (first f) "DEFPARAMETER")
+                           (%census-named-p (second f) "+SUITES-WITHOUT-CASE-OUTCOMES+")))
+                    forms)))
+    (if f (%census-value (third f) '()) :unknown)))
+
+(defun %child-suite-case-scan ()
+  "The child-suite census and its verdicts (internal record of 2026-12-07), as a plist: :EARLY
+   true when verify-everything.lisp's reading stopped early; :ROWS, one per
+   call site and suite label, (LABEL SITE HARNESS VERDICT) — SITE the call
+   site in words, HARNESS the system that puts the harness in the child's
+   image or NIL, VERDICT one of \"registered\" (the case register has rows
+   under LABEL: its records must arrive), \"listed\" (in
+   +SUITES-WITHOUT-CASE-OUTCOMES+: the parent asks for none),
+   \"no harness\" (its child cannot collect) or \"NEITHER\"; :UNRESOLVED the
+   sites whose file, systems or label the code does not state; :LISTED and
+   :REGISTERED the two lists read; :UNGUARDED the rows NEITHER; :UNCARRIABLE
+   the registered rows whose child has no harness; :BOTH the rows both
+   registered and listed."
+  (multiple-value-bind (forms early) (%child-census-forms)
+    (multiple-value-bind (sites callers defuns) (%child-suite-sites forms)
+      (let ((listed (%suites-without-case-outcomes-read forms))
+            (registered (%case-register-suites))
+            (rows '()) (unresolved '()))
+        (dolist (site sites)
+          (let* ((labels (%child-site-labels site callers defuns))
+                 (systems (getf site :systems))
+                 (words (format nil "~a~@[ ~s~] of ~s~@[ in ~a~]"
+                                (getf site :runner) (getf site :child) (getf site :file)
+                                (getf site :owner))))
+            (if (or (null labels) (not (stringp (getf site :file)))
+                    (not (and (listp systems) (every #'stringp systems))))
+                (push words unresolved)
+                (let ((harness (%child-image-harness systems)))
+                  (dolist (label labels)
+                    (let ((reg (member label registered :test #'string=))
+                          (lis (and (listp listed) (member label listed :test #'string=))))
+                      (push (list label words harness
+                                  (cond ((not harness) "no harness")
+                                        ((and reg lis) "registered and listed")
+                                        (reg "registered")
+                                        (lis "listed")
+                                        (t "NEITHER")))
+                            rows)))))))
+        (setf rows (nreverse rows))
+        (flet ((named (verdict-test)
+                 (loop for (label words harness verdict) in rows
+                       when (funcall verdict-test label harness verdict)
+                         collect (format nil "~a — ~a" label words))))
+          (list :early early :forms (length forms) :rows rows
+                :unresolved (nreverse unresolved) :listed listed :registered registered
+                :unguarded (named (lambda (l h v) (declare (ignore l h)) (string= v "NEITHER")))
+                :uncarriable (named (lambda (l h v) (declare (ignore v))
+                                      (and (not h) (member l registered :test #'string=))))
+                :both (named (lambda (l h v) (declare (ignore l h))
+                               (string= v "registered and listed")))))))))
+
+(defun test-guard-child-suite-case-records ()
+  "Guard — no child suite silently drops or adds case records (internal record of 2026-12-07;
+   internal record of 2026-12-07's question 2). Every RUN-SUITE-IN-CHILD / -RETRYING call site
+   of tools/verify-everything.lisp whose child image holds the test harness
+   — the image where %CHILD-COMMAND's collector, CALL-COLLECTING-CASE-SETS,
+   runs and carries the suite's case sets back — is EITHER expected to carry
+   them (the case register, test/case-register.sexp, has rows under its suite
+   label) OR named in +SUITES-WITHOUT-CASE-OUTCOMES+ (its parent asks for
+   none). One that is neither is red, named with its call site: a new child
+   suite would add records no registration names (qt4-extension-pins would
+   have: 17 pin sets, 59 findings). A registered suite whose child has no
+   harness is red too: its records cannot arrive (internal record of 2026-12-07's move of scxml
+   dropped 47).
+
+   THE CENSUS IS THE CODE'S (%CHILD-SUITE-CASE-SCAN): the call sites and
+   their arguments read from verify-everything.lisp, a suite list walked per
+   suite, each site's label from its RUN-SUITE-FN or the one naming its
+   DEFUN; the harness from the transitive ASDF closure of the SYSTEMS
+   argument (the system holding test/harness.lisp). It never follows a
+   child's calls, so a suite whose pins are another file's functions
+   (qt4-extension-pins) is seen by what its image holds. Not seen: a child
+   FILE that loads the test system at its own load, not through SYSTEMS (no
+   child file does, internal record of 2026-12-07 S1).
+
+   Falsify it by redefining %CASE-REGISTER-SUITES without scxml (arm A),
+   %SUITES-WITHOUT-CASE-OUTCOMES-READ without qt4-extension-pins (arm B), or
+   %CHILD-CENSUS-FORMS with a planted RUN-SUITE-FN over RUN-SUITE-IN-CHILD
+   with the test system (arm C) (internal record of 2026-12-07 S2): the verdict check alone goes
+   red, naming the suite."
+  (format t "~%--- Guard: every child suite with the harness carries registered case records or is listed ---~%")
+  (let ((r (%child-suite-case-scan)))
+    (dolist (row (getf r :rows))
+      (destructuring-bind (label words harness verdict) row
+        (format t "  child ~a: ~a [harness ~a] — ~a~%" label words (or harness "none") verdict)))
+    ;; a scan that reads nothing finds nothing (the specials guard's lesson)
+    (check "child-suite case-records guard read verify-everything.lisp whole, its list and the register; every call site's file, systems and label stated (at least 15 children)"
+           '(nil t t t ())
+           (list (getf r :early) (>= (length (getf r :rows)) 15)
+                 (and (consp (getf r :listed)) t) (>= (length (getf r :registered)) 10)
+                 (getf r :unresolved))
+           :test #'equal)
+    (check "every child suite whose image holds the harness is registered in the case register or named in +SUITES-WITHOUT-CASE-OUTCOMES+"
+           '() (getf r :unguarded)
+           :test #'equal)
+    (check "no registered child suite lacks the harness, and none is both registered and listed"
+           '(() ()) (list (getf r :uncarriable) (getf r :both))
+           :test #'equal)))
+
+(defvar *compile-heap-marks* nil
+  "(LABEL . BYTES) of each %COMPILE-HEAP-MARK the generated file of %COMPILE-HEAP-GROWTH
+   reached while it compiled, the latest first.")
+
+(defun %compile-heap-mark (label)
+  "Called at compile time by the generated file: the live heap after a full collection, filed
+   under LABEL in *COMPILE-HEAP-MARKS*."
+  (sb-ext:gc :full t)
+  (push (cons label (cl-xml-vocabularies/host:dynamic-usage)) *compile-heap-marks*))
+
+(defun %compile-heap-growth (n &key (hooked t))
+  "The live heap's growth, in MB, over the COMPILE-FILE of a generated file of N small DEFUNs,
+   each holding HANDLER-CASEs (dynamic-extent regions: what the dumper's EQ-TABLE kept, internal record of 2026-12-07),
+   compiled through CALL-RELEASING-DUMPED-COMPONENTS when HOOKED, bare otherwise. Measured from
+   inside the compile — a mark after the first form and one after the last, each after a full
+   collection — because what the file compiler holds is let go when COMPILE-FILE returns. The
+   file and its FASL are temporary."
+  (let* ((dir (uiop:ensure-directory-pathname
+               (merge-pathnames (format nil "plan-0868-heap-~d/" (random 1000000 (make-random-state t)))
+                                (uiop:temporary-directory))))
+         (source (merge-pathnames "generated.lisp" dir))
+         (fasl (merge-pathnames "generated.fasl" dir))
+         (*compile-heap-marks* '()))
+    (ensure-directories-exist dir)
+    (unwind-protect
+         (progn
+           (with-open-file (s source :direction :output :if-exists :supersede)
+             (with-standard-io-syntax
+               (format s "(in-package #:cl-user)~%")
+               (format s "(eval-when (:compile-toplevel) (cl-xml-vocabularies/test::%compile-heap-mark :start))~%")
+               ;; internal record of 2026-12-07's reproduction's form (its repro/make-repro.py): HANDLER-CASEs
+               ;; in a loop and around a closure, NIL constants
+               (dotimes (k n)
+                 (format s "(defun plan-0868-heap-~d (x)~%  (let ((acc '()))~%    (dotimes (k 5) (push (handler-case (parse-integer (format nil \"~~a~~a\" x k)) (error (e) (princ-to-string e))) acc))~%    (handler-case (list acc (reverse acc) (length acc) (mapcar (lambda (y) (list y x)) acc)) (error () nil))))~%" k))
+               (format s "(eval-when (:compile-toplevel) (cl-xml-vocabularies/test::%compile-heap-mark :end))~%")))
+           (let ((compile (lambda ()
+                            (let ((*compile-verbose* nil) (*compile-print* nil))
+                              (handler-bind ((warning #'muffle-warning))
+                                (compile-file source :output-file fasl))))))
+             (if hooked (call-releasing-dumped-components compile) (funcall compile)))
+           (let ((start (cdr (assoc :start *compile-heap-marks*)))
+                 (end (cdr (assoc :end *compile-heap-marks*))))
+             (and start end (/ (- end start) 1048576.0))))
+      (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore))))
+
+(defun test-guard-compile-heap-hook-engaged ()
+  "Guard — the test module's compile-heap hook stays engaged (internal record of 2026-12-07, decision of 2026-12-07;
+   internal record of 2026-12-07's Q2). CALL-RELEASING-DUMPED-COMPONENTS (test/compile-heap.lisp) finds every SBCL
+   internal it needs by name and, missing one, calls the compile bare: so an SBCL upgrade that
+   renames one would silently give back what internal record of 2026-12-07 took out of the file compiler's heap —
+   SBCL 2.6.9 keeps every compiled component's IR to the end of the file, and xqueryx-tests'
+   2,600 forms killed the gate's 3,072 MB heap. Two checks:
+   (a) every entry of *COMPILE-HEAP-INTERNALS* — the hook's own list — is found, the missing ones
+       named in the failure;
+   (b) the live heap grows by less than 24 MB over the compile of a generated file of 300
+       HANDLER-CASE defuns (internal record of 2026-12-07's reproduction's form) through the hook. Measured on SBCL
+       2.6.9 x86-64 Linux (internal record of 2026-12-07 s4-guard.txt): 1.5 MB hooked, 97.9 MB bare, deterministic;
+       arm64 holds more bare (internal record of 2026-12-07: both holders), so the bound parts the two on either chip.
+   Falsify it with one redefinition each (internal record of 2026-12-07 instruments/arm-guard-*.lisp): the hook
+   calling its thunk bare reds (b); an entry renamed reds (a), naming it, and (b), the hook then
+   stepping aside."
+  (format t "~%--- Guard: the compile-heap hook is engaged (every internal found; the heap stays flat) ---~%")
+  (let ((missing (compile-heap-internals-missing)))
+    (format t "  internals: ~d named, ~:[all found~;missing ~:*~{~a~^, ~}~]~%"
+            (length *compile-heap-internals*) missing)
+    (check "compile-heap hook: every SBCL internal it names is found (test/compile-heap.lisp *COMPILE-HEAP-INTERNALS*)"
+           '() missing :test #'equal))
+  (let ((growth (%compile-heap-growth 300)))
+    (format t "  live-heap growth over 300 generated HANDLER-CASE defuns, through the hook: ~,1f MB (bound 24)~%"
+            growth)
+    (check "compile-heap hook: the live heap grows by less than 24 MB over 300 HANDLER-CASE defuns compiled through it"
+           t (and growth (< growth 24)))))
+
+;;; Guard — every function test/ and tools/ encapsulate is defined at the
+;;; encapsulation (internal record of 2026-12-07, decision of 2026-12-07): SB-INT:ENCAPSULATE defines
+;;; a name it is given, so a pin cannot notice its door's removal.
+(defparameter +encapsulation-computed-sites+
+  '(("test/harness.lisp" "call-with-unicode-pack-cells" "canonical"
+     "TEXT:CANONICAL-UNICODE-VERSION, found by name in the text package at run time (the harness loads where it is absent); internal record of 2026-12-08 slice 3")
+    ("test/engine-gaps.lisp" "%p704-calls" "fn"
+     "refuses an unbound name itself: (when (fboundp fn) ...) answers NIL; its one caller passes a variable")
+    ("test/gate-results-tests.lisp" "seed-launch-cells" "clone"
+     "%CLONE-TREE, found by name in the verify package at run time (%VERIFY)")
+    ("test/gate-results-tests.lisp" "saxon-processor-cells" "libraries"
+     "found by name at run time; the cell runs only when it is found and MAKER is fbound, and says UNREACHED otherwise")
+    ("test/gate-results-tests.lisp" "saxon-processor-cells" "maker"
+     "found by name at run time, guarded by (fboundp maker)")
+    ("test/streaming-census.lisp" "call-with-census-counting" "fn"
+     "the names of +CENSUS-ENCAPSULATIONS+, a literal table in the same file")
+    ("test/xqueryx-tests.lisp" "test-plan-0188-qt3-warm-one-time-state" "warm"
+     "the seven QT3-WARM- names of a literal list in the same DEFUN")
+    ("test/xqueryx-tests.lisp" "test-xquery-reader-pg3-child-seam" "child"
+     "FIND-SYMBOL of RUN-SUITE-IN-CHILD in CL-XML-VOCABULARIES/VERIFY, after loading tools/verify-everything.lisp")
+    ("test/xqueryx-tests.lisp" "test-plan-0440-apply-atomic" "(first fault)"
+     "the first element of a local RUN's FAULT argument, a list the pin's cells give")
+    ("test/xqueryx-tests.lisp" "test-plan-0582-xquf-row-ends-the-run" "case-json"
+     "FIND-SYMBOL of XQUERY-CASE-JSON in CL-XML-VOCABULARIES/QT3-EXPORT, after loading tools/emit-qt3-cases.lisp")
+    ("test/xqueryx-tests.lisp" "test-plan-0528-temp-exclusive" "kind"
+     "FIND-SYMBOL of KIND in the package FILE names, at run time")
+    ("tools/static-arg-probe.lisp" "call-with-blinding" "target"
+     "one of two quoted names of an ECASE in the same DEFUN: XE:STATIC-TYPE-OF, XE::STATIC-ITEM-RELATION")
+    ("tools/static-arg-probe.lisp" "install" "sym"
+     "FIND-SYMBOL over +HOOKS+, guarded by (fboundp sym): an absent name is returned as absent")
+    ("tools/static-arg-probe.lisp" "call-harvesting" "sym"
+     "FIND-SYMBOL over +HARVEST-HOOKS+, guarded by (fboundp sym)"))
+  "The encapsulations in test/ and tools/ that name their function by a
+   variable or a form which no helper call resolves to a quoted name
+   (%ENCAPSULATION-SCAN's :COMPUTED), each (FILE TOP ARGUMENT WHY): TOP the
+   top-level form holding the call, ARGUMENT its first argument as written,
+   WHY where the name comes from and what guards it. internal record of 2026-12-07's census
+   (decision of 2026-12-07). TEST-GUARD-ENCAPSULATED-NAMES-DEFINED cannot judge
+   these names from source, so a new one fails there until it is entered
+   here with its WHY, and an entry that names no current call fails as
+   stale.")
+
+(defun %encapsulation-file-lines (path)
+  "PATH's lines, as a vector."
+  (with-open-file (in path :external-format '(:utf-8 :replacement #\?))
+    (coerce (loop for line = (read-line in nil) while line collect line) 'vector)))
+
+(defun %encapsulation-argument (lines i end)
+  "The text of the first argument of the SB-INT:ENCAPSULATE call whose name
+   ends at column END of line I of LINES: a token, or a parenthesised form
+   whole on its line; read from the next non-blank line when the call's line
+   ends at its name."
+  (let ((text (string-left-trim '(#\Space #\Tab) (subseq (aref lines i) end))))
+    (when (zerop (length text))
+      (setf text (or (loop for j from (1+ i) below (length lines)
+                           for l = (string-left-trim '(#\Space #\Tab) (aref lines j))
+                           when (plusp (length l)) return l)
+                     "")))
+    (if (and (plusp (length text)) (char= (char text 0) #\())
+        (subseq text 0 (1+ (or (position #\) text) (1- (length text)))))
+        (subseq text 0 (or (position-if (lambda (c) (member c '(#\Space #\Tab #\)))) text)
+                           (length text))))))
+
+(defun %encapsulation-top-line (lines i)
+  "The index of the line that begins the top-level form holding line I of
+   LINES (the last line at or above it whose first character is an open
+   parenthesis), or NIL."
+  (loop for j downfrom i to 0
+        when (let ((l (aref lines j))) (and (plusp (length l)) (char= (char l 0) #\()))
+          return j))
+
+(defun %encapsulation-helper-calls (lines i var)
+  "When VAR, the text of the first argument of an encapsulation on line I of
+   LINES, is the first parameter of the nearest helper above it in the same
+   top-level form — that DEFUN itself, or a local function (NAME (VAR …) …)
+   — the quoted names the helper's calls pass it, as ((LINE . TEXT) …), LINE
+   counted from 1: the calls in that top-level form for a local function,
+   in the whole file for a DEFUN. NIL when VAR is a form, no helper takes
+   it, or no call passes a quoted name."
+  (let ((top (%encapsulation-top-line lines i)))
+    (unless (or (null top) (zerop (length var)) (char= (char var 0) #\())
+      (let ((end (or (loop for j from (1+ i) below (length lines)
+                           when (eql j (%encapsulation-top-line lines j)) return j)
+                     (length lines)))
+            (parameter (cl-ppcre:create-scanner
+                        (format nil "\\((defun\\s+)?([^\\s()]+)\\s+\\(~a[\\s)]"
+                                (cl-ppcre:quote-meta-chars var))
+                        :case-insensitive-mode t))
+            (helper nil)
+            (whole-file nil))
+        (loop for j downfrom i to top
+              do (multiple-value-bind (s e starts ends) (cl-ppcre:scan parameter (aref lines j))
+                   (declare (ignore e))
+                   (when s
+                     (setf helper (subseq (aref lines j) (aref starts 1) (aref ends 1))
+                           whole-file (and (aref starts 0) t))
+                     (return))))
+        (when helper
+          (let ((call (cl-ppcre:create-scanner
+                       (format nil "\\(~a\\s+('[^\\s()]+)" (cl-ppcre:quote-meta-chars helper))
+                       :case-insensitive-mode t))
+                (calls '()))
+            (loop for j from (if whole-file 0 top) below (if whole-file (length lines) end)
+                  do (cl-ppcre:do-register-groups (name) (call (aref lines j))
+                       (push (cons (1+ j) name) calls)))
+            (nreverse calls)))))))
+
+(defun %encapsulation-file-nicknames (lines)
+  "The package-local nicknames the DEFPACKAGE forms of LINES declare, as
+   ((NICKNAME . PACKAGE-NAME) …) upper-cased: each (#:NICK #:PACKAGE) pair
+   on the lines of a DEFPACKAGE from its :LOCAL-NICKNAMES clause to the next
+   clause. They resolve a prefix when the gate's image does not hold the
+   file's package (a test or tool whose system it does not load)."
+  (let ((pair (cl-ppcre:create-scanner "\\(#:([^\\s()]+)\\s+#:([^\\s()]+)\\)"))
+        (in-defpackage nil) (in-clause nil) (out '()))
+    (loop for line across lines
+          do (when (and (plusp (length line)) (char= (char line 0) #\())
+               (setf in-defpackage (eql 0 (search "(defpackage" line :test #'char-equal))
+                     in-clause nil))
+             (when in-defpackage
+               (let ((clause (search "(:" line)))
+                 (when clause
+                   (setf in-clause (eql clause (search "(:local-nicknames" line :test #'char-equal)))))
+               (when in-clause
+                 (cl-ppcre:do-register-groups (nick target) (pair line)
+                   (push (cons (string-upcase nick) (string-upcase target)) out)))))
+    (nreverse out)))
+
+(defun %encapsulation-site-prefix-p (prefix package nicknames)
+  "True when PREFIX, the package prefix of an `(PREFIX:encapsulate' call in
+   a file whose package is PACKAGE (a name) and whose own package-local
+   nicknames are NICKNAMES, names a package whose ENCAPSULATE this guard
+   reads: SB-INT, or the host layer CL-XML-VOCABULARIES/HOST that internal record of 2026-12-12
+   moved SB-INT:ENCAPSULATE behind (its HOST:ENCAPSULATE takes the same NAME
+   first). The host prefix is read as %ENCAPSULATED-FUNCTION reads one: with
+   the file's package as *PACKAGE* when the image holds it, else through
+   NICKNAMES, else as a global name — so HOST, the one-release alias SBCL,
+   and the full name are all recognised, and no other prefix is."
+  (let ((prefix (string-upcase prefix))
+        (host (find-package "CL-XML-VOCABULARIES/HOST"))
+        (own (find-package package)))
+    (or (string= prefix "SB-INT")
+        (and host
+             (or (eq host (and own (let ((*package* own)) (find-package prefix))))
+                 (string= "CL-XML-VOCABULARIES/HOST"
+                          (or (cdr (assoc prefix nicknames :test #'string=)) ""))
+                 (eq host (find-package prefix)))))))
+
+(defun %encapsulation-scan (&key (root (asdf:system-source-directory :cl-xml-vocabularies))
+                                (directories '("test/" "tools/" "xforms/tools/")))
+  "Every SB-INT:ENCAPSULATE call in the .lisp files of DIRECTORIES under
+   ROOT, as a plist. :FILES the files read; :SITES the calls; :NAMED ((FILE
+   LINE PACKAGE TEXT VIA NICKNAMES) …), each quoted function name an encapsulation
+   takes: a call's own first argument ('NAME, VIA NIL), or a quoted name
+   a helper's call passes to the variable the call encapsulates
+   (%ENCAPSULATION-HELPER-CALLS; LINE is then the helper call's, VIA
+   \"FILE:LINE\" the encapsulation's); :COMPUTED ((FILE TOP ARGUMENT LINE)
+   …) the calls that name their function by a variable or a form that no
+   helper call resolves, TOP the name of the top-level form holding the call.
+   A call is the lower-case text `(PREFIX:encapsulate' on a line that is not
+   a comment, PREFIX sb-int or a name of the host layer that internal record of 2026-12-12 moved
+   it behind, host:encapsulate (%ENCAPSULATION-SITE-PREFIX-P); PACKAGE is the name in the file's last IN-PACKAGE above it
+   (CL-USER before any); NICKNAMES the file's own package-local nicknames
+   (%ENCAPSULATION-FILE-NICKNAMES)."
+  (let ((root (truename root))
+        (site (cl-ppcre:create-scanner "\\(([^\\s()';`,\"]+):encapsulate(?=[\\s)]|$)"))
+        (in-package (cl-ppcre:create-scanner "^\\(in-package\\s+[#:'\"]*([^\\s)\"]+)"))
+        (top-name (cl-ppcre:create-scanner "^\\(\\S+\\s+([^\\s()]+)"))
+        (files 0) (sites 0) (named '()) (computed '()))
+    (dolist (directory directories)
+      (dolist (path (sort (mapcar #'namestring
+                                  (directory (merge-pathnames (concatenate 'string directory "**/*.lisp") root)
+                                             :resolve-symlinks nil))
+                          #'string<))
+        (let* ((lines (%encapsulation-file-lines path))
+               (file (enough-namestring path root))
+               (nicknames (%encapsulation-file-nicknames lines))
+               (package "CL-USER"))
+          (incf files)
+          (loop for i below (length lines)
+                for line = (aref lines i)
+                do (cl-ppcre:register-groups-bind (p) (in-package line)
+                     (setf package (string-upcase p)))
+                   (unless (eql 0 (search ";" (string-left-trim '(#\Space #\Tab) line)))
+                     (cl-ppcre:do-scans (s e rs re site line)
+                       (when (%encapsulation-site-prefix-p (subseq line (aref rs 0) (aref re 0))
+                                                          package nicknames)
+                         (incf sites)
+                         (let ((argument (%encapsulation-argument lines i e)))
+                           (if (and (> (length argument) 1) (char= (char argument 0) #\')
+                                    (char/= (char argument 1) #\())
+                               (push (list file (1+ i) package argument nil nicknames) named)
+                               (let ((calls (%encapsulation-helper-calls lines i argument)))
+                                 (if calls
+                                     (loop for (n . text) in calls
+                                           do (push (list file n package text (format nil "~a:~d" file (1+ i))
+                                                          nicknames)
+                                                    named))
+                                     (push (list file
+                                                 (or (cl-ppcre:register-groups-bind (name)
+                                                         (top-name (aref lines (or (%encapsulation-top-line lines i) i)))
+                                                       (string-downcase name))
+                                                     "")
+                                                 argument (1+ i))
+                                           computed))))))))))))
+    (list :files files :sites sites :named (nreverse named) :computed (nreverse computed))))
+
+(defun %encapsulated-function (text package &optional nicknames)
+  "The symbol TEXT names, when it is FBOUNDP in this image; else NIL (its
+   package absent, its symbol absent, or its symbol unbound). TEXT is a
+   quoted name as written, 'NAME or 'PREFIX::NAME, read as the file it is in
+   reads it. A PREFIX is looked up with the file's package, PACKAGE (a
+   name), as *PACKAGE*, so that its package-local nicknames apply. When the
+   image does not hold that package, the prefix goes through NICKNAMES, the
+   file's own declared local nicknames ((NICKNAME . PACKAGE-NAME) …), and
+   then the global names. An unprefixed name is read in PACKAGE, or in
+   CL-USER when the image does not hold it. The name is looked up with
+   FIND-SYMBOL, never interned."
+  (let* ((name (string-left-trim "'" text))
+         (first-colon (position #\: name))
+         (last-colon (position #\: name :from-end t))
+         (prefix (and first-colon (string-upcase (subseq name 0 first-colon))))
+         (own (find-package package))
+         (home (cond (prefix
+                      (or (and own (let ((*package* own)) (find-package prefix)))
+                          (let ((target (cdr (assoc prefix nicknames :test #'string=))))
+                            (and target (find-package target)))
+                          (find-package prefix)))
+                     (own)
+                     (t (find-package "CL-USER"))))
+         (symbol (and home (find-symbol (string-upcase (subseq name (if last-colon (1+ last-colon) 0)))
+                                        home))))
+    (and symbol (fboundp symbol) symbol)))
+
+(defun test-guard-encapsulated-names-defined (&key (root (asdf:system-source-directory :cl-xml-vocabularies))
+                                                   (directories '("test/" "tools/" "xforms/tools/")))
+  "Guard — every function test/ and tools/ encapsulate is defined at the
+   encapsulation (internal record of 2026-12-07, decision of 2026-12-07; internal record of 2026-12-06's C6).
+   SB-INT:ENCAPSULATE of a name with no function silently defines it: the
+   wrapper is installed, and the name is FBOUNDP until it is unencapsulated.
+   So a pin that encapsulates a door to watch it, or to refuse it, cannot
+   notice that the door was removed. internal record of 2026-12-06's C6 reddened nothing for
+   that reason.
+
+   This reads the tree instead (%ENCAPSULATION-SCAN): every
+   SB-INT:ENCAPSULATE call in DIRECTORIES under ROOT (test/, tools/ and
+   xforms/tools/ of the system's source). A quoted
+   first argument, or a quoted name that a helper's call passes to the
+   variable it encapsulates, must name a function FBOUNDP in this image,
+   which is the gate's (%ENCAPSULATED-FUNCTION). Each failure is named by
+   file and line. A call whose name no helper call resolves (a variable
+   bound by FIND-SYMBOL, a list, a form) is in the census
+   +ENCAPSULATION-COMPUTED-SITES+ with where its name comes from. A new one
+   fails until it is entered there, and an entry with no call fails as
+   stale.
+
+   ITS LIMIT: a helper is followed one level: the nearest DEFUN or local
+   function above the call whose first parameter the call encapsulates.
+   Its calls are read in its top-level form (a local function) or its file
+   (a DEFUN), and a call that passes the helper a variable is not followed.
+   A name whose package this image does not hold fails, because the guard
+   cannot tell it from a removed one. A prefix is read as its file reads it:
+   with the file's package-local nicknames, taken from the image or from
+   the file's own DEFPACKAGE (%ENCAPSULATED-FUNCTION), so a test or a tool
+   whose own package the gate's image does not load is still judged. A computed site is checked for
+   its presence only, not for its name.
+
+   Falsify it by planting (SB-INT:ENCAPSULATE 'NAV::NO-SUCH-DOOR 'X
+   (LAMBDA (F &REST A) (APPLY F A))), in lower case as code is written, in
+   a scanned file, or in a directory
+   added to DIRECTORIES: that line goes red, named. The same call with a
+   variable in place of the quoted name reddens the census check, named
+   (internal record of 2026-12-07 S2, its instruments/falsify.lisp and plants/)."
+  (format t "~%--- Guard: every function test/ and tools/ encapsulate is defined ---~%")
+  (let* ((r (%encapsulation-scan :root root :directories directories))
+         (named (getf r :named))
+         (computed (getf r :computed))
+         (census +encapsulation-computed-sites+))
+    ;; a scan that reads nothing finds nothing (the specials guard's lesson)
+    (check "encapsulation guard read the tree (at least 300 files, 100 calls, 150 names)"
+           '(t t t) (list (>= (getf r :files) 300) (>= (getf r :sites) 100) (>= (length named) 150))
+           :test #'equal)
+    (check "every function test/ and tools/ encapsulate by a quoted name is defined in the gate's image"
+           '() (loop for (file line package text via nicknames) in named
+                     unless (%encapsulated-function text package nicknames)
+                       collect (format nil "~a:~d ~a~@[ (the helper encapsulates it at ~a)~]"
+                                       file line text via))
+           :test #'equal)
+    (check "every encapsulation that names its function by a variable or a form is in the census"
+           '() (loop for (file top argument line) in computed
+                     unless (find-if (lambda (e) (and (string= (first e) file) (string= (second e) top)
+                                                      (string= (third e) argument)))
+                                     census)
+                       collect (format nil "~a:~d ~a (in ~a)" file line argument top))
+           :test #'equal)
+    (check "every census entry names a current encapsulation (none stale)"
+           '() (loop for (file top argument) in census
+                     unless (find-if (lambda (c) (and (string= (first c) file) (string= (second c) top)
+                                                      (string= (third c) argument)))
+                                     computed)
+                       collect (format nil "~a ~a ~a" file top argument))
+           :test #'equal)))
+
+;;; ---- Guard: a W3C-format driver reads a stylesheet through the processor's door ----
+;;; internal record of 2026-12-08 (decision of 2026-12-08, internal record of 2026-12-08's question 4). Until internal record of 2026-12-08 the
+;;; xslt30 driver's STYLESHEET-ROOT parsed the principal module itself, so a
+;;; module the parser refuses escaped uncoded where every engine door answers
+;;; XTSE0165 (XSLT:PARSE-STYLESHEET-FILE, internal record of 2026-11-19).
+(defparameter +driver-door-parsers+
+  '("PARSE-XML-FILE" "PARSE-FILE-WITH-BASE-URI" "PARSE-XML" "PARSE-FILE-TO-STP" "PARSE-FILE")
+  "The symbol names of the parses a driver could read a stylesheet with
+   instead of the processor's door, XSLT:PARSE-STYLESHEET-FILE: the
+   drivers' own PARSE-XML-FILE, NAV's parses and CXML:PARSE-FILE.")
+
+(defun %driver-door-files ()
+  "test/'s W3C-format drivers, as relative names: every test/*-driver.lisp,
+   and test/gate-40.lisp (xslt40-gate, qt4-gate and their bands, through
+   the xslt30 and qt3 drivers)."
+  (let ((root (asdf:system-source-directory :cl-xml-vocabularies)))
+    (append (sort (mapcar (lambda (p) (enough-namestring p root))
+                          (directory (merge-pathnames "test/*-driver.lisp" root)))
+                  #'string<)
+            (list "test/gate-40.lisp"))))
+
+(defun %driver-door-forms (file)
+  "FILE's top-level forms (FILE relative to the system's source directory)."
+  (%source-forms (merge-pathnames file (asdf:system-source-directory :cl-xml-vocabularies))))
+
+(defun %driver-door-stylesheet-p (form)
+  "Does FORM, a parse's argument, name a stylesheet or a package module: a symbol whose name
+   holds STYLESHEET, or XSL not followed by T (XSL-PATH, but not *XSLT30-ROOT*, the catalogue's
+   directory), or begins SS- (SS-PATH), or holds PACKAGE and is not Common Lisp's (PACKAGE-PATH,
+   but not *PACKAGE* or PACKAGE-NAME), or the catalogue's \"stylesheet\" or \"package\" element?
+   A package module is read through the processor's door as a stylesheet is (internal record of 2026-12-08,
+   decision of 2026-12-08: one it refuses is not located, XTSE3000)."
+  (labels ((xsl-p (n)
+             (loop for i = (search "XSL" n) then (search "XSL" n :start2 (1+ i))
+                   while i
+                   thereis (not (and (< (+ i 3) (length n)) (char= (char n (+ i 3)) #\T)))))
+           (walk (x)
+             (cond ((symbolp x)
+                    (let ((n (symbol-name x)))
+                      (or (search "STYLESHEET" n) (xsl-p n)
+                          (and (>= (length n) 3) (string= "SS-" n :end2 3))
+                          (and (search "PACKAGE" n)
+                               (not (eq (symbol-package x) (find-package :common-lisp)))))))
+                   ((stringp x) (or (string-equal x "stylesheet") (string-equal x "package")))
+                   ((consp x)
+                    (loop for tail on x while (consp tail) thereis (walk (car tail)))))))
+    (and (walk form) t)))
+
+(defun %driver-door-parser (form)
+  "The parse FORM calls, as (values NAME ARGUMENTS), when it is one of
+   +DRIVER-DOOR-PARSERS+: (F ARG …), (FUNCALL 'F ARG …), (FUNCALL #'F …) or
+   (FUNCALL (FIND-SYMBOL \"F\" …) ARG …)."
+  (flet ((named (x)
+           (cond ((symbolp x) (symbol-name x))
+                 ((and (consp x) (member (car x) '(quote function)) (consp (cdr x))
+                       (symbolp (second x)))
+                  (symbol-name (second x)))
+                 ((and (consp x) (symbolp (car x)) (string= (symbol-name (car x)) "FIND-SYMBOL")
+                       (consp (cdr x)) (stringp (second x)))
+                  (second x)))))
+    (when (and (consp form) (consp (cdr form)))
+      (let* ((funcall-p (eq (car form) 'funcall))
+             (name (if funcall-p (named (second form)) (named (car form))))
+             (args (if funcall-p (cddr form) (cdr form))))
+        (when (and name (member name +driver-door-parsers+ :test #'string=) (listp args))
+          (values name args))))))
+
+(defun %driver-door-offenders (file forms)
+  "\"FILE DEFINITION PARSER\" for each top-level form of FORMS that calls
+   one of +DRIVER-DOOR-PARSERS+ on a stylesheet or a package module
+   (%DRIVER-DOOR-STYLESHEET-P), or anywhere in the body of a DOLIST over the
+   catalogue's <package> elements, (DOLIST (P (FIND-CHILDREN X \"package\")) …):
+   whatever it parses there is a package's (internal record of 2026-12-08; REGISTER-CASE-PACKAGES
+   read `(merge-pathnames file ts-dir)', a name no rule could see)."
+  (flet ((package-loop-p (x)
+           (and (consp x) (symbolp (car x)) (string= (symbol-name (car x)) "DOLIST")
+                (consp (cdr x)) (consp (second x)) (consp (cdr (second x)))
+                (let ((list-form (second (second x))))
+                  (and (consp list-form) (symbolp (car list-form))
+                       (string= (symbol-name (car list-form)) "FIND-CHILDREN")
+                       (member "package" (cdr list-form) :test #'equalp))))))
+    (let ((rows '()))
+      (dolist (form forms (nreverse rows))
+        (labels ((walk (x in-package-loop)
+                   (when (consp x)
+                     (multiple-value-bind (name args) (%driver-door-parser x)
+                       (when (and name (or in-package-loop (some #'%driver-door-stylesheet-p args)))
+                         (pushnew (format nil "~a ~a ~a" file
+                                          (or (%definition-name form) "(top level)") name)
+                                  rows :test #'string=)))
+                     (let ((inside (or in-package-loop (package-loop-p x))))
+                       (loop for tail on x while (consp tail) do (walk (car tail) inside))))))
+          (walk form nil))))))
+
+(defun %driver-door-scan ()
+  "(values OFFENDERS FILES-READ) over %DRIVER-DOOR-FILES."
+  (let ((files (%driver-door-files)) (rows '()))
+    (dolist (file files)
+      (setf rows (append rows (%driver-door-offenders file (%driver-door-forms file)))))
+    (values rows (length files))))
+
+(defun test-guard-driver-door ()
+  "Guard — no W3C-format driver in test/ parses a stylesheet path itself:
+   the principal module (and any stylesheet a driver runs) is read through
+   the processor's door, XSLT:PARSE-STYLESHEET-FILE, so a module the parser
+   refuses is the processor's XTSE0165, not a driver error (internal record of 2026-12-08,
+   decision of 2026-12-08; internal record of 2026-12-08 repaired STYLESHEET-ROOT). Syntactic: a call of
+   one of +DRIVER-DOOR-PARSERS+ whose argument names a stylesheet
+   (%DRIVER-DOOR-STYLESHEET-P). Since internal record of 2026-12-08 (decision of 2026-12-08) a package
+   module too: an argument naming a package, or any parse in a loop over the
+   catalogue's <package> elements (%DRIVER-DOOR-OFFENDERS), since a module the
+   door refuses is a package not located, XTSE3000. Since internal record of 2026-12-08 (decision
+   2164) the driver reads a package through the engine's own door for it,
+   XSLT:REGISTER-PACKAGE-FILE — a processor's door, not one of the parses this
+   guard names (the planted loop calls it). A test-set, catalogue or
+   source path is not judged here.
+
+   Falsify it by writing `(parse-xml-file ss-path)' or
+   `(parse-xml-file package-path)' into any driver: that definition is named."
+  (format t "~%--- Guard: drivers read a stylesheet through the processor's door ---~%")
+  (multiple-value-bind (rows files) (%driver-door-scan)
+    (check "driver-door guard read test/'s W3C-format drivers" t (>= files 7))
+    (check "no W3C-format driver parses a stylesheet itself (read it with XSLT:PARSE-STYLESHEET-FILE)"
+           '() rows :test #'equal))
+  (let ((planted (let ((*package* (find-package :cl-xml-vocabularies/test)))
+                   (mapcar #'read-from-string
+                           '("(defun planted-read (ss-path) (parse-xml-file ss-path))"
+                             "(defun planted-funcall (stylesheet-path pkg)
+                                (funcall (find-symbol \"PARSE-XML-FILE\" pkg) stylesheet-path))"
+                             "(defun planted-door (ss-path ts-path)
+                                (list (xslt:parse-stylesheet-file ss-path) (parse-xml-file ts-path)
+                                      (parse-xml-file (merge-pathnames \"catalog.xml\" *xslt30-root*))))"
+                             ;; internal record of 2026-12-08 (decision of 2026-12-08): a package module, by its argument's
+                             ;; name and by the catalogue's <package> loop it is read in
+                             "(defun planted-package (package-path) (parse-xml-file package-path))"
+                             "(defun planted-package-loop (test ts-dir)
+                                (dolist (p (find-children test \"package\"))
+                                  (parse-xml-file (merge-pathnames (attr p \"file\") ts-dir))))"
+                             "(defun planted-package-door (test ts-dir)
+                                (dolist (p (find-children test \"package\"))
+                                  (xslt:parse-stylesheet-file (merge-pathnames (attr p \"file\") ts-dir))
+                                  ;; the engine's door for a package's file (internal record of 2026-12-08, decision of 2026-12-08)
+                                  (xslt:register-package-file (merge-pathnames (attr p \"file\") ts-dir)
+                                                              :name (attr p \"uri\")))
+                                (parse-xml-file (format nil \"~a.xml\" (package-name *package*))))")))))
+    (check "driver-door: a planted driver's own parse of a stylesheet is named, both shapes; the door, a test-set and the catalogue parse are not"
+           '("test/planted-driver.lisp planted-read PARSE-XML-FILE"
+             "test/planted-driver.lisp planted-funcall PARSE-XML-FILE")
+           (%driver-door-offenders "test/planted-driver.lisp" (subseq planted 0 3))
+           :test #'equal)
+    (check "driver-door: a planted driver's own parse of a package module is named, by its argument and in the catalogue's <package> loop; the door is not (internal record of 2026-12-08)"
+           '("test/planted-driver.lisp planted-package PARSE-XML-FILE"
+             "test/planted-driver.lisp planted-package-loop PARSE-XML-FILE")
+           (%driver-door-offenders "test/planted-driver.lisp"
+                                   (remove-if-not (lambda (f) (search "PACKAGE" (symbol-name (second f))))
+                                                  planted))
+           :test #'equal)))
+(defun %loop-append-finish-sites (text)
+  "The start of each APPEND / APPENDING clause in TEXT's LOOP forms that is
+   joined by AND to a DO / DOING whose compound forms hold (LOOP-FINISH):
+   the shape SBCL 2.6.11 miscompiles. Read by the lexical parser
+   (cl-xml-vocabularies/source-parse), so no file's packages need exist."
+  (unless (find-package "CL-XML-VOCABULARIES/SOURCE-PARSE")
+    (load-without-reload "cl-xml-vocabularies/source-parse"))
+  (let ((sites '()))
+    (flet ((sp (name &rest args)
+             (apply (find-symbol name "CL-XML-VOCABULARIES/SOURCE-PARSE") args)))
+      (labels ((named (n &rest names)
+                 (and (eq (sp "NODE-KIND" n) :token) (member (sp "NODE-NAME" n) names :test #'equal)))
+               (code (n)
+                 (remove-if (lambda (c) (member (sp "NODE-KIND" c) '(:comment :block-comment)))
+                            (sp "NODE-CHILDREN" n)))
+               (finish-p (f)
+                 (let ((head (first (code f)))) (and head (named head "LOOP-FINISH"))))
+               (walk (n)
+                 (let ((kids (and (eq (sp "NODE-KIND" n) :list) (code n))))
+                   (when (and kids (named (first kids) "LOOP"))
+                     (loop for (a nil k d . rest) on kids
+                           when (and (named a "APPEND" "APPENDING") k (named k "AND")
+                                     d (named d "DO" "DOING")
+                                     (loop for f in rest while (eq (sp "NODE-KIND" f) :list)
+                                           thereis (finish-p f)))
+                             do (push (sp "NODE-START" a) sites))))
+                 (mapc #'walk (sp "NODE-CHILDREN" n))))
+        (mapc #'walk (sp "SOURCE-FORMS" (sp "PARSE-SOURCE" text)))))
+    (nreverse sites)))
+
+(defun test-guard-no-loop-append-then-finish
+    (&key (root (asdf:system-source-directory :cl-xml-vocabularies))
+          (directories '("src/" "tools/" "test/")))
+  "Guard — no LOOP in src/, tools/ or test/ joins an APPEND clause by AND to
+   a DO (LOOP-FINISH): `append X and do (loop-finish)'. SBCL 2.6.11 compiles
+   that clause without the append, so X is lost: LOOP expands it to (SETQ
+   TAIL (SB-IMPL::COPY-LIST-TO X TAIL)) then (GO END-LOOP), SBCL's fndb
+   declares COPY-LIST-TO FLUSHABLE though it writes into TAIL, and 2.6.11
+   drops the call with the dead SETQ. 2.6.9 and 2.6.10 keep it. Reproduced in
+   plain CL by internal record of 2026-12-08
+   on internal record of 2026-12-08's branch (play/wsl-wfu): (1 2 3) on 2.6.10, (1) on 2.6.11.
+   The code DOM's ALIGNABLE-CHILDREN was the one site, and lost a dotted
+   tail (code-dom-lossless's 13 l2-atom reds on 2.6.11); internal record of 2026-12-08 rewrote it
+   (decision of 2026-12-08). Kept while 2.6.11 is in the SBCL window.
+
+   Read lexically (%LOOP-APPEND-FINISH-SITES). Planted both ways: the
+   reproducer's shape is refused, the head-collected rewrite is not.
+   Falsify it by putting the base's ALIGNABLE-CHILDREN (f7b6514bf) back in
+   src/code-dom/projection.lisp: the tree cell goes red, naming that file."
+  (format t "~%--- Guard: no LOOP appends and finishes in one clause (SBCL 2.6.11) ---~%")
+  (check "the LOOP-shape scan refuses the planted `append l and do (loop-finish)'"
+         1 (length (%loop-append-finish-sites
+                    "(defun appended-then-finished (l)
+                       (loop for x in '(1 :stop)
+                             if (eq x :stop)
+                               append l and do (loop-finish)
+                             else collect x))")))
+  (check "the LOOP-shape scan passes the planted head-collected rewrite"
+         0 (length (%loop-append-finish-sites
+                    "(defun appended-then-finished (l)
+                       (let ((tail '()))
+                         (append (loop for x in '(1 :stop)
+                                       when (eq x :stop) do (setf tail l) (loop-finish)
+                                       collect x)
+                                 tail)))")))
+  (let ((files 0) (sites '()))
+    (dolist (dir directories)
+      (dolist (file (directory (merge-pathnames (concatenate 'string dir "**/*.lisp") root)))
+        (incf files)
+        (dolist (at (%loop-append-finish-sites (uiop:read-file-string file)))
+          (push (format nil "~a at character ~d" (enough-namestring file root) at) sites))))
+    (check "the LOOP-shape scan read src/, tools/ and test/" t (>= files 500))
+    (check "no LOOP in src/, tools/ or test/ appends and finishes in one clause"
+           '() (nreverse sites) :test #'equal)))
 
 (defun run-discipline-guards ()
   "Returns (values PASS FAIL) for the gate."
@@ -7514,14 +8555,20 @@
     (test-guard-type-symbols)
     (test-guard-type-spelling)
     (test-guard-i2-name-comparisons)
+    (test-plan-0943-i2-allowlist-is-the-tree)
     (test-guard-specials-defined-before-bound)
     (test-guard-xdm-map-protocol)
     (test-guard-xslt-40-door)
+    (test-guard-driver-door)
     (test-guard-no-duplicate-function-definitions)
     (test-guard-suite-failure-line-whole)
     (test-guard-facility-binding)
     (test-guard-gate-image-extension-pins)
     (test-guard-direct-loads)
+    (test-guard-child-suite-case-records)
+    (test-guard-compile-heap-hook-engaged)
+    (test-guard-encapsulated-names-defined)
+    (test-guard-no-loop-append-then-finish)
     (values *pass-count* *fail-count*)))
 
 ;;; ===================================================================
@@ -7549,14 +8596,14 @@
 ;;; accident. A registry makes the third one fail the gate.
 
 (defparameter *error-discharge-sites*
-  '(;; 71 -> 72 on 2026-11-16 (internal record plan-0330 S2): a labeled record type's
+  '(;; 71 -> 72 on 2026-11-16 (internal record of 2026-11-16 S2): a labeled record type's
     ;; `where' predicate is asked of a map before it is labeled. The text
     ;; (spec:xquery-40#id-integrity-constraints) says an attempt to make an
     ;; instance `fails with a dynamic error if the predicate evaluates to
     ;; false, or if evaluation of the predicate fails': an error inside the
     ;; predicate is the answer `not satisfied', which LABEL-RECORD refuses
     ;; with XPTY0004, so nothing is made to succeed.
-    ;; 72 -> 73 on 2026-11-24 (internal record plan-0481): an XSD 1.1 assertion's test is
+    ;; 72 -> 73 on 2026-11-24 (internal record of 2026-11-24): an XSD 1.1 assertion's test is
     ;; true `without raising any dynamic error or type error' (XSD 1.1 Part
     ;; 1 §3.13.4.1), so an error IS the answer false, and false is a
     ;; validity failure the host refuses with its own code: nothing is
@@ -7566,9 +8613,9 @@
      :semantic t
      :discharges "any error an assertion's {test} raises, or its $value's cast, or a test that does not parse — the answer false, a validity failure (cvc-assertion / cvc-assertions-valid), refused by the host as XQDY0027, XTTE1510 / XTTE1515 or FORG0001"
      :propagates (:XQDY0027 :FORG0001))
-    ;; 74 -> 77 on 2026-11-30 (internal record plan-0651 R1, R4, R4b): three DECLINE
+    ;; 74 -> 77 on 2026-11-30 (internal record of 2026-11-30 R1, R4, R4b): three DECLINE
     ;; sites — no value is made of the error, the scan meets it again where
-    ;; it always did (decision 1097: an index never raises an error the
+    ;; it always did (decision of 2026-11-29: an index never raises an error the
     ;; scan would not, nor swallows one it would)
     (:name "lifted comparison operand atomization"
      :where "eval.lisp — %hoisted-operand-atoms"
@@ -7590,16 +8637,16 @@
      :semantic t
      :discharges "any error the record type's integrity constraint predicate raises — the answer `not satisfied', refused with XPTY0004"
      :propagates (:XPTY0004))
-    ;; 73 -> 74 on 2026-11-25 (internal record plan-0549): moved into src/ from the QT3
+    ;; 73 -> 74 on 2026-11-25 (internal record of 2026-11-25): moved into src/ from the QT3
     ;; driver with the code rendering both it and tools/pul-wire.lisp read.
-    ;; internal record plan-0563 (2026-11-26): the only catch on the code's path is this
+    ;; internal record of 2026-11-26 (2026-11-26): the only catch on the code's path is this
     ;; one — pul-wire's ERROR-CODE calls ERROR-CODE-NAME bare (its
     ;; IGNORE-ERRORS, in tools/, which the scan does not read, is gone), so
     ;; a failure of the reader itself is raised, never scraped; count 74
     (:name "error code rendering probe"
      :where "instructions.lisp — error-code-name"
      :semantic t
-     :discharges "ERROR-CODE-XPATH-QNAME's refusal to build the code's QName — the answer `no QName', so the code is ERROR-CODE-QNAME's string, its err: prefix stripped; the condition itself is never discharged, only how its code is spelt, and a failure of ERROR-CODE-NAME or ERROR-CODE-QNAME themselves is not caught here: tools/pul-wire.lisp's ERROR-CODE raises it (internal record plan-0563)"
+     :discharges "ERROR-CODE-XPATH-QNAME's refusal to build the code's QName — the answer `no QName', so the code is ERROR-CODE-QNAME's string, its err: prefix stripped; the condition itself is never discharged, only how its code is spelt, and a failure of ERROR-CODE-NAME or ERROR-CODE-QNAME themselves is not caught here: tools/pul-wire.lisp's ERROR-CODE raises it (internal record of 2026-11-26)"
      :propagates ())
     ;; 61 -> 62 on 2026-10-07 (qt3-frontier): a relative URI is looked up
     ;; in the resource mirror and the declared collections under its
@@ -7654,7 +8701,7 @@
      :semantic t
      :discharges "RESOLVE-ATOMIC-TYPE-KEYWORD's refusal of either atomic name — the judgment falls back to the names as keywords"
      :propagates ())
-    ;; 67 -> 69 on 2026-10-29 (internal record plan-0047 S2): two more QUESTIONS. Whether
+    ;; 67 -> 69 on 2026-10-29 (internal record of 2026-10-29 S2): two more QUESTIONS. Whether
     ;; a sequence type's item type is xs:error asks RESOLVE-ATOMIC-TYPE-
     ;; KEYWORD of its name, as the fallback above does; a name that does not
     ;; resolve is not xs:error, and the SequenceType's own door refuses it.
@@ -7668,7 +8715,7 @@
      :semantic t
      :discharges "RESOLVE-ATOMIC-TYPE-KEYWORD's refusal of the item type's name — the answer `not xs:error'"
      :propagates ())
-    ;; 70 -> 71 on 2026-11-05 (internal record plan-0089 S3): substantive disjointness asks
+    ;; 70 -> 71 on 2026-11-05 (internal record of 2026-11-05 S3): substantive disjointness asks
     ;; whether two atomic types share an instance, by their designators; a
     ;; name that does not resolve (no static context, a complex TypeName) is
     ;; the answer `may overlap', which can only leave a function coercion
@@ -7727,7 +8774,7 @@
      :semantic t
      :discharges "a facet validator signalling on a datum outside its expected shape — read as `not in the value space', so the item is not relabeled"
      :propagates ())
-    ;; 65 -> 67 on 2026-10-26 (i21 integration; internal record plan-0003 S8, eff5bbea):
+    ;; 65 -> 67 on 2026-10-26 (i21 integration; internal record of 2026-10-26 S8, eff5bbea):
     ;; relabeling to a SCHEMA's atomic type asks two questions whose
     ;; refusal is the answer `no', and a `no' only makes the conversion
     ;; door stricter — the caller then refuses with its own code.
@@ -7759,8 +8806,12 @@
     ;; xsl:catch's items replace the body's; an unmatched error is
     ;; re-signalled by RUN-MATCHING-CATCH. A translation to the
     ;; stylesheet's own catch, never a discharge to a value.
+    ;; 2026-12-05 (internal record of 2026-12-05): the catch is CALL-IN-TRY-SCOPE's, which
+    ;; %COLLECT-TRY-ITEMS, EXEC-TRY and %ASSERTION-TEST-HOLDS-P ask; it
+    ;; re-signals the error of a variable declared outside the try (XSLT 3.0
+    ;; §8.3 Try/Catch) before any recovery runs.
     (:name "xsl:try in a sequence-valued body"
-     :where "xslt/instructions.lisp — %collect-try-items"
+     :where "xslt/instructions.lisp — call-in-try-scope, asked by %collect-try-items"
      :semantic t
      :discharges "nothing — the matching xsl:catch's items replace the body's; an unmatched error is re-signalled (RUN-MATCHING-CATCH)"
      :propagates ())
@@ -7773,12 +8824,19 @@
     (:name "xsl:message content"
      :where "xslt/instructions.lisp — %recovered-message-content"
      :semantic t
-     :discharges "any error building the message content — the message is then the error's report, and the transformation continues (XSLT 3.0 §23.1 Messages); a failed xsl:assert's content the same, and the assertion then raises its own code (XSLT 3.0 §23.2 Assertions, internal record plan-0755)"
+     :discharges "any error building the message content — the message is then the error's report, and the transformation continues (XSLT 3.0 §23.1 Messages); a failed xsl:assert's content the same, and the assertion then raises its own code (XSLT 3.0 §23.2 Assertions, internal record of 2026-12-05)"
+     :propagates ())
+    ;; 77 -> 78 on 2026-12-05 (internal record of 2026-12-05): xsl:assert's test, a discharge
+    ;; BY DEFINITION as a message's content is.
+    (:name "xsl:assert test"
+     :where "xslt/instructions.lisp — call-in-try-scope, asked by %assertion-test-holds-p"
+     :semantic t
+     :discharges "a dynamic error in an xsl:assert's test, read as `false' — the assertion fails and raises its own code (XSLT 3.0 §23.2 Assertions); the error of a variable declared outside the test, a global's or a function's lazy local's, re-raises as itself (XSLT 3.0 §8.3 Try/Catch; internal record of 2026-12-05), and a static error is refused when the stylesheet is compiled"
      :propagates ())
     (:name "xsl:evaluate target"
      :where "xslt/instructions.lisp — %evaluate-target"
      :semantic t
-     :discharges "nothing — an XPST static error in the target is re-signalled as XTDE3160, everything else as itself"
+     :discharges "nothing — a static error in the target, any XPST or XQST code (XPST0008 too since decision of 2026-12-10), is re-signalled as XTDE3160 (XSLT 3.0 §10.4 Dynamic XPath Evaluation; internal record of 2026-12-06), everything else — a type error among them — as itself"
      :propagates (:XTDE3160))
     (:name "XSLT key-pattern match"
      :where "xslt/patterns.lisp — key() pattern candidate test"
@@ -7818,7 +8876,7 @@
      :where "fn/uri-schemes.lisp"
      :semantic nil :discharges "probe" :propagates ())
     (:name "fn:parse-xml-fragment well-formedness translation"
-     :where "fn/uri-schemes.lisp — fn:|parse-xml-fragment|"
+     :where "fn/uri-schemes.lisp — %CALL-RELABELLING-ILL-FORMED-INPUT, for fn:parse-xml and fn:parse-xml-fragment both; IN-MEMORY-TREE-LIMIT-EXCEEDED passes untouched (internal record of 2026-12-07)"
      :semantic "FODC0006"
      :discharges "a scaffold-error from the wrapper parse. The scanner
                   already refuses undefined entities, mismatched tags
@@ -7831,10 +8889,13 @@
      :semantic nil
      :discharges "a condition that cannot be printed"
      :propagates ())
-    (:name "focus rendering fallback"
-     :where "xslt/instructions.lisp — brief-node, brief-value"
+    ;; 76 -> 75 on 2026-12-07 (internal record of 2026-12-07, decision of 2026-12-07): BRIEF-VALUE and its
+    ;; catch are gone with the focus report that called them (internal record of 2026-12-07);
+    ;; BRIEF-NODE's stays, for the invocation trail, so the row narrows to it
+    (:name "invocation trail node rendering fallback"
+     :where "xslt/instructions.lisp — brief-node"
      :semantic nil
-     :discharges "a value that cannot be printed. A diagnostic that
+     :discharges "a node that cannot be printed. A diagnostic that
                   dies while rendering the thing it is diagnosing
                   destroys the only report anyone was going to read"
      :propagates ())
@@ -7911,7 +8972,7 @@
     (:name "fn:collection's ignore-errors option"
      :where "fn/uri-schemes.lisp — %COLLECTION-MEMBER-NODES, under the option only"
      :semantic t
-     :discharges "a member resource that cannot be retrieved as a document: spec:fn-40#func-collection “fn:collection”, `If set to true, indicates that resources that cannot be processed without error are skipped, rather than causing the function call to fail' (internal record plan-0080 S3); without the option the first error is the call's"
+     :discharges "a member resource that cannot be retrieved as a document: spec:fn-40#func-collection “fn:collection”, `If set to true, indicates that resources that cannot be processed without error are skipped, rather than causing the function call to fail' (internal record of 2026-11-04 S3); without the option the first error is the call's"
      :propagates ())
     (:name "XSLT static function check"
      :where "xslt/compiler.lisp — CHECK-FUNCTION-REFERENCES, the named-function-reference probe"
@@ -7998,7 +9059,7 @@
                                do (incf total)
                                   (setf from (1+ hit))))))))))))
 
-(defparameter *declared-discharge-handler-count* 77 ; 74 -> 77 (2026-11-30, internal record plan-0651 R1, R4, R4b): %HOISTED-OPERAND-ATOMS', %JOIN-BUILD's and %RANGE-JOIN-BUILD's catches, registered as \"lifted comparison operand atomization\", \"hash join index build\" and \"sort-merge join index build\" — each a decline: no value is made of the error, the scan meets it again where it always did; 73 -> 74 (2026-11-25, internal record plan-0549 S2): XSLT:ERROR-CODE-NAME's IGNORE-ERRORS around ERROR-CODE-XPATH-QNAME, MOVED into src/ from test/qt3-driver.lisp's QT3-RAISED-CODE token for token (decision 908) — not a new handler, one the scan now sees — registered as \"error code rendering probe\": a refusal is the answer `no QName', and the code is then the string ERROR-CODE-QNAME gave; 72 -> 73 (2026-11-24, internal record plan-0481 S2): EVAL::%ASSERTION-HOLDS-P's catch around an XSD 1.1 assertion's test and its $value, registered as \"XSD 1.1 assertion evaluation\" — XSD 1.1 Part 1 §3.13.4.1 makes an error in the test the answer false, a validity failure, never a value; 71 -> 72 (2026-11-16, internal record plan-0330 S2): EVAL::LABEL-RECORD's catch around a labeled record type's integrity constraint, registered as \"integrity constraint predicate\" — spec:xquery-40#id-integrity-constraints makes a predicate whose evaluation fails a constraint not satisfied, and the answer is XPTY0004, never a value; 70 -> 71 (2026-11-05, internal record plan-0089 S3): %OVERLAP-ATOMIC-DESIGNATOR's IGNORE-ERRORS around resolving an atomic name for substantive disjointness, registered as \"substantive disjointness atomic probe\" — a refusal is the answer `may overlap', which can only leave a coercion unrefused; 69 -> 70 (2026-11-04, internal record plan-0080 S3): %COLLECTION-MEMBER-NODES's catch around a member's retrieval, under fn:collection's ignore-errors option only, registered as \"fn:collection's ignore-errors option\" — the draft requires the skip; 67 -> 69 (2026-10-29, internal record plan-0047 S2): %XS-ERROR-CATEGORY's IGNORE-ERRORS around resolving the item type's name and %PARTIAL-APPLICATION-NAME's around the reference one argument longer, registered as \"xs:error category probe\" and \"partial application arity probe\" — each a refusal read as the answer `no', which can only leave the name absent or the type not xs:error; 65 -> 67 (2026-10-26, i21 integration): internal record plan-0003 S8 (eff5bbea) relabels to a schema's atomic types — %RELABEL-TO-SCHEMA-TYPE's catch around XSD:VALIDATE-AGAINST-TYPE and %RELABEL-TARGET's IGNORE-ERRORS around resolving the name, registered as \"schema relabeling facet probe\" and \"relabel target resolution fallback\" — a refusal is the answer `not relabeled', which can only make the conversion door stricter; 66 -> 65 (2026-10-15, XForms Q2): COERCE-FN-ARG-BC's catch around the strict conversion of a typed-atomic argument is gone, and its registry row "backwards-compatible argument coercion" with it — XPath 3.1 §3.1.5.2 raises XPTY0004 when the value still does not match after the compatibility conversions, so the refusal is now the answer rather than the raw item passed on to die in a Lisp ETYPECASE; 67 -> 66 (2026-10-10, XO): ANALYZE-STRING-RESULT-VOCABULARY's catch around its one build is gone with the function — the engine's schemas are walked by XSD:ENGINE-SCHEMA-VOCABULARY from shipped files, and a file that will not walk is an error said at the call, not a result left untyped; 65 -> 67 (2026-10-10, W4 at integration): ATOMIC-ITEM-TYPE-SUBTYPE-P's two IGNORE-ERRORS around resolving each atomic name, registered as "function-test atomic subtyping fallback" — an unresolved name falls back to the keyword judgment, and the SequenceType's own door refuses it; W2 MOVED the union member-selection catch to CAST-TO-UNION-TYPE (count unchanged); 63 -> 65 (2026-10-10, T2 at integration): SEQ-TYPE-UNRESOLVED-NAME's and SCHEMA-TYPE-NAME-IN-SCOPE-P's probes for the static walk, registered as "static phase atomic item type probe" and "static phase kind-test TypeName probe" — a refusal is the answer `unresolved', which the walk refuses with XPST0051 / XPST0008; 62 -> 63 (2026-10-09, Q1): XQuery's constructor-name probe MOVED to EVAL's REQUIRE-RESOLVABLE-NAMES with the static analysis walk, registered as "static phase constructor-name probe" — a failure is the answer `unresolved', which the walk refuses with the name's own code; 61 -> 62 (2026-10-07, qt3-frontier): %ABSOLUTIZED-AGAINST-STATIC-BASE's catch around fn:resolve-uri, registered as "static-base absolutization" — a pair resolve-uri refuses keys no mapping, and the caller raises its own FODC0002 / FOUT1170; 60 -> 61 (2026-10-06, xslt30-residue): %RECOVERED-MESSAGE-CONTENT's catch around xsl:message's content, registered as "xsl:message content" — XSLT 3.0 §23.1 says such an error "does not cause the transformation to fail"; 59 -> 60 (2026-09-27, missing-functions): FN:STREAM-AVAILABLE's catch around reading and parsing the resource's prefix, registered as "stream availability probe" — a failure IS the answer false (XSLT 3.0 §18.1.3); 58 -> 59 (2026-09-26, packages-consolidation): EVALUATE-GLOBALS's catch around a global's value, which under *DEFER-GLOBAL-ERRORS* (a USED package's globals, evaluated on another package's behalf) binds a DYNAMIC error as XEVAL::DEFERRED-VARIABLE-ERROR and re-signals it on reference — the condition is KEPT, not discharged to a value, and a static error or any error outside that binding is re-signalled at once (XSLT 3.0 §2.14; accept-042); 57 -> 58 (2026-09-21, fn40-arity): %RELABELS-TO-DERIVED-P's probe of the xs: facet validators, registered as "4.0 relabeling value-space probe" — a validator that signals on an unexpected datum means "not in the value space", which can only make the conversion door stricter; 59 -> 57 (2026-09-18, xsl-number-attributes): XSL-NUMBER-TOKEN-START-P / -CHAR-P lost their IGNORE-ERRORS around SB-UNICODE:NUMERIC-VALUE — a token is now §12.4's alphanumeric run, read off GENERAL-CATEGORY, which never signals; 58 -> 59 (2026-09-16, hof-maps-drain): %COLLECT-TRY-ITEMS's catch for xsl:try in a sequence-valued body, registered as "xsl:try in a sequence-valued body"; 57 -> 58 (2026-09-07, evaluate): %EVALUATE-TARGET's XPST→XTDE3160 translation, registered as "xsl:evaluate target"; 55 -> 57 (2026-09-06, import-schema-residue): the typed-value parser hook's two list arms, registered as "annotation typed-value parser, list arms"; 54 -> 55 (2026-09-06, match-residue): CHECK-FUNCTION-REFERENCES's named-function-reference probe, registered as "XSLT static function check"; 52 -> 54 (2026-09-05, pattern-algebra): MATCH-PATTERN-FORWARD's and EVAL-PREDICATE-ON-NODE's catch-alls, registered as "XSLT forward-pattern match" and "XSLT pattern predicate"
+(defparameter *declared-discharge-handler-count* 72 ; 73 -> 72 (2026-12-11, internal record of 2026-12-11 route, decision of 2026-12-11): XSLT::NUMERIC-VALUE*'s IGNORE-ERRORS around SB-UNICODE:NUMERIC-VALUE is gone — it asks TEXT:NUMERIC-VALUE, a table lookup that never signals, so there is no refusal left to discharge; 75 -> 73 (2026-12-07, internal record of 2026-12-07 S2, internal record of 2026-12-07 F2): fn:parse-xml's and fn:parse-xml-fragment's two HANDLER-CASE translations to FODC0006 are now ONE HANDLER-BIND in FN::%CALL-RELABELLING-ILL-FORMED-INPUT, which declines IN-MEMORY-TREE-LIMIT-EXCEEDED so the engine's refusal keeps XPDY0130 (decision of 2026-12-07) — not a translation removed, two spellings become one the syntactic scan does not see; the registry row \"fn:parse-xml-fragment well-formedness translation\" names it; 76 -> 75 (2026-12-07, internal record of 2026-12-07, decision of 2026-12-07): XSLT::BRIEF-VALUE's catch is gone with the function, uncalled since internal record of 2026-12-07 retired the focus report; the registry row \"focus rendering fallback\" narrows to BRIEF-NODE's, the invocation trail's, as \"invocation trail node rendering fallback\"; 78 -> 76 (2026-12-05, internal record of 2026-12-05 S2a-S2b): EXEC-TRY's, %COLLECT-TRY-ITEMS's and %ASSERTION-TEST-HOLDS-P's catches are now ONE, in XSLT::CALL-IN-TRY-SCOPE, which each asks with its own recovery — not a handler removed, three spellings become one; the registry rows \"xsl:try in a sequence-valued body\" and \"xsl:assert test\" name it; 77 -> 78 (2026-12-05, internal record of 2026-12-05 S2): XSLT::%ASSERTION-TEST-HOLDS-P's catch around an xsl:assert's test, registered as \"xsl:assert test\" — XSLT 3.0 §23.2 Assertions makes an error in the test the answer false; 74 -> 77 (2026-11-30, internal record of 2026-11-30 R1, R4, R4b): %HOISTED-OPERAND-ATOMS', %JOIN-BUILD's and %RANGE-JOIN-BUILD's catches, registered as \"lifted comparison operand atomization\", \"hash join index build\" and \"sort-merge join index build\" — each a decline: no value is made of the error, the scan meets it again where it always did; 73 -> 74 (2026-11-25, internal record of 2026-11-25 S2): XSLT:ERROR-CODE-NAME's IGNORE-ERRORS around ERROR-CODE-XPATH-QNAME, MOVED into src/ from test/qt3-driver.lisp's QT3-RAISED-CODE token for token (decision of 2026-11-25) — not a new handler, one the scan now sees — registered as \"error code rendering probe\": a refusal is the answer `no QName', and the code is then the string ERROR-CODE-QNAME gave; 72 -> 73 (2026-11-24, internal record of 2026-11-24 S2): EVAL::%ASSERTION-HOLDS-P's catch around an XSD 1.1 assertion's test and its $value, registered as \"XSD 1.1 assertion evaluation\" — XSD 1.1 Part 1 §3.13.4.1 makes an error in the test the answer false, a validity failure, never a value; 71 -> 72 (2026-11-16, internal record of 2026-11-16 S2): EVAL::LABEL-RECORD's catch around a labeled record type's integrity constraint, registered as \"integrity constraint predicate\" — spec:xquery-40#id-integrity-constraints makes a predicate whose evaluation fails a constraint not satisfied, and the answer is XPTY0004, never a value; 70 -> 71 (2026-11-05, internal record of 2026-11-05 S3): %OVERLAP-ATOMIC-DESIGNATOR's IGNORE-ERRORS around resolving an atomic name for substantive disjointness, registered as \"substantive disjointness atomic probe\" — a refusal is the answer `may overlap', which can only leave a coercion unrefused; 69 -> 70 (2026-11-04, internal record of 2026-11-04 S3): %COLLECTION-MEMBER-NODES's catch around a member's retrieval, under fn:collection's ignore-errors option only, registered as \"fn:collection's ignore-errors option\" — the draft requires the skip; 67 -> 69 (2026-10-29, internal record of 2026-10-29 S2): %XS-ERROR-CATEGORY's IGNORE-ERRORS around resolving the item type's name and %PARTIAL-APPLICATION-NAME's around the reference one argument longer, registered as \"xs:error category probe\" and \"partial application arity probe\" — each a refusal read as the answer `no', which can only leave the name absent or the type not xs:error; 65 -> 67 (2026-10-26, i21 integration): internal record of 2026-10-26 S8 (eff5bbea) relabels to a schema's atomic types — %RELABEL-TO-SCHEMA-TYPE's catch around XSD:VALIDATE-AGAINST-TYPE and %RELABEL-TARGET's IGNORE-ERRORS around resolving the name, registered as \"schema relabeling facet probe\" and \"relabel target resolution fallback\" — a refusal is the answer `not relabeled', which can only make the conversion door stricter; 66 -> 65 (2026-10-15, XForms Q2): COERCE-FN-ARG-BC's catch around the strict conversion of a typed-atomic argument is gone, and its registry row "backwards-compatible argument coercion" with it — XPath 3.1 §3.1.5.2 raises XPTY0004 when the value still does not match after the compatibility conversions, so the refusal is now the answer rather than the raw item passed on to die in a Lisp ETYPECASE; 67 -> 66 (2026-10-10, XO): ANALYZE-STRING-RESULT-VOCABULARY's catch around its one build is gone with the function — the engine's schemas are walked by XSD:ENGINE-SCHEMA-VOCABULARY from shipped files, and a file that will not walk is an error said at the call, not a result left untyped; 65 -> 67 (2026-10-10, W4 at integration): ATOMIC-ITEM-TYPE-SUBTYPE-P's two IGNORE-ERRORS around resolving each atomic name, registered as "function-test atomic subtyping fallback" — an unresolved name falls back to the keyword judgment, and the SequenceType's own door refuses it; W2 MOVED the union member-selection catch to CAST-TO-UNION-TYPE (count unchanged); 63 -> 65 (2026-10-10, T2 at integration): SEQ-TYPE-UNRESOLVED-NAME's and SCHEMA-TYPE-NAME-IN-SCOPE-P's probes for the static walk, registered as "static phase atomic item type probe" and "static phase kind-test TypeName probe" — a refusal is the answer `unresolved', which the walk refuses with XPST0051 / XPST0008; 62 -> 63 (2026-10-09, Q1): XQuery's constructor-name probe MOVED to EVAL's REQUIRE-RESOLVABLE-NAMES with the static analysis walk, registered as "static phase constructor-name probe" — a failure is the answer `unresolved', which the walk refuses with the name's own code; 61 -> 62 (2026-10-07, qt3-frontier): %ABSOLUTIZED-AGAINST-STATIC-BASE's catch around fn:resolve-uri, registered as "static-base absolutization" — a pair resolve-uri refuses keys no mapping, and the caller raises its own FODC0002 / FOUT1170; 60 -> 61 (2026-10-06, xslt30-residue): %RECOVERED-MESSAGE-CONTENT's catch around xsl:message's content, registered as "xsl:message content" — XSLT 3.0 §23.1 says such an error "does not cause the transformation to fail"; 59 -> 60 (2026-09-27, missing-functions): FN:STREAM-AVAILABLE's catch around reading and parsing the resource's prefix, registered as "stream availability probe" — a failure IS the answer false (XSLT 3.0 §18.1.3); 58 -> 59 (2026-09-26, packages-consolidation): EVALUATE-GLOBALS's catch around a global's value, which under *DEFER-GLOBAL-ERRORS* (a USED package's globals, evaluated on another package's behalf) binds a DYNAMIC error as XEVAL::DEFERRED-VARIABLE-ERROR and re-signals it on reference — the condition is KEPT, not discharged to a value, and a static error or any error outside that binding is re-signalled at once (XSLT 3.0 §2.14; accept-042); 57 -> 58 (2026-09-21, fn40-arity): %RELABELS-TO-DERIVED-P's probe of the xs: facet validators, registered as "4.0 relabeling value-space probe" — a validator that signals on an unexpected datum means "not in the value space", which can only make the conversion door stricter; 59 -> 57 (2026-09-18, xsl-number-attributes): XSL-NUMBER-TOKEN-START-P / -CHAR-P lost their IGNORE-ERRORS around SB-UNICODE:NUMERIC-VALUE — a token is now §12.4's alphanumeric run, read off GENERAL-CATEGORY, which never signals; 58 -> 59 (2026-09-16, hof-maps-drain): %COLLECT-TRY-ITEMS's catch for xsl:try in a sequence-valued body, registered as "xsl:try in a sequence-valued body"; 57 -> 58 (2026-09-07, evaluate): %EVALUATE-TARGET's XPST→XTDE3160 translation, registered as "xsl:evaluate target"; 55 -> 57 (2026-09-06, import-schema-residue): the typed-value parser hook's two list arms, registered as "annotation typed-value parser, list arms"; 54 -> 55 (2026-09-06, match-residue): CHECK-FUNCTION-REFERENCES's named-function-reference probe, registered as "XSLT static function check"; 52 -> 54 (2026-09-05, pattern-algebra): MATCH-PATTERN-FORWARD's and EVAL-PREDICATE-ON-NODE's catch-alls, registered as "XSLT forward-pattern match" and "XSLT pattern predicate"
   "Handlers the registry accounts for, measured 2026-08-13 (18),
    re-measured 2026-08-23 (28) when the scan learned to see the
    end-of-line spelling, re-measured 2026-08-24 (54) for item 17,

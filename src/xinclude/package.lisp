@@ -38,7 +38,7 @@
 ;;;; xi:fallback's content if resolution fails (resource missing, no
 ;;;; fallback → error). The source is untouched.
 ;;;;
-;;;; Tree representation: the ENGINE's own (internal record plan-0541, decision 893). A
+;;;; Tree representation: the ENGINE's own (internal record of 2026-11-25, decision of 2026-11-25). A
 ;;;; resource is read by the scaffold reader, read back through the
 ;;;; navigator, and the result built by a piece builder, so the core sees
 ;;;; the nodes the evaluator does. It was FXML's DOM, read and mutated in
@@ -54,11 +54,12 @@
   (:use #:cl)
   (:local-nicknames
    ;; The engine's navigator and piece builder: the ONE tree this system
-   ;; reads and builds since internal record plan-0541. FDOM (fxml.dom), the mutable tree
+   ;; reads and builds since internal record of 2026-11-25. FDOM (fxml.dom), the mutable tree
    ;; it spliced before, is gone, and with it the two-faced-DOM hazard
    ;; of naming both.
    (#:dom      #:cl-xml-vocabularies/dom)
-   (#:xpointer #:cl-xml-vocabularies/xpointer))
+   (#:xpointer #:cl-xml-vocabularies/xpointer)
+   (#:host     #:cl-xml-vocabularies/host))
   (:export
    ;; ── the facade: XInclude 1.0 (Second Edition), eager
    #:resolve
@@ -104,10 +105,10 @@
    #:copy-into
    #:process-document
    ;; F&O 4.0's xinclude option (fn-option.lisp): a facade over the core
-   ;; whose acquisition asks the calling code's trust (internal record plan-0542)
+   ;; whose acquisition asks the calling code's trust (internal record of 2026-11-26)
    #:fn-option-processor
    #:expand-for-fn-option
-   ;; the lazy assembly (lazy.lisp, internal record plan-0556): a policy over the core
+   ;; the lazy assembly (lazy.lisp, internal record of 2026-11-26): a policy over the core
    #:lazy-assembly
    #:make-lazy-assembly
    #:assembly-skeleton
@@ -130,11 +131,13 @@
    #:evict
    #:assembly-id
    #:assembly-xpointer
-   ;; which includes an edit touched (live.lisp, internal record plan-0734)
+   ;; which includes an edit touched (live.lisp, internal record of 2026-12-04)
    #:include-address
    #:include-addresses
    #:watched-include
    #:watch-address
+   ;; what an include with no pointer includes (internal record of 2026-12-06)
+   #:top-level-items
    #:rewatch
    #:watched-href
    #:watched-pointer

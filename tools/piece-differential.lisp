@@ -8,15 +8,18 @@
 ;;;; namespace carriage on copies, declaration ordering — and all three
 ;;;; were found by this comparison, not by reading the code.
 ;;;;
-;;;; Each case runs FOUR ways. Three of them end in
-;;;; XSLT:SERIALIZE-RESULT and so compare bytes: tree sink over the STP
-;;;; source (the incumbent), piece sink over the same STP source, and
-;;;; piece sink over a SCAFFOLD parse of the same source — the third is
-;;;; what exercises the record-run blit, which is the port's whole
-;;;; point. A case where the tree sink errors must error in the piece
-;;;; sink too: both-refused is agreement, one-sided is a failure.
+;;;; Each case ran FOUR ways until internal record of 2026-12-06 (decision of 2026-12-06) retired the
+;;;; tree sink, the first of them: tree sink over the STP source (the
+;;;; incumbent), piece sink over the same source, and piece sink over a
+;;;; SCAFFOLD parse of the same source — the last is what exercises the
+;;;; record-run blit, which is the port's whole point. Since then each
+;;;; case runs THREE ways, and the piece sink over the parsed source is
+;;;; the reference the two others are held to byte for byte (internal record of 2026-12-06
+;;;; measured it equal to the tree sink over this corpus before the
+;;;; retirement). A case where one byte leg errors must error in the
+;;;; other too: both-refused is agreement, one-sided is a failure.
 ;;;;
-;;;; The fourth is the DEPENDENCY-FREE path and is reported separately
+;;;; The last is the DEPENDENCY-FREE path and is reported separately
 ;;;; because it cannot compare bytes; see the block above RUN-RAW for
 ;;;; what it does instead and why. It was added 2026-08-17 on noticing
 ;;;; that the three byte legs gate the piece BUILDER and none of them
@@ -27,7 +30,7 @@
 ;;;; sink ran, because string-input parse-xml then skipped §2.11 line-end
 ;;;; normalisation (task_5a715b12). No longer so: nav:parse-xml is the
 ;;;; scaffold, which reads a string as its UTF-8 octets, §2.11 included
-;;;; (internal record plan-0199, pinned in xqueryx-tests). It still holds for cxml:parse /
+;;;; (internal record of 2026-11-14, pinned in xqueryx-tests). It still holds for cxml:parse /
 ;;;; fxml:parse of a Lisp STRING — CHECK-RESULT-DOCUMENTS' stylesheet —
 ;;;; so a CR there would reach the transform unnormalised. Every leg here
 ;;;; reads ONE parsed source, so a line end cannot part them: this suite is
@@ -37,7 +40,7 @@
   (asdf:load-system "cl-xml-vocabularies/impl"))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -474,15 +477,17 @@
   "<r><item n='1'>x</item><item n='2'><b/></item></r>")
 
 (defun check-result-documents (&key verbose)
-  "Principal + two secondaries through both sinks; the piece sink's
-   secondaries must be piece nodes and every string must match the
-   tree sink's byte for byte. Returns (values pass fail)."
+  "Principal + two secondaries on the piece sink, the stylesheet parsed by
+   cxml-stp and by the scaffold; the secondaries must be piece nodes and
+   every string must match across the two byte for byte. Until internal record of 2026-12-06
+   the comparison was across sinks, the tree sink (STP) the reference.
+   Returns (values pass fail)."
   (let ((pass 0) (fail 0))
-    (flet ((run (sink finish)
-             (let ((sheet (cxml:parse *result-document-stylesheet* (cxml-stp:make-builder))))
+    (flet ((run (parse)
+             (let ((sheet (funcall parse *result-document-stylesheet*)))
                (multiple-value-bind (res compiled secondaries)
                    (xslt:transform sheet (nav:parse-xml *result-document-source*)
-                                   :result-sink sink :finish finish)
+                                   :result-sink :pieces :finish :raw)
                  (let ((spec (xslt::xslt-stylesheet-output-spec compiled)))
                    (list (modulo-declaration-newline (xslt:serialize-result res spec compiled))
                          (modulo-declaration-newline
@@ -493,39 +498,40 @@
            (is (name ok)
              (if ok (incf pass) (progn (incf fail) (format t "~&  result-document FAIL: ~A~%" name)))
              (when verbose (format t "~&  result-document ~A: ~:[FAIL~;ok~]~%" name ok))))
-      (let ((tree (handler-case (run :tree :document) (error (e) (list :error (princ-to-string e)))))
-            (pieces (handler-case (run :pieces :raw) (error (e) (list :error (princ-to-string e))))))
+      (let ((stp (handler-case (run (lambda (s) (cxml:parse s (cxml-stp:make-builder))))
+                   (error (e) (list :error (princ-to-string e)))))
+            (pieces (handler-case (run #'nav:parse-xml) (error (e) (list :error (princ-to-string e))))))
         (cond
-          ((or (eq (first tree) :error) (eq (first pieces) :error))
+          ((or (eq (first stp) :error) (eq (first pieces) :error))
            (incf fail 4)
-           (format t "~&  result-document ERROR: tree ~S / pieces ~S~%" tree pieces))
+           (format t "~&  result-document ERROR: stp stylesheet ~S / scaffold stylesheet ~S~%" stp pieces))
           (t
-           (is "principal bytes agree" (string= (first tree) (first pieces)))
-           (is "a.xml bytes agree" (string= (second tree) (second pieces)))
-           (is "b.txt (text) bytes agree" (string= (third tree) (third pieces)))
-           (is "piece sink's secondary is a piece node" (fourth pieces))))))
-    (format t "~&result-document (both sinks, BYTES): ~D pass, ~D fail~%" pass fail)
+           (is "principal bytes agree" (string= (first stp) (first pieces)))
+           (is "a.xml bytes agree" (string= (second stp) (second pieces)))
+           (is "b.txt (text) bytes agree" (string= (third stp) (third pieces)))
+           (is "piece sink's secondary is a piece node" (and (fourth stp) (fourth pieces)))))))
+    (format t "~&result-document (pieces, both stylesheet backends, BYTES): ~D pass, ~D fail~%" pass fail)
     (values pass fail)))
 
 ;;; ------------------------------------------------------------------
-;;; Namespace declaration order (internal record plan-0389): one literal result element
+;;; Namespace declaration order (internal record of 2026-11-19): one literal result element
 ;;; with two or more namespaces, through both sinks, from a stylesheet
 ;;; parsed by cxml-stp and by the scaffold. The declarations are a set
 ;;; (XDM 3.1 §6.2.3), but ONE engine writes them in one order: sorted by
-;;; prefix, the default namespace first, in both sinks (internal record plan-0397,
-;;; decision 656) — so the bytes are a function of the stylesheet's text,
+;;; prefix, the default namespace first, in both sinks (internal record of 2026-11-20,
+;;; decision of 2026-11-20) — so the bytes are a function of the stylesheet's text,
 ;;; whichever backend parsed it, and are SaxonC-HE 12.9's (its start tags,
-;;; recorded by internal record plan-0393 on the M5, are the expectation). Until internal record plan-0389
+;;; recorded by internal record of 2026-11-19 on the Apple M5 Max machine, are the expectation). Until internal record of 2026-11-19
 ;;; the tree sink wrote the reverse of the order bound (cxml-stp's
 ;;; STP:SERIALIZE) and parted from the piece sink on 16 of 21 such cells;
-;;; from internal record plan-0389 to internal record plan-0397 both wrote the element's own name's binding
+;;; from internal record of 2026-11-19 to internal record of 2026-11-20 both wrote the element's own name's binding
 ;;; first and then the reader's order, which cxml-stp and the scaffold
-;;; answer differently (internal record plan-0393: 10 of these 32 cells not Saxon's).
+;;; answer differently (internal record of 2026-11-19: 10 of these 32 cells not Saxon's).
 ;;; The third writer, the octet sink a caller passes as its result sink,
-;;; wrote the order bound until internal record plan-0400 (decision 659: 5 of its 16 cells
+;;; wrote the order bound until internal record of 2026-11-20 (decision of 2026-11-20: 5 of its 16 cells
 ;;; not Saxon's); all three now sort through SORT-DECLARATIONS-BY-PREFIX,
 ;;; and each sink's cell holds its bytes to the tree sink's: 48 cells.
-;;; Beside them, decision 679's booked shapes and their controls (below):
+;;; Beside them, decision of 2026-11-20's booked shapes and their controls (below):
 ;;; 42 cells, the octet sink's late declaration an expected difference.
 
 (defparameter *namespace-order-shapes*
@@ -546,11 +552,11 @@
     ("a.xml" "xmlns:p='urn:p'" "<p:out xmlns:q='urn:q'><i/></p:out>"
      "<p:out xmlns:p=\"urn:p\" xmlns:q=\"urn:q\">"))
   "(LABEL STYLESHEET-DECLARATIONS LITERAL-RESULT-ELEMENT SAXON-START-TAG):
-   the shapes internal record plan-0389 S1 measured and a.xml's literal result element, each
-   with the start tag SaxonC-HE 12.9 wrote for it (internal record plan-0393's
+   the shapes internal record of 2026-11-19 S1 measured and a.xml's literal result element, each
+   with the start tag SaxonC-HE 12.9 wrote for it (internal record of 2026-11-19's
    s1-order.txt, its SAXON rows, verbatim).")
 
-;;; THE BOOKED DIFFERENCE (decision 679, internal record plan-0414; internal record plan-0400 R1). The
+;;; THE BOOKED DIFFERENCE (decision of 2026-11-20, internal record of 2026-11-21; internal record of 2026-11-20 R1). The
 ;;; octet sink holds a start tag's namespace DECLARATIONS until its next
 ;;; attribute or its close, and writes every attribute at its event: the
 ;;; full hold (aa2b216b) gave byte identity here but delayed each
@@ -584,10 +590,10 @@
     ("attr-fixup-then-namespace"
      "<out><xsl:attribute name='z:x' namespace='urn:z'>1</xsl:attribute><xsl:namespace name='a'>urn:a</xsl:namespace></out>"
      "<out xmlns:z=\"urn:z\" z:x=\"1\" xmlns:a=\"urn:a\"/>"))
-  "(LABEL CONTENT OCTET-BYTES): every shape internal record plan-0414 S1 found where a
+  "(LABEL CONTENT OCTET-BYTES): every shape internal record of 2026-11-21 S1 found where a
    declaration arrives after an attribute is written, with the octet sink's
    bytes as measured there — an EXPECTED difference from the tree and pieces
-   writers, booked by decision 679.")
+   writers, booked by decision of 2026-11-20.")
 
 (defparameter *namespace-order-controls*
   '(("one-attr-fixup"
@@ -599,17 +605,21 @@
 
 (defun check-namespace-order (&key verbose)
   "Every *NAMESPACE-ORDER-SHAPES* shape as the principal result, from a
-   cxml-stp and a scaffold stylesheet, through :TREE, :PIECES and an OCTET
-   SINK passed as the result sink (the streaming serializer; internal record plan-0400):
-   one cell a shape × backend × sink, passing when that sink's start tag is
-   SaxonC-HE's recorded one byte for byte (the declarations sorted by
-   prefix) and its whole serialisation is byte-identical to the tree
-   sink's. Then every *NAMESPACE-ORDER-BOOKED* shape (decision 679) the
-   same way: its tree and pieces cells byte-identical to the tree sink's,
-   its octet cell its booked bytes, NOT the tree sink's, and the tree
-   sink's infoset (both canonicalized by CANONICAL-XML-OCTETS, which
-   re-parses them); and every *NAMESPACE-ORDER-CONTROLS* shape byte-equal
-   across the three sinks. Returns (values pass fail)."
+   cxml-stp and a scaffold stylesheet, through :PIECES with the default
+   :FINISH, :PIECES with :FINISH :RAW and an OCTET SINK passed as the result
+   sink (the streaming serializer; internal record of 2026-11-20): one cell a shape × backend ×
+   sink, passing when that sink's start tag is SaxonC-HE's recorded one byte
+   for byte (the declarations sorted by prefix) and its whole serialisation
+   is byte-identical to the default-finish result's. Then every
+   *NAMESPACE-ORDER-BOOKED* shape (decision of 2026-11-20) the same way: its two piece
+   cells byte-identical to the default-finish result's, its octet cell its
+   booked bytes, NOT the reference's, and the reference's infoset (both
+   canonicalized by CANONICAL-XML-OCTETS, which re-parses them); and every
+   *NAMESPACE-ORDER-CONTROLS* shape byte-equal across the three sinks. Until
+   internal record of 2026-12-06 the reference was the tree sink (:TREE, STP), retired with it.
+   The two piece cells take one path today (FINISH-RESULT answers the piece
+   root, so :DOCUMENT and :RAW coincide): they hold that coincidence.
+   Returns (values pass fail)."
   (let ((pass 0) (fail 0))
     (flet ((run (sheet-text parse sink finish)
              (handler-case
@@ -640,17 +650,17 @@
             for text = (format nil "<xsl:stylesheet version='2.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' ~A><xsl:output omit-xml-declaration='yes'/><xsl:template match='/'>~A</xsl:template></xsl:stylesheet>"
                                declarations lre)
             do (loop for (backend parse) in (backends)
-                     for tree = (run text parse :tree :document)
-                     do (loop for (sink out) in (list (list "tree" tree)
-                                                      (list "pieces" (run text parse :pieces :raw))
+                     for reference = (run text parse :pieces :document)
+                     do (loop for (sink out) in (list (list "pieces" reference)
+                                                      (list "raw" (run text parse :pieces :raw))
                                                       (list "octet" (run-octet text parse)))
-                              for agree = (string= tree out)
+                              for agree = (string= reference out)
                               for ok = (and agree (string= (start-tag out) saxon))
                               do (if ok (incf pass) (incf fail))
                                  (when (or verbose (not ok))
-                                   (format t "~&  namespace-order ~A ~A ~A: ~:[FAIL~;ok~] ~A | saxon ~A~:[ | parts from the tree sink~;~]~%"
+                                   (format t "~&  namespace-order ~A ~A ~A: ~:[FAIL~;ok~] ~A | saxon ~A~:[ | parts from the default-finish result~;~]~%"
                                            label backend sink ok (start-tag out) saxon agree)))))
-      ;; decision 679: the booked shapes (BOOKED their octet bytes) and the
+      ;; decision of 2026-11-20: the booked shapes (BOOKED their octet bytes) and the
       ;; controls (BOOKED nil: byte equality in all three sinks)
       (loop for (label content booked)
               in (append *namespace-order-booked*
@@ -659,17 +669,17 @@
             for text = (format nil "<xsl:stylesheet version='2.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:output omit-xml-declaration='yes'/><xsl:template match='/'>~A</xsl:template></xsl:stylesheet>"
                                content)
             do (loop for (backend parse) in (backends)
-                     for tree = (run text parse :tree :document)
-                     do (loop for (sink out) in (list (list "tree" tree)
-                                                      (list "pieces" (run text parse :pieces :raw))
+                     for reference = (run text parse :pieces :document)
+                     do (loop for (sink out) in (list (list "pieces" reference)
+                                                      (list "raw" (run text parse :pieces :raw))
                                                       (list "octet" (run-octet text parse)))
-                              for verdict = (cond ((eql 0 (search "ERROR" tree)) :error)
+                              for verdict = (cond ((eql 0 (search "ERROR" reference)) :error)
                                                   ((or (null booked) (string/= sink "octet"))
-                                                   (if (string= tree out) :ok :parts))
-                                                  ((string= tree out) :unexpected-match)
+                                                   (if (string= reference out) :ok :parts))
+                                                  ((string= reference out) :unexpected-match)
                                                   ((string/= out booked) :not-booked)
                                                   ((let ((c (canonical out)))
-                                                     (not (and c (equalp c (canonical tree)))))
+                                                     (not (and c (equalp c (canonical reference)))))
                                                    :infoset)
                                                   (t :ok))
                               do (if (eq verdict :ok) (incf pass) (incf fail))
@@ -679,20 +689,22 @@
                                            (eq verdict :ok) out
                                            (ecase verdict
                                              (:ok "")
-                                             (:error " | the tree sink refused")
-                                             (:parts (format nil " | parts from the tree sink ~A" tree))
+                                             (:error " | the default-finish result refused")
+                                             (:parts (format nil " | parts from the default-finish result ~A" reference))
                                              (:unexpected-match
-                                              " | UNEXPECTED MATCH: the octet sink now writes the tree sink's bytes — decision 679's booking can be lifted")
+                                              " | UNEXPECTED MATCH: the octet sink now writes the default-finish result's bytes — decision of 2026-11-20's booking can be lifted")
                                              (:not-booked
-                                              (format nil " | not its booked bytes ~A (decision 679)" booked))
+                                              (format nil " | not its booked bytes ~A (decision of 2026-11-20)" booked))
                                              (:infoset
-                                              (format nil " | does not re-parse to the tree sink's infoset ~A (decision 679 books only the order)" tree)))))))))
-    (format t "~&namespace-order (three sinks, BYTES, against Saxon; late declarations booked, decision 679): ~D pass, ~D fail~%" pass fail)
+                                              (format nil " | does not re-parse to the default-finish result's infoset ~A (decision of 2026-11-20 books only the order)" reference)))))))))
+    (format t "~&namespace-order (three sinks, BYTES, against Saxon; late declarations booked, decision of 2026-11-20): ~D pass, ~D fail~%" pass fail)
     (values pass fail)))
 
 (defun check (&key verbose)
-  "Run the hand corpus through both sinks; compare bytes.
-   Returns (values pass fail)."
+  "Run the hand corpus through the piece sink over the parsed source and
+   over a scaffold (the blit), and through the dependency-free serialiser;
+   compare bytes. Until internal record of 2026-12-06 a :TREE leg (the STP sink) was the
+   reference. Returns (values pass fail)."
   (let ((rows (append
                (loop for (name body source method)
                        in (symbol-value (find-symbol "*CASES*" "XSLT-CASE-EMIT"))
@@ -720,55 +732,54 @@
                            (error () nil))))
           (if (null sheet-doc)
               (incf pass)         ; unparseable stylesheet: no sink ran
-              (multiple-value-bind (tree tree-error)
-                  (run-one sheet-doc source method :tree)
-                (multiple-value-bind (pieces piece-error)
-                    (run-one sheet-doc source method :pieces)
-                  (multiple-value-bind (blitted blit-error)
-                      (let ((scaffold (handler-case
-                                          (nav:scaffold-parse source)
-                                        (error () nil))))
-                        (if scaffold
-                            (run-one sheet-doc scaffold method :pieces)
-                            (values tree tree-error)))   ; scaffold refused: skip leg
-                    (cond
-                      ((and tree-error piece-error blit-error)
-                       (incf pass))   ; all sinks refused — agreement
-                      ((and tree pieces blitted
-                            (string= tree pieces) (string= tree blitted))
-                       (incf pass))
-                      (t
-                       (incf fail)
-                       (format t "~&  PIECE-DIFF ~A:~%    tree:   ~A~%    pieces: ~A~%    blit:   ~A~%"
-                               name
-                               (or tree (format nil "ERROR ~A" tree-error))
-                               (or pieces (format nil "ERROR ~A" piece-error))
-                               (or blitted (format nil "ERROR ~A" blit-error)))))
-                    ;; ---- Leg 4: the dependency-free serialiser ----
-                    ;; Only where the tree leg produced output to
-                    ;; compare against. A case the incumbent refused is
-                    ;; the other legs' business, judged above.
-                    (when tree
-                      (multiple-value-bind (raw raw-error)
-                          (run-raw sheet-doc source method)
-                        (cond
-                          ;; html / xhtml / character maps: the proxy
-                          ;; serialiser owns those rules and this path
-                          ;; refuses rather than approximating them.
-                          ((eq raw :unsupported)
-                           (incf raw-skip-method)
-                           (push (list name :needs-proxy-serialiser
-                                       (output-method method))
-                                 skipped-names))
-                          ((and (stringp raw) (string= tree raw))
-                           (incf raw-pass))
-                          (t
-                           (incf raw-fail)
-                           (format t "~&  PIECE-RAW ~A:~%    tree: ~S~%    raw:  ~A~%"
-                                   name tree
-                                   (cond (raw-error (format nil "ERROR ~A" raw-error))
-                                         ((null raw) "no output")
-                                         (t (format nil "~S" raw)))))))))))))
+              ;; internal record of 2026-12-06: the :TREE leg (the STP sink and its fxml proxy
+              ;; serialiser, the incumbent the others answered to) went with
+              ;; the sink; the parsed source's piece result is the reference
+              (multiple-value-bind (pieces piece-error)
+                  (run-one sheet-doc source method :pieces)
+                (multiple-value-bind (blitted blit-error)
+                    (let ((scaffold (handler-case
+                                        (nav:scaffold-parse source)
+                                      (error () nil))))
+                      (if scaffold
+                          (run-one sheet-doc scaffold method :pieces)
+                          (values pieces piece-error)))   ; scaffold refused: skip leg
+                  (cond
+                    ((and piece-error blit-error)
+                     (incf pass))   ; both legs refused — agreement
+                    ((and pieces blitted (string= pieces blitted))
+                     (incf pass))
+                    (t
+                     (incf fail)
+                     (format t "~&  PIECE-DIFF ~A:~%    pieces: ~A~%    blit:   ~A~%"
+                             name
+                             (or pieces (format nil "ERROR ~A" piece-error))
+                             (or blitted (format nil "ERROR ~A" blit-error)))))
+                  ;; ---- Leg 4: the dependency-free serialiser ----
+                  ;; Only where the pieces leg produced output to
+                  ;; compare against. A case it refused is the other
+                  ;; leg's business, judged above.
+                  (when pieces
+                    (multiple-value-bind (raw raw-error)
+                        (run-raw sheet-doc source method)
+                      (cond
+                        ;; html / xhtml / character maps: the proxy
+                        ;; serialiser owns those rules and this path
+                        ;; refuses rather than approximating them.
+                        ((eq raw :unsupported)
+                         (incf raw-skip-method)
+                         (push (list name :needs-proxy-serialiser
+                                     (output-method method))
+                               skipped-names))
+                        ((and (stringp raw) (string= pieces raw))
+                         (incf raw-pass))
+                        (t
+                         (incf raw-fail)
+                         (format t "~&  PIECE-RAW ~A:~%    pieces: ~S~%    raw:    ~A~%"
+                                 name pieces
+                                 (cond (raw-error (format nil "ERROR ~A" raw-error))
+                                       ((null raw) "no output")
+                                       (t (format nil "~S" raw))))))))))))
         (when verbose (format t "~&  ~A done~%" name))))
     (format t "~&piece-differential: ~D pass, ~D fail~%" pass fail)
     ;; The skip BREAKDOWN, not just a count. A count is not

@@ -84,8 +84,8 @@
    No reader when the local name is among CONSTRUCTOR-NAMES (the
    vocabulary's element constructors, ELEMENT-CONSTRUCTOR-NAMES): that
    symbol's function cell is the element's constructor, which replaced
-   the reader and made a second install fail (internal record plan-0396 H2; internal record plan-0398,
-   decision 657). The writer stays; SLOT-VALUE reads the slot.
+   the reader and made a second install fail (internal record of 2026-11-20 H2; internal record of 2026-11-20,
+   decision of 2026-11-20). The writer stays; SLOT-VALUE reads the slot.
 
    Custom initargs the xsd-complex-class metaclass recognises:
      :xsd-name  — the original XSD local-name (string, for
@@ -157,10 +157,10 @@
 
    The slot is named EXTENSION-ATTRS, this package's symbol, never one in
    TARGET-PACKAGE: there it would be the attribute or element of that local
-   name, and an attribute `extension-attrs' merged with this slot (internal record plan-0383,
-   decision 639). Its initarg is that symbol too, never :EXTENSION-ATTRS: an
+   name, and an attribute `extension-attrs' merged with this slot (internal record of 2026-11-19,
+   decision of 2026-11-19). Its initarg is that symbol too, never :EXTENSION-ATTRS: an
    attribute's initarg is the keyword of its local name as written, so an
-   attribute named EXTENSION-ATTRS spelled this slot's (internal record plan-0396).
+   attribute named EXTENSION-ATTRS spelled this slot's (internal record of 2026-11-20).
    TARGET-PACKAGE is kept for the callers' symmetry."
   (declare (ignore target-package))
   (let ((sym 'extension-attrs))
@@ -197,10 +197,10 @@
    never ones in TARGET-PACKAGE: there `content' is the vocabulary's element
    or attribute of that name — an attribute `content' merged with the
    content slot, and an element `content''s function replaced its reader
-   (internal record plan-0383, decision 639). Each slot's initarg is its own symbol, never
+   (internal record of 2026-11-19, decision of 2026-11-19). Each slot's initarg is its own symbol, never
    :CONTENT or :SIMPLE-CONTENT: an attribute's initarg is the keyword of its
    local name as written, so an attribute named CONTENT spelled the content
-   slot's and MAKE-INSTANCE filled both (internal record plan-0396, decision 653). Every
+   slot's and MAKE-INSTANCE filled both (internal record of 2026-11-20, decision of 2026-11-19). Every
    constructor here sets these slots by SLOT-VALUE."
   (declare (ignore target-package))
   (let ((ct (xsd-complex-type-content-type complex-type)))
@@ -297,8 +297,8 @@
 
    An attribute whose local name is an element constructor's in REGISTRY
    (ELEMENT-CONSTRUCTOR-NAMES) gets no reader: both are one symbol in
-   TARGET-PACKAGE, and its function cell is the constructor's (internal record plan-0398,
-   decision 657)."
+   TARGET-PACKAGE, and its function cell is the constructor's (internal record of 2026-11-20,
+   decision of 2026-11-20)."
   (let ((complex-types
           (loop for type being the hash-values of (registry-types registry)
                 when (typep type 'xsd-complex-type)
@@ -364,7 +364,7 @@
    as an attribute slot of that local name, so INSTALL-XSD-CLOS-CLASSES
    gives such a slot no reader: the constructor's SETF FDEFINITION
    replaced it, and a second install then failed on the ordinary
-   function (internal record plan-0396 H2; internal record plan-0398, decision 657)."
+   function (internal record of 2026-11-20 H2; internal record of 2026-11-20, decision of 2026-11-20)."
   (loop for decl being the hash-values of (registry-elements registry)
         when (element-constructor-p decl)
           collect (qname-local (element-decl-qname decl))))

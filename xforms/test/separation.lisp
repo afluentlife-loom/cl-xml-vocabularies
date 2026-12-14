@@ -226,10 +226,10 @@
 
 (defun rule-3-if-arg-violations (gate-file roster-file)
   "Rule 3 over a copy of GATE-FILE whose SCXML entry's IF is given a fourth
-   argument loading the XForms test system: the planting internal record plan-0560 F6 made
+   argument loading the XForms test system: the planting internal record of 2026-11-26 F6 made
    against the SCXML guard, which a guard built this way read GREEN while
    the code DOM did not project an IF's arguments past its third
-   (internal record plan-0560 F9; internal record plan-0581 projects them). NIL when the planting cannot
+   (internal record of 2026-11-26 F9; internal record of 2026-11-27 projects them). NIL when the planting cannot
    be made (the entry's text not found once)."
   (let* ((text (uiop:read-file-string gate-file))
          (end "(push (list \"scxml\" 0 1 nil) results))")
@@ -271,7 +271,7 @@
            (rule-3-violations (merge-pathnames "tools/verify-everything.lisp" root)
                               (merge-pathnames "data/gate-roster.sexp" root))
            :test #'equal)
-    ;; not blind past an IF's third argument (internal record plan-0581; internal record plan-0560 F9)
+    ;; not blind past an IF's third argument (internal record of 2026-11-27; internal record of 2026-11-26 F9)
     (check "xl1 rule 3 sees XForms loaded as the SCXML entry's IF's fourth argument"
            '("outside keyword CL-XML-VOCABULARIES-XFORMS/TEST")
            (rule-3-if-arg-violations (merge-pathnames "tools/verify-everything.lisp" root)

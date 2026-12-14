@@ -46,9 +46,9 @@
 ;;;; 19 curated entries once remained for :sparql-update, :turtle and
 ;;;; :rdf-xml, unverifiable by construction until those RECs were
 ;;;; acquired. All three were; the last seven, SPARQL Update's, went on
-;;;; 2026-11-11 (internal record plan-0185), and *UNVERIFIABLE-SPECS* is empty.
+;;;; 2026-11-11 (internal record of 2026-11-11), and *UNVERIFIABLE-SPECS* is empty.
 
-;; SPEC-COPIES (tools/spec-copies.lisp, internal record plan-0683): a spec whose copy this
+;; SPEC-COPIES (tools/spec-copies.lisp, internal record of 2026-12-01): a spec whose copy this
 ;; tree lacks is skipped by the copy's name
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "SPEC-COPIES")
@@ -85,8 +85,8 @@
     (:relaxng-compact    "relaxng-compact-20021121.xml"       "to-semantic-docbook.xsl")
     (:relaxng-dtd-compat "relaxng-compatibility-20011203.xml" "to-semantic-docbook.xsl")
     (:relaxng-xsd        "relaxng-xsd-20010907.xml"           "to-semantic-docbook.xsl")
-    ;; THE FOURTEEN THE ROUTE SKIPPED, added 2026-11-11 (internal record plan-0185,
-    ;; decision 226): every tracked document the derived table has rows
+    ;; THE FOURTEEN THE ROUTE SKIPPED, added 2026-11-11 (internal record of 2026-11-11,
+    ;; decision of 2026-11-11): every tracked document the derived table has rows
     ;; for. Until then their rows rested on the derivation alone — XSD 1.1
     ;; Part 2's appendix citations (D.1, D.2.2, G.4.2.x) among them. Read by
     ;; hand first, the route agreed with all 1,355 rows; the one error the
@@ -105,11 +105,30 @@
     (:xpointer-xmlns     . "xptr-xmlns-rec03.xml")
     (:sparql-update . "sparql-update-rec11.xml")
     (:xpath-20     . "xpath-rec20-2e.xml")
-    ;; 2026-11-11 (internal record plan-0191, decision 256): keyed with its derived rows
+    ;; 2026-11-11 (internal record of 2026-11-11, decision of 2026-11-11): keyed with its derived rows
     (:xml-names-11 . "xml-names11-rec2e.xml")
     ;; the IETF document, through the stylesheet the derived table reads
     ;; it with
-    (:rfc-3986           "rfc3986.xml"                        "to-semantic-rfc.xsl"))
+    (:rfc-3986           "rfc3986.xml"                        "to-semantic-rfc.xsl")
+    ;; internal record of 2026-12-08 (decision of 2026-12-08): the RDF / SPARQL 1.2 drafts, keyed with
+    ;; their derived rows (headings in ReSpec's div.header-wrapper, which
+    ;; this route's DESCENDANT heading reads)
+    (:rdf12-concepts        . "rdf12-concepts.xml")
+    (:rdf12-n-triples       . "rdf12-n-triples.xml")
+    (:rdf12-n-quads         . "rdf12-n-quads.xml")
+    (:rdf12-turtle          . "rdf12-turtle.xml")
+    (:rdf12-trig            . "rdf12-trig.xml")
+    (:sparql12-query        . "sparql12-query.xml")
+    (:sparql12-update       . "sparql12-update.xml")
+    (:sparql12-results-json . "sparql12-results-json.xml")
+    (:sparql12-results-xml  . "sparql12-results-xml.xml")
+    ;; internal record of 2026-12-08 (decision of 2026-12-08): sectioned by to-semantic-xhtml.xsl since
+    ;; it learned their two shapes
+    (:sparql-results-xml     . "sparql-results-xml-rec2e.xml")
+    (:sparql-results-csv-tsv . "sparql-results-csv-tsv-rec11.xml")
+    ;; internal record of 2026-12-08 (decision of 2026-12-08): sectioned since to-semantic-xhtml.xsl's
+    ;; carrier table has MediaWiki's row, keyed with its derived rows
+    (:owl2-profiles . "owl2-profiles-rec2e.xml"))
   "Spec keys with BOTH a tracked document and a spec key, so their section
    table is derived. ENUMERATED: six checks each, so acquiring a document
    moves this suite by a known amount on the run that adds it.
@@ -166,7 +185,7 @@
    against. Named so that `not checked' is visible in the report and can
    never be mistaken for `checked and clean'.
 
-   EMPTY since 2026-11-11 (internal record plan-0185). Its last key, :sparql-update, had
+   EMPTY since 2026-11-11 (internal record of 2026-11-11). Its last key, :sparql-update, had
    been tracked since 2026-09-02 and derived ever since, so its seven
    curated entries were dead (SECTION-ENTRY reads the derived row first)
    but one: §3.2.6 \"COPY / MOVE / ADD\", a number SPARQL 1.1 Update does
@@ -217,12 +236,16 @@
          ;; same number by its own route — if the two normalisations ever
          ;; disagree, section-anchors goes red, which is the cross-check
          ;; doing its job.
-         (num "replace(substring-before(concat(normalize-space((descendant::*[matches(local-name(),'^h[1-6]$')])[1]),' '),' '),'\\.$','')")
-         ;; a lettered appendix (`A.2.3') is numbered since internal record plan-0179, by
+         ;; A section's heading is its first heading NOT inside a nested
+         ;; section (internal record of 2026-12-09, decision of 2026-12-09): OWL 2 Profiles' change-log
+         ;; wrapper holds the section its §7 heading starts, and no heading of
+         ;; its own, so it is unnumbered — by this route as by the emitter's.
+         (heading "($s/descendant::*[matches(local-name(),'^h[1-6]$')][ancestor::*:section[1] is $s])[1]")
+         ;; a lettered appendix (`A.2.3') is numbered since internal record of 2026-11-10, by
          ;; this route as by the emitter's
          (raw (funcall evalx
-                       (format nil "string-join(for $s in //*:section[@id][matches(~A,'^([0-9]+(\\.[0-9]+)*|[A-Z](\\.[0-9]+)*)$')] return concat($s/@id,'~C',$s/~A,'~C',normalize-space(substring-after(normalize-space(($s/descendant::*[matches(local-name(),'^h[1-6]$')])[1]),' '))),'~C')"
-                               num #\Tab num #\Tab #\Newline)
+                       (format nil "string-join(for $s in //*:section[@id] return let $h := ~A, $n := replace(substring-before(concat(normalize-space($h),' '),' '),'\\.$','') return (if (matches($n,'^([0-9]+(\\.[0-9]+)*|[A-Z](\\.[0-9]+)*)$')) then concat($s/@id,'~C',$n,'~C',normalize-space(substring-after(normalize-space($h),' '))) else ()),'~C')"
+                               heading #\Tab #\Tab #\Newline)
                        :environment env)))
     (loop for line in (split-on #\Newline raw)
           for parts = (split-on #\Tab line)
@@ -343,7 +366,7 @@
     ;; Zero-check control: a suite that checks nothing reports pass 0,
     ;; fail 0 and shows GREEN. This session shipped that once already.
     ;; …unless every spec was unchecked because its copy is absent (the
-    ;; public snapshot, internal record plan-0683): then nothing COULD be checked, a skip
+    ;; public snapshot, internal record of 2026-12-01): then nothing COULD be checked, a skip
     (cond ((plusp specs) (incf pass))
           ((and (plusp absent) (= absent (length *checked-specs*)))
            (incf skip)

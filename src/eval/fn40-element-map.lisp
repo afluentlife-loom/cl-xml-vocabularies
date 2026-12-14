@@ -2,7 +2,7 @@
 ;;;; fn:element-to-map-plan, fn:element-to-map and fn:map-to-element.
 ;;;;
 ;;;; WHICH DRAFT. specs/functions-and-operators-40.xml, the QT4 CG Editor's
-;;;; Draft of 28 October 2026 (internal record plan-0315: escape-names, the closed plan
+;;;; Draft of 28 October 2026 (internal record of 2026-11-15: escape-names, the closed plan
 ;;;; records, and fn:map-to-element's key roles and candidate layouts,
 ;;;; which the draft of 15 September 2026 did not have). The QT4 corpus
 ;;;; read beside it is commit 69636709 (2026-11-13); where the two disagree
@@ -218,7 +218,7 @@
    fn:element-conversion-plan-record”, spec:fn-40#attribute-conversion-plan-record
    “Record fn:attribute-conversion-plan-record”); `A plan that does not
    conform to these rules is in error [err:XPTY0004]'. QT4
-   element-to-map-106, -595, -596, map-to-element-158. Until internal record plan-0315 an
+   element-to-map-106, -595, -596, map-to-element-158. Until internal record of 2026-11-15 an
    extra entry was ignored."
   (xm:do-map (k value record)
     (declare (ignore value))
@@ -234,7 +234,7 @@
    element name'; `The type entry is empty unless the layout is simple or
    simple-plus'; no entry but these three (%E2M-CLOSED-RECORD).
 
-   Until internal record plan-0315 a list entry without a child was accepted (`CORPUS OVER
+   Until internal record of 2026-11-15 a list entry without a child was accepted (`CORPUS OVER
    DRAFT': QT4 element-to-map-420a and map-to-element-155 then expected the
    layout's own failure); the corpus has since followed the draft and
    expects err:XPTY0004 of both."
@@ -293,22 +293,24 @@
     table))
 
 (defun %e2m-string-option (options name default allowed function)
-  (let* ((v (cl-xml-vocabularies/fn::%option-value options name))
-         (text (xt:unwrap v)))
-    (cond ((null v) default)
-          ((not (stringp text))
-           (coded-error "err:XPTY0004 — ~a: the option ~a is not a string: ~s" function name v))
-          ((and allowed (not (member text allowed :test #'string=)))
-           (coded-error "err:XPTY0004 — ~a: the option ~a is ~s, not one of ~{~a~^, ~}"
-                  function name text allowed))
-          (t text))))
+  "fn:element-to-map's xs:string option NAME (spec:fn-40#func-element-to-map “14.6.14
+   fn:element-to-map”: attribute-marker, content-key, name-format, each `Type: xs:string'),
+   converted by the converter every option shares (FN::%OPTION-STRING): a node atomized, an
+   array its members, () XPTY0004, a map FOTY0013; DEFAULT when the map does not give it. A
+   string outside ALLOWED is XPTY0004, as before. Until 2026-12-06 a node or an array was
+   XPTY0004 and () the default (internal record of 2026-12-06)."
+  (let ((text (or (cl-xml-vocabularies/fn::%option-string options name function) default)))
+    (when (and allowed (not (member text allowed :test #'string=)))
+      (coded-error "err:XPTY0004 — ~a: the option ~a is ~s, not one of ~{~a~^, ~}"
+                   function name text allowed))
+    text))
 
 (defun %e2m-boolean-option (options name function)
-  (let ((v (cl-xml-vocabularies/fn::%option-value options name)))
-    (cond ((null v) nil)
-          ((eq v (xt:xpath-bool t)) t)
-          ((eq v (xt:xpath-bool nil)) nil)
-          (t (coded-error "err:XPTY0004 — ~a: the option ~a is not a boolean: ~s" function name v)))))
+  "fn:element-to-map's xs:boolean option NAME (escape-names, liberal; spec:fn-40#func-element-to-map
+   “14.6.14 fn:element-to-map”, `Default: false'), converted by the converter every option
+   shares (FN::%OPTION-BOOLEAN). Until 2026-12-06 only the items true() and false() were
+   taken: an xs:untypedAtomic, a node or an array was XPTY0004, () false (internal record of 2026-12-06)."
+  (cl-xml-vocabularies/fn::%option-boolean options name function nil))
 
 (defun %e2m-options (options function)
   "FUNCTION's $options argument as an E2M-OPTIONS: `The option parameter
@@ -661,7 +663,7 @@
    discarded'. The layout `fails if any child element is present with a
    name that differs from the expected child element name, or if there
    are non-whitespace text node children'. A list entry always has a child
-   (%E2M-ELEMENT-ENTRY refuses one without, since internal record plan-0315); the first
+   (%E2M-ELEMENT-ENTRY refuses one without, since internal record of 2026-11-15); the first
    child's name stands in only for an entry no plan wrote.
 
    CORPUS OVER DRAFT: spec:fn-40#id-list-layout “Layout: Simple List” says attributes `are discarded for both
@@ -846,7 +848,7 @@
    zero-length string for the empty sequence: `Wherever a value is
    expected, the empty sequence is treated as the zero-length string'
    (spec:fn-40#id-map-to-element-plan “Selecting a layout”; QT4
-   map-to-element-224, -236; NIL until internal record plan-0315) — and err:FOJS0009 for a
+   map-to-element-224, -236; NIL until internal record of 2026-11-15) — and err:FOJS0009 for a
    longer sequence."
   (cond ((and (consp value) (cdr value))
          (%m2e-refuse "~a is a sequence of ~d items" what (length value)))
@@ -875,7 +877,7 @@
    resolved against the statically known namespaces of the function call
    (the prefix xml is always bound; the default element namespace is not
    used), and its prefix is retained.' Under every name-format (QT4
-   map-to-element-234); until internal record plan-0315, as the draft of 15 September 2026
+   map-to-element-234); until internal record of 2026-11-15, as the draft of 15 September 2026
    had it, under lexical alone."
   (let* ((colon (position #\: key))
          (prefix (subseq key 0 colon))
@@ -984,7 +986,7 @@
    attribute names so far; err:FOJS0009 when it is there already: `if two
    attributes have the same name' (spec:fn-40#id-map-to-element-value
    “Reconstructing an element”; QT4 map-to-element-231, -232). Until
-   internal record plan-0315 only an array's attribute keys were compared, as strings."
+   internal record of 2026-11-15 only an array's attribute keys were compared, as strings."
   (let ((name (%e2m-eqname uri local)))
     (when (member name (car seen) :test #'string=)
       (%m2e-refuse "the attribute ~a appears twice" name))
@@ -1020,7 +1022,7 @@
    VALUE is a string: %M2E-SELECTED-LAYOUT selects xml only for one
    (%M2E-ATOM-MATCHES-LAYOUT-P), so a value that is not is refused there,
    FOJS0009, as none of its candidate layouts (QT4 map-to-element-215).
-   Until internal record plan-0322 this function refused it again, unreachably."
+   Until internal record of 2026-11-16 this function refused it again, unreachably."
   (let* ((text (xt:unwrap value))
          (document (handler-case
                        (nav:parse-xml (coerce text '(simple-array character (*))))
@@ -1044,7 +1046,7 @@
    layout … Child elements are reconstructed in the same way.' The layout
    is %M2E-SELECTED-LAYOUT's, the reconstruction %M2E-RECONSTRUCT's; an xml
    layout's string is the element itself, its name not the key's, unless
-   the value is a nilled marker. Until internal record plan-0315 the value was read by its
+   the value is a nilled marker. Until internal record of 2026-11-15 the value was read by its
    kind, a plan consulted only for list and xml layout, as the draft of 15
    September 2026 had it."
   (let* ((value (%m2e-one value))
@@ -1145,7 +1147,7 @@
    that starts with @, then @ is used as the marker for that map instead …
    All other keys are element keys.' (%M2E-CONTENT-ENTRY, %M2E-MAP-MARKER,
    %M2E-KEY-ROLE.) So an empty marker makes every other key an attribute
-   (QT4 map-to-element-065). Until internal record plan-0315 the content key was the
+   (QT4 map-to-element-065). Until internal record of 2026-11-15 the content key was the
    content-key alone, and an empty marker err:FOJS0009."
   (let* ((entries (let ((all '()))
                     (xm:do-map (k value map) (push (cons (xt:unwrap k) value) all))
@@ -1230,7 +1232,7 @@
    %M2E-MEMBER-KIND reconstructs it: element-to-map writes a mixed
    element's text as xs:untypedAtomic, spec:fn-40#id-mixed-layout “Layout:
    Mixed”, and its round trip needs it — QT4 map-to-element-109, -120,
-   element-to-map-594; the reading decided by internal record plan-0322 and pinned in
+   element-to-map-594; the reading decided by internal record of 2026-11-16 and pinned in
    tools/fn40-check.lisp with an xs:string control); sequence, `An array
    whose members are single-entry maps'."
   (flet ((single-entry-map-p (member)
@@ -1301,7 +1303,7 @@
    whose value is the empty array, and an array a member of which matches
    none of the name's candidate layouts is the value of one child. Under
    list-plus (EACH-MEMBER), `As for record, except that each member of the
-   array contributes one child'. Until internal record plan-0088 S1 every array gave one
+   array contributes one child'. Until internal record of 2026-11-05 S1 every array gave one
    child per member, and none for an empty array, unless the plan assigned
    the name list layout."
   (multiple-value-bind (child-uri local prefix) (%m2e-name key uri nil options)
@@ -1399,7 +1401,7 @@
    adjacent atomic members of any type are refused here (the draft of 15
    September 2026's `two consecutive atomic members'). A member that is the
    empty sequence is the zero-length string (%M2E-ITEM), and a zero-length
-   string writes no text node (QT4 map-to-element-224). Until internal record plan-0083 S2
+   string writes no text node (QT4 map-to-element-224). Until internal record of 2026-11-05 S2
    an attribute or the nilled marker was taken wherever the array had it,
    as that draft's `its members contribute children (and attributes) in
    order' allowed; the draft of 28 October 2026 refuses one after content."

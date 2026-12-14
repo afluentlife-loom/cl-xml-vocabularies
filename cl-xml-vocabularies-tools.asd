@@ -8,11 +8,11 @@
 ;;;; cl-xml-vocabularies.asd is the user surface; this file and
 ;;;; cl-xml-vocabularies-contrib.asd hold the rest, every system NAME here
 ;;;; unchanged (the contrib's are cl-xml-vocabularies-contrib/X since
-;;;; internal record plan-0723, found through their own file, and this paragraph is this
+;;;; internal record of 2026-12-03, found through their own file, and this paragraph is this
 ;;;; file's alone).
 ;;;; ASDF finds cl-xml-vocabularies/X by loading cl-xml-vocabularies.asd, which
 ;;;; reads this file the first time a name not yet registered is asked for (its
-;;;; search function, internal record plan-0711: a dist's index, which reads each .asd alone,
+;;;; search function, internal record of 2026-12-02: a dist's index, which reads each .asd alone,
 ;;;; then sees none of these systems); each system here names that file as its
 ;;;; :SOURCE-FILE, so
 ;;;; ASDF treats it as defined there. Measured 2026-10-22: without :SOURCE-FILE
@@ -31,7 +31,7 @@
   :license "MIT"
   :description "Standalone tests for the XSD type registry and built-ins."
   ;; corpora: CORPUS-ROOT, where the W3C xsdtests schemas idC017a and
-  ;; idC019 are read (TEST-W3C-SRC-RESOLVE-CLAUSE-4-1; internal record plan-0302)
+  ;; idC019 are read (TEST-W3C-SRC-RESOLVE-CLAUSE-4-1; internal record of 2026-11-15)
   :depends-on (#:cl-xml-vocabularies/xsd #:cl-xml-vocabularies/corpora)
   :components ((:module "test/xsd"
                 :serial t
@@ -66,7 +66,7 @@
   :description "Swift Code DOM — swift-syntax's lossless tree as XML, XPath over it, and a lossless structural editor (NodeIDs, splices, re-read check, undo, change feed)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/dom     ; nav: parse-xml, the scaffold
                #:cl-xml-vocabularies/xpath)  ; xeval: swift-query
@@ -190,7 +190,7 @@
   :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :description "The code as literate views on localhost (internal record plan-0674, decision
+  :description "The code as literate views on localhost (internal record of 2026-11-30, decision
    1151): a file as literate XHTML, the system map as a DITA map, a form's
    page — each an XSLT stylesheet (tools/literate-server/) over one
    projection of a source file — and the spec citations as an XLink
@@ -312,21 +312,38 @@
                ;; 1,529 gate cases failed with NO-APPLICABLE-METHOD on
                ;; nav:node-type of an stp:document — the backend was not loaded.
                #:cl-xml-vocabularies/dom-stp
-               #:cl-xml-vocabularies/xslt-stp
                #:cxml-stp
                ;; CORPUS-ROOT: where the drivers' corpus roots resolve.
                #:cl-xml-vocabularies/corpora
                ;; SPEC-COPIES:COPY-PRESENT-P: a cell that reads specs/ asks
                ;; it, and skips by the copy's name when it is absent
-               ;; (internal record plan-0683; SPEC-COPY-SKIP in harness.lisp)
-               #:cl-xml-vocabularies/spec-copies)
+               ;; (internal record of 2026-12-01; SPEC-COPY-SKIP in harness.lisp)
+               #:cl-xml-vocabularies/spec-copies
+               ;; the compilation report's cells (internal record of 2026-12-11), run by the
+               ;; engine-gap suite: an optional system the gate loads for them
+               #:cl-xml-vocabularies/compilation-report)
   :components ((:module "test"
                 :serial t
+                ;; Every file after compile-heap is compiled with each dumped
+                ;; component's IR released (test/compile-heap.lisp): SBCL 2.6.9
+                ;; holds all of it to a file's end, and xqueryx-tests' 2,600
+                ;; forms killed the gate's 3,072 MB heap (internal record of 2026-12-07); the whole
+                ;; module since internal record of 2026-12-07 (decision of 2026-12-07), engine-gaps alone
+                ;; being 28,800 lines. Every FASL the move hooks is byte-identical
+                ;; (internal record of 2026-12-07 s3-fasl.txt; xqueryx-tests' own FASL varies with the
+                ;; image's allocation history, hooked or bare). ASDF asks
+                ;; a component's own slot first (AROUND-COMPILE-HOOK,
+                ;; SLOT-BOUNDP), so the two files the hook needs are compiled
+                ;; bare by their explicit NIL.
+                :around-compile "CL-XML-VOCABULARIES/TEST::CALL-RELEASING-DUMPED-COMPONENTS"
                 :components
-                ((:file "package")
+                ((:file "package" :around-compile nil)
+                 ;; the file compiler's per-file heap (internal record of 2026-12-07): the hook
+                 ;; the module names, so compiled bare
+                 (:file "compile-heap" :around-compile nil)
                  (:file "harness")
                  ;; the corpus drivers' network: a per-case response table
-                 ;; and a refusal by name (internal record plan-0597, decision 1007)
+                 ;; and a refusal by name (internal record of 2026-11-27, decision of 2026-11-27)
                  (:file "network-mock")
                  (:file "qt3-driver")
                  (:file "xslt30-driver")
@@ -334,12 +351,15 @@
                  ;; excluded entry the gate knows (afl-tog T2, 2026-10-22)
                  (:file "cause-classes")
                  ;; the register of every non-pass outcome, with its code,
-                 ;; wrong-value digest and reason (internal record plan-0638, decision 1077)
+                 ;; wrong-value digest and reason (internal record of 2026-11-29, decision of 2026-11-29)
                  (:file "case-register")
                  (:file "coercion-tests")
                  ;; the retired hand-written number words, a fixture for
                  ;; test-gap-rbnf-number-words (2026-09-29)
                  (:file "number-words-hand-tables")
+                 ;; internal record of 2026-12-11's compilation report cells, which the
+                 ;; engine-gap suite runs
+                 (:file "compilation-report-tests")
                  (:file "engine-gaps")
                  ;; The streamed executor's standing guard: pull layer vs
                  ;; tree, a door differential with zero degrades, and the
@@ -350,6 +370,8 @@
                  ;; parity matrix (afl-pm, 2026-10-22); run-xqueryx-tests
                  ;; calls its suites
                  (:file "canonical-piece-tests")
+                 ;; 2,600 top-level forms: the module's hook above was this
+                 ;; file's alone until internal record of 2026-12-07
                  (:file "xqueryx-tests")))))
 
 ;;; SPARQL DAWG conformance harness — runs a curated subset of the
@@ -369,7 +391,7 @@
   :description "Docstring records — the sigils a docstring already uses (backtick = definition, UPPER = parameter, § = citation, [[x]] = memory link, docs/x.md, Measured <date>), read from the form via the code DOM into one typed record; resolution against the image and the source; the read API the gate ratchet and the write API build on."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-ppcre
                #:cl-xml-vocabularies/code-dom       ; the form-level reader
@@ -396,7 +418,8 @@
    rev:<repo>@<revision>/path#pointer) and a section of a specification
    (spec:<key>#<anchor>), with ONE percent-encoding. Every RDF generator mints
    through it, so a cross-source SPARQL join is IRI equality. No
-   dependencies (spec-cohesion depends on nothing else)."
+   dependencies (spec-cohesion depends on it and, since internal record of 2026-12-10, on the
+   text layer's octets meet)."
   :components ((:module "src/iri" :components ((:file "iri")))))
 
 (asdf:defsystem #:cl-xml-vocabularies/reference
@@ -417,10 +440,12 @@
   :description "Spec↔code cohesion graph extractor + query + emitter"
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   ;; section and citation IRIs are minted by the one minting module
-  :depends-on (#:cl-xml-vocabularies/iri)
+  :depends-on (#:cl-xml-vocabularies/iri
+               ;; strings to UTF-8 by the engine's one meet (internal record of 2026-12-10)
+               #:cl-xml-vocabularies/text)
   :components ((:module "src/spec-cohesion"
                 :serial t
                 :components
@@ -649,7 +674,7 @@
   :description "Layered data and layered procedures (SDF ch.6): annotation layers that propagate through dispatch over an arbitrary base procedure."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:closer-mop)               ; portable MOP — funcallable procedures
   :components ((:module "src/layered"
@@ -670,7 +695,7 @@
   :description "Property-graph base model over the layered-datum substrate, with pluggable LPG/Cypher/RDF projections (ADR-0001)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/layered)
   :components ((:module "src/graph"
@@ -706,7 +731,7 @@
   :description "Differential-test harness: native pgraph queries vs a Neo4j Cypher oracle."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.1.0"
+  :version "0.2.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/graph #:uiop)
   :components ((:module "src/graph"

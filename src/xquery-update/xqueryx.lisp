@@ -1,8 +1,8 @@
 ;;;; src/xquery-update/xqueryx.lisp — the XQuery Update Facility 3.0's
 ;;;; XQueryX: the facility's IR heads written as XQUF 3.0 (W3C Working Group
 ;;;; Note, 24 January 2017) Appendix E.1's schema text spells them, and those
-;;;; elements read back to the IR the text reader builds (internal record plan-0496,
-;;;; decision 808).
+;;;; elements read back to the IR the text reader builds (internal record of 2026-11-23,
+;;;; decision of 2026-11-23).
 ;;;;
 ;;;; THE SEAM. The core's emitter (src/xquery/xqueryx-emit.lisp) and reader
 ;;;; (src/xquery/xqueryx.lisp) name no extension; the facility registers its
@@ -22,17 +22,17 @@
 ;;;; specified instead', so the schema's updatingFunction attribute is never
 ;;;; written. NOTHING IS INVENTED: a form the schema text has no spelling for
 ;;;; is refused by name and reason (XQUERYX-NO-STANDARD-SPELLING, a kind of
-;;;; XQUERYX-EMIT-UNSUPPORTED; internal record plan-0501, decision 815) — `invoke updating'
+;;;; XQUERYX-EMIT-UNSUPPORTED; internal record of 2026-11-24, decision of 2026-11-23) — `invoke updating'
 ;;;; over a primary that is no named function reference of its arity
 ;;;; (updatingFunctionCall is an xqx:functionCallExpr: a NAME and arguments),
 ;;;; and transform with whose modify is not one update expression
 ;;;; (transformWithExpr holds a pathExpr and one optional xqxuf:expr).
 ;;;;
 ;;;; THE REVALIDATION DECLARATION (XQUF 3.0 §4.1), which the IR keeps as the
-;;;; module's :revalidation stamp since internal record plan-0480, is written as Appendix
+;;;; module's :revalidation stamp since internal record of 2026-11-23, is written as Appendix
 ;;;; E.1's revalidationDecl in the prolog and read back to that stamp, through
 ;;;; the core's setter seams (REGISTER-SETTER-EMITTER, REGISTER-SETTER-READER;
-;;;; internal record plan-0501). Two are XUST0003 both ways.
+;;;; internal record of 2026-11-24). Two are XUST0003 both ways.
 
 (in-package #:cl-xml-vocabularies/xqueryx)
 
@@ -83,7 +83,7 @@
 (defun refuse-no-standard-spelling (head reason)
   "Refuse the form HEAD names: Appendix E.1's schema text has no spelling
    for it, REASON saying what the schema holds where the form needs more
-   (XQUERYX-NO-STANDARD-SPELLING; internal record plan-0501, decision 815). Nothing is
+   (XQUERYX-NO-STANDARD-SPELLING; internal record of 2026-11-24, decision of 2026-11-23). Nothing is
    invented in its place."
   (error 'xqueryx-no-standard-spelling :head head :reason reason))
 
@@ -289,7 +289,7 @@
    stamp MODE (:STRICT, :LAX or :SKIP; XQ::MODULE-EXPRESSION-STAMP), as
    Appendix E.1's revalidationDecl: an element of the prolog's part one
    (substitutionGroup xqx:prologPartOneItem) whose content is the mode, an
-   NMTOKEN strict | lax | skip. Written since internal record plan-0501; before it the
+   NMTOKEN strict | lax | skip. Written since internal record of 2026-11-24; before it the
    stamp was refused by its head."
   (with-xqxuf (stream "revalidationDecl")
     (write-string (string-downcase (symbol-name mode)) stream)))

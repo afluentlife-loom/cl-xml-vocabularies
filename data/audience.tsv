@@ -1,0 +1,7 @@
+# data/audience.tsv — the reader a published page is written for, by path prefix (internal record of 2026-12-08,
+# decision of 2026-12-06; internal record of 2026-12-06 design a): PREFIX<TAB>AUDIENCE, one of user, conformance, contributor,
+# history. A page's own declaration in its first lines overrides its prefix; a page with neither
+# is a user page. Read by tools/audience-lint.pl.
+docs/backlog/	history
+docs/history/	history
+docs/contributing/	contributor

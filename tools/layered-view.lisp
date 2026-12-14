@@ -1,7 +1,7 @@
 ;;;; tools/layered-view.lisp — the GENERATED layered view of the instruments,
 ;;;; the rules and the memory topics, and its LINT and CHECK: (W), the agents'
-;;;; bootstrap (internal record plan-0155 S2 built it as arm (c); internal record plan-0170 lands it,
-;;;; decisions 138, 142, 144, 191, 192, 194, 195).
+;;;; bootstrap (internal record of 2026-11-09 S2 built it as arm (c); internal record of 2026-11-10 lands it,
+;;;; decisions of 2026-11-10, 2026-11-10, 2026-11-10, 2026-11-10, 2026-11-10, 2026-11-10, 2026-11-10).
 ;;;;
 ;;;; WHAT IS GENERATED:
 ;;;;   CLAUDE.md                  the L0 (with :l0): the principle and every
@@ -24,8 +24,8 @@
 ;;;;                              conventions, how a boot change is measured
 ;;;;   internal record docs/view/topics.md        (with :memory, where the memory is; NEVER
 ;;;;                              committed) the topic index: one line per
-;;;;                              group page with its count (internal record plan-0189,
-;;;;                              decision 210), the disciplines first
+;;;;                              group page with its count (internal record of 2026-11-11,
+;;;;                              decision of 2026-11-11), the disciplines first
 ;;;;   internal record docs/view/topics/GROUP.md  (the same) every live topic of one type
 ;;;;                              from its own front matter; relocated.md
 ;;;;                              the text relocated from MEMORY.md; a
@@ -52,7 +52,7 @@
 ;;;;                   or not named by it
 ;;;;   :superseded-indexed  a SUPERSEDED topic the topic index names
 ;;;;   :superseded-unmarked :reverses-unnamed :superseded-dangling
-;;;;                   decision 144's reversal marks (REVERSAL-FINDINGS)
+;;;;                   decision of 2026-11-10's reversal marks (REVERSAL-FINDINGS)
 ;;;;   :stub-grown     the MEMORY.md boot stub growing again
 ;;;; THE CHECK (CHECK), the gate's layered-view suite: SELF-TEST, then the
 ;;;; committed view byte for byte against a regeneration (:stale), the load
@@ -71,7 +71,7 @@
 
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a
-  ;; system loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+  ;; system loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 
@@ -205,13 +205,13 @@
    the MCP server starts: ai-interact-mcp and the PRELOAD systems quickloaded,
    ASDF pinned to ROOT ahead of this image's own CL_SOURCE_REGISTRY, the
    rest of this image's environment inherited: a host whose dependencies
-   ASDF finds only through that environment (m4's gate mirror, named by
+   ASDF finds only through that environment (the Apple M4 Max machine's gate mirror, named by
    XDG_CONFIG_HOME's source-registry.conf) finds them there, as the MCP
    server does. Asked with FIND-PACKAGE in a child sbcl."
   (let* ((parent (uiop:getenv "CL_SOURCE_REGISTRY"))
          (form (format nil "(progn (ql:quickload :ai-interact-mcp :silent t) (dolist (s '~s) (ignore-errors (ql:quickload s :silent t))) (format t \"~~&LOADSTATE ~~a~~%\" (write-to-string (remove-if-not #'find-package '~s) :pretty nil)))"
                        preload candidates))
-         ;; its FASLs in a scratch of its own (decision 355, internal record plan-0225: the
+         ;; its FASLs in a scratch of its own (decision of 2026-11-09, internal record of 2026-11-14: the
          ;; gate's one owner, CL-XML-VOCABULARIES/VERIFY's)
          (out (progn
                 (unless (find-package "CL-XML-VOCABULARIES/VERIFY")
@@ -347,7 +347,7 @@
   (or (cdr (assoc "description" (frontmatter path) :test #'string=)) ""))
 
 (defun superseded-p (description)
-  "DESCRIPTION marks its topic reversed (decision 144): SUPERSEDED by FILE."
+  "DESCRIPTION marks its topic reversed (decision of 2026-11-10): SUPERSEDED by FILE."
   (search "SUPERSEDED by " description))
 
 (defun topic-files (memory)
@@ -383,11 +383,11 @@
   "The topic index's group pages (topics/TYPE.md), in its order, by a
    topic's TYPE; a type not named here follows them under its own name, and
    the relocated MEMORY.md text (relocated.md) comes last. The disciplines come first: under
-   (W) no MEMORY.md list at boot marks them (internal record plan-0170 S1, M02).")
+   (W) no MEMORY.md list at boot marks them (internal record of 2026-11-10 S1, M02).")
 
 (defun write-topics (memory path)
   "Write the memory topic index for MEMORY to PATH (topics.md) and one page
-   per group beside it, topics/GROUP.md in PATH's directory (decision 210):
+   per group beside it, topics/GROUP.md in PATH's directory (decision of 2026-11-11):
    every live topic (TOPIC-INDEX) on its group's page (*TOPIC-GROUPS*, by
    TYPE), and the text relocated from MEMORY.md (narrative/*relocated*.md:
    decisions and arcs with no topic file of their own) with the narrative
@@ -424,7 +424,7 @@
           (format o "Open the ONE file a line names.~%~%~{~a~%~}" lines))))
     (with-open-file (o path :direction :output :if-exists :supersede :external-format :utf-8)
       (format o "# Memory topics — the index (generated: tools/layered-view.lisp, from each topic file's front matter)~%~%")
-      (format o "The memory directory: ~a. ~d live topics on ~d group pages: open the ONE page a question belongs to, then the ONE file a line there names. Omitted: tombstones (MOVED IN-TREE) and the ~d topic~:p whose description says SUPERSEDED by FILE (decision 144) — FILE holds the decision in force.~%~%"
+      (format o "The memory directory: ~a. ~d live topics on ~d group pages: open the ONE page a question belongs to, then the ONE file a line there names. Omitted: tombstones (MOVED IN-TREE) and the ~d topic~:p whose description says SUPERSEDED by FILE (decision of 2026-11-10) — FILE holds the decision in force.~%~%"
               (namestring mem) (length topics) (length pages) superseded)
       (dolist (p pages)
         (destructuring-bind (g title lines) p
@@ -442,7 +442,7 @@
 
 (defun topic-page-findings (view)
   "(:topic-page-stale PAGE DETAIL) for each group page of VIEW's topic index
-   (decision 210) that is missing, out of step with the index — the count
+   (decision of 2026-11-11) that is missing, out of step with the index — the count
    on its first line is not the index's: a page from another regeneration —
    or not named by the index at all."
   (let* ((view (uiop:ensure-directory-pathname view))
@@ -473,7 +473,7 @@
     (nreverse out)))
 
 (defun reversal-findings (memory)
-  "Decision 144's lint over MEMORY's topic files, (KIND SUBJECT DETAIL) each:
+  "Decision of 2026-11-10's lint over MEMORY's topic files, (KIND SUBJECT DETAIL) each:
    :superseded-unmarked  a topic R says it reverses a topic X — \"reverses\"
                          and, in the same sentence, [[x]] or x.md naming a
                          topic file — and X does not say SUPERSEDED by R: in
@@ -674,7 +674,7 @@
         (format s " ~a: ~a Call: ~a. Load: ~a"
                 (instrument-label i) (getf i :use) (getf i :call) (getf i :load))))
     (format s " If none answers, search internal record docs/view/index.md for one before grepping, and log the gap.")
-    ;; internal record plan-0256: the deliberate path, which this hook does not fire for
+    ;; internal record of 2026-11-15: the deliberate path, which this hook does not fire for
     (format s " When a plain search IS right (a log, a grammar, a sweep, a gap), take it on the record: tools/grep-why.sh KIND \"WHY\" -- grep ARGS (KIND one of no-instrument, instrument-failed, non-lisp, bulk, literal); --report shows the uses.")))
 
 (defparameter *l0-marker* "GENERATED by tools/layered-view.lisp"
@@ -683,7 +683,7 @@
 
 (defun write-l0 (path insts load-state root)
   "The L0, CLAUDE.md: the principle and every routed instrument (label,
-   question, one call, loaded at start or its load step) — decision 194
+   question, one call, loaded at start or its load step) — decision of 2026-11-10
    item 2; one line per rule of internal record docs/rules.md — item 1; where the memory
    topics and this view's maintenance are."
   (ensure-directories-exist path)
@@ -714,10 +714,10 @@
 
 - `CLAUDE.md`, the L0: the instrument lines from `tools/layered-view-shapes.sexp`, one line per rule from the **Rule:** paragraphs of `internal record docs/rules.md` (hand-written: the rules themselves, with their why).
 - `internal record docs/view/index.md`, `instruments/*.md`, `hook-grep.json` (what the grep hook in `.claude/settings.json` prints), `load-state.sexp`, this page: from the tree — every `tools/*.lisp` whose header has a USAGE block, the shapes table, the counting function's docstring for each instrument's Unit line, and the instrument packages present in a fresh image started as the MCP server starts.
-- `internal record docs/view/topics.md`, the topic index, and its group pages `internal record docs/view/topics/GROUP.md` (decision 210: one page per topic type, the disciplines first, the text relocated from MEMORY.md last; the index names each with its count): from the memory directory, where the memory is (`tools/layered-view.sh topics`; the SessionStart hook runs it when a topic file, the generator or a group page is newer than the index, or a page it names is missing). NEVER committed (`.gitignore`): nothing memory-derived enters the repository.
+- `internal record docs/view/topics.md`, the topic index, and its group pages `internal record docs/view/topics/GROUP.md` (decision of 2026-11-11: one page per topic type, the disciplines first, the text relocated from MEMORY.md last; the index names each with its count): from the memory directory, where the memory is (`tools/layered-view.sh topics`; the SessionStart hook runs it when a topic file, the generator or a group page is newer than the index, or a page it names is missing). NEVER committed (`.gitignore`): nothing memory-derived enters the repository.
 - The memory's `MEMORY.md` is a stub (INSTALL-MEMORY-STUB): the topic index is `topics.md`.
 
-No page is written by hand (decision 195): what a page says comes from the instrument, its header, its docstrings or the shapes table.
+No page is written by hand (decision of 2026-11-10): what a page says comes from the instrument, its header, its docstrings or the shapes table.
 
 ## Commands
 
@@ -725,11 +725,11 @@ No page is written by hand (decision 195): what a page says comes from the instr
 - `tools/layered-view.sh topics [--if-stale]` — `topics.md` and its group pages only, and the memory's lint.
 - `tools/layered-view.sh check` — what the gate runs.
 
-## The gate's check (RUN-ALL label `layered-view`; decision 142)
+## The gate's check (RUN-ALL label `layered-view`; decision of 2026-11-10)
 
 Every gate. It plants faults in a scratch tree and memory first and is red on its own instrument if one is missed; regenerates the committed part and compares it byte for byte (a stale page, L0 or hook message is red); re-probes the load state where ai-interact-mcp is; lints the tree (`:no-page`, `:bad-prefix`, `:hook-disagrees`, `:no-unit`, `:no-rule`); is red when a memory-derived file is tracked. The memory part runs where the memory is (`LAYERED_VIEW_MEMORY`, else the primary checkout's `~/.claude/projects/<slug>/memory/`): in the gate its findings are ADVISORY — the gate judges a commit and the memory is not in it — and at session start the hook prints them into the session, where the memory is written.
 
-## The memory's conventions the lint holds (decision 144)
+## The memory's conventions the lint holds (decision of 2026-11-10)
 
 - A topic is a file with front matter (name, description, metadata type); `topics.md` lists it at the next regeneration. Do not add lines to `MEMORY.md` (`:stub-grown` past 4 KB).
 - A decision that reverses another topic names it in its description (reverses FILE.md, or [[slug]]); the reversed topic's description then says SUPERSEDED by NEWFILE.md, and `topics.md` omits it. A reversal of one section (§N of FILE) is marked in FILE's body. `:superseded-unmarked` flags a reversal with no matching mark, `:reverses-unnamed` a description that reverses something it names neither as a topic nor as a commit or plan, `:superseded-dangling` a mark naming no topic.
@@ -739,18 +739,18 @@ Every gate. It plants faults in a scratch tree and memory first and is red on it
 
 A new `tools/*.lisp` with a USAGE block gets a page. To route a question to it, add an entry to `tools/layered-view-shapes.sexp` (:use :not :load :call :shapes; a new question in its second form) and, when it answers a counting question, :counts naming the function whose docstring has a paragraph beginning `Unit:` — what one entry of the answer is (forms or names, sites or functions).
 
-## Measuring a change to what a session boots with (decision 192; internal record plan-0168 R2, internal record plan-0170)
+## Measuring a change to what a session boots with (decision of 2026-11-10; internal record of 2026-11-10 R2, internal record of 2026-11-10)
 
 A boot change — CLAUDE.md, MEMORY.md, the hooks, the skills listed at boot — is measured by FIRST-CALL TOKENS IN × API CALLS PER SESSION:
 
-1. Build two arms that differ only in the boot, over the frozen inputs (`experiments/discoverability/build-arms.sh`; `build-arm-w.sh` for the generated view). The boot the two arms share must be the LIVE one — the MEMORY.md stub naming the memory directory included (decision 249): internal record plan-0170's arm without it inflated decision 210's estimate (internal record plan-0189).
+1. Build two arms that differ only in the boot, over the frozen inputs (`experiments/discoverability/build-arms.sh`; `build-arm-w.sh` for the generated view). The boot the two arms share must be the LIVE one — the MEMORY.md stub naming the memory directory included (decision of 2026-11-11): internal record of 2026-11-10's arm without it inflated decision of 2026-11-11's estimate (internal record of 2026-11-11).
 2. Run a few sessions per arm (`experiments/discoverability/run-repeat.py` keeps `tokens_in_first` and `api_calls` per session, metrics only). The first call's tokens in is constant to within about 100 tokens per arm, so a handful of sessions fixes it.
-3. The saving per session is (first-call tokens in, before − after) × the mean API calls per session (about 3.5 on internal record plan-0156's cells); per day, × the sessions.
+3. The saving per session is (first-call tokens in, before − after) × the mean API calls per session (about 3.5 on internal record of 2026-11-09's cells); per day, × the sessions.
 4. Run the cells (27 × 2 repeats, interleaved) only to check that the calls per session and the correctness do not move. Never compare arms on one session per cell: one session varies by 15–18k tokens (SD), up to 87k.
 5. Record it in an investigation record (internal record docs/investigations/); metrics only, no transcripts; remove each arm's ~/.claude/projects directory after every session.
 "
   "internal record docs/view/maintenance.md, verbatim: how the view is regenerated and
-   checked, the memory conventions the lint holds, and decision 192's
+   checked, the memory conventions the lint holds, and decision of 2026-11-10's
    measurement of a boot change.")
 
 (defun generate (&key root memory out (preload '("cl-xml-vocabularies/editor-protocols"))
@@ -902,9 +902,9 @@ A boot change — CLAUDE.md, MEMORY.md, the hooks, the skills listed at boot —
                      (finding :superseded-indexed (file-namestring f) "a SUPERSEDED topic the topic index still names"))
                     ((and (not superseded) (not named) (not page-stale))
                      (finding :unreachable (file-namestring f) "a memory topic the topic index does not name")))))
-          ;; :topic-page-stale (decision 210)
+          ;; :topic-page-stale (decision of 2026-11-11)
           (dolist (p pages) (push p findings))
-          ;; decision 144's reversal kinds
+          ;; decision of 2026-11-10's reversal kinds
           (dolist (r (reversal-findings memory)) (push r findings))
           ;; :stub-grown
           (let ((stub (probe-file (merge-pathnames "MEMORY.md" memory))))
@@ -922,7 +922,7 @@ A boot change — CLAUDE.md, MEMORY.md, the hooks, the skills listed at boot —
   "The MEMORY.md that boots with the generated view: where the topic index,
    the rules and the text it held until now are, and how a topic is added
    or reversed. ROOT: the checkout whose internal record docs/view/topics.md is the index."
-  (format nil "# ~a; internal record plan-0170)
+  (format nil "# ~a; internal record of 2026-11-10)
 
 The topic index is GENERATED from each topic file's front matter: ~ainternal record docs/view/topics.md (one line per group page, internal record docs/view/topics/GROUP.md, the disciplines first; tools/layered-view.sh topics regenerates them, and the SessionStart hook does when a topic file is newer). The rules every session holds are in the project's CLAUDE.md, the generated L0.
 
@@ -1072,7 +1072,7 @@ The topic index is GENERATED from each topic file's front matter: ~ainternal rec
              (fresh-tree (&optional (before-generate (lambda ())))
                (uiop:delete-directory-tree scratch :validate t :if-does-not-exist :ignore)
                (dolist (f '("tools/code-graph.lisp" "tools/source-map.lisp" "tools/code-document.lisp"
-                            "tools/spec-queries.lisp" "src/code-dom/package.lisp" "src/code-dom/edit.lisp"
+                            "tools/spec-queries.lisp" "tools/sbcl-dependence.lisp" "tools/decision-trace.lisp" "src/code-dom/package.lisp" "src/code-dom/edit.lisp"
                             "docs/rules.md"))
                  (copy-file* (merge-pathnames f real) (merge-pathnames f tree)))
                (copy-file* (merge-pathnames "tools/type-graph.lisp" real) (merge-pathnames "tools/type-graph.lisp" tree)
@@ -1177,7 +1177,7 @@ The topic index is GENERATED from each topic file's front matter: ~ainternal rec
                    (memory nil memory-p)
                    (aim-root (ignore-errors (asdf:system-source-directory "ai-interact-mcp")))
                    (probe t))
-  "The gate's layered-view suite (decision 142; RUN-ALL label
+  "The gate's layered-view suite (decision of 2026-11-10; RUN-ALL label
    \"layered-view\"). (values PASS FAIL SKIP).
    0. SELF-TEST: every planted fault reds with its own kind.
    1. The committed view against a regeneration made with the committed

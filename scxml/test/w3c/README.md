@@ -12,7 +12,7 @@ published, unchanged.
 - Downloaded on 2026-11-23 by the selvedge-ccms project and committed there.
 - Copied here from selvedge-ccms commit fe79a64 (`test/w3c/`), from its git
   objects (`git archive fe79a64 test/w3c`), byte for byte, on 2026-11-26 for
-  internal record plan-0560 (decision 924: the suite is taken from that copy, not fetched
+  internal record of 2026-11-26 (decision of 2026-11-25: the suite is taken from that copy, not fetched
   again). selvedge-ccms's own `README.md` and `results.sexp` there are that
   project's, and are not copied.
 

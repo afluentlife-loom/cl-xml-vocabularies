@@ -1,5 +1,7 @@
 # Revision URIs — a file at a commit, and a definition in it
 
+<!-- audience: contributor -->
+
 **Status:** design + prototype (`tools/rev-uri.lisp`), 2026-10-01.
 Narrative: `revision-uris-2026-10`.
 See also `docs/design-review-layer.md`, which answers the Swift/Studio

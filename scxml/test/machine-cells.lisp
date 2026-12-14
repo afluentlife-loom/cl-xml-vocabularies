@@ -1,4 +1,4 @@
-;;;; scxml/test/machine-cells.lisp — the machine layer's cells (internal record plan-0625):
+;;;; scxml/test/machine-cells.lisp — the machine layer's cells (internal record of 2026-11-29):
 ;;;; the first target of David's handover "Reference-Driven State Machines
 ;;;; for Loom" (2026-11-28, its §7), a form's machine whose contract accepts
 ;;;; the reference "complete", one or more cells per acceptance criterion of
@@ -14,7 +14,7 @@
 ;;;; keeps each step's answer and the log index it landed at, so the cells
 ;;;; read indices the run found, never numbers written here.
 ;;;;
-;;;; THE EXPORT (decision 1054): for every log prefix k of the fixture's log
+;;;; THE EXPORT (decision of 2026-11-28): for every log prefix k of the fixture's log
 ;;;; and every instance then existing, one row of a fresh fold to k — the
 ;;;; definition version in force, c, r, e, o, unviable-p, the legal verbs,
 ;;;; the conflict and unviable entries, p, and the deployment gate's verdict
@@ -171,7 +171,7 @@
 
 (defparameter +machine-rows-sha256+
   "0fcbf3c8a9b514e71be0459627e693f7ee014fa869aaf46c4108073bddfb4b57"
-  "The SHA-256 of MACHINE-EXPORT-TEXT as internal record plan-0625 S2 wrote it (29 rows,
+  "The SHA-256 of MACHINE-EXPORT-TEXT as internal record of 2026-11-29 S2 wrote it (29 rows,
    the fixture's log of 20 entries; table s2-machine-rows of the record,
    kept by tools/table-store.sh): the rows a port of the machine layer is
    ratcheted against. A change that moves a byte reddens the pin, and the
@@ -180,7 +180,7 @@
 (defun test-machine ()
   "The machine layer's cells, by the handover's §8 criteria (K1 to K9), on
    one run of the fixture."
-  (format t "~&  -- the machine layer (internal record plan-0625) --~%")
+  (format t "~&  -- the machine layer (internal record of 2026-11-29) --~%")
   (multiple-value-bind (runtime steps) (fixture-run)
     (labels ((len (name) (fourth (fixture-step steps name)))
              (status (name) (second (fixture-step steps name)))
@@ -311,7 +311,7 @@
       ;; K9 perception through the contract's exposes
       (machine-cell "machine K9a: p in ready" "error=1;stage=ready" (at :f1-email "/forms/f1" :p))
       (machine-cell "machine K9b: p in withdrawn" "error=INF;stage=withdrawn" (at :f2-delete "/forms/f2" :p))
-      ;; K10 the export a port is ratcheted against (decision 1054)
+      ;; K10 the export a port is ratcheted against (decision of 2026-11-28)
       (machine-cell "machine K10a: the export holds a row per instance per log prefix" 29
         (length (export-rows runtime)))
       (machine-cell "machine K10b: the export's SHA-256 is the pin" +machine-rows-sha256+

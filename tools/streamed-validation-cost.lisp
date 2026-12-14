@@ -170,11 +170,23 @@
 
 (defun %held (text vocab)
   "The maxima over TEXT, streamed through the held probe (a subclass of the
-   default tap whose start tags call %NOTE-HELD), and the verdict."
+   default tap whose start tags call %NOTE-HELD), and the verdict. A text the
+   stream holds back (internal record of 2026-12-05) is opened and closed in the step K validator
+   within one TAP-STRIPPED, no start tag of the tap's, and its key is recorded
+   after the last start tag of its region: each element's close there
+   (XSD::%XICT-LEAVE) is noted too, before it, while this reading lasts — the
+   depth a start tag sees, and the keys its field gave."
   (let ((*held* '()))
-    (let ((verdict (first (multiple-value-list
-                           (xsd::xsd-validate-stream text (list vocab) :class (%held-probe-class))))))
-      (append *held* (list :violations (length verdict))))))
+    (sb-int:encapsulate 'xsd::%xict-leave 'held-probe
+                        (lambda (leave tap node)
+                          (when (and (typep tap 'held-probe) (eq (nav:node-type node) :element))
+                            (%note-held tap))
+                          (funcall leave tap node)))
+    (unwind-protect
+         (let ((verdict (first (multiple-value-list
+                                (xsd::xsd-validate-stream text (list vocab) :class (%held-probe-class))))))
+           (append *held* (list :violations (length verdict))))
+      (sb-int:unencapsulate 'xsd::%xict-leave 'held-probe))))
 
 (defun %held-probe-class ()
   "The held probe, defined on first use: the default tap's class exists only

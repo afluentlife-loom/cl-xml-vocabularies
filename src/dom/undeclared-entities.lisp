@@ -2,7 +2,7 @@
 ;;;; reference to a general entity it has no declaration for, when the
 ;;;; document names an external DTD subset the reader did not read.
 ;;;;
-;;;; THE RULE (David, 2026-10-15; WSL E queue): a document whose DOCTYPE
+;;;; THE RULE (David, 2026-10-15; the x86-64 Linux machine E queue): a document whose DOCTYPE
 ;;;; names one of HTML Standard §14.2's public identifiers has HTML's named character
 ;;;; references as its external subset's entity declarations — `&nbsp;' in
 ;;;; an XHTML 1.0 Strict document is U+00A0 — WITH A WARNING; anything else
@@ -82,7 +82,7 @@
   (let ((h (make-hash-table :test #'equal)))
     (loop for (name . codes) in +html5-character-references+
           do (setf (gethash name h)
-                   (sb-ext:string-to-octets
+                   (cl-xml-vocabularies/text:encode-string
                     (with-output-to-string (s)
                       (dolist (code codes)
                         ;; REPLACEMENT TEXT, as the DTD's declaration leaves
@@ -92,8 +92,7 @@
                         (case code
                           (60 (write-string "&#60;" s))
                           (38 (write-string "&#38;" s))
-                          (t (write-char (code-char code) s)))))
-                    :external-format :utf-8)))
+                          (t (write-char (code-char code) s))))))))
     h)
   "+HTML5-CHARACTER-REFERENCES+ as the replacement text HTML's XML DTD
    gives each name, UTF-8 octets — what the scanner's own entity table
@@ -123,7 +122,7 @@
    never what supplies them. The one match the table's door
    (PUBLIC-DTD-ENTITY-REPLACEMENT) and the DTD rewrite's unbased question
    (%DTD-FLATTEN-DOCTYPE: a relative literal with no base is the unread
-   subset here, not a refusal; internal record plan-0472, decision 756) both ask."
+   subset here, not a refusal; internal record of 2026-11-24, decision of 2026-11-22) both ask."
   (and public-id
        (member (%normalized-public-id public-id) +whatwg-entity-public-ids+ :test #'string=)
        t))

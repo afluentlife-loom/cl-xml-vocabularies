@@ -294,7 +294,7 @@
   ;; zone name -> (HORIZON TRANSITIONS OFFSETS INITIAL PERIODIC-FROM),
   ;; TZ-SOURCE-OFFSET's;
   ;; synchronized, as *TIMEZONE-SOURCE-CACHE* is (TZ-F4)
-  (compiled (make-hash-table :test 'equal :synchronized t)))
+  (compiled (host:make-hash-table* :test 'equal :synchronized t)))
 
 (defun %tz-abbrev-match (field names)
   "The index in NAMES of the one name FIELD abbreviates, ignoring case
@@ -627,7 +627,7 @@
    environment variable CL_XML_VOCABULARIES_TZDIR, and when that is unset
    too there is no override.")
 
-(defvar *timezone-source-cache* (make-hash-table :test 'equal :synchronized t)
+(defvar *timezone-source-cache* (host:make-hash-table* :test 'equal :synchronized t)
   "Directory namestring -> its TZ-SOURCE, and zone file namestring -> its
    TZIF (NIL when it is none): each read once. Synchronized: two threads
    may evaluate fn:civil-timezone at once (TZ-F4).")
@@ -687,7 +687,7 @@
                   (list :name :pinned :directory pinned :form (and pinned (%tz-directory-form pinned))
                         :version release)))))
 
-(defvar *timezone-sources-memo* (make-hash-table :test 'equal :synchronized t)
+(defvar *timezone-sources-memo* (host:make-hash-table* :test 'equal :synchronized t)
   "TIMEZONE-SOURCES' answers, keyed by everything that chooses them: the
    override's namestring and the environment variables TZDIR,
    XDG_CACHE_HOME and CL_XML_VOCABULARIES_TZDIR (TZ-F3). A source filled

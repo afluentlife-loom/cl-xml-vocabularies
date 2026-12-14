@@ -1,5 +1,5 @@
 ;;;; xforms/tools/replay-oracle.lisp — a replayed trace judged against the
-;;;; FormModel (internal record plan-0008 C4, 2026-10-26; the porting spec's Replay section:
+;;;; FormModel (internal record of 2026-10-26 C4, 2026-10-26; the porting spec's Replay section:
 ;;;; "running the same trace through another XForms processor (an oracle)
 ;;;; and comparing the instances and selected cases after each step checks
 ;;;; the implementation without trusting it").
@@ -24,7 +24,7 @@
 
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a
-  ;; system loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+  ;; system loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
   (cl:load (cl:merge-pathnames "../../tools/load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 

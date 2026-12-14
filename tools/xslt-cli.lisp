@@ -52,8 +52,8 @@
    2026\" — read from the document, never typed here; NIL when the file
    is not there. The source WRITE-FOLLOWED-DRAFTS writes the CLI's table
    from, and the gate holds the table to (X42 item 0, David 2026-10-17:
-   advertise 4.0 in the startup blurb). Since internal record plan-0691 the CLI itself does
-   not read specs/: the published tree carries none (decision 1164)."
+   advertise 4.0 in the startup blurb). Since internal record of 2026-12-01 the CLI itself does
+   not read specs/: the published tree carries none (decision of 2026-11-30)."
   (let ((path (merge-pathnames (concatenate 'string "specs/" file) root)))
     (when (probe-file path)
       (let* ((text (uiop:read-file-string path :external-format :utf-8))
@@ -77,7 +77,7 @@
 (defun read-followed-drafts (&optional (root (%tree-root)))
   "The rows of ROOT's data/followed-drafts.sexp, each (:LABEL :FILE :SHA256
    :STATUS): the drafts' status lines in a file the published tree carries
-   (internal record plan-0691, decision 1164). NIL when the file is not there."
+   (internal record of 2026-12-01, decision of 2026-11-30). NIL when the file is not there."
   (%read-data "followed-drafts.sexp" root))
 
 (defun followed-drafts (&optional (root (%tree-root)))
@@ -134,8 +134,8 @@
                    ;;;; and --help (tools/xslt-cli.lisp, FOLLOWED-DRAFTS): a row per draft, its file~%~
                    ;;;; in specs/, that file's SHA-256 as data/spec-cache.sexp records it, and its~%~
                    ;;;; status line as the draft's own w3c-doctype heading states it. The published~%~
-                   ;;;; tree carries no specs/ (decision 1164) and carries this, so a snapshot's CLI~%~
-                   ;;;; names the drafts as the tip's does (internal record plan-0691). Written by~%~
+                   ;;;; tree carries no specs/ (decision of 2026-11-30) and carries this, so a snapshot's CLI~%~
+                   ;;;; names the drafts as the tip's does (internal record of 2026-12-01). Written by~%~
                    ;;;; XSLT-CLI::WRITE-FOLLOWED-DRAFTS from specs/; re-run it when a draft moves~%~
                    ;;;; (xqueryx-tests' X42z cells hold it to data/spec-cache.sexp and specs/).~%(~%")
       (loop for (label file sha256 status) in rows
@@ -147,7 +147,7 @@
   (followed-drafts)
   "(LABEL . STATUS) for each QT4 draft the engine follows, read from
    data/followed-drafts.sexp when this file is loaded (FOLLOWED-DRAFTS;
-   until internal record plan-0691 from specs/, which the published tree does not carry).
+   until internal record of 2026-12-01 from specs/, which the published tree does not carry).
    --help and --version print them.")
 
 (defparameter +usage+
@@ -162,6 +162,11 @@ usage:  cl-xslt -xsl:FILE [-s:FILE] [-o:FILE] [options] [params]
   -im:NAME      apply templates in the named mode
   -            read the source document from stdin
   -xsltversion:V  the processor's XSLT level, 3.0 (default) or 4.0
+  -xmlversion:V   the run's XML version, 1.0 or 1.1; by default 1.0. A source
+                declaring version=\"1.1\" makes the run 1.1 even with
+                -xmlversion:1.0, and a warning on stderr says so. It decides
+                which characters codepoints-to-string accepts; the output is
+                still written as the version xsl:output names
 
 Paths may be given as filesystem paths or as file: URLs, so an oXygen
 scenario can use either ${xml}/${xsl}/${out} or ${xmlu}/${xslu}/${outu}.
@@ -173,6 +178,16 @@ scenario can use either ${xml}/${xsl}/${out} or ${xmlu}/${xslu}/${outu}.
   --no-notices          no conformance notices: the lines on stderr that say
                         the run met something known to be answered wrongly
   --strict-conformance  such a notice is an error, and there is no result
+
+  -readings:B   the readings to run under: default, strict-text or
+                suite-compatible (each bundle sets every switch)
+  -reading:SWITCH=VALUE  one switch set past the bundle; repeatable —
+                lower-version-stylesheets=honour-stylesheet-version|processor-level
+                  |processor-level-except-version-keyed,
+                float-narrowing=nearest|truncate. A switch that decides an
+                answer says so in a reading-applied notice, and an error it may
+                have chosen names it; system-property(
+                'Q{urn:cl-xml-vocabularies:readings}profile') answers them
 
   -q            suppress the banner on error (message only)
   --help        this text
@@ -248,10 +263,30 @@ exit codes:  0 ok   1 transform or input error   2 usage error"
   stylesheet source output initial-template initial-mode
   (parameters '()) (quiet nil) (stdin-source nil)
   ;; a conformance notice: :SAID on stderr, :SILENT, or :STRICT, an error
-  ;; (internal record plan-0727)
+  ;; (internal record of 2026-12-03)
   (notices :said)
   ;; -xsltversion:V, the processor's XSLT level (X42 item 0)
-  (processor-version :3.0))
+  (processor-version :3.0)
+  ;; -xmlversion:V, the run's XML version, "1.0" or "1.1"; NIL lets the
+  ;; source decide (internal record of 2026-12-08, decision of 2026-12-07)
+  (xml-version nil)
+  ;; -readings:B and each -reading:SWITCH=VALUE, the profile's designator
+  ;; (:BUNDLE B SWITCH VALUE …); NIL asks for none (internal record of 2026-12-09, decision of 2026-12-06)
+  (readings nil))
+
+(defun reading-keyword (text)
+  "A bundle, switch or value as the command line spells it (`suite-compatible'), as the
+   keyword the profile takes."
+  (intern (string-upcase text) :keyword))
+
+(defun check-readings (readings)
+  "READINGS, the profile's designator, refused before the run when it names a bundle, switch
+   or value the registry does not know: a usage error naming the refusal's code
+   (Q{urn:cl-xml-vocabularies:readings}UNKNOWN-READING)."
+  (when readings
+    (handler-case
+        (funcall (find-symbol "RESOLVE-READINGS" "CL-XML-VOCABULARIES/DOM") readings)
+      (error (e) (error 'usage-error :text (princ-to-string e))))))
 
 (defun parse-args (args)
   "ARGS is the argument list without the program name."
@@ -282,6 +317,27 @@ exit codes:  0 ok   1 transform or input error   2 usage error"
                        ((string= v "3.0") :3.0)
                        (t (error 'usage-error
                                  :text (format nil "-xsltversion: is 3.0 or 4.0, not ~A" v))))))
+          ;; -xmlversion:1.1 makes the run XML 1.1 (Saxon's spelling of the
+          ;; option): FOCH0001 and the XPath text's characters by XML 1.1's
+          ;; Char (internal record of 2026-12-08, decision of 2026-12-07); 1.0 does not hold a 1.1 source
+          ;; to 1.0: the source wins, with a `Warning:' on stderr (decision of 2026-12-08)
+          ((setf v (flag-value a "xmlversion"))
+           (unless (member v '("1.0" "1.1") :test #'string=)
+             (error 'usage-error
+                    :text (format nil "-xmlversion: is 1.0 or 1.1, not ~A" v)))
+           (setf (inv-xml-version inv) v))
+          ;; the readings (internal record of 2026-12-09, decision of 2026-12-06): one bundle, then any
+          ;; number of switches, each SWITCH=VALUE
+          ((setf v (flag-value a "readings"))
+           (setf (getf (inv-readings inv) :bundle) (reading-keyword v)))
+          ((setf v (flag-value a "reading"))
+           (let ((eq (position #\= v)))
+             (unless (and eq (< 0 eq (1- (length v))))
+               (error 'usage-error :text (format nil "-reading: is SWITCH=VALUE, not ~A" v)))
+             (setf (inv-readings inv)
+                   (append (inv-readings inv)
+                           (list (reading-keyword (subseq v 0 eq))
+                                 (reading-keyword (subseq v (1+ eq))))))))
           ;; `?name=expr` before `name=value`: the leading ? is what
           ;; distinguishes them, and a name cannot begin with one.
           ((and (starts-with "?" a) (find #\= a))
@@ -303,6 +359,7 @@ exit codes:  0 ok   1 transform or input error   2 usage error"
       (error 'usage-error
              :text "no source document: give -s:FILE, or `-` for stdin, or -it:NAME"))
     (setf (inv-parameters inv) (nreverse (inv-parameters inv)))
+    (check-readings (inv-readings inv))
     inv))
 
 (defun read-stdin ()
@@ -334,21 +391,45 @@ exit codes:  0 ok   1 transform or input error   2 usage error"
       (error "~A: ~A" what e))))
 
 (defun call-with-notices (inv thunk)
-  "THUNK's value, a result, with its conformance notices (internal record plan-0727) done with
+  "THUNK's value, a result, with its conformance notices (internal record of 2026-12-03) done with
    as INV says: each a line on stderr, dropped, or an error in the result's
    place. Standard output and the exit status are as without them, but under
-   --strict-conformance."
+   --strict-conformance. Under --no-notices they are still collected, and dropped: an error
+   a reading chose names that reading (CALL-NAMING-READINGS) however notices are said."
   (let ((dom (find-package "CL-XML-VOCABULARIES/DOM")))
-    (if (eq (inv-notices inv) :silent)
-        (funcall thunk)
-        (destructuring-bind (notices result &rest more)
-            (multiple-value-list
-             (funcall (find-symbol "CALL-COLLECTING-CONFORMANCE-NOTICES" dom) thunk
-                      :location (inv-stylesheet inv)
-                      :strict (eq (inv-notices inv) :strict)))
-          (declare (ignore more))
-          (dolist (notice notices result)
-            (format *error-output* "cl-xslt: ~A~%" notice))))))
+    (destructuring-bind (notices result &rest more)
+        (multiple-value-list
+         (funcall (find-symbol "CALL-COLLECTING-CONFORMANCE-NOTICES" dom) thunk
+                  :location (inv-stylesheet inv)
+                  :strict (eq (inv-notices inv) :strict)))
+      (declare (ignore more))
+      (unless (eq (inv-notices inv) :silent)
+        (dolist (notice notices)
+          (format *error-output* "cl-xslt: ~A~%" notice)))
+      result)))
+
+(defun call-naming-readings (thunk)
+  "THUNK's values; but an error that leaves it after a reading decided an answer (a
+   READING-APPLIED notice collected, NOTE-READING-APPLIED) is said again with those
+   readings named, SWITCH=VALUE, in its description — the reading may have chosen it
+   (internal record of 2026-12-09, decision of 2026-12-06). Called inside the collection, so the notices are still there."
+  (handler-case (funcall thunk)
+    (error (e)
+      (let* ((dom (find-package "CL-XML-VOCABULARIES/DOM"))
+             (open (symbol-value (find-symbol "*CONFORMANCE-COLLECTOR*" dom)))
+             (readings
+               (loop for (cause) in (and open (car open))
+                     for name = (symbol-name cause)
+                     when (starts-with "READING-APPLIED/" name)
+                       ;; the cause names SWITCH=VALUE: the profile's binding is
+                       ;; gone by here (the door made it inside THUNK)
+                       collect (string-downcase (subseq name 16)))))
+        ;; the API door names them already (internal record of 2026-12-09, decision of 2026-12-09): said once
+        (if (and readings
+                 (not (typep e (find-symbol "READING-NAMED-ERROR" dom))))
+            (error "~A~%  (under the reading~p ~{~a~^, ~}, which decided part of this run)"
+                   e (length readings) (reverse readings))
+            (error e))))))
 
 (defun run (inv)
   (let* ((dom (find-package "CL-XML-VOCABULARIES/DOM"))
@@ -368,13 +449,19 @@ exit codes:  0 ok   1 transform or input error   2 usage error"
                    (call-with-notices
                     inv
                     (lambda ()
-                      (apply transform stylesheet source
-                             :parameters (resolve-parameters (inv-parameters inv))
-                             (append
-                              (when (inv-initial-template inv)
-                                (list :initial-template (inv-initial-template inv)))
-                              (when (inv-initial-mode inv)
-                                (list :initial-mode (inv-initial-mode inv))))))))))
+                      (call-naming-readings
+                       (lambda ()
+                         (apply transform stylesheet source
+                                :parameters (resolve-parameters (inv-parameters inv))
+                                (append
+                                 (when (inv-readings inv)
+                                   (list :readings (inv-readings inv)))
+                                 (when (inv-xml-version inv)
+                                   (list :xml-version (inv-xml-version inv)))
+                                 (when (inv-initial-template inv)
+                                   (list :initial-template (inv-initial-template inv)))
+                                 (when (inv-initial-mode inv)
+                                   (list :initial-mode (inv-initial-mode inv))))))))))))
     (if (inv-output inv)
         (with-open-file (o (as-path (inv-output inv)) :direction :output
                            :if-exists :supersede :if-does-not-exist :create

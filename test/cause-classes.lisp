@@ -26,7 +26,7 @@
 ;;;;      names symptoms, not a decision: GAP, one cause per set;
 ;;;;   4. a skip's or refusal's reason (+SKIP-REASON-CAUSES+), a QT
 ;;;;      :dependency-satisfied skip of a case +ANOTHER-PROCESSORS-CASES+
-;;;;      names first (internal record plan-0482);
+;;;;      names first (internal record of 2026-11-23);
 ;;;;   5. any other failure — unbooked, so met only outside a green gate (the
 ;;;;      complement pass): GAP, one cause per set.
 ;;;; A class is never inferred from wording at run time: the wording was
@@ -57,12 +57,12 @@
     ("+CORPUS-AHEAD-OF-TRACKED-FO40-BOOKINGS+" :corpus "corpus-ahead-of-tracked-fo40")
     ("+DRAFT-RETIRED-FUNCTION-BOOKINGS+" :corpus "draft-retired-function")
     ("+CONSTRUCTOR-ANNOTATION-BOOKINGS+" :corpus "record-constructor-annotation")
-    ;; internal record plan-0080 S3 (2026-11-04)
+    ;; internal record of 2026-11-04 S3 (2026-11-04)
     ("+CORPUS-BEHIND-20261028-BOOKINGS+" :corpus "corpus-behind-fo40-20261028")
-    ;; internal record plan-0085 S3 (2026-11-05): a function item carries its declared types,
+    ;; internal record of 2026-11-05 S3 (2026-11-05): a function item carries its declared types,
     ;; and these assert node() where F&O 4.0 declares xnode()
     ("+XNODE-SIGNATURE-BEHIND-DRAFT-BOOKINGS+" :corpus "xnode-signature-behind-draft")
-    ;; internal record plan-0089 S4 (2026-11-05): a substantively disjoint function is
+    ;; internal record of 2026-11-05 S4 (2026-11-05): a substantively disjoint function is
     ;; refused at coercion, and these expect a promoted or cast pair to pass
     ("+FUNCTION-COERCION-DISJOINT-BOOKINGS+" :corpus "function-coercion-disjoint")
     ("+STRIP-SPACE-ENUM-BOOKINGS+" :spec-correct "strip-space-enum")
@@ -71,15 +71,15 @@
     ("+ITEM-TYPE-DECL-CORPUS-VS-DRAFT-BOOKINGS+" :spec-correct "item-type-decl-instance-test")
     ("+ITEM-TYPE-SCHEMA-CLASH-BOOKINGS+" :gap "item-type-schema-clash-xqst0146")
     ("+KEYWORDS-FUNCTION-NOT-BUILT-BOOKINGS+" :gap "fn-location-invisible-xml-not-built")
-    ;; internal record plan-0091 S4 (2026-11-06): +RECORD-ANNOTATION-BOOKINGS+'s ten cases
+    ;; internal record of 2026-11-06 S4 (2026-11-06): +RECORD-ANNOTATION-BOOKINGS+'s ten cases
     ;; pass under the draft of 28 October 2026; its last, mode-4002, was
-    ;; +SHALLOW-COPY-ALL-ATOMIC-VALUE-BOOKINGS+'s gap until internal record plan-0098 S3 (the
+    ;; +SHALLOW-COPY-ALL-ATOMIC-VALUE-BOOKINGS+'s gap until internal record of 2026-11-06 S3 (the
     ;; same day): it passes, and the table went
     ("+XPATH-LITERAL-CHARACTER-REFERENCE-BOOKINGS+" :spec-correct "xpath-literal-no-character-reference")
     ("+HTML-PARSER-TEMPLATE-MODE-BOOKINGS+" :gap "html-template-insertion-mode")
     ("+HTML-CORPUS-COMMENT-DASHES-BOOKINGS+" :corpus "html-comment-dashes")
     ("+DOC-XSD-VALIDATION-ERROR-CODE-BOOKINGS+" :spec-correct "doc-xsd-validation-fodc0014")
-    ;; the XQuery Update Facility's QT4 upd/ residue (WSL day12 item 01)
+    ;; the XQuery Update Facility's QT4 upd/ residue (the x86-64 Linux machine day12 item 01)
     ("+XQUF-10-CATEGORY-RULE-BOOKINGS+" :spec-correct "xquf30-category-rules")
     ("+XQUF-SCHEMA-TYPED-BOOKINGS+" :gap "xquery-strip-keeps-id-properties")
     ("+XQUF-FILE-WRITE-TRUST-BOOKINGS+" :decided-scope "file-write-trust-not-granted")
@@ -89,55 +89,58 @@
     ("+MODE-RESULT-TYPE-ATOMIZED-BOOKINGS+" :spec-correct "mode-result-type-atomized")
     ("+ARRAY-MEMBERS-VALUE-MAP-BOOKINGS+" :corpus "array-members-value-map")
     ("+BUILT-IN-RECORD-CONSTRUCTOR-BOOKINGS+" :corpus "built-in-record-constructor")
-    ;; internal record plan-0003 S2 (2026-10-26): an environment naming a schema file the
+    ;; internal record of 2026-10-26 S2 (2026-10-26): an environment naming a schema file the
     ;; corpus does not ship; reclassified from the set's generated gap
     ("+XSLT40-MISSING-SCHEMA-FILE-BOOKINGS+" :corpus "corpus-missing-schema-file")
     ("+QT4-MATERIALIZATION-LIMIT-BOOKINGS+" :spec-correct "materialization-limit-xpdy0130")
     ("+BUILTIN-RECORD-NO-CONSTRUCTOR-BOOKINGS+" :spec-correct "builtin-record-no-constructor")
     ("+QNAME-LITERAL-WHITESPACE-BOOKINGS+" :spec-correct "qname-literal-no-whitespace")
+    ;; internal record of 2026-12-05 S3 (2026-12-05): a validated element's string value its
+    ;; schema normalized value (decision of 2026-12-04)
+    ("+PSVI-ELEMENT-STRING-VALUE-BOOKINGS+" :spec-correct "psvi-element-string-value")
     ("+JTREE-ANY-INPUT-BOOKINGS+" :corpus "jtree-any-input-behind-draft")
-    ;; internal record plan-0029 S4 (2026-10-28): reclassified from the sets' generated gap
+    ;; internal record of 2026-10-28 S4 (2026-10-28): reclassified from the sets' generated gap
     ("+DOUBLE-TO-DECIMAL-CAST-BOOKINGS+" :spec-correct "double-to-decimal-coercion-casts")
-    ;; internal record plan-0029 S8 (2026-10-28): reclassified from the set's generated gap
+    ;; internal record of 2026-10-28 S8 (2026-10-28): reclassified from the set's generated gap
     ("+QUANTIFIED-ITEM-COERCION-BOOKINGS+" :spec-correct "quantified-binding-coerces-each-item")
-    ;; internal record plan-0029 S11 (2026-10-28): reclassified from the set's generated gap
+    ;; internal record of 2026-10-28 S11 (2026-10-28): reclassified from the set's generated gap
     ("+XQUERY-ENTITY-IN-SHARED-CASE-BOOKINGS+" :corpus "xquery-entity-in-shared-case")
-    ;; internal record plan-0045 S7, S8, S11, S13, S14 (2026-10-29): reclassified from the
+    ;; internal record of 2026-10-29 S7, S8, S11, S13, S14 (2026-10-29): reclassified from the
     ;; sets' generated gap
     ("+DOC-OPTION-VALUE-FODC0008-BOOKINGS+" :spec-correct "doc-option-value-fodc0008")
     ("+ELEMENT-TO-MAP-NILLED-MARKER-BOOKINGS+" :corpus "element-to-map-nilled-marker-behind-draft")
     ("+UCA-TAILORING-FALLBACK-BOOKINGS+" :spec-correct "uca-tailoring-fallback")
     ("+ERR-LOCATION-NOT-AVAILABLE-BOOKINGS+" :spec-correct "err-location-not-available")
     ("+CATALOG-SELF-AUDIT-BOOKINGS+" :corpus "catalog-self-audit")
-    ;; internal record plan-0045 S12 (2026-10-29)
+    ;; internal record of 2026-10-29 S12 (2026-10-29)
     ("+SCHEMA-IMPORT-NO-HINT-XQST0059-BOOKINGS+" :spec-correct "schema-import-no-hint-xqst0059")
-    ;; internal record plan-0047 S2 (2026-10-29): passing while the partial application was
+    ;; internal record of 2026-10-29 S2 (2026-10-29): passing while the partial application was
     ;; anonymous; named, it takes the draft's signature
     ("+KEYWORD-PLACEHOLDER-SIGNATURE-BEHIND-DRAFT-BOOKINGS+" :corpus "keyword-placeholder-signature-behind-draft")
-    ;; internal record plan-0047 S9 (2026-10-29): QT3's any-of-several-errors, for QT4
+    ;; internal record of 2026-10-29 S9 (2026-10-29): QT3's any-of-several-errors, for QT4
     ("+ANY-OF-SEVERAL-ERRORS-BOOKINGS+" :spec-correct "any-of-several-errors")
     ("+CAPTURED-CONTEXT-ERROR-ON-CALL-BOOKINGS+" :spec-correct "captured-context-error-on-call")
-    ;; internal record plan-0003 S3 (2026-10-26): type-alias, reclassified from the set's
+    ;; internal record of 2026-10-26 S3 (2026-10-26): type-alias, reclassified from the set's
     ;; generated gap — the draft's codes, and syntax the draft dropped
     ("+ITEM-TYPE-ERROR-CODE-BOOKINGS+" :spec-correct "item-type-draft-error-codes")
     ("+RECORD-SYNTAX-BEHIND-DRAFT-BOOKINGS+" :corpus "record-syntax-behind-draft")
-    ;; internal record plan-0003 S4 (2026-10-26): fn:deep-equal, out of the set's :rest gap
+    ;; internal record of 2026-10-26 S4 (2026-10-26): fn:deep-equal, out of the set's :rest gap
     ("+DEEP-EQUAL-DRAFT-READING-BOOKINGS+" :spec-correct "deep-equal-draft-reading")
     ("+JTREE-ANY-VALUE-BOOKINGS+" :corpus "jtree-any-value")
-    ;; internal record plan-0186 S2 (2026-11-11): the corpus expects the JNode model before
+    ;; internal record of 2026-11-11 S2 (2026-11-11): the corpus expects the JNode model before
     ;; the tracked XDM's Sequence JNode
     ("+SEQUENCE-JNODE-CORPUS-BEHIND-BOOKINGS+" :corpus "corpus-behind-sequence-jnodes")
-    ;; internal record plan-0091 S4 (2026-11-06): QT4 cases that expect 13 October's record
-    ;; model, behind the draft of 28 October 2026 (record-016, internal record plan-0003 S5's
+    ;; internal record of 2026-11-06 S4 (2026-11-06): QT4 cases that expect 13 October's record
+    ;; model, behind the draft of 28 October 2026 (record-016, internal record of 2026-10-26 S5's
     ;; +RECORD-CALL-ABSENT-FIELD-BOOKINGS+, passes under it and left)
     ("+RECORD-MODEL-20261028-BOOKINGS+" :corpus "record-model-behind-20261028")
-    ;; internal record plan-0003 S6 (2026-10-26): the same decision as +INTEL-X6-VERSION-BOOKINGS+
+    ;; internal record of 2026-10-26 S6 (2026-10-26): the same decision as +INTEL-X6-VERSION-BOOKINGS+
     ("+TRANSFORM-PROCESSOR-VERSION-BOOKINGS+" :decided-scope "processor-version-decision")
-    ;; internal record plan-0003 S7 (2026-10-26): QT4's rows of +ARRAY-MEMBERS-VALUE-MAP-BOOKINGS+'s cause
+    ;; internal record of 2026-10-26 S7 (2026-10-26): QT4's rows of +ARRAY-MEMBERS-VALUE-MAP-BOOKINGS+'s cause
     ("+QT4-ARRAY-MEMBERS-VALUE-MAP-BOOKINGS+" :corpus "array-members-value-map")
-    ;; internal record plan-0003 S9 (2026-10-26): XQuery 4.0's XQDY0054 for a variable cycle
+    ;; internal record of 2026-10-26 S9 (2026-10-26): XQuery 4.0's XQDY0054 for a variable cycle
     ("+VARIABLE-CYCLE-XQDY0054-BOOKINGS+" :spec-correct "variable-cycle-xqdy0054")
-    ;; internal record plan-0003 S10 (2026-10-26): the XSLT 3.0 twin's cause
+    ;; internal record of 2026-10-26 S10 (2026-10-26): the XSLT 3.0 twin's cause
     ("+SUPPORTS-STREAMING-NO-BOOKINGS+" :decided-scope "supports-streaming-no")
     ("+XSD-VALIDATOR-CORPUS-VS-DRAFT-BOOKINGS+" :spec-correct "xsd-validator-draft")
     ;; afl-q4c Q2b (2026-10-22): 14 PR2777 cases whose CastTarget carries * or +,
@@ -150,15 +153,15 @@
     ;; intel-e40 X2 (2026-10-24): a three-argument read-text, an earlier
     ;; draft's; the 22 October draft folds $fallback into $options
     ("+EXPATH-FILE-40-FALLBACK-ARITY-BOOKINGS+" :corpus "expath-file-40-fallback-arity")
-    ;; internal record plan-0227 S2 (2026-11-14, decision 379): the XML 1.1 repertoire under
+    ;; internal record of 2026-11-14 S2 (2026-11-14, decision of 2026-11-09): the XML 1.1 repertoire under
     ;; 4.0; the pinned qt4tests behind upstream's 2026-09-08 change
     ("+XML11-REPERTOIRE-CORPUS-BEHIND-BOOKINGS+" :corpus "corpus-behind-xml11-repertoire")
-    ;; internal record plan-0228 S2 (2026-11-15, decision 378): qt4tests 69636709 written
+    ;; internal record of 2026-11-15 S2 (2026-11-15, decision of 2026-11-09): qt4tests 69636709 written
     ;; for drafts after the tracked ones of 28 October 2026
-    ;; — EMPTY since internal record plan-0306 S2 (2026-11-15, decision 468): the engine
+    ;; — EMPTY since internal record of 2026-11-15 S2 (2026-11-15, decision of 2026-11-14): the engine
     ;; takes the actions map of the F&O 4.0 draft of 11 November 2026
     ("+FN-UPDATE-ACTIONS-AHEAD-OF-TRACKED-BOOKINGS+" :corpus "fn-update-actions-ahead-of-tracked")
-    ;; re-judged by internal record plan-0306 S2 (decisions 501, 502) against the XPath 4.0
+    ;; re-judged by internal record of 2026-11-15 S2 (decisions of 2026-11-15, 2026-11-10) against the XPath 4.0
     ;; and XQuery 4.0 drafts of 11 November 2026, which have CoerceExpr and
     ;; the record declarations' extends, where, %fixed and #2567's subtyping:
     ;; engine gaps (the grammars held at 28 October), renamed from
@@ -166,7 +169,7 @@
     ;; +RECORD-SYNTAX-AHEAD-OF-TRACKED-BOOKINGS+
     ("+COERCE-EXPR-GAP-BOOKINGS+" :gap "coerce-expr-not-built")
     ("+RECORD-DECLARATION-20261111-GAP-BOOKINGS+" :gap "record-declarations-20261111-not-built")
-    ;; internal record plan-0246 S2 (2026-11-15, decision 435): a raw C1 control in XQuery
+    ;; internal record of 2026-11-15 S2 (2026-11-15, decision of 2026-11-14): a raw C1 control in XQuery
     ;; text under 4.0, the RECOMMENDED XML 1.1 rule taken over the MAY
     ("+XQUERY-RAW-C1-CONTROL-BOOKINGS+" :decided-scope "xquery-raw-c1-recommended"))
   "Each named booking table of the 4.0 corpora, (SYMBOL-NAME CLASS CAUSE),
@@ -180,18 +183,47 @@
    here, and every row here must name one (CAUSE-CLASS-FINDINGS).")
 
 (defparameter +booked-case-causes+
-  '(;; ---- internal record plan-0638 (decision 1093): assert-xml compares in-scope
+  '(;; ---- rdf12-base-direction (internal record of 2026-12-07's sparql12 expression `triple on
+    ;; string literals', and lang-basedir :all, booked by internal record of 2026-12-08 S1) is
+    ;; retired: internal record of 2026-12-08 implements RDF 1.2's base direction and every case
+    ;; of both passes. What the expression manifest still fails is not-not,
+    ;; its own cause
+    (:dawg "sparql/sparql12/expression/manifest.ttl" ("not-not") :gap "sparql-double-negation"
+     "Hand (internal record of 2026-12-08): BIND(!!?v AS ?ebv) reaches the XPath parser as `not not $v', which XPath does not read (XPST0003 at the second `not'); the query is SPARQL 1.1's UnaryExpression `!' twice")
+    ;; ---- decision of 2026-12-07 (internal record of 2026-12-08): sparql11/entailment's cases whose
+    ;; sd:entailmentRegime names no regime but OWL 2 (OWL-Direct,
+    ;; OWL-RDF-Based; 24) or RIF (4). The driver binds :simple to them
+    ;; (PICK-SUPPORTED-REGIME), the two OWL language-tag cases pass so; the
+    ;; RDF, RDFS and simple regimes are claimed, these two are not
+    (:dawg "sparql/sparql11/entailment/manifest.ttl"
+     ("paper-sparqldl-Q1" "paper-sparqldl-Q2" "paper-sparqldl-Q3" "paper-sparqldl-Q4"
+      "filtered subclass query with (hasChild some Thing) restriction"
+      "parent query with (hasChild some Thing) restriction"
+      "parent query with (hasChild min 1) restriction"
+      "parent query with (hasChild some Female) restriction"
+      "parent query with (hasChild min 1 Female) restriction"
+      "parent query with (hasChild max 1 Female) restriction"
+      "parent query with (hasChild exactly 1 Female) restriction"
+      "subclass query with (hasChild some Thing) restriction"
+      "simple 1" "simple 2" "simple 3" "simple 4" "simple 5" "simple 6" "simple 7" "simple 8"
+      "sparqldl-10.rq: undist vars test" "sparqldl-11.rq: domain test"
+      "sparqldl-12.rq: range test" "sparqldl-13.rq: sameAs"
+      "RIF Logical Entailment (referencing RIF XML)" "RIF Core WG tests: Frames"
+      "RIF Core WG tests: Modeling Brain Anatomy" "RIF Core WG tests: RDF Combination Blank Node")
+     :decided-scope "entailment-regimes-not-claimed"
+     "decided by David (decision of 2026-12-07, internal record of 2026-12-08): the OWL 2 Direct, OWL 2 RDF-Based and RIF entailment regimes of SPARQL 1.1 Entailment Regimes are not claimed; each case names only those, and runs under simple entailment")
+    ;; ---- internal record of 2026-11-29 (decision of 2026-11-29): assert-xml compares in-scope
     ;; namespaces (QT3-NAMESPACE-DIVERGENCE, the canonical reading of QT3
     ;; catalog-schema.xsd's assert-xml), and these results' differ from the
     ;; expected's: the engine's in-scope namespaces, a gap, one cause. Ahead
     ;; of every older row, so a set's :rest row does not take them.
-    ;; Re-measured on i370 c6d0134a (internal record plan-0663, with internal record plan-0631): stale
+    ;; Re-measured on i370 c6d0134a (internal record of 2026-11-30, with internal record of 2026-11-29): stale
     ;; rows removed — K2-InScopePrefixesFunc-30, cbcl-validateexpr-2 and
     ;; xsd-validator-078 pass, and K2-CopyNamespacesProlog-1 and -7 under
     ;; QT4 (the reader copies `{<b/>}'; the band's XQueryX runner cannot
-    ;; say it, internal record plan-0631 F6) — and K2-CopyNamespacesProlog-5 booked under
+    ;; say it, internal record of 2026-11-29 F6) — and K2-CopyNamespacesProlog-5 booked under
     ;; QT4
-    ;; internal record plan-0659 (decision 1122), measured on b17c59d1: every other row
+    ;; internal record of 2026-11-30 (decision of 2026-11-29), measured on b17c59d1: every other row
     ;; here passes — the comparison reads the result as an XML 1.0 expected
     ;; writes it (K2-CopyNamespacesProlog-5, validate-constraints-4,
     ;; xsd-validator-054), the XQueryX translator reads `{<b/>}' as enclosed
@@ -200,169 +232,161 @@
     ;; reaches no child (the two q16). Two remain, the engine's tree the
     ;; XQUF 3.0 text's
     (:qt4 "upd/RenameExpressions.xml" ("id-rename-expr-059") :spec-correct "rename-keeps-old-prefix-binding"
-     "Hand (internal record plan-0659): the renamed element keeps the binding its old name's prefix had, as XQUF 3.0 §8.1.11 upd:rename says — it adds the new name's binding and removes only the empty prefix's for a name in no namespace — and decision 733 (internal record plan-0456) holds; the expected drops it")
+     "Hand (internal record of 2026-11-30): the renamed element keeps the binding its old name's prefix had, as XQUF 3.0 §8.1.11 upd:rename says — it adds the new name's binding and removes only the empty prefix's for a name in no namespace — and decision of 2026-11-22 (internal record of 2026-11-22) holds; the expected drops it")
     (:qt4 "upd/TransformWith.xml" ("upd-transform-with-021") :spec-correct "rename-keeps-old-prefix-binding"
-     "Hand (internal record plan-0659): the renamed copy keeps p, the binding its old name's prefix had (XQUF 3.0 §8.1.11; F&O 4.0 fn:update the same, `which replaces an existing binding of that prefix'), decision 733 (internal record plan-0456); the expected drops it")
-    ;; ---- internal record plan-0659 (decision 1122): the XSLT drivers' assert-xml compares
-    ;; in-scope namespaces as the QT3 driver's does, and these fail it,
-    ;; measured on b17c59d1 (*XSLT30-CEILING-CASES*; test/xslt40-gate.sexp)
-    (:xslt30 "namespace" ("namespace-1102" "namespace-2614" "namespace-3308" "namespace-3309" "namespace-3315") :spec-correct "namespace-fixup-invented-prefix"
-     "Hand (internal record plan-0659): the prefix namespace fixup invents is ns1 or p_1 where the expected has ns0 or p_0; XSLT 3.0 §5.7.3 Namespace Fixup leaves the prefix to the processor, and the case declares no ignore-prefixes")
-    (:xslt30 "namespace-alias" ("namespace-alias-1903") :spec-correct "namespace-fixup-invented-prefix"
-     "Hand (internal record plan-0659): the invented prefix is ns_1 where the expected has ns_0 (XSLT 3.0 §5.7.3 Namespace Fixup)")
-    (:xslt40 "namespace" ("namespace-1102" "namespace-2614" "namespace-3308" "namespace-3309" "namespace-3315") :spec-correct "namespace-fixup-invented-prefix"
-     "Hand (internal record plan-0659): the prefix namespace fixup invents is ns1 or p_1 where the expected has ns0 or p_0 (XSLT 3.0 §5.7.3 Namespace Fixup); no ignore-prefixes")
-    (:xslt40 "namespace-alias" ("namespace-alias-1903") :spec-correct "namespace-fixup-invented-prefix"
-     "Hand (internal record plan-0659): the invented prefix is ns_1 where the expected has ns_0 (XSLT 3.0 §5.7.3 Namespace Fixup)")
-    (:xslt40 "xml-version" ("xml-version-022") :spec-correct "namespace-fixup-invented-prefix"
-     "Hand (internal record plan-0659): the invented prefix is ns1 where the expected has ns0 (XSLT 3.0 §5.7.3 Namespace Fixup)")
+     "Hand (internal record of 2026-11-30): the renamed copy keeps p, the binding its old name's prefix had (XQUF 3.0 §8.1.11; F&O 4.0 fn:update the same, `which replaces an existing binding of that prefix'), decision of 2026-11-22 (internal record of 2026-11-22); the expected drops it")
+    ;; ---- internal record of 2026-11-30 (decision of 2026-11-29) classed 13 rows here
+    ;; namespace-fixup-invented-prefix: an invented prefix where the expected
+    ;; has Saxon's (namespace-1102, -2614, -3308, -3309, -3315 and
+    ;; namespace-alias-1903 in both XSLT corpora, xslt40's xml-version-022).
+    ;; Out, and the class with them, since internal record of 2026-12-07 (2026-12-07, from
+    ;; i420a): internal record of 2026-12-06's judge accepts the invented prefix as the
+    ;; processor's choice (XSLT 3.0 §5.7.3 Namespace Fixup), and all 13 pass
     ;; spec bug 5857's inherited default (namespace-2616, -3002, -3003 and
-    ;; -3004, in both corpora) passes since internal record plan-0750, and is no longer booked
-    ;; ---- internal record plan-0228 (decision 378): qt4tests 69636709's new failures, by
+    ;; -3004, in both corpora) passes since internal record of 2026-12-04, and is no longer booked
+    ;; ---- internal record of 2026-11-15 (decision of 2026-11-09): qt4tests 69636709's new failures, by
     ;; mechanism, ahead of any older row of the same set; the corpus-ahead
     ;; ones are the named +…-AHEAD-OF-TRACKED-BOOKINGS+ tables. fn/build-uri.xml's
     ;; fn-build-uri-020 / -023 (spec-correct build-uri-unc-option-dropped,
-    ;; internal record plan-0328) pass since internal record plan-0337 (decision 542) recognizes the dropped
+    ;; internal record of 2026-11-16) pass since internal record of 2026-11-16 (decision of 2026-11-16) recognizes the dropped
     ;; unc-path with no effect, and are no longer booked.
-    ;; fn/collation.xml's fn-collation-802 passes since internal record plan-0429 (decision
+    ;; fn/collation.xml's fn-collation-802 passes since internal record of 2026-11-23 (decision
     ;; 701: an undefined key written as given), and is no longer booked
     (:qt4 "fn/contains.xml" ("fn-contains-47") :gap "collation-uri-keys"
-     "Hand (internal record plan-0228): fn:collation with a node as the lang option")
-    (:qt4 "fn/csv-to-xml.xml" ("csv-to-xml-902") :gap "csv-quotes-in-unquoted-fields"
-     "Hand (internal record plan-0228): fn:csv-to-xml: PR2962 quoting inside unquoted fields")
+     "Hand (internal record of 2026-11-15): fn:collation with a node as the lang option")
+    ;; a quotation mark in an unquoted CSV field (csv-to-xml-902, parse-csv-112
+    ;; to -115 and -902, fo-test-fn-parse-csv-015) is read as it appears since
+    ;; internal record of 2026-12-04, and is no longer booked; nor is a select-columns index below
+    ;; one (parse-csv-912 and -913), an empty field since
     (:qt4 "fn/deep-equal.xml" ("deep-equal-40-function-items-061" "deep-equal-40-function-items-063" "deep-equal-40-function-items-078" "deep-equal-40-function-items-089" "deep-equal-40-function-items-090" "deep-equal-40-function-items-094" "deep-equal-40-function-items-095" "deep-equal-40-function-items-102" "deep-equal-40-function-items-106" "deep-equal-40-function-items-111" "deep-equal-40-functions-017") :gap "deep-equal-function-items"
-     "Hand (internal record plan-0228): fn:deep-equal over function items (PR2941; XPDY0002 for an absent captured focus)")
-    (:qt4 "fn/drop-while.xml" ("drop-while-014") :spec-correct "materialization-limit-xpdy0130"
-     "Hand (internal record plan-0228): fn:generate and fn:drop-while over more items or bytes than this engine's resource limit, which spec:xpath-40#id-kinds-of-errors “Kinds of Errors” provides for (XPDY0130)")
+     "Hand (internal record of 2026-11-15): fn:deep-equal over function items (PR2941; XPDY0002 for an absent captured focus)")
+    (:qt4 "fn/xml-to-json.xml" ("xml-to-json-065") :spec-correct "xml-to-json-escaped-on-map"
+     "internal record of 2026-12-10 (decision of 2026-12-09): as its QT3 twin — FOJS0006 for `escaped' on a map, which spec:fn-40's schema for the XML representation of JSON gives mapType no attribute for (`<xs:anyAttribute processContents=\"skip\" namespace=\"##other\"/>' only)")
+    ;; fn/drop-while.xml's drop-while-014 and fn/generate.xml's six rows of
+    ;; materialization-limit-xpdy0130 retired by internal record of 2026-12-10 (decision of 2026-12-09):
+    ;; their XPDY0130 is an accepted answer (+QT-ACCEPTED-ANSWERS+)
     (:qt4 "fn/duration-to-seconds.xml" ("duration-to-seconds-014" "duration-to-seconds-016") :gap "duration-to-seconds-relabel"
-     "Hand (internal record plan-0228): fn:duration-to-seconds of a relabelled xs:duration (issue 469)")
+     "Hand (internal record of 2026-11-15): fn:duration-to-seconds of a relabelled xs:duration (issue 469)")
     ;; fn/element-to-map.xml's and fn/map-to-element.xml's 82 rows of
-    ;; map-element-conversion-draft-changes retired by internal record plan-0315 (decision
+    ;; map-element-conversion-draft-changes retired by internal record of 2026-11-15 (decision
     ;; 504): each passes on the draft of 28 October 2026's escape-names,
     ;; closed plan records, key roles and candidate layouts
-    (:qt4 "fn/format-date.xml" ("format-date-011" "format-date-en142") :gap "format-date-week-and-year"
-     "Hand (internal record plan-0228): format-date's week numbering and the year -0055 (56 BC: XSD 1.1 has a year zero)")
-    (:qt4 "fn/format-dateTime.xml" ("format-dateTime-en141") :gap "format-date-week-and-year"
-     "Hand (internal record plan-0228): the year -0055 (56 BC)")
+    (:qt4 "fn/format-date.xml" ("format-date-011") :gap "format-date-week-and-year"
+     "Hand (internal record of 2026-11-15): format-date's week numbering (the year -0055, 56 BC, passes since internal record of 2026-12-04)")
+    ;; fn/format-dateTime.xml's format-dateTime-en141 passes since internal record of 2026-12-04:
+    ;; -0055 is 56 BC
     (:qt4 "fn/function-lookup.xml" ("fn-function-lookup-902") :gap "deep-equal-function-items"
-     "Hand (internal record plan-0228): fn:function-lookup's captured absent focus (PR2941)")
-    (:qt4 "fn/generate.xml" ("generate-02" "generate-03" "generate-13" "generate-14" "generate-15" "generate-16") :spec-correct "materialization-limit-xpdy0130"
-     "Hand (internal record plan-0228): fn:generate and fn:drop-while over more items or bytes than this engine's resource limit, which spec:xpath-40#id-kinds-of-errors “Kinds of Errors” provides for (XPDY0130)")
+     "Hand (internal record of 2026-11-15): fn:function-lookup's captured absent focus (PR2941)")
     (:qt4 "fn/invisible-xml.xml" ("invisible-xml-008" "invisible-xml-009" "invisible-xml-010" "invisible-xml-011") :gap "fn-location-invisible-xml-not-built"
-     "Hand (internal record plan-0228): fn:invisible-xml is not built")
-    ;; ---- internal record plan-0316 (decision 504): internal record plan-0228's 27, 15 un-booked (the
+     "Hand (internal record of 2026-11-15): fn:invisible-xml is not built")
+    ;; ---- internal record of 2026-11-15 (decision of 2026-11-10): internal record of 2026-11-15's 27, 15 un-booked (the
     ;; trust door both ways, the option and coercion conversions,
     ;; unparsed-binary's refusal), the 12 left re-booked by mechanism
-    ;; internal record plan-0316's rows for 022a, 524, 525, 551, 552, 553, 561, 572, 580,
-    ;; 921 and 940 retired by internal record plan-0324 (decisions 518-520): each passes
+    ;; internal record of 2026-11-15's rows for 022a, 524, 525, 551, 552, 553, 561, 572, 580,
+    ;; 921 and 940 retired by internal record of 2026-11-15 (decisions 518-520): each passes
     (:qt4 "fn/load-xquery-module.xml" ("fn-load-xquery-module-035" "fn-load-xquery-module-036" "fn-load-xquery-module-037" "fn-load-xquery-module-empty") :spec-correct "untrusted-module-file-refused-520"
-     "Hand (internal record plan-0324, decision 520): an untrusted loaded module reaches a module FILE through the host's module locations — 035-037 load a further module, -empty imports one, as 022a does — and is refused, FODC0016. 022a was changed on 2026-11-13 to expect exactly that (`the loaded module is untrusted, so it cannot load further modules'); these four were not. spec:xquery-40#id-security-resources “External Resources and Security” lists `Static inclusion of code using import module' and `Dynamic inclusion and execution of external code using the functions transform and load-xquery-module' among the external resources untrusted code may not reach")
-    ;; internal record plan-0316's row for 592 (xinclude-refused-before-trust-78) retired
-    ;; by internal record plan-0542 (decision 894): the xinclude option expands through a
+     "Hand (internal record of 2026-11-15, decision of 2026-11-15): an untrusted loaded module reaches a module FILE through the host's module locations — 035-037 load a further module, -empty imports one, as 022a does — and is refused, FODC0016. 022a was changed on 2026-11-13 to expect exactly that (`the loaded module is untrusted, so it cannot load further modules'); these four were not. spec:xquery-40#id-security-resources “External Resources and Security” lists `Static inclusion of code using import module' and `Dynamic inclusion and execution of external code using the functions transform and load-xquery-module' among the external resources untrusted code may not reach")
+    ;; internal record of 2026-11-15's row for 592 (xinclude-refused-before-trust-78) retired
+    ;; by internal record of 2026-11-26 (decision of 2026-11-25): the xinclude option expands through a
     ;; processor that asks the calling code's trust, and 592 passes FODC0016
     (:qt4 "fn/location.xml" ("fn-location-001" "fn-location-002" "fn-location-003" "fn-location-004" "fn-location-005") :gap "fn-location-invisible-xml-not-built"
-     "Hand (internal record plan-0228): fn:location is not built")
+     "Hand (internal record of 2026-11-15): fn:location is not built")
     (:qt4 "fn/matches.xml" ("caselessmatch16" "caselessmatch18" "caselessmatch19" "caselessmatch20" "fn-matches-70" "fn-matches-71" "matches-40-010") :gap "caseless-matching"
-     "Hand (internal record plan-0228): caseless regular-expression matching (flag i) on the cases the corpus changed on 2026-10-01")
+     "Hand (internal record of 2026-11-15): caseless regular-expression matching (flag i) on the cases the corpus changed on 2026-10-01")
     (:qt4 "fn/op.xml" ("fn-op-but-with-001" "fn-op-but-with-002") :gap "op-but-with"
-     "Hand (internal record plan-0228): fn:op does not know the `but with' operator")
-    (:qt4 "fn/parse-csv.xml" ("parse-csv-112" "parse-csv-113" "parse-csv-114" "parse-csv-115" "parse-csv-902") :gap "csv-quotes-in-unquoted-fields"
-     "Hand (internal record plan-0748): spec:fn-40#csv-field-quoting “Field quoting”: `In an unquoted field, the quote character has no special meaning and is returned as it appears' (PR2962)")
-    (:qt4 "fn/parse-csv.xml" ("parse-csv-912" "parse-csv-913") :gap "csv-select-columns-out-of-range"
-     "Hand (internal record plan-0748): issue 2849: a select-columns index that names no column gives an empty field")
+     "Hand (internal record of 2026-11-15): fn:op does not know the `but with' operator")
     (:qt4 "fn/parse-QName.xml" ("parse-qname-101") :gap "parse-qname-unbound"
-     "Hand (internal record plan-0228): fn:parse-QName of an unbound prefix")
+     "Hand (internal record of 2026-11-15): fn:parse-QName of an unbound prefix")
     (:qt4 "fn/resolve-uri.xml" ("fn-resolve-uri-50") :gap "resolve-uri-forg0002"
-     "Hand (internal record plan-0228): fn:resolve-uri's FORG0002 for an invalid base")
-    ;; serialize-html-008 and -009 pass since internal record plan-0429 (decision 701)
+     "Hand (internal record of 2026-11-15): fn:resolve-uri's FORG0002 for an invalid base")
+    ;; serialize-html-008 and -009 pass since internal record of 2026-11-23 (decision of 2026-11-15)
     ;; serialize-csv-006 and -007, Serialization-csv-24, -27 and -30 to -33, the
     ;; composite casts and castables of a JNode, PathExpr-J-479 and
-    ;; CastableAs666a and 668a pass since internal record plan-0748 S3 (TEST-PLAN-0748-
+    ;; CastableAs666a and 668a pass since internal record of 2026-12-04 S3 (TEST-PLAN-0748-
     ;; COMPOSITE-CAST), and are no longer booked
     (:qt4 "fn/serialize.xml" ("serialize-xml-165") :spec-correct "serializer-cr-reference"
-     "Hand (internal record plan-0748): &#13; where the case expects &#xD;, as Serialization-xml-26: a character reference's spelling is free (read by internal record plan-0727; a gap of the CSV method's until internal record plan-0748)")
-    (:qt4 "fn/system-properties.xml" ("fn-system-properties-supports-binary-library" "fn-system-properties-supports-dtd-attribute-typing" "fn-system-properties-supports-file-library" "fn-system-properties-supports-invisible-xml") :gap "system-properties-supports"
-     "Hand (internal record plan-0228): fn:system-properties' supports-* answers for invisible-xml, the binary and file libraries, dtd attribute typing (xinclude's passes since internal record plan-0542, decision 894)")
+     "Hand (internal record of 2026-12-04): &#13; where the case expects &#xD;, as Serialization-xml-26: a character reference's spelling is free (read by internal record of 2026-12-03; a gap of the CSV method's until internal record of 2026-12-04)")
+    (:qt4 "fn/system-properties.xml" ("fn-system-properties-supports-invisible-xml") :gap "system-properties-supports"
+     "Hand (internal record of 2026-11-15): fn:system-properties' supports-invisible-xml answer, for a function this engine does not have (xinclude's passes since internal record of 2026-11-26, decision of 2026-11-25; the binary and file libraries' and dtd attribute typing's since internal record of 2026-12-04)")
     (:qt4 "fn/transform.xml" ("fn-transform-405" "fn-transform-93" "fn-transform-94") :gap "transform-initial-template-mode"
-     "Hand (internal record plan-0228): fn:transform's xsl:initial-template and unnamed-mode defaults")
-    ;; fn/trim-space.xml's trim-space-038 to -040 pass since internal record plan-0429
-    ;; (decision 701: the tracked draft's FOTY0014), and are no longer booked
-    (:qt4 "fn/type-of.xml" ("type-of-206" "type-of-207" "type-of-208" "type-of-209") :gap "type-of-record-names"
-     "Hand (internal record plan-0228): fn:type-of does not name a labeled record type (record(Q{…}name))")
+     "Hand (internal record of 2026-11-15): fn:transform's xsl:initial-template and unnamed-mode defaults")
+    ;; fn/trim-space.xml's trim-space-038 to -040 pass since internal record of 2026-11-23
+    ;; (decision of 2026-11-15: the tracked draft's FOTY0014), and are no longer booked
+    ;; fn/type-of.xml's type-of-206 to -209 pass since internal record of 2026-12-04: fn:type-of
+    ;; names a record's label
     (:qt4 "fn/update.xml" ("fn-update-mixed-009") :gap "fn-update-mixed-trees"
-     "Hand (internal record plan-0228): fn:update over a mixed XNode / JNode tree")
+     "Hand (internal record of 2026-11-15): fn:update over a mixed XNode / JNode tree")
     (:qt4 "fn/uri-collection.xml" ("uri-collection-011" "uri-collection-012" "uri-collection-013") :gap "uri-collection-sources"
-     "Hand (internal record plan-0228): fn:uri-collection over the corpus's named collection and its FORX0002")
+     "Hand (internal record of 2026-11-15): fn:uri-collection over the corpus's named collection and its FORX0002")
     (:qt4 "prod/AxisStep.J.xml" ("JAxes-296") :gap "jnode-paths"
-     "Hand (internal record plan-0228): a JNode axis step's syntax")
-    (:qt4 "prod/CastableExpr.xml" ("CastableAs653b" "CastableAs654b") :gap "cast-number-to-pattern-type"
-     "Hand (internal record plan-0748): a number cast to a type derived from xs:decimal by a pattern is matched by its XSD 1.1 canonical form (XSD 1.1 Part 2 §3.3.3 decimal), no composite type's (cast-composite-types until then)")
+     "Hand (internal record of 2026-11-15): a JNode axis step's syntax")
+    ;; prod/CastableExpr.xml's CastableAs653b and 654b pass since internal record of 2026-12-04: a
+    ;; number cast to a pattern type is matched by its canonical form
     ;; castable-record-906, cast-record-906 and K-SeqExprCast-9b pass since
-    ;; internal record plan-0429 (decision 701: XPST0051 for a cast target naming nothing
+    ;; internal record of 2026-11-23 (decision of 2026-11-15: XPST0051 for a cast target naming nothing
     ;; under 4.0, judged before the operand), and are no longer booked
     (:qt4 "prod/ContextValueDecl.xml" ("contextValueDecl-013") :gap "context-value-decl"
-     "Hand (internal record plan-0228): a context value declaration's XPST0017")
+     "Hand (internal record of 2026-11-15): a context value declaration's XPST0017")
     ;; copy-namespaces-decl-001, -002 and Constr-inscope-24
-    ;; (gap/copy-namespaces-inscope) pass since internal record plan-0631 (decision 1063: an
+    ;; (gap/copy-namespaces-inscope) pass since internal record of 2026-11-29 (decision of 2026-11-28: an
     ;; enclosed expression's element constructor is copied under the
     ;; copy-namespaces mode), and are no longer booked
-    ;; K2-DefaultNamespaceProlog-12b passes since internal record plan-0429 (decision 701:
+    ;; K2-DefaultNamespaceProlog-12b passes since internal record of 2026-11-23 (decision of 2026-11-15:
     ;; XPST0051 for a cast target naming nothing under 4.0)
-    (:qt4 "prod/DefaultNamespaceDecl.xml" ("default-namespace-40-16" "default-namespace-40-18") :gap "default-namespace-40"
-     "Hand (internal record plan-0228): XQuery 4.0's default namespace declarations (##any, fn:default-namespace answers)")
+    ;; prod/DefaultNamespaceDecl.xml's default-namespace-40-16 and -18 pass
+    ;; since internal record of 2026-12-04: under ##any a constructed element is in no namespace,
+    ;; and element(N) is element(*:N)
     (:qt4 "prod/NamedRecordTypeDecl.xml" ("recordTypeDecl-029" "recordTypeDecl-032" "recordTypeDecl-110" "recordTypeDecl-129") :gap "record-declaration-errors"
-     "Hand (internal record plan-0228): a named record declaration's errors (XQST0146, XQST0106, XQST0045, XPDY0002) and subtyping; recordTypeDecl-120 (labeled record types in different modules are different types) passes since internal record plan-0324 (decision 520)")
+     "Hand (internal record of 2026-11-15): a named record declaration's errors (XQST0146, XQST0106, XQST0045, XPDY0002) and subtyping; recordTypeDecl-120 (labeled record types in different modules are different types) passes since internal record of 2026-11-15 (decision of 2026-11-15)")
     (:qt4 "prod/PathExpr.xml" ("PathExpr-30") :gap "path-expr-xpty0004"
-     "Hand (internal record plan-0228): a path whose step yields a non-node, XPTY0004")
+     "Hand (internal record of 2026-11-15): a path whose step yields a non-node, XPTY0004")
     (:qt4 "prod/PathExpr.J.xml" ("PathExpr-J-422") :gap "jnode-paths"
-     "Hand (internal record plan-0228): JNode path steps: the absent context")
+     "Hand (internal record of 2026-11-15): JNode path steps: the absent context")
     (:qt4 "prod/SequenceType.xml" ("sequence-type-61") :gap "jnode-paths"
-     "Hand (internal record plan-0228): a QName literal as a JNode type's key")
-    ;; internal record plan-0480's two ren-003 rows (cause
+     "Hand (internal record of 2026-11-15): a QName literal as a JNode type's key")
+    ;; internal record of 2026-11-23's two ren-003 rows (cause
     ;; schema-element-substitution-default-namespace) retired with their
-    ;; cause by internal record plan-0481 (decision 812): both pass
-    (:qt4 "misc/HigherOrderFunctions.xml" ("xqhof48") :gap "hof-coercion"
-     "Hand (internal record plan-0228): a higher-order coercion the corpus expects to fail XPTY0004")
+    ;; cause by internal record of 2026-11-24 (decision of 2026-11-23): both pass
+    ;; misc/HigherOrderFunctions.xml's xqhof48 passes since internal record of 2026-12-04: a
+    ;; matching map coerced to a function type is wrapped
     (:qt4 "misc/JMESPathTestSuite.xml" ("JMESPath-functions-1-142" "JMESPath-functions-1-95") :gap "jmespath-functions"
-     "Hand (internal record plan-0228): two JMESPath function cases: number formatting and a sort of JNodes")
+     "Hand (internal record of 2026-11-15): two JMESPath function cases: number formatting and a sort of JNodes")
     (:qt4 "ser/method-adaptive.xml" ("Serialization-adaptive-37a") :gap "adaptive-datetimestamp"
-     "Hand (internal record plan-0228): the adaptive method's xs:dateTimeStamp (PR2522, PR2981)")
+     "Hand (internal record of 2026-11-15): the adaptive method's xs:dateTimeStamp (PR2522, PR2981)")
     (:qt4 "ser/method-csv.xml" ("Serialization-csv-916") :gap "json-node-method-csv"
-     "Hand (internal record plan-0748): json-node-output-method csv is SEPM0016, and is not refused")
-    (:qt4 "ser/method-html.xml" ("Serialization-html-64" "Serialization-html-65") :gap "html5-serialization"
-     "Hand (internal record plan-0228): HTML5 serialization of basefont and the meta charset")
-    (:qt4 "ser/method-xhtml.xml" ("Serialization-xhtml-76") :gap "html5-serialization"
-     "Hand (internal record plan-0228): XHTML5 serialization of the meta charset")
+     "Hand (internal record of 2026-12-04): json-node-output-method csv is SEPM0016, and is not refused")
+    ;; ser/method-html.xml's Serialization-html-64 and -65 and
+    ;; ser/method-xhtml.xml's Serialization-xhtml-76 pass since internal record of 2026-12-04: the
+    ;; html method's requested version is 5.0 by default, and no newline
+    ;; follows the DOCTYPE unless indenting (the meta charset was right)
     (:qt4 "app/Demos.xml" ("calculator") :gap "record-declaration-errors"
-     "Hand (internal record plan-0228): a recursive item type the engine refuses as XQST0140")
+     "Hand (internal record of 2026-11-15): a recursive item type the engine refuses as XQST0140")
     ;; fo-test-fn-element-to-map-010 and fo-test-fn-map-to-element-007, the
-    ;; escape-names examples, retired by internal record plan-0315: each passes
-    (:qt4 "app/fo-spec-examples.xml" ("fo-test-fn-parse-csv-015") :gap "csv-quotes-in-unquoted-fields"
-     "Hand (internal record plan-0748): the draft's own example of parse-csv-112")
+    ;; escape-names examples, retired by internal record of 2026-11-15: each passes
     (:qt4 "app/fo-spec-examples.xml" ("fo-test-fn-invisible-xml-001" "fo-test-fn-invisible-xml-002" "fo-test-fn-invisible-xml-003") :gap "fn-location-invisible-xml-not-built"
-     "Hand (internal record plan-0748): fn:invisible-xml is not built")
+     "Hand (internal record of 2026-12-04): fn:invisible-xml is not built")
     ;; the five that reach outside the sandpit are the sandbox's row's since
-    ;; internal record plan-0748
+    ;; internal record of 2026-12-04
     (:qt4 "file/file.xml" ("EXPath-file-append3-010" "EXPath-file-appendText3-002" "EXPath-file-appendTextLines3-010" "EXPath-file-appendTextLines3-011" "EXPath-file-move-011" "EXPath-file-resolvePath-010" "EXPath-file-resolvePath-014" "EXPath-file-writeTextLines3-010") :gap "expath-file-40-20261027"
-     "Hand (internal record plan-0228): EXPath File 4.0 changes of 2026-10-27 (PR3002: append and write with options, resolve-path, move)")
-    ;; internal record plan-0306 S2 (decisions 501, 502): qt4tests' XQuery Update cases of
-    ;; 2026-11-10 (Christian Gruen), booked by internal record plan-0228 as one ambiguous
+     "Hand (internal record of 2026-11-15): EXPath File 4.0 changes of 2026-10-27 (PR3002: append and write with options, resolve-path, move)")
+    ;; internal record of 2026-11-15 S2 (decisions of 2026-11-15, 2026-11-10): qt4tests' XQuery Update cases of
+    ;; 2026-11-10 (Christian Gruen), booked by internal record of 2026-11-15 as one ambiguous
     ;; gap for want of an XQUF text, each judged against the tracked XQUF
-    ;; 3.0 Note (specs/xquery-update-30-note20170124.xml; internal record plan-0306/
+    ;; 3.0 Note (specs/xquery-update-30-note20170124.xml; internal record of 2026-11-15/
     ;; s2-upd-judged.tsv): 24 expect category rules the Note drops
     ;; (+XQUF-10-CATEGORY-RULE-BOOKINGS+, spec-correct), 26 are engine gaps
     ;; by mechanism below, 4 the harness's. Its three upd/TryCatchExpression
     ;; rows (xquf30-updating-catch-clause, xquf30-try-discards-pending-updates,
-    ;; xquf30-try-compatibility-check; 14 cases) retired by internal record plan-0331: each
+    ;; xquf30-try-compatibility-check; 14 cases) retired by internal record of 2026-11-16: each
     ;; passes (TEST-PLAN-0331-XQUF-TRY-CATCH). The other seven rows
     ;; (xquf30-partial-application-simple, xquf30-fn-put-references,
     ;; xquf30-copy-new-identity, xquf30-dynamic-call-one-function,
     ;; xquf30-apply-updates-text-merge, xquf30-insert-adjacent-text-crash,
-    ;; xquf30-rename-namespace-conflict; 12 cases) retired by internal record plan-0332: each
+    ;; xquf30-rename-namespace-conflict; 12 cases) retired by internal record of 2026-11-16: each
     ;; passes (TEST-PLAN-0332-XQUF-REST). The harness's three rows
     ;; (qt4-assertion-xquery-constructors: an assertion holding XQuery
     ;; constructors, which the QT4 driver evaluated as XPath; 5 cases)
-    ;; retired by internal record plan-0432: an XQuery case's assertion is read in its
+    ;; retired by internal record of 2026-11-21: an XQuery case's assertion is read in its
     ;; language (QT3-ASSERTION-EXPRESSION-VALUE), and each passes
     ;; (TEST-PLAN-0432-ASSERTION-LANGUAGE)
     ;; ---- QT4 (test/qt4-gate.sexp), the rows with hand-written text
@@ -386,7 +410,7 @@
                            "EXPath-file-createTempDir-004" "EXPath-file-createTempFile-001"
                            "EXPath-file-createTempFile-003" "EXPath-file-pathToNative-002"
                            "EXPath-file-pathToNative-004" "EXPath-file-resolvePath-002"
-                           ;; internal record plan-0748: each FODC0016 for /tmp, as -001 is, and
+                           ;; internal record of 2026-12-04: each FODC0016 for /tmp, as -001 is, and
                            ;; list-roots answering the sandpit's root for `/'
                            "EXPath-file-createTempFile-004" "EXPath-file-createTempDir-005"
                            "EXPath-file-createTempDir-006" "EXPath-file-createTempDir-007"
@@ -396,35 +420,39 @@
     ;; ---- XSLT 4.0 (test/xslt40-gate.sexp), the re-booked rows
     (:xslt40 "use-when" ("use-when-4003") :gap "xpath40-declare-namespace-prologue"
      "re-booked X43a: this XPath parser does not read XPath 4.0's `declare namespace' prologue")
-    (:xslt40 "use-when" ("use-when-4001") :gap "parse-html-node-argument"
-     "re-booked X43a: fn:parse-html handed a node, XPTY0004 — not arbitrated in the reason")
-    ;; internal record plan-0045 S4 (2026-10-29): -4012 reclassified from :gap "dtd-validation"
+    ;; use-when-4001 (parse-html-node-argument) retired by internal record of 2026-12-10 (decision
+    ;; 2355): it passes since internal record of 2026-11-09 S3 (test/xslt40-gate.sexp's use-when
+    ;; reason), so it was no ambiguity — XPath 4.0's coercion decides
+    ;; internal record of 2026-10-29 S4 (2026-10-29): -4012 reclassified from :gap "dtd-validation"
     (:xslt40 "document" ("document-4012") :corpus "corpus-missing-source-file"
-     "internal record plan-0045 S4: document(\"bib-invalid.xml\", {'dtd-validation':true()}) names a file the corpus does not ship (only document-4001.xsl mentions it), so retrieval fails, FODC0002; the FODC0016 it expects needs the document read: spec:fn-40#func-doc “fn:doc” `if external resources are required (for example, external entities) that are not available because the trust-external option is not set to true'")
+     "internal record of 2026-10-29 S4: document(\"bib-invalid.xml\", {'dtd-validation':true()}) names a file the corpus does not ship (only document-4001.xsl mentions it), so retrieval fails, FODC0002; the FODC0016 it expects needs the document read: spec:fn-40#func-doc “fn:doc” `if external resources are required (for example, external entities) that are not available because the trust-external option is not set to true'")
     (:xslt40 "document" ("document-4045") :spec-correct "copy-of-strict-no-schema-xtte1512"
      "re-booked X44a: XTTE1512 as the draft's xsl:copy-of gives")
     ;; -4065's row (:gap "use-xsi-schema-location") left 2026-10-29: it
-    ;; passes since internal record plan-0047 S5 (fn:document's xsi: request through
+    ;; passes since internal record of 2026-10-29 S5 (fn:document's xsi: request through
     ;; fn:doc's validation)
-    ;; internal record plan-0045 S4 (2026-10-29): -4066 arbitrated, from :gap "doc-strict-validation-unarbitrated"
+    ;; internal record of 2026-10-29 S4 (2026-10-29): -4066 arbitrated, from :gap "doc-strict-validation-unarbitrated"
     (:xslt40 "document" ("document-4066") :spec-correct "xsi-schema-location-false-ignored"
-     "internal record plan-0045 S4: strict validation with use-xsi-schema-location false, the stylesheet importing bib.xsd; spec:fn-40#func-doc “fn:doc”: xsd-validation uses `the schema definitions present in the static context', and false means `Any xsi:schemaLocation and xsi:noNamespaceSchemaLocation attributes in the document are ignored' — so the bib element is valid and the result is its type, as the engine gives; the case expects FODC0002, which no option rule raises")
+     "internal record of 2026-10-29 S4: strict validation with use-xsi-schema-location false, the stylesheet importing bib.xsd; spec:fn-40#func-doc “fn:doc”: xsd-validation uses `the schema definitions present in the static context', and false means `Any xsi:schemaLocation and xsi:noNamespaceSchemaLocation attributes in the document are ignored' — so the bib element is valid and the result is its type, as the engine gives; the case expects FODC0002, which no option rule raises")
     (:xslt40 "document" ("document-4067") :corpus "catalogue-contradicts-own-result"
      "re-booked X44a: the catalogue asserts what its stylesheet's own result block contradicts")
     (:xslt40 "array" ("array-013" "array-015" "array-020" "array-022") :corpus "array-members-value-map"
      "re-booked X42: an earlier draft's array:members map shape (spec:fn-40#func-array-members “array:members”)")
     (:xslt40 "array" ("array-017") :spec-correct "xtte4060-code"
      "re-booked X42: expects XTDE4060 where the draft defines only XTTE4060")
-    (:xslt40 "array" ("array-024") :gap "xslt40-type-patterns"
-     "re-booked X42: XSLT 4.0 type patterns (~array(…)) not implemented")
-    ;; internal record plan-0047 S9 (2026-10-29): from the set's `unexplained' gap — its
+    ;; array-024's row (:gap "xslt40-type-patterns") left with internal record of 2026-12-11 (decision
+    ;; 2395): it passes under reading D, the default
+    ;; internal record of 2026-10-29 S9 (2026-10-29): from the set's `unexplained' gap — its
     ;; pattern type(item())[. lt 20] does not parse (XPST0003), array-024's cause
     (:xslt40 "next-match" ("next-match-404") :gap "xslt40-type-patterns"
-     "internal record plan-0047 S9: XSLT 4.0 type patterns (type(item())) not implemented")
-    (:xslt40 "array" ("array-025" "array-026") :decided-scope "processor-version-decision"
-     "re-booked X42: version=\"3.0\" stylesheets naming 4.0 instructions; David 2026-10-14")
+     "internal record of 2026-10-29 S9: XSLT 4.0 type patterns (type(item())) not implemented")
+    ;; internal record of 2026-12-11 (decision of 2026-12-11): array-026 and text-008 pass under reading D, the
+    ;; default; array-025 and text-007 still fail under it, their cause there not yet
+    ;; classified (as the 55 rows of +INTEL-X6-VERSION-BOOKINGS+)
+    (:xslt40 "array" ("array-025") :decided-scope "processor-version-decision"
+     "re-booked X42: version=\"3.0\" stylesheets naming 4.0 instructions; David 2026-10-14; still failing under reading D, the default since decision of 2026-12-11")
     (:xslt40 "text" :all :decided-scope "processor-version-decision"
-     "re-booked X42a: version=\"1.0\" on the xsl:text is honoured (David, 2026-10-14)")
+     "re-booked X42a: version=\"1.0\" on the xsl:text is honoured (David, 2026-10-14); text-007 still fails under reading D, the default since decision of 2026-12-11")
     (:xslt40 "xsl-record" :all :corpus "xsl-record-not-in-draft"
      "re-booked X42c: xsl:record, which the tracked XSLT 4.0 draft does not define")
     (:xslt40 "record" ("record-003" "record-005") :spec-correct "record-coercion-extra-key"
@@ -436,17 +464,17 @@
     (:xslt40 "record" ("record-023") :gap "xsl-record-type"
      "re-booked X44b: xsl:record-type not implemented")
     ;; ---- QT3: *QT3-XQUERY-BAND-BOOKED* and +QT3-MISC-BOOKED+
-    (:qt3 "prod/InstanceofExpr.xml" ("instanceof117") :spec-correct "any-of-several-errors"
-     "XQuery 3.1 §2.3.1: `any non-empty subset of these errors may be reported'")
-    (:qt3 "misc/CombinedErrorCodes.xml" ("XPTY0019_3") :spec-correct "any-of-several-errors"
-     "XQuery 3.1 §2.3.1, as instanceof117")
-    (:qt3 "fn/xml-to-json.xml" ("xml-to-json-065") :gap "xml-to-json-escaped-on-map"
-     "FOJS0006 for `escaped' on a map: `A SPEC QUESTION … Which text governs is a design call' — ambiguous")
+    ;; instanceof117 and XPTY0019_3 (any-of-several-errors) retired by
+    ;; internal record of 2026-12-10 (decision of 2026-12-09): accepted answers (+QT-ACCEPTED-ANSWERS+)
+    ;; internal record of 2026-12-10 (decision of 2026-12-09): booked spec-correct, from the gap the
+    ;; ambiguity list held; its QT4 twin with the QT4 hand rows
+    (:qt3 "fn/xml-to-json.xml" ("xml-to-json-065") :spec-correct "xml-to-json-escaped-on-map"
+     "internal record of 2026-12-10 (decision of 2026-12-09): FOJS0006 for `escaped' on a map. F&O 3.1 C.2 (and the F&O 4.0 schema, unchanged) declares mapType's attributes as `<xs:anyAttribute processContents=\"skip\" namespace=\"##other\"/>' only, and spec:fn-31#func-xml-to-json says `A dynamic error is raised [err:FOJS0006] if the value of $input is … not valid according to the schema for the XML representation of JSON'; the case cites WG bugs 29917 and 30077, which reached neither schema")
     (:qt3 "fn/transform.xml" ("fn-transform-27") :environment "clock-whole-second"
      "+QT3-MISC-BOOKED+, unstable: F&O 3.1 §15.3, the instant is implementation-dependent")
     ;; skipped, its assertion not evaluable (CASE-CAUSE's :ASSERTION arm)
     (:qt3 "fn/transform.xml" ("fn-transform-43") :corpus "assertion-parses-empty-result"
-     "internal record plan-0748: the last assertion parses each result document as XML, and the principal one is an XML declaration alone, so it raises FODC0006; QT4 corrected its copy (2026-10-17, `skip result documents without content'), which passes")
+     "internal record of 2026-12-04: the last assertion parses each result document as XML, and the principal one is an XML declaration alone, so it raises FODC0006; QT4 corrected its copy (2026-10-17, `skip result documents without content'), which passes")
     (:qt3 "app/Walmsley.xml" ("d1e74610") :corpus "assert-xml-whitespace"
      "+QT3-MISC-BOOKED+: four sorted elements cannot produce the expected trailing whitespace")
     ;; ---- XSLT 3.0: *XSLT30-CEILING-CASES*
@@ -454,41 +482,69 @@
      "XTTE0590 before mandatory-ness is judged")
     (:xslt30 "extension-functions" ("extension-functions-0105") :spec-correct "reserved-namespace-prefix-xtse0085"
      "a prefix bound to a reserved namespace is XTSE0085")
+    ;; internal record of 2026-12-10 (decision of 2026-12-10, R014: XSLT 2.0's XTTE0600, which 3.0 dropped)
+    (:xslt30 "error" ("error-0600a") :spec-correct "param-default-supplied-value-xtte0590"
+     "spec:xslt-30#parameter-type “The Required Type of a Parameter”: `If no value was supplied by the caller, and if the parameter is not mandatory, then the default value is used as the supplied value', and [ERR XTTE0590] `It is a type error if the conversion of the supplied value of a parameter to its required type fails'; the case expects XSLT 2.0's XTTE0600, which 3.0 does not define (internal record of 2026-12-10)")
+    ;; internal record of 2026-12-10 (decision of 2026-12-10, David: `R059 follow the spec as recommended')
+    (:xslt30 "override" ("override-f-020") :spec-correct "override-homonym-xtse3055"
+     "spec:xslt-30#package-overriding-components “Overriding Components from a Used Package” [ERR XTSE3055]: `It is a static error if a component declaration appearing as a child of xsl:override is homonymous with any other declaration in the using package, regardless of import precedence'; the case's overriding p:f and its own top-level p:f are that pair, and it accepts only XTSE0770 or XTSE3050 (internal record of 2026-12-10)")
+    ;; internal record of 2026-12-11 (decision of 2026-12-11, `XTSE0720 agree': XSLT 2.0's static XTSE0720, which 3.0 replaced)
+    (:xslt30 "error" ("error-0720a" "error-0720b" "error-0720c" "error-0720d") :spec-correct "attribute-set-cycle-on-evaluation-xtde0640"
+     "spec:xslt-30#circularity “Circular Definitions”: `any requirement to evaluate an attribute set in the course of its own evaluation is considered an error', its Note `In previous versions of this specification, self-reference among attribute sets was defined as a static error', and [ERR XTDE0640] `In general, a circularity in a stylesheet is a dynamic error'; each case evaluates a set that uses itself and expects XSLT 2.0's XTSE0720, which 3.0 does not define (internal record of 2026-12-11)")
+    ;; internal record of 2026-12-10 (decision of 2026-12-10, David: `R013 follow the spec over the test')
+    (:xslt30 "evaluate" ("evaluate-042") :spec-correct "evaluate-target-static-error-xtde3160"
+     "spec:xslt-30#dynamic-xpath “Dynamic XPath Evaluation” [ERR XTDE3160]: `It is a dynamic error if the target expression is not a valid expression (that is, if a static error occurs when analyzing the string according to the rules of the XPath specification)'; the target's undeclared $p2 is XPath's static error XPST0008, which the case expects (internal record of 2026-12-10)")
     (:xslt30 "package" ("package-021err") :spec-correct "any-of-several-errors"
      "XSLT 3.0 §2.14: `It is implementation-dependent which of the several errors is signaled'")
     (:xslt30 "expose" ("expose-927") :corpus "suite-inconsistent-names-wildcard"
      "the suite is inconsistent with strip-space-002")
-    (:xslt30 "static" ("static-027") :gap "spec-unclear-per-test"
-     "the test says the spec is unclear — ambiguous")
-    (:xslt30 "type-functions" ("type-functions-0503") :gap "spec-unclear-per-test"
-     "the test says the spec is unclear — ambiguous")
-    (:xslt30 "strip-space" ("strip-space-009") :gap "spec-unclear-per-test"
-     "the test says the spec is unclear — ambiguous")
-    (:xslt30 "sf-reverse" ("sf-reverse-001") :gap "streamed-result-order"
-     "arbitrated against Saxon-EE streaming — the reason does not say who is right")
+    ;; static-027 out at internal record of 2026-12-10 (decision of 2026-12-10): it passes, q=11 — a
+    ;; static expression binds only among the static declarations before it
+    (:xslt30 "strip-space" ("strip-space-009") :gap "strip-space-under-assertion"
+     "internal record of 2026-12-10 (decision of 2026-12-09): the letter strips (spec:xslt-30#strip: a whitespace text node is preserved only by the preserving names or xml:space, `Otherwise, the whitespace text node is stripped'), and the engine strips; the case wants it kept under an ancestor whose type has an XSD 1.1 assertion, which the simple-content rule's stated purpose (`stripping a whitespace text node from an element with simple content could make the element invalid') points towards — letter against purpose, kind (e), for David")
+    ;; internal record of 2026-12-10 (decision of 2026-12-09): booked spec-correct, from the gap the
+    ;; ambiguity list held
+    (:xslt30 "sf-reverse" ("sf-reverse-001") :spec-correct "path-operator-document-order"
+     "internal record of 2026-12-10 (decision of 2026-12-09): `reverse(…)/@id' is a path expression, and spec:xpath-31#id-path-operator says `The resulting node sequence is returned in document order', the engine's `1 1.1 1.2 1.2.1 1.2.2 1.3'; the case expects the reversed order (Saxon-EE's, one witness with the suite; bug 24125 reached no later text)")
     (:xslt30 "si-fork" ("si-fork-953") :gap "missing-xtse3430"
      "a missing XTSE3430 (XSLT 3.0 §19.10)")
-    ;; si-copy-023 and si-element-023 left (internal record plan-0154 S2, 2026-11-09): both
+    ;; internal record of 2026-12-06 (decision of 2026-12-06); its xslt40 twin booked since internal record of 2026-12-07
+    ;; re-printed test/xslt40-gate.sexp (i420a classed it a gap,
+    ;; unexplained/xslt40/si-result-document, with the same digest)
+    (:xslt30 "si-result-document" ("si-result-document-024") :spec-correct "lax-not-known-anytype"
+     "XSLT 3.0 §25.4.1 Validating Constructed Elements and Attributes: `Any nodes whose validation outcome is a validity property of notKnown are annotated as xs:anyType in the case of an element'; the case, `(non-schema-aware)', expects xs:untyped")
+    (:xslt40 "si-result-document" ("si-result-document-024") :spec-correct "lax-not-known-anytype"
+     "XSLT 3.0 §25.4.1.1 Validation using the [xsl:]validation Attribute: `Any nodes whose validation outcome is a validity property of notKnown are annotated as xs:anyType in the case of an element'; the case expects xs:untyped (internal record of 2026-12-07, the xslt30 row's twin)")
+    ;; internal record plan-1001 (decision of 2026-12-09, David, 2026-12-09: `Follow the text, book
+    ;; 013'): the built-in shallow-copy rule's element copy, xsl:copy
+    ;; validation="preserve", is xs:anyType in a schema-aware processor; the
+    ;; case, `Non-Schema-aware', declares no schema_aware dependency. The two
+    ;; corpora's case and stylesheet are byte-identical
+    (:xslt30 "si-apply-templates" ("si-apply-templates-013") :spec-correct "shallow-copy-preserve-anytype"
+     "spec:xslt-30#validating-using-validation-attribute: `The value preserve indicates that nodes that are copied will retain their type annotations, but nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; spec:xslt-30#schema-aware-conformance makes only a non-schema-aware processor read preserve as strip, and the case declares no schema_aware=false dependency; it expects xs:untyped (internal record plan-1001, decision of 2026-12-09)")
+    (:xslt40 "si-apply-templates" ("si-apply-templates-013") :spec-correct "shallow-copy-preserve-anytype"
+     "spec:xslt-30#validating-using-validation-attribute: `The value preserve indicates that nodes that are copied will retain their type annotations, but nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; spec:xslt-30#schema-aware-conformance makes only a non-schema-aware processor read preserve as strip, and the case declares no schema_aware=false dependency; it expects xs:untyped (internal record plan-1001, decision of 2026-12-09, the xslt30 row's twin)")
+    ;; si-copy-023 and si-element-023 left (internal record of 2026-11-09 S2, 2026-11-09): both
     ;; pass — an enclosing strip annotates a preserve copy xs:untyped
     ;; (spec:xslt-30#validation “Validation”), their twins below with them
-    ;; evaluate-048 and error-1160a left (internal record plan-0597, decision 1007): under
+    ;; evaluate-048 and error-1160a left (internal record of 2026-11-27, decision of 2026-11-27): under
     ;; the network mock error-1160a passes, its schema the body the suite
     ;; ships, and evaluate-048 is skipped by name, its body unshipped
-    ;; (decision 1008; +SKIP-REASON-CAUSES+' `network body unshipped: ')
+    ;; (decision of 2026-11-27; +SKIP-REASON-CAUSES+' `network body unshipped: ')
     (:xslt30 "system-property" ("system-property-012") :decided-scope "supports-streaming-no"
      "decided by David, 2026-10-21")
     (:xslt30 "number" ("number-0807") :decided-scope "double-to-integer-exact"
-     "decided by David, 2026-10-28 (internal record plan-0023): the exact value, as the XSLT 4.0 corpus's number-0807")
+     "decided by David, 2026-10-28 (internal record of 2026-10-28): the exact value, as the XSLT 4.0 corpus's number-0807")
     (:xslt30 "merge" ("merge-077") :decided-scope "merge-077-xtde2220"
      "decided by David, 2026-10-06")
-    ;; decision 1064 (David, 2026-11-29; internal record plan-0632): exsl:node-set is
-    ;; provided, and docbook-002 passes; decision 1084 (internal record plan-0643):
+    ;; decision of 2026-10-06 (David, 2026-11-29; internal record of 2026-11-29): exsl:node-set is
+    ;; provided, and docbook-002 passes; decision of 2026-11-29 (internal record of 2026-11-29):
     ;; exsl:document is provided, and docbook-001 passes — its row left
     (:xslt30 "load-xquery-module" ("load-xquery-module-001") :spec-correct "foqm0002"
      "F&O 3.1 FOQM0002 is this case")
     (:xslt30 "regex-classes" ("regex-classes-001" "regex-classes-004" "regex-classes-024") :corpus "noncharacters-out-of-c-cn"
-     "internal record plan-0224: at the set's declared Unicode 6.0.0 the 6.0 reference results leave the plane 1-16 noncharacters out of C and Cn, where UnicodeData lists none and their gc is Cn")
-    ;; ---- XSLT 4.0: twins of the XSLT 3.0 rows above (internal record plan-0047 S8, S9,
+     "internal record of 2026-11-13: at the set's declared Unicode 6.0.0 the 6.0 reference results leave the plane 1-16 noncharacters out of C and Cn, where UnicodeData lists none and their gc is Cn")
+    ;; ---- XSLT 4.0: twins of the XSLT 3.0 rows above (internal record of 2026-10-29 S8, S9,
     ;; 2026-10-29). Each case and its stylesheet are byte-identical to the
     ;; 3.0 case of the same name and the engine answers the same, which
     ;; runs a stylesheet by its own version (David, 2026-10-14); each 4.0
@@ -498,44 +554,94 @@
      "the XSLT 3.0 twin's: XTTE0590 before mandatory-ness is judged")
     (:xslt40 "extension-functions" ("extension-functions-0105") :spec-correct "reserved-namespace-prefix-xtse0085"
      "XSLT 4.0's [ERR XTSE0085]: `It is a static error to use a prefix bound to a reserved namespace in the [xsl:]extension-element-prefixes attribute'")
+    (:xslt40 "error" ("error-0600a") :spec-correct "param-default-supplied-value-xtte0590"
+     "the XSLT 3.0 twin's (internal record of 2026-12-10, decision of 2026-12-10): spec:xslt-40#parameter-type keeps `the default value is used as the supplied value', and its [ERR XTTE0590] covers `the conversion of the supplied value of a parameter'")
+    (:xslt40 "error" ("error-0720a" "error-0720b" "error-0720c" "error-0720d") :spec-correct "attribute-set-cycle-on-evaluation-xtde0640"
+     "the XSLT 3.0 twins' (internal record of 2026-12-11, decision of 2026-12-11): spec:xslt-40#circularity “Circular Definitions” keeps `any requirement to evaluate an attribute set in the course of its own evaluation is considered an error', and its [ERR XTDE0640] `In general, a circularity in a stylesheet is a dynamic error'; the 4.0 draft defines no XTSE0720")
+    (:xslt40 "function" ("function-40-903") :spec-correct "param-default-supplied-value-xtte0590"
+     "internal record of 2026-12-10 (decision of 2026-12-10): the optional function parameter's default 1e7 does not convert to xs:integer*; spec:xslt-40#parameter-type says `If no value was supplied by the caller, and if the parameter is not mandatory, then the default value is used as the supplied value' and [ERR XTTE0590] `It is a type error if the conversion of the supplied value of a parameter, or of the context item, does not match the required type'; the case expects XSLT 2.0's XTTE0600, which the 4.0 draft does not define")
+    (:xslt40 "override" ("override-f-020") :spec-correct "override-homonym-xtse3055"
+     "the XSLT 3.0 twin's (internal record of 2026-12-10, decision of 2026-12-10): spec:xslt-40#package-overriding-components keeps [ERR XTSE3055] word for word, `a component declaration appearing as a child of xsl:override is homonymous with any other declaration in the using package, regardless of import precedence'")
+    (:xslt40 "evaluate" ("evaluate-042") :spec-correct "evaluate-target-static-error-xtde3160"
+     "the XSLT 3.0 twin's (internal record of 2026-12-10, decision of 2026-12-10): spec:xslt-40#dynamic-xpath “Dynamic XPath Evaluation” keeps [ERR XTDE3160] word for word, `if a static error occurs when analyzing the string according to the rules of the XPath specification'")
+    ;; internal record of 2026-12-11 (decision of 2026-12-11): reading D the default at the 4.0 level, a
+    ;; version="2.0"/"3.0" case is read by XSLT 4.0's rules except those keyed on
+    ;; its version, and these keep the 3.0 expectation against a 4.0 rule the suite
+    ;; has not caught up with (internal record of 2026-12-10's class K); each rule found in the tracked
+    ;; draft (internal record of 2026-12-11)
+    (:xslt40 "sx-GeneralComp-eq" ("sx-gc-eq-016" "sx-gc-eq-020" "sx-gc-eq-021" "sx-gc-eq-116" "sx-gc-eq-120" "sx-gc-eq-121") :spec-correct "mixed-numeric-comparison-as-decimal"
+     "internal record of 2026-12-11: a double compared with a decimal literal; spec:fn-40#comp.numeric “Comparing numeric values”: `Comparison of mixed numeric types (for example xs:double and xs:decimal) now generally converts both values to xs:decimal' [Issue 986 PR 2218], so the double 8.64000000000000056… is not the decimal 8.64; the case keeps XPath 3.1's comparison as xs:double")
+    (:xslt40 "sx-IfExpr" ("sx-if-213") :spec-correct "mixed-numeric-comparison-as-decimal"
+     "internal record of 2026-12-11: (PRICE ! (.+1)) = 5.95, a double against a decimal literal; spec:fn-40#comp.numeric “Comparing numeric values”: `Comparison of mixed numeric types (for example xs:double and xs:decimal) now generally converts both values to xs:decimal'; the case keeps XPath 3.1's comparison as xs:double")
+    (:xslt40 "error" ("error-XPTY0019a") :spec-correct "xpty0019-replaced-by-xpty0004"
+     "internal record of 2026-12-11: spec:xpath-40#id-path-operator “Path Operator (/)”: `Error code XPTY0019 is replaced by XPTY0004.' [Issue 2624 PR 2627], which this engine raises; the case expects XPTY0019")
+    (:xslt40 "context-item" ("context-item-911") :spec-correct "xpty0019-replaced-by-xpty0004"
+     "internal record of 2026-12-11: spec:xpath-40#id-path-operator “Path Operator (/)”: `Error code XPTY0019 is replaced by XPTY0004.' [Issue 2624 PR 2627], which this engine raises; the case expects XPTY0019")
+    (:xslt40 "error" ("error-XPTY0020a" "error-XPTY0020b") :spec-correct "xpty0020-replaced-by-xpty0004"
+     "internal record of 2026-12-11: spec:xpath-40#id-axis-steps “Axis Steps”: `Error code XPTY0020 is replaced by XPTY0004.' [Issue 2624 PR 2627], which this engine raises; the case expects XPTY0020")
+    (:xslt40 "analyze-string" ("analyze-string-085") :spec-correct "xpty0020-replaced-by-xpty0004"
+     "internal record of 2026-12-11: spec:xpath-40#id-axis-steps “Axis Steps”: `Error code XPTY0020 is replaced by XPTY0004.' [Issue 2624 PR 2627], which this engine raises; the case expects XPTY0020")
+    (:xslt40 "base-uri" ("base-uri-051a" "base-uri-051b") :spec-correct "trust-external-default-false-fodc0016"
+     "internal record of 2026-12-11: an external entity read through fn:doc (-051a) and fn:document, which takes fn:doc's options (-051b); spec:fn-40#func-doc “fn:doc”: trust-external `Indicates whether processing the document may cause other external resources to be fetched (including, for example, external entities, an external DTD, …) Type: xs:boolean Default: fn:false()', and `A dynamic error is raised [err:FODC0016] if external resources are required (for example, external entities) that are not available because the trust-external option is not set to true', which this engine raises; the case expects the entity read")
+    (:xslt40 "catalog" ("catalog-004" "catalog-012") :spec-correct "trust-external-default-false-fodc0016"
+     "internal record of 2026-12-11: a stylesheet read by document() whose external entity is refused; spec:fn-40#func-doc “fn:doc”: trust-external's `Default: fn:false()', and `A dynamic error is raised [err:FODC0016] if external resources are required (for example, external entities) that are not available because the trust-external option is not set to true', which this engine raises; the case expects the entity read")
+    (:xslt40 "docbook" ("docbook-001" "docbook-002") :spec-correct "trust-external-default-false-fodc0016"
+     "internal record of 2026-12-11: a document whose external DTD (l10n.dtd) is refused; spec:fn-40#func-doc “fn:doc”: trust-external's `Default: fn:false()', and `A dynamic error is raised [err:FODC0016] if external resources are required (for example, external entities) that are not available because the trust-external option is not set to true', which this engine raises; the case expects the DTD read")
+    (:xslt40 "evaluate" ("evaluate-015") :spec-correct "evaluate-untrusted-by-default"
+     "internal record of 2026-12-11: xsl:evaluate without trusted=, `trusted? = { boolean }〔'no'〕' (spec:xslt-40#dynamic-xpath “Dynamic XPath Evaluation”); spec:xslt-40#incompatibilities “Incompatibilities with XSLT 3.0”: `The trusted attribute of xsl:evaluate is new in XSLT 4.0, and its default value is no. The target expression therefore has no access to external resources unless the stylesheet specifies trusted=\"yes\".', and under spec:xslt-40#evaluate-static-context “Static context for the target expression” its security-sensitive functions are sandboxed, so the function it calls, itself evaluating dynamically, is refused, XTDE3175, which this engine raises; the case expects the 3.0 result")
+    (:xslt40 "si-fork" ("si-fork-814") :spec-correct "map-constructor-duplicate-key-xqdy0137"
+     "internal record of 2026-12-11: spec:xpath-40#id-map-constructors “Map Constructors”: `If two or more entries have the same key value then a dynamic error is raised [err:XQDY0137]', which this engine raises; XSLT 4.0 has no map-constructor rule of its own, and the case expects XSLT 3.0's XTDE3365")
+    (:xslt40 "sx-MapExpr" ("sx-MapExpr-007") :spec-correct "map-constructor-duplicate-key-xqdy0137"
+     "internal record of 2026-12-11: spec:xpath-40#id-map-constructors “Map Constructors”: `If two or more entries have the same key value then a dynamic error is raised [err:XQDY0137]', which this engine raises; XSLT 4.0 has no map-constructor rule of its own, and the case expects XSLT 3.0's XTDE3365")
+    (:xslt40 "character-map" ("character-map-026") :spec-correct "adaptive-map-without-map-keyword"
+     "internal record of 2026-12-11: spec:ser-40#adaptive-output “Adaptive Output Method”: `A map item is serialized using the syntax of a [XPath 4.0] section MapConstructor without the optional map keyword, that is in the format {key:value, key:value, ...}', as this engine writes it; the case expects Serialization 3.1's map{…}")
+    (:xslt40 "result-document" ("result-document-0304") :spec-correct "adaptive-map-without-map-keyword"
+     "internal record of 2026-12-11: spec:ser-40#adaptive-output “Adaptive Output Method”: `A map item is serialized using the syntax of a [XPath 4.0] section MapConstructor without the optional map keyword, that is in the format {key:value, key:value, ...}', as this engine writes it; the case expects Serialization 3.1's map{…}")
+    (:xslt40 "format-date-en" ("format-date-en-029") :spec-correct "year-zero-in-value-space"
+     "internal record of 2026-12-11: spec:fn-40#date-time-duration-conformance “Limits and precision”: `In the 4.0 version of this specification, the value space includes values with year zero, and casting from xs:string accepts year zero in the lexical representation', so -0055 is the year 56 BC, as this engine formats it; the case expects XSD 1.0's reading, with no year zero")
+    (:xslt40 "variable" ("variable-0120") :spec-correct "global-variable-in-own-scope-xtde0640"
+     "internal record of 2026-12-11: spec:xslt-40#global-variables “Global Variables and Parameters”: `In XSLT 4.0, a global variable is in scope within its own definition', so $v in the select of the global variable $v that overrides an imported one refers to itself, a circularity, XTDE0640, which this engine raises; the case expects XPST0008, XSLT 3.0's reading, where a global variable is not in scope in its own declaration")
+    (:xslt40 "function" ("function-1018") :spec-correct "xsl-sequence-as-attribute"
+     "internal record of 2026-12-11: spec:xslt-40#constructing-sequences “The xsl:sequence Instruction”: `An as attribute is available on the xsl:sequence instruction' [Issue 46 PR 1306], so as=\"xs:integer\" is no XTSE0090 and 'banana' against it is XPTY0004, which this engine raises; the case expects XSLT 3.0's XTSE0090")
+    ;; …and one whose 4.0 reading is partly the suite's lag and partly a gap
+    (:xslt40 "match" ("match-286") :spec-correct "pattern-constants-and-chained-calls"
+     "internal record of 2026-12-11: of match-286.txt's invalid patterns, six compile under reading D, each valid in XSLT 4.0 — spec:xslt-40#node-patterns “XNode Patterns”: `ArgumentP ::= VarRefXP | ConstantXP' (key('k', -1), key('k', true()), doc(true())); `If two functions are called, for example doc('a.xml')/id('abc'), it is no longer necessary to put the second call in parentheses' ($v/id('aa'), doc('a.xml')/id('x')); the empty map pattern {} — and the case keeps the 3.0 expectation that every line is refused. The seventh line that compiled before internal record of 2026-12-11's e-fix, key('k', `a`), is XTSE0340 since (a string template is no Constant)")
     (:xslt40 "package" ("package-021err") :spec-correct "any-of-several-errors"
      "spec:xslt-40#errors “Error Handling”: `It is implementation-dependent which of the several errors is raised'")
     (:xslt40 "expose" ("expose-927") :corpus "suite-inconsistent-names-wildcard"
      "the XSLT 3.0 twin's: the suite is inconsistent with strip-space-002")
-    ;; evaluate-048 and error-1160a left with their XSLT 3.0 twins (internal record plan-0597)
+    ;; evaluate-048 and error-1160a left with their XSLT 3.0 twins (internal record of 2026-11-27)
     (:xslt40 "merge" ("merge-077") :decided-scope "merge-077-xtde2220"
      "the XSLT 3.0 twin's, decided by David, 2026-10-06")
-    ;; docbook-001 left with its XSLT 3.0 twin (internal record plan-0643, decision 1084)
+    ;; docbook-001 left with its XSLT 3.0 twin (internal record of 2026-11-29, decision of 2026-11-29)
     (:xslt40 "load-xquery-module" ("load-xquery-module-001") :spec-correct "foqm0002"
      "spec:fn-40#func-load-xquery-module “fn:load-xquery-module”: `If the implementation is not able to find a library module with the specified target namespace, an error is raised [err:FOQM0002]'")
     ;; the twins that stay gaps, under their 3.0 twin's named cause
-    (:xslt40 "static" ("static-027") :gap "spec-unclear-per-test"
-     "the XSLT 3.0 twin's: the test says the spec is unclear — ambiguous")
-    (:xslt40 "strip-space" ("strip-space-009") :gap "spec-unclear-per-test"
-     "the XSLT 3.0 twin's: the test says the spec is unclear — ambiguous")
-    (:xslt40 "sf-reverse" ("sf-reverse-001") :gap "streamed-result-order"
-     "the XSLT 3.0 twin's: arbitrated against Saxon-EE streaming — the reason does not say who is right")
+    (:xslt40 "strip-space" ("strip-space-009") :gap "strip-space-under-assertion"
+     "the XSLT 3.0 twin's (internal record of 2026-12-10): the letter strips, the simple-content rule's purpose points the other way — kind (e), for David")
+    (:xslt40 "sf-reverse" ("sf-reverse-001") :spec-correct "path-operator-document-order"
+     "the XSLT 3.0 twin's (internal record of 2026-12-10, decision of 2026-12-09): spec:xpath-40#id-path-operator says `The resulting GNode sequence is returned in document order'")
     (:xslt40 "si-fork" ("si-fork-953") :gap "missing-xtse3430"
      "the XSLT 3.0 twin's: a missing XTSE3430 (XSLT 3.0 §19.10)")
-    ;; internal record plan-0047 S8: its assertions are not of its stylesheet
+    ;; internal record of 2026-10-29 S8: its assertions are not of its stylesheet
     (:xslt40 "format-number" ("format-number-071") :corpus "assertions-not-of-stylesheet"
      "the case asserts /root/format1 and /root/format2, and format-number-071.xsl writes text (xsl:output method=\"text\") with no root element: no processor can pass it")
-    ;; ---- internal record plan-0614 (decision 1035): xslt40-30-band's cases that declare
+    ;; ---- internal record of 2026-11-29 (decision of 2026-11-28): xslt40-30-band's cases that declare
     ;; spec XSLT20 XSLT30, failing at XSLT 3.0 (test/xslt40-30-band.sexp),
     ;; each read with its stylesheet. Thirteen ran a version="4.0"
     ;; stylesheet, which a 3.0 processor processes forwards compatibly
-    ;; (XSLT 3.0 §3.10, Forwards Compatible Processing): since internal record plan-0639
-    ;; (decision 1078) the engine's 3.0 level does, eleven pass, and two
+    ;; (XSLT 3.0 §3.10, Forwards Compatible Processing): since internal record of 2026-12-01
+    ;; (decision of 2026-11-29) the engine's 3.0 level does, eleven pass, and two
     ;; take XSLT 3.0's reading with a code the spec text gives where the
     ;; case expects another
     (:xslt40 "type-alias" ("type-alias-001b") :spec-correct "undeclared-type-name-xpst0051"
-     "internal record plan-0639: processed forwards compatibly at XSLT 3.0, xsl:item-type is an unknown declaration, ignored (XSLT 3.0 §3.10, Forwards Compatible Processing), so as=\"cx:complex\" names no type: XPath 3.1 §2.5.4 (SequenceType Syntax), `It is a static error if the expanded QName for an AtomicOrUnionType in a SequenceType is not defined in the in-scope schema types as a generalized atomic type', XPST0051, which this engine raises; the case expects XPST0003, and the stylesheet holds no XPath 3.1 syntax error")
+     "internal record of 2026-12-01: processed forwards compatibly at XSLT 3.0, xsl:item-type is an unknown declaration, ignored (XSLT 3.0 §3.10, Forwards Compatible Processing), so as=\"cx:complex\" names no type: XPath 3.1 §2.5.4 (SequenceType Syntax), `It is a static error if the expanded QName for an AtomicOrUnionType in a SequenceType is not defined in the in-scope schema types as a generalized atomic type', XPST0051, which this engine raises; the case expects XPST0003, and the stylesheet holds no XPath 3.1 syntax error")
     (:xslt40 "variable" ("variable-4901a") :spec-correct "global-self-reference-xpst0008"
-     "internal record plan-0639: processed forwards compatibly at XSLT 3.0, $v is referenced within its own declaration, where XSLT 3.0 §9.9 (Scope of Variables) makes it invisible — `A global variable binding element is visible everywhere in the containing package (including other stylesheet modules) except within the xsl:variable or xsl:param element itself' — so the reference is to an undeclared variable, XPST0008, which this engine raises and the XSLT 3.0 suite's variable-0118 expects; the case expects the circularity XTDE0640")
+     "internal record of 2026-12-01: processed forwards compatibly at XSLT 3.0, $v is referenced within its own declaration, where XSLT 3.0 §9.9 (Scope of Variables) makes it invisible — `A global variable binding element is visible everywhere in the containing package (including other stylesheet modules) except within the xsl:variable or xsl:param element itself' — so the reference is to an undeclared variable, XPST0008, which this engine raises and the XSLT 3.0 suite's variable-0118 expects; the case expects the circularity XTDE0640")
     ;; …and two run a version="2.0" stylesheet: the 4.0 relaxation applied
     ;; whatever the stylesheet's and the processor's version
     (:xslt40 "include" ("include-0904a" "include-0905a") :gap "diamond-include-40-rule-at-30"
-     "internal record plan-0614: a version=\"2.0\" stylesheet including one module twice, by two paths (XSLT 3.0 §3.11.2, Stylesheet Inclusion): two bindings of one global name at one import precedence, XTSE0630 (XSLT 3.0 §9.5), which XSLT 4.0 relaxes (PR1454); this engine applies the relaxation at a 3.0 processor level"))
+     "internal record of 2026-11-29: a version=\"2.0\" stylesheet including one module twice, by two paths (XSLT 3.0 §3.11.2, Stylesheet Inclusion): two bindings of one global name at one import precedence, XTSE0630 (XSLT 3.0 §9.5), which XSLT 4.0 relaxes (PR1454); this engine applies the relaxation at a 3.0 processor level"))
   "Cases classed BY HAND from their own written reasons: (CORPUS SET CASES
    CLASS CAUSE WHY). CASES is a list of case names; :ALL, every booked case
    of the set; :REST, every booked case of the set no other row or named
@@ -584,7 +690,7 @@
     (:kept-out :decided-scope "kept-out")
     (:other-xquery-version :decided-scope "other-spec-version")
     (:other-xpath-version :decided-scope "other-spec-version")
-    ;; an XQUF token naming no version the engine builds (internal record plan-0228 D1:
+    ;; an XQUF token naming no version the engine builds (internal record of 2026-11-15 D1:
     ;; upd/TransformExpressions' one `XQUF10' case, restricted to 1.0)
     (:other-update-facility-version :decided-scope "other-spec-version")
     (:xml-version :decided-scope "other-spec-version")
@@ -594,7 +700,7 @@
     ;; (+QT3-OPTIONAL-EXTENSION-FEATURES+, intel-ex E4)
     (:optional-extension-not-loaded :decided-scope "optional-extension/not-loaded")
     ;; a case retrieving a body no suite ships, skipped by name under the
-    ;; network mock (NETWORK-MOCK-UNSHIPPED; internal record plan-0597, decision 1008):
+    ;; network mock (NETWORK-MOCK-UNSHIPPED; internal record of 2026-11-27, decision of 2026-11-27):
     ;; :remote-http-declined, every remote_http case, until then
     (:network-body-unshipped :environment "no-network")
     ;; an OPTIONAL extension the case needs is not loaded (the XQuery Update
@@ -602,39 +708,43 @@
     (:optional-extension-not-loaded :decided-scope "optional-extension")
     ;; the facility's implementation-defined choices (XQUF 3.0 appendix B):
     ;; fn:put's node kinds (:revalidation-mode-not-supported retired by
-    ;; internal record plan-0480: every revalidation mode is supported)
+    ;; internal record of 2026-11-23: every revalidation mode is supported)
     (:put-node-kind-not-supported :spec-correct "implementation-defined-choice")
-    ;; :default-language left with its decline (internal record plan-0154 S2, 2026-11-09):
+    ;; :default-language left with its decline (internal record of 2026-11-09 S2, 2026-11-09):
     ;; the QT3 driver binds the case's default language
     ;; a case pinned to an XSD version other than 1.1, the only one this
     ;; engine implements (QT3-CASE-APPLICABILITY): `xsd11-regex' until
-    ;; internal record plan-0204 (decision 280, 2026-11-12) — the skips are XSD 1.0's, not
+    ;; internal record of 2026-11-12 (decision of 2026-11-12, 2026-11-12) — the skips are XSD 1.0's, not
     ;; only its regex grammar's (substitution-*, misc/Subtyping, …). Their
-    ;; own counted category since internal record plan-0482 (decision 771, 2026-11-23):
+    ;; own counted category since internal record of 2026-11-23 (decision of 2026-11-23, 2026-11-23):
     ;; another processor's (XSD 1.0) case, still skipped, every one named in
     ;; +ANOTHER-PROCESSORS-CASES+; `xsd-version-1.0-only' until then
     (:xsd-version :spec-correct "another-processors-case/xsd-1.0")
     (:unicode-version :environment "unicode-version")
+    ;; an installable Unicode version whose pack this host has not built
+    ;; (tools/ucd-tables.sh pack; internal record of 2026-12-08 slice 3): the gate hosts build
+    ;; every one, so there the case runs
+    (:unicode-pack-absent :environment "unicode-pack-absent")
     ;; a case that expects another answer than the Unicode version it names
     ;; gives (+QT3-UNICODE-VERSION-CONTRADICTED+): QT3's two, corrected in
     ;; QT4, where they run; a gap, case-mapping-unversioned, in both until
-    ;; internal record plan-0748
+    ;; internal record of 2026-12-04
     (:unicode-version-contradicted :corpus "unicode-version-contradicted")
     (:unsupported-normalization-form :gap "fully-normalized")
     ;; an XQuery-only case in a set whose XQuery band the main pass does not
     ;; run (*QT3-XQUERY-BAND-SETS*): a ROUTE, not a decline — every such case
     ;; is run in the same gate by qt3-xquery-band-booked or qt3-misc-band
-    ;; (internal record plan-0591 F2: 3,668 of 3,668 at internal record plan-0595's base). `xquery-band-
-    ;; not-gated' until internal record plan-0595 (decision 1009), which read as a decline;
+    ;; (internal record of 2026-11-27 F2: 3,668 of 3,668 at internal record of 2026-11-28's base). `xquery-band-
+    ;; not-gated' until internal record of 2026-11-28 (decision of 2026-11-27), which read as a decline;
     ;; route/ causes are declared :route in data/declined-features.sexp
     (:xquery-only :decided-scope "route/xquery-band")
     ;; …and a case of an XQuery-only SET (its spec dependency at set level,
     ;; QT3-SET-XQUERY-ONLY-P) that the XPath parser refused there: the same
-    ;; route, recorded since internal record plan-0591 (decision 999; 1,172 at i332)
+    ;; route, recorded since internal record of 2026-11-27 (decision of 2026-11-27; 1,172 at i332)
     (:xquery-only-set :decided-scope "route/xquery-band")
     ;; a 3.1-only QT4 case that is a QT3 case too, which qt4-31-band skips
     ;; because a QT3 band runs it in the same gate (test/qt4-31-band-
-    ;; twins.sexp; internal record plan-0595, decision 1003: counted once, by QT3)
+    ;; twins.sexp; internal record of 2026-11-28, decision of 2026-11-27: counted once, by QT3)
     (:qt3-twin :decided-scope "route/qt3-bands")
     ;; the driver's own (afl-tog T1)
     (:no-query :corpus "case-without-query")
@@ -643,38 +753,39 @@
     (:translation :gap :per-set)
     ;; XSLT 3.0 / 4.0: TEST-DEPENDENCIES-OK-P's texts, by prefix
     ;; `requires assertions disabled' and `requires document() failures
-    ;; ignored' left with their skips (internal record plan-0154 S2, 2026-11-09): the
+    ;; ignored' left with their skips (internal record of 2026-11-09 S2, 2026-11-09): the
     ;; driver binds the engine's switch for assert-007 and its option for
     ;; error-FODC0002a-ignore
     ;; a set the occasional Unicode tier runs (+UNICODE-VERSION-SETS+'s
     ;; :expensive row: unicode-90's 1,460 cases; regex-classes' 120 run in
-    ;; the gate since internal record plan-0224) is
+    ;; the gate since internal record of 2026-11-13) is
     ;; skipped by the gate for its COST, a decision, not because the version
-    ;; is not shipped (internal record plan-0145, review H6: both were :environment); the
+    ;; is not shipped (internal record of 2026-11-09, review H6: both were :environment); the
     ;; tier's dated outcome is data/unicode-tier2-outcome.sexp
     ("occasional tier only" :decided-scope "unicode-tier-2-cost")
-    ;; the XSLT twin of :network-body-unshipped (%RUN-TEST-CASE-BODY; internal record plan-0597)
+    ;; the XSLT twin of :network-body-unshipped (%RUN-TEST-CASE-BODY; internal record of 2026-11-27)
     ("network body unshipped: " :environment "no-network")
     ("unicode-version=" :environment "unicode-version")
+    ("unicode-pack=" :environment "unicode-pack-absent")
     ("year_component_values=" :spec-correct "implementation-defined-choice")
     ("default_html_version=" :spec-correct "implementation-defined-choice")
     ("package_version_resolution=" :spec-correct "implementation-defined-choice")
     ("unimplemented: " :gap :per-set)
     ("feature=fn-transform-XSLT" :gap "fn-transform-xslt-feature")
     ;; an optional extension system the case declares is not loaded
-    ;; (XSLT-OPTIONAL-EXTENSION-NOT-LOADED-P; internal record plan-0047 S7), as QT3's
+    ;; (XSLT-OPTIONAL-EXTENSION-NOT-LOADED-P; internal record of 2026-10-29 S7), as QT3's
     ;; :optional-extension-not-loaded
     ("optional extension not loaded: " :decided-scope "optional-extension/not-loaded")
     ;; a case for a processor WITHOUT schema awareness or XSD 1.1, which this
     ;; engine claims (is-schema-aware `yes'): another processor's case, the
-    ;; driver's skip spec-correct (internal record plan-0482, decision 772, 2026-11-23;
+    ;; driver's skip spec-correct (internal record of 2026-11-23, decision of 2026-11-23, 2026-11-23;
     ;; decided-scope case-for-processor-without-feature until then)
     ("feature=schema_aware satisfied=NIL" :spec-correct "another-processors-case")
     ("feature=XSD_1.1 satisfied=NIL" :spec-correct "another-processors-case")
     ("feature=" :decided-scope "case-for-processor-without-feature")
     ("spec=" :decided-scope "other-spec-version")
     ;; the W3C statechart IRP suite's skips, recorded with the reason its
-    ;; driver prints since internal record plan-0658 (decision 1120): a test the IRP marks
+    ;; driver prints since internal record of 2026-12-01 (decision of 2026-11-29): a test the IRP marks
     ;; manual, one written for another data model, one needing the optional
     ;; Basic HTTP I/O processor, and one whose expression the suite's own
     ;; confXPath.xsl writes wrongly
@@ -690,7 +801,7 @@
    WITHOUT a feature this one has). CAUSE :PER-SET is one cause per corpus
    set (a refusal names no feature).")
 
-;; internal record plan-0482 (decisions 771 and 772, 2026-11-23): every case skipped as
+;; internal record of 2026-11-23 (decisions of 2026-11-23 and 2026-11-23, 2026-11-23): every case skipped as
 ;; ANOTHER PROCESSOR'S, by name, as the base 35ae74ad recorded them. The QT
 ;; drivers' :dependency-satisfied is shared by every satisfied="false"
 ;; dependency this engine meets (69 QT cases at the base), so the eight whose
@@ -698,8 +809,8 @@
 ;; XSLT twins and the XSD 1.0 pins are classed by their reason's row of
 ;; +SKIP-REASON-CAUSES+ and pinned here. ANOTHER-PROCESSORS-FINDINGS is red,
 ;; naming the case, for one CASE-CAUSE does not class into its category.
-;; Run anyway with the driver told the engine lacks the feature (internal record plan-0476's
-;; lift L5, re-run by internal record plan-0482 S1), 21 of the 62 twins pass:
+;; Run anyway with the driver told the engine lacks the feature (internal record of 2026-11-23's
+;; lift L5, re-run by internal record of 2026-11-23 S1), 21 of the 62 twins pass:
 ;; fn-doc-available-40-070 (qt4), and in each of xslt30 and xslt40
 ;; strip-type-annotations-023/-024/-025, validation-0102b/-0103b/-0105b/
 ;; -0106a, built-in-templates-0301, error-1660b and error-1660c.
@@ -718,15 +829,15 @@
      ("K2-DirectConElemContent-35b"))
     ("another-processors-case" :qt4 "prod/VarDecl.external.xml" :dependency-satisfied
      ("K2-ExternalVariablesWith-22a"))
-    ;; internal record plan-0497 (decision 809): revalidation `skip' satisfied="false", a
+    ;; internal record of 2026-11-23 (decision of 2026-11-23): revalidation `skip' satisfied="false", a
     ;; case for a processor without the skip mode, which this engine supports
     ;; (READ-REVALIDATION-DECLARATION; XQUF 3.0 §3.1 leaves the modes
     ;; implementation-defined)
     ("another-processors-case" :qt4 "upd/RevalidationDeclarationSkipUnsupported.xml" :dependency-satisfied
      ("revalidation-declaration-05-fail"))
-    ;; internal record plan-0504 (decision 822): its strict and lax twins, revalidation
+    ;; internal record of 2026-11-24 (decision of 2026-11-24): its strict and lax twins, revalidation
     ;; `strict' and `lax' satisfied="false", cases for a processor without
-    ;; those modes, which this engine supports since internal record plan-0480
+    ;; those modes, which this engine supports since internal record of 2026-11-23
     ("another-processors-case" :qt4 "upd/RevalidationDeclarationStrictUnsupported.xml" :dependency-satisfied
      ("revalidation-declaration-01-fail"))
     ("another-processors-case" :qt4 "upd/RevalidationDeclarationLaxUnsupported.xml" :dependency-satisfied
@@ -782,7 +893,9 @@
     ("another-processors-case/xsd-1.0" :qt3 "prod/CastExpr.xml" :xsd-version
      ("K2-SeqExprCast-210" "K2-SeqExprCast-231" "K2-SeqExprCast-232" "K2-SeqExprCast-422" "K2-SeqExprCast-423" "K2-SeqExprCast-424" "K2-SeqExprCast-505"))
     ("another-processors-case/xsd-1.0" :qt3 "prod/CastableExpr.xml" :xsd-version
-     ("K2-SeqExprCastable-6" "K2-SeqExprCastable-7"))
+     ;; CastableAs653 and 654 since internal record of 2026-12-04, by QT3-DRIVER's
+     ;; +QT3-XSD-10-UNDECLARED+: their xsd-version 1.0 is QT4's
+     ("CastableAs653" "CastableAs654" "K2-SeqExprCastable-6" "K2-SeqExprCastable-7"))
     ("another-processors-case/xsd-1.0" :qt3 "prod/SchemaImport.xml" :xsd-version
      ("substitution-001" "substitution-002" "substitution-003" "substitution-004" "substitution-005" "substitution-006" "substitution-007" "substitution-008" "substitution-009" "substitution-010" "substitution-011" "substitution-030" "substitution-031" "substitution-032"))
     ("another-processors-case/xsd-1.0" :qt3 "xs/double.xml" :xsd-version
@@ -810,8 +923,8 @@
   "Every case skipped as another processor's, each row (CAUSE CORPUS SET
    REASON CASES), REASON the driver's skip reason: CAUSE
    `another-processors-case' for a case written for a processor WITHOUT a
-   feature this engine claims (schema awareness, XSD 1.1; decision 772;
-   the revalidation mode skip, decision 809; strict and lax, decision
+   feature this engine claims (schema awareness, XSD 1.1; decision of 2026-11-23;
+   the revalidation mode skip, decision of 2026-11-23; strict and lax, decision
    822),
    `another-processors-case/xsd-1.0' for one pinned to XSD 1.0 (decision
    771). Both class :SPEC-CORRECT. A :DEPENDENCY-SATISFIED row is read by
@@ -819,7 +932,7 @@
 
 (defparameter +feature-causes+
   '((:qt3 "staticTyping" :decided-scope "static-typing-not-claimed")
-    ;; internal record plan-0228 D2, David's decision 378: Full Text is not claimed
+    ;; internal record of 2026-11-15 D2, David's decision of 2026-11-09: Full Text is not claimed
     (:qt3 "fullText" :decided-scope "full-text-not-claimed")
     (:xslt30 "fn-transform-XSLT" :gap "fn-transform-xslt-feature"))
   "Every feature a driver declines (*QT3-UNSUPPORTED-FEATURES*, the XSLT
@@ -841,10 +954,11 @@
 
 (defparameter +ambiguous-for-david+
   '("feature=fn-transform-XSLT, declined by the XSLT driver with no written reason"
-    "use-when-4001: a reason that does not arbitrate (document-4066 arbitrated by internal record plan-0045 S4; document-4065 passes since internal record plan-0047 S5)"
-    "xml-to-json-065: `Which text governs is a design call'"
-    "static-027, type-functions-0503, strip-space-009: `the test says the spec is unclear'"
-    "sf-reverse-001: arbitrated against Saxon-EE, winner unstated"
+    ;; internal record of 2026-12-10 (decision of 2026-12-09): use-when-4001 passes, xml-to-json-065 and
+    ;; sf-reverse-001 are booked spec-correct; two remain, each a question
+    ;; static-027 out at internal record of 2026-12-10: David answered (decision of 2026-12-10, follow
+    ;; the letter and the suite), and it passes
+    "strip-space-009: the letter strips, the simple-content rule's purpose points the other way — kind (e), for David (internal record of 2026-12-10)"
     "every generated `N failing when booked' row: symptoms, not a decision — one cause per set"
     ":xquery-only skips (2,363 in a QT3 gate) are classed :DECIDED-SCOPE as the gate's own choice of band sets, not :GAP — a judgment call; the complement pass measures the cases")
   "The entries classed :GAP only because their reason does not decide —
@@ -942,7 +1056,7 @@
 
 (defun %another-processors-cause (corpus set case reason)
   "(CLASS CAUSE) for a :DEPENDENCY-SATISFIED skip of a case
-   +ANOTHER-PROCESSORS-CASES+ names (the QT schema twins, decision 772), or
+   +ANOTHER-PROCESSORS-CASES+ names (the QT schema twins, decision of 2026-11-23), or
    NIL: the keyword is shared by every satisfied=\"false\" dependency the
    engine meets, so only the named cases leave its row."
   (when (eq reason :dependency-satisfied)
@@ -958,7 +1072,7 @@
   "Every case +ANOTHER-PROCESSORS-CASES+ names that CASE-CAUSE, given its
    row's skip reason, does not class :SPEC-CORRECT under its row's cause, as
    strings naming it; second value the cases checked; third the count per
-   cause and corpus, ((CAUSE CORPUS N) …) (internal record plan-0482)."
+   cause and corpus, ((CAUSE CORPUS N) …) (internal record of 2026-11-23)."
   (let ((findings '()) (checked 0) (counts '()))
     (loop for (cause corpus set reason cases) in +another-processors-cases+
           do (dolist (case cases)
@@ -968,7 +1082,7 @@
                  (if cell (incf (third cell)) (push (list cause corpus 1) counts)))
                (multiple-value-bind (class got) (case-cause corpus set case :skipped reason)
                  (unless (and (eq class :spec-correct) (equal got cause))
-                   (push (format nil "~(~a~) ~a ~a: another processor's case skipped ~s, classed ~(~a~) ~a, not spec-correct ~a (internal record plan-0482)"
+                   (push (format nil "~(~a~) ~a ~a: another processor's case skipped ~s, classed ~(~a~) ~a, not spec-correct ~a (internal record of 2026-11-23)"
                                  corpus set case reason class got cause)
                          findings)))))
     (values (nreverse findings) checked (nreverse counts))))
@@ -984,7 +1098,7 @@
           (:pass nil)
           ((:skipped :refused :excluded)
            ;; …and a case skipped because its assertion cannot be evaluated,
-           ;; which may be the assertion's own fault (internal record plan-0748)
+           ;; which may be the assertion's own fault (internal record of 2026-12-04)
            (or (and (or (eq outcome :excluded) (eq reason :assertion))
                     (%hand-cause corpus set case))
                (%another-processors-cause corpus set case reason)
@@ -1012,7 +1126,7 @@
    or :hand (any hand-written text — a `Hand (…)' segment, a re-booked
    reason, an :unstable move), else :unknown. `clean; …' is :clean: a row
    that went clean keeping its hand text (tools/rebook-gate-40.lisp's
-   %REBOOK-CLEAN-WITH-HAND, internal record plan-0486)."
+   %REBOOK-CLEAN-WITH-HAND, internal record of 2026-11-25)."
   (cond ((null reason) :unknown)
         ((or (string= reason "clean") (eql 0 (search "clean; " reason))) :clean)
         ((assoc reason +family-reason-causes+ :test #'string=) :family)
@@ -1077,7 +1191,7 @@
         (unless (%table-value (first row))
           (unless (find-symbol (first row) :cl-xml-vocabularies/test)
             (bad "~a: classed, but no such table" (first row)))))
-      ;; another processor's cases, each named one in its category (internal record plan-0482)
+      ;; another processor's cases, each named one in its category (internal record of 2026-11-23)
       (multiple-value-bind (f n) (another-processors-findings)
         (setf findings (append (reverse f) findings)) (incf checked n))
       ;; the 4.0 booking files
@@ -1158,25 +1272,30 @@
                 r))
           rows))
 
-(defparameter +symptom-only-booked-ceiling+ 39
+(defparameter +symptom-only-booked-ceiling+ 35
   "How many booked 4.0 failures have only a symptom for a reason
-   (SYMPTOM-ONLY-BOOKED-CASES), a RATCHET THAT ONLY FALLS (internal record plan-0145, review
-   H9, David's decision 31): more is red, naming the cases; fewer is red too
-   until this is lowered to the count, the exact-count rule of internal record plan-0144.
+   (SYMPTOM-ONLY-BOOKED-CASES), a RATCHET THAT ONLY FALLS (internal record of 2026-11-09, review
+   H9, David's decision of 2026-11-09): more is red, naming the cases; fewer is red too
+   until this is lowered to the count, the exact-count rule of internal record of 2026-11-09.
    Measured 2026-11-09 at 1d275973: 47 cases in 31 sets, 28 QT4 and 19
    XSLT 4.0 (the review's verifier counted about 45, 23 and 22, at
    60d59096). Give a case a cause — a +BOOKED-CASE-CAUSES+ row, a named
    booking table, a hand reason — and lower this in the same commit.
-   47 -> 46 at internal record plan-0204 S2 (2026-11-12): QT4 qischema017, booked with only
+   47 -> 46 at internal record of 2026-11-12 S2 (2026-11-12): QT4 qischema017, booked with only
    its symptom (`syntax refused'), passes and is no longer booked.
-   46 -> 43 at internal record plan-0228 S2 (2026-11-15): qt4tests 69636709 retires three
+   46 -> 43 at internal record of 2026-11-15 S2 (2026-11-15): qt4tests 69636709 retires three
    (divide-decimals-020, PathExpr-J-026, subtyping-029 no longer fail), and
    every failure the move adds is booked with a cause.
-   43 -> 42 at internal record plan-0682 S2 (2026-12-01): QT4 fn-string-length-26, booked
+   43 -> 42 at internal record of 2026-12-01 S2 (2026-12-01): QT4 fn-string-length-26, booked
    with only its symptom (`a wrong answer'), passes once a validated node's
    typed value is read after its whiteSpace facet, and is no longer booked.
-   42 -> 39 at internal record plan-0748 S2 (2026-12-04): F&O 4.0's three examples of
-   fn:invisible-xml have their cause, that it is not built.")
+   42 -> 39 at internal record of 2026-12-04 S2 (2026-12-04): F&O 4.0's three examples of
+   fn:invisible-xml have their cause, that it is not built.
+   39 -> 36 at internal record of 2026-12-04 S2 (2026-12-05): fn-partial-apply-13, MapType-058a and
+   Serialization-xhtml-72, booked with only their symptom, pass.
+   36 -> 35 at internal record of 2026-12-10 (2026-12-10): its smalls step gave a 4.0 booking a
+   cause (xml-to-json-065's QT4 row, :spec-correct, the one row it added);
+   measured by the labels in internal record of 2026-12-10/evidence/labels-smalls/.")
 
 (defun symptom-only-booked-cases ()
   "The booked 4.0 failures whose only reason is a measured SYMPTOM, as
@@ -1186,7 +1305,7 @@
    CASE-CAUSE classes only as its set's unexplained gap — no
    +BOOKED-CASE-CAUSES+ row, no named booking table, no family reason. Each
    such SET counts as ONE cause in the lower limit however many cases it
-   holds (internal record plan-0145, review H9), so their number is the part of the limit
+   holds (internal record of 2026-11-09, review H9), so their number is the part of the limit
    that is a guess."
   (loop for corpus in '(:qt4 :xslt40)
         nconc (loop for row in (gate-40-rows corpus)
@@ -1201,7 +1320,7 @@
                                     collect (list corpus set case)))))
 
 (defparameter +answered-and-not-wrong+
-  '(;; XTRE0540, an error a processor may recover from (decision 1065)
+  '(;; XTRE0540, an error a processor may recover from (decision of 2026-11-29)
     "mode-0801b" "import-0502b" "import-0902b" "include-0702b"
     "conflict-resolution-0102b" "conflict-resolution-0104b" "conflict-resolution-0108b"
     "conflict-resolution-0110b" "conflict-resolution-1202b" "bug-4702"
@@ -1211,30 +1330,39 @@
     ;; (spec:ser-40#XML_INDENT-ATTRIBUTES “XML Output Method: indent-attributes”)
     "output-0734"
     ;; the test, or the booking, says the text does not settle it
-    "static-027" "strip-space-009" "type-functions-0503" "sf-reverse-001"
+    ;; (sf-reverse-001 out at internal record of 2026-12-10: booked :spec-correct, no :gap;
+    ;; static-027 out at internal record of 2026-12-10, in the commit that makes it pass:
+    ;; decision of 2026-12-10, a static expression binds only among the static
+    ;; declarations before it)
+    "strip-space-009"
     ;; the corpus's audit of its own catalogue
     "catalog-001" "catalog-005")
   "Cases the bands class :GAP whose answer is no known wrong one: the choice is
-   the implementation's, or nobody has settled it (internal record plan-0727 S1, each read
-   there: internal record plan-0727 (s1-cl-census.txt)).")
+   the implementation's, or nobody has settled it (internal record of 2026-12-03 S1, each read
+   there: internal record of 2026-12-03).")
 
 (defparameter +announced-wrong-answers+
-  '(("type-of-record" "type-of-206" "type-of-207" "type-of-208" "type-of-209")
-    ("year-below-one" "format-date-en142" "format-dateTime-en141")
+  '(;; type-of-record's four pass since internal record of 2026-12-04, and constructed-in-any's
+    ;; default-namespace-40-16, and year-below-one's format-date-en142 and
+    ;; format-dateTime-en141
     ("opaque-base-uri" "fn-resolve-uri-50")
     ("prefix-with-whitespace" "fn-namespace-uri-for-prefix-24")
-    ("adaptive-datetimestamp" "Serialization-adaptive-37a")
-    ("constructed-in-any" "default-namespace-40-16"))
+    ("adaptive-datetimestamp" "Serialization-adaptive-37a"))
   "The known wrong answers that come with a conformance notice, by its cause
-   (DOM::*CONFORMANCE-CAUSES*), measured over the bands by internal record plan-0727's
+   (DOM::*CONFORMANCE-CAUSES*), measured over the bands by internal record of 2026-12-03's
    instruments/noticed.lisp.")
 
-(defparameter +unannounced-wrong-answer-ceiling+ 56
+(defparameter +unannounced-wrong-answer-ceiling+ 39
   "The known wrong answers that come with neither an error nor a conformance
-   notice, a record a suite and case: a ceiling that only falls (decision 1247).
-   Lower it when a case is answered rightly or announced. 63 -> 62 at internal record plan-0748
+   notice, a record a suite and case: a ceiling that only falls (decision of 2026-12-03).
+   Lower it when a case is answered rightly or announced. 63 -> 62 at internal record of 2026-12-04
    S2: EXPath-file-listRoots-002 is the sandbox's answer, no wrong one. 62 -> 56
-   at internal record plan-0750: namespace-3002, -3003 and -3004 pass in both XSLT corpora.")
+   at internal record of 2026-12-04: namespace-3002, -3003 and -3004 pass in both XSLT corpora. 56
+   -> 41 at internal record of 2026-12-04: fifteen of its 22 cases came with no notice (CastableAs653a,
+   654a, 653b, 654b; fn-partial-apply-13, xqhof48, MapType-058a; three of
+   fn:system-properties; default-namespace-40-18; four of the HTML5 defaults). 41 -> 40 at the i414 integration: internal record of 2026-12-04's
+   parse-csv-115 passes with them. 40 -> 39 at the i417 integration: internal record of 2026-12-05's
+   C6 (XTSE0770) answers type-functions-0503.")
 
 (defun known-wrong-answers ()
   "(SUITE . CASE) for each record of the case register (test/case-register.sexp)
@@ -1251,7 +1379,7 @@
           collect (cons suite case)))
 
 (defun report-unannounced-wrong-answers (stream)
-  "The ratchet of decision 1247: (values PASS FAIL). Red when more known wrong
+  "The ratchet of decision of 2026-12-03: (values PASS FAIL). Red when more known wrong
    answers come unannounced than the ceiling, when fewer do (lower it), when an
    announced case is no known wrong answer any more, or when a cause is none of
    the engine's."
@@ -1285,10 +1413,10 @@
       (format stream "  x  unclassed outcome: ~{~a~^ ~}~%" u))
     (format stream "  ~d entries checked, ~d records classed this run, ~d finding~:p, ~d unclassed record~:p~%"
             checked *classed-outcomes* (length findings) (length *unclassed-outcomes*))
-    ;; the two counted categories of another processor's cases (internal record plan-0482)
+    ;; the two counted categories of another processor's cases (internal record of 2026-11-23)
     (format stream "  another processor's cases, named: ~{~{~a ~(~a~) ~d~}~^, ~}~%"
             (nth-value 2 (another-processors-findings)))
-    ;; the symptom-only ratchet (internal record plan-0145): exactly the booked count
+    ;; the symptom-only ratchet (internal record of 2026-11-09): exactly the booked count
     (let* ((symptom-only (symptom-only-booked-cases))
            (n (length symptom-only))
            (ok (= n +symptom-only-booked-ceiling+)))
@@ -1302,7 +1430,7 @@
                     (t "FEWER: lower +SYMPTOM-ONLY-BOOKED-CEILING+ to the count")))
       (when (> n +symptom-only-booked-ceiling+)
         (dolist (c symptom-only) (format stream "     ~{~(~a~) ~a ~a~}~%" c)))
-      ;; …and the wrong answers nothing is said about (internal record plan-0727)
+      ;; …and the wrong answers nothing is said about (internal record of 2026-12-03)
       (multiple-value-bind (said unsaid) (report-unannounced-wrong-answers stream)
         (values (+ checked *classed-outcomes* (if ok 1 0) said)
                 (+ (length findings) (length *unclassed-outcomes*) (if ok 0 1) unsaid))))))

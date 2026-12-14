@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package-map xmlns="urn:cl-xml-vocabularies:subsystem-map:common-lisp" subsystem="globals and static parameters" engine="4baa9cd8a">
+  <glossary>
+    <term concept="subsystem" xslt="subsystem" lisp="package"/>
+    <term concept="door" xslt="door" lisp="a function named by an external symbol"/>
+    <term concept="visibility" xslt="public" lisp="external symbol (EXPORT)"/>
+    <term concept="visibility" xslt="private" lisp="internal symbol"/>
+    <term concept="visibility" xslt="final" lisp="no term" nearest="a locked package (SBCL's SB-EXT:LOCK-PACKAGE), outside the standard; the standard locks only COMMON-LISP itself"/>
+    <term concept="visibility" xslt="abstract" lisp="a special proclaimed with no global value (DEFVAR with no initial value): declared here, its value supplied by whoever binds it"/>
+    <term concept="visibility" xslt="overrides" lisp="no term" nearest="a method on another package's generic function (DEFMETHOD), or (SETF SYMBOL-VALUE) of another package's special: the act exists, with no word saying whose hook it fills"/>
+    <term concept="visibility" xslt="hidden" lisp="an uninterned symbol (UNINTERN): it exists, and no name reaches it"/>
+    <term concept="budget" xslt="tight" lisp="a declaimed commitment (DECLAIM FTYPE, INLINE): callers compile against it"/>
+    <term concept="budget" xslt="generous" lisp="undeclared (NOTINLINE): callers look the function up at each call"/>
+    <term concept="orientation" xslt="autic" lisp="no term" nearest="an internal symbol says who may NAME it, not whose interest it serves"/>
+    <term concept="orientation" xslt="alloic" lisp="no term" nearest="EXPORT says others may call it, not that they rely on it"/>
+    <term concept="direction" xslt="gives" lisp="no term" nearest="none: the language records names, not who relies on whom"/>
+    <term concept="direction" xslt="takes" lisp="no term" nearest="a free reference to another package's special, which says nothing of who sets it"/>
+    <term concept="stable" xslt="stable" lisp="no term" nearest="none: callers' history is outside the language"/>
+    <term concept="promise" xslt="candidate" lisp="no term" nearest="none: a decision made outside the code"/>
+    <term concept="ownership" xslt="owned" lisp="no term" nearest="the symbol's home package says where it lives, not who binds or sets it"/>
+    <term concept="ownership" xslt="handed-in" lisp="no term" nearest="a special whose home package is another package (SYMBOL-PACKAGE), which says nothing of its binders"/>
+    <term concept="level" xslt="step" lisp="no term" nearest="none: the standard has no unit of evaluation"/>
+    <term concept="level" xslt="window" lisp="no term" nearest="none"/>
+    <term concept="level" xslt="evaluation" lisp="dynamic extent: a LET binding of a special variable"/>
+    <term concept="level" xslt="compilation" lisp="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)"/>
+    <term concept="level" xslt="collection" lisp="no term" nearest="none: garbage collection is outside the standard (SBCL's *AFTER-GC-HOOKS*)"/>
+    <term concept="level" xslt="image" lisp="load time and the global environment: DEFVAR's global value, LOAD-TIME-VALUE"/>
+    <term concept="level" xslt="build" lisp="COMPILE-FILE time: DEFCONSTANT, DECLAIM, DEFSTRUCT"/>
+    <term concept="level" xslt="landing" lisp="no term" nearest="none: outside the language"/>
+    <term concept="level" xslt="trajectory" lisp="no term" nearest="none: outside the language"/>
+    <term concept="level" xslt="design" lisp="no term" nearest="none: outside the language"/>
+    <term concept="reference" xslt="read" lisp="a special variable, read at each use"/>
+    <term concept="reference" xslt="folded" lisp="a constant (DEFCONSTANT), which a compiler may fold into its callers"/>
+    <term concept="promised" xslt="promised" lisp="no term" nearest="none: a decision made outside the code"/>
+    <term concept="reorganisation" xslt="reorganisation" lisp="redefinition in a running image (DEFUN again; a class redefined, its instances updated)"/>
+  </glossary>
+  <levels>
+    <level xslt="step" lisp="no term" cycle="one evaluation step, about 165 ns; one ledger ask every 8 to 30 microseconds"/>
+    <level xslt="window" lisp="no term" cycle="every 1,024 steps (256 while the image is tight), about 160 microseconds"/>
+    <level xslt="evaluation" lisp="dynamic extent: a LET binding of a special variable" cycle="one armed evaluation: median 9 to 89 microseconds, 90th percentile 0.15 to 1.5 ms"/>
+    <level xslt="compilation" lisp="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" cycle="one stylesheet compiled: median 0.14 to 1.2 ms; once per stylesheet per image, or inside an evaluation (fn:transform)"/>
+    <level xslt="collection" lisp="no term" cycle="one collection per 154 MiB allocated: every 135 to 253 ms"/>
+    <level xslt="image" lisp="load time and the global environment: DEFVAR's global value, LOAD-TIME-VALUE" cycle="one image's life: a gate child for one suite, a 13 to 74 minute gate, a warm image for hours"/>
+    <level xslt="build" lisp="COMPILE-FILE time: DEFCONSTANT, DECLAIM, DEFSTRUCT" cycle="one build of the system: 17 to 67 s cold, at every edit or commit"/>
+    <level xslt="landing" lisp="no term" cycle="one gate and landing: landings every 3.2 hours (median of six gaps, 1.6 to 8.7 h); the landing gate 13 minutes, the full gate 73 to 74"/>
+    <level xslt="trajectory" lisp="no term" cycle="per landing"/>
+    <level xslt="design" lisp="no term" cycle="design rounds every 1 to 3 hours on this thread; 13 to 27 reference-level decisions a day; a given reference unchanged for days"/>
+  </levels>
+  <package name="globals and static parameters" lisp="package" home="src/xslt">
+    <symbol name="cl-xml-vocabularies/xslt::%compile-stylesheet" status="external symbol (EXPORT)" commitment="a declaimed commitment (DECLAIM FTYPE, INLINE): callers compile against it" orientation="no term" stable="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::evaluate-globals" status="external symbol (EXPORT)" commitment="a declaimed commitment (DECLAIM FTYPE, INLINE): callers compile against it" orientation="no term" stable="no term"/>
+    <symbol name="cl-xml-vocabularies/dom::compile-time-meter" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/eval::static-error-code-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xsd::ensure-xml-namespace-vocabulary" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::make-compile-state" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::static-element-language-version" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::effective-new-each-time" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::function-memoizable-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::ledger-component-conflict" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-duplicate-components" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-hidden-function-homonyms" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::finalize-attribute-sets" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::warn-unreached-attribute-set-cycles" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-attribute-set-references" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::record-input-type-annotations" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::effective-input-type-annotations" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::home-using-package-components" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::scope-override-clones" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-character-map-references" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-mode-references" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::register-character-map" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::note-implicit-template-modes" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%static-params-under-base" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%check-streamability-or-fall-back" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::collect-static-namespaces" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::collect-result-namespaces" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::stylesheet-base-uri" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%refuse-no-namespace-top-level" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%walk-top-level-children" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%allocate-import-precedence" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%item-type-component-name" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::register-module-item-types" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%package-item-types" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::walk-stylesheet-module" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::file-user-function" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%file-declared-function" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%file-accumulator" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::record-stylesheet-param-component" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::process-top-level-decl" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%param-static-types" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%judge-globals-under-context-item" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::resolve-expose-accept-token" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::find-package-file-refusal" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::private-use-char-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::valid-package-version-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::package-version-syntax-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::valid-package-version-range-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::component-visible-across-boundary-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::component-crosses-into-user-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::component-key-name" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::component-key-arity" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::record-component-source" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-component-conflicts" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::record-visibility" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::accepted-visibility-permitted-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::parse-accept-rules" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::names-token-valid-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-expose-accept-syntax" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::process-expose" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::exposed-visibility-permitted-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::expose-token-tier" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::overridden-component-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::exposable-components" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%claim-overridden-expose-tokens" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::accepted-component-key-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%claim-accepted-expose-tokens" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::resolve-exposed-visibility" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::matching-accept-rule" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::override-component-kind" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::same-sequence-type-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::union-member-qnames" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::identical-override-types-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::judge-pending-override-types" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::override-template-params" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::message-component-name" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-override-tunnel-params" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-override-added-params" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::same-context-item-type-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-override-context-item" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-override-template-extras" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-override-new-each-time" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::override-nontunnel-param" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-override-attribute-set-streamable" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-override-function-signature" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-override-signature" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::override-target-key" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-override-target" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::overridden-component-visibility" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::refuse-original-of-abstract" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::substitute-original-variable" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::install-original-global" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::override-function" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%refuse-apply-imports-in-override" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::override-template" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::override-global" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::override-attribute-set" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-duplicate-overrides" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-table-diffs" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-override-replacements" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-home-of" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-rehomed" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-same-lineage-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-remap" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-entries" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-lineage-matches" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-target" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-moves-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-copy-table" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-install" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-table-unless-installed" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-build-copy" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-copy" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-clone-own" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::rehome-through-nested-clones" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::apply-overrides" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%refuse-library-global-context-item" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::override-declaration-keys" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-accept-override-conflicts" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::accepted-visibilities" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::merge-accepted-mode-policies" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::file-unaccepted-as-private" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%accept-used-item-types" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%note-hidden-accepted-function" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%refuse-unlocated-package" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::process-use-package" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::call-walking-for-role" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::note-schema-document" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::fill-schema-role-scopes" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::judge-imported-schema-keyrefs" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::note-schema-role-uses" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%incompatible-role-components" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-schema-roles" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::schema-document-identity" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::environment-schema-document" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::schema-document-octets" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::same-schema-document-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::merge-used-schema-registry" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::registry-entry-for-document" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::adopt-registry-vocabulary" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::package-schema-registry" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-package-schema-consistency" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-import-schema-shape" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::held-vocabulary" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::walk-import-schema-location" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::import-specified-schema" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::process-import-schema" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::embedded-module-or-document" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%element-local-base" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%no-statics-in-scope-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%static-bindings-at" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%module-reference-truename" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::process-include-import" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::schedule-deferred-body" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::drain-deferred-bodies" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::note-global-precedence" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::highest-precedence-globals" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::declare-global" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-output-method" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-output-attribute-domains" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-output-spec" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-character-map" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-attribute-set" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-attribute-set-header" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::resolve-namespace-alias-prefix" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::process-namespace-alias" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-alias-conflicts" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::process-decimal-format" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%check-decimal-format-characters" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-decimal-format-conflicts" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::merge-decimal-formats" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::note-global-declaration" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%static-declarations-consistent-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-global-declarations" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%mode-declared-attributes" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%mode-declaration-key" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::process-mode" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::process-enclosing-mode" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-enclosing-modes" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%parse-on-no-match" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%parse-on-multiple-match" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%xsl-mode-yes-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%parse-mode-typed" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%mode-use-accumulators" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%set-mode-policy-attribute" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%declare-mode-policy" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%typed-mode-branch" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::apply-typed-mode-patterns" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-mode-conflicts" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-mode-result-types" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::space-test-identity" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-space-conflicts" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-xsl-function" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%function-optional-defaults" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-xsl-function-header" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::function-tail-sites" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-key-collations" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::propagate-key-backwards" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-key-composites" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::note-output-declaration" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-output-conflicts" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::parse-space-rules" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%resolve-space-prefix" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::parse-space-token" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-global-decl" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%runtime-required-param-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%compile-global-source" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-global-decl-header" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-global-context-item-decl" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::finalize-global-context-item" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::imported-schema-type-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::xsl-original-function-in-scope-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-xsl-original-function-reference" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-function-references" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-constructor-homonyms" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-prefix-references" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::type-reference-error-code" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::judge-xsd-type-reference" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-type-references" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-template-references" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::ir-variable-reference-names" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-state-all-templates" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-state-all-functions" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%tree-count" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%prefix-visible-globals" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%judge-err-variable-reference" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%judge-prefixed-variable-references" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%declaration-static-form" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-variable-references" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::mode-token-key" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-template-modes" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::expand-template-modes" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-template" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%compile-function-header-op" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%split-leading-declarations" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%check-template-result-type" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::compile-template-header" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::expand-union-template" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::assign-branch-document-order" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::split-leading-context-item" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::split-leading-params" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::pattern-priority-value" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::parse-number" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::make-xslt-mode-policy" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::record-original" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::record-declaring-package" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::carry-component-records" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::pattern-rule-alternatives" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::static-expression-environment" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%module-static-names" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%refuse-forward-static-reference" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%higher-precedence-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%note-static-declaration" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%static-module-root" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%closure-declares-statics-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%static-walk-reference" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::static-parameter-bindings" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::use-when-attribute" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::use-when-expression" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%forwards-compatible-ignored-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%use-when-error-discharged-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::use-when-false-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::shadow-attribute-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::discarded-xsl-note-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::stylesheet-uses-static-features-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::shadow-attribute-value" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%static-pass-attribute" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%static-bindings-before" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::apply-static-exclusions" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::attribute-prefix" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::sa-type-plural-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::sa-global-declared-types" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::sa-pattern-match-type" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::sa-pattern-source" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::sa-check-template" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::sa-check-modes" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::sa-streaming-parameter-binding" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::sa-check-function" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::sa-check-functions" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::sa-check-attribute-sets" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::sa-check-accumulators" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%sa-streamable-source-document-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::sa-check-source-documents" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%mark-group-clearing-invocations" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::mark-group-clearing-invocations" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::check-streamability" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%child-step-node-kinds" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::pattern-node-kinds" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::kind-settles-match-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%kind-candidate-records" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%name-path-matcher" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::build-template-table" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::xslt-static-error" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::validate-element" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::island-fallback-children" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::validate-stylesheet" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::module-base-directory" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::translate-global-cycle" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%assoc-name" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::note-global-in-own-scope" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::note-static-global" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::static-global-source-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%stylesheet-function-named" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::ir-global-references" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::static-global-names" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::cycle-exempt-global-names" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::order-globals-by-dependency" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::defer-or-resignal-global-error" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%note-global-evaluation-error" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%force-global-cells" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%global-override-cell" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <symbol name="cl-xml-vocabularies/xslt::%global-param-implicitly-mandatory-p" status="internal symbol" commitment="undeclared (NOTINLINE): callers look the function up at each call" orientation="no term"/>
+    <special name="cl-xml-vocabularies/coercion-kernel::*language-version*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/dom::*default-element-namespace*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/dom::*evaluation-quota*" ownership="no term" set="load time and the global environment: DEFVAR's global value, LOAD-TIME-VALUE" also="COMPILE-FILE time: DEFCONSTANT, DECLAIM, DEFSTRUCT" orientation="no term"/>
+    <special name="cl-xml-vocabularies/dom::*implicit-namespace-bindings*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/dom::*in-engine-scope*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/dom::*ledger*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/dom::*meter*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/dom::*static-namespace-bindings*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/eqname::*no-namespace-package*" ownership="no term" set="COMPILE-FILE time: DEFCONSTANT, DECLAIM, DEFSTRUCT" orientation="no term"/>
+    <special name="cl-xml-vocabularies/eval::*stream-accumulator-after-context*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/eval::*stream-context-posture*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/eval::*stream-context-type*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/eval::*stream-declared-variable-types*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" declared="no term" orientation="no term"/>
+    <special name="cl-xml-vocabularies/eval::*stream-extensions*" ownership="no term" set="load time and the global environment: DEFVAR's global value, LOAD-TIME-VALUE" also="COMPILE-FILE time: DEFCONSTANT, DECLAIM, DEFSTRUCT" orientation="no term"/>
+    <special name="cl-xml-vocabularies/eval::*stream-type-declines*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/eval::*stream-user-function-rule*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/eval::*stream-variable-postures*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/eval::*stream-variable-types*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" declared="no term" orientation="no term"/>
+    <special name="cl-xml-vocabularies/fn::*current-output-uri*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/fn::*in-static-expression*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/fn::*static-stylesheet-document*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/fn::*xpath-runtime*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xsd::*vocabulary-scope*" ownership="no term" set="dynamic extent: a LET binding of a special variable" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*accumulator-precedences*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*alias-decls*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*as-conversion-code*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*attribute-set-decls*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*attribute-set-references*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*character-map-precedences*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*character-map-references*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*compile-effective-version*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*compile-element*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*compile-state*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*component-conflicts*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*component-declaring-packages*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*component-originals*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*configured-schemas*" ownership="no term" set="load time and the global environment: DEFVAR's global value, LOAD-TIME-VALUE" also="COMPILE-FILE time: DEFCONSTANT, DECLAIM, DEFSTRUCT" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*cycle-exempt-globals*" ownership="no term" set="dynamic extent: a LET binding of a special variable" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*decimal-format-decls*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*declaration-patterns*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*declarations-complete*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*defer-bodies*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*defer-global-errors*" ownership="no term" set="dynamic extent: a LET binding of a special variable" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*deferred-bodies*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*enclosing-mode-ledger*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*function-memoizable*" ownership="no term" set="load time and the global environment: DEFVAR's global value, LOAD-TIME-VALUE" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*function-new-each-time*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*function-optional-defaults*" ownership="no term" set="COMPILE-FILE time: DEFCONSTANT, DECLAIM, DEFSTRUCT" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*function-precedences*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*function-references*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*global-declarations*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*global-precedences*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*globals-in-own-scope*" ownership="no term" set="COMPILE-FILE time: DEFCONSTANT, DECLAIM, DEFSTRUCT" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*globals-in-progress*" ownership="no term" set="dynamic extent: a LET binding of a special variable" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*hidden-accepted-functions*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*import-cursor*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*inherited-static-bindings*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*key-composites*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*mode-attribute-ledger*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*mode-references*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*module-below-principal-level*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*module-namespace-bindings*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*named-item-types*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*output-decls*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*package-library*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*packages-evaluating-globals*" ownership="no term" set="dynamic extent: a LET binding of a special variable" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*pattern-irs*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*prefix-references*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*principal-module-document*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*sa-construct*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*sa-enclosing-group-posture*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*sa-in-fork*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*sa-iterate-params*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*sa-outside*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*sa-phase*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*sa-state*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*sa-trace*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*static-bindings-record*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*static-declarations*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*static-error-policy*" ownership="no term" set="load time and the global environment: DEFVAR's global value, LOAD-TIME-VALUE" also="COMPILE-FILE time: DEFCONSTANT, DECLAIM, DEFSTRUCT" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*static-global-sources*" ownership="no term" set="COMPILE-FILE time: DEFCONSTANT, DECLAIM, DEFSTRUCT" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*static-module-cache*" ownership="no term" set="load time and the global environment: DEFVAR's global value, LOAD-TIME-VALUE" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*static-parameter-overrides*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*static-precedence-group*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*static-walk-ancestry*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*streaming-fallback*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*streaming-fallback-taken*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*template-references*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*try-scope*" ownership="no term" set="dynamic extent: a LET binding of a special variable" also="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*type-references*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*validating-version*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*validation-rules*" ownership="no term" set="compile time (EVAL-WHEN :COMPILE-TOPLEVEL; COMPILE called at run time)" orientation="no term"/>
+    <special name="cl-xml-vocabularies/xslt::*xslt-global-vars*" ownership="no term" set="dynamic extent: a LET binding of a special variable" orientation="no term"/>
+  </package>
+</package-map>

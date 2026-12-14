@@ -52,7 +52,7 @@
     (:instance-of 11 :instance-of)
     ;; XQuery 4.0's CoerceExpr sits between TreatExpr and CastableExpr; at
     ;; treat's level, either as the other's operand is parenthesized
-    ;; (internal record plan-0329 S2)
+    ;; (internal record of 2026-11-16 S2)
     (:treat 12 :treat :coerce)
     (:castable 13 :castable)
     (:cast 14 :cast)
@@ -523,7 +523,7 @@
    (BOOLEAN-CONSTANT-IR), which the grammar's Constant writes so. The one
    writing of them for a declaration's annotations
    (PRINT-DECLARATION-ANNOTATIONS) and a function test's assertions
-   (PRINT-FUNCTION-TEST, internal record plan-0462)."
+   (PRINT-FUNCTION-TEST, internal record of 2026-11-23)."
   (when values
     (write-char #\( stream)
     (loop for (value . more) on values
@@ -538,7 +538,7 @@
    FunctionTest text: each function assertion XQ:ANNOTATED-FUNCTION-TEST
    keeps, (NAME VALUE-IR …), as `%Q{URI}LOCAL' and its constants
    (PRINT-ANNOTATION-CONSTANTS), so `%updating(\"required\")' reads back
-   to the same test (internal record plan-0462; it printed as `%updating' before)."
+   to the same test (internal record of 2026-11-23; it printed as `%updating' before)."
   (let ((annotations (getf (if (eq (second item) :wildcard) (cddr item) (cdddr item)) :annotations)))
     (loop for ((uri . local) . values) in annotations
           do (write-char #\% stream) (print-eqname uri local stream)
@@ -581,7 +581,7 @@
   (print-at (second f) 13 s) (write-string " treat as " s) (print-sequence-type (third f) s))
 
 (define-xq-print :coerce (f s)
-  ;; `E coerce as T', XQuery 4.0's CoerceExpr (PARSE:COERCE-EXPRESSION; internal record plan-0329 S2)
+  ;; `E coerce as T', XQuery 4.0's CoerceExpr (PARSE:COERCE-EXPRESSION; internal record of 2026-11-16 S2)
   (print-at (second f) 13 s) (write-string " coerce as " s) (print-sequence-type (third f) s))
 
 (define-xq-print :castable (f s)
@@ -687,7 +687,7 @@
               (progn (write-char #\> s)
                      ;; a nested direct constructor as itself, an enclosed
                      ;; expression's element constructor `{<e/>}' (its
-                     ;; mark, XQ:ENCLOSED-CONTENT-ITEM, internal record plan-0631): the two
+                     ;; mark, XQ:ENCLOSED-CONTENT-ITEM, internal record of 2026-11-29): the two
                      ;; read back apart
                      (dolist (c content)
                        (let ((enclosed (enclosed-element-form c)))
@@ -881,7 +881,7 @@
   "An extension's setter among the INNER stamp settings
    (XQX::*SETTER-EMITTERS*): at the default every module receives it is no
    declaration and is not printed, the reader stamping it again
-   (DEFAULTED-SETTING-P, internal record plan-0548); any other has no printer here, and is
+   (DEFAULTED-SETTING-P, internal record of 2026-11-25); any other has no printer here, and is
    refused by its head (XQUERY-PRINT-UNSUPPORTED), never dropped."
   (loop for (head) in cl-xml-vocabularies/xqueryx::*setter-emitters*
         when (and (getf inner head) (not (defaulted-setting-p head (getf inner head))))
@@ -979,7 +979,7 @@
       (multiple-value-bind (body inner)
           ;; the core's inner stamps and an extension's (XQX::INNER-STAMP-HEADS),
           ;; as the emitter peels them: a main module carries the update
-          ;; facility's revalidation default since internal record plan-0548
+          ;; facility's revalidation default since internal record of 2026-11-25
           (cl-xml-vocabularies/xqueryx::peel-stamps (cl-xml-vocabularies/xqueryx::inner-stamp-heads)
                                                     (if module-p (getf (rest core) :body) core))
         (print-prolog-part-one prolog namespaces outer inner stream)

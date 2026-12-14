@@ -39,7 +39,7 @@ release tag.
 - **Where it is** names files and the definitions in them. The gate's
   `release-scorecard` suite fails when one no longer exists.
 - **Measured** gives the number and the process record that measured it
-  (`internal record plan-0651`; the records are not published). "Instructions" are
+  (`internal record of 2026-11-30`; the records are not published). "Instructions" are
   instructions retired. XT-Speedo is Saxonica's benchmark, and xsltmark and
   XMark are families of cases within it.
 
@@ -58,11 +58,11 @@ read those sections; the last column says what the record says came of it.
 
 | work | sections given | on what | what its record says |
 |---|---|---|---|
-| internal record plan-0651 | joins, sorting, the identity copy | joins ([joins.md](joins.md)), sorting, and copying a document unchanged | all three were design inputs |
-| internal record plan-0676 | copies made per node, the identity copy, clearing memory, the parse | the cost per node, compiling and serialising | the first is the shape of one repair (one copy a step, not one an item); the second, of the serialiser's table of characters to escape |
-| internal record plan-0680 | the parse | the cost of a parse | each technique the section names, the engine already had |
-| internal record plan-0686 | the parse | the cost of a parse, second round | nothing said to come from it |
-| internal record plan-0685 | the four internal record plan-0676 was given | the transform | none of it was read |
-| internal record plan-0695, internal record plan-0700, internal record plan-0701, internal record plan-0702 | the same four | the transform, second to fifth rounds ([template-rules.md](template-rules.md) has part of internal record plan-0695) | none of it was needed |
-| internal record plan-0703 | the same four | XPath compiled to closures | none of it was needed |
-| internal record plan-0645 | joins, positional access, the choice of a template rule | the Rust port, not this engine | its joins follow the section on joins, with the database literature |
+| internal record of 2026-11-30 | joins, sorting, the identity copy | joins ([joins.md](joins.md)), sorting, and copying a document unchanged | all three were design inputs |
+| internal record of 2026-11-30 | copies made per node, the identity copy, clearing memory, the parse | the cost per node, compiling and serialising | the first is the shape of one repair (one copy a step, not one an item); the second, of the serialiser's table of characters to escape |
+| internal record of 2026-12-01 | the parse | the cost of a parse | each technique the section names, the engine already had |
+| internal record of 2026-12-01 | the parse | the cost of a parse, second round | nothing said to come from it |
+| internal record of 2026-12-01 | the four internal record of 2026-11-30 was given | the transform | none of it was read |
+| internal record of 2026-12-01, internal record of 2026-12-02, internal record of 2026-12-02, internal record of 2026-12-02 | the same four | the transform, second to fifth rounds ([template-rules.md](template-rules.md) has part of internal record of 2026-12-01) | none of it was needed |
+| internal record of 2026-12-02 | the same four | XPath compiled to closures | none of it was needed |
+| internal record of 2026-11-30 | joins, positional access, the choice of a template rule | the Rust port, not this engine | its joins follow the section on joins, with the database literature |

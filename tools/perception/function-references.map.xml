@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The map of one subsystem, FOUND from evidence. Written by internal record of 2026-12-12, then tools/perception/place-levels.xsl with tools/perception/levels.xml: the run's evidence as the instruments wrote it; to change it, run them again. -->
+<map xmlns="urn:cl-xml-vocabularies:subsystem-map" version="0.3" status="found" engine="16b8989e7" src-tree="f0b0be87ccfb">
+  <levels version="0.3">
+  <level n="0" name="step" cycle="one evaluation step, about 165 ns; one ledger ask every 8 to 30 microseconds" evidence="measured" set-by="evaluation">
+    <frame name="step budget" where="src/dom/engine-scope.lisp:645 meter-step; :627 %meter-check" reference="read" set-by="evaluation">The quota's steps, counted down exactly.</frame>
+    <frame name="quota ledger" where="src/dom/engine-scope.lisp:677 %meter-ask" reference="read" set-by="evaluation">A verdict on the text: the bytes the text asks for against the quota's ceiling, whatever the headroom (decision of 2026-11-22). A bound, not a loop.</frame>
+    <frame name="stack ceiling and reserve" where="src/dom/engine-scope.lisp:635 %meter-check; :426 *recursion-stack-reserve*" reference="read" set-by="image">The quota's stack bytes, read at every step when set; the reserve below every bounded recursion.</frame>
+  </level>
+  <level n="1" name="window" cycle="every 1,024 steps (256 while the image is tight), about 160 microseconds" evidence="measured" set-by="collection">
+    <frame name="deadline" where="src/dom/engine-scope.lisp:601 %meter-window-spent" reference="read" set-by="evaluation">The quota's deadline, read at a window's end. Most evaluations (median 9 to 89 microseconds) end before their first window.</frame>
+    <frame name="window size" where="src/dom/engine-scope.lisp:370 +meter-check-every+; :622 %meter-window-spent" reference="read" set-by="collection">How often the meter looks: 1,024 steps, 256 while the host guard reads the image as tight.</frame>
+    <frame name="deadline moved for a collection" where="src/dom/engine-scope.lisp:572 %meter-extend-deadline; :585 %host-guard-window" reference="read" set-by="collection">The guard moves a deadline later by the time its own collection took: the host's cost, not the evaluation's (decision of 2026-11-24). A widening, automatic, from above.</frame>
+  </level>
+  <level n="2" name="evaluation" cycle="one armed evaluation: median 9 to 89 microseconds, 90th percentile 0.15 to 1.5 ms" evidence="measured" set-by="image">
+    <frame name="the host's quota" where="src/dom/engine-scope.lisp:161 with-evaluation-quota; :104 *evaluation-quota*" reference="read" set-by="image">The host binds the limits each evaluation runs under.</frame>
+    <frame name="admission" where="src/dom/engine-scope.lisp:336 %host-guard-admit" reference="read" set-by="collection">A new arming past the refuse line is refused.</frame>
+    <frame name="engine scope" where="src/dom/engine-scope.lisp:811 call-with-engine-scope" reference="read" set-by="image">Every scope special fresh per request: isolation.</frame>
+    <role name="context-field" also="compilation"/>
+    <role name="transform-state"/>
+    <role name="analysis-state" also="compilation"/>
+  </level>
+  <level n="3" name="compilation" cycle="one stylesheet compiled: median 0.14 to 1.2 ms; once per stylesheet per image, or inside an evaluation (fn:transform)" evidence="measured" set-by="image">
+    <frame name="static parameters" where="src/xslt/static-exclusion.lisp:356 static-parameter-bindings" reference="read" set-by="image">Values set between compilations, by whoever compiles; read as variables while running.</frame>
+    <frame name="use-when" where="src/xslt/static-exclusion.lisp:824 apply-static-exclusions" reference="folded" set-by="image">A static value that removes instructions: consumed into the compiled stylesheet.</frame>
+    <frame name="the fold's budget" where="src/dom/engine-scope.lisp:503 compile-time-meter; :153 make-evaluation-quota (fold-steps 100,000)" reference="read" set-by="evaluation">A compilation's own step budget, from the quota in force; a nested compilation spends the outer evaluation's budget too.</frame>
+    <role name="compile-time"/>
+    <role name="compile-time-only"/>
+    <role name="analysis"/>
+  </level>
+  <level n="4" name="collection" cycle="one collection per 154 MiB allocated: every 135 to 253 ms" evidence="measured" set-by="image">
+    <frame name="host guard" where="src/dom/engine-scope.lisp:292 host-guard-after-gc; :301 %host-tight-p" reference="read" set-by="image">The image's level after a collection, against the refuse and hard lines. Its perception refreshes per collection; its comparison runs at every window.</frame>
+    <frame name="refuse and hard lines" where="src/dom/engine-scope.lisp:240 *host-refuse-line*; :245 *host-hard-line*; :250 host-refuse-line" reference="read" set-by="image">Set by the host, or derived from the image's heap: 1,459 MiB of 3,072.</frame>
+  </level>
+  <level n="5" name="image" cycle="one image's life: a gate child for one suite, a 13 to 74 minute gate, a warm image for hours" evidence="read" set-by="build">
+    <frame name="heap size" where="tools/play-worktree.sh (--dynamic-space-size 3072); tools/land.sh:178" reference="folded" set-by="build">Fixed when the image starts.</frame>
+    <frame name="host pool" where="src/dom/engine-scope.lisp:864 make-host-pool" reference="read" set-by="build">Admission across the image's evaluations.</frame>
+    <frame name="children under the gate" where="tools/verify-everything.lisp:1374 run-suite-in-child-retrying" reference="read" set-by="build">A suite dies in a child; the parent retries and goes on.</frame>
+    <role name="configuration" also="build"/>
+    <role name="extension-seam"/>
+    <role name="memo"/>
+    <role name="debug-hook"/>
+  </level>
+  <level n="6" name="build" cycle="one build of the system: 17 to 67 s cold, at every edit or commit" evidence="read" set-by="landing">
+    <frame name="the gate's heap floor" where="tools/verify-everything.lisp:137 +minimum-qt3-heap-mb+" reference="folded" set-by="design">The gate refuses in one second under 3,072 MB.</frame>
+    <frame name="constants and declarations" where="DEFCONSTANT, DECLAIM across src/" reference="folded" set-by="design">Consumed into the callers when they compile.</frame>
+    <frame name="development and release images" where="CLAUDE.md, warm-image hazards; decisions 658, 665, 666, 685" reference="folded" set-by="design">A define-record slot change loads warm in development; a release image restarts.</frame>
+    <role name="registration"/>
+    <role name="declared-table"/>
+  </level>
+  <level n="7" name="landing" cycle="one gate and landing: landings every 3.2 hours (median of six gaps, 1.6 to 8.7 h); the landing gate 13 minutes, the full gate 73 to 74" evidence="read" set-by="design">
+    <frame name="tighten-only references" where="src/compilation-report/reference.lisp:109 load-reference; :75 check-tightens" reference="read" set-by="design">A child limit looser than its parent's does not load (decision of 2026-12-11). A rule on every edge between two references, applied when a reference loads.</frame>
+    <frame name="the landing's compilation report" where="tools/land.sh:169" reference="read" set-by="design">Written per landing, beside the gate ledger.</frame>
+    <frame name="ratchets" where="tools/crap.lisp (cc-ratchet: the suite says TIGHTEN and the entry is lowered); tools/perf-ratchet.lisp (baselines lowered)" reference="read" set-by="landing">A ceiling lowered from the level's own observation: tighten only, by an act at the landing.</frame>
+    <frame name="the map's doors" where="docs/investigations/plan-1066/instruments/find-map.lisp (public, private)" reference="read" set-by="landing">Found per build from the mention graph.</frame>
+  </level>
+  <level n="8" name="trajectory" cycle="per landing" window="5 landings (about 16 hours) for stable reliance; 90 days for a record type" evidence="read" set-by="design">
+    <frame name="stable reliance" where="docs/investigations/plan-1066/instruments/find-map.lisp:225 earned-final" reference="read" set-by="design">A public door is stable when its outside callers held over the last 5 commits. Evidence for a promise, recomputed every run in both directions; the window (N = 5) is set from the design level, and the promise itself is not on this ladder.</frame>
+    <frame name="type hardening" where="docs/rules.md:205; CLAUDE.md, new types start as defclass" reference="folded" set-by="design">A record type becomes a defstruct after 90 stable days and a measured need, in a plan of its own.</frame>
+  </level>
+  <level n="9" name="design" cycle="design rounds every 1 to 3 hours on this thread; 13 to 27 reference-level decisions a day; a given reference unchanged for days" evidence="read" set-by="design">
+    <frame name="the maintainer's decisions" where="docs/decisions/register.xml (kind reference-level)" reference="read" set-by="design">The rules and references of every level below.</frame>
+  </level>
+  <reorganisation cycle="when an error persists, or when the maintainer explores">Changing the programme's architecture: which loops exist and how they connect (the compilation report, the visibility map, the slice, where the map lives). Made by the same person as the design level's references and at the same pace, but a different act: it rebuilds levels rather than setting their references. Powers calls this reorganisation, and keeps it outside the hierarchy.</reorganisation>
+</levels>
+  <subsystem name="function references" home="src/eval" members="13" public="3" final="1" stable="3" candidates="0" specials="10" owned="1" handed-in="9" unknown="0" abstract="1" overrides="2" stable-rule="public, with the same outside callers at each of the last 5 commits" promise-rule="proposed, not adopted: a door stable over 5 landings and relied on from beyond its home is a candidate; only a decision makes it final, and only a decision withdraws it">
+    <declared by="2463" rule="the seeds and every unit they dominate in the static mention graph; a writer is inside when its function, or its top-level form, belongs to that set">
+      <seed name="cl-xml-vocabularies/eval::eval-named-fn-ref" file="src/eval/eval.lisp"/>
+      <seed name="cl-xml-vocabularies/eval::eval-partial-application" file="src/eval/eval.lisp"/>
+      <seed name="cl-xml-vocabularies/eval::lookup-named-function-as-item" file="src/eval/eval.lisp"/>
+    </declared>
+    <door name="cl-xml-vocabularies/eval::eval-partial-application" visibility="public" orientation="alloic" direction="gives" reach="members" stable="5" budget="tight" file="src/eval/eval.lisp" line="8277" original="true">
+      <caller name="cl-xml-vocabularies/eval::eval-function-call" file="src/eval/eval.lisp"/>
+      <caller name="cl-xml-vocabularies/eval::eval-keyword-call" file="src/eval/eval.lisp"/>
+    </door>
+    <door name="cl-xml-vocabularies/eval::eval-named-fn-ref" visibility="final" orientation="alloic" direction="gives" reach="home" stable="5" promised="decision 2464" budget="tight" file="src/eval/eval.lisp" line="10310" original="true">
+      <promise by="2464" date="2026-12-13" to="the stylesheet compiler (src/xslt)" what="a named function reference in; a function item, or the error the specification names, out" evidence="its outside callers unchanged over five landings; 959 calls from the compiler, 950 of them while a stylesheet compiles" withdrawn-by="a decision only"/>
+      <caller name="cl-xml-vocabularies/eval::eval-xpath-ir" file="src/eval/eval.lisp"/>
+      <caller name="cl-xml-vocabularies/xslt::check-function-references" file="src/xslt/compiler.lisp"/>
+    </door>
+    <door name="cl-xml-vocabularies/eval::lookup-named-function-as-item" visibility="public" orientation="alloic" direction="gives" reach="members" stable="5" budget="tight" file="src/eval/eval.lisp" line="14122" original="true">
+      <caller name="NIL" file="src/eval/eval.lisp"/>
+    </door>
+    <door name="cl-xml-vocabularies/eval::%refuse-undeclared-partial-arity" visibility="private" orientation="autic" budget="generous" file="src/eval/eval.lisp" line="7756"/>
+    <door name="cl-xml-vocabularies/eval::%check-partial-supplied-arguments" visibility="private" orientation="autic" budget="generous" file="src/eval/eval.lisp" line="8146"/>
+    <door name="cl-xml-vocabularies/eval::%partial-application-name" visibility="private" orientation="autic" budget="generous" file="src/eval/eval.lisp" line="8191"/>
+    <door name="cl-xml-vocabularies/eval::%static-partial-target-signature" visibility="private" orientation="autic" budget="generous" file="src/eval/eval.lisp" line="8253"/>
+    <door name="cl-xml-vocabularies/eval::%resolve-xsl-function-dynamically" visibility="private" orientation="autic" budget="generous" file="src/eval/eval.lisp" line="9814"/>
+    <door name="cl-xml-vocabularies/eval::resolve-xsl-function-for-reference" visibility="private" orientation="autic" budget="generous" file="src/eval/eval.lisp" line="9833"/>
+    <door name="cl-xml-vocabularies/eval::xsl-reference-equivalence" visibility="private" orientation="autic" budget="generous" file="src/eval/eval.lisp" line="10270"/>
+    <door name="cl-xml-vocabularies/eval::%captured-xslt-context" visibility="private" orientation="autic" budget="generous" file="src/eval/eval.lisp" line="10280"/>
+    <door name="cl-xml-vocabularies/eval::%lookup-named-function-as-item" visibility="private" orientation="autic" budget="generous" file="src/eval/eval.lisp" line="14147"/>
+    <door name="com.afluentlife.fn::current" visibility="private" orientation="autic" budget="generous" file="src/fn/context.lisp" line="38"/>
+    <special name="cl-xml-vocabularies/coercion-kernel::*language-version*" role="context-field" access="read" defined-in="src/coercion-kernel" ownership="handed-in" owner="src/coercion-kernel src/eval src/xquery src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/eval" count="15" self="outside"/>
+      <writer kind="binder" directory="src/xquery" count="8" self="outside"/>
+      <writer kind="binder" directory="src/xslt" count="14" self="outside"/>
+      <writer kind="definition" directory="src/coercion-kernel" count="1" self="outside"/>
+    </special>
+    <special name="cl-xml-vocabularies/dom::*static-namespace-bindings*" role="context-field" access="read bind" defined-in="src/dom" ownership="handed-in" owner="src/dom src/eval src/xquery src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/eval" count="2" self="inside"/>
+      <writer kind="binder" directory="src/eval" count="12" self="outside"/>
+      <writer kind="binder" directory="src/xquery" count="10" self="outside"/>
+      <writer kind="binder" directory="src/xslt" count="11" self="outside"/>
+      <writer kind="definition" directory="src/dom" count="1" self="outside"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*dynamic-function-reference*" role="analysis-state" access="read bind" defined-in="src/eval" ownership="owned" owner="src/eval" orientation="autic" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/eval" count="1" self="inside"/>
+      <writer kind="definition" directory="src/eval" count="1" self="inside"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*placeholder-hole*" role="declared-table" access="read" defined-in="src/eval" ownership="handed-in" owner="src/eval" orientation="alloic" direction="takes" level="build">
+      <writer kind="definition" directory="src/eval" count="1" self="outside"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*xpath-1.0-compat*" role="context-field" access="read" defined-in="src/eval" ownership="handed-in" owner="src/eval" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/eval" count="5" self="outside"/>
+      <writer kind="definition" directory="src/eval" count="1" self="outside"/>
+    </special>
+    <special name="cl-xml-vocabularies/eval::*xsl-dynamic-function-filter*" role="extension-seam" access="read" defined-in="src/eval" ownership="handed-in" owner="src/eval src/xslt" visibility="abstract" orientation="alloic" direction="takes" level="image">
+      <writer kind="definition" directory="src/eval" count="1" self="inside"/>
+      <writer kind="installer" directory="src/xslt" count="1" self="outside"/>
+    </special>
+    <special name="cl-xml-vocabularies/fn::*fixed-current-value-p*" role="configuration" access="read" defined-in="src/fn" ownership="handed-in" owner="src/eval src/fn src/xquery src/xslt" orientation="alloic" direction="takes" level="image" also="build">
+      <writer kind="binder" directory="src/eval" count="1" self="outside"/>
+      <writer kind="binder" directory="src/xquery" count="1" self="outside"/>
+      <writer kind="binder" directory="src/xslt" count="1" self="outside"/>
+      <writer kind="definition" directory="src/fn" count="1" self="outside"/>
+    </special>
+    <special name="cl-xml-vocabularies/fn::*function-lookup-hook*" role="extension-seam" access="set" defined-in="src/fn" ownership="handed-in" owner="src/eval src/fn" visibility="overrides" orientation="alloic" direction="gives" level="image">
+      <writer kind="definition" directory="src/fn" count="1" self="outside"/>
+      <writer kind="installer" directory="src/eval" count="1" self="inside"/>
+    </special>
+    <special name="cl-xml-vocabularies/fn::*named-function-lookup*" role="extension-seam" access="set" defined-in="src/fn" ownership="handed-in" owner="src/eval src/fn" visibility="overrides" orientation="alloic" direction="gives" level="image">
+      <writer kind="definition" directory="src/fn" count="1" self="outside"/>
+      <writer kind="installer" directory="src/eval" count="1" self="inside"/>
+    </special>
+    <special name="cl-xml-vocabularies/fn::*xpath-runtime*" role="context-field" access="read bind" defined-in="src/fn" ownership="handed-in" owner="src/eval src/fn src/xquery src/xslt" orientation="alloic" direction="takes" level="evaluation" also="compilation">
+      <writer kind="binder" directory="src/eval" count="1" self="inside"/>
+      <writer kind="binder" directory="src/eval" count="11" self="outside"/>
+      <writer kind="binder" directory="src/fn" count="2" self="outside"/>
+      <writer kind="binder" directory="src/xquery" count="5" self="outside"/>
+      <writer kind="binder" directory="src/xslt" count="37" self="outside"/>
+      <writer kind="definition" directory="src/fn" count="1" self="outside"/>
+    </special>
+  </subsystem>
+</map>

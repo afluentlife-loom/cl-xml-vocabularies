@@ -102,7 +102,7 @@
         (policy (%duplicates-policy options "combine" "map:build"))
         (builder (xm:make-map-builder))
         ;; a $key the call door's wrapper converted delivers atomic keys
-        ;; already (internal record plan-0159 S2, XFN:CONVERTED-KEY-P)
+        ;; already (internal record of 2026-11-09 S2, XFN:CONVERTED-KEY-P)
         (key-converted (and key (xfn:converted-key-p key))))
     (loop for item in (xfn::as-xpath-sequence input)
           for pos from 1

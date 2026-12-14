@@ -166,19 +166,19 @@
 (defun symbol-defined-p (sym)
   "Is SYM fbound, bound, a macro, a class, a special operator or a deftype'd type? The one test every resolution tier shares."  (or (fboundp sym) (boundp sym) (macro-function sym) (find-class sym nil)
       (special-operator-p sym)
-      (eq (sb-int:info :type :kind sym) :defined)))
+      (eq (host:info :type :kind sym) :defined)))
 
 (defun namespace-package-p (pkg)
   "Is PKG an XML-namespace package — a symbol home, never read into? Then
    `xs:decimal` read through the `xs` nickname names a VOCABULARY term,
    not a definition, even though the reader can intern it. The engine's
    own judgment, EQNAME:NAMESPACE-HOME-P (registered through CL-XML-XMLNS),
-   asked here rather than restated: internal record plan-0087's i54 repair added its
+   asked here rather than restated: internal record of 2026-11-05's i54 repair added its
    registered arm beside a dotted-name arm (`com.afluentlife.fn`), and
-   internal record plan-0095 measured that arm answering only for code packages beyond
+   internal record of 2026-11-06 measured that arm answering only for code packages beyond
    the registered homes — `fdom:parent-node` (FXML.DOM) was read as
    vocabulary. A namespace first met in a document is registered when it
-   is met, and since internal record plan-0095 its package is never one named by a bare
+   is met, and since internal record of 2026-11-06 its package is never one named by a bare
    word such as the XSLT corpus's xmlns:…=\"XSL\" (namespace-alias-0902.xsl;
    i54: 21 ghosts once a suite before this one parsed it)."
   (cl-xml-vocabularies/eqname:namespace-home-p pkg))

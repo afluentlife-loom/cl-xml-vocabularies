@@ -1,5 +1,5 @@
 ;;;; tools/xmlconf.lisp — the W3C XML Conformance Test Suite as a measure of
-;;;; this project's XML reader (WSL X11 queue, X0, 2026-10-15).
+;;;; this project's XML reader (the x86-64 Linux machine X11 queue, X0, 2026-10-15).
 ;;;;
 ;;;; THE SUITE. xmlts20130923 (data/corpora.sexp :XMLTS, a :URL corpus):
 ;;;; XML 1.0 2e-5e, XML 1.1 1e-2e, Namespaces in XML 1.0 1e-3e and 1.1 1e-2e.
@@ -330,7 +330,7 @@
    The suite's documents are this harness's own, and a third of them are
    ABOUT external entities and subsets: it GRANTS the parse trust,
    DOM:*TRUST-EXTERNAL* T, for the run (the engine's default is NIL:
-   decision 716, internal record plan-0442)."
+   decision of 2026-11-21, internal record of 2026-11-21)."
   (let* ((cl-xml-vocabularies/dom:*trust-external* t)
          (tests (catalog))
          (results (mapcar (lambda (test)

@@ -432,7 +432,7 @@
       ((and (eq sa :iri) (eq sb :iri))
        (values (rdf--lex-order (string a) (string b)) :iri))
       ((and (eq sa :lang-literal) (eq sb :lang-literal))
-       (if (string-equal (rdf:literal-language a) (rdf:literal-language b))
+       (if (rdf:same-lang-dir-p a b)   ; tag and base direction (internal record of 2026-12-08)
            (values (rdf--lex-order (rdf:literal-lexical-form a)
                                     (rdf:literal-lexical-form b))
                    :lang-same)

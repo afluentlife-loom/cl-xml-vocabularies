@@ -86,7 +86,7 @@ The fn-conversion census's P1 compat leg (it caught the decimal census);
 the specials census (a new special read changes its generated doc); the
 cast-error-code census (FORG0001 vs XPTY0004 assignment for Uf cells).
 
-## What the census got wrong (measured 2026-10-04, engine cells cold on the M4 Max)
+## What the census got wrong (measured 2026-10-04, engine cells cold on the Apple M4 Max machine)
 
 **1. The kill floor was a PROBE ARTIFACT, and so was most of the finding
 that routed here.** The integral-decimal census's probe wrapped the

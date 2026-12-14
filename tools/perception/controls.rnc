@@ -1,0 +1,126 @@
+# controls.rnc — the grammar of the perception dashboard's CONTROLS, beside map.rnc; version 0.1.
+#
+# Decision of 2026-12-13: "yes, but we will probably expose the controls as we move forward because it is
+# only by using them that we will really learn about their utility. These will be tools we use for
+# the next round of engine improvements and upgrades". A control is DECLARED here before it acts:
+# what operating it would do, where it sits on the control ladder, who may operate it, and how its
+# effect would be seen afterwards. In 0.1 no control acts: the document's status and every
+# control's operator can say nothing else, so a control cannot be exposed by editing this file
+# alone; exposing one is a change to this grammar, made by a decision.
+#
+# A control is BOUND to the one node it would change (XForms' ref; the warp catalogue's
+# xpath-bindings: "a binding is a reference to a live, identity-bearing node, never a second value
+# holder"): DOCUMENT, resolved against this file, and SELECT, an XPath with the prefixes m (the
+# map's namespace) and xsl in scope. The dashboard evaluates it (xsl:evaluate) to show the current
+# value; it must select exactly one node. HELD says where the value lives today: DATA (an XML
+# document the dashboard reads) or CODE (a Lisp form; the binding then reaches the levels table's
+# frame that describes it, and SOURCE names the form). A control held in code cannot be exposed
+# without a change under src/.
+#
+# KIND: a frame's LIMIT, a PROMISE candidate, a GUARD line, a BUDGET, a WINDOW, or a DECLARATION
+# (which doors seed a subsystem: a reorganisation, beside the ladder rather than on it).
+# LEVEL is where the control's reference is read on the ladder (tools/perception/levels.xml) and
+# SET-BY the level that would set it; "reorganisation" for a declaration.
+# OPERATOR: who may operate it. In 0.1 always "not yet exposed"; the candidates, for later, are
+# David, a decision, a landing and a meta agent.
+# OBSERVED: the check that would show the effect, the run that produces it, and what to read in
+# its output.
+# RANK orders the controls by usefulness to the next round of engine improvements and upgrades;
+# FIRST marks the ones proposed for exposing first. PANELS names where the dashboard shows it
+# (overview, or a subsystem's key in the views manifest).
+
+default namespace = "urn:cl-xml-vocabularies:subsystem-map"
+
+level-or-reorganisation = "step" | "window" | "evaluation" | "compilation" | "collection" | "image"
+                          | "build" | "landing" | "trajectory" | "design" | "reorganisation"
+
+start = controls | dry-runs | trials
+
+controls =
+  element controls {
+    attribute version { "0.1" },
+    attribute status { "read-only" },
+    element lead { text },
+    control+
+  }
+
+control =
+  element control {
+    attribute id { xsd:NCName },
+    attribute rank { xsd:positiveInteger },
+    attribute kind { "limit" | "promise" | "guard" | "budget" | "window" | "declaration" },
+    attribute panels { list { xsd:NCName+ } },
+    attribute first { "true" }?,
+    element name { text },
+    element binds {
+      attribute document { text },
+      attribute select { text },
+      attribute held { "data" | "code" },
+      attribute source { text }?,
+      attribute unit { text }?,
+      empty
+    },
+    element effect { text },
+    element level { attribute name { level-or-reorganisation }, attribute set-by { level-or-reorganisation }, empty },
+    element operator { attribute status { "not-yet-exposed" }, empty },
+    element observed {
+      attribute check { text },
+      attribute run { text },
+      attribute reads { text },
+      text
+    },
+    element why { text }
+  }
+
+# DRY RUNS: what operating a control WOULD do, shown before anyone operates it. The check is run
+# again with the control's bound value replaced in a COPY of its document (nothing is written back,
+# nothing adopted); per factor of the value and per subsystem, the doors ready (within every limit)
+# and those whose readiness differs from the value as it stands (MOVED); and on the control's own
+# aspect, the doors WITHIN it and those whose relation on it differs (ASPECT-MOVED). Written by the
+# dashboard's render run.
+dry-runs =
+  element dry-runs {
+    attribute profile { text },
+    element control {
+      attribute id { xsd:NCName },
+      attribute value { text },
+      element at {
+        attribute factor { xsd:decimal },
+        attribute value { text },
+        attribute subsystem { text },
+        attribute ready { xsd:nonNegativeInteger },
+        attribute of { xsd:nonNegativeInteger },
+        attribute moved { text },
+        attribute within { xsd:nonNegativeInteger },
+        attribute aspect-moved { text },
+        empty
+      }+
+    }+
+  }
+
+# TRIALS (added additively, decision of 2026-12-13: "AI testing should be enough for that"): an AI agent
+# operates a control on a COPY of the documents it binds, runs the affected finder, check or
+# workload, and compares the result with an unchanged run; nothing is written back, nothing
+# adopted. Per control: the QUESTION the trials put to it; each TRIAL (what was changed, what ran,
+# how many rows of output differ from the unchanged run, how long it took, and what the difference
+# was); whether it HELPED a judgement that would otherwise have been made worse or slower; and what
+# the control would NEED to be useful to someone monitoring a running system (an A/B trial or
+# another discipline: named, never built here).
+trials =
+  element trials {
+    attribute by { text },
+    element control {
+      attribute id { xsd:NCName },
+      element question { text },
+      element trial {
+        attribute id { xsd:NCName },
+        attribute change { text },
+        attribute ran { text },
+        attribute differs { xsd:nonNegativeInteger },
+        attribute seconds { xsd:decimal },
+        text
+      }+,
+      element helped { attribute verdict { "yes" | "partly" | "no" }, text },
+      element needs { text }
+    }+
+  }

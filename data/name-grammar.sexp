@@ -1,10 +1,10 @@
-;;;; data/name-grammar.sexp — the DECLARED NAME GRAMMAR (decision 675,
-;;;; internal record plan-0412): internal record plan-0403's draft, adopted, with David's four answers. A
+;;;; data/name-grammar.sexp — the DECLARED NAME GRAMMAR (decision of 2026-11-20,
+;;;; internal record of 2026-11-21): internal record of 2026-11-20's draft, adopted, with David's four answers. A
 ;;;; read-only ABILITY for instruments: it never changes how CL reads, interns
 ;;;; or compares a name, and nothing in src/ is renamed by it. It declares the
 ;;;; conventions src/'s names already use, so an instrument can parse a name
 ;;;; instead of grepping it. Read by tools/name-grammar.lisp, whose label
-;;;; (`name-grammar', decision 676) checks this file when it loads it — one
+;;;; (`name-grammar', decision of 2026-11-20) checks this file when it loads it — one
 ;;;; form, every key present, every declared head grounded in files that
 ;;;; exist — and REPORTS, never fails on, a new name it does not read as
 ;;;; regular.
@@ -41,15 +41,15 @@
  :scope-expected ((:variable :special) (:parameter :special :constant)
                   (:constant :constant))
 
- ;; ANSWER (a), decision 675: a defparameter names one of two ROLES, and its
+ ;; ANSWER (a), decision of 2026-11-20: a defparameter names one of two ROLES, and its
  ;; marker says which — +x+ a value never rebound, *x* one a caller rebinds.
  ;; A spelling cannot check the role; a census can, where a binding form is
  ;; seen: a +x+ parameter bound by one of :rebinding-operators anywhere in
  ;; src/ or tools/ is spelled against its role, and a *x* one bound by none
  ;; is too (or is rebound only by SETF). REPORTED, never renamed
- ;; (internal record plan-0412 (instruments/bindings.lisp)).
+ ;; (internal record of 2026-11-21).
  ;;
- ;; DECISION 708 (internal record plan-0437): a THIRD role, TUNABLE — a *x* special that is
+ ;; DECISION 708 (internal record of 2026-11-23): a THIRD role, TUNABLE — a *x* special that is
  ;; SET (by one of :setting-operators, or a defparameter re-evaluated: the
  ;; same symbol defined a second time) but never rebound is spelled
  ;; correctly as a tunable. Each role's spelling is :role-spelling's; how a
@@ -59,7 +59,7 @@
  ;; :defined-again, :read (any other spelling of the symbol, a string equal
  ;; to its name among them), :otherwise. A binding is the SYMBOL's: a name
  ;; defined in two packages is two symbols, an unqualified spelling the
- ;; symbol of the file's package (internal record plan-0437 S1: four such names). A class
+ ;; symbol of the file's package (internal record of 2026-11-23 S1: four such names). A class
  ;; whose :role is :none names no role (a dead definition). REPORTED, never
  ;; renamed (tools/name-grammar.lisp, PARAMETER-ROLES).
  :parameter-roles ((:constant "a value never rebound")
@@ -79,7 +79,7 @@
                    (:tunable :role :tunable :when (:set :defined-again :host-tunable))
                    (:constant-in-fact :role :constant :when (:read))
                    (:dead :role :none :when (:otherwise)))
- ;; DECISION 780 (internal record plan-0484). (a) HOST TUNABLES: a special a HOST sets — by
+ ;; DECISION 780 (internal record of 2026-11-25). (a) HOST TUNABLES: a special a HOST sets — by
  ;; re-evaluating its defparameter, or binding it around a call into the
  ;; engine — and nothing in the tree sets, is a tunable by declaration: the
  ;; class predicate :host-tunable holds for each symbol listed here, named by
@@ -87,7 +87,7 @@
  ;; packages is two symbols). The list is the specials census's role
  ;; `configuration' (docs/specials-census.md, tools/specials-census.lisp's
  ;; *ROLES*) for the *x* defparameters no form in src/ or tools/ sets or
- ;; rebinds (internal record plan-0437 S1: 10); a symbol outside the census's directories
+ ;; rebinds (internal record of 2026-11-23 S1: 10); a symbol outside the census's directories
  ;; says so in :joined. The label is red on an entry src/ does not define.
  :host-tunables
  ((:name "*DTD-EXPANSION-LIMIT*" :file "src/dom/dtd.lisp")
@@ -164,7 +164,7 @@
            "STAR" "ALIST" "PLIST" "LIST" "VECTOR" "TABLE" "1" "2")
 
  ;; SUBJECTS and DOMAINS: read from the image, not listed (see the header).
- ;; ANSWER (c), decision 675: a head segment that is a verb and also a
+ ;; ANSWER (c), decision of 2026-11-20: a head segment that is a verb and also a
  ;; package nickname (PARSE, EVAL) reads as the VERB, never as the domain.
  :verb-over-nickname t
 
@@ -172,11 +172,11 @@
  :domains (:package-name-tails :package-local-nicknames :package-nicknames :src-directories
           :declared-domains)
 
- ;; ANSWER (d), decision 675: a define-* REGISTRATION — a definer call whose
+ ;; ANSWER (d), decision of 2026-11-20: a define-* REGISTRATION — a definer call whose
  ;; name is not a symbol: a production by number and string, a spec rule's
  ;; keyword, an XQueryX element's string — is OUTSIDE the grammar: it follows
  ;; the specification's names, never parsed or reported. The operators the
- ;; census met (internal record plan-0412 S1, 1,572 forms at e14de9d6); a symbol-named form
+ ;; census met (internal record of 2026-11-21 S1, 1,572 forms at e14de9d6); a symbol-named form
  ;; of one of them is still a name. :none defines no name of its own (what
  ;; it generates is an image name).
  :outside
@@ -191,7 +191,7 @@
               "DEF-LIST-TYPE" "DEFREADTABLE" "DEFINE-XPATH-31-REGISTRATIONS"
               "DEFINE-HOME" "DEFINE-STATIC-ACCESSORS" "DEFINE-ENSURE"
               "DEFINE-BACKEND-REFUSALS")
-  ;; DECISION 709 (internal record plan-0437): the SPEC-NAMED FUNCTION LIBRARIES are
+  ;; DECISION 709 (internal record of 2026-11-23): the SPEC-NAMED FUNCTION LIBRARIES are
   ;; registrations too — a name defined in the HOME of one of these
   ;; libraries follows its specification's spelling (fn:|parse-ietf-date|,
   ;; math:|atan2|), and is outside the grammar, never parsed. Declared by
@@ -201,7 +201,7 @@
   ;; package's local nicknames, a vocabulary's global nickname). A library
   ;; the engine registers by the specification's names under NO namespace
   ;; gives :namespace :none, its :home (a package src/ defines) and :why.
-  ;; internal record plan-0437 S1 found no definer homed in op:, xs:, xsi:, xml: or xsl:,
+  ;; internal record of 2026-11-23 S1 found no definer homed in op:, xs:, xsi:, xml: or xsl:,
   ;; and the EXPath File and Binary modules intern their spec names at load
   ;; from implementations named FILE-... and BIN-... (no source form spells
   ;; them), so neither is declared.
@@ -221,16 +221,16 @@
    (:namespace :none :home "com.afluentlife.sparql-fn"
     :spec "SPARQL 1.1 Query Language: the builtin functions, by their surface names (str, isIRI, langMatches)"
     :evidence "src/sparql/eval/eval.lisp:1921"
-    :why "the engine registers the builtins' package for the prefix `sparql' (+SPARQL-NAMESPACE-PACKAGES+; its `xsd' row, read by nothing, removed by internal record plan-0551), no namespace URI: `no namespace's home (no URI to register)'")))
+    :why "the engine registers the builtins' package for the prefix `sparql' (+SPARQL-NAMESPACE-PACKAGES+; its `xsd' row, read by nothing, removed by internal record of 2026-11-27), no namespace URI: `no namespace's home (no URI to register)'")))
 
- ;; ANSWER (b), decision 675: an abbreviation that names no type is REGULAR
+ ;; ANSWER (b), decision of 2026-11-20: an abbreviation that names no type is REGULAR
  ;; only once DECLARED, as a conc-name (:as :conc-name, a subject: the
  ;; accessor prefix of one class) or a domain (:as :domain), each with what
  ;; it abbreviates as the code states it (:evidence, a file and line), and
  ;; the files it lives in: a declared head is read as such only in a name
  ;; defined in one of its :files. Every head of five or more names the draft
  ;; read as fitting nothing was examined at e14de9d6 (218 heads, 3,147 of
- ;; the 4,976 names; internal record plan-0412 S1): the abbreviations and subsystem heads
+ ;; the 4,976 names; internal record of 2026-11-21 S1): the abbreviations and subsystem heads
  ;; grounded in the code are declared here; one with two expansions in the
  ;; code is :undeclared, with why; an ordinary word with no one meaning is
  ;; :not-abbreviations (it needs a class or a conc-name, not a domain); a
@@ -280,7 +280,7 @@
   (:head "SINK" :as :domain :names 40
    :abbreviates "the event-sink protocol (tree-builder event receivers)"
    :evidence "src/dom/sink.lisp:1"
-   :files ("src/dom/octet-sink.lisp" "src/dom/sink.lisp" "src/dom/streamed-violations.lisp" "src/xslt/builder.lisp" "src/xslt/stp-sink.lisp"))
+   :files ("src/dom/octet-sink.lisp" "src/dom/sink.lisp" "src/dom/streamed-violations.lisp" "src/xslt/builder.lisp"))
   (:head "XQUF" :as :domain :names 39
    :abbreviates "XQuery Update Facility (3.0)"
    :evidence "src/xquery-update/eval.lisp:1"
@@ -342,7 +342,7 @@
   (:head "HTML" :as :domain :names 20
    :abbreviates "-"
    :evidence "src/dom/html-parser.lisp:1"
-   :files ("src/collation/compare.lisp" "src/dom/html-parser.lisp" "src/dom/piece-xml.lisp" "src/graph/html.lisp" "src/xslt/builder.lisp" "src/xslt/serializer/base.lisp" "src/xslt/serializer/html-raw-text.lisp" "src/xslt/stp-sink.lisp")
+   :files ("src/collation/compare.lisp" "src/dom/html-parser.lisp" "src/dom/piece-xml.lisp" "src/graph/html.lisp" "src/xslt/builder.lisp")
    :note "The head names the HTML format. The code never spells out the acronym, so there is no expansion to quote.")
   (:head "RBNF" :as :domain :names 19
    :abbreviates "CLDR rule-based number format"
@@ -461,8 +461,8 @@
    :note "expansion \"RDF Schema\" is the standard one; the file says \"RDFS\" without spelling it out")
   (:head "HANGUL" :as :domain :names 9
    :abbreviates "Hangul syllable algorithmic (de)composition constants (Unicode ch. 3)"
-   :evidence "src/text/unicode-database.lisp:286"
-   :files ("src/text/unicode-database.lisp"))
+   :evidence "src/unicode/unicode-database.lisp:646"
+   :files ("src/unicode/unicode-database.lisp"))
   (:head "LAT" :as :conc-name :names 9
    :abbreviates "lattice (law-check functions for the lattice struct)"
    :evidence "src/typing-kernel/lattice.lisp:111"
@@ -560,7 +560,7 @@
   (:head "CHAR" :as :domain :names 5
    :abbreviates "character"
    :evidence "src/xquery/actions.lisp:744"
-   :files ("src/collation/compare.lisp" "src/dom/scaffold.lisp" "src/xquery/actions.lisp" "src/xslt/serializer/character-map.lisp"))
+   :files ("src/collation/compare.lisp" "src/dom/scaffold.lisp" "src/xquery/actions.lisp"))
   (:head "XDM" :as :domain :names 5
    :abbreviates "XQuery and XPath Data Model"
    :evidence "src/spec-cohesion/corpus.lisp:542"
@@ -592,11 +592,7 @@
   (:head "FACET" :as :domain :names 5
    :abbreviates "XSD facets (the facet compiler and facet canonicalisation)"
    :evidence "src/xsd/facet-compiler.lisp:1"
-   :files ("src/xsd/canonicalisation.lisp" "src/xsd/facet-compiler.lisp"))
-  (:head "META" :as :domain :names 5
-   :abbreviates "the meta-injector serializer stage (auto-inject Content-Type meta)"
-   :evidence "src/xslt/serializer/meta-injector.lisp:1"
-   :files ("src/xslt/serializer/meta-injector.lisp")))
+   :files ("src/xsd/canonicalisation.lisp" "src/xsd/facet-compiler.lisp")))
  :undeclared
  (
   (:head "ST" :names 29 :why "two expansions in the code: schema type (src/eval/fn40-schema-types.lisp:1, %ST-*) and SequenceType (src/eval/static-type.lisp:136, ST-*); a domain names one thing"

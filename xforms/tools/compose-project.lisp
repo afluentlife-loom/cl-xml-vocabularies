@@ -1,5 +1,5 @@
 ;;;; xforms/tools/compose-project.lisp — an Android project for one form
-;;;; (internal record plan-0008 C3, 2026-10-26): xforms/android/ copied, and the Kotlin
+;;;; (internal record of 2026-10-26 C3, 2026-10-26): xforms/android/ copied, and the Kotlin
 ;;;; compose.xsl writes for the form put into it.
 ;;;;
 ;;;;   (load "xforms/tools/compose-project.lisp")
@@ -16,7 +16,7 @@
 
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a
-  ;; system loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+  ;; system loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
   (cl:load (cl:merge-pathnames "../../tools/load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 

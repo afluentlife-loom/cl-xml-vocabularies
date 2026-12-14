@@ -24,7 +24,7 @@
 (defvar *fail* 0)
 
 (defvar *skip* 0
-  "Cells not judged because a spec copy is absent (internal record plan-0683).")
+  "Cells not judged because a spec copy is absent (internal record of 2026-12-01).")
 
 (defun check (label ok &optional detail)
   (if ok (incf *pass*) (incf *fail*))
@@ -32,7 +32,7 @@
 
 (defun skip (label reason)
   "LABEL counted as a skip, REASON (the absent copy) named — never a pass
-   (internal record plan-0683)."
+   (internal record of 2026-12-01)."
   (incf *skip*)
   (format t "~&  -  ~a — skip: ~a~%" label reason))
 
@@ -314,7 +314,7 @@
                   (eql (xpath "count(/*/*:load-order/*:arc)" doc) total))))))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "../../tools/load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -439,7 +439,7 @@
                                           (if (listp v) v (list v)))))))
       ;; a path into a spec copy this tree lacks (the public snapshot
       ;; carries no specs/) is not judged: with nothing else unresolved the
-      ;; cell is a skip naming the copies (SPEC-COPIES, internal record plan-0683)
+      ;; cell is a skip naming the copies (SPEC-COPIES, internal record of 2026-12-01)
       (let ((absent (remove-if-not (lambda (h)
                                      (and (eql 0 (search "specs/" h))
                                           (not (spec-copies:copy-present-p
@@ -531,7 +531,7 @@
 
 (defun run ()
   "(values PASS FAIL), and SKIP third when a cell's spec copy was absent
-   (internal record plan-0683)."
+   (internal record of 2026-12-01)."
   (setf *pass* 0 *fail* 0 *skip* 0)
   (live-checks) (index-checks) (scope-checks) (load-order-checks)
   (capability-checks) (capability-index-checks)

@@ -1,0 +1,1 @@
+<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:f='urn:f' exclude-result-prefixes='#all'><xsl:template name='main'><e/><xsl:namespace name='p' select="'urn:p'"/></xsl:template></xsl:stylesheet>

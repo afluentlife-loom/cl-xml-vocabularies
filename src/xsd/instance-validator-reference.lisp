@@ -16,6 +16,14 @@
 
 (in-package #:cl-xml-vocabularies/xsd)
 
+(defun %reference-not-known (element annotate)
+  "ELEMENT, which lax descent reached with no declaration, its validity notKnown:
+   handed to ANNOTATE as xs:anyType when the caller asks
+   (*ANNOTATE-NOT-KNOWN-ELEMENTS*) — %LAX-FRAME's twin in the reference walk
+   (internal record of 2026-12-06), out of VALIDATE-INSTANCE-REFERENCE so its branch is its own."
+  (when *annotate-not-known-elements*
+    (funcall annotate element (anytype-canonical))))
+
 (defun validate-instance-reference (node vocabularies &key (mode :strict) annotate type
                                                   mark-insignificant-whitespace
                                                   partial)
@@ -77,7 +85,7 @@
   (let* (;; the schemas' components include what they import
          ;; (VOCABULARY-IMPORT-CLOSURE): a member's own declaration, an
          ;; imported type, may live in a vocabulary nobody listed
-         ;; and, handed over, a keyref still pending is judged (internal record plan-0226)
+         ;; and, handed over, a keyref still pending is judged (internal record of 2026-11-14)
          (vocabularies (judge-handed-over-keyrefs (vocabulary-import-closure vocabularies)))
          (violations '())
         ;; DOCUMENT-level violations (cvc-id duplicates), kept apart from
@@ -177,7 +185,7 @@
            ;; key values, whether or not the host annotates (2026-10-15)
            (when (and type *ic-node-types*)
              (setf (gethash n *ic-node-types*) type))
-           ;; …and for an assertion's data model instance (internal record plan-0481)
+           ;; …and for an assertion's data model instance (internal record of 2026-11-24)
            (note-assertion-node-type n type)
            (when (and annotate type)
              (let ((name (xsd-type-qname type)))
@@ -507,7 +515,8 @@
                                   ;; result element was never annotated
                                   ;; (XSLT30TS validation-0501/0601/0701,
                                   ;; 2026-09-04).
-                                  (t (validate-lax-subtree
+                                  (t (%reference-not-known child #'annotate-with-type)
+                                     (validate-lax-subtree
                                       child (child-path path l)))))))
                            t)))
                       (t nil))))
@@ -538,7 +547,8 @@
                    ;; that type, as VALIDATE-ROOT does (attribute-1507's
                    ;; `<e7 xsi:type="xs:IDREFS">' under anyType content)
                    ((xsi-attr c "type") (validate-element-node c nil nil c-path))
-                   (t (validate-lax-subtree c c-path)))))))
+                   (t (%reference-not-known c #'annotate-with-type)
+                      (validate-lax-subtree c c-path)))))))
          (validate-element-node (element type decl path)
            ;; XSD 1.1 conditional type assignment: the declaration's
            ;; {type table} picks the governing type by the element's
@@ -645,7 +655,7 @@
                          (validate-simple element (element-text element)
                                           content-type path)
                          ;; cvc-id for simple content too (XSD 1.1 Part 1
-                         ;; §3.17.5.2; internal record plan-0495, decision 806)
+                         ;; §3.17.5.2; internal record of 2026-11-23, decision of 2026-11-23)
                          (note-id-constraints element (element-text element) content-type path
                                               (nav:local-name element) ids #'complain-document)))))
                 ((:element-only :mixed)
@@ -678,7 +688,7 @@
                                 path (nav:local-name (aref children 0))))))))
               (annotate-with-type element type)
               ;; cvc-complex-type clause 6, after the element's own
-              ;; annotation, as the frames ask it (internal record plan-0481)
+              ;; annotation, as the frames ask it (internal record of 2026-11-24)
               (note-type-assertions element type path #'complain))
              (t ; a simple type: element with simple content
               ;; cvc-type 3.1.1 — SIMPLE-TYPE-ATTRIBUTE-COMPLAINTS.
@@ -729,7 +739,8 @@
                     ((eq mode :strict)
                      (complain "~a: no top-level declaration for ~a~@[ in ~a~]"
                                path local (and (plusp (length uri)) uri)))
-                    (t (validate-lax-subtree element path)))))))))
+                    (t (%reference-not-known element #'annotate-with-type)
+                       (validate-lax-subtree element path)))))))))
       (cond
         (type
          ;; DIRECT TYPE seam (xsl:*/@type): no declaration lookup at

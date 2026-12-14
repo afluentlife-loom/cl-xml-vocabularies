@@ -182,7 +182,7 @@
    member', `jparent: The root JNode that encapsulates the array as a
    whole', `jkey: The one-based index of the member within the array'
    (the 15 September draft's `jposition: The integer value 1' is gone
-   with the property; internal record plan-0180). fn:jtree stays the only caller of the root
+   with the property; internal record of 2026-11-11). fn:jtree stays the only caller of the root
    constructor, so a 3.1 run still holds no JNode (array:members is a 4.0
    name). A list, even of one JNode, as this file's header asks of a
    sequence result. Added 2026-10-15 (J6)."

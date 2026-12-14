@@ -202,7 +202,7 @@
    as NOTE-ID-CONSTRAINTS judges it — the first against nothing, so a first
    that binds no element (and so none does) is the clause 1 finding, each
    after it against the first, a duplicate when it binds another element.
-   Until internal record plan-0502 (decision 817) the first was not judged, having nothing
+   Until internal record of 2026-11-24 (decision of 2026-11-23) the first was not judged, having nothing
    to be a duplicate of."
   (let ((carriers (stable-sort (stable-sort (copy-list (gethash v (%xsd-run-carriers run)))
                                             #'nav:document-order-lessp :key #'%carrier-order-key)

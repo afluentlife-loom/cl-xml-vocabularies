@@ -8,7 +8,7 @@ or beside it, as listed.
 
 specs/ — specifications, copied so the engine's spec tooling can query them
   (in the development tree only: the published tree leaves specs/ out, and
-  publishing any copy is decided per its licence, decision 1164)
+  publishing any copy is decided per its licence, decision of 2026-11-30)
   * W3C Recommendations (XPath, XQuery, XSLT, XML, Namespaces, XML Schema 1.1,
     XLink, XPointer, XInclude, RDF/XML, Turtle, SPARQL, Serialization, XDM,
     F&O, XForms 1.1, SCXML 1.0): W3C Document License,
@@ -21,6 +21,19 @@ specs/ — specifications, copied so the engine's spec tooling can query them
   * RELAX NG specifications (relaxng-*.xml): OASIS, notice in each file.
   * specs/rfc3986.xml: IETF Trust, BCP 78, full copyright statement in the
     file.
+  * EXPath Binary 1.0 and File 1.0 (specs/expath-binary-10.xml,
+    specs/expath-file-10.xml): the EXPath Community Group, under the W3C
+    Community Final Specification Agreement and the W3C Community
+    Contributor License Agreement respectively; each file carries its
+    copyright paragraph. The agreements and their summaries are tracked
+    beside them (specs/w3c-cg-*.xml), under the W3C Document License, notice
+    in each page's footer.
+  * The EXPath Binary 4.0 and File 4.0 drafts (specs/expath-*-40.xml): W3C
+    copyright and document use rules, as the W3C Recommendations above.
+  * The Unicode Standard 18.0.0, chapter 3 (specs/unicode-18-ch03.xml), and
+    the Unicode Terms of Use (specs/unicode-terms-of-use.xml): Unicode, Inc.,
+    under those Terms, which permit a copy for personal or internal use and
+    not for public distribution; each file carries its copyright notice.
   tools/spec-licence-check.lisp asserts every notice above is present and
   that every file in specs/ is either licensed or first-party (the
   to-semantic-*.xsl stylesheets and verify.xq are this project's own).
@@ -37,12 +50,13 @@ src/fn/fn40-unicode-tables.lisp — range tables GENERATED from the Unicode
   tools/fn40-unicode-tables.sh, not tracked): Unicode License V3,
   data/cldr/LICENSE.
 
-src/text/ucd/ — the Unicode Character Database tables, versions 3.1.0 to
-  15.1.0, the engine's Unicode seam reads (src/text/unicode-database.lisp),
-  GENERATED from the UCD's files — UnicodeData, CompositionExclusions,
-  Blocks and CaseFolding of each version (fetched at pinned SHA-256s,
-  tools/unicode-pins.tsv, not tracked): Unicode License V3, the copyright
-  and permission notice in each file.
+src/unicode/ucd/ — the Unicode Character Database tables of the stock
+  version, 18.0.0, the engine's Unicode library reads
+  (src/unicode/unicode-database.lisp), GENERATED from the UCD's files
+  (fetched at the SHA-256s the manifest beside the tables pins, not
+  tracked): Unicode License V3, the copyright and permission notice in each
+  file. Older versions are packs an admin builds outside the tree, from
+  the files tools/unicode-pins.tsv pins.
 
 src/xsd/schema-for-json.xsd, src/xsd/schema-for-csv.xsd,
   src/xsd/schema-for-analyze-string.xsd,

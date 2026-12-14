@@ -1,7 +1,7 @@
 ;;;; tools/gate-shards.lisp — the gate split across machines (narrative
 ;;;; sharded-gate-2026-10).
 ;;;;
-;;;; WHY. One full gate is ~30 min on the other Mac and ~18 on the M4 Max, and
+;;;; WHY. One full gate is ~30 min on the other Mac and ~18 on the Apple M4 Max machine, and
 ;;;; most of a landing chain's wall time is gates. RUN-ALL runs every suite in
 ;;;; one image; with :SHARD it runs only the suites of one shard (the rest are
 ;;;; SKIPPED BY LABEL in RUN-SUITE-FN, so every system and file still loads and
@@ -16,7 +16,7 @@
 ;;;; or a plan that drops or doubles a block is refused — the failure mode is a
 ;;;; message, as gate-roster's is, not a shard that silently runs nothing.
 ;;;;
-;;;; THE LAND-TIME SHARD (internal record plan-0376, decision 625). :LAND-TIME names blocks no
+;;;; THE LAND-TIME SHARD (internal record of 2026-11-18, decision of 2026-11-18). :LAND-TIME names blocks no
 ;;;; blocking gate runs — the process-artefact suites. RUN-ALL without :SHARD
 ;;;; skips their labels (LAND-TIME-LABELS) and leaves them out of TOTAL; plan
 ;;;; "land" runs exactly them, once, at landing (tools/land-shard.sh, called by
@@ -62,7 +62,7 @@
                               plan b))))))
 
 (defun land-time-labels (root)
-  "Every suite label of the table's :LAND-TIME blocks (internal record plan-0376, decision
+  "Every suite label of the table's :LAND-TIME blocks (internal record of 2026-11-18, decision
    625): the process-artefact suites a blocking gate leaves unrun and out of
    its TOTAL, run once at landing by plan \"land\" (tools/land-shard.sh)."
   (let ((table (read-shards root)))
@@ -76,7 +76,7 @@
    roster label, per :LAND-TIME block and per (plan, block). A gate plan owes
    every block but the land-time ones and may name none of those; a plan
    that names a land-time block is a land plan and owes exactly them
-   (internal record plan-0376, decision 625). A :TOGETHER group is judged in the plans that
+   (internal record of 2026-11-18, decision of 2026-11-18). A :TOGETHER group is judged in the plans that
    owe all of it."
   (let* ((table (read-shards root))
          (blocks (getf table :blocks))
@@ -99,7 +99,7 @@
             (bad ":LAND-TIME names unknown block ~S" b)))
       (dolist (plan (getf table :plans))
         (let* ((seen (make-hash-table :test #'equal))
-               ;; internal record plan-0376 (decision 625): a plan naming a land-time block
+               ;; internal record of 2026-11-18 (decision of 2026-11-18): a plan naming a land-time block
                ;; is the LAND plan and covers exactly the land-time blocks;
                ;; every other plan covers exactly the rest
                (land (some (lambda (shard) (intersection (rest shard) land-time :test #'string=))
@@ -137,7 +137,7 @@
 (defun %suites (text)
   "Each <suite …>…</suite> element of a results stream TEXT, as (NAME XML
    PASS FAIL SKIP SECONDS BOOKED), BOOKED 0 for a suite whose <result> has
-   no booked attribute (internal record plan-0144)."
+   no booked attribute (internal record of 2026-11-09)."
   (let ((out '()) (start 0))
     (loop
       (let ((a (search "<suite " text :start2 start)))
@@ -194,7 +194,7 @@
     (load (merge-pathnames "tools/gate-roster.lisp" root))
     (multiple-value-bind (rp rf)
         ;; the land-time suites count as present, as in RUN-ALL's own roster:
-        ;; no gate plan runs them (internal record plan-0376, decision 625)
+        ;; no gate plan runs them (internal record of 2026-11-18, decision of 2026-11-18)
         (funcall (find-symbol "REPORT" "CL-XML-VOCABULARIES/GATE-ROSTER")
                  (union (mapcar #'first suites) (land-time-labels root) :test #'string=)
                  root options)

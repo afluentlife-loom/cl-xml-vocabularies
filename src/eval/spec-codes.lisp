@@ -20,9 +20,11 @@
 ;;;;
 ;;;; WHAT COUNTS AS DECLARED
 ;;;;
-;;;; One row per code: the code, its family, and a one-line gloss.
-;;;; The gloss is for humans and for generated documentation; the
-;;;; code and family are what machines consume. Adding a raise site
+;;;; One row per code: the code, its family, and a one-line gloss,
+;;;; then, for a code no W3C specification defines, `:source' and whose
+;;;; it is (XTDE3086, the W3C XSLT 3.0 test suite's: decision of 2026-12-05,
+;;;; SPEC-ERROR-CODE-SOURCE). The gloss is for humans and for generated
+;;;; documentation; the code, family and source are what machines consume. Adding a raise site
 ;;;; with an undeclared code turns the gate RED
 ;;;; (tools/spec-code-conformance.lisp), which is the whole point —
 ;;;; the previous arrangement could not even tell you it had happened.
@@ -137,7 +139,7 @@
     ("FOCV0002" :FO "A CSV separator, quote character or comment marker is not one character, is a newline, or has two roles (F&O 4.0).")
     ("FOCV0004" :FO "A column name passed to a parsed CSV's get function is not in its column index (F&O 4.0).")
     ;; F&O 4.0's fn:update (the draft of 28 October 2026,
-    ;; src/fn/fn40-update.lisp; internal record plan-0080 S3), each its error list's gloss
+    ;; src/fn/fn40-update.lisp; internal record of 2026-11-04 S3), each its error list's gloss
     ("FOUP0003" :FO "Selected node does not belong to the supplied value (fn:update, F&O 4.0).")
     ("FOUP0004" :FO "Invalid replacement (fn:update, F&O 4.0).")
     ;; F&O 4.0 (the 15 September 2026 draft), the element-to-map family
@@ -188,7 +190,7 @@
     ("XPST0021" :XP "It is a static error if two fields in a record declaration have the same name.")
     ("XPST0023" :XP "It is a static error if a recursive record type cannot be instantiated (typically because it contains a self-reference that is neither optional nor emptiable). Processors are not required to detect this error.")
     ("XQST0148" :XQ "It is a static error if an optional parameter in a function declaration is followed by a parameter that does not have a default value.")
-    ;; XQuery 4.0 (draft of 11 November 2026; internal record plan-0330): `extends' in a
+    ;; XQuery 4.0 (draft of 11 November 2026; internal record of 2026-11-16): `extends' in a
     ;; labeled record declaration, raised by XQ's record-declaration readers
     ("XQST0155" :XQ "It is a static error if the name following extends in a labeled record declaration does not identify a labeled record type, if a labeled record type extends itself, directly or indirectly, or if the declared type of a redeclared fixed field is not a subtype of the declared type of the inherited field.")
     ("XPTY0004" :XP "Type error: value does not match the required type.")
@@ -294,6 +296,7 @@
     ("XQST0033" :XQ "It is a static error if a module contains multiple bindings for the same namespace prefix.")
     ("XQST0087" :XQ "It is a static error if the encoding specified in a Version Declaration does not conform to the definition of EncName specified in [XML 1.0].")
     ("XQST0034" :XQ "It is a static error if multiple functions declared or imported by a module have the same number of arguments and their expanded QNames are equal (as defined by the eq operator).")
+    ("XQST0035" :XQ "It is a static error to import two schema components that both define the same name in the same symbol space and in the same scope.")
     ("XQST0047" :XQ "It is a static error if multiple module imports in the same Prolog specify the same target namespace.")
     ("XQST0048" :XQ "It is a static error if a function or variable declared in a library module is not in the target namespace of the library module.")
     ("XQST0049" :XQ "It is a static error if two or more variables declared or imported by a module have equal expanded QNames (as defined by the eq operator.)")
@@ -367,7 +370,7 @@
     ("XTSE4035" :XT "An item type named N contains in its as attribute a reference to N, or to an item type that references N directly or indirectly (XSLT 4.0).")
     ;; spec:xslt-40#mode-result-type “Declaring the Result Type of a Mode” (day5 item 01, 2026-10-21)
     ("XTSE4040" :XT "A template rule has an as attribute S and is applicable to a mode declared with an as attribute T, and S is not a subtype of T (XSLT 4.0).")
-    ;; internal record plan-0048 (spec:xslt-40#multiple-schemas “Multiple Schemas”)
+    ;; internal record of 2026-10-29 (spec:xslt-40#multiple-schemas “Multiple Schemas”)
     ("XTSE4045" :XT "The value of an [xsl:]schema-role in a stylesheet package does not match the value of the role attribute on some xsl:import-schema element in the same package (XSLT 4.0).")
     ("XTTE4060" :XT "An xsl:array instruction with a for-each attribute includes JNode items mixed (in the same array member) with non-JNode items (XSLT 4.0).")
     ;; --- Serialization 3.1 §9, the JSON output method (2026-09-16) ---
@@ -399,7 +402,7 @@
     ("SENR0001" :SE "Sequence normalization: an attribute node, a namespace node or a function item in the sequence to serialize.")
     ("XTDE0555" :XT "xsl:mode on-no-match=\"fail\" and no template matched.")
     ("XTDE0540" :XT "xsl:mode on-multiple-match=\"fail\" and more than one template rule of equal import precedence and priority matched.")
-    ("XTDE0640" :XT "A global variable, key or function definition is circular.")
+    ("XTDE0640" :XT "A global variable, key or function definition is circular, or an attribute set is evaluated in the course of its own evaluation.")
     ("XTDE0700" :XT "A required parameter was not supplied.")
     ("XTDE0820" :XT "A computed element name is not a lexical QName.")
     ("XTDE0830" :XT "A computed element name uses a prefix that is not bound.")
@@ -458,6 +461,9 @@
     ("XTSE0010" :XT "An element or attribute is not permitted where it appears.")
     ("XTSE0020" :XT "An attribute value is outside its declared lexical space.")
     ("XTDE0030" :XT "The effective value of an attribute value template is not one of the permitted values for that attribute.")
+    ;; Raised since internal record of 2026-12-06 (2026-12-06) by %CHECK-RESULT-DOCUMENT-QNAME-PREFIXES:
+    ;; an xsl:result-document QName-valued serialization attribute's effective value.
+    ("XTDE0290" :XT "The result of evaluating an XPath expression or attribute value template is a lexical QName whose prefix has no namespace node on the defining element.")
     ("XTDE1030" :XT "A pair of sort key values cannot be ordered: the XPath lt operator raises an error for them (XSLT 3.0 §13.1.2).")
     ("XTDE1035" :XT "The collation attribute of xsl:sort is not a URI the processor recognises as referring to a collation.")
     ;; The other three collation-refusal doors, raised since 2026-09-02
@@ -499,6 +505,7 @@
     ("XTSE3058" :XT "An xsl:override child is not homonymous with any component of the used package.")
     ("XTSE3060" :XT "The component an xsl:override declaration refers to has a visibility other than public or abstract.")
     ("XTSE3070" :XT "The signature of an overriding component is not compatible with the component it overrides.")
+    ("XTSE3075" :XT "The component reference xsl:original is used when the overridden component has visibility abstract.")
     ("XTSE3030" :XT "A non-wildcard token in xsl:accept/@names matches no component in the used package.")
     ("XTSE3032" :XT "The component attribute of xsl:accept specifies * (all component kinds) and the names attribute is not a wildcard.")
     ("XTSE3051" :XT "A non-wildcard token in xsl:accept/@names matches a component declared in an xsl:override child of the same xsl:use-package.")
@@ -506,7 +513,7 @@
     ("XTSE3050" :XT "Two or more homonymous components are accepted into one package with a visibility other than hidden.")
     ("FOXT0001" :FO "fn:transform: no suitable XSLT processor is available, or its API does not support a requested feature (F&O 3.1 §16.3.2).")
     ("FOXT0002" :FO "fn:transform: an error in the supplied options, such as two mutually exclusive ones (F&O 3.1 §16.3.2).")
-    ("FOXT0003" :FO "fn:transform: the XSLT transformation fails and no more specific error code is available — here a principal stylesheet module that does not parse (F&O 3.1 §16.3.2; internal record plan-0388).")
+    ("FOXT0003" :FO "fn:transform: the XSLT transformation fails and no more specific error code is available (F&O 3.1 §16.3.2). This engine's XSLT processor reports a code for every error it raises, so fn:transform retains that code and raises this one for none (internal record of 2026-12-08, decision of 2026-12-07; from internal record of 2026-11-19 to internal record of 2026-12-08 a principal stylesheet module that did not parse).")
     ("XTSE3055" :XT "A component declaration in xsl:override is homonymous with another declaration of the using package, regardless of import precedence.")
     ("XTSE3025" :XT "An xsl:expose declaration would make a component abstract when it is not declared abstract.")
     ("XTSE0220" :XT "An imported schema document cannot be retrieved or is not a valid schema.")
@@ -531,7 +538,7 @@
     ("XTSE0265" :XT "One stylesheet module in a package specifies input-type-annotations=\"strip\" and another specifies \"preserve\" (XSLT 3.0 §4.4.1).")
     ("XTSE0280" :XT "A prefixed lexical QName used as an attribute value (or within an XPath expression) in the stylesheet has a prefix with no in-scope namespace declaration.")
     ("XTSE0340" :XT "An XSLT pattern is not in the pattern grammar.")
-    ("XTSE0720" :XT "An attribute set is dependent on itself.")
+    ("XTSE0720" :XT "An attribute set is dependent on itself. NOT AN XSLT 3.0 CODE — spec-queries finds no definition of it in XSLT 3.0 or the 4.0 draft; it is XSLT 2.0's: \"It is a static error if an xsl:attribute-set element directly or indirectly references itself via the names contained in the use-attribute-sets attribute.\" Raised statically for 3.0 too until decision of 2026-12-11 (internal record of 2026-12-11), on the suite's pins (error-0720a to -d); NOT RAISED since: spec:xslt-30#circularity says \"any requirement to evaluate an attribute set in the course of its own evaluation is considered an error\" and notes the static error was previous versions', so SIGNAL-ATTRIBUTE-SET-CYCLE raises XTDE0640 on evaluation, and error-0720a to -d are booked :spec-correct.")
     ("XTSE0740" :XT "A stylesheet function's name is not in a namespace.")
     ("XTSE0760" :XT "An xsl:param of an xsl:function has a select attribute or content; a function's parameters take their values from the call.")
     ("XTSE0122" :XT "A token of the fixed-namespaces attribute has no permitted form, locates no namespace well-formed XML document as a URI, or binds xmlns, or binds xml and the XML namespace other than to each other (XSLT 4.0).")
@@ -552,7 +559,7 @@
     ;; code is the same as for xsl:param" — §xsl:context-item), which is why
     ;; both readings belong here.
     ("XTTE0505" :XT "The result of evaluating an xsl:template's sequence constructor does not match the template's declared `as` type. XSLT 3.0 §6.1: \"It is a type error if the result of evaluating the sequence constructor cannot be converted to the required type\". Declared, NOT yet raised — xsl:template/@as performs no conversion at all in this engine (measured 2026-08-30 against Saxon, 3 cells NO-ERROR vs XTTE0505; chipped as task_6f2620af, a different judgment from the code-assignment arc that found it).")
-    ("XTTE0600" :XT "A parameter's DEFAULT value does not match its declared `as` type. NOT AN XSLT 3.0 CODE — a plain substring search over specs/xslt-rec30.xml finds nothing; it is XSLT 2.0's: \"If a default value is given explicitly, that is, if there is either a select attribute or a non-empty sequence constructor, then it is a type error if the default value cannot be converted to the required type, using the function conversion rules\". Adopted for 3.0 too on three agreeing warrants — XSLT30TS pins it (tests/misc/error/error-0600a.xsl), Saxon raises it for a 3.0 stylesheet and is internally consistent (with-param -> XTTE0590, param default -> XTTE0600), and XTTE0590's own wording is \"the SUPPLIED value of a parameter\", which a default is not. Raised via COERCE-DEFAULT-PARAM-FOR-AS.")
+    ("XTTE0600" :XT "A parameter's DEFAULT value does not match its declared `as` type. NOT AN XSLT 3.0 CODE — a plain substring search over specs/xslt-rec30.xml finds nothing; it is XSLT 2.0's: \"If a default value is given explicitly, that is, if there is either a select attribute or a non-empty sequence constructor, then it is a type error if the default value cannot be converted to the required type, using the function conversion rules\". Raised for 3.0 too until decision of 2026-12-10 (internal record of 2026-12-10), on the suite's pin (error-0600a) and Saxon's practice; NOT RAISED since: 3.0 says the default \"is used as the supplied value\" (spec:xslt-30#parameter-type), so COERCE-DEFAULT-PARAM-FOR-AS raises XTTE0590, and error-0600a and function-40-903 are booked :spec-correct.")
     ("XTTE0780" :XT "The result of an xsl:function does not match the function's declared `as` type. XSLT 3.0 assigns this code to the FUNCTION RESULT specifically, where XTTE0570 is the VARIABLE's: \"If the as attribute [of xsl:function] is specified, then the result evaluated by the sequence constructor ... is converted to the required type, using the function conversion rules. It is a type error if this conversion fails\". RAISED since 2026-08-30: APPLY-USER-XSL-FUNCTION binds *AS-CONVERSION-CODE* to it around the shared COERCE-PARAM-VALUE-FOR-AS, arbitrated against Saxon-HE 12.9 (3 cells, all three failure modes).")
     ("XTTE0590" :XT "Conversion of a supplied parameter value to its required type fails; also reused when a supplied context item does not match xsl:context-item / xsl:global-context-item's declared type.")
     ("XTTE3090" :XT "A required context item (xsl:context-item use=\"required\") was not supplied to a template invoked by name.")
@@ -615,12 +622,19 @@
     ("XTSE0660" :XT "A package contains more than one template with the same name and the same import precedence, and none with that name at a higher precedence.")
     ("XTDE0040" :XT "The stylesheet invocation's initial-template name does not match any named template, or names one that is not public or final.")
     ("XTDE0045" :XT "The stylesheet invocation's initial mode is not eligible as an initial mode (not public or final).")
-    ;; NOT in the XSLT 3.0 REC text (spec-queries finds no definition):
-    ;; an erratum code, W3C bug 30173, which XSLT30TS glob-cxt-item-012
-    ;; asserts for the sentence "If the value required is specified,
-    ;; then there must be a global context item." Declared here so the
-    ;; raise in MAKE-TRANSFORM-SCOPE-FOR is a declared one (2026-09-10).
-    ("XTDE3086" :XT "xsl:global-context-item specifies use=\"required\" and no global context item was supplied.")
+    ;; NOT the Recommendation's code: the W3C XSLT 3.0 test suite's.
+    ;; spec-queries finds it in neither the XSLT 3.0 text nor its error
+    ;; list; the suite's glob-cxt-item-012 expects it (from W3C bug
+    ;; 30173) for XSLT 3.0 §3.5.6 Declaring the Global Context Item's
+    ;; "If the value required is specified, then there must be a global
+    ;; context item.", for which the Recommendation names no code.
+    ;; Declared here so the raise in MAKE-TRANSFORM-SCOPE-FOR is a
+    ;; declared one (2026-09-10); its gloss says whose it is (decision
+    ;; 1320, internal record of 2026-12-05), and so does the row, as data: :SOURCE names the
+    ;; W3C XSLT 3.0 test suite (decision of 2026-12-05, internal record of 2026-12-06; SPEC-ERROR-CODE-
+    ;; SOURCE, and tools/emit-rust.lisp carries it to the port).
+    ("XTDE3086" :XT "The W3C XSLT 3.0 test suite's code (glob-cxt-item-012), not the Recommendation's, which names none: xsl:global-context-item specifies use=\"required\" and no global context item was supplied."
+     :source :w3c-xslt30-test-suite)
     ("XTSE0680" :XT "xsl:call-template passes a non-tunnel parameter the called template does not declare as a non-tunnel parameter (not under XSLT 1.0 behavior).")
     ("XTSE0690" :XT "xsl:call-template does not supply a value for a required non-tunnel parameter.")
     ("XTSE0350" :XT "Unescaped left curly bracket in a fixed part of an attribute value template.")
@@ -693,9 +707,12 @@
     ("FOUP0002" :XU "It is a dynamic error if the second operand of fn:put is not a valid lexical representation of the xs:anyURI type.")
     ;; --- This engine's own (not W3C) -------------------------------
     ;; CXSR0001 (a schema holding an XSD 1.1 assertion, refused under
-    ;; *STRICT-READINGS*) retired by internal record plan-0481: assertions are evaluated
+    ;; *STRICT-READINGS*) retired by internal record of 2026-11-24: assertions are evaluated
     ("CXSR0002" :CX "Under *STRICT-READINGS*, a schema holding an identity constraint (xs:unique, xs:key, xs:keyref) whose selector or field is outside the restricted XPath of XSD 1.1 Part 1 §3.11.6, or names an unresolved prefix or refer, or a refer that names no key or unique, is refused (DOM:+SKIPPED-REC-FEATURES+ :xsd-identity-constraint-paths).")
-    ("CXSR0003" :CX "Under *STRICT-READINGS*, a schema holding an identity constraint (xs:unique, xs:key, xs:keyref) whose selector or field has a step in the xmlns namespace, which selects nothing, is refused (DOM:+SKIPPED-REC-FEATURES+ :xsd-identity-constraint-xmlns-steps)."))
+    ("CXSR0003" :CX "Under *STRICT-READINGS*, a schema holding an identity constraint (xs:unique, xs:key, xs:keyref) whose selector or field has a step in the xmlns namespace, which selects nothing, is refused (DOM:+SKIPPED-REC-FEATURES+ :xsd-identity-constraint-xmlns-steps).")
+    ;; internal record of 2026-12-08 slice 3 (decision of 2026-12-09): the Unicode version packs' refusals
+    ("CXUP0001" :CX "A run names a Unicode version that is installable (tools/unicode-pins.tsv) but whose pack is not installed in TEXT:*UNICODE-PACK-DIRECTORY*: refused, naming the pack and the command that builds it (TEXT:UNICODE-PACK-ABSENT).")
+    ("CXUP0002" :CX "A run names an installed Unicode pack whose table file's SHA-256 is not its manifest's, or whose manifest records a source the pins do not pin: refused, naming the file and both hashes (TEXT:UNICODE-PACK-REFUSED)."))
   "Every W3C error code this engine raises, declared once.
 
    Consumed by: the drift guard in tools/spec-code-conformance.lisp,
@@ -721,3 +738,15 @@
                 (string code)
                 (symbol (symbol-name code)))))
     (second (assoc name +spec-error-codes+ :test #'string=))))
+
+(defun spec-error-code-source (code)
+  "Whose code CODE (a string or keyword) is: :RECOMMENDATION, the default,
+   for a code a W3C specification defines; otherwise the row's :SOURCE —
+   :W3C-XSLT30-TEST-SUITE for XTDE3086, which the suite's glob-cxt-item-012
+   expects and the XSLT 3.0 Recommendation names nowhere (decision of 2026-12-05,
+   internal record of 2026-12-06). NIL for a code not declared."
+  (let* ((name (etypecase code
+                 (string code)
+                 (symbol (symbol-name code))))
+         (row (assoc name +spec-error-codes+ :test #'string=)))
+    (and row (getf (cdddr row) :source :recommendation))))

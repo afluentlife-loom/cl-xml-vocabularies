@@ -30,10 +30,10 @@
 ;;;; that repairs it (rename the reference, unbacktick a word that was
 ;;;; never a name, or restore a definition that was removed under a
 ;;;; docstring still pointing at it). A drained line is a FAILURE until it
-;;;; is deleted (internal record plan-0144, review G8; until 2026-11-09 it printed TIGHTEN
+;;;; is deleted (internal record of 2026-11-09, review G8; until 2026-11-09 it printed TIGHTEN
 ;;;; and passed, and three such lines stood through gate i69a).
 
-;; SPEC-COPIES (tools/spec-copies.lisp, internal record plan-0683): a citation into a spec copy
+;; SPEC-COPIES (tools/spec-copies.lisp, internal record of 2026-12-01): a citation into a spec copy
 ;; this tree lacks is unjudged, the copy named
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "SPEC-COPIES")
@@ -81,7 +81,6 @@
    ("src/xslt/compiler.lisp" "xpath-default-namespace" 1)
    ("src/xslt/instructions.lisp" "case-order" 1)
    ("src/xslt/instructions.lisp" "use-attribute-sets" 1)
-   ("src/xslt/serializer/cdata-sections.lisp" "cdata-section-elements" 1)
    ("src/xslt/static-exclusion.lisp" "use-when" 1)
    ("src/xslt/vocabulary.lisp" "data-type" 1)
    )
@@ -141,7 +140,7 @@
           (note (plusp (length links)) "spec-links-found"
                 (format nil "~D XLink-shaped citation(s) (spec:KEY#FRAGMENT)" (length links)))
           ;; a citation into a spec copy this tree lacks cannot resolve and
-          ;; is not judged (SPEC-COPIES, internal record plan-0683): with nothing else
+          ;; is not judged (SPEC-COPIES, internal record of 2026-12-01): with nothing else
           ;; missing, the cell is a skip naming the copies
           (let* ((lacking (lambda (l)
                             (let* ((key (string (getf l :key)))
@@ -173,7 +172,7 @@
         (dolist (row *ledger*)
           (destructuring-bind (file token ceiling) row
             (let ((now (gethash (cons file token) ghosts 0)))
-              ;; a DRAINED line is RED (internal record plan-0144, review G8): the ledger
+              ;; a DRAINED line is RED (internal record of 2026-11-09, review G8): the ledger
               ;; counts exactly, and a line left after its pair drained is
               ;; a ceiling a returning ghost would pass under — gate-40's
               ;; :stale rule. It printed and passed until 2026-11-09.

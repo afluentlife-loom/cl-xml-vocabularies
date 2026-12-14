@@ -10,7 +10,7 @@
 ;;;; binds its own for its modify clause. The snapshot's list is applied by
 ;;;; APPLY-UPDATES once the query's evaluation has returned.
 ;;;;
-;;;; THE SUBSTRATE is src/dom/change.lisp (internal record plan-0733): DOM:APPLY-CHANGE makes
+;;;; THE SUBSTRATE is src/dom/change.lisp (internal record of 2026-12-03): DOM:APPLY-CHANGE makes
 ;;;; one primitive's tree edit and answers the change, over the PD- edits of
 ;;;; src/dom/mutation.lisp, whose borrow discipline refuses an edit inside a
 ;;;; read extent. What is XQUF 3.0's own is here: the list, its checks, its
@@ -35,7 +35,7 @@
    :replace-element-content :rename :put; TARGET its target node; CONTENT
    the nodes it inserts or replaces with, or a put's $params (XQUF 3.0
    §8.1.12 upd:put($node, $uri, $params): the serialization parameters,
-   NIL for none; internal record plan-0432); VALUE its string (replaceValue), its (PREFIX
+   NIL for none; internal record of 2026-11-21); VALUE its string (replaceValue), its (PREFIX
    LOCAL URI) name (rename) or its URI (put)."
   kind target content value)
 
@@ -54,13 +54,13 @@
    component's `Default initial value', `Overwritable (implementation
    defined)', and XQUF 3.0 appendix B lists `The default revalidation mode
    for this implementation' among the implementation-defined items — this
-   processor's is skip, as it was before it revalidated (internal record plan-0480).")
+   processor's is skip, as it was before it revalidated (internal record of 2026-11-23).")
 
 ;; A module, main or library, that declares no revalidation mode has this
 ;; processor's default in its own static context, so its body and its
 ;; declarations are stamped with it rather than run in their caller's
 ;; (XQ::MODULE-DEFAULT-SETTINGS, whose registry says why; a library since
-;; internal record plan-0532, decision 870, a main module since internal record plan-0548, decision 906)
+;; internal record of 2026-11-25, decision of 2026-11-25, a main module since internal record of 2026-11-25, decision of 2026-11-25)
 (register-module-default-setting :xquery-update :revalidation *revalidation-mode*)
 
 (defvar *revalidation-marks* nil
@@ -74,7 +74,7 @@
    XQUF 3.0 §8.2.2). The schemas in scope where it is made join the
    list's (the cell's CDR): upd:revalidate assesses against them once the
    list is applied, which for a query's snapshot is outside the evaluation
-   that bound them (XQUF-QUERY-EXTENT; internal record plan-0480)."
+   that bound them (XQUF-QUERY-EXTENT; internal record of 2026-11-23)."
   (unless *pending-update-list*
     (error 'xquery-error :message "an updating expression was evaluated outside any snapshot"))
   (push (make-update-primitive :kind kind :target target :content content :value value)
@@ -279,7 +279,7 @@
    invoked' (of an attribute, `If $N has a parent'). `The topmost ancestor
    of $N is marked for revalidation' (MARK-FOR-REVALIDATION), whatever its
    type-name: an untyped tree is marked too, and revalidated in strict or
-   lax mode. Until internal record plan-0480 nothing was marked (skip, the one mode then
+   lax mode. Until internal record of 2026-11-23 nothing was marked (skip, the one mode then
    supported)."
   (when (typed-tree-p node)
     ;; the ancestor-or-self axis, nearest first, up to the first node that
@@ -357,7 +357,7 @@
    upd:propagateNamespace takes `$prefix as xs:NCName', and the empty prefix
    is none, so §8.2.3 never propagates it. Each child element keeps, declared
    on it, the default it has now (DOM:DECLARE-NAMESPACE), BEFORE any
-   primitive applies. Until internal record plan-0659 a child whose own name has a prefix
+   primitive applies. Until internal record of 2026-11-30 a child whose own name has a prefix
    took the new default from its renamed parent (QT4 namespace-errors-q16:
    grant renamed {http://www.example.com/test}mygrant, its nara:lab
    children in that default); one whose name has no namespace kept its
@@ -458,9 +458,15 @@
   (if (eq (up-kind p) :put)
       (apply-put p)
       (primitive-changed p place
-                         (dom:apply-change (up-kind p) (up-target p)
-                                           :content (up-content p) :value (up-value p)
-                                           :parent (car place) :merge nil :existing :keep)
+                         ;; under inherit, the insertion's parent's prefixes
+                         ;; reach every inserted element without one, an
+                         ;; element its copy keeps from its copied parent's
+                         ;; included (XQUF 3.0 §8.2.7, `to all descendants';
+                         ;; DOM:*COPY-LANDING*, internal record of 2026-12-05)
+                         (let ((dom:*copy-landing* (and inherit-namespaces :propagate)))
+                           (dom:apply-change (up-kind p) (up-target p)
+                                             :content (up-content p) :value (up-value p)
+                                             :parent (car place) :merge nil :existing :keep))
                          inherit-namespaces)))
 
 (defun primitive-children-parent (p)
@@ -470,7 +476,7 @@
    or after's, a delete's or a replaceNode's target that is no attribute,
    the parent of a text node whose value is replaced (by the empty string,
    it is one of those children XQUF 3.0 §8.2.3 deletes after the last
-   group; internal record plan-0735); NIL for any other. APPLY-UPDATES merges these nodes'
+   group; internal record of 2026-12-03); NIL for any other. APPLY-UPDATES merges these nodes'
    text once every group is applied."
   (let ((target (up-target p)))
     (case (up-kind p)
@@ -490,10 +496,10 @@
    $nV: type-name, typed-value, string-value', and XDM 3.1 §6.3.4 Construction
    from a PSVI, an attribute's string-value the [schema normalized value]. A
    change of text, so one DOM:APPLY-CHANGE :REPLACE-VALUE each: a change recorder
-   is told it as it is told any edit (internal record plan-0741 F1), and APPLY-UPDATES'
-   checkpoint undoes it with the list. The type the assessment annotated stays;
+   is told it as it is told any edit (internal record of 2026-12-04 F1), and APPLY-UPDATES'
+   edit set undoes it with the list (DOM::WITH-EDIT-SET, internal record of 2026-12-05). The type the assessment annotated stays;
    an attribute already normalized is not here, and nothing is told of it.
-   internal record plan-0753 (decision 1279)."
+   internal record of 2026-12-04 (decision of 2026-12-04)."
   (loop for (attribute . value) in normalized
         do (dom:apply-change :replace-value attribute :value value)))
 
@@ -506,11 +512,11 @@
    on its attribute axis (XSD 1.1 Part 1 §3.4.5.1 Attribute Default Value), made
    at each reading and in no record; each element's are put in by one
    DOM:APPLY-CHANGE :INSERT-ATTRIBUTES, so a change recorder is told them as it
-   is told any edit (internal record plan-0741 F1), APPLY-UPDATES' checkpoint undoes them with
-   the list, and the tree written is the tree told. Each inserted attribute
+   is told any edit (internal record of 2026-12-04 F1), APPLY-UPDATES' edit set undoes them with
+   the list (DOM::WITH-EDIT-SET, internal record of 2026-12-05), and the tree written is the tree told. Each inserted attribute
    takes its default's type annotation. TOP's piece document only: an update
    list edits no other (REFUSE-IMMUTABLE-TARGET). An element's default value is
-   INSERT-ELEMENT-DEFAULTS' (internal record plan-0753). internal record plan-0746."
+   INSERT-ELEMENT-DEFAULTS' (internal record of 2026-12-04). internal record of 2026-12-04."
   (labels ((walk (node)
              (when (eq (dom:node-type node) :element)
                (let ((defaults (remove-if-not #'dom::default-attribute-node-p (dom:attributes node))))
@@ -523,24 +529,44 @@
     (when (dom:piece-node-p top)
       (walk top))))
 
+(defun write-element-text (element value)
+  "ELEMENT's text children made the one text VALUE, none when VALUE is empty, by
+   the change layer, so a change recorder is told each edit and APPLY-UPDATES'
+   edit set undoes it with the list (DOM::WITH-EDIT-SET, internal record of 2026-12-05): an element with no text child (one taking
+   its default) one :INSERT-INTO-AS-LAST; one whose children are all text one
+   :REPLACE-ELEMENT-CONTENT, as `replace value of node' makes it; one with a
+   comment or processing instruction among them each text child deleted and the
+   text inserted last, so they stay. internal record of 2026-12-05."
+  (let* ((children (dom:child-nodes element))
+         (texts (remove-if-not (lambda (child) (eq (dom:node-type child) :text)) children))
+         (content (unless (string= value "")
+                    (list (build-detached (lambda () (dom:sink-text value)))))))
+    (cond ((and texts (= (length texts) (length children)))
+           (dom:apply-change :replace-element-content element :content content))
+          (t (dolist (text texts) (dom:apply-change :delete text))
+             (when content
+               (dom:apply-change :insert-into-as-last element :content content))))))
+
 (defun insert-element-defaults (defaults)
   "Each element of DEFAULTS, an alist of XSLT::VALIDATE-COLLECTING-VALUES', given
-   the text node its validated copy has: an element with neither element nor
-   character children takes its declaration's default or fixed value (XSD 1.1
-   Part 1 §3.3.4.3 Element Locally Valid (Element) clause 5.1; a nilled one takes
-   none), XDM 3.1 §6.2.4 Construction from a PSVI makes a text node of it, and XQUF
-   3.0 §8.2.4 upd:revalidate inserts it: `For each node $nV in $topV that does not
-   have a corresponding node in $top, insert the node $nV into the subtree rooted
-   at $top as a child or attribute of the node corresponding to the parent of $nV.'
-   One DOM:APPLY-CHANGE :INSERT-INTO-AS-LAST each, after any comment or
-   processing instruction as the validate expression's copy has it (XDM leaves the
-   place to the implementation), told and undone as any edit is
-   (INSERT-SCHEMA-DEFAULTS). The element keeps the type it was assessed against.
-   internal record plan-0753 (decision 1280)."
+   the text its validated copy has (WRITE-ELEMENT-TEXT). An element with neither
+   element nor character children takes its declaration's default or fixed value
+   (XSD 1.1 Part 1 §3.3.4.3 Element Locally Valid (Element) clause 5.1; a nilled
+   one takes none), XDM 3.1 §6.2.4 Construction from a PSVI makes a text node of
+   it, and XQUF 3.0 §8.2.4 upd:revalidate inserts it: `For each node $nV in $topV
+   that does not have a corresponding node in $top, insert the node $nV into the
+   subtree rooted at $top as a child or attribute of the node corresponding to the
+   parent of $nV.' A valid element of simple content whose [schema normalized
+   value] is not its text has that value in place of its text (XDM 3.1 §6.2.4
+   Construction from a PSVI: `its string-value is the [schema normalized value] of
+   the node'), upd:revalidate replacing `type-name, typed-value, string-value' of
+   the node it corresponds to (internal record of 2026-12-05, decision of 2026-12-04). Either way the text is
+   last, after any comment or processing instruction, as the validate
+   expression's copy has it (XDM leaves the place to the implementation), told and
+   undone as any edit is (INSERT-SCHEMA-DEFAULTS). The element keeps the type it
+   was assessed against. internal record of 2026-12-04 (decision of 2026-12-04)."
   (loop for (element . value) in defaults
-        unless (string= value "")
-          do (dom:apply-change :insert-into-as-last element
-                               :content (list (build-detached (lambda () (dom:sink-text value)))))))
+        do (write-element-text element value)))
 
 (defun revalidate (top mode schemas)
   "upd:revalidate (XQUF 3.0 §8.2.4) of TOP, a node marked for revalidation,
@@ -560,7 +586,7 @@
    the correspondence is identity and every node keeps its identity — the
    `implementation-dependent way' the mapping is kept — and an attribute whose
    string the assessment normalizes is given it by the change layer
-   (WRITE-NORMALIZED-VALUES, internal record plan-0753). The validate
+   (WRITE-NORMALIZED-VALUES, internal record of 2026-12-04). The validate
    expression's refusals are EVAL-VALIDATE's, through its owners: strict
    with no top-level declaration for the root XQDY0084
    (REQUIRE-TOP-LEVEL-DECLARATION); invalid, the ID/IDREF rules included
@@ -568,9 +594,9 @@
    may raise an error [err:XQDY0027] if $top is found to be invalid.' Then
    `For each node $nV in $topV that does not have a corresponding node in
    $top, insert the node $nV': each attribute the schema gives by default,
-   by the change layer (INSERT-SCHEMA-DEFAULTS, internal record plan-0746), and the text
+   by the change layer (INSERT-SCHEMA-DEFAULTS, internal record of 2026-12-04), and the text
    node of each element that takes its declaration's default or fixed value
-   (INSERT-ELEMENT-DEFAULTS, internal record plan-0753). internal record plan-0480."
+   (INSERT-ELEMENT-DEFAULTS, internal record of 2026-12-04). internal record of 2026-11-23."
   (when (and (member mode '(:strict :lax))
              (member (dom:node-type top) '(:document :element)))
     (let ((eval:*in-scope-schema-vocabularies* schemas))
@@ -598,7 +624,8 @@
   (dolist (top marks)
     (revalidate top mode schemas)))
 
-(defun apply-updates (primitives &key (check t) (inherit-namespaces t) (revalidation :skip) schemas)
+(defun apply-updates (primitives &key (check t) (inherit-namespaces t) (revalidation :skip) schemas
+                                      (checkpoint t))
   "upd:applyUpdates (XQUF 3.0 §8.2.3) over PRIMITIVES, in evaluation order:
    compatibility and the attribute constraint first, then each group of
    +APPLY-ORDER+ in turn, then the puts. CHECK NIL skips the checks (a
@@ -614,17 +641,27 @@
    makes in *REVALIDATION-MARKS*), against SCHEMAS — the schemas in scope
    where the list was made (CALL-COLLECTING-UPDATES' third value) with
    those in scope here — after every edit and the text merge, before the
-   puts (internal record plan-0480).
+   puts (internal record of 2026-11-23).
    ATOMIC (XQUF 3.0 §8.2.3: `if upd:applyUpdates raises an error, the
-   resulting XDM instance reflects no changes'): every piece document a
-   primitive targets is checkpointed (DOM::PD-CHECKPOINT) before the first
-   edit and restored (DOM::PD-RESTORE) if anything after it fails — an
-   edit, the text merge, a put's refusal, serialization or write. The puts
-   are STAGED (PUT-TEXT: the updated node serialized, `As the final step')
-   and written only once every edit has held (WRITE-PUT-TEXTS), so a
-   failed list writes no file. Until internal record plan-0440 the checks before the first
-   edit were the only atomicity, and a put was written before the next one
-   failed."
+   resulting XDM instance reflects no changes'): the list is applied as one
+   EDIT SET (DOM::WITH-EDIT-SET) over every piece document a primitive
+   targets, which an undo journal rolls back if anything in it fails — an
+   edit, the text merge, upd:revalidate's refusal, a put's refusal,
+   serialization or write, a non-local exit — and, nested in a set already
+   open, a savepoint of it. Until internal record of 2026-12-05 (decision of 2026-12-05) it was a copy of
+   each document (DOM::PD-CHECKPOINT, O(records), kept as the journal's
+   differential oracle) restored by DOM::PD-RESTORE. The puts are STAGED
+   (PUT-TEXT: the updated node serialized, `As the final step') and written
+   only once every edit has held (WRITE-PUT-TEXTS), so a failed list writes
+   no file. Until internal record of 2026-11-21 the checks before the first edit were the only
+   atomicity, and a put was written before the next one failed. A committed
+   set keeps its change records as each document's edit history
+   (DOM::DOCUMENT-EDIT-HISTORY, decision of 2026-12-05).
+   CHECKPOINT NIL opens no set: a copy modify's list, whose every target is
+   in one of the expression's own fresh copies (XQUF 3.0 §5.6 Copy Modify,
+   XUDY0014), which nothing outside the expression holds when the list
+   fails, so XQUF 3.0 §8.2.3's `reflects no changes' has no reader there
+   (internal record of 2026-12-05). The told changes are still reset."
   (when primitives
     (when check
       (compatibility-check primitives)
@@ -643,50 +680,54 @@
                    (loop for p in primitives
                          unless (eq (up-kind p) :put) collect (dom:root (up-target p)))))
            (outer dom:*document-order-index*)
-           (checkpoints (mapcar #'dom::pd-checkpoint
-                                (remove-duplicates (mapcar #'dom::pn-document roots))))
            (told (dom:told-changes))
            (applied nil))
-      (unwind-protect
-           (progn
-             (write-put-texts
-              ;; the edits run outside any read extent: the snapshot has ended
-              (let ((dom:*document-order-index* nil)
-                    (dom::*read-borrows* '())
-                    (*revalidation-marks* (list '())))
-                (unless inherit-namespaces
-                  (withhold-new-bindings primitives))
-                ;; a default binding propagates under neither mode (internal record plan-0659)
-                (withhold-default-bindings primitives)
-                (let ((parents (remove-duplicates
-                                (remove nil (mapcar #'primitive-children-parent primitives))))
-                      ;; every target's parent and kind before the first edit
-                      (places (mapcar #'primitive-place primitives)))
-                  (dolist (group +apply-order+)
-                    (loop for p in primitives
-                          for place in places
-                          when (member (up-kind p) group)
-                            do (apply-primitive p inherit-namespaces place)))
-                  ;; `If, as a net result of the above steps, the children property
-                  ;; of some node contains adjacent text nodes, these adjacent text
-                  ;; nodes are merged into a single text node' — after the deletes,
-                  ;; which addressed the original text nodes by identity; until
-                  ;; internal record plan-0332 each edit merged at once, into the earlier record
-                  (mapc #'dom:merge-text-under parents))
-                ;; upd:revalidate over each mark (§8.2.3), inside the
-                ;; checkpoint: a refusal leaves no change
-                (revalidate-marks (reverse (car *revalidation-marks*)) revalidation
-                                  (union schemas eval:*in-scope-schema-vocabularies*))
-                ;; `As the final step, all upd:put primitives on $pul are
-                ;; applied': each refused or serialized here, written above
-                ;; only once all of them are
-                (loop for p in primitives
-                      when (eq (up-kind p) :put) collect (put-text p))))
-             (setf applied t))
-        (unless applied
-          (mapc #'dom::pd-restore checkpoints)
-          ;; and who was told of the edits is told of none of them
-          (setf (dom:told-changes) told)))
+      (flet ((apply-list ()
+               (write-put-texts
+                ;; the edits run outside any read extent: the snapshot has ended
+                (let ((dom:*document-order-index* nil)
+                      (dom::*read-borrows* '())
+                      (*revalidation-marks* (list '())))
+                  (unless inherit-namespaces
+                    (withhold-new-bindings primitives))
+                  ;; a default binding propagates under neither mode (internal record of 2026-11-30)
+                  (withhold-default-bindings primitives)
+                  (let ((parents (remove-duplicates
+                                  (remove nil (mapcar #'primitive-children-parent primitives))))
+                        ;; every target's parent and kind before the first edit
+                        (places (mapcar #'primitive-place primitives)))
+                    (dolist (group +apply-order+)
+                      (loop for p in primitives
+                            for place in places
+                            when (member (up-kind p) group)
+                              do (apply-primitive p inherit-namespaces place)))
+                    ;; `If, as a net result of the above steps, the children property
+                    ;; of some node contains adjacent text nodes, these adjacent text
+                    ;; nodes are merged into a single text node' — after the deletes,
+                    ;; which addressed the original text nodes by identity; until
+                    ;; internal record of 2026-11-16 each edit merged at once, into the earlier record
+                    (mapc #'dom:merge-text-under parents))
+                  ;; upd:revalidate over each mark (§8.2.3), inside the
+                  ;; set: a refusal leaves no change
+                  (revalidate-marks (reverse (car *revalidation-marks*)) revalidation
+                                    (union schemas eval:*in-scope-schema-vocabularies*))
+                  ;; `As the final step, all upd:put primitives on $pul are
+                  ;; applied': each refused or serialized here, written above
+                  ;; only once all of them are
+                  (loop for p in primitives
+                        when (eq (up-kind p) :put) collect (put-text p))))))
+        (unwind-protect
+             (progn
+               (if checkpoint
+                   (dom::call-with-edit-set #'apply-list
+                                            :documents (remove-duplicates
+                                                        (mapcar #'dom::pn-document roots))
+                                            :label :apply-updates)
+                   (apply-list))
+               (setf applied t))
+          ;; who was told of the edits of a failed list is told of none of them
+          (unless applied
+            (setf (dom:told-changes) told))))
       ;; an enclosing extent's numbering of an edited tree is stale
       (when outer
         (dolist (r roots) (remhash r outer))))))

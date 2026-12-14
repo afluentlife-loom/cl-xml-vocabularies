@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2010/09/qt-fots-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0937">
+  <description>internal record of 2026-12-08's text-derived cells (4 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0937-xmldecl-standalone-maybe-parse-xml" ccx:spec-anchor="spec:fn-31#func-parse-xml spec:xml-10#sec-rmd">
+    <description>internal record of 2026-12-08's cell XMLDECL parse-xml (instruments/cells.lisp; s0-cells.txt, s1-cells.txt); the declaration &lt;?xml version='1.0' standalone='maybe'?&gt; before &lt;a/&gt;: F&amp;O 3.1 func-parse-xml: A dynamic error is raised [err:FODC0006] if the content of $arg is not a well-formed and namespace-well-formed XML document; XML 1.0: SDDecl [32] admits only yes or no: S 'standalone' Eq ((&quot;'&quot; ('yes' | 'no') &quot;'&quot;) | ('&quot;' ('yes' | 'no') '&quot;')); cl=meets</description>
+    <created by="plan-0937" on="2026-12-08"/>
+    <dependency type="spec" value="XP31"/>
+    <test>parse-xml(&quot;&lt;?xml version='1.0' standalone='maybe'?&gt;&lt;a/&gt;&quot;)</test>
+    <result>
+      <error code="FODC0006"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0937-xmldecl-sddecl-before-encoding-parse-xml" ccx:spec-anchor="spec:fn-31#func-parse-xml spec:xml-10#sec-prolog-dtd">
+    <description>internal record of 2026-12-08's cell XMLDECL parse-xml (instruments/cells.lisp; s0-cells.txt, s1-cells.txt); the declaration &lt;?xml version='1.0' standalone='no' encoding='UTF-8'?&gt; before &lt;a/&gt;: F&amp;O 3.1 func-parse-xml: A dynamic error is raised [err:FODC0006] if the content of $arg is not a well-formed and namespace-well-formed XML document; XML 1.0: XMLDecl [23] is '&lt;?xml' VersionInfo EncodingDecl? SDDecl? S? '?&gt;': EncodingDecl before SDDecl; cl=meets</description>
+    <created by="plan-0937" on="2026-12-08"/>
+    <dependency type="spec" value="XP31"/>
+    <test>parse-xml(&quot;&lt;?xml version='1.0' standalone='no' encoding='UTF-8'?&gt;&lt;a/&gt;&quot;)</test>
+    <result>
+      <error code="FODC0006"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0937-xmldecl-version-not-first-parse-xml" ccx:spec-anchor="spec:fn-31#func-parse-xml spec:xml-10#sec-prolog-dtd">
+    <description>internal record of 2026-12-08's cell XMLDECL parse-xml (instruments/cells.lisp; s0-cells.txt, s1-cells.txt); the declaration &lt;?xml standalone='yes' version='1.0'?&gt; before &lt;a/&gt;: F&amp;O 3.1 func-parse-xml: A dynamic error is raised [err:FODC0006] if the content of $arg is not a well-formed and namespace-well-formed XML document; XML 1.0: XMLDecl [23] is '&lt;?xml' VersionInfo EncodingDecl? SDDecl? S? '?&gt;': VersionInfo first; cl=meets</description>
+    <created by="plan-0937" on="2026-12-08"/>
+    <dependency type="spec" value="XP31"/>
+    <test>parse-xml(&quot;&lt;?xml standalone='yes' version='1.0'?&gt;&lt;a/&gt;&quot;)</test>
+    <result>
+      <error code="FODC0006"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0937-xmldecl-control-parse-xml" ccx:spec-anchor="spec:fn-31#func-parse-xml spec:xml-10#sec-prolog-dtd">
+    <description>internal record of 2026-12-08's cell XMLDECL parse-xml control-ok (instruments/cells.lisp); the control: a declaration with all three parts in order, &lt;?xml version='1.0' encoding='UTF-8' standalone='yes'?&gt;; cl=meets</description>
+    <created by="plan-0937" on="2026-12-08"/>
+    <dependency type="spec" value="XP31"/>
+    <test>count(parse-xml(&quot;&lt;?xml version='1.0' encoding='UTF-8' standalone='yes'?&gt;&lt;a/&gt;&quot;)/a) eq 1</test>
+    <result>
+      <assert-true/>
+    </result>
+  </test-case>
+</test-set>

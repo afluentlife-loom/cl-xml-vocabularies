@@ -182,7 +182,7 @@
      "xpointer(//h:b)" ,+xhtml-doc+
      (:error "XPOINTER-SYNTAX-ERROR"))
     ;; "ALL pointer parts to the right": past an xpointer() part that
-    ;; identified nothing too. Found by internal record plan-0709's differential against the
+    ;; identified nothing too. Found by internal record of 2026-12-03's differential against the
     ;; Rust port: RESOLVE-SCHEME-BASED handed the part (NREVERSE BINDINGS),
     ;; and NREVERSE left BINDINGS holding only its last cell, so every
     ;; binding but the latest was gone for the parts after — here `a', and
@@ -221,7 +221,7 @@
             (t (fail label "signalled ~A: ~A" (type-of c) c))))))))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))

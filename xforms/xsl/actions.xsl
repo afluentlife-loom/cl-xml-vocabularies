@@ -185,7 +185,7 @@
       <xsl:attribute name="flags" select="xfc:update-flags($kind)"/>
     </xsl:if>
     <xsl:if test="xfc:update-first($kind)"><xsl:attribute name="update-first" select="'true'"/></xsl:if>
-    <!-- the gesture this action ends (internal record plan-0253): a scene player's finished
+    <!-- the gesture this action ends (internal record of 2026-11-14): a scene player's finished
          gesture names it, and the action runs with the gesture's result as
          its event context — a foreign attribute, XForms 1.1 §3.2.1, the
          route xfc:lens takes; it names the hook, the action stays truth -->

@@ -1,0 +1,3139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0802">
+  <description>internal record of 2026-12-06's text-derived cells (209 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0802-p0777-gs-n-for" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-p0777-gs-n-for (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-p0777-gs-n-for.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1ab</g><g>2c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-p0777-gs-n-vtyp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-p0777-gs-n-vtyp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-p0777-gs-n-vtyp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-p0777-gs-vtyp-var" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-p0777-gs-vtyp-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-p0777-gs-vtyp-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-p0777-ge-n-for" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-p0777-ge-n-for (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-p0777-ge-n-for.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>ab2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-p0777-ge-n-vtyp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-p0777-ge-n-vtyp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-p0777-ge-n-vtyp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-p0777-ge-vtyp-var" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-p0777-ge-vtyp-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-p0777-ge-vtyp-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-p0777-tr-n-for" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-p0777-tr-n-for (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-p0777-tr-n-for.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>h</m><m>h</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-p0777-tr-n-vtyp" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-p0777-tr-n-vtyp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-p0777-tr-n-vtyp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-p0777-tr-vtyp-var" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-p0777-tr-vtyp-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-p0777-tr-vtyp-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-p0777-ac-n-for" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-p0777-ac-n-for (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-p0777-ac-n-for.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>2</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-p0777-ac-n-vtyp" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-p0777-ac-n-vtyp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-p0777-ac-n-vtyp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-p0777-ac-vtyp-var" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-p0777-ac-vtyp-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-p0777-ac-vtyp-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-lit-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-lit-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-lit-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1ab</g><g>2c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-lit-var" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-lit-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-lit-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-name-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-name-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-name-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-tvar-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-tvar-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-tvar-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1ab</g><g>2c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-tvar-var" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-tvar-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-tvar-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-two-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-two-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-two-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1ab</g><g>2c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-two-var" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-two-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-two-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-num-var" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-num-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-num-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-lit-num" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-lit-num (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-lit-num.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-lit-pos" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-lit-pos (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-lit-pos.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-lit-dot" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-lit-dot (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-lit-dot.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-dot-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-dot-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-dot-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-str-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-str-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-str-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-at-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#pattern-syntax spec:xpath-31#id-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-at-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-at-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0340"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-at-var" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#pattern-syntax spec:xpath-31#id-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-at-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-at-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0340"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-strq" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-strq (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-strq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-strs" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-strs (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-strs.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-strp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-strp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-strp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-emp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-emp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-emp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1ab2c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-bool" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-bool (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-bool.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-elem" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-elem (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-elem.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-nodes" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-nodes (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-nodes.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-ua" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-ua (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-ua.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-dec" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-dec (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-dec.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-dbl" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-dbl (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-dbl.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-any" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-any (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-any.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-item" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-item (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-item.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gv-noas" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gv-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gv-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gp-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gp-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gp-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gp-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gp-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gp-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-gp-noas" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-gp-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-gp-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-let-gv-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-let-gv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-let-gv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-c-literal" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-c-literal (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-c-literal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1ab</g><g>2c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-c-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-c-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-c-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-lv-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-lv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-lv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-lv-strs" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-lv-strs (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-lv-strs.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-lv-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-lv-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-lv-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-lv-noas" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-lv-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-lv-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-tp-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-tp-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-tp-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-fp-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-fp-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-fp-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-rp-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references spec:xslt-30#streamable-templates">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-rp-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-rp-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-tp-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-tp-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-tp-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-fp-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-fp-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-fp-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-rp-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references spec:xslt-30#streamable-templates">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-rp-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-rp-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-tp-noas" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-tp-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-tp-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-fp-noas" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-fp-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-fp-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-rp-noas" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references spec:xslt-30#streamable-templates">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-rp-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-rp-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-sh-untyped-local" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-sh-untyped-local (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-sh-untyped-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-sh-typed-local" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-sh-typed-local (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-sh-typed-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-let-lv-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-let-lv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-let-lv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-lit-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-lit-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-lit-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>ab2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-lit-var" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-lit-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-lit-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-name-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-name-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-name-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-tvar-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-tvar-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-tvar-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>ab2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-tvar-var" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-tvar-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-tvar-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-two-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-two-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-two-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>ab2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-two-var" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-two-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-two-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-num-var" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-num-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-num-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-lit-num" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-lit-num (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-lit-num.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-lit-pos" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-lit-pos (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-lit-pos.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-lit-dot" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-lit-dot (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-lit-dot.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-dot-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-dot-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-dot-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-str-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-str-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-str-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-at-cmp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#pattern-syntax spec:xpath-31#id-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-at-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-at-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0340"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-for-at-var" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#pattern-syntax spec:xpath-31#id-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-for-at-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-for-at-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0340"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-strq" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-strq (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-strq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-strs" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-strs (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-strs.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-strp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-strp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-strp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-emp" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-emp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-emp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1ab2c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-bool" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-bool (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-bool.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-elem" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-elem (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-elem.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-nodes" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-nodes (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-nodes.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-ua" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-ua (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-ua.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-dec" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-dec (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-dec.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-dbl" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-dbl (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-dbl.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-any" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-any (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-any.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-item" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-item (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-item.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gv-noas" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gv-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gv-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gp-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gp-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gp-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gp-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gp-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gp-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-gp-noas" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-gp-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-gp-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-let-gv-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-let-gv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-let-gv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-c-literal" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-c-literal (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-c-literal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>ab2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-c-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-c-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-c-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-lv-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-lv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-lv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-lv-strs" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-lv-strs (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-lv-strs.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-lv-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-lv-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-lv-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-lv-noas" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-lv-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-lv-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-tp-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-tp-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-tp-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-fp-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-fp-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-fp-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-rp-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references spec:xslt-30#streamable-templates">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-rp-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-rp-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-tp-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-tp-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-tp-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-fp-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-fp-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-fp-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-rp-int" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references spec:xslt-30#streamable-templates">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-rp-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-rp-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-tp-noas" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-tp-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-tp-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-fp-noas" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-fp-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-fp-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-rp-noas" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references spec:xslt-30#streamable-templates">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-rp-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-rp-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-sh-untyped-local" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-sh-untyped-local (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-sh-untyped-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-sh-typed-local" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-sh-typed-local (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-sh-typed-local.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ge-let-lv-str" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ge-let-lv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ge-let-lv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1</g><g>a</g><g>b</g><g>2</g><g>c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-lit-cmp" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-lit-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-lit-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>h</m><m>h</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-lit-var" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-lit-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-lit-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-name-cmp" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-name-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-name-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-tvar-cmp" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-tvar-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-tvar-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>h</m><m>h</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-tvar-var" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-tvar-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-tvar-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-two-cmp" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-two-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-two-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>h</m><m>h</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-two-var" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-two-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-two-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-num-var" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-num-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-num-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-lit-num" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-lit-num (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-lit-num.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-lit-pos" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-lit-pos (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-lit-pos.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-lit-dot" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-lit-dot (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-lit-dot.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-dot-cmp" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-dot-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-dot-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-str-cmp" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-str-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-str-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-at-cmp" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#pattern-syntax spec:xpath-31#id-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-at-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-at-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0340"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-for-at-var" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#pattern-syntax spec:xpath-31#id-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-for-at-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-for-at-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0340"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-str" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-strq" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-strq (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-strq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-strs" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-strs (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-strs.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-strp" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-strp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-strp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-emp" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-emp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-emp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out/>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-bool" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-bool (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-bool.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-elem" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-elem (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-elem.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-nodes" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-nodes (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-nodes.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-ua" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-ua (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-ua.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-int" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-dec" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-dec (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-dec.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-dbl" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-dbl (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-dbl.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-any" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-any (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-any.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-item" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-item (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-item.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gv-noas" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gv-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gv-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gp-str" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gp-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gp-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gp-int" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gp-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gp-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-gp-noas" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-gp-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-gp-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-let-gv-str" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-let-gv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-let-gv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>doc</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-c-literal" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-c-literal (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-c-literal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><m>h</m><m>h</m></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-tr-c-int" ccx:spec-anchor="spec:xslt-30#streamable-templates spec:xslt-30#classifying-patterns">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-tr-c-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-tr-c-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-lit-cmp" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-lit-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-lit-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>2</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-lit-var" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-lit-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-lit-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-name-cmp" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-name-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-name-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-tvar-cmp" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-tvar-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-tvar-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>2</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-tvar-var" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-tvar-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-tvar-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-two-cmp" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-two-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-two-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>2</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-two-var" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-two-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-two-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-num-var" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-num-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-num-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-lit-num" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-lit-num (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-lit-num.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-lit-pos" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-lit-pos (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-lit-pos.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-lit-dot" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-lit-dot (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-lit-dot.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-dot-cmp" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-dot-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-dot-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-str-cmp" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-str-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-str-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-at-cmp" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#pattern-syntax spec:xpath-31#id-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-at-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-at-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0340"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-for-at-var" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#pattern-syntax spec:xpath-31#id-for-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-for-at-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-for-at-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0340"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-str" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-strq" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-strq (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-strq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-strs" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-strs (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-strs.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-strp" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-strp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-strp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-emp" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-emp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-emp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-bool" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-bool (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-bool.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-elem" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-elem (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-elem.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-nodes" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-nodes (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-nodes.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-ua" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-ua (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-ua.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-int" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-dec" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-dec (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-dec.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-dbl" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-dbl (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-dbl.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-any" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-any (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-any.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-item" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-item (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-item.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gv-noas" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gv-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gv-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gp-str" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gp-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gp-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gp-int" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gp-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gp-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-gp-noas" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-gp-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-gp-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-let-gv-str" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-variable-references">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-let-gv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-let-gv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-c-literal" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-c-literal (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-c-literal.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>2</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ac-c-int" ccx:spec-anchor="spec:xslt-30#streamability-of-accumulators spec:xslt-30#classifying-patterns">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ac-c-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ac-c-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE3430"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-gs-for-at-cmp-40" ccx:spec-anchor="spec:xslt-30#streamability-xsl-for-each-group spec:xslt-30#classifying-patterns spec:xslt-30#determining-static-type spec:xslt-30#streamability-of-for-expressions spec:xpath-40#id-for-expressions spec:xslt-streaming-40#static-type-of-xpath-expressions">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-gs-for-at-cmp-40 (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-gs-for-at-cmp-40.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out><g>1ab</g><g>2c</g></out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-for-lit-cmp" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-for-lit-cmp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-for-lit-cmp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>2</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-for-lit-var" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-for-lit-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-for-lit-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-for-two-var" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-for-two-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-for-two-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-for-num-var" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-for-num-var (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-for-num-var.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>2</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-str" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-strq" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-strq (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-strq.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-strs" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-strs (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-strs.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-strp" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-strp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-strp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-emp" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-emp (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-emp.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>0</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-bool" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-bool (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-bool.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-elem" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-elem (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-elem.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-nodes" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-nodes (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-nodes.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-ua" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-ua (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-ua.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-int" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-int (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-int.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>2</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-dec" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-dec (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-dec.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>2</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-dbl" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-dbl (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-dbl.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>2</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-any" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-any (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-any.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-item" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-item (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-item.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-gv-noas" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-gv-noas (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-gv-noas.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0802-ky-let-gv-str" ccx:spec-anchor="spec:xslt-30#keys-and-streaming spec:xslt-30#pattern-semantics">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0802-ky-let-gv-str (internal record of 2026-12-06)</description>
+    <created by="plan-0802" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0802-ky-let-gv-str.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>6</out>]]></assert-xml>
+    </result>
+  </test-case>
+</test-set>

@@ -410,7 +410,7 @@
 
    SOURCE may be:
      - a string whose first non-blank character is `<' → the document's
-       text, read before any file test (internal record plan-0300), as its
+       text, read before any file test (internal record of 2026-11-15), as its
        DOM:STRING-DOCUMENT-OCTETS
      - a pathname or namestring → parse the file at that path
      - an (unsigned-byte 8) vector → parse the bytes in memory
@@ -418,7 +418,7 @@
        e.g. when extracted from a zip archive)
      - a stream → parse from the stream
      - any other string → the document's text, parsed as its UTF-8
-       octets (internal record plan-0237)
+       octets (internal record of 2026-11-14)
 
    NO-NAMESPACE-VOCAB binds an xsd-vocabulary to use for the empty
    URI — needed for instance documents whose schema lacks a
@@ -437,8 +437,8 @@
    A HOST's door: an external subset or entity is fetched only under the
    trust a DOM:PARSE-XML caller grants, DOM:*TRUST-EXTERNAL* (NIL by
    default; %PARSE-TO-SYMBOL-TREE), and a refusal reaches the caller as
-   err:FODC0016, an ERROR (NAV:CALL-WITH-REFUSAL-AS-ERROR; internal record plan-0453,
-   decision 726)."
+   err:FODC0016, an ERROR (NAV:CALL-WITH-REFUSAL-AS-ERROR; internal record of 2026-11-22,
+   decision of 2026-11-21)."
   (nav:call-with-refusal-as-error
    "xsd:parse-to-symbol-tree"
    (lambda () (%parse-to-symbol-tree source no-namespace-vocab namespace-rewrites strict-types-p))))
@@ -447,7 +447,7 @@
   "PARSE-TO-SYMBOL-TREE's parse, behind its door: SOURCE dispatched by its
    kind to cxml, every call taking NAV:TRUSTED-ENTITY-RESOLVER, so an
    external subset or entity is fetched only under the trust a
-   DOM:PARSE-XML caller grants (DOM:*TRUST-EXTERNAL*; internal record plan-0453, decision
+   DOM:PARSE-XML caller grants (DOM:*TRUST-EXTERNAL*; internal record of 2026-11-22, decision
    726: cxml fetched whatever the trust said)."
   (let ((builder
           (make-symbol-tree-builder
@@ -457,26 +457,28 @@
         (resolver #'nav:trusted-entity-resolver))
     (cond
       ;; A string whose first non-blank character is `<' is a DOCUMENT,
-      ;; judged before the file test (internal record plan-0300, decision 446): PROBE-FILE
+      ;; judged before the file test (internal record of 2026-11-15, decision of 2026-11-14): PROBE-FILE
       ;; parses its argument as a pathname, and SBCL reads `?', `*' and `['
       ;; as wildcards, so `<?xml …' (or a PI, or a `?' in the text) signalled
       ;; `Can't find the TRUENAME of wild pathname' and was never read. A
-      ;; U+FEFF before the `<' is blank here, the byte-order mark it encodes.
+      ;; U+FEFF before the `<' is blank here, the byte-order mark it encodes
+      ;; (written #\UFEFF, which every Lisp's reader knows; SBCL's name for
+      ;; it is SBCL's alone, internal record of 2026-12-12).
       ((and (stringp source)
             (let ((i (position-if-not (lambda (c)
-                                        (member c '(#\Space #\Tab #\Newline #\Return #\ZERO_WIDTH_NO-BREAK_SPACE)))
+                                        (member c '(#\Space #\Tab #\Newline #\Return #\UFEFF)))
                                       source)))
               (and i (char= (char source i) #\<))))
        (cxml:parse (nav:string-document-octets source) builder :entity-resolver resolver))
       ;; A FILE and an OCTET VECTOR are octets as written: their declared
       ;; encoding is judged as the scaffold judges it before cxml reads
-      ;; them (internal record plan-0318, decision 509), DOM:REQUIRE-DECLARED-ENCODING —
+      ;; them (internal record of 2026-11-16, decision of 2026-11-15), DOM:REQUIRE-DECLARED-ENCODING —
       ;; cxml read UTF-8 octets declaring UTF-16 or EUC-JP as UTF-8, where
       ;; XML 1.0 §4.3.3 makes an entity presented in an encoding other than
       ;; its declaration's a fatal error. A string has no such encoding:
       ;; DOM:STRING-DOCUMENT-OCTETS rewrites its declaration.
       ;; And they are READ by their declaration as the scaffold reads them
-      ;; (internal record plan-0326, decision 537), DOM:TRANSCODE-DECLARED-ENCODING, the
+      ;; (internal record of 2026-11-16, decision of 2026-11-16), DOM:TRANSCODE-DECLARED-ENCODING, the
       ;; judgment's owner: a declared ISO-8859-1 is handed to cxml as UTF-8,
       ;; since cxml refused UTF-8 octets declaring ISO-8859-1 (`Bad nesting')
       ;; that the scaffold reads as Latin-1. A file nothing transcodes is
@@ -484,8 +486,8 @@
       ;; base its relative references resolve against.
       ;; The file's HEAD is asked first — its first 400 octets, all the
       ;; judgment and the decision read — and the whole file is read only
-      ;; when the head is transcoded, a declared ISO-8859-1 (internal record plan-0337,
-      ;; decision 545): until then every file was read whole to be asked.
+      ;; when the head is transcoded, a declared ISO-8859-1 (internal record of 2026-11-16,
+      ;; decision of 2026-11-16): until then every file was read whole to be asked.
       ((or (pathnamep source) (and (stringp source)
                                     (or (probe-file source)
                                         (eql (char source 0) #\/))))
@@ -507,9 +509,9 @@
             (subtypep (array-element-type source) '(unsigned-byte 8)))
        (cxml:parse (nav:transcode-declared-encoding source) builder :entity-resolver resolver))
       ;; A string that names no file is a document: its OCTETS are parsed,
-      ;; as DOM:SCAFFOLD-PARSE reads a string (internal record plan-0237, decision 394) —
+      ;; as DOM:SCAFFOLD-PARSE reads a string (internal record of 2026-11-14, decision of 2026-11-13) —
       ;; DOM:STRING-DOCUMENT-OCTETS', its declared encoding rewritten to the
-      ;; UTF-8 they are (internal record plan-0300, decision 447). cxml's octet path applies
+      ;; UTF-8 they are (internal record of 2026-11-15, decision of 2026-11-14). cxml's octet path applies
       ;; XML 1.0 §2.11 (a CR LF or a lone CR becomes a LF); its parse of a
       ;; Lisp string applies none, and sends a base string to its octet
       ;; dispatch, which fails on it.

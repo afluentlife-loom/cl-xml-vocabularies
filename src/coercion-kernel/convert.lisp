@@ -22,7 +22,7 @@
   "The XPath/XQuery/XSLT language version whose rules are in force, as
    :3.1 or :4.0. Bound by the host at its entry point and consulted by
    COMPARE-OPERANDS and, for a required named atomic type, by
-   %CONVERT-TO-NAMED-TYPE (4.0's relabelling, and since internal record plan-0090 S4 its
+   %CONVERT-TO-NAMED-TYPE (4.0's relabelling, and since internal record of 2026-11-06 S4 its
    Implicit Casting table, IMPLICITLY-CASTABLE-P) — never by the arithmetic
    door.
 
@@ -63,23 +63,23 @@
     ("spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”" . "the Implicit Casting table: an xs:string, an xs:double
      or a binary value is cast to xs:anyURI, xs:decimal or xs:float, or the
      other binary type, where 3.1 refuses it (IMPLICITLY-CASTABLE-P,
-     internal record plan-0090 S4)")
+     internal record of 2026-11-06 S4)")
     ("spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”: relabeling" . "the
      GENERAL rule: an atomic item of a primitive type P, not an instance of
      the expected type R derived from P, whose datum is in R's value space,
      is relabeled as an instance of R where 3.1 refuses it — an xs:decimal 2.0
      as xs:integer, an xs:integer 3 as xs:positiveInteger, an xs:string
-     `a b' as xs:token (internal record plan-0494, decision 804). Its owners, each for its own
+     `a b' as xs:token (internal record of 2026-11-23, decision of 2026-11-23). Its owners, each for its own
      path: EVAL::RELABEL-ATOMIC at the 4.0 signature door, every argument a
      declared type converts (function arguments, lookups, dynamic calls; to
      any derived type, and to a schema's restriction); EVAL::RELABELED-INTEGER,
      the xs:integer case where none does: an operand of `to'
-     (ATOMIZE-FOR-RANGE, internal record plan-0434), an XSLT xs:integer parameter with no
+     (ATOMIZE-FOR-RANGE, internal record of 2026-11-22), an XSLT xs:integer parameter with no
      signature row (COERCE-INTEGER-ARG: fn:regex-group, fn:function-available)
      and an xs:integer* argument under XPath 1.0 compatibility
-     (COERCE-INTEGER-LIST-ARG; internal record plan-0494 S1). Its own key, apart from the
+     (COERCE-INTEGER-LIST-ARG; internal record of 2026-11-23 S1). Its own key, apart from the
      Implicit Casting table's under the same section, so neither rule's cell
-     vouches for the other (internal record plan-0478, decision 770)"))
+     vouches for the other (internal record of 2026-11-23, decision of 2026-11-23)"))
   "Every XPath/XQuery/XSLT 4.0 rule this engine actually implements,
    ENUMERATED — and it is deliberately short.
 
@@ -313,7 +313,7 @@
    spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”: `If there is an entry
    (from, to) in the following table such that J is an instance of from,
    and to is R, then J is cast to type R.' A 4.0 rule: 3.1 refuses each of
-   these. ONE TABLE for every door since internal record plan-0090 S4: the evaluator's
+   these. ONE TABLE for every door since internal record of 2026-11-06 S4: the evaluator's
    XPath door (EVAL::%IMPLICITLY-CAST-P) carried its own copy, and this
    kernel, which every XSLT as= door reaches, had none — so under XSLT 4.0
    `<xsl:variable as=\"xs:anyURI\" select=\"'a'\"/>' was XTTE0570 at run
@@ -416,7 +416,7 @@
       ;; lexical form (a double's canonical lexical has an exponent no
       ;; xs:decimal lexical admits), and through the host's promotion, which
       ;; does not re-code: a value R cannot hold (NaN as xs:decimal) is the
-      ;; cast's own error, as at the XPath door (internal record plan-0090 S4)
+      ;; cast's own error, as at the XPath door (internal record of 2026-11-06 S4)
       ((and (eq *language-version* :4.0)
             (implicitly-castable-p identity (xt:xpath-type-of atom)))
        (funcall (host-promote host) atom local-name type))
@@ -571,8 +571,9 @@
 (defun promote-to (value target)
   "VALUE converted to TARGET as B.1 converts it, for the value shapes
    the kernel can see: a CL real, an xs:decimal struct or a typed value
-   carrying one, to :float or :double by CL coercion (the decimal's
-   exact value, the float's own value — B.1's two rules); an
+   carrying one, to :float or :double (the decimal's exact value rounded
+   once by the engine, :+INF / :-INF past the range; the float's own
+   value — B.1's two rules); an
    xs:anyURI-family typed value to :string by taking its string. Any
    other VALUE is returned unchanged — the kernel promotes the value
    space B.1 names and nothing else, so NaN and the infinities (which
@@ -582,7 +583,9 @@
                 (cl-xml-vocabularies/xnum:xpath-decimal-value v)
                 v)))
     (case target
-      (:float (if (realp r) (coerce r 'single-float) value))
-      (:double (if (realp r) (coerce r 'double-float) value))
+      ;; a rational rounded by the engine (XNUM:PROMOTE-TO-FLOAT, internal record of 2026-12-08,
+      ;; decision of 2026-12-08): :+INF / :-INF past the range, in the value space
+      (:float (if (realp r) (cl-xml-vocabularies/xnum:promote-to-float r 'single-float) value))
+      (:double (if (realp r) (cl-xml-vocabularies/xnum:promote-to-float r 'double-float) value))
       (:string (if (stringp r) r value))
       (t value))))

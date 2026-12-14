@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0979">
+  <description>internal record of 2026-12-09's text-derived cells (16 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0979-feg-by-RD" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group spec:xslt-30#non-transitivity">
+    <description>internal record of 2026-12-09 pins, for-each-group group-by RD: 14.5, each item J joins the existing group whose initial item's key is eq its key, a new group when none, one of them when several; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-by-RD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[2]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-by-DR" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group spec:xslt-30#non-transitivity">
+    <description>internal record of 2026-12-09 pins, for-each-group group-by DR: 14.5, each item J joins the existing group whose initial item's key is eq its key, a new group when none, one of them when several; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-by-DR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[2]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-by-RF" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group spec:xslt-30#non-transitivity">
+    <description>internal record of 2026-12-09 pins, for-each-group group-by RF: 14.5, each item J joins the existing group whose initial item's key is eq its key, a new group when none, one of them when several; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-by-RF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[2]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-by-FR" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group spec:xslt-30#non-transitivity">
+    <description>internal record of 2026-12-09 pins, for-each-group group-by FR: 14.5, each item J joins the existing group whose initial item's key is eq its key, a new group when none, one of them when several; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-by-FR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[2]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-by-RDF" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group spec:xslt-30#non-transitivity">
+    <description>internal record of 2026-12-09 pins, for-each-group group-by RDF: 14.5, each item J joins the existing group whose initial item's key is eq its key, a new group when none, one of them when several; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-by-RDF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[3]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-by-RFD" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group spec:xslt-30#non-transitivity">
+    <description>internal record of 2026-12-09 pins, for-each-group group-by RFD: 14.5, each item J joins the existing group whose initial item's key is eq its key, a new group when none, one of them when several; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-by-RFD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[3]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-by-DRF" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group spec:xslt-30#non-transitivity">
+    <description>internal record of 2026-12-09 pins, for-each-group group-by DRF: 14.5, each item J joins the existing group whose initial item's key is eq its key, a new group when none, one of them when several; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-by-DRF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[2][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-by-DFR" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group spec:xslt-30#non-transitivity">
+    <description>internal record of 2026-12-09 pins, for-each-group group-by DFR: 14.5, each item J joins the existing group whose initial item's key is eq its key, a new group when none, one of them when several; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-by-DFR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-string-value>[2][1]</assert-string-value><assert-string-value>[1][2]</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-by-FRD" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group spec:xslt-30#non-transitivity">
+    <description>internal record of 2026-12-09 pins, for-each-group group-by FRD: 14.5, each item J joins the existing group whose initial item's key is eq its key, a new group when none, one of them when several; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-by-FRD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[2][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-by-FDR" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group spec:xslt-30#non-transitivity">
+    <description>internal record of 2026-12-09 pins, for-each-group group-by FDR: 14.5, each item J joins the existing group whose initial item's key is eq its key, a new group when none, one of them when several; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-by-FDR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><assert-string-value>[2][1]</assert-string-value><assert-string-value>[1][2]</assert-string-value></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-adjacent-RD" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group">
+    <description>internal record of 2026-12-09 pins, for-each-group group-adjacent RD: 14.1, an item with the same key value as its preceding item joins its group; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-adjacent-RD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[2]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-adjacent-DR" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group">
+    <description>internal record of 2026-12-09 pins, for-each-group group-adjacent DR: 14.1, an item with the same key value as its preceding item joins its group; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-adjacent-DR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[2]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-adjacent-RF" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group">
+    <description>internal record of 2026-12-09 pins, for-each-group group-adjacent RF: 14.1, an item with the same key value as its preceding item joins its group; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-adjacent-RF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[2]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-adjacent-FR" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group">
+    <description>internal record of 2026-12-09 pins, for-each-group group-adjacent FR: 14.1, an item with the same key value as its preceding item joins its group; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-adjacent-FR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[2]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-adjacent-DFR" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group">
+    <description>internal record of 2026-12-09 pins, for-each-group group-adjacent DFR: 14.1, an item with the same key value as its preceding item joins its group; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-adjacent-DFR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][2]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0979-feg-adjacent-FDR" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group">
+    <description>internal record of 2026-12-09 pins, for-each-group group-adjacent FDR: 14.1, an item with the same key value as its preceding item joins its group; cl=meets</description>
+    <created by="plan-0979" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0979-feg-adjacent-FDR.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[1][2]</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

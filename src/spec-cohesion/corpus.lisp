@@ -122,6 +122,9 @@
     ("src/xnum/"                    . :fn-31)
     ("src/datetime/"                . :fn-31)
     ("src/text/"                    . :fn-31)
+    ;; internal record of 2026-12-12 (decision of 2026-12-11): the Unicode library's files moved here
+    ;; out of src/text/ with their bare §-citations, which are F&O's
+    ("src/unicode/"                 . :fn-31)
     ("src/regex/"                   . :fn-31)
     ;; XPath core
     ("src/parser/"                  . :xpath-31)
@@ -206,11 +209,73 @@
      :short "SPARQL Update"
      :url-base "https://www.w3.org/TR/sparql11-update/")
     ;; Added 2026-10-03: src/sparql/results.lisp cites its §3.2.1
-    ;; ("bindings") for the SRJ reader. Untracked, no section table.
+    ;; ("bindings") for the SRJ reader. Tracked since internal record of 2026-12-08
+    ;; (decision of 2026-12-08); no section table.
     (:sparql-results-json
      :title "SPARQL 1.1 Query Results JSON Format"
      :short "SPARQL Results JSON"
      :url-base "https://www.w3.org/TR/sparql11-results-json/")
+    ;; Added by internal record of 2026-12-08 (decisions of 2026-12-08, 2026-12-08): documents it tracks that
+    ;; src/ now cites by anchor. No section table (tools/derived-tables.lisp
+    ;; does not list them); their citations resolve through spec-queries.
+    (:sparql-results-xml
+     :title "SPARQL Query Results XML Format (Second Edition)"
+     :short "SPARQL Results XML"
+     :url-base "https://www.w3.org/TR/rdf-sparql-XMLres/")
+    ;; Added by internal record of 2026-12-08 (decision of 2026-12-08): sectioned with Results XML, so its
+    ;; sections are :SpecSection instances of a typed :Spec.
+    (:sparql-results-csv-tsv
+     :title "SPARQL 1.1 Query Results CSV and TSV Formats"
+     :short "SPARQL Results CSV/TSV"
+     :url-base "https://www.w3.org/TR/sparql11-results-csv-tsv/")
+    (:sparql-entailment
+     :title "SPARQL 1.1 Entailment Regimes"
+     :short "SPARQL Entailment"
+     :url-base "https://www.w3.org/TR/sparql11-entailment/")
+    (:rdf-semantics
+     :title "RDF 1.1 Semantics"
+     :short "RDF Semantics"
+     :url-base "https://www.w3.org/TR/rdf11-mt/")
+    (:sparql12-query
+     :title "SPARQL 1.2 Query Language"
+     :short "SPARQL 1.2 Query"
+     :url-base "https://www.w3.org/TR/sparql12-query/")
+    (:rdf12-turtle
+     :title "RDF 1.2 Turtle"
+     :short "RDF 1.2 Turtle"
+     :url-base "https://www.w3.org/TR/rdf12-turtle/")
+    ;; Added by internal record of 2026-12-08 (decision of 2026-12-08): the other 1.2 drafts internal record of 2026-12-08
+    ;; tracked, which now have section tables (tools/derived-tables.lisp),
+    ;; so their sections are :SpecSection instances of a typed :Spec. Titles
+    ;; and URLs as specs/drafts/register.xml records them.
+    (:rdf12-concepts
+     :title "RDF 1.2 Concepts and Abstract Data Model"
+     :short "RDF 1.2 Concepts"
+     :url-base "https://www.w3.org/TR/rdf12-concepts/")
+    (:rdf12-n-triples
+     :title "RDF 1.2 N-Triples"
+     :short "RDF 1.2 N-Triples"
+     :url-base "https://www.w3.org/TR/rdf12-n-triples/")
+    (:rdf12-n-quads
+     :title "RDF 1.2 N-Quads"
+     :short "RDF 1.2 N-Quads"
+     :url-base "https://www.w3.org/TR/rdf12-n-quads/")
+    (:rdf12-trig
+     :title "RDF 1.2 TriG"
+     :short "RDF 1.2 TriG"
+     :url-base "https://www.w3.org/TR/rdf12-trig/")
+    (:sparql12-update
+     :title "SPARQL 1.2 Update"
+     :short "SPARQL 1.2 Update"
+     :url-base "https://www.w3.org/TR/sparql12-update/")
+    (:sparql12-results-json
+     :title "SPARQL 1.2 Query Results JSON Format"
+     :short "SPARQL 1.2 Results JSON"
+     :url-base "https://www.w3.org/TR/sparql12-results-json/")
+    (:sparql12-results-xml
+     :title "SPARQL 1.2 Query Results XML Format"
+     :short "SPARQL 1.2 Results XML"
+     :url-base "https://www.w3.org/TR/sparql12-results-xml/")
     (:turtle
      :title "RDF 1.1 Turtle"
      :short "Turtle"
@@ -235,9 +300,11 @@
     ;; Names the hand repair of directory-guessed citations met in the
     ;; source and taught *DECLARED-DOCUMENTS*: "XSLT 1.0 §5.6", "XQuery
     ;; 1.0 §3.8.3" (erratum XQ.E17), "RFC 7303 §5", "W3C OWL 2 Profiles
-    ;; §4.3", "BCP-47 §2.1". None has a tracked document or section table;
-    ;; each is here so a declaration names something (section-anchors'
-    ;; declared-vocabulary guard).
+    ;; §4.3", "BCP-47 §2.1". Each is here so a declaration names something
+    ;; (section-anchors' declared-vocabulary guard). None had a tracked
+    ;; document or section table then; OWL 2 Profiles has both since
+    ;; internal record of 2026-12-08 (specs/owl2-profiles-rec2e.xml) and internal record of 2026-12-08 (its sections,
+    ;; derived), and src/rdf/ cites it by anchor.
     (:xslt-10
      :title "XSL Transformations (XSLT) Version 1.0"
      :short "XSLT 1.0"
@@ -258,7 +325,7 @@
      :title "BCP 47: Tags for Identifying Languages"
      :short "BCP 47"
      :url-base "https://www.rfc-editor.org/info/bcp47")
-    ;; Added 2026-10-15 (WSL E queue): src/dom/ cites its §14.2. Untracked,
+    ;; Added 2026-10-15 (the x86-64 Linux machine E queue): src/dom/ cites its §14.2. Untracked,
     ;; no section table — a living standard, edited in place.
     (:html-living
      :title "HTML Living Standard (WHATWG)"
@@ -272,7 +339,7 @@
      :title "ECMA-376: Office Open XML File Formats"
      :short "ECMA-376"
      :url-base "https://ecma-international.org/publications-and-standards/standards/ecma-376/")
-    ;; Added 2026-10-16 (WSL X40a-5): Serialization 4.0's canonical
+    ;; Added 2026-10-16 (the x86-64 Linux machine X40a-5): Serialization 4.0's canonical
     ;; parameter delegates to these three. Untracked, no section tables:
     ;; read from local retrievals (RFC 8785 .txt, sha256 63d52294…; ECMA-262
     ;; 10th edition, the edition RFC 8785 cites, 36906ca3…; Canonical XML
@@ -425,7 +492,7 @@
      :title "Namespaces in XML 1.0 (Third Edition)"
      :short "XML Names"
      :url-base "https://www.w3.org/TR/xml-names/")
-    ;; 2026-11-11 (internal record plan-0191, decision 256): tracked since 2026-10-15 for
+    ;; 2026-11-11 (internal record of 2026-11-11, decision of 2026-11-11): tracked since 2026-10-15 for
     ;; the X11 queue (prefix undeclaration, §6.1; Prefix Declared, §5) and
     ;; keyless until now, so "Namespaces in XML 1.1 §5" read as XML 1.1's
     ;; §5 Conformance. Cited as "XML Names 1.1 §N", XQuery 3.1's own label.
@@ -486,9 +553,9 @@
      :short "XQUF"
      :url-base "https://www.w3.org/TR/xquery-update-10/")
     ;; The 3.0 Note, tracked (specs/xquery-update-30-note20170124.xml) and
-    ;; cited as "XQUF 3.0" (internal record plan-0681), which read as 1.0 until it had a row.
-    ;; XSD 1.0 Part 1 (internal record plan-0681): neither tracked nor fetched (not on
-    ;; decision 1164's list); named so its citations stop reading as Part 2.
+    ;; cited as "XQUF 3.0" (internal record of 2026-12-01), which read as 1.0 until it had a row.
+    ;; XSD 1.0 Part 1 (internal record of 2026-12-01): neither tracked nor fetched (not on
+    ;; decision of 2026-11-30's list); named so its citations stop reading as Part 2.
     (:xsd-10-1
      :title "XML Schema Part 1: Structures Second Edition"
      :short "XSD 1.0 Part 1"
@@ -505,6 +572,16 @@
      :title "W3C XML Schema Definition Language (XSD) 1.1 Part 1: Structures"
      :short "XSD 1.1 Part 1"
      :url-base "https://www.w3.org/TR/xmlschema11-1/")
+    ;; XSD 1.1 Part 2 by its TRACKED copy's key (internal record of 2026-12-08, decision of 2026-12-08):
+    ;; specs/xmlschema11-2-rec.xml is spec-queries' :xsd-11-2, and an
+    ;; XLink-shaped citation names it so (spec:xsd-11-2#QName). :xsd-11 above
+    ;; is the same document under the key section citations route to; until
+    ;; this row the fragment citations' :declaresSpec :Spec-Xsd112 was a :Spec
+    ;; only by :declaresSpec's range (internal record of 2026-12-08 question 1).
+    (:xsd-11-2
+     :title "W3C XML Schema Definition Language (XSD) 1.1 Part 2: Datatypes"
+     :short "XSD 1.1 Part 2"
+     :url-base "https://www.w3.org/TR/xmlschema11-2/")
     (:static-typing-scope
      :title "Static Typing Scope (project document)"
      :short "Static Typing Scope"
@@ -537,7 +614,7 @@
      :title "XSL Transformations (XSLT) Version 4.0 (QT4 CG editor's draft)"
      :short "XSLT 4.0"
      :url-base "https://qt4cg.org/specifications/xslt-40/")
-    ;; 2026-10-17 (WSL X41a): XSLT 4.0's streamability rules
+    ;; 2026-10-17 (the x86-64 Linux machine X41a): XSLT 4.0's streamability rules
     (:xslt-streaming-40
      :title "XSLT Streaming Version 4.0 (QT4 CG editor's draft)"
      :short "XSLT Streaming 4.0"
@@ -582,7 +659,32 @@
     (:okf-02
      :title "Open Knowledge Format, version 0.2"
      :short "OKF 0.2"
-     :url-base "https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md"))
+     :url-base "https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md")
+    ;; Tracked by internal record of 2026-12-10 (decision of 2026-12-10) and cited by anchor from
+    ;; src/expath/ and src/text/octets.lisp: each a typed :Spec, as
+    ;; internal record of 2026-12-08's were, so the citation graph invents no type for them
+    ;; (ontology-freshness inference-lint-citation-graph). The URLs are
+    ;; data/spec-cache.sexp's rows. No section table.
+    (:expath-binary-10
+     :title "Binary Module 1.0 (EXPath Module, 3 December 2013)"
+     :short "EXPath Binary 1.0"
+     :url-base "https://expath.org/spec/binary/1.0")
+    (:expath-file-10
+     :title "File Module 1.0 (EXPath Module, 20 February 2015)"
+     :short "EXPath File 1.0"
+     :url-base "https://expath.org/spec/file/1.0")
+    (:expath-binary-40
+     :title "EXPath Binary Module 4.0 (QT4 CG editor's draft)"
+     :short "EXPath Binary 4.0"
+     :url-base "https://qt4cg.org/specifications/expath-binary-40/")
+    (:expath-file-40
+     :title "EXPath File Module 4.0 (QT4 CG editor's draft)"
+     :short "EXPath File 4.0"
+     :url-base "https://qt4cg.org/specifications/expath-file-40/")
+    (:unicode-18-ch03
+     :title "The Unicode Standard, Version 18.0.0, Chapter 3: Conformance"
+     :short "Unicode 18.0 ch. 3"
+     :url-base "https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/"))
   "Alist of spec-key → metadata plist. Each entry has :title (full
    spec name), :short (compact display), :url-base (clickable
    landing page).")
@@ -611,7 +713,7 @@
   ;; An entry belongs here only while its spec has no tracked document.
   ;; ACQUIRING one should DELETE its entries, not correct them.
   ;;
-  ;; EMPTY since 2026-11-11 (internal record plan-0185). The last seven were SPARQL 1.1
+  ;; EMPTY since 2026-11-11 (internal record of 2026-11-11). The last seven were SPARQL 1.1
   ;; Update's, kept after its document was acquired (2026-09-02) and
   ;; derived. Six were dead — SECTION-ENTRY reads the derived row first —
   ;; and wrong besides: §3.1.2 is DELETE DATA, not Graph Management, and

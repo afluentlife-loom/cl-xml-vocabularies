@@ -45,14 +45,17 @@
    its replacement. NIL means substitute U+FFFD.")
 
 (defun json-valid-xdm-char-p (code)
-  "Can CODE appear in an XDM string? XML 1.0 §2.2 minus the
-   noncharacters — C0 controls other than tab/LF/CR, lone
-   surrogates, U+FFFE/U+FFFF and the FDD0..FDEF block are all
-   excluded, and each is what parse-json's fallback exists for.
+  "Can CODE appear in an XDM string? The Char production of the RUN's XML
+   version minus the noncharacters — under XML 1.0 §2.2 the C0 controls other
+   than tab/LF/CR are excluded; in a 1.1 run (*XML-CHARACTER-VERSION*
+   \"1.1\") #x1-#x1F are characters (decision of 2026-12-08, internal record of 2026-12-08; XML 1.0
+   always until then). Lone surrogates, U+FFFE/U+FFFF and the FDD0..FDEF
+   block are excluded under either, and each is what parse-json's fallback
+   exists for.
 
    Under 4.0 every permitted character is one — the whole of XML 1.1's
-   Char, the C0 controls (internal record plan-0227) and the noncharacters U+FDD0-U+FDEF
-   and U+1FFFE ... U+10FFFF (internal record plan-0246, decision 437) with it; U+0000,
+   Char, the C0 controls (internal record of 2026-11-14) and the noncharacters U+FDD0-U+FDEF
+   and U+1FFFE ... U+10FFFF (internal record of 2026-11-15, decision of 2026-11-14) with it; U+0000,
    U+FFFE, U+FFFF and a lone surrogate still go to the fallback
    (PERMITTED-40-CHARACTER-P):
    spec:fn-40#func-parse-json “fn:parse-json” (implements)
@@ -62,7 +65,8 @@
   (or (and (or (= code #x9) (= code #xA) (= code #xD)
                (<= #x20 code #xD7FF)
                (<= #xE000 code #xFFFD)
-               (<= #x10000 code #x10FFFF))
+               (<= #x10000 code #x10FFFF)
+               (and (<= #x1 code #x1F) (string= *xml-character-version* "1.1")))
            (not (<= #xFDD0 code #xFDEF))
            (not (= (logand code #xFFFE) #xFFFE)))
       (permitted-40-character-p code)))
@@ -103,9 +107,9 @@
    subtype of xs:string kept, anything else err:XPTY0004. Returns the
    converted VALUE, never RESULT: a one-item result arrives as a Lisp list
    from a named function reference (tokenize#1), and was printed into the
-   string as `(…)' (internal record plan-0061 H4). Until 2026-10-30 the count was checked
-   only under 4.0 and before atomization, and the 3.1 type never (internal record plan-0057
-   R2; internal record plan-0061 S2)."
+   string as `(…)' (internal record of 2026-10-30 H4). Until 2026-10-30 the count was checked
+   only under 4.0 and before atomization, and the 3.1 type never (internal record of 2026-10-30
+   R2; internal record of 2026-10-30 S2)."
   (let* ((items (let ((s (as-xpath-sequence result)))
                   (if (listp s) s (list s))))
          (atomized (loop for it in items
@@ -169,58 +173,42 @@
    and they are named here rather than inline so that adding an option
    is one edit, not two in different files.")
 
-(defun %json-string-option (v)
-  "V, one JSON function's option value whose required type is xs:string
-   (`duplicates'), after the function conversion rules — F&O 3.1 §1.5
-   Options: `The value that is actually supplied in the map is converted
-   to this required type using the function conversion rules'. A node is
-   ATOMIZED, and its untypedAtomic value cast to xs:string; a typed string
-   is unwrapped; any other value is returned as it stands, for the
-   caller's own type and value checks. Until 2026-10-09 a node reached
-   them whole: `map{'duplicates': <a>use-first</a>}' was FOJS0005 (QT3
-   fn-parse-json-946)."
-  (let ((v (if (and (consp v) (null (cdr v))) (car v) v)))
-    (cond ((cl-xml-vocabularies/dom:node-p v)
-           (let ((tv (cl-xml-vocabularies/dom:typed-value-of v)))
-             (%json-string-option (if (eq tv :empty-typed-value) nil tv))))
-          ((and (xt:typed-value-p v) (stringp (xt:tv-value v))) (xt:tv-value v))
-          (t v))))
+(defun %json-boolean-option (options key &optional function)
+  "The xs:boolean option KEY of a JSON function's OPTIONS (a map, or a one-item sequence of
+   one): :TRUE or :FALSE as the value converts, NIL when the map does not give the key.
+   spec:fn-31#options “1.5 Options”: `The value that is actually supplied in the map is
+   converted to this required type using the function conversion rules' — by the converter
+   every option shares (%OPTION-COERCED; for xs:boolean the 3.1 rules and 4.0's coercion
+   rules agree): a node or an xs:untypedAtomic is cast (FORG0001 where it does not), an
+   array is its members, a map or a function FOTY0013, any other value, () or two items
+   XPTY0004 (internal record of 2026-12-06). FUNCTION, when given, is named in a refusal's message (internal record of 2026-12-06)."
+  (let ((map (if (and (consp options) (null (cdr options))) (car options) options)))
+    (when (xm:xdm-map-p map)
+      (multiple-value-bind (v present) (%option-coerced map key "xs:boolean" function)
+        (when present
+          (if (member (xt:unwrap (if (and (consp v) (null (cdr v))) (car v) v)) '(:true t))
+              :true
+              :false))))))
 
 (defun %require-boolean-json-options (options &key (function "fn:parse-json")
                                                    (keys +json-boolean-options+))
-  "Refuse a value that is not a single xs:boolean for any boolean-typed
-   JSON option.
+  "Convert every boolean-typed JSON option KEYS that OPTIONS gives to xs:boolean
+   (%JSON-BOOLEAN-OPTION), so a value the conversion refuses is its error before any other
+   check. Silent on keys this specification does not define.
 
-   Silent on keys this specification does not define — that is required
-   behaviour, not an omission.
-
-   XPTY0004, NOT FOJS0005, and the specification says why: \"For each
-   named option, the function specification defines a required type for
-   the option value. The value that is actually supplied in the map is
-   converted to this required type using the function conversion rules.
-   This will result in an error (typically [err:XPTY0004]) if
-   conversion of the supplied value to the required type is not
-   possible.\" A wrong-typed value for a KNOWN option is a conversion
-   failure; FOJS0005 is for an invalid ENTRY. The corpus agrees
-   throughout — fn-parse-json-938, json-doc-error-012/013/014/015,
-   json-to-xml-error-019/023/024/025, xml-to-json-059 all assert
-   XPTY0004 — and json-to-xml-error-018 is the one case that accepts
-   either.
-
-   CARDINALITY IS PART OF THE TYPE, and was not checked before: the old
-   test took `(car v)` of a sequence, so `map{'escape':(true(),true())}`
-   passed on its first item and `map{'escape':()}` reduced to NIL.
-   The required type is a SINGLE xs:boolean, so both are XPTY0004
-   (json-to-xml-error-023/024)."
-  (when (xm:xdm-map-p options)
-    (dolist (key keys)
-      (multiple-value-bind (v present) (xm:map-lookup options key)
-        (when present
-          (let ((items (if (listp v) v (list v))))
-            (unless (and (= 1 (length items))
-                         (member (first items) '(:true :false)))
-              (coded-error "err:XPTY0004 — ~a: option ~s requires a single ~
-                      xs:boolean, got ~a" function key (message-value v)))))))))
+   XPTY0004, NOT FOJS0005, and the specification says why: `This will result in an error
+   (typically [err:XPTY0004]) if conversion of the supplied value to the required type is
+   not possible' (spec:fn-31#options “1.5 Options”) — a wrong-typed value for a KNOWN
+   option is a conversion failure; FOJS0005 is for an invalid ENTRY (fn-parse-json-938,
+   json-doc-error-012..015, json-to-xml-error-019/023/024/025, xml-to-json-059). The
+   required type is a SINGLE xs:boolean: () and two items are XPTY0004
+   (json-to-xml-error-023/024). Until 2026-12-06 this was a reading of its own — the item
+   true() or false() and nothing else — so an xs:untypedAtomic, a node, or an array that
+   converts was XPTY0004, one that does not cast XPTY0004 for FORG0001, a map or a function
+   XPTY0004 for FOTY0013 (internal record of 2026-12-06, decision of 2026-12-05). FUNCTION is named in a refusal's
+   message (internal record of 2026-12-06, decision of 2026-12-06)."
+  (dolist (key keys)
+    (%json-boolean-option options key function)))
 
 (defun %json-number-format-option (options)
   "parse-json's number-format option, under 4.0 — spec:fn-40#func-parse-json “fn:parse-json”: `Type:
@@ -271,8 +259,13 @@
   (let* ((options (if (and (consp options) (null (cdr options)))
                       (car options)
                       options))
+         ;; `duplicates', `Type: xs:string', converted by the converter every option shares
+         ;; (%OPTION-STRING over %OPTION-COERCED): ['use-last'] is 'use-last', () XPTY0004,
+         ;; a map FOTY0013; a string naming no policy FOJS0005 below. Until 2026-12-06 it
+         ;; was read by hand (%JSON-STRING-OPTION): an array, two strings, a number or a
+         ;; boolean FOJS0005, () the default (internal record of 2026-12-06, decision of 2026-12-06)
          (dup (or (and (xm:xdm-map-p options)
-                       (%json-string-option (xm:map-lookup options "duplicates")))
+                       (%option-string options "duplicates" "fn:parse-json"))
                   "use-first")))
     (unless (member dup '("use-first" "use-last" "reject") :test #'equal)
       (error "err:FOJS0005 — fn:parse-json: invalid duplicates option: ~s" dup))
@@ -294,9 +287,7 @@
     ;; only those — the two rules are one sentence apart and it is easy
     ;; to implement one of them twice.
     (%require-boolean-json-options options)
-    (let* ((esc (let ((e (and (xm:xdm-map-p options)
-                              (xm:map-lookup options "escape"))))
-                  (and e (not (eq e :false)) (not (eq e nil)))))
+    (let* ((esc (eq (%json-boolean-option options "escape") :true))
            (fb (let ((f (and (xm:xdm-map-p options)
                              (xm:map-lookup options "fallback"))))
                  (if (consp f) (car f) f))))
@@ -665,10 +656,8 @@
              ;; an integer or decimal lexical form comes back RATIONAL; one
              ;; too large for a double (400 digits, no exponent) is INF as
              ;; the cast's
-             (if (rationalp v)
-                 (handler-case (coerce v 'double-float)
-                   (floating-point-overflow () (if (minusp v) :-inf :+inf)))
-                 v)))
+             ;; the cast's, by xnum's own conversion (internal record of 2026-12-08, decision of 2026-12-08)
+             (if (rationalp v) (xn:rational-to-float v 'double-float) v)))
       (values (if (eq *json-number-format* :double)
                   (as-double v)
                   (%json-number-40 lexical v #'as-double))
@@ -895,21 +884,19 @@
    XPTY0004 under the function conversion rules — then the permitted
    VALUES (FOJS0005). OPT reads one option, unwrapping a singleton.
    Answers DUP, unwrapped to a string. Extracted from FN:|JSON-TO-XML|
-   (the CC band) on 2026-10-05, when the type checks were added."
+   (the CC band) on 2026-10-05, when the type checks were added. OPT, kept
+   for the caller, is no longer read here (internal record of 2026-12-06)."
+  (declare (ignore opt))
   ;; `validate' is xs:boolean too, for json-to-xml (F&O 3.1 §17.5.3's
   ;; option table) — json-to-xml-error-022/023/024: (), a pair, a string
   (%require-boolean-json-options options :function "fn:json-to-xml"
                                          :keys (cons "validate" +json-boolean-options+))
   ;; the REQUIRED TYPES of the other two, under the function conversion
-  ;; rules (see %REQUIRE-BOOLEAN-JSON-OPTIONS): `duplicates' xs:string,
-  ;; `fallback' function(xs:string) as xs:string — a value of another
-  ;; type is XPTY0004, before its value is judged (FOJS0005 is for a
-  ;; string that names no policy): json-to-xml-duplicates-005 passes
-  ;; true(), json-to-xml-error-028 the string 'dummy'
-  (when (and (funcall opt "duplicates")
-             (not (stringp (xt:unwrap (%json-string-option (funcall opt "duplicates"))))))
-    (coded-error "err:XPTY0004 — fn:json-to-xml: option \"duplicates\" requires an xs:string, got ~s"
-           (funcall opt "duplicates")))
+  ;; rules, before a value is judged (FOJS0005 is for a string that names no
+  ;; policy): `duplicates' xs:string, converted where it is read
+  ;; (%OPTION-STRING in FN:|JSON-TO-XML|, internal record of 2026-12-06: json-to-xml-duplicates-005
+  ;; passes true(), XPTY0004 there), `fallback' function(xs:string) as
+  ;; xs:string (json-to-xml-error-028 the string 'dummy')
   (%require-json-fallback fb "fn:json-to-xml")
   (let ((dup (if (stringp dup) dup (xt:unwrap dup))))
     (unless (member dup '("reject" "use-first" "retain") :test #'equal)
@@ -934,10 +921,14 @@
          (opt (lambda (name)
                 (let ((v (and (xm:xdm-map-p options) (xm:map-lookup options name))))
                   (if (and (consp v) (null (cdr v))) (car v) v))))
-         (truthy (lambda (v) (and v (not (eq v :false)))))
-         (validate (funcall truthy (funcall opt "validate")))
-         (dup (or (%json-string-option (funcall opt "duplicates")) (if validate "reject" "retain")))
-         (esc (funcall truthy (funcall opt "escape")))
+         ;; the boolean options as they convert (%JSON-BOOLEAN-OPTION, internal record of 2026-12-06); a value
+         ;; the conversion refuses is its error here, before the other checks
+         (validate (eq (%json-boolean-option options "validate") :true))
+         ;; `duplicates', `Type: xs:string', converted (%OPTION-STRING; internal record of 2026-12-06)
+         (dup (or (and (xm:xdm-map-p options)
+                       (%option-string options "duplicates" "fn:json-to-xml"))
+                  (if validate "reject" "retain")))
+         (esc (eq (%json-boolean-option options "escape") :true))
          (fb (funcall opt "fallback")))
     (setf dup (%refuse-json-to-xml-options options opt dup esc fb validate))
     (when s
@@ -1280,7 +1271,7 @@
    definition so %XML-TO-JSON-NODE's branches stay what they were (C4b)."
   (if (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
       (%json-number-lexical-40 trimmed)
-      (to-xpath-string (if (rationalp v) (coerce v 'double-float) v))))
+      (to-xpath-string (if (rationalp v) (xn:promote-to-float v 'double-float) v))))
 
 (defun %xml-to-json-attributes (node local in-map top)
   "F&O 3.1 §17.5.4 via the C.2 schema: an attribute in no namespace or
@@ -1451,9 +1442,7 @@
    below it the key is not recognised and the solidus is escaped (F&O 3.1
    §17.5.4). OPTIONS is checked already (%REQUIRE-BOOLEAN-JSON-OPTIONS)."
   (not (and (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
-            (let* ((m (if (consp options) (car options) options))
-                   (v (and (xm:xdm-map-p m) (xm:map-lookup m "escape-solidus"))))
-              (eq (if (consp v) (car v) v) :false)))))
+            (eq (%json-boolean-option options "escape-solidus") :false))))
 
 (defun fn:|xml-to-json| (node &optional options)
   "fn:xml-to-json($input as node()?, $options?) => xs:string?
@@ -1487,9 +1476,7 @@
         ;; for readability, its form implementation-dependent. Checked
         ;; above since 2026-09-08 and ACTED ON since 2026-10-05
         ;; (XSLT30TS sf-xml-to-json-002/007 assert added whitespace)
-        (if (let ((v (and (xm:xdm-map-p (if (consp options) (car options) options))
-                          (xm:map-lookup (if (consp options) (car options) options) "indent"))))
-              (eq (if (consp v) (car v) v) :true))
+        (if (eq (%json-boolean-option options "indent") :true)
             (%json-indent json)
             json)))))
 
@@ -1681,7 +1668,7 @@
            ;; spec:fn-40#func-analyze-string “fn:analyze-string”'s lookahead groups, written apart
            (lookahead (regex-lookahead-groups rx fl))
            ;; its segments known, the result asked for before it is built
-           ;; (internal record plan-0470; the port asks per segment): the markup text, every
+           ;; (internal record of 2026-11-22; the port asks per segment): the markup text, every
            ;; character escaped, and two node records a segment
            (asked (cl-xml-vocabularies/dom:meter-ask
                    (+ (* 4 (+ (* 6 (length s)) (* 64 (length segments))))
@@ -1777,34 +1764,116 @@ union(xs:string, xs:QName)?, map(xs:string, xs:string)?.")
    parameter is not one this language version recognises."
   (cdr (assoc name (serialization-parameter-rows) :test #'string=)))
 
+;;; The types Serialization 3.1 B Schema for Serialization Parameters gives a
+;;; parameter element's value attribute, one predicate each, over the value
+;;; with its surrounding whitespace collapsed away (the token types'
+;;; whiteSpace collapse) — SERIALIZATION-PARAMETER-LEXICAL-VALID-P's table
+;;; (internal record of 2026-12-05).
+
+(defun %yes-no-lexical-p (token)
+  "The schema's yes-no-type."
+  (and (member token '("yes" "no" "true" "false" "1" "0") :test #'string=) t))
+
+(defun %yes-no-omit-lexical-p (token)
+  "The schema's yes-no-omit-type (standalone)."
+  (or (string= token "omit") (%yes-no-lexical-p token)))
+
+(defun %prefixed-qname-lexical-p (token)
+  "TOKEN a QName with a prefix, NCName:NCName (the schema's Prefixed-QName)."
+  (let ((colon (position #\: token)))
+    (and colon
+         (cl-xml-vocabularies/xml-names:ncname-p (subseq token 0 colon))
+         (cl-xml-vocabularies/xml-names:ncname-p (subseq token (1+ colon))))))
+
+(defun %qname-list-lexical-p (token)
+  "The schema's QNames-type: a whitespace-separated list, each item an
+   xs:QName or an EQName (cdata-section-elements, suppress-indentation)."
+  (every (lambda (s)
+           (or (cl-ppcre:scan "^Q\\{[^{}]*\\}[^:{}]+$" s)
+               (cl-xml-vocabularies/xml-names:ncname-p s)
+               (%prefixed-qname-lexical-p s)))
+         (remove "" (cl-ppcre:split "\\s+" token) :test #'string=)))
+
+(defun %method-union-lexical-p (token names)
+  "The schema's method-type and json-node-output-method-type: one of NAMES,
+   that name as Q{}NAME, a prefixed QName, or an EQName whose namespace is
+   not empty (`other values must have non-null namespace URI')."
+  (or (member token names :test #'string=)
+      (let ((local (cl-ppcre:register-groups-bind (l) ("^Q\\{\\s*\\}(.*)$" token) l)))
+        (and local (member local names :test #'string=)))
+      (and (not (eql 0 (search "Q{" token))) (%prefixed-qname-lexical-p token))
+      (cl-ppcre:scan "^Q\\{[^{}]*\\S[^{}]*\\}[^:{}]+$" token)))
+
+(defun %output-method-lexical-p (token)
+  "method's union: html, text, xml, xhtml, json, adaptive — and csv where
+   the language version recognises Serialization 4.0's CSV parameters."
+  (%method-union-lexical-p token
+                           (if (assoc "csv-separator" (serialization-parameter-rows) :test #'string=)
+                               '("html" "text" "xml" "xhtml" "json" "adaptive" "csv")
+                               '("html" "text" "xml" "xhtml" "json" "adaptive"))))
+
+(defun %json-node-output-method-lexical-p (token)
+  "json-node-output-method's union: html, text, xml, xhtml."
+  (%method-union-lexical-p token '("html" "text" "xml" "xhtml")))
+
+(defun %pattern-lexical-p (pattern)
+  "A predicate: is a token matched whole by PATTERN?"
+  (lambda (token) (and (cl-ppcre:scan pattern token) t)))
+
+(defparameter +serialization-parameter-lexical-domains+
+  (list (cons "standalone" #'%yes-no-omit-lexical-p)
+        (cons "cdata-section-elements" #'%qname-list-lexical-p)
+        (cons "suppress-indentation" #'%qname-list-lexical-p)
+        ;; pubid-char-string-type
+        (cons "doctype-public" (%pattern-lexical-p "^[- \\r\\n\\ta-zA-Z0-9'()+,./:=?;!*#@$_%]*$"))
+        ;; system-id-string-type: [^']*|[^"]*
+        (cons "doctype-system" (lambda (token) (not (and (find #\' token) (find #\" token)))))
+        ;; encoding-string-type
+        (cons "encoding" (%pattern-lexical-p "^[A-Za-z][A-Za-z0-9._\\-]*$"))
+        ;; decimal-param-type
+        (cons "html-version" (%pattern-lexical-p "^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)$"))
+        (cons "method" #'%output-method-lexical-p)
+        (cons "json-node-output-method" #'%json-node-output-method-lexical-p)
+        ;; NMTOKEN-param-type
+        (cons "normalization-form" #'cl-xml-vocabularies/xml-names:nmtoken-p))
+  "(NAME . PREDICATE) for each Serialization 3.1 parameter whose value type
+   in Serialization 3.1 B Schema for Serialization Parameters is narrower
+   than a string or a token and not the yes-no type: the predicate over the
+   value, its surrounding whitespace collapsed away. A boolean parameter is
+   the yes-no type (SERIALIZATION-PARAMETER-TYPE :BOOLEAN); every other one
+   takes any value. internal record of 2026-12-05.")
+
 (defun serialization-parameter-lexical-valid-p (name value)
   "Is VALUE, a parameter's LEXICAL form as an output:serialization-parameters
    element or an XQuery output declaration writes it, in parameter NAME's
-   domain? The domain checked is the boolean one (+SERIALIZATION-PARAMETER-
-   TYPES+): yes, no, true, false, 1, 0 — standalone also omit. Serialization
-   3.1 §3.1's schema for the element form (err:SEPM0017 there,
+   domain? The domain is the TYPE Serialization 3.1 B Schema for
+   Serialization Parameters gives the parameter element's value attribute:
+   the yes-no type for a boolean parameter, a narrower one for those
+   +SERIALIZATION-PARAMETER-LEXICAL-DOMAINS+ names (standalone's
+   yes-no-omit, the QName lists, the public and system identifiers,
+   encoding, html-version's decimal, the method unions, normalization-form's
+   NMTOKEN), and any value for a string or token parameter. Serialization
+   3.1 §3.1's lax validation against that schema (err:SEPM0017 there,
    %CHECK-PARAMETER-CHILD); `It is an error if a parameter value is invalid
    for the defined domain' — err:SEPM0016 — for an output declaration
-   (XQ:OUTPUT-DECLARATIONS). One owner for both, 2026-10-09 (S3); the
-   element form's check was inline until then. Other parameters: T. The
-   schema's yes-no type is token-based, `whiteSpace collapse', so every
-   whitespace character around the value goes — `yes' and a newline is
-   yes (QT3 K2-Serialization-29); until 2026-10-09 only spaces went."
-  (if (eq (serialization-parameter-type name) :boolean)
-      (and (member (string-trim '(#\Space #\Tab #\Return #\Newline) value)
-                   (if (string= name "standalone")
-                       '("yes" "no" "true" "false" "1" "0" "omit")
-                       '("yes" "no" "true" "false" "1" "0"))
-                   :test #'string=)
-           t)
-      t))
+   (XQ:OUTPUT-DECLARATIONS, XQuery 3.1 §2.2.4: `the values permitted for each
+   option are the same as the values allowed in the serialization parameter
+   element'). One owner for both, 2026-10-09 (S3); the boolean domain alone
+   until internal record of 2026-12-05 (2026-12-05), when a method of `nosuch', an html-version
+   of `five' or a QName list of `1e' was read at every door. A token type
+   collapses whitespace (`yes' and a newline is yes, QT3 K2-Serialization-29)."
+  (let ((token (string-trim '(#\Space #\Tab #\Return #\Newline) value))
+        (domain (cdr (assoc name +serialization-parameter-lexical-domains+ :test #'string=))))
+    (cond (domain (and (funcall domain token) t))
+          ((eq (serialization-parameter-type name) :boolean) (%yes-no-lexical-p token))
+          (t t))))
 
 (defvar *default-output-version* "1.0"
   "THE DEFAULT OUTPUT VERSION — the XML version a door writes its result as
    when nothing it was given names one (no explicit version parameter, no
    output declaration): the query result's serialization
    (XQ:SERIALIZE-QUERY-RESULT) and a stylesheet's output definition that
-   names no version (XSLT::%SPEC-WITH-DEFAULT-VERSION, internal record plan-0231), each
+   names no version (XSLT::%SPEC-WITH-DEFAULT-VERSION, internal record of 2026-11-14), each
    through DEFAULT-OUTPUT-VERSION-PARAMETER.
    XQuery 3.1 appendix D makes `The default values for the ... version
    parameters' implementation-defined (spec:xquery-31#id-impl-defined-items);
@@ -1812,8 +1881,8 @@ union(xs:string, xs:QName)?, map(xs:string, xs:string)?.")
    `<?xml version=\"1.0\"' unless told otherwise.
 
    SEPARATE FROM THE ENGINE'S XML VERSION (*XML-CHARACTER-VERSION*, \"1.1\"),
-   which decides what a query may COMPUTE (internal record plan-0210, decision 314), not what
-   its result is WRITTEN as (internal record plan-0223, decision 345). From X11 (2026-10-15)
+   which decides what a query may COMPUTE (internal record of 2026-11-13, decision of 2026-11-12), not what
+   its result is WRITTEN as (internal record of 2026-11-14, decision of 2026-11-09). From X11 (2026-10-15)
    until 2026-11-14 the one variable decided both, so every query result was
    written as XML 1.1 once the engine's version became 1.1. A HOST binds
    \"1.1\" to have results written as 1.1: the QT3/QT4 driver does, per case,
@@ -1821,7 +1890,7 @@ union(xs:string, xs:QName)?, map(xs:string, xs:string)?.")
    1.0 default a result holding a C0 control is SERE0006, which Serialization
    3.1 §5.1.1 asks of a 1.0 serializer (spec:ser-31#XML_VERSION). fn:serialize
    does not read this (its own parameters' defaults, 1.0); xsl:output without
-   a version does since internal record plan-0231 (decision 382; XSLT 3.0 §26 leaves its
+   a version does since internal record of 2026-11-14 (decision of 2026-11-10; XSLT 3.0 §26 leaves its
    default implementation-defined), until then \"1.0\" whatever was bound.")
 
 (defun default-output-version-parameter (parameters)
@@ -1831,8 +1900,8 @@ union(xs:string, xs:QName)?, map(xs:string, xs:string)?.")
    version and V is not the serializer's own default, 1.0 (so the 1.0
    default leaves PARAMETERS as a 1.0 host's always were). Never under the
    html method, whose version parameter is the HTML version (`version' 1.1
-   there is HTML 1.1, not HTML5: internal record plan-0210, QT3 Serialization-html-57;
-   decision 348)."
+   there is HTML 1.1, not HTML5: internal record of 2026-11-13, QT3 Serialization-html-57;
+   decision of 2026-11-09)."
   (let ((version *default-output-version*))
     (and (string/= version "1.0")
          (not (assoc "version" parameters :test #'string=))
@@ -1910,7 +1979,7 @@ the map the serializer reads."
   "One item X of parameter NAME, converted to TYPE as the function conversion
 rules convert it (an untypedAtomic cast to xs:boolean) and checked —
 err:XPTY0004 when it is not an instance afterwards. An xs:decimal is
-either of its two representations (XN:DECIMAL-P): until internal record plan-0429 a
+either of its two representations (XN:DECIMAL-P): until internal record of 2026-11-23 a
 non-integral literal, read as a CL ratio, was refused, so `'html-version':
 4.01' was XPTY0004 where 5.0, the box, was taken (QT4 serialize-html-009)."
   (let ((x (if (and (eq type :boolean) (xt:typed-value-p x) (eq (xt:tv-type x) :untypedatomic))
@@ -1926,6 +1995,42 @@ non-integral literal, read as a CL ratio, was refused, so `'html-version':
               (:qnames (xpath-qname-p x))
               (:method (or (%string-item-p x) (xpath-qname-p x))))
       (coded-error "err:XPTY0004 — fn:serialize: parameter ~A requires ~(~A~), got ~S" name type x))
+    x))
+
+(defun %check-method-domain (name x)
+  "X, the converted value of fn:serialize's method or json-node-output-method
+   parameter NAME (an xs:string or an xs:QName), refused with err:SEPM0016
+   when it is outside the parameter's domain; X otherwise.
+
+   Serialization 3.1 §3 (spec:ser-31#serparam): `The value of the method
+   parameter is an expanded QName. If the value has a null namespace URI,
+   then the local name identifies a method specified in this document and
+   MUST be one of xml, html, xhtml, text, json , or adaptive'; `If the
+   namespace URI is non-null, then it identifies an implementation-defined
+   output method' (json-node-output-method's: `one of xml, xhtml, html or
+   text'). F&O 3.1 fn:serialize (spec:fn-31#func-serialize): `If the value is
+   of the correct type, but does not satisfy the rules for that parameter
+   defined in [XSLT and XQuery Serialization 3.1], then a dynamic error
+   [err:SEPM0016]SER31 is raised.' A string is read by the lexical domain the
+   element form and an output declaration use (%OUTPUT-METHOD-LEXICAL-P,
+   %JSON-NODE-OUTPUT-METHOD-LEXICAL-P: a name, Q{}name, a prefixed QName or
+   an EQName with a namespace); an xs:QName by its namespace, then its local
+   name. Until internal record of 2026-12-07 (internal record of 2026-12-07 F8) the map form checked the TYPE only,
+   and serialize(<a/>, map{'method': 'nope'}) serialized as xml."
+  (let ((domain (if (string= name "json-node-output-method")
+                    #'%json-node-output-method-lexical-p
+                    #'%output-method-lexical-p)))
+    (unless (if (xpath-qname-p x)
+                (let ((uri (xpath-qname-namespace x)))
+                  (or (and uri (plusp (length uri)))
+                      (funcall domain (xpath-qname-local-name x))))
+                (funcall domain (string-trim '(#\Space #\Tab #\Return #\Newline)
+                                             (to-xpath-string x))))
+      (coded-error "err:SEPM0016 — fn:serialize: ~S is not a value of the ~A parameter (Serialization 3.1 §3: a name without a namespace must be one the specification defines)"
+                   (if (xpath-qname-p x)
+                       (format nil "Q{~a}~a" (or (xpath-qname-namespace x) "") (xpath-qname-local-name x))
+                       (to-xpath-string x))
+                   name))
     x))
 
 (defun %check-serialization-param (name value)
@@ -1947,6 +2052,9 @@ required (102), `(true(), false())' two where one is (json-135). Until
       ((and (not (eq type :qnames)) (rest items))
        (coded-error "err:XPTY0004 — fn:serialize: parameter ~A takes at most one value" name))
       ((eq type :qnames) (mapcar (lambda (x) (%convert-serialization-item name type x)) items))
+      ;; a method's DOMAIN, after its type (SEPM0016, internal record of 2026-12-07)
+      ((eq type :method)
+       (and items (%check-method-domain name (%convert-serialization-item name type (first items)))))
       (t (and items (%convert-serialization-item name type (first items)))))))
 
 (defun %serialization-params (params)

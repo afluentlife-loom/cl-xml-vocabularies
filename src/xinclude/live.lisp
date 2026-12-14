@@ -1,19 +1,27 @@
 ;;;; live.lisp — which includes an edit touched, from the change records of
-;;;; the edit (internal record plan-0734, decision 1259; the records are internal record plan-0733's,
+;;;; the edit (internal record of 2026-12-04, decision of 2026-12-03; the records are internal record of 2026-12-03's,
 ;;;; src/dom/change.lisp).
 ;;;;
 ;;;; An include names a FRAGMENT: the nodes its pointer identifies in the
-;;;; document its href names. A WATCHED-INCLUDE keeps those nodes, not their
+;;;; document its href names; with no pointer the document's top-level items,
+;;;; the root element and the comments and processing instructions beside it
+;;;; (TOP-LEVEL-ITEMS, XInclude 1.0 §4.2.1; internal record of 2026-12-06). A WATCHED-INCLUDE keeps those nodes, not their
 ;;;; text. After a set of edits of that document its fragment is TOUCHED when
-;;;; one of three things holds (INCLUDE-TOUCHED-P):
-;;;;   :INSIDE  an edit was inside a node it identified;
-;;;;   :NODES   the pointer identifies other nodes now — a sibling put before an
-;;;;            element() step, an ID moved, an xpointer() predicate that
-;;;;            answers otherwise;
-;;;;   :SCOPE   the namespaces in scope round it differ, or the string of a text
-;;;;            node it identifies: an edit beside it or of an ancestor.
+;;;; one of four things holds (INCLUDE-TOUCHED-P):
+;;;;   :INSIDE    an edit was inside a node it identified;
+;;;;   :NODES     the pointer identifies other nodes now — a sibling put before an
+;;;;              element() step, an ID moved, an xpointer() predicate that
+;;;;              answers otherwise;
+;;;;   :SCOPE     the namespaces in scope round it differ, or the string of a text
+;;;;              node it identifies: an edit beside it or of an ancestor;
+;;;;   :DOCUMENT  an edit changed the document node's own children — a comment
+;;;;              or processing instruction beside the root element — and its
+;;;;              nodes are the root element or in it: told as a root replacement
+;;;;              is, to be fetched (decision of 2026-12-04, internal record of 2026-12-05).
 ;;;; Containment alone, the first, missed one change in five of the corpus of
-;;;; internal record plan-0734 (s1-census.txt); the three missed none.
+;;;; internal record of 2026-12-04; the first three missed none
+;;;; there; the fourth is internal record of 2026-12-05's (an XForms insert beside the root element,
+;;;; told nothing before it).
 ;;;;
 ;;;; WHEN THE POINTER IS ASKED AGAIN. An xpointer() pointer always: any edit may
 ;;;; change what an expression answers. A shorthand or element() pointer, or no
@@ -51,12 +59,26 @@
        (some (lambda (part) (equal (xpointer:pointer-scheme part) '(nil . "xpointer")))
              (second parsed))))
 
+(defun top-level-items (document)
+  "What an include with no pointer includes of DOCUMENT: its children but a
+   document type declaration — the root element and the comments and processing
+   instructions beside it. XInclude 1.0 §4.2: \"The document information item of
+   the acquired infoset serves as the inclusion target unless the xpointer
+   attribute is present and identifies a subresource\"; XInclude 1.0 §4.2.1: \"the
+   set of top-level included items is the children of the acquired infoset's
+   document information item, except for the document type declaration
+   information item child, if one exists\" (decision of 2026-12-05, internal record of 2026-12-06). The
+   fragment endpoint answers these, and a live include with no pointer watches
+   them. Until internal record of 2026-12-06 both took the document element alone."
+  (remove-if-not (lambda (n) (member (dom:node-type n) '(:element :text :comment :processing-instruction)))
+                 (dom:child-nodes document)))
+
 (defun identified-nodes (parsed document)
   "The items PARSED (WATCHED-PARSED) identifies in DOCUMENT, a list; none for a
    pointer in error (XPointer Framework §3.3 @no-part-identifies, or an
    expression that fails), as the fragment endpoint answers no fragment."
   (case parsed
-    (:whole (let ((element (document-element document))) (and element (list element))))
+    (:whole (top-level-items document))
     (:malformed '())
     (t (handler-case
            (handler-bind ((warning #'muffle-warning)) ; a scheme it does not know, at every edit
@@ -148,12 +170,36 @@
   (loop for n = node then (dom:parent-node n)
         while n thereis (member n nodes :test #'eq)))
 
+(defun document-children-edited-p (nodes document effects)
+  "Did an edit of EFFECTS (CHANGE-EFFECT of each) change DOCUMENT's own children —
+   a comment or processing instruction put beside the root element, or taken from
+   there — while NODES, what a pointer identifies, are the root element or in it?
+   Such a set is told as a root replacement is, each of those includes fetched
+   again (decision of 2026-12-04, internal record of 2026-12-05): the include of the whole document is the
+   document's children (XInclude 1.0 §4.2.1: \"the set of top-level included
+   items is the children of the acquired infoset's document information item\"),
+   and the same nodes, in the same scope, with no edit inside them, said nothing
+   of it. An edit OF such a child is one too: a processing instruction beside the
+   root element renamed, whose locus is itself (CHANGE-EFFECT; decision of 2026-12-05,
+   internal record of 2026-12-06: until then told to no include of the root element)."
+  (let ((element (document-element document)))
+    (and element
+         (some (lambda (effect)
+                 (let ((locus (car effect)))
+                   (or (eq (dom:node-type locus) :document)
+                       (and (not (eq (dom:node-type locus) :element))
+                            (let ((parent (dom:parent-node locus)))
+                              (and parent (eq (dom:node-type parent) :document)))))))
+               effects)
+         (some (lambda (n) (and (dom:node-p n) (inside-any-p n (list element)))) nodes))))
+
 (defun include-touched-p (watched document effects)
   "How a set of edits of DOCUMENT, its EFFECTS (CHANGE-EFFECT of each), touched
-   WATCHED's fragment: :NODES, :SCOPE or :INSIDE (the file's head), the first
-   that holds, or NIL. WATCHED then keeps the nodes as they are now. :INSIDE
-   alone means the fragment is the same nodes in the same scope, so the edits
-   inside it are all that changed (EDIT-PLACES).
+   WATCHED's fragment: :NODES, :SCOPE, :DOCUMENT or :INSIDE (the file's head),
+   the first that holds, or NIL. WATCHED then keeps the nodes as they are now.
+   :INSIDE alone means the fragment is the same nodes in the same scope, and the
+   document's children beside its root element as they were, so the edits inside
+   it are all that changed (EDIT-PLACES).
 
    Asked once, at the end of the set. An edit inside a node that a later edit
    of the set took out is found by that later one, whose LOCUS is the node it
@@ -167,6 +213,7 @@
          (surroundings (if moved (mapcar #'node-surroundings nodes) (watched-surroundings watched)))
          (how (cond ((not (equal nodes was)) :nodes)
                     ((not (equal surroundings (watched-surroundings watched))) :scope)
+                    ((document-children-edited-p nodes document effects) :document)
                     ((some (lambda (effect) (inside-any-p (car effect) was)) effects) :inside))))
     (when moved (keep-nodes watched nodes surroundings))
     how))

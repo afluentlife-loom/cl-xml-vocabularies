@@ -1,5 +1,5 @@
 ;;;; xforms/src/scene-sensors.lisp — X3D's pointing-device sensors in the
-;;;; headless player (internal record plan-0572, decision 958; ISO/IEC 19775-1:2023 clause
+;;;; headless player (internal record of 2026-11-26, decision of 2026-11-26; ISO/IEC 19775-1:2023 clause
 ;;;; 20): the scene's gesture vocabulary, a VIEW MODEL and never a renderer.
 ;;;;
 ;;;; A sensor is an item of the player's tree named s:TouchSensor,
@@ -49,12 +49,12 @@
 ;;;; WHAT IS SENT: a TouchSensor's record at a release with touchTime, and no
 ;;;; other; a drag sensor's at its release, and at every sample while active
 ;;;; when its s:live is "true".
-;;;; THE READINGS (decision 974): each of internal record plan-0572's F3 readings is cited at
+;;;; THE READINGS (decision of 2026-11-26): each of internal record of 2026-11-26's F3 readings is cited at
 ;;;; its rule — SCENE-LOCAL-POINT (the plane), +SENSOR-FIELD-DEFAULTS+ (the
 ;;;; cylinder), SENSOR-TURN-DELTA (the turn), SENSOR-OVER-P (the shape),
 ;;;; SENSOR-TOUCH-TIME-P (the touch) — as the clause's or as the engine's
 ;;;; stated reading, by clause number: clause 20 is not tracked under specs/
-;;;; (its page states no copying terms; internal record plan-0583), so nothing is quoted.
+;;;; (its page states no copying terms; internal record of 2026-11-26), so nothing is quoted.
 
 (in-package #:cl-xml-vocabularies-xforms)
 
@@ -65,10 +65,10 @@
     ("CylinderSensor" ("s:enabled" . "true") ("s:autoOffset" . "true") ("s:offset" . "0")
      ("s:minAngle" . "0") ("s:maxAngle" . "-1") ("s:live" . "false")))
   "Each sensor node's fields the rules read, with their defaults as ISO/IEC
-   19775-1:2023 clause 20 gives them (s:live is the scene's: internal record plan-0572). A
+   19775-1:2023 clause 20 gives them (s:live is the scene's: internal record of 2026-11-26). A
    default maxPosition below minPosition, and maxAngle below minAngle, leave
    the sensor unclamped. CylinderSensor's diskAngle is read by no rule: in
-   the scene's plane the sensor is always in disk mode. Decision 974, THE
+   the scene's plane the sensor is always in disk mode. Decision of 2026-11-26, THE
    CYLINDER: its axis \"0 0 1\", the plane's normal, is the engine's stated
    reading — ISO/IEC 19775-1:2023 20.4.1 aligns the cylinder with the local
    Y axis as axisRotation turns it, and axisRotation is not mirrored; given
@@ -147,7 +147,7 @@
 (defun scene-local-point (player id x y)
   "The scene root's point (X Y) in the user space of PLAYER's item ID: the
    transforms of ID and of each of its ancestors composed (SVG 1.1 §7.5), the
-   product inverted, as (LX LY). Decision 974, THE PLANE: that a
+   product inverted, as (LX LY). Decision of 2026-11-26, THE PLANE: that a
    PlaneSensor tracks in a plane parallel to its local system's Z=0 plane
    is the clause's (ISO/IEC 19775-1:2023 20.4.2); that the plane is the
    scene's, y down as SVG has it, so an angle grows clockwise on the
@@ -191,7 +191,7 @@
 
 (defun sensor-over-p (player sensor hit)
   "isOver: is the item HIT the geometry SENSOR senses — its parent item or
-   one of that item's descendants? Decision 974, THE SHAPE: that a sensor
+   one of that item's descendants? Decision of 2026-11-26, THE SHAPE: that a sensor
    may stand inside a single shape and sense it is the engine's stated
    reading — ISO/IEC 19775-1:2023 20.2.1 gives a sensor influence over the
    geometry descended from its parent group, the sensor typically the
@@ -205,7 +205,7 @@
 (defun sensor-touch-time-p (over)
   "Does a TouchSensor's release generate touchTime? Only when it is still
    OVER the sensor's geometry (ISO/IEC 19775-1:2023 20.4.4): a press that
-   slides off is a miss. Decision 974, THE TOUCH: that a TouchSensor's
+   slides off is a miss. Decision of 2026-11-26, THE TOUCH: that a TouchSensor's
    record is sent only when touchTime is generated is the engine's stated
    reading — ISO/IEC 19775-1:2023 20.4.4 generates isActive, isOver and
    hitPoint_changed events too, and touchTime when the device was activated
@@ -228,8 +228,8 @@
 (defun sensor-turn-delta (angle previous)
   "The step from PREVIOUS to ANGLE (atan2's, -pi..pi) taken the short way
    round, in -pi..pi: a CylinderSensor's turn followed sample to sample, so a
-   turn through the wrap does not jump (this plan's reading, internal record plan-0572).
-   Decision 974, THE TURN: the engine's stated reading — ISO/IEC
+   turn through the wrap does not jump (this plan's reading, internal record of 2026-11-26).
+   Decision of 2026-11-26, THE TURN: the engine's stated reading — ISO/IEC
    19775-1:2023 20.4.1 makes rotation_changed the rotation from the initial
    intersection to the new one plus offset, and says nothing of a wrap."
   (let ((d (- angle previous)))
@@ -356,7 +356,7 @@
    sample, \"> PHASE X Y hit=HIT t=TIME touches=N\", then one per record,
    \"< SENSOR NODE PHASE sent|kept|miss NAME=VALUE | ...\", its outputs in
    their order. The golden trace the ports and the device players are held
-   to (internal record plan-0572)."
+   to (internal record of 2026-11-26)."
   (loop for sample in samples
         append (destructuring-bind (phase x y &key hit (time 0) (touches 1)) sample
                  (cons (format nil "> ~(~a~) ~a ~a hit=~a t=~a touches=~d" phase

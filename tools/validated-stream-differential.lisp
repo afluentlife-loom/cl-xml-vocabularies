@@ -419,7 +419,7 @@
    route that never validated would agree with the tree by default).
    (values PASS FAIL). The XSLT 3.0 catalogue's schemas and sources and
    xmlconf's documents are this harness's own: it grants the parse trust
-   (DOM:*TRUST-EXTERNAL* NIL by default since decision 716, internal record plan-0442)."
+   (DOM:*TRUST-EXTERNAL* NIL by default since decision of 2026-11-21, internal record of 2026-11-21)."
   (format t "~&--- validated-stream differential (FV) ---~%")
   (let ((cl-xml-vocabularies/dom:*trust-external* t)
         (pass 0) (fail 0)

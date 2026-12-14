@@ -1,0 +1,11 @@
+# tools/snapshot-hardware.txt — the project's machine names and the hardware each is (internal record of 2026-12-08,
+# decision of 2026-12-06): tools/snapshot-citations.pl rewrites each NAME in a prose position of the
+# published tree to its HARDWARE (NAME<TAB>HARDWARE, tried in this order; a name is matched whole).
+# The hardware is as the measurement records give it.
+the Apple M4 Max machine	the Apple M4 Max machine
+the Apple M4 Max machine	the Apple M4 Max machine
+the Apple M4 Max machine	the Apple M4 Max machine
+the Apple M5 Max machine	the Apple M5 Max machine
+the Apple M5 Max machine	the Apple M5 Max machine
+the x86-64 Intel Mac	the x86-64 Intel Mac
+the x86-64 Linux machine	the x86-64 Linux machine

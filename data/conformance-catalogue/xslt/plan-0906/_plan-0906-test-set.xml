@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0906">
+  <description>internal record of 2026-12-08's text-derived cells (8 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0906-docuri-integer" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell integer (internal record of 2026-12-08, level 3.0; s1-cells.txt, s2-cells.txt); an integer in $uri-sequence: XSLT 3.0 func-document: If $uri-sequence (after atomizing any nodes) contains an item other than an atomic value of type xs:string, xs:anyURI, or xs:untypedAtomic then a type error is raised [ERR XPTY0004]; cl=meets</description>
+    <created by="plan-0906" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0906-docuri-integer.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0906-docuri-map" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell map (internal record of 2026-12-08, level 3.0; s1-cells.txt, s2-cells.txt); a map in $uri-sequence: XSLT 3.0 func-document: If $uri-sequence (after atomizing any nodes) contains an item other than an atomic value of type xs:string, xs:anyURI, or xs:untypedAtomic then a type error is raised [ERR XPTY0004]; cl=meets</description>
+    <created by="plan-0906" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0906-docuri-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0906-docuri-function" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell function (internal record of 2026-12-08, level 3.0; s1-cells.txt, s2-cells.txt); a function item in $uri-sequence: XSLT 3.0 func-document: If $uri-sequence (after atomizing any nodes) contains an item other than an atomic value of type xs:string, xs:anyURI, or xs:untypedAtomic then a type error is raised [ERR XPTY0004]; cl=meets</description>
+    <created by="plan-0906" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0906-docuri-function.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0906-docuri-string-then-integer" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell string-then-integer (internal record of 2026-12-08, level 3.0; s1-cells.txt, s2-cells.txt); an integer after a good string in $uri-sequence: XSLT 3.0 func-document: If $uri-sequence (after atomizing any nodes) contains an item other than an atomic value of type xs:string, xs:anyURI, or xs:untypedAtomic then a type error is raised [ERR XPTY0004]; cl=meets</description>
+    <created by="plan-0906" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0906-docuri-string-then-integer.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XPTY0004"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0906-docuri-control-string" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell control-string (internal record of 2026-12-08, level 3.0; s1-cells.txt, s2-cells.txt); the control: an xs:string: XSLT 3.0 func-document: If $uri-sequence (after atomizing any nodes) contains an item other than an atomic value of type xs:string, xs:anyURI, or xs:untypedAtomic then a type error is raised [ERR XPTY0004]; cl=meets</description>
+    <created by="plan-0906" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0906-docuri-control-string.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0906-docuri-control-anyURI" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell control-anyURI (internal record of 2026-12-08, level 3.0; s1-cells.txt, s2-cells.txt); the control: an xs:anyURI: XSLT 3.0 func-document: If $uri-sequence (after atomizing any nodes) contains an item other than an atomic value of type xs:string, xs:anyURI, or xs:untypedAtomic then a type error is raised [ERR XPTY0004]; cl=meets</description>
+    <created by="plan-0906" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0906-docuri-control-anyURI.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0906-docuri-control-untypedAtomic" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell control-untypedAtomic (internal record of 2026-12-08, level 3.0; s1-cells.txt, s2-cells.txt); the control: an xs:untypedAtomic: XSLT 3.0 func-document: If $uri-sequence (after atomizing any nodes) contains an item other than an atomic value of type xs:string, xs:anyURI, or xs:untypedAtomic then a type error is raised [ERR XPTY0004]; cl=meets</description>
+    <created by="plan-0906" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0906-docuri-control-untypedAtomic.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+  <test-case name="plan-0906-docuri-control-node" ccx:spec-anchor="spec:xslt-30#func-document">
+    <description>internal record of 2026-12-08's cell control-node (internal record of 2026-12-08, level 3.0; s1-cells.txt, s2-cells.txt); the control: a node, atomized to its string value, resolved against its own base URI: XSLT 3.0 func-document: If $uri-sequence (after atomizing any nodes) contains an item other than an atomic value of type xs:string, xs:anyURI, or xs:untypedAtomic then a type error is raised [ERR XPTY0004]; cl=meets</description>
+    <created by="plan-0906" on="2026-12-08"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0906-docuri-control-node.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-xml><![CDATA[<out>1</out>]]></assert-xml>
+    </result>
+  </test-case>
+</test-set>

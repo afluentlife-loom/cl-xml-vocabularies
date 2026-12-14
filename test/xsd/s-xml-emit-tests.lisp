@@ -1,5 +1,5 @@
 ;;;; s-xml-emit-tests.lisp — S-XML-TO-XML-STRING and the s-xml form's
-;;;; namespace declarations (internal record plan-0139): an element's declaration keys
+;;;; namespace declarations (internal record of 2026-11-09): an element's declaration keys
 ;;;; (xmlns-package symbols, as cl-xml-xmlns's EMIT-SEXP keeps them) are
 ;;;; written on it and decide the prefixes of the names below them; a
 ;;;; string-named element is written; the XML namespace is xml; a form
@@ -14,7 +14,7 @@
   (apply #'xsd:s-xml-to-xml-string form :xml-declaration nil keys))
 
 (defun test-s-xml-emit-namespace-declarations ()
-  (format t "~%=== s-xml-to-xml-string: the form's namespace declarations (internal record plan-0139) ===~%")
+  (format t "~%=== s-xml-to-xml-string: the form's namespace declarations (internal record of 2026-11-09) ===~%")
   (let ((xslt-uri "http://www.w3.org/1999/XSL/Transform")
         (xml-pkg (cl-xml-xmlns:find-namespace-package "http://www.w3.org/XML/1998/namespace")))
     (check "a prefix used only in an attribute value is declared"
@@ -74,7 +74,7 @@
            "urn:t")))
 
 (defun test-s-xml-emit-round-trip ()
-  "internal record plan-0184: what the round trip form -> S-XML-TO-XML-STRING -> parse ->
+  "internal record of 2026-11-11: what the round trip form -> S-XML-TO-XML-STRING -> parse ->
    EMIT-SEXP loses and what it only rearranges. THE LOSSES, repaired: TAB,
    LF, CR (and NEL, LS) in an attribute value and CR (NEL, LS) in text are
    written as character references, so the re-read value is the same. THE
@@ -82,7 +82,7 @@
    the split of a text run, and nothing else. The written XML is re-read
    from its UTF-8 octets, as a written file would be: FXML parsing a Lisp
    string skips end-of-line handling."
-  (format t "~%=== s-xml-to-xml-string: the round trip's losses and artifacts (internal record plan-0184) ===~%")
+  (format t "~%=== s-xml-to-xml-string: the round trip's losses and artifacts (internal record of 2026-11-11) ===~%")
   (flet ((s (&rest parts) (format nil "~{~a~}" parts))
          (re-read (form)
            (cl-xml-xmlns:emit-sexp
@@ -99,10 +99,10 @@
       (check "text's CR, NEL and LS are character references; TAB and LF stay"
              (emitted-xml `("r" ,(s "a" cr "b" tab "c" lf "d" nel ls)))
              (s "<r>a&#xD;b" tab "c" lf "d&#x85;&#x2028;</r>"))
-      (check "re-read: attribute TAB, LF, CR survive (until internal record plan-0184 spaces)"
+      (check "re-read: attribute TAB, LF, CR survive (until internal record of 2026-11-11 spaces)"
              (re-read `("r" (("a" . ,(s "x" tab "y" lf "z" cr)))))
              `("r" (("a" . ,(s "x" tab "y" lf "z" cr)))))
-      (check "re-read: text CR and CR LF survive (until internal record plan-0184 a LF each)"
+      (check "re-read: text CR and CR LF survive (until internal record of 2026-11-11 a LF each)"
              (xsd:s-xml-form-equivalent-p (re-read `("r" ,(s "a" cr "b" cr lf "c")))
                                           `("r" ,(s "a" cr "b" cr lf "c")))
              t)
@@ -136,13 +136,13 @@
 
 (defun test-sxml-navigator-namespaces ()
   "The s-xml navigator answers an EMIT-SEXP form's declarations as the FXML
-   and STP navigators answer the same document (internal record plan-0152; the expected
-   values are their columns in internal record plan-0152 (s1-cells.tsv)):
+   and STP navigators answer the same document (internal record of 2026-11-09; the expected
+   values are their columns in internal record of 2026-11-09):
    a declaration is not an attribute, and is an in-scope binding of its
    element and every descendant, the nearest winning, an undeclaration
    hiding the outer default; NAMESPACE-URI-FOR-PREFIX with STP's raw
    answers. Forms built by hand, as EMIT-SEXP gives them."
-  (format t "~%=== the s-xml navigator's namespaces (internal record plan-0152) ===~%")
+  (format t "~%=== the s-xml navigator's namespaces (internal record of 2026-11-09) ===~%")
   (flet ((wrap (form) (cl-xml-vocabularies/dom:wrap-sxml-tree form))
          (kids (n) (remove :text (cl-xml-vocabularies/dom:child-nodes n)
                            :key #'cl-xml-vocabularies/dom:node-type))
@@ -190,13 +190,13 @@
 
 (defun test-sxml-unregistered-names ()
   "A name in an unregistered namespace as cl-xml-xmlns's EMIT-SEXP now
-   gives it, the (URI . LOCAL) cons (internal record plan-0153), read by this tree's
+   gives it, the (URI . LOCAL) cons (internal record of 2026-11-10), read by this tree's
    readers as FXML reads the same document: the s-xml navigator names an
    element or attribute so in its namespace; the empty attribute list NIL
    before a first child so named is the attribute place, for the
    navigator, the writer and dom-to-clos alike; S-XML-TO-XML-STRING writes
    the names under their declared prefix. Forms built by hand."
-  (format t "~%=== a (URI . LOCAL) name: the navigator, the writer, dom-to-clos (internal record plan-0153) ===~%")
+  (format t "~%=== a (URI . LOCAL) name: the navigator, the writer, dom-to-clos (internal record of 2026-11-10) ===~%")
   (let* ((u "urn:p153:h")
          (form `("r" ((,(xmlns-sym "h") . ,u))
                  ("m" nil ((,u . "c") (((,u . "a") . "1") ("d" . "2")) "t") ("n"))
@@ -238,11 +238,11 @@
 (defun test-sxml-refused-names ()
   "WRAP-SXML-TREE, the s-xml backend's door, refuses a tree naming an element
    or attribute by a keyword or by a symbol homed in a package no namespace
-   is registered for — the one NAV:NAME that broke the invariant (internal record plan-0370
+   is registered for — the one NAV:NAME that broke the invariant (internal record of 2026-11-18
    H1) — with SXML-NAME-REFUSED, which names the symbol and carries no W3C
    code; it takes every name EMIT-SEXP writes: a registered home's symbol,
-   a string, a (URI . LOCAL) cons, an xmlns declaration key (internal record plan-0382)."
-  (format t "~%=== s-xml names homed nowhere: refused at WRAP-SXML-TREE (internal record plan-0382) ===~%")
+   a string, a (URI . LOCAL) cons, an xmlns declaration key (internal record of 2026-11-19)."
+  (format t "~%=== s-xml names homed nowhere: refused at WRAP-SXML-TREE (internal record of 2026-11-19) ===~%")
   (let* ((foreign (or (find-package "PLAN-0382-FOREIGN") (make-package "PLAN-0382-FOREIGN" :use '())))
          (stranger (intern "x" foreign))
          (homed (intern "x" cl-xml-vocabularies/eqname:*no-namespace-package*)))

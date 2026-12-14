@@ -1,5 +1,5 @@
 ;;;; test/literate-server-tests.lisp — the literate code server's cells
-;;;; (internal record plan-0674, decision 1151), over a fixture tree so each runs in
+;;;; (internal record of 2026-11-30, decision of 2026-11-30), over a fixture tree so each runs in
 ;;;; milliseconds and none depends on what src/ says today.
 ;;;;
 ;;;;   ADDRESS    a form moved within its file keeps its URL and its page
@@ -15,7 +15,7 @@
 ;;;;   CACHE      fill from specs/ read-only and digest-checked; a planted
 ;;;;              byte fails VERIFY naming its row; a row specs/ lacks is
 ;;;;              refused as a download; the manifest matches specs/
-;;;;   FETCHED    a fetched row's copy (internal record plan-0681): read-only and
+;;;;   FETCHED    a fetched row's copy (internal record of 2026-12-01): read-only and
 ;;;;              digest-checked, its section table read from the HTML, a
 ;;;;              § citation of its key resolved to its page; the fill
 ;;;;              refuses an absent fetched row offline; a redirect only on
@@ -23,7 +23,7 @@
 ;;;;   LEDGER     a posted note is one new row with its page's address, and
 ;;;;              the page shows it
 
-;; SPEC-COPIES (tools/spec-copies.lisp, internal record plan-0683): a cell that reaches a
+;; SPEC-COPIES (tools/spec-copies.lisp, internal record of 2026-12-01): a cell that reaches a
 ;; spec copy this tree lacks skips by the copy's name
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "SPEC-COPIES")
@@ -38,7 +38,7 @@
 
 (defparameter +fixture-a+
   ";;;; a.lisp — a fixture. See src/fix/b.lisp, src/fix/absent.lisp and
-;;;; internal record plan-0661 (internal record plan-0661).
+;;;; internal record of 2026-11-30 (internal record of 2026-11-30).
 
 (in-package #:cl-user)
 
@@ -80,7 +80,7 @@
 (defun fixture-root (name &key (a +fixture-a+) record)
   "A fresh fixture tree under the temporary directory: src/fix/a.lisp (A),
    src/fix/b.lisp, test/case-register.sexp, and, when RECORD, the record
-   internal record plan-0661."
+   internal record of 2026-11-30."
   (let ((root (uiop:ensure-directory-pathname
                (merge-pathnames (format nil "literate-server-~a-~d/" name (random 1000000))
                                 (or *fixtures* (uiop:temporary-directory))))))
@@ -147,7 +147,7 @@
                          (search "(defun beta ()" file)
                          (search (format nil "id=\"~a\"" (ls::typed-id alpha)) file))
                "VIEWS: the file view has the comments and docstrings as prose and each form by its id"))
-    ;; the citation URL is resolved through XPath 3.1's copy (internal record plan-0683)
+    ;; the citation URL is resolved through XPath 3.1's copy (internal record of 2026-12-01)
     (let ((form (body (get* app "/form" (query "path" "src/fix/a.lisp" "pointer" alpha)))))
       (funcall note (if (spec-copies:copy-present-p "xpath-31")
                         (and (search "(x)" form) (search "ALPHA, the first." form)
@@ -164,7 +164,7 @@
 
 (defun check-linkbase (note)
   "LINKBASE over the fixture. Its three cells about the fixture's resolved
-   citation read XPath 3.1's copy, and ask for it (SPEC-COPIES, internal record plan-0683):
+   citation read XPath 3.1's copy, and ask for it (SPEC-COPIES, internal record of 2026-12-01):
    without it, each a skip naming the copy."
   (let* ((root (fixture-root "linkbase"))
          (xml (ls:linkbase :root root :files '("src/fix/a.lisp")))
@@ -209,7 +209,7 @@
 (defun check-cache (note)
   "CACHE: the manifest against specs/, and a fill into a scratch cache. A
    cell that reads a specs/ copy this tree lacks is noted :SKIP naming it
-   (SPEC-COPIES, internal record plan-0683): the digest cell needs every row's copy, the
+   (SPEC-COPIES, internal record of 2026-12-01): the digest cell needs every row's copy, the
    fill's cells the two they seed from."
   (let* ((rows (ls:spec-manifest))
          (specs (merge-pathnames "specs/" (asdf:system-source-directory :cl-xml-vocabularies)))
@@ -377,7 +377,7 @@
    A cell its group notes :SKIP or (:SKIP REASON) — it asked SPEC-COPIES for
    the copy it reads and this tree lacks it — is a skip naming the copy,
    never a pass
-   (internal record plan-0683); and a cell that FAILS after its group reached an absent copy
+   (internal record of 2026-12-01); and a cell that FAILS after its group reached an absent copy
    (SPEC-COPIES:COPY-ABSENT, signalled through spec-queries even inside an
    IGNORE-ERRORS) is that skip too. The skips third, only when there are
    any."

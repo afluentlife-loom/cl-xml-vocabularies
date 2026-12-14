@@ -25,8 +25,8 @@
           (error "err:FOUT1170 — fn:unparsed-binary: ~a has a fragment identifier" uri))
         (let ((resource (handler-case (retrieve-resource uri)
                           ;; the trust door's refusal is its own FODC0016,
-                          ;; not a resource that cannot be read (internal record plan-0161's
-                          ;; DOM:PATH-UNTRUSTED; internal record plan-0316: QT4
+                          ;; not a resource that cannot be read (internal record of 2026-11-09's
+                          ;; DOM:PATH-UNTRUSTED; internal record of 2026-11-15: QT4
                           ;; fn-load-xquery-module-600, -602)
                           (cl-xml-vocabularies/dom:path-untrusted (c) (error c))
                           (error () nil))))
@@ -44,8 +44,10 @@
    fn:parse-csv($M)', and it is written as that. `If $source is the empty
    sequence, the function returns the empty sequence.' `The function may
    raise any error defined for the fn:unparsed-text or fn:parse-csv
-   functions.'"
-  (let ((item (if (and (consp source) (null (cdr source))) (car source) source)))
+   functions.' Its options' refusals name fn:csv-doc, the function called (*CSV-FUNCTION*,
+   which fn:parse-csv reads; internal record of 2026-12-07) — fn:parse-csv's name until then."
+  (let ((item (if (and (consp source) (null (cdr source))) (car source) source))
+        (*csv-function* "fn:csv-doc"))
     (if item
         (fn:|parse-csv| (fn:|unparsed-text| item) options)
         ;; the options are still checked

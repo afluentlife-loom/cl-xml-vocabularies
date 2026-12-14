@@ -1,5 +1,5 @@
-;;;; test/foreign-doors.lisp — label foreign-doors (internal record plan-0382, decision 636,
-;;;; 2026-11-19; internal record plan-0390, decision 648): a foreign tree is converted where
+;;;; test/foreign-doors.lisp — label foreign-doors (internal record of 2026-11-19, decision of 2026-11-19,
+;;;; 2026-11-19; internal record of 2026-11-19, decision of 2026-11-19): a foreign tree is converted where
 ;;;; it enters the evaluator, and the caller gets its own nodes back.
 ;;;;
 ;;;; A FOREIGN tree is cxml-stp's, FXML's, cxml's DOM or cl-html5-parser's
@@ -7,8 +7,8 @@
 ;;;; backend handed in at that door and the evaluator asked for its nodes
 ;;;; through the probe fn:foreign-doors-probe, an EXTENSION function (its row
 ;;;; in EVAL::*FN-ARG-CONVENTIONS* takes them as nodes). Each cell is judged
-;;;; on THREE sides (internal record plan-0390): the nodes the evaluator HOLDS (its converted
-;;;; arguments for the probe, internal record plan-0498) — does the engine own each (not
+;;;; on THREE sides (internal record of 2026-11-19): the nodes the evaluator HOLDS (its converted
+;;;; arguments for the probe, internal record of 2026-11-23) — does the engine own each (not
 ;;;; FOREIGN-NODE-P), is none the caller's, is its NAME stored (a second
 ;;;; NAV:NAME reaches no CL:INTERN), does NAV:FOREIGN-ORIGIN map it back to
 ;;;; one of the caller's; the nodes the probe RECEIVES — the caller's own
@@ -20,7 +20,7 @@
 ;;;; the API's context item (D4) and variables (D4v), XSLT's source (D5),
 ;;;; XQuery's context item (D6), the stylesheet (D7, read back through
 ;;;; document('')), the archive package (D8). D1-D3 passed the caller's own
-;;;; nodes through until internal record plan-0390 (decision 648, internal record plan-0382 R1's option a),
+;;;; nodes through until internal record of 2026-11-19 (decision of 2026-11-19, internal record of 2026-11-19 R1's option a),
 ;;;; because the caller is promised them back (cl-archive-xpath's
 ;;;; EVAL-XPATH, cl-archive-xpath-wml's functions): the promise is now kept
 ;;;; on the way back, and their twelve bookings are struck.
@@ -37,7 +37,7 @@
 (in-package #:foreign-doors)
 
 (defparameter *fixture*
-  "<?xml version='1.0'?><?top data?><r xmlns='urn:internal record plan-0382:d' xmlns:p='urn:internal record plan-0382:p' a='1' p:b='2' xml:lang='en'><p:c d='3'/><e/><?inner x?><!--c-->t</r>"
+  "<?xml version='1.0'?><?top data?><r xmlns='urn:internal record of 2026-11-19:d' xmlns:p='urn:internal record of 2026-11-19:p' a='1' p:b='2' xml:lang='en'><p:c d='3'/><e/><?inner x?><!--c-->t</r>"
   "The XML rows' document: elements in a default namespace and prefixed,
    unprefixed / prefixed / xml: attributes, two processing instructions, a
    comment and text, in URIs no vocabulary registers.")
@@ -74,10 +74,10 @@
 
 (defun |com.afluentlife.fn|::|foreign-doors-probe| (nodes)
   "fn:foreign-doors-probe($nodes) as xs:integer — keeps NODES, the nodes it
-   receives (the caller's own, internal record plan-0390), in *PROBED*, and answers how
+   receives (the caller's own, internal record of 2026-11-19), in *PROBED*, and answers how
    many. Registered :NODE in
    EVAL::*FN-ARG-CONVENTIONS* (the form after this one): an extension
-   function not in that table is handed its arguments atomized (internal record plan-0382
+   function not in that table is handed its arguments atomized (internal record of 2026-11-19
    S1)."
   (let ((list (if (listp nodes) nodes (list nodes))))
     (setf *probed* (append *probed* list))
@@ -87,7 +87,7 @@
   "fn:foreign-doors-children($node) — the element children of the node it
    receives, read by the navigator: an extension function answering nodes
    of the caller's tree, as cl-archive-xpath-wml's fn:wml-style-of does
-   (internal record plan-0390's D10, admitted at BUILTIN-RESULT-DOOR). Registered :NODE
+   (internal record of 2026-11-19's D10, admitted at BUILTIN-RESULT-DOOR). Registered :NODE
    beside the probe."
   (let ((n (if (listp node) (first node) node)))
     (and n (remove-if-not (lambda (c) (eq (nav:node-type c) :element))
@@ -131,8 +131,8 @@
    first of its converted arguments, before an extension's :NODE positions
    are mapped back), unencapsulated on every exit. Recorded there, not at
    CONVERT-FN-ARGS: a static call's site of a builtin the census has no row
-   for calls %CONVERT-FN-ARGS (BUILTIN-CONVERTER, internal record plan-0488), and both
-   converters call EXTENSION-NODE-ARGUMENTS by name (internal record plan-0498)."
+   for calls %CONVERT-FN-ARGS (BUILTIN-CONVERTER, internal record of 2026-11-23), and both
+   converters call EXTENSION-NODE-ARGUMENTS by name (internal record of 2026-11-23)."
   (sb-ext:without-package-locks
     (sb-int:encapsulate 'cl-xml-vocabularies/eval::extension-node-arguments 'foreign-doors-held
                         (lambda (f fn-sym convs args)
@@ -293,7 +293,7 @@
 (defparameter *booked*
   ;; a cxml-DOM stylesheet: the cxml navigator answers none of its
   ;; namespace declarations, so `fn' is unbound at compile — at the base
-  ;; (internal record plan-0382 S1, before any door) as in the copy, which carries what
+  ;; (internal record of 2026-11-19 S1, before any door) as in the copy, which carries what
   ;; the backend answers
   '((("D7-stylesheet" :cxml)
      (:error "XPST0081 — fn:foreign-doors-probe: the prefix fn is not bound to a namespace")))
@@ -302,8 +302,8 @@
    fails, as an unbooked cell that does not admit does. The resolver's and
    the scheme handler's twelve cells (D1-D3 × four backends,
    PASSED-THROUGH: the caller was promised its own nodes back) were booked
-   from internal record plan-0382 S2 until internal record plan-0390 S2 admitted there and kept the promise
-   on the way back (decision 648). One cell fails as it did at the base,
+   from internal record of 2026-11-19 S2 until internal record of 2026-11-19 S2 admitted there and kept the promise
+   on the way back (decision of 2026-11-19). One cell fails as it did at the base,
    the cxml-DOM stylesheet.")
 
 (defun checks ()
@@ -311,7 +311,7 @@
    classes; one copy a document however often it is admitted; the way back
    (FOREIGN-ORIGIN) and its absence for the engine's own nodes; XPointer's
    API still locating the CALLER's node; ADMIT-VALUE and ADMIT-BINDINGS
-   copying nothing when nothing is foreign; and internal record plan-0390's: ORIGIN-VALUE,
+   copying nothing when nothing is foreign; and internal record of 2026-11-19's: ORIGIN-VALUE,
    the extension test, one copy for a document doc() answers under two
    URIs, an extension's answer admitted (D10)."
   (let* ((fxml (build :fxml *fixture*))
@@ -352,7 +352,7 @@
                   (eq bindings (nav:admit-bindings bindings))))
        ;; A PI's name is its target (XDM 3.1 §6.6.3); cxml-stp's adapter
        ;; answered QUALIFIED-NAME "" for it, so name() was "" where the
-       ;; language reads the caller's cxml-stp nodes (internal record plan-0389 R-PI)
+       ;; language reads the caller's cxml-stp nodes (internal record of 2026-11-19 R-PI)
        (cons "name() of a cxml-stp PI through the resolver door is its target"
              (try (lambda ()
                     (let ((stp (build :stp *fixture*)))
@@ -372,9 +372,9 @@
                    '|com.afluentlife.fn|::|foreign-doors-probe|)
                   (not (cl-xml-vocabularies/eval::extension-function-p
                         '|com.afluentlife.fn|::|name|))))
-       ;; a static call's site chooses its converter once (internal record plan-0488); the
+       ;; a static call's site chooses its converter once (internal record of 2026-11-23); the
        ;; choice is the census row's, which no registration changes, so the
-       ;; probe's is the same registered or not (internal record plan-0498)
+       ;; probe's is the same registered or not (internal record of 2026-11-23)
        (cons "BUILTIN-CONVERTER: the probe's choice the same registered or not"
              (let ((probe '|com.afluentlife.fn|::|foreign-doors-probe|))
                (eq (cl-xml-vocabularies/eval::builtin-converter probe)
@@ -414,7 +414,7 @@
    its verdict is BOOKED; anything else fails, a booking no cell answers
    included."
   (let ((pass 0) (fail 0) (booked 0))
-    (format t "~&--- internal record plan-0382, internal record plan-0390: foreign trees admitted at the door, the caller's nodes back ---~%")
+    (format t "~&--- internal record of 2026-11-19, internal record of 2026-11-19: foreign trees admitted at the door, the caller's nodes back ---~%")
     (loop for (label . ok) in (checks)
           do (if ok (incf pass) (incf fail))
              (format t "  ~:[x~;+~]  ~a~%" ok label))

@@ -35,7 +35,7 @@
   (unless (find-package "SPEC-COPIES")
     (asdf:load-system "cl-xml-vocabularies/spec-copies")))
 
-;; The form above loads SPEC-COPIES (tools/spec-copies.lisp, internal record plan-0683): the
+;; The form above loads SPEC-COPIES (tools/spec-copies.lisp, internal record of 2026-12-01): the
 ;; examples' cells skip by the REC copy's name when this tree lacks it.
 (defpackage #:xlink-conformance
   (:use #:cl)
@@ -51,7 +51,7 @@
     (and p (find-symbol name p))))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -194,7 +194,7 @@
 (defun check-examples (&key verbose)
   "Every file in examples/ equals the REC's text, and every REC example
    has a file. Returns (values pass fail skip) — one check per example, plus
-   one for the count. Without the REC's copy (SPEC-COPIES, internal record plan-0683) each
+   one for the count. Without the REC's copy (SPEC-COPIES, internal record of 2026-12-01) each
    example file and the count are skips naming it."
   (let ((pass 0) (fail 0) (skip 0))
     (flet ((note (ok name detail)
@@ -295,7 +295,7 @@
   "The first feature among TEST-CASE's dependencies this driver cannot
    supply, or NIL. It supplies both the catalogue names:
    dtd-attribute-defaults, since the parser reads the internal subset
-   (XML 1.0 §5.1), and — since internal record plan-0059 S4 — remote-resources, from local
+   (XML 1.0 §5.1), and — since internal record of 2026-10-30 S4 — remote-resources, from local
    fixtures under the suite's own directory, retrieved by the engine's
    LOAD-LINKBASES with that directory as its sandbox (LINKBASE-RUN): no
    case reaches the network. A feature it does not know is unmet, and the
@@ -530,7 +530,7 @@
     (values total-pass total-fail total-skip)))
 
 (defun spec-copy-pins (examples-skip)
-  "internal record plan-0683's pins, as ((OK NAME DETAIL) ...), OK :SKIP for a pin this tree
+  "internal record of 2026-12-01's pins, as ((OK NAME DETAIL) ...), OK :SKIP for a pin this tree
    cannot plant. EXAMPLES-SKIP is CHECK-EXAMPLES' skip count in this run.
    (1) THE WRONG SKIP: with XLink 1.1's copy present, the examples are
    judged — a skip there is red. (2) THE PLANTED TREE: SPEC-COPIES:
@@ -599,7 +599,7 @@
     (return-from check (values 0 0 1)))
   (multiple-value-bind (p f s) (run :verbose verbose)
     (multiple-value-bind (ep ef es) (check-examples :verbose verbose)
-      ;; internal record plan-0683's pins (SPEC-COPY-PINS): the wrong skip, the planted tree
+      ;; internal record of 2026-12-01's pins (SPEC-COPY-PINS): the wrong skip, the planted tree
       (let ((pp 0) (pf 0) (ps 0))
         (dolist (pin (spec-copy-pins es))
           (destructuring-bind (ok name detail) pin

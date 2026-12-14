@@ -2,16 +2,16 @@
 ;;;; every case a corpus suite records as failed, skipped, refused or
 ;;;; excluded, and every passing case whose raised code no catalogue
 ;;;; comparison fixed, each with the OUTCOME, the CODE, a DIGEST of the wrong
-;;;; value and the REASON it was recorded with (internal record plan-0638, decision 1077).
+;;;; value and the REASON it was recorded with (internal record of 2026-11-29, decision of 2026-11-29).
 ;;;;
 ;;;; WHY. David, 2026-11-29: "our gates and checks should register a change
 ;;;; in error code (I assume they'd register changes in value)". The booking
 ;;;; tables name WHICH cases fail (qt4-gate.sexp, *QT3-XQUERY-BAND-BOOKED*,
 ;;;; *XSLT30-CEILING-CASES*, …) and the ceilings HOW MANY skip, never how: a
-;;;; booked failure whose code moved (internal record plan-0612 F1: document-4012, FODC0002 to
+;;;; booked failure whose code moved (internal record of 2026-11-29 F1: document-4012, FODC0002 to
 ;;;; FODC0013), whose wrong value moved, a skip whose cause moved, and a pass
 ;;;; whose code moved among several the catalogue accepts were registered by
-;;;; nothing (internal record plan-0638 S1).
+;;;; nothing (internal record of 2026-11-29 S1).
 ;;;;
 ;;;; THE TABLE is test/case-register.sexp, one row per (SUITE CORPUS SET
 ;;;; CASE): (SUITE CORPUS SET CASE OUTCOME CODE DIGEST REASON), strings or NIL,
@@ -65,7 +65,7 @@
 (defun case-register-compared-fields ()
   "The fields a recorded row is compared on, each (KEYWORD . POSITION): its
    outcome, its code, its wrong value's digest, its reason. One function,
-   so each comparison can be removed alone (internal record plan-0638 S3)."
+   so each comparison can be removed alone (internal record of 2026-11-29 S3)."
   '((:outcome . 4) (:code . 5) (:digest . 6) (:reason . 7)))
 
 (defun case-register-findings (observed register suites)
@@ -124,7 +124,7 @@
     (let ((observed (mine observed #'first))
           (register (mine register #'first))
           (suites (mine suites #'identity)))
-      (format stream "~&--- case register (internal record plan-0638) ---~%")
+      (format stream "~&--- case register (internal record of 2026-11-29) ---~%")
       (unless suites
         (format stream "~&  no suite of these ended in a results stream — nothing judged~%")
         (return-from run-case-register (values 0 0 1)))
@@ -169,11 +169,37 @@
         for y in (case-register-row-key b)
         unless (string= x y) return (string< x y)))
 
+(defun case-register-one-row-per-key (rows)
+  "ROWS, one run's, with each key (CASE-REGISTER-ROW-KEY) that the run
+   recorded more than once folded into one row, at its first place: a field
+   its rows agree on kept, one they disagree on written \"unstable\" — the
+   run itself saw it differ, and the judge compares every row the run
+   records against the key's registered one. qt3-applicability-pins records
+   18 prod/ModuleImport.xml cases twice a gate (internal record of 2026-12-07 F3); unfolded, the
+   merge turned each second record into a second, `unstable' row beside the
+   first (internal record of 2026-12-07, decision of 2026-12-07)."
+  (let ((table (make-hash-table :test 'equal))
+        (keys '()))
+    (dolist (r rows)
+      (let* ((key (case-register-row-key r))
+             (seen (gethash key table)))
+        (if seen
+            (setf (gethash key table)
+                  (append key (loop for i from 4 to 7
+                                    collect (if (equal (nth i seen) (nth i r)) (nth i seen) "unstable"))))
+            (progn (push key keys)
+                   (setf (gethash key table) r)))))
+    (mapcar (lambda (key) (gethash key table)) (nreverse keys))))
+
 (defun case-register-merge (rows other)
   "ROWS with every field that differs in OTHER (a second run's rows, keyed
    the same way) written \"unstable\"; a row only one of the two runs
-   recorded is kept with its outcome \"unstable\"."
-  (let ((table (make-hash-table :test 'equal)))
+   recorded is kept with its outcome \"unstable\". Each run's rows are first
+   folded to one per key (CASE-REGISTER-ONE-ROW-PER-KEY), so a key one run
+   records twice is one row, not a second, `unstable' one."
+  (let ((table (make-hash-table :test 'equal))
+        (rows (case-register-one-row-per-key rows))
+        (other (case-register-one-row-per-key other)))
     (dolist (r other) (setf (gethash (case-register-row-key r) table) r))
     (let ((merged
             (mapcar (lambda (r)
@@ -205,12 +231,15 @@
 (defun write-case-register (rows &key (path (case-register-path)) (measured "") other)
   "Write ROWS as the register at PATH, sorted, with MEASURED; OTHER, a second
    run's rows, marks what differed between the two \"unstable\"
-   (CASE-REGISTER-MERGE), and a failure the cause tables class :ENVIRONMENT
+   (CASE-REGISTER-MERGE); either way a key a run records twice is one row
+   (CASE-REGISTER-ONE-ROW-PER-KEY); and a failure the cause tables class :ENVIRONMENT
    is unstable whatever the two runs gave (CASE-REGISTER-ENVIRONMENT-UNSTABLE).
    Returns the number of rows written."
   (let ((rows (sort (remove-duplicates
                      (case-register-environment-unstable
-                      (copy-list (if other (case-register-merge rows other) rows)))
+                      (if other
+                          (case-register-merge rows other)
+                          (case-register-one-row-per-key rows)))
                      :test #'equal)
                     #'%case-register-row<)))
     (with-open-file (out path :direction :output :if-exists :supersede :external-format :utf-8)
@@ -218,7 +247,7 @@
         (let ((*print-readably* nil) (*print-pretty* nil))
           (format out ";;;; test/case-register.sexp — the gate's corpus outcomes that are not a plain~%")
           (format out ";;;; pass, one row per (SUITE CORPUS SET CASE): (SUITE CORPUS SET CASE OUTCOME CODE~%")
-          (format out ";;;; DIGEST REASON), judged by test/case-register.lisp (internal record plan-0638, decision 1077).~%")
+          (format out ";;;; DIGEST REASON), judged by test/case-register.lisp (internal record of 2026-11-29, decision of 2026-11-29).~%")
           (format out ";;;; Re-booked by measuring again: WRITE-CASE-REGISTER, from a whole gate's rows or~%")
           (format out ";;;; its results stream (CASE-REGISTER-ROWS-FROM-STREAM).~%")
           (format out "(:measured ~s~% :rows~% (" measured)

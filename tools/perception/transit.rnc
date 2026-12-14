@@ -1,0 +1,34 @@
+# transit.rnc — the grammar of the TRANSIT map's data (the architecture's overview on the
+# perception dashboard): its SOURCES as an instrument dumps them, and its FAMILIES (the lines).
+# The geometry review drew the map with a Python instrument over three uncommitted dumps; here the
+# sources are dumped as this XML (internal record of 2026-12-13) and
+# everything after (family of a key, the threshold, the order, the drawing) is XSLT run by the
+# engine (tools/perception/dashboard.xsl). Beside map.rnc and controls.rnc.
+
+default namespace = "urn:cl-xml-vocabularies:subsystem-map"
+
+start = transit | families
+
+# The sources, aggregated: citation edges per src/ module and spec key; functions per module;
+# call edges between two modules (A before B in code-point order).
+transit =
+  element transit {
+    attribute engine { text },
+    attribute src-tree { text },
+    attribute citation-edges { xsd:nonNegativeInteger },
+    attribute keyed { xsd:nonNegativeInteger },
+    attribute call-edges { xsd:nonNegativeInteger },
+    element module { attribute name { text }, attribute functions { xsd:nonNegativeInteger }, empty }*,
+    element cite { attribute module { text }, attribute key { text }, attribute n { xsd:positiveInteger }, empty }*,
+    element tunnel { attribute a { text }, attribute b { text }, attribute n { xsd:positiveInteger }, empty }*
+  }
+
+# The lines: a spec key's family is that of the first PREFIX it starts with (case-insensitive);
+# the FAMILY elements give the lines' order (the QT stack from the bottom, then the side
+# branches) and colours; MIN is the citations of a family that make a module a station on it.
+families =
+  element families {
+    attribute min { xsd:positiveInteger },
+    element prefix { attribute key { text }, attribute family { text }, empty }+,
+    element family { attribute name { text }, attribute colour { text }, empty }+
+  }

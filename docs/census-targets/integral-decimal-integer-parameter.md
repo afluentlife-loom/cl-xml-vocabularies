@@ -123,7 +123,7 @@ BEFORE touching the arm. Note also floor/ceiling/round of a DECIMAL are
 decimals by F&O, so `remove($s, floor(2.5))` is XPTY0004 by the REC — a
 realistic idiom that will start refusing.
 
-## What the census got wrong (measured 2026-10-04, cold on the M4 Max at 8c356ed1; Saxon-HE 13.0)
+## What the census got wrong (measured 2026-10-04, cold on the Apple M4 Max machine at 8c356ed1; Saxon-HE 13.0)
 
 **1. "Every :integer parameter shares it" — WRONG.** The baseline
 (12 doors × 10 classes) shows every STATIC door already refuses D and Dx

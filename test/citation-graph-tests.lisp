@@ -117,7 +117,7 @@ is \"N\"^^<…integer>, however it is quoted: its first run of digits."
             (note (and (listp rows) (or (not (eq (first q) :by-section)) rows))
                   "query ~(~A~): ~:[~A~;~:*~D rows~]" (first q)
                   (if (listp rows) (length rows) nil) rows))))
-      ;; ONE SENTENCE FROM TWO VERSIONS (internal record plan-0062 S3): one anchor id and
+      ;; ONE SENTENCE FROM TWO VERSIONS (internal record of 2026-10-30 S3): one anchor id and
       ;; one title on one definition, cited from F&O 3.1 and from 4.0 —
       ;; the "unchanged in 4.0" case — is two identities in both views,
       ;; neither an ordinal. Until 2026-10-30 the identity omitted the

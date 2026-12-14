@@ -1,5 +1,7 @@
 # The asynchronous edit-review layer — answered from what exists
 
+<!-- audience: contributor -->
+
 **Status:** design note, 2026-10-17. Narrative: `review-layer-invitation-2026-10`.
 **Answers:** `swift-xml-vocabularies/docs/README-agent-human-review.md`.
 

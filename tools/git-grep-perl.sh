@@ -1,8 +1,8 @@
 #!/bin/sh
 # tools/git-grep-perl.sh — a git for tools/home-url-scan.sh (its HOME_URL_GIT)
 # on a host whose git has no PCRE: `git grep --no-index -P' answered by perl,
-# whose regexes are the ones PCRE emulates (internal record plan-0449, decision 721; the form
-# internal record plan-0438 measured outside the tree).
+# whose regexes are the ones PCRE emulates (internal record of 2026-11-22, decision of 2026-11-21; the form
+# internal record of 2026-11-21 measured outside the tree).
 #
 #   git-grep-perl.sh grep --no-index [-I] [-n] [-o] [-i] [-q] -P PATTERN -- PATH...
 #   git-grep-perl.sh ARGS...        # anything else: the real git, unchanged

@@ -501,7 +501,7 @@
    (tools/xslt30-verdicts.sh, the file tools/rust-destination.lisp reads),
    as a function of SET and NAME: a set's `*' row stands for each of its
    cases; NIL when the file has no row. WRITE-CORPUS writes it on each case
-   as \"clVerdict\" (internal record plan-0374, decision 620): the export's `expected' is
+   as \"clVerdict\" (internal record of 2026-11-18, decision of 2026-11-18): the export's `expected' is
    CL's answer, and a port's survey that counts byte agreement with it as a
    pass counts agreement with a CL that FAILS the suite apart, by this."
   (let ((table (make-hash-table :test 'equal))
@@ -588,7 +588,7 @@
                ;; of the stylesheet document with this id is what to compile
                (when (getf c :embedded-id)
                  (format out "\"embeddedStylesheetId\":~a," (json-string (getf c :embedded-id))))
-               ;; CL's own verdict against the suite (internal record plan-0374, decision 620)
+               ;; CL's own verdict against the suite (internal record of 2026-11-18, decision of 2026-11-18)
                (let ((verdict (funcall cl-verdict (getf c :set) (getf c :name))))
                  (when verdict
                    (format out "\"clVerdict\":~a," (json-string verdict))))

@@ -7,7 +7,7 @@
 ;;;; Promoted 2.6.7: replay class internal -> both-refused-uncoded.
 ;;;; Fixed by 839f093 + its review (sign of zero, mod's decimal type, round's precision guards, `to` refusing a non-integer operand with XPTY0004).
 ;;;; Held per backend 2.6.9: java (Saxon-HE for Java HE 13.0) replays ours-only; the one expectation both-refused-uncoded stays for every backend without a row.
-;;;; internal record plan-0407, decision 670(a): this backend answers the entry otherwise than the SaxonC-HE 12.9 binding (internal record plan-0402 s2-fuzz-arms.txt); the row is its own answer.
+;;;; internal record of 2026-11-21, decision of 2026-11-20(a): this backend answers the entry otherwise than the SaxonC-HE 12.9 binding (internal record of 2026-11-20 s2-fuzz-arms.txt); the row is its own answer.
 
 (:BACKEND-EXPECTED
  ((:BACKEND :JAVA :VERSION "Saxon-HE for Java HE 13.0" :CLASS

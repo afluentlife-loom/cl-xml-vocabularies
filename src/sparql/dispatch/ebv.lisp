@@ -177,4 +177,4 @@
     ;; rule apply.
     (t :unknown)))
 
-(setf cl-xml-vocabularies/types:*ebv-extension* #'sparql-ebv-extension)
+(setf cl-xml-vocabularies/types:*ebv-extension* 'sparql-ebv-extension)

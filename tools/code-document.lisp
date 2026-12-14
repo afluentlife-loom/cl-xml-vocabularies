@@ -20,8 +20,10 @@
 ;;;;       <guard form="unless|when|binding" raises="XTSE0010" test="…"/>
 ;;;;            the LEADING refusals — the door: what the function refuses
 ;;;;            before it does anything (code-dom; the region descends
-;;;;            through let/let*/mvb bindings and bodies and stops at the
-;;;;            first form that is not a refusal)
+;;;;            through let/let*/mvb bindings and bodies, and through a
+;;;;            call of a macro the file defines as its template states —
+;;;;            internal record of 2026-12-08 — and stops at the first form that is not a
+;;;;            refusal)
 ;;;;       <raises code="XTSE0265" line=/>   every W3C code in its source
 ;;;;       <discharges on="ERROR"/>          handler-case clause types
 ;;;;       <dispatch kind="cond" count=/>   its branching, per kind
@@ -31,6 +33,8 @@
 ;;;;                                         and the XLink-shaped ones
 ;;;;       <doc>…</doc>                       the docstring, verbatim
 ;;;;     <macro name= line= cc= params= sites-in-file=>
+;;;;            sites-in-file: its calls anywhere in the file outside its
+;;;;            own definition (internal record of 2026-12-08; the top-level ones alone before)
 ;;;;       <expands-to head=/>*             the heads its template builds
 ;;;;
 ;;;; INSTRUMENTS, each looked up by name at call time so the file loads
@@ -76,7 +80,7 @@
   "The files CHECK projects and verifies, ENUMERATED so a change here
    is a deliberate edit and the suite moves by a known amount. Two
    since 2026-09-04 (the compiler, 167 functions; the spec-rule
-   registry, one macro, 63 sites); ten more since 2026-09-17.
+   registry, one macro, 67 sites at internal record of 2026-12-08); ten more since 2026-09-17.
 
    NOT here, and why: src/xslt/streamed.lisp and
    src/xslt/accumulators.lisp each fail the `raises ≡ line scan'
@@ -98,15 +102,31 @@
   (asdf:system-source-directory :cl-xml-vocabularies))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 
-(defun ensure-instruments ()
+(defun owning-system (rel-file)
+  "The name of the ASDF system whose component tree holds REL-FILE as a
+   source file, or NIL when no system registered in this image does — read
+   off the .asd's own components, so a system or a file added there is
+   found without an edit here (internal record of 2026-12-08, decision of 2026-12-08)."
+  (let ((path (namestring (merge-pathnames rel-file (project-root)))))
+    (labels ((holds (c)
+               (typecase c
+                 (asdf:source-file (string= (namestring (asdf:component-pathname c)) path))
+                 (asdf:parent-component (some #'holds (asdf:component-children c))))))
+      (find-if (lambda (name)
+                 (let ((s (asdf:registered-system name))) (and s (holds s))))
+               (sort (asdf:registered-systems) #'string<)))))
+
+(defun ensure-instruments (&optional rel-file)
   "Load what the projection reads when it is absent — code-dom (a
-   separate system), crap and code-graph (tools), spec-cohesion — and
-   return T when the engine's parser and XPath are there too. The first
+   separate system), crap and code-graph (tools), spec-cohesion, the
+   engine's XPath, and the system that OWNS REL-FILE (OWNING-SYSTEM), whose
+   packages the file is read in — and return T when the engine's parser
+   and XPath are there too. The first
    gate run of this suite (2026-09-04) reported `pass 0, fail 0, skip
    1': it ran before the cc-ratchet suite had loaded crap, and abstained.
    A suite that abstains is not wired, so the loading is its own job."
@@ -116,6 +136,16 @@
              (ignore-errors (funcall thunk)))))
     (unless (find-package "CL-XML-VOCABULARIES/CODE-DOM")
       (quietly (lambda () (asdf:load-system "cl-xml-vocabularies/code-dom"))))
+    ;; the XPath the document is queried with
+    (unless (find-package "CL-XML-VOCABULARIES/EVAL")
+      (quietly (lambda () (load-without-reload:load-without-reload "cl-xml-vocabularies/xpath-eval"))))
+    ;; the packages the file is read in: without its owner crap's reader
+    ;; stops at the first prefix of a package not yet made — compiler.lisp's
+    ;; `nav:' at its 7th form (internal record of 2026-12-08, when XSLT was the only system named
+    ;; here), src/xquery/print.lisp's at its 17th — and EMIT refuses (internal record of 2026-12-08)
+    (let ((owner (and rel-file (owning-system rel-file))))
+      (when owner
+        (quietly (lambda () (load-without-reload:load-without-reload owner)))))
     (unless (find-package "CRAP")
       (quietly (lambda () (load (merge-pathnames "tools/crap.lisp" (project-root))))))
     (unless (find-package "CL-XML-VOCABULARIES/SPEC-COHESION")
@@ -178,6 +208,15 @@
    opposite of what the projection is for. A code the function's
    docstring only NAMES is not in its raise-set (2026-10-05, SPAN-CODES).")
 
+(defvar *macro-shapes* nil
+  "Bound by EMIT: an alist (macro-name . shape) of the macros the file
+   itself defines whose template states where their &body goes (MACRO-SHAPE),
+   so the door reads THROUGH a call of one (GUARDS-OF) — internal record of 2026-12-08, decision
+   1563. Without it a door wrapped in the file's own macro vanished from the
+   projection: internal record of 2026-12-07 S5 put COMPILE-LITERAL-RESULT-ELEMENT's body in
+   ELEMENT-LET*, and its XTSE1505 door left :guard-signatures (internal record of 2026-12-08
+   question 1).")
+
 (defun error-call-p (node)
   "A call that RAISES: ERROR / CERROR / SIGNAL, a name ending in -ERROR
    (xslt-compile-error, xpath-error, …), XSLT-NOT-IMPLEMENTED, a name
@@ -208,7 +247,10 @@
    (:form :raises :test). Descends through let / let* / multiple-value-bind /
    destructuring-bind bindings and bodies; a binding whose init form
    refuses is a guard too (`(or (attr-value …) (xslt-compile-error …))`).
-   Stops at the first leading form that is not a refusal."
+   Descends through a call of a macro the file itself defines as its
+   template states (*MACRO-SHAPES*: a let*-shaped one's bindings and body,
+   a wrapper's body; internal record of 2026-12-08). Stops at the first leading form that is
+   not a refusal."
   (let ((guards nil)
         ;; a docstring that says `:internal' declares its refusals to be
         ;; invariants of this implementation, not rules of the specification
@@ -268,6 +310,20 @@
                           (when (contains-error-call-p b) (guard "binding" b))))
                       (when body (region (dom-children body)))
                       (return)))
+                   ;; a call of a macro this file defines: read through it
+                   ;; as its template says (MACRO-SHAPE, internal record of 2026-12-08)
+                   ((and (string= (dom-tag node) "call")
+                         (assoc (dom-attr node "name") *macro-shapes* :test #'equal))
+                    (let* ((shape (cdr (assoc (dom-attr node "name") *macro-shapes* :test #'equal)))
+                           (args (dom-children node))
+                           (k (getf shape :required))
+                           (b (getf shape :bindings)))
+                      (when (>= (length args) k)
+                        (when b
+                          (dolist (x (dom-children (nth b args)))
+                            (when (contains-error-call-p x) (guard "binding" x))))
+                        (region (nthcdr k args)))
+                      (return)))
                    (t (return))))))
       (let ((body (find "body" (dom-children defun-node) :key #'dom-tag :test #'string=)))
         (when body (region (dom-children body)))))
@@ -279,6 +335,54 @@
                (mapc #'walk (dom-children n))))
       (walk node))
     (nreverse out)))
+
+(defun macro-shape (macro-node)
+  "How a call of the defmacro MACRO-NODE reads for the door, from its own
+   lambda list and backquote template as code-dom holds them — nothing is
+   expanded or evaluated. NIL unless the lambda list is N required
+   parameters then &body (or &rest) BODY, and the template splices BODY
+   (,@BODY). Then (:required N :bindings I): the call's forms after its
+   first N arguments are a region of the door, and when the splice is the
+   body of a let / let* whose bindings are the I-th required parameter
+   unquoted (ELEMENT-LET*'s `(let* ,bindings ,@body)'), that argument's
+   forms are bindings, read as a let's are; otherwise :bindings is NIL and
+   the macro is a wrapper of its body (WITH-ELEMENT-STATIC-CONTEXT's
+   `(call-with-element-static-context ,elem (lambda () ,@body))')."
+  (labels ((child (node tag) (find tag (dom-children node) :key #'dom-tag :test #'string=))
+           (symbol-name-of (node) (and node (string= (dom-tag node) "symbol") (dom-attr node "name")))
+           (unquoted (node tag)
+             ;; the name of the parameter NODE unquotes, when it is a TAG of one symbol
+             (and (string= (dom-tag node) tag)
+                  (symbol-name-of (first (dom-children node))))))
+    (let* ((params (dom-children (or (child macro-node "params") (return-from macro-shape nil))))
+           (k (position-if (lambda (p) (let ((n (symbol-name-of p)))
+                                         (and n (plusp (length n)) (char= (char n 0) #\&))))
+                           params))
+           (body-param (and k (member (symbol-name-of (nth k params)) '("&BODY" "&REST") :test #'equal)
+                            (symbol-name-of (nth (1+ k) params))))
+           (template (child macro-node "body")))
+      (when (and body-param template)
+        (let ((splice-parents
+                (let ((out nil))
+                  (labels ((walk (n)
+                             (when (some (lambda (c) (equal (unquoted c "unquote-splicing") body-param))
+                                         (dom-children n))
+                               (push n out))
+                             (mapc #'walk (dom-children n))))
+                    (walk template))
+                  out)))
+          (when splice-parents
+            (list :required k
+                  :bindings
+                  (let ((required (mapcar #'symbol-name-of (subseq params 0 k))))
+                    (dolist (l (append (descendants-with-tag template "let")
+                                       (descendants-with-tag template "let-star")))
+                      (let ((bindings (child l "bindings")) (body (child l "body")))
+                        (when (and bindings body (member body splice-parents)
+                                   (= 1 (length (dom-children bindings))))
+                          (let ((p (unquoted (first (dom-children bindings)) "unquote")))
+                            (when (and p (position p required :test #'equal))
+                              (return (position p required :test #'equal)))))))))))))))
 
 (defun dispatch-of (defun-node)
   "((kind . count) …) over the branching forms inside DEFUN-NODE."
@@ -389,11 +493,21 @@
                  (let ((s (first (dom-children doc))))
                    (and s (dom-attr s "value")))))))
 
+(defparameter *rule-definers*
+  '(("DEFINE-SA-RULE" . "SA-RULE"))
+  "Macros whose top-level call `(MACRO HEADS (op) &body body)' registers a
+   function under HEADS (a lambda in a table, no name of its own): EMIT
+   reads each site as a <function kind=\"KIND\"> named `PREFIX HEADS', its
+   raises and its one-hop propagates read from the body, so :RAISERS names
+   the rule. Before internal record of 2026-12-09 (decision of 2026-12-09) the XSLT 3.0 §19.8.4 rules,
+   where every streamability refusal is decided, were <site>s that no
+   query over //function could see (internal record of 2026-12-09 question 3).")
+
 (defun emit (rel-file &optional (stream *standard-output*))
   "Write the code document for REL-FILE (project-relative) to STREAM.
    EVERY top-level form is projected — a defun as <function>, a defmacro
    as <macro>, a top-level call as <site> (a macro's instantiation: the
-   define-spec-rule sites of spec-rules.lisp are its 63 sites), anything
+   define-spec-rule sites of spec-rules.lisp are its 67 sites), anything
    else as <form> — so that the raise codes found by a line scan of the
    file all belong to some element's span, which is what the parity
    guard asserts. Lines come from crap's reader, which never resyncs;
@@ -407,8 +521,17 @@
          (lines (coerce (file-lines path) 'vector))
          (cites (citations-for rel-file))
          (top (dom-children dom))
+         ;; a partial read is refused: its prefix bounds the projection, and
+         ;; crap's FILE-DEFS stops at the same form, so the parity cannot
+         ;; see it (internal record of 2026-12-08: compiler.lisp as 4 functions, CHECK green)
          (tlf-lines (multiple-value-bind (tlfs status text) (funcall (sym "READ-TLFS" "CRAP") path)
-                      (declare (ignore status))
+                      ;; …and named for what would mend it: the owner ENSURE-INSTRUMENTS
+                      ;; loaded, or that no system owns the file (internal record of 2026-12-08)
+                      (unless (eq status :ok)
+                        (error "code-document: ~A reads only to form ~D in this image, ~
+                                ~:[and no ASDF system owns it, so none was loaded for it~;~:*though its owner ~A was asked to load~]: ~A"
+                               rel-file (getf (rest status) :at) (owning-system rel-file)
+                               (getf (rest status) :why)))
                       (mapcar (lambda (tlf) (funcall (sym "LINE-OF" "CRAP") text (third tlf))) tlfs)))
          (package (let ((ip (find "in-package" top :key #'dom-tag :test #'string=)))
                     (and ip (let ((a (first (dom-children ip)))) (and a (dom-attr a "name"))))))
@@ -458,7 +581,10 @@
                              for next = (or (second rest) (1+ (length lines)))
                              when (string= (dom-tag node) "defun")
                                append (let ((codes (mapcar #'car (span-codes line next (docstring-of node)))))
-                                        (and codes (list (cons (dom-attr node "name") codes)))))))
+                                        (and codes (list (cons (dom-attr node "name") codes))))))
+            (*macro-shapes* (loop for m in macros
+                                  for shape = (macro-shape m)
+                                  when shape collect (cons (dom-attr m "name") shape))))
         (format stream "<?xml version=\"1.0\" encoding=\"UTF-8\"?>~%")
         (format stream "<code-document file=\"~A\" package=\"~A\" functions=\"~D\" macros=\"~D\" forms=\"~D\">~%"
                 (xml-attr rel-file) (xml-attr (or package "")) (length defuns) (length macros) (length top))
@@ -511,17 +637,57 @@
                         (format stream "  </function>~%")))
                      ((string= tag "defmacro")
                       (let* ((name (dom-attr node "name")) (d (def-for name))
-                             (sites (count-if (lambda (n) (and (string= (dom-tag n) "call")
-                                                               (equal (dom-attr n "name") name)))
-                                              top)))
+                             ;; every call of it in the file outside its own
+                             ;; definition — a top-level site, one inside a
+                             ;; function, one in another macro's template —
+                             ;; not the top-level ones alone, which read
+                             ;; sites=0 for compiler.lisp's two macros and
+                             ;; their 15 calls (internal record of 2026-12-08 question 1; internal record of 2026-12-08)
+                             (sites (loop for n in top
+                                          unless (eq n node)
+                                            sum (count name (descendants-with-tag n "call")
+                                                       :key (lambda (c) (dom-attr c "name"))
+                                                       :test #'equal))))
                         (format stream "  <macro name=\"~A\" line=\"~A\" cc=\"~A\" params=\"~A\" sites-in-file=\"~D\">~%"
                                 (xml-attr name) line (or (and d (getf d :cc)) "") (xml-attr (params-string node)) sites)
-                        (dolist (head (calls-of node))
+                        ;; the heads its TEMPLATE builds: the calls in its body,
+                        ;; not its lambda list, whose destructuring `(elem)'
+                        ;; code-dom holds as a call (internal record of 2026-12-08 question 3, internal record of 2026-12-08)
+                        (dolist (head (let ((body (find "body" (dom-children node)
+                                                        :key #'dom-tag :test #'string=)))
+                                        (and body (calls-of body))))
                           (format stream "    <expands-to head=\"~A\"/>~%" (xml-attr head)))
                         (raises)
                         (let ((doc (docstring-of node)))
                           (when doc (format stream "    <doc>~A</doc>~%" (xml-text doc))))
                         (format stream "  </macro>~%")))
+                     ;; a rule registered by HEADS (*RULE-DEFINERS*, internal record of 2026-12-09):
+                     ;; a function named after its heads, its body's calls
+                     ;; read — not the heads list or the lambda list, which
+                     ;; code-dom holds as calls
+                     ((and (string= tag "call")
+                           (assoc (dom-attr node "name") *rule-definers* :test #'equal)
+                           (>= (length (dom-children node)) 2))
+                      (let* ((heads (dom-source (first (dom-children node))))
+                             (name (format nil "~A ~A"
+                                           (cdr (assoc (dom-attr node "name") *rule-definers* :test #'equal))
+                                           (string-trim "()" heads)))
+                             (body-calls (sort (remove-duplicates
+                                                (loop for b in (cddr (dom-children node)) append (calls-of b))
+                                                :test #'string=)
+                                               #'string<)))
+                        (format stream "  <function name=\"~A\" line=\"~A\" cc=\"\" kind=\"~(~A~)\" params=\"~A\">~%"
+                                (xml-attr name) line
+                                (cdr (assoc (dom-attr node "name") *rule-definers* :test #'equal))
+                                (xml-attr (dom-source (second (dom-children node)))))
+                        (raises)
+                        (dolist (c body-calls)
+                          (dolist (code (cdr (assoc c *raisers* :test #'string=)))
+                            (format stream "    <propagates code=\"~A\" via=\"~A\"/>~%" code (xml-attr c))))
+                        (dolist (c body-calls)
+                          (format stream "    <calls name=\"~A\" where=\"~A\"/>~%" (xml-attr c)
+                                  (if (member c file-names :test #'string=) "file" "other")))
+                        (format stream "  </function>~%")))
                      ((string= tag "call")
                       (format stream "  <site macro=\"~A\" name=\"~A\" line=\"~A\" defined-here=\"~:[no~;yes~]\">~%"
                               (xml-attr (or (dom-attr node "name") "")) (xml-attr (node-name node)) line
@@ -541,7 +707,12 @@
 (defvar *documents* (make-hash-table :test 'equal))
 
 (defun document (rel-file &key refresh)
-  "The parsed code document for REL-FILE, memoised per image."
+  "The parsed code document for REL-FILE, memoised per image. Refused
+   when the instruments cannot be loaded — before internal record of 2026-12-08 nothing on
+   this path asked, and a bare engine image answered every query with
+   `The function COMMON-LISP:NIL is undefined' (internal record of 2026-12-08, the x86-64 Intel Mac)."
+  (unless (ensure-instruments rel-file)
+    (error "code-document: the instruments (code-dom, crap, the engine's parser and XPath) are not loaded and could not be"))
   (when refresh (remhash rel-file *documents*))
   (or (gethash rel-file *documents*)
       (setf (gethash rel-file *documents*)
@@ -612,6 +783,12 @@
                  return concat($f/@name, string-join($f/propagates[@code = $code]/concat(' via ', @via), '')), codepoints-to-string(10))"
   :cells (("src/xslt/compiler.lisp" (:code "XTSE0010") "PROCESS-INCLUDE-IMPORT via REQUIRED-ATTRIBUTE")
           ("src/xslt/compiler.lisp" (:code "XTSE0010") "REQUIRED-ATTRIBUTE")
+          ;; a (define-sa-rule HEADS (op) …) site reads as a function named
+          ;; after its heads (internal record of 2026-12-09, decision of 2026-12-09): the XSLT 3.0 §19.8.4
+          ;; rules decide every streamability refusal; the for-each-group
+          ;; rule's hop is %SA-ROAMING (internal record of 2026-12-09 question 3)
+          ("src/xslt/streamability.lisp" (:code "XTSE3430") "SA-RULE :FOR-EACH-GROUP via %SA-ROAMING")
+          ("src/xslt/streamability.lisp" (:code "XTSE3430") "SA-RULE :SOURCE-DOCUMENT via ")
           ("src/xslt/compiler.lisp" (:code "XTSE9999") :empty)))
 
 (define-code-query :guards (:name)
@@ -631,9 +808,10 @@
   "string-join(//function[@name = $name]/calls[@where = 'file']/@name, codepoints-to-string(10))"
   :cells (("src/xslt/compiler.lisp" (:name "%COMPILE-STYLESHEET") "WALK-STYLESHEET-MODULE")
           ;; The entry over the contract (greedy static errors,
-          ;; 2026-09-05): COMPILE-STYLESHEET binds the policy's set and
-          ;; calls the walker's owner.
-          ("src/xslt/compiler.lisp" (:name "COMPILE-STYLESHEET") "%COMPILE-STYLESHEET")
+          ;; 2026-09-05): it binds the policy's set and calls the walker's
+          ;; owner. COMPILE-STYLESHEET until internal record of 2026-12-04, which made it one or
+          ;; two passes of this, reached by APPLY.
+          ("src/xslt/compiler.lisp" (:name "%COMPILE-STYLESHEET-PASS") "%COMPILE-STYLESHEET")
           ("src/xslt/compiler.lisp" (:name "NO-SUCH-FUNCTION") :empty)))
 
 (define-code-query :callers-of (:name)
@@ -665,22 +843,74 @@
                          return if (count($fs) ge 2)
                                 then concat(replace($sig, '\\(rule\\)', '(uncoded)'), ' : ', string-join($fs/@name, ' '))
                                 else ()), codepoints-to-string(10))"
+  ;; XTSE1505 left the groups with internal record of 2026-12-07 S5, which put the literal
+  ;; result element's door inside ELEMENT-LET* (internal record of 2026-12-08 S2c, XTSE3075 in
+  ;; its place); since internal record of 2026-12-08 the door reads through the file's own
+  ;; macros, and the group is back whole
   :cells (("src/xslt/compiler.lisp" () "XTSE0010")
-          ("src/xslt/compiler.lisp" () "XTSE1505")))
+          ("src/xslt/compiler.lisp" () "XTSE3075")
+          ("src/xslt/compiler.lisp" () "XTSE1505 : VALIDATION-ATTRIBUTES COMPILE-LITERAL-RESULT-ELEMENT")))
 
 (define-code-query :macros ()
   "Every macro in the file with its site count and the heads its template expands to — a macro's own shape."
   "string-join(//macro/concat(@name, ' sites=', @sites-in-file, ' expands-to ', string-join(expands-to/@head, ' ')), codepoints-to-string(10))"
+  ;; compiler.lisp defines macros since internal record of 2026-12-07 S5 (WITH-ELEMENT-STATIC-CONTEXT,
+  ;; ELEMENT-LET*), so the empty control is a file that defines none (internal record of 2026-12-08 S2c).
+  ;; Their sites are every call in the file (internal record of 2026-12-08): 5 in functions and 1 in
+  ;; ELEMENT-LET*'s template, and 9 — sites=0 when only top-level calls counted
   :cells (("src/eval/spec-rules.lisp" () "DEFINE-SPEC-RULE")
-          ("src/xslt/compiler.lisp" () :empty)))
+          ("src/xslt/compiler.lisp" () "WITH-ELEMENT-STATIC-CONTEXT sites=6 ")
+          ("src/xslt/compiler.lisp" () "ELEMENT-LET* sites=9 ")
+          ;; the template's heads alone, its lambda list's (elem) not among them
+          ;; (internal record of 2026-12-08; ELEM WITH-ELEMENT-STATIC-CONTEXT before it)
+          ("src/xslt/compiler.lisp" () "ELEMENT-LET* sites=9 expands-to WITH-ELEMENT-STATIC-CONTEXT")
+          ("src/xslt/templates.lisp" () :empty)))
 
 (define-code-query :discharges (:name)
   "The condition types function NAME's handler-case forms discharge — what it swallows."
   "string-join(//function[@name = $name]/discharges/@on, codepoints-to-string(10))"
   ;; PROCESS-INCLUDE-IMPORT's TRUENAME catch moved into
-  ;; %MODULE-REFERENCE-TRUENAME (internal record plan-0388)
+  ;; %MODULE-REFERENCE-TRUENAME (internal record of 2026-11-19)
   :cells (("src/xslt/compiler.lisp" (:name "%MODULE-REFERENCE-TRUENAME") "ERROR")
           ("src/xslt/compiler.lisp" (:name "NO-SUCH-FUNCTION") :empty)))
+
+(defparameter *macro-fixture*
+  "(in-package :cl-user)
+(defmacro with-thing ((x) &body body)
+  `(call-with-thing ,x (lambda () ,@body)))
+(defmacro thing-let* ((x) bindings &body body)
+  `(with-thing (,x) (let* ,bindings ,@body)))
+(defun wrapped-door (x)
+  (with-thing (x)
+    (unless x (error \"XTSE0010: wrapped\"))
+    x))
+(defun let-door (x)
+  (thing-let* (x) ((y (or x (error \"XTSE0020: let\"))))
+    y))
+(defun foreign-door (x)
+  (with-open-file (s x)
+    (unless s (error \"XTSE0030: foreign\"))
+    s))
+"
+  "A file whose doors sit inside its own macros (internal record of 2026-12-08): WITH-THING wraps
+   its body, THING-LET* is let*-shaped, and FOREIGN-DOOR's wrapper is not the
+   file's. Each of *MACRO-FIXTURE-CELLS* fails on the projection before
+   internal record of 2026-12-08 (its instruments/arm.lisp loads that projection under these cells).")
+
+(defparameter *macro-fixture-cells*
+  '(("fixture: a door inside the file's own wrapper macro is read; one inside another file's macro is not"
+     "//function[@name='WRAPPED-DOOR']/guard[@form='unless']/@raises = 'XTSE0010' and empty(//function[@name='FOREIGN-DOOR']/guard)"
+     "string-join(//function[@name=('WRAPPED-DOOR','FOREIGN-DOOR')]/concat(@name, ' ', string-join(guard/concat(@form, ' ', @raises), ',')), '; ')")
+    ("fixture: a let*-shaped macro of the file has its bindings read as a let*'s"
+     "//function[@name='LET-DOOR']/guard[@form='binding']/@raises = 'XTSE0020'"
+     "string-join(//function[@name='LET-DOOR']/guard/concat(@form, ' ', @raises), ',')")
+    ("fixture: a macro's sites are its calls anywhere in the file, its own template's excluded"
+     "//macro[@name='WITH-THING']/@sites-in-file = '2' and //macro[@name='THING-LET*']/@sites-in-file = '1'"
+     "string-join(//macro/concat(@name, ' sites=', @sites-in-file), '; ')")
+    ("fixture: a macro expands to the heads its template builds, not its lambda list's destructuring"
+     "string-join(//macro[@name='WITH-THING']/expands-to/@head, ' ') = 'CALL-WITH-THING' and string-join(//macro[@name='THING-LET*']/expands-to/@head, ' ') = 'WITH-THING'"
+     "string-join(//macro/concat(@name, ' expands-to ', string-join(expands-to/@head, ' ')), '; ')"))
+  "*MACRO-FIXTURE*'s cells, CHECK's 4c: (label xpath-that-must-be-true detail-xpath).")
 
 ;;; ------------------------------------------------------------------
 ;;; The parity guard
@@ -713,7 +943,8 @@
                (defs (funcall (sym "FILE-DEFS" "CRAP") (merge-pathnames file (project-root))))
                (defuns (remove "defun" defs :key (lambda (d) (getf d :operator)) :test-not #'string=)))
           ;; 1. function count ≡ crap
-          (let ((n (parse-integer (evaluate "count(//function)" doc))))
+          ;; (the defuns: a rule site's <function kind="sa-rule"> is no defun, internal record of 2026-12-09)
+          (let ((n (parse-integer (evaluate "count(//function[@kind = 'defun'])" doc))))
             (note (= n (length defuns)) (format nil "~A functions ≡ crap" file)
                   (format nil "document ~D, crap ~D" n (length defuns))))
           ;; 2. cc ≡ crap, every function
@@ -781,6 +1012,60 @@
                   "fixture: one hop propagates the helper's raise, never its prose"
                   (evaluate "string-join(//function[@name='DOOR']/propagates/concat(@code, ' via ', @via), '; ')" doc)))
           (remhash key *documents*)))
+      ;; 4c. the file's own macros are read through (internal record of 2026-12-08): known-bad by
+      ;; construction — the projection before it read no door inside a macro
+      ;; call and counted top-level sites only, and each cell fails there
+      (uiop:with-temporary-file (:pathname fixture :type "lisp" :stream out :direction :output)
+        (write-string *macro-fixture* out)
+        :close-stream
+        (let* ((key (namestring fixture))
+               (doc (document key :refresh t)))
+          (dolist (cell *macro-fixture-cells*)
+            (destructuring-bind (label xpath detail) cell
+              (note (string= (evaluate (format nil "string(~A)" xpath) doc) "true")
+                    label (evaluate detail doc))))
+          (remhash key *documents*)))
+      ;; 4d. a document is built whole or refused (internal record of 2026-12-08): known-bad by
+      ;; construction — before it DOCUMENT asked no instrument (a bare
+      ;; engine image: `The function COMMON-LISP:NIL is undefined') and EMIT
+      ;; projected the prefix crap's reader stopped at (an image without
+      ;; the XSLT system: compiler.lisp read to its 7th form, every query
+      ;; over it answering ""); each cell fails on that build
+      (let ((held (fdefinition 'ensure-instruments)))
+        (let ((answer (unwind-protect
+                           (progn (setf (fdefinition 'ensure-instruments) (constantly nil))
+                                  (handler-case (progn (document "src/fn/context.lisp" :refresh t) "built")
+                                    (error (c) (princ-to-string c))))
+                        (setf (fdefinition 'ensure-instruments) held)
+                        (remhash "src/fn/context.lisp" *documents*))))
+          (note (search "code-document: the instruments" answer)
+                "refusal: no document is built without its instruments" answer)))
+      (uiop:with-temporary-file (:pathname fixture :type "lisp" :stream out :direction :output)
+        (write-string "(in-package :cl-user)
+(defun before-it () 1)
+(defun at-it () (plan-0938-no-such-package:f))
+(defun after-it () 2)
+" out)
+        :close-stream
+        (let* ((key (namestring fixture))
+               (answer (handler-case (progn (document key :refresh t) "built")
+                         (error (c) (princ-to-string c)))))
+          (note (search "PLAN-0938-NO-SUCH-PACKAGE" answer)
+                "refusal: a file the image cannot read to its end is refused, not projected from its prefix"
+                answer)
+          ;; internal record of 2026-12-08: known-bad before it — the refusal named no owner
+          (note (search "no ASDF system owns it" answer)
+                "refusal: a file no system owns is refused as owned by none" answer)
+          (remhash key *documents*)
+          ;; internal record of 2026-12-08: the owner is read off the .asd's component tree;
+          ;; known-bad before it — ENSURE-INSTRUMENTS named XSLT alone, and a
+          ;; bare image refused src/xquery and src/sparql files
+          (let ((owners (mapcar #'owning-system (list "src/xquery/print.lisp" "src/sparql/builtins.lisp"
+                                                      "src/xslt/compiler.lisp" key))))
+            (note (equal owners '("cl-xml-vocabularies/xquery" "cl-xml-vocabularies/sparql"
+                                  "cl-xml-vocabularies/xslt" nil))
+                  "owners: each file's ASDF system, and none for a file no system holds"
+                  (format nil "~{~A~^ ~}" owners)))))
       ;; 5. the cells
       (dolist (q *registry*)
         (dolist (cell (code-query-cells q))

@@ -247,7 +247,7 @@
           ;; element name's implied binding is its prefix, `or absence
           ;; thereof', with its URI, `or absence thereof' (XQUF 3.0 §1.1), so an
           ;; unprefixed name in no namespace conflicts with a default binding
-          ;; to a URI. Until internal record plan-0332 that name was let through, read by
+          ;; to a URI. Until internal record of 2026-11-16 that name was let through, read by
           ;; XQUF 3.0 §8.1.11 upd:rename's `removing the binding (if any) for
           ;; the empty prefix' — a primitive's effect, which XQUF 3.0 §5.4's
           ;; check precedes.
@@ -276,11 +276,11 @@
    so it is not the call XQUF defers to.
    The PrimaryExpr is evaluated here and anything but one item refused;
    the one item is the core's dynamic call's (its arity, its kind). Until
-   internal record plan-0332 the core's 4.0 call took `($f, $f)' function by function.
+   internal record of 2026-11-16 the core's 4.0 call took `($f, $f)' function by function.
    EVAL::APPLY-DYNAMIC-CALL is called directly, past EVAL-FILTER's dynamic
    call arm and its XUDY0038 (EVAL::REFUSE-UPDATING-DYNAMIC-CALL): XQUF 3.0
    §5.5 `can invoke either an updating function or a simple function'.
-   Until internal record plan-0348 it went through a :filter of its own, which had no
+   Until internal record of 2026-11-17 it went through a :filter of its own, which had no
    refusal to pass."
   (destructuring-bind (function arguments) (rest ir)
     (let ((items (eval::as-sequence (eval-form function env))))
@@ -305,7 +305,13 @@
    `document { $node }' — and an element then taken out of it parentless,
    as fn:copy-of takes one (FN::%COPY-OF-NODE, a fresh piece document,
    which is what the PD- edits act on). A namespace node is the computed
-   namespace constructor's (internal record plan-0332); any other node is fn:copy-of's.
+   namespace constructor's (internal record of 2026-11-16); any other node is fn:copy-of's, a
+   zero-length text node's included (XQUF 3.0 §5.6 Copy Modify: `Each copied
+   node receives a new node identity'): fn:copy-of answered that one itself
+   until internal record of 2026-12-06, and a branch of its own made it by the computed text
+   constructor (internal record of 2026-12-05), removed by internal record of 2026-12-06 (decision of 2026-12-06) once
+   FN::%COPY-OF-NODE made the copy. So every copy is a new node, which
+   EVAL-XQUF-MODIFY's application without a checkpoint rests on.
 
    XQUF 3.0 §5.6 sets the copy's properties: `the nilled, is-id, and
    is-idrefs properties are set to false … For a copied attribute node …
@@ -315,7 +321,7 @@
    SET-TO-UNTYPED (QT4 upd/ id-transform-expr-045 … -048, 2026-10-24).
    XQuery 3.1 §3.9.1.3's strip sets the same (`Its nilled, is-id, and
    is-idrefs properties are set to false'), which the constructor's copy
-   has done since internal record plan-0432; until then this docstring said strip kept
+   has done since internal record of 2026-11-21; until then this docstring said strip kept
    them, the piece builder's rule for XSLT 3.0 §25.4."
   (let ((copy (case (xquf-node-kind node)
                 ((:document :element)
@@ -330,7 +336,7 @@
                         (find :element (dom:child-nodes doc) :key #'dom:node-type)))))
                 ;; `Each copied node receives a new node identity' — and
                 ;; fn:copy-of's builder makes no copy of a namespace node,
-                ;; answering the node itself (internal record plan-0332): the computed
+                ;; answering the node itself (internal record of 2026-11-16): the computed
                 ;; namespace constructor makes the new one, of its name and
                 ;; value
                 (:namespace
@@ -380,11 +386,15 @@
         ;; the static context of the library or main module containing the copy modify expression, and $inherit-namespaces
         ;; be the value of inherit-namespaces in the static context of the
         ;; copy modify expression' — the modes its module's stamps bind
-        ;; (*REVALIDATION-MODE*, internal record plan-0480)
+        ;; (*REVALIDATION-MODE*, internal record of 2026-11-23). No checkpoint: the refusal
+        ;; above leaves every target in a copy, and each copy is a new
+        ;; node (COPY-FOR-MODIFY), so a failed application leaves only
+        ;; copies nothing outside this expression holds (internal record of 2026-12-05)
         (apply-updates primitives
                        :inherit-namespaces (eq (second *copy-namespaces-mode*) :inherit)
                        :revalidation *revalidation-mode*
-                       :schemas schemas))
+                       :schemas schemas
+                       :checkpoint nil))
       ;; `During evaluation of the return clause, changes applied to copied
       ;; nodes by the preceding step are visible.'
       (eval-form return env))))
@@ -408,7 +418,7 @@
    module'): *REVALIDATION-MODE* bound to MODE over INNER, evaluated
    through EVAL-FORM as XQ::EVAL-MODULE-STAMP evaluates the core's stamps.
    The facility's own IR head, since only its reader writes the setter
-   (internal record plan-0480)."
+   (internal record of 2026-11-23)."
   (destructuring-bind (mode inner) (rest ir)
     (let ((*revalidation-mode* mode))
       (eval-form inner env))))
@@ -445,7 +455,7 @@
 
 ;;; ------------------------------------------------------------------
 ;;; fn:put (XQUF 3.0 §6.1) — its write trust is EXPath File's,
-;;; DOM:*TRUST-EXPATH-FILE* (APPLY-PUT; internal record plan-0147)
+;;; DOM:*TRUST-EXPATH-FILE* (APPLY-PUT; internal record of 2026-11-09)
 
 (defun fn-put-name-p (name)
   "Does a static call's function NAME IR name fn:put? By its expanded
@@ -453,7 +463,7 @@
    force): XQuery 3.1 §3.1.5.1 Evaluating Static and Dynamic Function
    Calls, `Using the expanded QName corresponding to FC's EQName, and the
    arity of FC's ArgumentList, the corresponding function is looked up'.
-   Until internal record plan-0367 (decision 608) by spelling, the string \"put\" or
+   Until internal record of 2026-11-18 (decision of 2026-11-18) by spelling, the string \"put\" or
    (:qfunc \"fn\" \"put\"), so fn:put written
    Q{http://www.w3.org/2005/xpath-functions}put, or under another prefix
    bound to that namespace, was XPST0017."
@@ -503,7 +513,7 @@
    containing … upd:put($node,$uri,$params)' — PARAMS, fn:put#3's $params
    as evaluated (NIL for fn:put#2, `equivalent to passing an
    output:serialization-parameters element with no child elements'), the
-   primitive's CONTENT, which APPLY-PUT serializes by. Until internal record plan-0432
+   primitive's CONTENT, which APPLY-PUT serializes by. Until internal record of 2026-11-21
    $params was dropped here."
   (let* ((uri (as-items value))
          (string (and (= 1 (length uri)) (stringp (xt:unwrap (first uri)))
@@ -528,7 +538,7 @@
    %updating, and its body is the static call's (FN-PUT-NODE, FN-PUT-URI),
    the reference's ENV resolving a relative $uri. XQUF 3.0 §5.5's own example is
    `let $f := fn:put#2 return invoke updating $f(<newnode/>,\"newnode.xml\")'.
-   Until internal record plan-0332 the provider had no ITEM-MAKER, and fn:put#2 was
+   Until internal record of 2026-11-16 the provider had no ITEM-MAKER, and fn:put#2 was
    XPST0017."
   (declare (ignore entry name))
   (cl-xml-vocabularies/fn:make-xpath-function-item
@@ -553,15 +563,15 @@
    FODC0016 (DOM:REFUSE-UNTRUSTED-PATH). ONE write-trust cell: EXPath
    File's, NIL (the default) refusing every write, T admitting any, a
    directory admitting a path within it (`..' and links resolved). Until
-   internal record plan-0147 (review decision 38, B-F6) fn:put had its own boolean,
+   internal record of 2026-11-09 (review decision of 2026-11-09, B-F6) fn:put had its own boolean,
    *FILE-WRITE-TRUST*, deaf to EXPath File's cell and with no root.
    Serialized by fn:serialize with the primitive's $params (its CONTENT,
    FN-PUT-URI): XQUF 3.0 §6.1, `An implementation that serializes $node
    during storage MUST use the serialization parameters', and `should raise
    a dynamic error if setting the serialization parameters produces a
-   serialization error' — fn:serialize's own. Until internal record plan-0432 every put was
+   serialization error' — fn:serialize's own. Until internal record of 2026-11-21 every put was
    serialized with none. Nothing is written here: APPLY-UPDATES stages
-   every put of its list before it writes any (WRITE-PUT-TEXTS, internal record plan-0440)."
+   every put of its list before it writes any (WRITE-PUT-TEXTS, internal record of 2026-11-21)."
   (let* ((uri (up-value p))
          (path (if (and (> (length uri) 5) (string-equal "file:" uri :end2 5))
                    (cl-xml-vocabularies/fn::parse-file-uri uri)
@@ -581,7 +591,7 @@
    sibling of its PATH first, and only once every one is written is each
    renamed into place — so a write that fails (a directory that cannot be
    made, a full disk) removes the temporaries and leaves every PATH as it
-   was, and APPLY-UPDATES rolls its edits back (internal record plan-0440). A rename that
+   was, and APPLY-UPDATES rolls its edits back (internal record of 2026-11-21). A rename that
    fails after another has succeeded is not undone: XQUF 3.0 §8.2.3,
    `Propagation of XDM changes to an underlying persistent store is beyond
    the scope of this specification'."
@@ -600,12 +610,12 @@
             (push (cons temporary path) written)
             (write-string (cdr s) out)))))
     (loop for (temporary . path) in (reverse written)
-          do (rename-file temporary path))))
+          do (uiop:rename-file-overwriting-target temporary path))))
 
 (defun apply-put (p)
   "upd:put (XQUF 3.0 §8.1.12) P alone: staged (PUT-TEXT) and written
    (WRITE-PUT-TEXTS). APPLY-UPDATES stages every put of its list before it
-   writes any (internal record plan-0440)."
+   writes any (internal record of 2026-11-21)."
   (write-put-texts (list (put-text p))))
 
 (defun update-list-size (primitives)
@@ -635,7 +645,7 @@
    returned — outside its read extent, which EVAL-S-XQUERY-1 holds inside
    THUNK — with `(b) the value of the revalidation mode in the static
    context of the main module' (MAIN-MODULE-REVALIDATION-MODE) and the
-   schemas in scope where the list was made (internal record plan-0480). A query evaluated
+   schemas in scope where the list was made (internal record of 2026-11-23). A query evaluated
    inside another's snapshot (a library module, a nested evaluation) adds
    to that one."
   (declare (ignore environment))
@@ -645,7 +655,7 @@
         (check-update-categories form)
         (multiple-value-bind (result primitives schemas) (call-collecting-updates thunk)
           ;; the host's limit on the list, before anything is read or edited
-          ;; (internal record plan-0470; the port's quota-update-list, internal record plan-0445)
+          ;; (internal record of 2026-11-22; the port's quota-update-list, internal record of 2026-11-22)
           (when (and dom:*evaluation-quota* (dom:quota-update-list dom:*evaluation-quota*))
             (dom:refuse-update-list-past-quota (update-list-size primitives)))
           (apply-updates primitives :inherit-namespaces (main-module-inherits-namespaces-p form)
@@ -663,8 +673,8 @@
    is its stamped body. A main module declaring `xquery version \"4.0\"' is
    read inside its (:language-version VERSION MODULE) stamp
    (XQ::MAIN-MODULE-LANGUAGE-STAMP), as MODULE-UPDATING-FUNCTIONS reads
-   it: until internal record plan-0354 (decision 577) the stamp hid the body. Split out of
-   MAIN-MODULE-INHERITS-NAMESPACES-P by internal record plan-0480, which found the
+   it: until internal record of 2026-11-17 (decision of 2026-11-17) the stamp hid the body. Split out of
+   MAIN-MODULE-INHERITS-NAMESPACES-P by internal record of 2026-11-23, which found the
    module-wide wrappers hid the body too: a main module with a declaration
    and a namespace, a schema import or a construction declaration was
    read as declaring no copy-namespaces mode."
@@ -693,7 +703,7 @@
   "XQUF 3.0 §2.5's `(b) the value of the revalidation mode in the static
    context of the main module' FORM: its :revalidation stamp
    (MAIN-MODULE-BODY, XQ::STAMPED-SETTING), or this processor's default,
-   *REVALIDATION-MODE*'s global value, skip (internal record plan-0480)."
+   *REVALIDATION-MODE*'s global value, skip (internal record of 2026-11-23)."
   (or (stamped-setting (main-module-body form) :revalidation)
       *revalidation-mode*))
 
@@ -717,14 +727,14 @@
   (let ((name (cdr entry)))
     (eval:register-ir-extension (car entry) (lambda (ir env) (funcall name ir env)))))
 
-;; the revalidation-mode stamp (EVAL-XQUF-REVALIDATION, internal record plan-0480), BY
+;; the revalidation-mode stamp (EVAL-XQUF-REVALIDATION, internal record of 2026-11-23), BY
 ;; NAME as the heads above are
 (eval:register-ir-extension :revalidation (lambda (ir env) (funcall 'eval-xquf-revalidation ir env)))
 
 ;; …and an inline function item made while the facility is on closes over
 ;; the mode in force where it is made, its module's (every module is
-;; stamped, internal record plan-0532 and internal record plan-0548), stamped on its body as the module
+;; stamped, internal record of 2026-11-25 and internal record of 2026-11-25), stamped on its body as the module
 ;; stamps its own expressions (EVAL::INLINE-FN-STAMPED-BODY, which cites
-;; the rule; internal record plan-0564, decision 931)
+;; the rule; internal record of 2026-11-26, decision of 2026-11-25)
 (eval::register-inline-function-static-context
  :xquery-update :revalidation (lambda () *revalidation-mode*))

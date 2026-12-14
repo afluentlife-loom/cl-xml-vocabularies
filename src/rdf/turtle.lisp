@@ -171,6 +171,44 @@
           (<= #x0300 c #x036F)
           (<= #x203F c #x2040)))))
 
+(defparameter +turtle-12-delimiters+
+  '(("<<(" . :tt-open) (")>>" . :tt-close) ("<<" . :rt-open) (">>" . :rt-close)
+    ("{|" . :ann-open) ("|}" . :ann-close) ("~" . :tilde)
+    ("{" . :lbrace) ("}" . :rbrace))
+  "RDF 1.2 Turtle's and TriG's delimiters, each (TEXT . TAG), longest first
+   where one is a prefix of another: `<<(' `)>>' a triple term, `<<' `>>' a
+   reified triple, `{|' `|}' an annotation block, `~' a reifier; `{' `}' a
+   TriG block (a Turtle parser meets them as unexpected tokens). Read before
+   `<' opens an IRI and `)' closes a collection: `<<' begins no IRI
+   (internal record of 2026-12-07).")
+
+(defun tl-read-turtle-12-delimiter (l)
+  "The (TAG . NIL) token of the +TURTLE-12-DELIMITERS+ entry L's buffer has
+   at its position, consumed; NIL, consuming nothing, when it has none."
+  (let ((buf (tl-buffer l)) (pos (tl-pos l)))
+    (loop for (text . tag) in +turtle-12-delimiters+
+          for end = (+ pos (length text))
+          when (and (<= end (length buf)) (string= text buf :start2 pos :end2 end))
+            do (dotimes (i (length text)) (tl-advance l))
+               (return (cons tag nil)))))
+
+(defparameter +turtle-case-insensitive-keywords+
+  '(("PREFIX" . (:prefix-decl . :sparql))
+    ("BASE" . (:base-decl . :sparql))
+    ;; RDF 1.2's VERSION, as case-insensitive as PREFIX and BASE (rdf12
+    ;; turtle12-version-08: `version "1.2"') (internal record of 2026-12-08)
+    ("VERSION" . (:version-decl . :sparql))
+    ("GRAPH" . (:graph-kw . nil)))
+  "The keywords Turtle and TriG match case-insensitively (Turtle 1.1 §6's
+   SPARQL-style PREFIX / BASE), each with its token.")
+
+(defun tl-read-case-insensitive-keyword (l)
+  "The token of the +TURTLE-CASE-INSENSITIVE-KEYWORDS+ entry L is at,
+   consumed; NIL, L not advanced, when it is at none."
+  (loop for (word . token) in +turtle-case-insensitive-keywords+
+        when (tl-match-keyword l word :case-insensitive t)
+          return token))
+
 ;;; ===================================================================
 ;;; Tokenizer — produces tagged tokens
 ;;; ===================================================================
@@ -193,6 +231,7 @@
 ;;;   :double       numeric double literal
 ;;;   :prefix-decl  @prefix or PREFIX directive starts
 ;;;   :base-decl    @base or BASE directive starts
+;;;   :version-decl @version or VERSION directive starts (RDF 1.2; internal record of 2026-12-08)
 ;;;   :semi         ;
 ;;;   :comma        ,
 ;;;   :dot          .
@@ -215,6 +254,8 @@
       ((eql ch #\;) (tl-advance l) '(:semi . nil))
       ((eql ch #\[) (tl-advance l) '(:anon-open . nil))
       ((eql ch #\]) (tl-advance l) '(:anon-close . nil))
+      ;; RDF 1.2 Turtle / TriG's delimiters (internal record of 2026-12-07)
+      ((tl-read-turtle-12-delimiter l))
       ((eql ch #\() (tl-advance l) '(:coll-open . nil))
       ((eql ch #\)) (tl-advance l) '(:coll-close . nil))
       ;; ^^
@@ -241,10 +282,9 @@
                 (let ((nx (tl-peek l 1)))
                   (and nx (digit-char-p nx)))))
        (tl-read-numeric l))
-      ;; SPARQL-style PREFIX / BASE keywords (case-insensitive per
-      ;; Turtle 1.1 §6).
-      ((tl-match-keyword l "PREFIX" :case-insensitive t) '(:prefix-decl . :sparql))
-      ((tl-match-keyword l "BASE" :case-insensitive t) '(:base-decl . :sparql))
+      ;; SPARQL-style PREFIX / BASE / VERSION and TriG's GRAPH
+      ;; (TL-READ-CASE-INSENSITIVE-KEYWORD)
+      ((tl-read-case-insensitive-keyword l))
       ;; Reserved 'a' / 'true' / 'false' (only when not followed by
       ;; name-char — we re-check below)
       ((tl-match-keyword l "true") '(:true . nil))
@@ -253,13 +293,23 @@
       ;; Otherwise: prefixed name (prefix:local) or local alone
       (t (tl-read-pname l)))))
 
+(defun tl-iri-forbidden-char-p (c)
+  "True for a character IRIREF excludes unescaped: #x00-#x20 and
+   `<>\"{}|^`\\' (spec:turtle#sec-grammar-grammar, the IRIREF production)."
+  (or (<= (char-code c) #x20) (find c "<>\"{}|^`\\")))
+
 (defun tl-read-iri (l)
   "Read <iri> with UCHAR escapes. Returns the IRI string.
 
    Validation per Turtle 1.1 §2.4 IRIREF:
-   - Forbidden unescaped chars: space, controls 0x00-0x20, `<`, `\"`,
-     `{`, `}`, `|`, `^`, `` ` ``, `\\` (except as \\u/\\U escape).
-   - UCHAR codepoints must be valid Unicode (not surrogates 0xD800-0xDFFF)."
+   - Forbidden unescaped chars: space, controls 0x00-0x20, `<', `\"',
+     `{', `}', `|', `^', `` ` '', `\\' (except as \\u/\\U escape).
+   - UCHAR codepoints must be valid Unicode (not surrogates 0xD800-0xDFFF),
+     and must not unescape to one of those forbidden characters: the IRI
+     is the characters \"with the numeric escape sequences unescaped\"
+     (spec:turtle#sec-parsing-terms, its IRIREF row), and rdf11 turtle- and
+     trig-eval-bad-01..03 are TestTurtleNegativeEval / TestTrigNegativeEval
+     for `\\u0020', `\\u003C', `\\u003E' (internal record of 2026-12-08)."
   (tl-advance l)                      ; consume '<'
   (let ((buf (make-string-output-stream)))
     (loop
@@ -268,27 +318,22 @@
       (let ((c (tl-peek l)))
         (cond
           ((eql c #\>) (tl-advance l) (return))
-          ((or (eql c #\Space) (eql c #\Tab)
-               (eql c #\Return) (eql c #\Newline)
-               (eql c #\<) (eql c #\") (eql c #\{) (eql c #\})
-               (eql c #\|) (eql c #\^) (eql c #\`)
-               (< (char-code c) 32))
-           (tl-error l "forbidden unescaped char in IRI: ~A (code ~D)"
-                     c (char-code c)))
           ((eql c #\\)
            (tl-advance l)
-           (let ((esc (tl-peek l)))
-             (tl-advance l)
-             (case esc
-               (#\u (let ((ch (tl-read-hex l 4)))
-                      (when (<= #xD800 (char-code ch) #xDFFF)
-                        (tl-error l "invalid Unicode codepoint in \\u escape: surrogate U+~4,'0X" (char-code ch)))
-                      (write-char ch buf)))
-               (#\U (let ((ch (tl-read-hex l 8)))
-                      (when (<= #xD800 (char-code ch) #xDFFF)
-                        (tl-error l "invalid Unicode codepoint in \\U escape: surrogate U+~4,'0X" (char-code ch)))
-                      (write-char ch buf)))
-               (t (tl-error l "invalid escape \\~A in IRI" esc)))))
+           (let* ((esc (tl-peek l))
+                  (ch (progn (tl-advance l)
+                             (case esc
+                               (#\u (tl-read-hex l 4))
+                               (#\U (tl-read-hex l 8))
+                               (t (tl-error l "invalid escape \\~A in IRI" esc))))))
+             (when (<= #xD800 (char-code ch) #xDFFF)
+               (tl-error l "invalid Unicode codepoint in \\~A escape: surrogate U+~4,'0X" esc (char-code ch)))
+             (when (tl-iri-forbidden-char-p ch)
+               (tl-error l "the escape \\~A in an IRI makes a forbidden char: U+~4,'0X" esc (char-code ch)))
+             (write-char ch buf)))
+          ((tl-iri-forbidden-char-p c)
+           (tl-error l "forbidden unescaped char in IRI: ~A (code ~D)"
+                     c (char-code c)))
           (t (write-char c buf) (tl-advance l)))))
     (get-output-stream-string buf)))
 
@@ -362,29 +407,42 @@
 (defun tl-read-sq-string (l) (tl-read-string-with-delimiter l #\'))
 
 (defun tl-read-at-token (l)
-  "Cursor at '@'. Read either a directive (@prefix, @base) or a
-   language tag."
+  "Cursor at '@'. Read either a directive (@prefix, @base, RDF 1.2's
+   @version) or a language tag. A directive word ends where a language
+   tag's characters end, so `@prefix:<…>' is @prefix then the empty
+   prefix `:' (rdf11 trig-syntax-minimal-whitespace-01; TL-MATCH-KEYWORD,
+   which refuses a following `:' for `a:', read it as the tag `prefix')
+   (internal record of 2026-12-08)."
   (tl-advance l)                      ; consume '@'
-  ;; Check for directive keywords first
-  (cond
-    ((tl-match-keyword l "prefix") '(:prefix-decl . :legacy))
-    ((tl-match-keyword l "base") '(:base-decl . :legacy))
-    (t
-     ;; Language tag per BCP-47: starts with letter, then letters /
-     ;; digits / hyphens.
-     (let ((buf (make-string-output-stream)))
-       (loop while (and (not (tl-eof-p l))
-                        (let ((c (tl-peek l)))
-                          (or (alpha-char-p c)
-                              (digit-char-p c)
-                              (eql c #\-))))
-             do (write-char (tl-advance l) buf))
-       (let ((tag (get-output-stream-string buf)))
-         (when (zerop (length tag))
-           (tl-error l "expected language tag or directive after @"))
-         (unless (alpha-char-p (char tag 0))
-           (tl-error l "invalid language tag (must start with letter): ~A" tag))
-         (cons :lang tag))))))
+  (flet ((directive-p (word)
+           (let ((len (length word)))
+             (when (and (<= (+ (tl-pos l) len) (length (tl-buffer l)))
+                        (string= (tl-buffer l) word
+                                 :start1 (tl-pos l) :end1 (+ (tl-pos l) len))
+                        (let ((next (tl-peek l len)))
+                          (not (and next (or (alphanumericp next) (eql next #\-))))))
+               (dotimes (_ len) (tl-advance l))
+               t))))
+    (cond
+      ((directive-p "prefix") '(:prefix-decl . :legacy))
+      ((directive-p "base") '(:base-decl . :legacy))
+      ((directive-p "version") '(:version-decl . :legacy))
+      (t
+       ;; Language tag per BCP-47: starts with letter, then letters /
+       ;; digits / hyphens.
+       (let ((buf (make-string-output-stream)))
+         (loop while (and (not (tl-eof-p l))
+                          (let ((c (tl-peek l)))
+                            (or (alpha-char-p c)
+                                (digit-char-p c)
+                                (eql c #\-))))
+               do (write-char (tl-advance l) buf))
+         (let ((tag (get-output-stream-string buf)))
+           (when (zerop (length tag))
+             (tl-error l "expected language tag or directive after @"))
+           (unless (alpha-char-p (char tag 0))
+             (tl-error l "invalid language tag (must start with letter): ~A" tag))
+           (cons :lang tag)))))))
 
 (defun tl-read-name (l)
   "Read a BLANK_NODE_LABEL tail per Turtle 1.1 §2.4:
@@ -559,13 +617,23 @@
 ;;;   objectList    := object (',' object)*
 
 (defstruct (turtle-parser (:conc-name tp-))
-  "Parser state."
+  "Parser state. GRAPH is where triples go — the default graph, or in a
+   TriG block the block's named graph; TRIG is true for READ-TRIG, NAMED
+   its named graphs, an alist (name . graph), DEFAULT its default graph,
+   IN-BLOCK true inside `{ … }', where a statement's `.' may be left off
+   before `}' (internal record of 2026-12-07)."
   lexer
   (prefixes nil :type list)
   (base-iri nil :type (or null string))
   (graph nil)
   (peeked nil)          ; pre-lookahead token, or NIL
-  (lookahead nil))      ; second-level lookahead (rare)
+  (lookahead nil)       ; second-level lookahead (rare)
+  (trig nil)
+  (named nil :type list)
+  (default nil)
+  (in-block nil))
+
+; second-level lookahead (rare)
 
 (defun tp-peek-token (p)
   "Peek the next token (cached). Returns (TAG . VALUE)."
@@ -586,14 +654,59 @@
     tok))
 
 (defun tp-parse-document (p)
-  "Walk the document — directive | triples | EOF — until EOF."
+  "Walk the document — directive | triples | EOF — until EOF. A TriG
+   document (TP-TRIG) also has blocks (TP-PARSE-TRIG-STATEMENT)
+   (internal record of 2026-12-07)."
   (loop
     (let ((tok (tp-peek-token p)))
       (case (car tok)
         (:eof (return))
         (:prefix-decl (tp-parse-prefix p (cdr tok)))
         (:base-decl   (tp-parse-base p (cdr tok)))
-        (t (tp-parse-triples p))))))
+        (:version-decl (tp-parse-version p (cdr tok)))
+        (t (if (tp-trig p)
+               (tp-parse-trig-statement p tok)
+               (tp-parse-triples p)))))))
+
+(defun tp-parse-trig-statement (p tok)
+  "One TriG statement that is no directive, TOK its first token: a block
+   `GRAPH label { … }', `label { … }' or `{ … }', or triples. A label is
+   an IRI or a blank node, `[ ]' included (rdf11 trig-kw-graph-07:
+   `GRAPH [] { … }' and `[] { … }'); after GRAPH it is no
+   blankNodePropertyList (internal record of 2026-12-07, internal record of 2026-12-08)."
+  (case (car tok)
+    (:graph-kw
+     (tp-consume-token p)
+     (tp-parse-trig-block p (if (eq (car (tp-peek-token p)) :anon-open)
+                                (progn (tp-expect p :anon-open)
+                                       (tp-expect p :anon-close)
+                                       (new-blank-node "anon"))
+                                (tp-parse-term p))))
+    (:lbrace (tp-parse-trig-block p nil))
+    ((:iri :pname :bnode)
+     (let ((term (tp-parse-term p)))
+       (if (eq (car (tp-peek-token p)) :lbrace)
+           (tp-parse-trig-block p term)
+           (tp-parse-triples p term))))
+    (:anon-open (tp-parse-trig-anon p))
+    (t (tp-parse-triples p))))
+
+(defun tp-parse-trig-anon (p)
+  "A TriG statement opening `[': `[ ]' labels a block when `{' follows,
+   else it is a subject; `[ p o … ]' is a blankNodePropertyList, always a
+   subject — never a graph name (rdf11 trig-bnodeplist-graph-bad-01:
+   `[:p1 :o1] {:s :p :o}') (internal record of 2026-12-08)."
+  (tp-expect p :anon-open)
+  (let ((b (new-blank-node "anon")))
+    (cond ((eq (car (tp-peek-token p)) :anon-close)
+           (tp-consume-token p)
+           (if (eq (car (tp-peek-token p)) :lbrace)
+               (tp-parse-trig-block p b)
+               (tp-parse-triples p b t)))
+          (t
+           (tp-parse-predicate-object-list p b)
+           (tp-expect p :anon-close)
+           (tp-parse-triples p b t)))))
 
 (defun tp-parse-prefix (p style)
   "Parse @prefix p: <iri> . OR PREFIX p: <iri>"
@@ -632,6 +745,27 @@
               ((null (tp-base-iri p)) new-base)
               ;; Resolve new base reference against current base
               (t (resolve-iri-reference new-base (tp-base-iri p)))))))
+  (when (eq style :legacy) (tp-expect p :dot)))
+
+(defun tp-parse-version (p style)
+  "Parse RDF 1.2's `@version \"1.2\" .' OR `VERSION \"1.2\"': the version
+   is one string in single or double quotes — not a long string, a
+   number or a tagged or typed literal (rdf12 rdf-turtle/syntax
+   turtle12-version-bad-01..06) — whose value is not checked (-05
+   `1.2-basic', -08 `abc'), and it makes no triple. Read off the rdf12
+   manifest's cases (internal record of 2026-12-08); the draft, tracked since internal record of 2026-12-08, is
+   spec:rdf12-turtle#sec-version “Version Announcement”."
+  (tp-consume-token p)                ; consume :version-decl
+  (let ((l (tp-lexer p)))
+    (tl-skip-whitespace-and-comments l)
+    (let ((q (tl-peek l)))
+      (unless (member q '(#\" #\'))
+        (tl-error l "VERSION takes a quoted string"))
+      (when (and (eql (tl-peek l 1) q) (eql (tl-peek l 2) q))
+        (tl-error l "VERSION takes a short string, not a long one"))))
+  (tp-expect p :string)
+  (when (member (car (tp-peek-token p)) '(:lang :datatype))
+    (tl-error (tp-lexer p) "VERSION takes a string, not a tagged or typed literal"))
   (when (eq style :legacy) (tp-expect p :dot)))
 
 (defun tp-resolve-pname (p prefix local)
@@ -845,7 +979,7 @@
                                    (char= c #\-)
                                    (char= c #\.)))))))))
 
-(defun tp-parse-triples (p)
+(defun tp-parse-triples (p &optional (subject nil subject-p) subject-bnpl-p)
   "Parse one triples-statement: subject + predicate-object-list,
    or [ ... ] form. Terminates on ' .'.
 
@@ -859,28 +993,46 @@
                | blankNodePropertyList predicateObjectList?
    The predicateObjectList is OPTIONAL when the subject is a BNPL
    (because the BNPL itself already produces triples), REQUIRED
-   otherwise — the N3-style `:x .` is a negative-syntax test."
+   otherwise — the N3-style `:x .` is a negative-syntax test.
+
+   RDF 1.2 (internal record of 2026-12-07): a reified triple `<< s p o >>' is a subject whose
+   predicateObjectList is optional, as a BNPL's (turtle12-syntax-basic-04:
+   `<<:s :p :o>> .'); a triple term `<<( … )>>' is no subject
+   (nt-ttl12-bad-syntax-05). SUBJECT, when given, is a subject TP-PARSE-
+   DOCUMENT read already (a TriG label that opened no block), SUBJECT-BNPL-P
+   true when it was a `[ … ]' (internal record of 2026-12-08). Inside a TriG block the closing
+   `.' may be left off before `}'."
   (let* ((tok (tp-peek-token p))
          ;; §2.4 @subject-must-be-iri-or-bnode — subject must be IRI / pname / bnode / collection /
          ;; blankNodePropertyList. Literals (strings, numerics,
          ;; booleans) are NOT valid subjects per the RDF data model.
-         (_ (when (member (car tok) '(:string :integer :decimal
-                                      :double :true :false))
+         (_ (when (and (not subject-p)
+                       (member (car tok) '(:string :integer :decimal
+                                           :double :true :false)))
               (tl-error (tp-lexer p)
                         "literal as subject is not allowed in Turtle (got ~A)"
                         (car tok))))
-         (subject-is-bnpl (eq (car tok) :anon-open))
+         (__ (when (and (not subject-p) (eq (car tok) :tt-open))
+               (tl-error (tp-lexer p) "a triple term is no subject")))
+         (subject-is-bnpl (if subject-p
+                              subject-bnpl-p
+                              (member (car tok) '(:anon-open :rt-open))))
          (subject (cond
+                    (subject-p subject)
                     ((eq (car tok) :anon-open)
                      (tp-parse-anon-bnode p))
+                    ((eq (car tok) :rt-open)
+                     (tp-parse-reified-triple p))
                     ((eq (car tok) :coll-open)
                      (tp-parse-collection p))
                     (t (tp-parse-term p)))))
-    (declare (ignore _))
+    (declare (ignore _ __))
     (tp-parse-predicate-object-list
      p subject
      :require-at-least-one (not subject-is-bnpl))
-    (tp-expect p :dot)))
+    (if (and (tp-in-block p) (eq (car (tp-peek-token p)) :rbrace))
+        nil
+        (tp-expect p :dot))))
 
 (defun tp-parse-predicate-object-list (p subject &key (require-at-least-one t))
   "predObjectList ::= verb objectList (';' (verb objectList)?)*
@@ -900,7 +1052,7 @@
   (let ((count 0))
     (loop
       (let ((tok (tp-peek-token p)))
-        (when (member (car tok) '(:dot :anon-close :coll-close :eof))
+        (when (member (car tok) '(:dot :anon-close :coll-close :eof :ann-close :rbrace))
           (when (and require-at-least-one (zerop count))
             (tl-error (tp-lexer p)
                       "expected at least one predicate-object pair after subject, got ~A"
@@ -918,14 +1070,18 @@
                    do (tp-consume-token p))
              ;; Trailing semicolons + termination allowed.
              (let ((nxt (tp-peek-token p)))
-               (when (member (car nxt) '(:dot :anon-close :coll-close :eof))
+               (when (member (car nxt) '(:dot :anon-close :coll-close :eof :ann-close :rbrace))
                  (return))))
             (t (return))))))))
 
 (defun tp-parse-object-list (p subject predicate)
+  "objectList ::= object annotation? (',' object annotation?)* — the
+   annotation RDF 1.2's (TP-PARSE-ANNOTATION, internal record of 2026-12-07)."
   (loop
     (let ((object (tp-parse-object p)))
-      (graph-add-triple (tp-graph p) subject predicate object))
+      (graph-add-triple (tp-graph p) subject predicate object)
+      (when (member (car (tp-peek-token p)) '(:tilde :ann-open))
+        (tp-parse-annotation p subject predicate object)))
     (let ((tok (tp-peek-token p)))
       (case (car tok)
         (:comma (tp-consume-token p))
@@ -949,6 +1105,9 @@
     (case (car tok)
       (:anon-open (tp-parse-anon-bnode p))
       (:coll-open (tp-parse-collection p))
+      ;; RDF 1.2 (internal record of 2026-12-07)
+      (:tt-open (tp-parse-triple-term p))
+      (:rt-open (tp-parse-reified-triple p))
       (t (tp-parse-term p)))))
 
 (defun tp-parse-term (p)
@@ -983,13 +1142,20 @@
    for trailing @lang or ^^datatype. Otherwise plain literal."
   (let ((tok (tp-peek-token p)))
     (case (car tok)
+      ;; the tag and its base direction, `@en--ltr', by the readers' one
+      ;; rule; rdf:langString / rdf:dirLangString only with a tag (internal record of 2026-12-08)
       (:lang
        (tp-consume-token p)
-       (lang-literal lex (cdr tok)))
+       (multiple-value-bind (language direction)
+           (handler-case (split-lang-dir (cdr tok))
+             (rdf-error (e) (tl-error (turtle-parser-lexer p) "~A" (rdf-error-message e))))
+         (lang-literal lex language direction)))
       (:datatype
        (tp-consume-token p)              ; consume ^^
        (let ((dt (tp-parse-term p)))
-         (typed-literal lex dt)))
+         (typed-literal lex (handler-case (check-literal-datatype dt)
+                              (rdf-error (e)
+                                (tl-error (turtle-parser-lexer p) "~A" (rdf-error-message e)))))))
       (t (plain-literal lex)))))
 
 (defun tp-parse-anon-bnode (p)
@@ -1028,6 +1194,137 @@
                     (graph-add-triple (tp-graph p) node rest-iri next-rest))
            (first nodes)))))))
 
+(defun tp-parse-tt-node (p role kind)
+  "One end of a triple term (KIND :triple-term) or a reified triple (KIND
+   :reified), ROLE :subject or :object: an iri, a blank node (`_:b' or the
+   empty `[]'), and as an :object a literal or a triple term; a reified
+   triple's ends may also be reified triples. Never a collection or a
+   blank-node property list (turtle12-syntax-bad-06, -07), a literal
+   subject (-02, nt-ttl12-bad-syntax-02, -07), or a triple-term subject.
+   The authority is the W3C rdf12 rdf-turtle syntax manifest (internal record of 2026-12-07)
+   and the draft, tracked since internal record of 2026-12-08:
+   spec:rdf12-turtle#triple-terms “Triple Terms”,
+   spec:rdf12-turtle#reifying-triples “Reifying Triples”."
+  (let ((tok (tp-peek-token p)))
+    (case (car tok)
+      (:anon-open
+       (tp-consume-token p)
+       (unless (eq (car (tp-peek-token p)) :anon-close)
+         (tl-error (tp-lexer p) "a triple term's ~(~A~) is no blank-node property list" role))
+       (tp-consume-token p)
+       (new-blank-node "anon"))
+      (:tt-open
+       (when (eq role :subject)
+         (tl-error (tp-lexer p) "a triple term is no subject of a triple term"))
+       (tp-parse-triple-term p))
+      (:rt-open
+       (when (eq kind :triple-term)
+         (tl-error (tp-lexer p) "a reified triple is no part of a triple term"))
+       (tp-parse-reified-triple p))
+      ((:coll-open :graph-kw :lbrace)
+       (tl-error (tp-lexer p) "a triple term's ~(~A~) is no ~(~A~)" role (car tok)))
+      (t
+       (when (and (eq role :subject)
+                  (member (car tok) '(:string :integer :decimal :double :true :false)))
+         (tl-error (tp-lexer p) "a literal is no subject of a triple term"))
+       (tp-parse-term p)))))
+
+(defun tp-parse-triple-term (p)
+  "`<<( s p o )>>' — the RDF 1.2 triple term, an RDF:TRIPLE in term
+   position (internal record of 2026-12-07). Its predicate is an IRI or `a' (TP-PARSE-VERB
+   refuses a literal or blank node, nt-ttl12-bad-syntax-03, -04)."
+  (tp-expect p :tt-open)
+  (let* ((s (tp-parse-tt-node p :subject :triple-term))
+         (v (tp-parse-verb p))
+         (o (tp-parse-tt-node p :object :triple-term)))
+    (tp-expect p :tt-close)
+    (make-triple :subject s :predicate v :object o)))
+
+(defun tp-parse-reifier (p)
+  "After `~': the reifier, an iri or a blank node; `~' followed by neither
+   is a fresh blank node (turtle12-annotation-6: `:s :p :o ~ .')
+   (internal record of 2026-12-07)."
+  (let ((tok (tp-peek-token p)))
+    (case (car tok)
+      ((:iri :pname :bnode) (tp-parse-term p))
+      (:anon-open
+       (tp-consume-token p)
+       (tp-expect p :anon-close)
+       (new-blank-node "anon"))
+      (t (new-blank-node "anon")))))
+
+(defun tp-parse-reified-triple (p)
+  "`<< s p o [~ r] >>' — stands for its reifier R (the one `~' names, else
+   a fresh blank node) and adds R rdf:reifies <<( s p o )>> to the graph;
+   the triple s p o itself is not asserted (internal record of 2026-12-07)."
+  (tp-expect p :rt-open)
+  (let* ((s (tp-parse-tt-node p :subject :reified))
+         (v (tp-parse-verb p))
+         (o (tp-parse-tt-node p :object :reified))
+         (r (cond ((eq (car (tp-peek-token p)) :tilde)
+                   (tp-consume-token p)
+                   (tp-parse-reifier p))
+                  (t (new-blank-node "anon")))))
+    (tp-expect p :rt-close)
+    (graph-add-triple (tp-graph p) r (concatenate 'string +rdf-namespace+ "reifies")
+                      (make-triple :subject s :predicate v :object o))
+    r))
+
+(defun tp-parse-annotation (p subject predicate object)
+  "After an object: RDF 1.2's annotation, any run of reifiers `~ r' and
+   blocks `{| … |}' on the triple SUBJECT PREDICATE OBJECT (asserted
+   already). Each reifier adds r rdf:reifies <<( s p o )>>; a block is the
+   non-empty property list (turtle12-syntax-bad-ann-1) of the reifier named
+   just before it, or of a fresh blank node when none was or the one named
+   had its block already (the rdf12 rdf-turtle eval manifest's `Different
+   annotations have different default identifiers') (internal record of 2026-12-07)."
+  (let ((open-reifier nil)
+        (tt (make-triple :subject subject :predicate predicate :object object)))
+    (flet ((reify (r)
+             (graph-add-triple (tp-graph p) r
+                               (concatenate 'string +rdf-namespace+ "reifies") tt)
+             r))
+      (loop
+        (let ((tok (tp-peek-token p)))
+          (case (car tok)
+            (:tilde
+             (tp-consume-token p)
+             (setf open-reifier (reify (tp-parse-reifier p))))
+            (:ann-open
+             (tp-consume-token p)
+             (let ((r (or open-reifier (reify (new-blank-node "anon")))))
+               (setf open-reifier nil)
+               (tp-parse-predicate-object-list p r)
+               (tp-expect p :ann-close)))
+            (t (return))))))))
+
+(defun tp-parse-trig-block (p label)
+  "A TriG block `{ triples … }' after its LABEL (an IRI string or a blank
+   node; NIL for the default graph's `{ … }'): its triples go to the named
+   graph LABEL names (made on first use; a blank-node label is keyed
+   `_:label'), the statements inside it separated by `.', which the last
+   may leave off (internal record of 2026-12-07)."
+  (tp-expect p :lbrace)
+  (let* ((key (cond ((null label) nil)
+                    ((stringp label) label)
+                    ((blank-node-p label) (concatenate 'string "_:" (blank-node-label label)))
+                    (t (tl-error (tp-lexer p) "a graph name is an IRI or a blank node, got ~S" label))))
+         (graph (cond ((null key) (tp-default p))
+                      ((cdr (assoc key (tp-named p) :test #'string=)))
+                      (t (let ((g (make-graph nil)))
+                           (setf (tp-named p) (append (tp-named p) (list (cons key g))))
+                           g)))))
+    (setf (tp-graph p) graph
+          (tp-in-block p) t)
+    (loop
+      (let ((tok (tp-peek-token p)))
+        (case (car tok)
+          (:rbrace (tp-consume-token p) (return))
+          (:eof (tl-error (tp-lexer p) "a TriG block is not closed"))
+          (t (tp-parse-triples p)))))
+    (setf (tp-graph p) (tp-default p)
+          (tp-in-block p) nil)))
+
 ;;; ===================================================================
 ;;; Public API — parser
 ;;; ===================================================================
@@ -1048,6 +1345,26 @@
   "Parse Turtle from a string. Returns a graph."
   (with-input-from-string (s str)
     (read-turtle s :base-iri base-iri)))
+
+(defun read-trig (stream &key base-iri)
+  "Parse TriG from STREAM — Turtle's statements, at the top level into the
+   default graph, and blocks `GRAPH g { … }', `g { … }' and `{ … }'
+   (TP-PARSE-TRIG-BLOCK). Returns a DATASET whose named graphs are in
+   document order. Read as far as the sparql12 eval-triple-terms data and
+   results need it (data-4.trig, data-6.trig, update-result-*.trig;
+   internal record of 2026-12-07): no TriG test manifest is run here."
+  (let* ((buffer (with-output-to-string (out)
+                   (loop for ch = (read-char stream nil nil)
+                         while ch do (write-char ch out))))
+         (default (make-graph nil))
+         (parser (make-turtle-parser
+                  :lexer (make-turtle-lexer :buffer buffer)
+                  :base-iri base-iri
+                  :graph default
+                  :default default
+                  :trig t)))
+    (tp-parse-document parser)
+    (make-dataset :default-graph default :named-graphs (tp-named parser))))
 
 ;;; ===================================================================
 ;;; Serializer
@@ -1095,7 +1412,7 @@
      (write-char #\" stream)
      (cond
        ((literal-language term)
-        (format stream "@~A" (literal-language term)))
+        (format stream "@~A~@[--~A~]" (literal-language term) (literal-direction term)))
        ((not (string= (literal-datatype term) +xsd-string+))
         (format stream "^^")
         (emit-turtle-iri (literal-datatype term) prefix-map stream))))

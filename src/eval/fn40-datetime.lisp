@@ -372,7 +372,7 @@
    October 2026 $value is xs:integer, `allowing instants before 1970' (`A
    negative value denotes an instant before 1970-01-01T00:00:00Z'); it was
    xs:nonNegativeInteger, and a negative value XPTY0004, until then
-   (internal record plan-0080 S3). The date is %CIVIL-FROM-UNIX-DAYS's, on the proleptic
+   (internal record of 2026-11-04 S3). The date is %CIVIL-FROM-UNIX-DAYS's, on the proleptic
    Gregorian calendar xs:dateTime is defined on, so neither direction has
    a floor: DECODE-UNIVERSAL-TIME takes no instant before 1900."
   (let* ((item (%fn40-single value "fn:unix-dateTime"))

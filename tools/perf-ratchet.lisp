@@ -95,6 +95,17 @@
    behavioural cell. Counting the measurements is what makes it
    falsifiable.")
 
+(defun %now-ms ()
+  "Milliseconds on CLOCK_MONOTONIC, as a double, to the nanosecond the clock
+   gives — what %MS reads (internal record of 2026-12-07, decision of 2026-12-07), as xt-speedo's TIMED
+   does since internal record of 2026-12-06. NOT GET-INTERNAL-REAL-TIME: on Linux SBCL 2.6.9
+   reads that from a coarse clock, and on the x86-64 Linux machine (2026-12-07) all 200 of %MS's
+   readings of a sub-millisecond thunk fell on its 4.009 ms grid (0.0 or
+   about 4.0). Only :WALL-CLOCK hand comparisons read %MS; the verdict reads
+   instructions retired (*RATIO-METHOD*)."
+  (multiple-value-bind (sec nsec) (sb-unix:clock-gettime sb-unix:clock-monotonic)
+    (+ (* sec 1000d0) (/ nsec 1d6))))
+
 (defun %ms (thunk &optional (repeats 5))
   "Best-of-REPEATS wall time in ms, each repeat started from a freshly
    collected heap. BEST, not mean: the fastest run is the one least
@@ -109,18 +120,19 @@
    Starting every repeat from a collected heap removes the inherited
    state; five repeats instead of three narrow the best further."
   (incf *ms-calls*)
-  (let ((best most-positive-fixnum))
+  (let ((best most-positive-double-float))
     (dotimes (i repeats)
       (sb-ext:gc :full t)
       ;; Sampled INSIDE the timed window, so it is the collector's share
       ;; of the measurement itself — the explicit full GC above happens
       ;; before t0 and is deliberately excluded, which is the whole
-      ;; point of doing it there.
-      (let ((t0 (get-internal-real-time))
+      ;; point of doing it there. The clock is CLOCK_MONOTONIC (%NOW-MS;
+      ;; internal record of 2026-12-07): GET-INTERNAL-REAL-TIME steps by 4 ms on Linux.
+      (let ((t0 (%now-ms))
             (g0 sb-ext:*gc-run-time*)
             (b0 (sb-ext:get-bytes-consed)))
         (funcall thunk)
-        (let ((elapsed (- (get-internal-real-time) t0)))
+        (let ((elapsed (- (%now-ms) t0)))
           (when (< elapsed best)
             (setf best elapsed
                   *ms-gc-ms* (/ (* 1000d0 (- sb-ext:*gc-run-time* g0))
@@ -145,10 +157,12 @@
     ;; change cost 2.9%' and `it was already failing' — were artefacts
     ;; of the rounding.
     ;;
-    ;; A double costs nothing here (the timer's own resolution is
-    ;; microseconds: INTERNAL-TIME-UNITS-PER-SECOND is 1,000,000) and
-    ;; takes the denominator's granularity from 5.6% to ~0.005%.
-    (/ (* 1000d0 best) internal-time-units-per-second)))
+    ;; A double costs nothing here and takes the denominator's
+    ;; granularity from 5.6% to ~0.005% — where the clock under it is
+    ;; fine. INTERNAL-TIME-UNITS-PER-SECOND is 1,000,000, but on Linux
+    ;; GET-INTERNAL-REAL-TIME advanced in 4,009 us steps (internal record of 2026-12-06,
+    ;; internal record of 2026-12-07), so BEST is read from CLOCK_MONOTONIC, already in ms.
+    best))
 
 (defparameter *ratio-method* :instructions
   "WHAT A RATIO IS MADE OF, and the ONE seam for that choice: every reading
@@ -405,31 +419,31 @@
     ;; approved re-recording for this switch-over only). EVERY ceiling in
     ;; this table, *XSLT-CASES* and *SCAN-CASES* is now *HEADROOM* x its
     ;; *RATCHET-BASELINES* entry, and the baseline is the TOP reading over
-    ;; twenty readings in four image states on the M4 Max at cf912ba3
+    ;; twenty readings in four image states on the Apple M4 Max machine at cf912ba3
     ;; (impl loaded, as in the gate): ten fresh images, three after two
     ;; suites, the same three with 1.5 GB live, and one after the whole
     ;; afl shard. The notes below are the history of the wall-clock
     ;; ceilings each row had before; their numbers are on the other scale.
     ;;
-    ;; ▶▶ RE-RECORDED 2026-11-10 (decision 117, i75), the same way at
-    ;; 5e729c79 on the M4 Max: the ceilings of var-for, var-let-for,
+    ;; ▶▶ RE-RECORDED 2026-11-10 (decision of 2026-11-10, i75), the same way at
+    ;; 5e729c79 on the Apple M4 Max machine: the ceilings of var-for, var-let-for,
     ;; format-number, fn-string, fn-strings and fn-numeric, each LOWERED with
     ;; its baseline (see *RATCHET-BASELINES*). Before: 2.2180 3.2896 2.9854
     ;; 3.5537 7.2567 3.0460.
     ;;
-    ;; ▶▶ RE-RECORDED 2026-11-27 (decision 998, internal record plan-0593), the same way at
-    ;; 17ac39fd (play/i344) on the M4 Max: the ceilings of var-for and
+    ;; ▶▶ RE-RECORDED 2026-11-27 (decision of 2026-11-27, internal record of 2026-11-27), the same way at
+    ;; 17ac39fd (play/i344) on the Apple M4 Max machine: the ceilings of var-for and
     ;; var-let-for here and of xslt-vars and xslt-params in *XSLT-CASES*,
-    ;; each LOWERED with its baseline (see *RATCHET-BASELINES*). internal record plan-0576's
+    ;; each LOWERED with its baseline (see *RATCHET-BASELINES*). internal record of 2026-11-26's
     ;; repair (inline DOM:ITEM-NODE-P before NODE-P's dispatch on an atomic
     ;; operand) made all four cheaper, so each was advised `tighten *CASES*'
     ;; and the guard's +5% probe on var-for read GREEN. Before: 2.1635 3.2662
     ;; 3.0894 5.3799.
     ;;
-    ;; ▶▶ RE-RECORDED 2026-11-28 (decision 1024, internal record plan-0607), the same way at
-    ;; 64120a48 (i349 + the record) on the M4 Max: the ceilings of
+    ;; ▶▶ RE-RECORDED 2026-11-28 (decision of 2026-11-28, internal record of 2026-11-28), the same way at
+    ;; 64120a48 (i349 + the record) on the Apple M4 Max machine: the ceilings of
     ;; format-number, fn-string, fn-strings and fn-numeric, each LOWERED with
-    ;; its baseline (see *RATCHET-BASELINES*). internal record plan-0598's repairs (a static
+    ;; its baseline (see *RATCHET-BASELINES*). internal record of 2026-11-27's repairs (a static
     ;; call site keeps F&O's declared argument plans; a string argument skips
     ;; NODE-P) made every built-in call cheaper, and the four rows read 2.1-
     ;; 4.3% under their i345 values at the gate. Before: 2.8355 3.4195
@@ -442,27 +456,34 @@
     ;; before that census, 36.3 after; its FN:SUM decimal scan was fixed in
     ;; the same change as this re-baseline (35.4 ms). The ~3.6% that
     ;; remains is unattributed without a profiler, and is what this absorbs.
-    ;; Baseline = the worst gate reading (integ-lu, 2.31x on the M4 / 1.070),
+    ;; Baseline = the worst gate reading (integ-lu, 2.31x on the Apple M4 Max machine / 1.070),
     ;; taken BEFORE the fix, so it is conservative; tighten it once two gate
     ;; readings after the fix are in (the drift advisory will say so).
-    ;; ▶▶ RE-RECORDED 2026-12-01 (decision 1167, i381), the same way at
-    ;; 8aad0219 (play/i381: main 66605125 + plans 0656 and 0676) on the M4
+    ;; ▶▶ RE-RECORDED 2026-12-01 (decision of 2026-11-30, i381), the same way at
+    ;; 8aad0219 (play/i381: main 66605125 + plans 0656 and 0676) on the Apple M4 Max machine
     ;; Max: the ceilings of var-for, var-let-for, format-number and
     ;; fn-string here and of as-items and as-calls in *XSLT-CASES*, each
-    ;; LOWERED with its baseline (see *RATCHET-BASELINES*). internal record plan-0656's
+    ;; LOWERED with its baseline (see *RATCHET-BASELINES*). internal record of 2026-11-30's
     ;; repairs (a subscript's last-list cell, the as= integer fast path,
-    ;; fn:sum's integer fold) and internal record plan-0676's memo fronts made all six
+    ;; fn:sum's integer fold) and internal record of 2026-11-30's memo fronts made all six
     ;; cheaper, so the i381 gate advised `tighten *CASES*' for each and
     ;; the guard's +5% probe on var-for read GREEN (1.7216 against
     ;; 2.0864). Before: 2.0864 3.0806 2.8221 3.3754 1.3207 1.5841.
-    ;; ▶▶ RE-RECORDED 2026-12-01 (decision 1181, the standing rule; i384):
+    ;; ▶▶ RE-RECORDED 2026-12-01 (decision of 2026-12-01, the standing rule; i384):
     ;; var-for here and xslt-vars and xslt-params in *XSLT-CASES*, LOWERED
-    ;; with their baselines at e00782838 on the M4 Max — internal record plan-0685's
+    ;; with their baselines at e00782838 on the Apple M4 Max machine — internal record of 2026-12-01's
     ;; positional environments and copiers made each 5.2-5.3% cheaper and
     ;; the guard's +5% probe on var-for read GREEN. Before: 1.7795 2.9339
     ;; 5.1876.
-    ("var-for"     1.6859 "sum(for $i in 1 to 300000 return $i + 1)")
-    ("var-let-for" 2.8765 "let $a := 1, $b := 2, $c := 3 return sum(for $i in 1 to 200000 return $a + $b + $c + $i)")
+    ;; ▶▶ RE-RECORDED 2026-12-05 (decision of 2026-12-01, the standing rule; i415):
+    ;; var-for, var-let-for and fn-string here, as-calls in *XSLT-CASES*
+    ;; and scan-tags in *SCAN-CASES*, LOWERED with their baselines at
+    ;; d55aaae76 on the Apple M4 Max machine, twenty readings — each fell more than the
+    ;; 1.8% an image state moves a row (internal record of 2026-12-05's stepped integer range
+    ;; among the causes) and the guard's +5% probe on var-for read GREEN.
+    ;; Before: 1.6859 2.8765 2.6067 1.3989 1.4539.
+    ("var-for"     1.6456 "sum(for $i in 1 to 300000 return $i + 1)")
+    ("var-let-for" 2.7908 "let $a := 1, $b := 2, $c := 3 return sum(for $i in 1 to 200000 return $a + $b + $c + $i)")
     ;; ▶ ADDED 2026-09-17 (narrative literal-hoisting-2026-09) with the
     ;; sub-picture cache: fn:format-number re-parsed its picture on
     ;; every call, 0.55 of a 1.3 µs call. One literal picture against
@@ -554,7 +575,7 @@
     ;; Left at the old ceilings they read below 0.65 of them, which RUN
     ;; reports as UNMEASURED for the whole row set — so lowering them is
     ;; what keeps the other seven rows watched.
-    ("fn-string"   2.6067 "sum(for $i in 1 to 200000 return string-length(string($i)))")
+    ("fn-string"   2.3219 "sum(for $i in 1 to 200000 return string-length(string($i)))")
     ("fn-strings"  6.0536 "count(for $i in 1 to 200000 return upper-case(substring('abcdef', 2, 3)))")
     ;; ▶ RE-BASELINED 2026-10-04 by the numeric-result-types census
     ;; (2.62 -> 3.11, ceiling 3.01 -> 3.58), this row alone. round(1.5) is
@@ -566,7 +587,7 @@
     ;; 5: this row 49.1 -> 59.2 ms; the same loop with `+ 2', with `+ 2.0',
     ;; and abs() alone UNCHANGED within noise; count() instead of sum()
     ;; +8 ms — so the cost is the correct type, not the predicate or
-    ;; fn:sum. Baseline = the GATE reading (num-gate, 3.37x on the M4 /
+    ;; fn:sum. Baseline = the GATE reading (num-gate, 3.37x on the Apple M4 Max machine /
     ;; its factor 1.084), per the 2026-08-31 precedent above; a second
     ;; gate reading moves it to the worse of the two.
     ("fn-numeric"  2.5758 "sum(for $i in 1 to 100000 return abs($i - 50000) + round(1.5))"))
@@ -644,8 +665,8 @@
   ;;
   ;; ▶▶ RE-RECORDED 2026-10-15 under :INSTRUCTIONS — see the head of
   ;; *XPATH-CASES*; the notes in this table are the wall-clock history.
-  ;; ▶▶ RE-RECORDED 2026-11-27, xslt-vars and xslt-params (decision 998,
-  ;; internal record plan-0593) — see the same note at the head of *XPATH-CASES*.
+  ;; ▶▶ RE-RECORDED 2026-11-27, xslt-vars and xslt-params (decision of 2026-11-27,
+  ;; internal record of 2026-11-27) — see the same note at the head of *XPATH-CASES*.
   '(("xslt-vars"   2.7773
      "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:output method='text'/><xsl:variable name='g' select='7'/><xsl:template match='/'><xsl:for-each select='1 to 100000'><xsl:variable name='v' select='. + $g'/><xsl:variable name='w' select='$v * 2'/><xsl:if test='$w mod 50000 = 0'><xsl:value-of select='$w'/></xsl:if></xsl:for-each></xsl:template></xsl:stylesheet>")
     ;; 2026-08-26 (task_c284669e): 30000 -> 150000 iterations, because
@@ -704,7 +725,7 @@
     ;; the 15% headroom the convention asks for and stops the flap.
     ;; *RATCHET-BASELINES* now records 1.47, so the NEXT drift is
     ;; measured from here rather than from a number a week stale.
-    ("as-calls" 1.3989
+    ("as-calls" 1.2672
      "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:f='urn:f'><xsl:output method='text'/><xsl:function name='f:s' as='xs:string'><xsl:param name='i' as='xs:integer'/><xsl:value-of select='$i'/></xsl:function><xsl:template match='/'><xsl:value-of select='count(for $i in 1 to 30000 return f:s($i))'/></xsl:template></xsl:stylesheet>"))
   "(NAME CEILING STYLESHEET) — the XSLT side of the same paths: a
    per-iteration xsl:variable, xsl:param binding through
@@ -733,7 +754,7 @@
   ;; the reference host at 7ac0f539 (2.905 / 2.907 / 2.917), 2026-10-01.
   ;; ▶▶ RE-RECORDED 2026-10-15 under :INSTRUCTIONS — see the head of
   ;; *XPATH-CASES*.
-  '(("scan-tags" 1.4539 %scan-document-tags))
+  '(("scan-tags" 1.2459 %scan-document-tags))
   "(NAME CEILING BUILDER) — the scaffold scanner (SCAFFOLD-PARSE) over the
    document BUILDER makes, built once and parsed under %MS. Added
    2026-10-01 (narrative clause-churn-2026-10): the DTD control split read
@@ -833,7 +854,7 @@
 
    UNDER :INSTRUCTIONS (2026-10-15, afl-sw S2) the blind spot is mostly
    closed by the instrument itself: two images under `taskpolicy -b' on
-   the M4 Max read every row within -0.22% to +0.73% of the P-core
+   the Apple M4 Max machine read every row within -0.22% to +0.73% of the P-core
    median, inside the image-state band *HEADROOM* is sized for, while
    the clock's ratios moved 0.78-1.9x. KEPT, as belt-and-braces: it costs
    a normal gate nothing (it is a single getpriority), and :WALL-CLOCK is
@@ -851,75 +872,80 @@
 
 (defparameter *ratchet-baselines*
   ;; ▶▶ RE-RECORDED 2026-10-15 under :INSTRUCTIONS (afl-sw S2): each is the
-  ;; TOP of twenty readings at cf912ba3 on the M4 Max in four image states
+  ;; TOP of twenty readings at cf912ba3 on the Apple M4 Max machine in four image states
   ;; (ten fresh, three after two suites, the same three with 1.5 GB live,
   ;; one after the afl shard), rounded UP to four decimals. The wall-clock
   ;; baselines before them, and why each was what it was, are in git
   ;; (cf912ba3:tools/perf-ratchet.lisp); the as-calls re-base of 2026-09-08
   ;; on an accepted ~10% regression is the worked example below.
   ;;
-  ;; ▶▶ RE-RECORDED 2026-11-10, SIX ROWS ONLY (decision 117, i75): var-for,
+  ;; ▶▶ RE-RECORDED 2026-11-10, SIX ROWS ONLY (decision of 2026-11-10, i75): var-for,
   ;; var-let-for, format-number, fn-string, fn-strings, fn-numeric — each
-  ;; LOWER, by the same procedure at 5e729c79 on the M4 Max (twenty
+  ;; LOWER, by the same procedure at 5e729c79 on the Apple M4 Max machine (twenty
   ;; readings: ten fresh images, three more fresh, the same three after
-  ;; two suites and with 1.5 GB live, one after the afl shard). internal record plan-0158
+  ;; two suites and with 1.5 GB live, one after the afl shard). internal record of 2026-11-09
   ;; made var-for 2.5% cheaper here, so its old ceiling let the guard's
   ;; +5% probe through. Before: 2.1534 3.1938 2.8984 3.4502 7.0453 2.9573.
   ;; The other five rows are as 2026-10-15 recorded them.
   ;;
-  ;; ▶▶ RE-RECORDED 2026-11-27, FOUR ROWS ONLY (decision 998, internal record plan-0593):
+  ;; ▶▶ RE-RECORDED 2026-11-27, FOUR ROWS ONLY (decision of 2026-11-27, internal record of 2026-11-27):
   ;; var-for, var-let-for, xslt-vars, xslt-params — each LOWER, by the same
-  ;; procedure at 17ac39fd (play/i344) on the M4 Max (twenty readings: ten
+  ;; procedure at 17ac39fd (play/i344) on the Apple M4 Max machine (twenty readings: ten
   ;; fresh images; three more fresh, the same three after two suites and with
   ;; 1.5 GB live; one after the afl shard; internal record docs/investigations/plan-0593/).
-  ;; internal record plan-0576's repair made them 3.6-5.7% cheaper, so the old var-for
+  ;; internal record of 2026-11-26's repair made them 3.6-5.7% cheaper, so the old var-for
   ;; ceiling let the guard's +5% probe through again. Before: 2.1005 3.1711
   ;; 2.9994 5.2232. format-number, fn-string, fn-strings and fn-numeric are
   ;; as 2026-11-10 recorded them, the other three as 2026-10-15.
   ;;
-  ;; ▶▶ RE-RECORDED 2026-11-28, FOUR ROWS ONLY (decision 1024, internal record plan-0607):
+  ;; ▶▶ RE-RECORDED 2026-11-28, FOUR ROWS ONLY (decision of 2026-11-28, internal record of 2026-11-28):
   ;; format-number, fn-string, fn-strings, fn-numeric — each LOWER, by the
-  ;; same procedure at 64120a48 (i349 + the record) on the M4 Max (twenty
+  ;; same procedure at 64120a48 (i349 + the record) on the Apple M4 Max machine (twenty
   ;; readings: one after the afl shard; ten fresh images; three more fresh,
   ;; the same three after two suites and with 1.5 GB live;
-  ;; internal record docs/investigations/plan-0607/). internal record plan-0598's repairs on the call door
+  ;; internal record docs/investigations/plan-0607/). internal record of 2026-11-27's repairs on the call door
   ;; made every built-in call cheaper; each top is a 1.5 GB-live reading, and
   ;; format-number's band (+1.26%) is the widest of the four. Before: 2.7529
   ;; 3.3199 6.4654 2.8161. var-for, var-let-for, xslt-vars and xslt-params
   ;; are as 2026-11-27 recorded them, the other three as 2026-10-15.
   ;;
-  ;; ▶▶ RE-RECORDED 2026-12-01, SIX ROWS ONLY (decision 1167, i381):
+  ;; ▶▶ RE-RECORDED 2026-12-01, SIX ROWS ONLY (decision of 2026-11-30, i381):
   ;; var-for, var-let-for, format-number, fn-string, as-items, as-calls —
-  ;; each LOWER, by the same procedure at 8aad0219 (play/i381) on the M4
+  ;; each LOWER, by the same procedure at 8aad0219 (play/i381) on the Apple M4 Max machine
   ;; Max (twenty readings: ten fresh images; three more fresh, the same
   ;; three after two suites and with 1.5 GB live; one after the afl shard;
-  ;; internal record plan-0607's instruments, the readings kept outside git at
+  ;; internal record of 2026-11-28's instruments, the readings kept outside git at
   ;; ~/play/cl-xml-vocabularies/.state/r1167/readings/). plans 0656 and
   ;; 0676 made them 6.6% to 68% cheaper (as-items most: the as= integer
   ;; fast path), so the old var-for ceiling let the guard's +5% probe
   ;; through. Before: 2.0256 2.9909 2.7399 3.2771 1.2822 1.5380. The
   ;; other five rows are as their notes above recorded them.
   ;;
-  ;; ▶▶ RE-RECORDED 2026-12-01, THREE ROWS (decision 1168, i383):
+  ;; ▶▶ RE-RECORDED 2026-12-01, THREE ROWS (decision of 2026-12-01, i383):
   ;; fn-numeric, fn-strings, scan-tags — each LOWER, by the same procedure
-  ;; at d6cc38bf (play/i383: main 92b92ab4 + internal record plan-0681 + decision 1169) on
-  ;; the M4 Max (twenty readings; readings at
-  ;; ~/play/cl-xml-vocabularies/.state/r1167/readings1168/). internal record plan-0676 made
-  ;; the two call rows cheaper and internal record plan-0680 the parse (scan-tags 2.24 to
+  ;; at d6cc38bf (play/i383: main 92b92ab4 + internal record of 2026-12-01 + decision of 2026-12-01) on
+  ;; the Apple M4 Max machine (twenty readings; readings at
+  ;; ~/play/cl-xml-vocabularies/.state/r1167/readings1168/). internal record of 2026-11-30 made
+  ;; the two call rows cheaper and internal record of 2026-12-01 the parse (scan-tags 2.24 to
   ;; 1.41, 37%, under the 0.65 of its ceiling the ratchet reads as no change
   ;; can cause it). Before: 2.7693 6.4341 2.2443. xslt-vars and xslt-params
   ;; are now the only rows as 2026-11-27 recorded them.
-  '(("as-calls"      1.3582 "2026-12-01")
+  ;; RE-RECORDED 2026-12-05 (decision of 2026-12-01, i415): as-calls, var-for,
+  ;; var-let-for, fn-string and scan-tags at d55aaae76 on the Apple M4 Max machine (twenty
+  ;; readings; readings at ~/play/cl-xml-vocabularies/.state/r1167/readings1415/),
+  ;; each the worst over every image state. Before: 1.3582 1.6368 2.7927
+  ;; 2.5308 1.4116.
+  '(("as-calls"      1.2303 "2026-12-05")
     ("as-items"      0.4096 "2026-12-01")
     ("xslt-params"   4.7729 "2026-12-01")
-    ("var-for"       1.6368 "2026-12-01")
-    ("var-let-for"   2.7927 "2026-12-01")
+    ("var-for"       1.5977 "2026-12-05")
+    ("var-let-for"   2.7095 "2026-12-05")
     ("format-number" 2.5189 "2026-12-01")
-    ("fn-string"     2.5308 "2026-12-01")
+    ("fn-string"     2.2543 "2026-12-05")
     ("fn-strings"    5.8773 "2026-12-01")
     ("fn-numeric"    2.5008 "2026-12-01")
     ("xslt-vars"     2.6964 "2026-12-01")
-    ("scan-tags"     1.4116 "2026-12-01"))
+    ("scan-tags"     1.2096 "2026-12-05"))
   "(NAME BASELINE WHEN) — the ratio each ceiling was sized against, and
    the day it was measured. Under :INSTRUCTIONS since 2026-10-15: the top
    reading over the image states the gate can leave a row in, so a
@@ -1026,7 +1052,7 @@
   ;;
   ;; THE M5 ROW IS A PREDICTION, NOT A MEASUREMENT, and is the one entry
   ;; here that is not: 1.000 because it runs the same arm64 code under the
-  ;; same SBCL 2.6.9. Unverified — no run on the M5 (afl-sw brief). Its
+  ;; same SBCL 2.6.9. Unverified — no run on the Apple M5 Max machine (afl-sw brief). Its
   ;; first gate is the check: a row reading more than the headroom over
   ;; this host's baseline goes RED there, and HOST-READINGS on both hosts
   ;; the same day replaces this row with measured factors.
@@ -1047,8 +1073,8 @@
    WHY THE RATIO METHOD DOES NOT CARRY ACROSS CHIPS. %CALIBRATE is a
    compute-bound integer loop; the cases allocate and chase pointers.
    Measured 2026-09-30, same commit, SBCL 2.6.9 on both, three standalone
-   rounds each (spread <= 2.3%): the M4 Max runs the calibration 7%
-   FASTER than the M5 Max (17.79 vs 19.23 ms) and every case 4-12%
+   rounds each (spread <= 2.3%): the Apple M4 Max machine runs the calibration 7%
+   FASTER than the Apple M5 Max machine Max (17.79 vs 19.23 ms) and every case 4-12%
    SLOWER relative to it. A different microarchitecture moves the
    numerator and the denominator in opposite directions, and the first
    remote gate went RED on two rows of an unchanged tree for exactly that.
@@ -1137,7 +1163,7 @@
 
    WHY AN OWNER (2026-10-17, afl-pg PG1). On WSL2 (Linux x86-64, an Intel
    chip with no row) the guard went 90/8 on a pristine main: RUN answered
-   :UNCOUNTED correctly, and eight guard cells, written on the M4 where the
+   :UNCOUNTED correctly, and eight guard cells, written on the Apple M4 Max machine where the
    counter always answers, asserted a reading RUN had rightly refused to
    take. The ratchet honoured the host; its guard assumed one."
   (cond ((and (eq *ratio-method* :instructions) (null (%instructions-retired)))
@@ -1460,7 +1486,7 @@
              (format t "~&  perf-ratchet: UNMEASURED -- this host's chip (~a) has no row in ~
                         *HOST-FACTORS*, so it was judged against the reference host's ceilings, ~
                         and the ratio method does not carry across chips (measured 2026-09-30: ~
-                        the M4 Max reads 4-12% above the M5 Max on these rows while running ~
+                        the Apple M4 Max machine reads 4-12% above the Apple M5 Max machine Max on these rows while running ~
                         the calibration 7% FASTER). Ratios above are for the record; calibrate ~
                         this host with HOST-READINGS here and on the reference host.~%"
                      (%host-chip))

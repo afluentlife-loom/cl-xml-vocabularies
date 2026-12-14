@@ -27,10 +27,10 @@
 ;;;; xforms-delete". BIND-KEY / REPEAT-KEY is NIL for a node no bind / repeat
 ;;;; addresses; AFTER the item before the new one in its repeat, or NIL. A
 ;;;; :VALUES node is one written, or one a control reads now in place of
-;;;; another, with another value (refresh, decision 458): a target that reads
+;;;; another, with another value (refresh, decision of 2026-11-14): a target that reads
 ;;;; only the feed sees every value a control shows. Likewise :STATES holds,
 ;;;; after the states measured against the baseline, each state a control's
-;;;; new node differs in from its old one (refresh, decision 494).
+;;;; new node differs in from its old one (refresh, decision of 2026-11-15).
 
 (in-package #:cl-xml-vocabularies-xforms)
 
@@ -100,7 +100,7 @@
 
 (defun rebound-states (fm raw measured)
   "MEASURED (STATE-CHANGES) and, after it, each (NODE . MIP) refresh
-   recorded in RAW for a control rebound to another node (decision 494)
+   recorded in RAW for a control rebound to another node (decision of 2026-11-15)
    that MEASURED does not hold, as (BIND-KEY NODE MIP NEW), NEW read now:
    the node's own state may not have moved, so the baseline cannot see it."
   (let ((out (reverse measured)))
@@ -123,25 +123,80 @@
                        ((eq kind :deleted) (dom:change-removed change))
                        (t (list data)))))
 
+;;; ── Batches inside an edit set (internal record of 2026-12-06, decision of 2026-12-05) ────────────
+;;;
+;;; internal record of 2026-12-05's failed-set cell: a form over a change log's document wrote,
+;;; then failed fatally inside the log's set; the log undid the write and
+;;; published nothing, the feed had already delivered it. Inside an open set
+;;; the feed is a VIEW of it (DOM::EDIT-SET-VIEW): each batch closed there is
+;;; held in a FRAME of the innermost set, (SET REVISION BASELINE BATCHES), the
+;;; revision and state baseline as they were before its first batch; the
+;;; frames, FORM-MODEL-HELD, newest first. The outermost set's commit releases
+;;; every frame in order; a rollback drops its frames and every newer one, and
+;;; puts the revision and baseline back. Outside a set a batch is published at
+;;; once, as decisions of 2026-11-15 and 2026-11-16 have it.
+
+(defun hold-batch (fm batch revision baseline)
+  "BATCH, closed inside the open edit set, held in the set's frame; REVISION
+   and BASELINE the feed's before it, kept by a new frame."
+  (let ((set dom::*edit-set*)
+        (frame (first (form-model-held fm))))
+    (unless (and frame (eq (first frame) set))
+      (let ((new (list set revision baseline '())))
+        (push new (form-model-held fm))
+        (dom::edit-set-view (lambda () (release-held fm new)) (lambda () (drop-held fm new)) set)
+        (setf frame new)))
+    (setf (fourth frame) (append (fourth frame) (list batch)))
+    batch))
+
+(defun release-held (fm frame)
+  "The outermost set FRAME is part of has committed: its batches retained and
+   published, in order. NIL when FRAME is no longer held (the model's
+   initialization drops what it closed)."
+  (when (member frame (form-model-held fm) :test #'eq)
+    (setf (form-model-held fm) (remove frame (form-model-held fm) :test #'eq))
+    (dolist (batch (fourth frame))
+      (setf (form-model-batches fm) (append (form-model-batches fm) (list batch)))
+      (publish-batch fm batch))
+    t))
+
+(defun drop-held (fm frame)
+  "FRAME's set has rolled back: its batches and every newer frame's dropped,
+   the feed's revision and state baseline as they were before its first."
+  (let ((tail (member frame (form-model-held fm) :test #'eq)))
+    (when tail
+      (setf (form-model-revision fm) (second frame)
+            (form-model-state-baseline fm) (third frame)
+            (form-model-held fm) (rest tail))
+      t)))
+
 (defun close-batch (fm)
   "End one host operation: the open batch, if anything changed, becomes the
    next revision's ChangeBatch, retained on the feed and published. Its
    values, inserts and deletes are read from the edits' change records
-   (ENTRY-NODES), its states measured against the baseline."
+   (ENTRY-NODES), its states measured against the baseline. Inside an open
+   edit set (DOM::WITH-EDIT-SET) it is HELD, published only when the set
+   commits and dropped when it rolls back (HOLD-BATCH, internal record of 2026-12-06, decision
+   1356): no subscriber is told an edit the set then undoes."
   (let* ((raw (reverse (form-model-batch fm)))
          (states (rebound-states fm raw (state-changes fm))))
     (setf (form-model-batch fm) '())
     (when (or raw states)
-      (let ((batch (list :revision (incf (form-model-revision fm))
+      (let ((revision (form-model-revision fm))
+            (baseline (form-model-state-baseline fm))
+            (batch (list :revision (incf (form-model-revision fm))
                          :values (mapcar (lambda (n) (cons (node-bind-key fm n) n))
                                          (remove-duplicates (entry-nodes raw :value) :from-end t))
                          :states states
                          :inserted (mapcar (lambda (n) (inserted-entry fm n)) (entry-nodes raw :inserted))
                          :deleted (entry-nodes raw :deleted)
                          :rebuilt (and (assoc :rebuilt raw) t))))
-        (setf (form-model-batches fm) (append (form-model-batches fm) (list batch)))
-        (reset-state-baseline fm)
-        (publish-batch fm batch)
+        (if dom::*edit-set*
+            (progn (reset-state-baseline fm)
+                   (hold-batch fm batch revision baseline))
+            (progn (setf (form-model-batches fm) (append (form-model-batches fm) (list batch)))
+                   (reset-state-baseline fm)
+                   (publish-batch fm batch)))
         batch))))
 
 ;;; ── Subscriptions ────────────────────────────────────────────────────

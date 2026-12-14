@@ -1,10 +1,10 @@
-;;;; tools/sbcl-dependence.lisp — the census of every SBCL-specific name
-;;;; src/, tools/ and test/ use, held against the running SBCL (internal record plan-0706,
-;;;; decision 1205).
+;;;; tools/sbcl-dependence.lisp — where the code reaches into SBCL: the census
+;;;; of every SBCL-specific name src/, tools/ and test/ use, held against the
+;;;; running SBCL (internal record of 2026-12-02, decision of 2026-12-02), and its door, QUERY (internal record of 2026-12-07).
 ;;;;
 ;;;; WHY. The release is pinned to SBCL 2.6.9 because the code reaches past
 ;;;; SBCL's exported extensions into names SBCL does not promise to keep
-;;;; (README). Until internal record plan-0706 the only record of which names was the code
+;;;; (README). Until internal record of 2026-12-02 the only record of which names was the code
 ;;;; itself, and an upgrade that dropped one showed only as a READ error in
 ;;;; the file that names it and as the suites behind that file going missing
 ;;;; (i389: eight suites, for one symbol arm64's SB-VM does not have). The
@@ -36,13 +36,31 @@
 ;;;; and the census is remade, after a change to the trees' SBCL names, by
 ;;;;
 ;;;;   (cl-xml-vocabularies/sbcl-dependence:regenerate)   ; data + docs
+;;;;
+;;;; THE DOOR (internal record of 2026-12-07, decision of 2026-12-07): every entry is filed under one
+;;;; concern (what the engine reaches into SBCL for: +CONCERNS+), records
+;;;; the sites that reach it through a facade wrapper (:THROUGH), and is
+;;;; answered by QUERY; docs/sbcl-dependence.md opens with the summary by
+;;;; concern and the compatibility matrix, the :CHECKED history CHECK
+;;;; appends a record to (RECORD-CHECK) for each SBCL version and platform.
+;;;;
+;;;; Usage (any SBCL; nothing of the engine is needed):
+;;;;   (load "tools/sbcl-dependence.lisp")
+;;;;   (sbcl-dependence:query :concern :memory :stream t)   ; by concern
+;;;;   (sbcl-dependence:query :file "src/dom/scaffold.lisp") ; what a file reaches
+;;;;   (sbcl-dependence:query :tier :internal)              ; or :name "%SHRINK-VECTOR", :facade t
+;;;;   (sbcl-dependence:concerns)                           ; the concerns, with what each covers
+;;;;   (sbcl-dependence:rule-ledger)                        ; src/ sites outside the SBCL backend (decision of 2026-12-09)
+;;;;   (sbcl-dependence:check :exit nil)                    ; this SBCL against the census, recorded
 
 (defpackage #:cl-xml-vocabularies/sbcl-dependence
   (:use #:cl)
+  (:nicknames #:sbcl-dependence)
   (:export #:scan #:scan-text #:read-census #:regenerate #:render
            #:image-verdicts #:version-verdict #:freshness-verdicts
-           #:move-verdicts #:render-verdict #:planted-verdicts
-           #:cells #:check #:preflight #:*root*))
+           #:move-verdicts #:facade-verdicts #:render-verdict #:planted-verdicts
+           #:architecture-verdicts #:concerns #:query #:record-check #:check-record
+           #:cells #:check #:preflight #:*root* #:rule-ledger))
 
 (in-package #:cl-xml-vocabularies/sbcl-dependence)
 
@@ -87,6 +105,70 @@
          :contrib)
         (t :internal)))
 
+(defparameter +concerns+
+  '((:memory "memory and the collector"
+     "how much the heap holds and what a collection keeps or frees: trimming in place, weak references, finalizers, the heap's use, its epoch and its measurement")
+    (:storage "raw array storage"
+     "an array's storage read or written directly, past the standard accessors: data vectors, fill pointers, machine words, NEON lanes")
+    (:numbers "numbers and float bits"
+     "IEEE float bits and infinities, the floating-point modes, ratios without a GCD, log10")
+    (:control-stack "the control stack"
+     "the stack pointer and the thread's stack bounds, for the headroom check that refuses a deep path before it overflows")
+    (:introspection "introspection, debugging and coverage"
+     "what the code graph, the type graph and the tests ask of compiled code: callers and callees, code objects, frames, wrappers, the MOP, coverage")
+    (:compiler "compiler and structure internals"
+     "the compiler's global database and its warnings, and defstruct's descriptions of a structure's slots")
+    (:reader "the reader and packages"
+     "the reader's backquote and interning, package locks and local nicknames")
+    (:text "text: Unicode, encodings, streams and digests"
+     "Unicode properties and case mapping, external formats and their decoding errors, Gray streams, MD5")
+    (:foreign "foreign calls and raw pointers"
+     "calling C (sb-alien), system-area pointers, pinning a vector while its address is in use")
+    (:os "files, environment, clocks and sockets"
+     "the operating system short of processes: system calls on files, the environment, errno, descriptors, clocks, sockets")
+    (:processes "processes, signals and the command line"
+     "child processes, fork and wait, SIGCHLD, the command line, exiting")
+    (:threads "threads, locks, atomics and time bounds"
+     "threads, mutexes, semaphores, mailboxes, atomic counters, synchronized tables, timeouts and deadlines")
+    (:language "language extensions"
+     "extensions to the language itself: declarations, hash-table tests, a random state's seed, CLOS's conditions"))
+  "The concerns a census entry is filed under, in the order the summary
+   renders them: (KEY TITLE TEXT). A concern is what the engine reaches into
+   SBCL FOR (internal record of 2026-12-07, decision of 2026-12-07), read off the entry's :PURPOSE — not
+   which part of SBCL explains what the name touches, which is the
+   architecture guide's part 6 (+CONCERN-PLACEMENTS+ reconciles the two).
+   Every entry carries one :CONCERN, a hand field like :PURPOSE.")
+
+(defun concerns ()
+  "The concerns, (KEY TITLE TEXT) each, in their order (+CONCERNS+)."
+  +concerns+)
+
+(defun concern-title (concern)
+  "CONCERN's title, or NIL when it is no declared concern."
+  (second (assoc concern +concerns+)))
+
+(defparameter +concern-placements+
+  '((:memory 2 3) (:storage 1) (:numbers 1 5) (:control-stack 2 5)
+    (:introspection 1 :debugger) (:compiler 1 4) (:reader :reader-printer)
+    (:text :reader-printer) (:foreign 2 :operating-system) (:os :operating-system)
+    (:processes :operating-system) (:threads :operating-system) (:language :clos))
+  "The reconciliation with the architecture guide's part 6
+   (data/sbcl-architecture-anchors.sexp's :ENGINE-NAMES): per concern, the
+   placements its internal names have there — a part 1-5 of the guide, or
+   the class outside it (:DEBUGGER :OPERATING-SYSTEM :READER-PRINTER :CLOS).
+   A name whose concern and placement this does not pair is one of
+   +CROSS-PLACEMENTS+ or fails ARCHITECTURE-VERDICTS.")
+
+(defparameter +cross-placements+
+  '(("SB-KERNEL:%SHRINK-VECTOR" 1 "an array header's operation, used to give memory back")
+    ("SB-KERNEL:%SET-ARRAY-DIMENSION" 1 "an array header's operation, used to give memory back")
+    ("SB-KERNEL:%LOG10" :operating-system "the C library's function, used for a number")
+    ("SB-VM:LIST-ALLOCATED-OBJECTS" 3 "a heap walk, used to find code objects for the code graph")
+    ("SB-SYS:WITH-PINNED-OBJECTS" 3 "the collector's pinning, used to hold a vector still under a raw read"))
+  "The internal names whose concern (what the engine uses them for) and
+   part-6 placement (what they touch in SBCL) differ, each (NAME PLACEMENT
+   WHY): the declared exceptions to +CONCERN-PLACEMENTS+.")
+
 ;;; ------------------------------------------------------------------ scan
 
 (defun %read-file (path)
@@ -123,7 +205,26 @@
   (let ((bare (string-left-trim "#:" token)))
     (and (%sb-package-name-p bare) (not (find #\: bare)) (string-upcase bare))))
 
-(defun scan-text (text &key asd (code-strings t))
+(defparameter +facade-package+ "CL-XML-VOCABULARIES/HOST"
+  "The facade's package (src/host/facade.lisp), which src/ writes as HOST:
+   through its local nickname, or by its full name.")
+
+(defun %facade-name (token)
+  "The name TOKEN writes in the facade's package — HOST:NAME or
+   CL-XML-VOCABULARIES/HOST:NAME, one colon or two, any case — upcased;
+   else NIL. The one-release alias spellings (internal record of 2026-12-09, decision of 2026-12-09:
+   SBCL:NAME and CL-XML-VOCABULARIES/SBCL:NAME) were removed in 0.2.0
+   (internal record of 2026-12-14): no package answers to them, so a site written in them does
+   not read and is not the census's."
+  (let ((colon (position #\: token)))
+    (when (and colon (plusp colon)
+               (member (subseq token 0 colon)
+                       (list "HOST" +facade-package+)
+                       :test #'string-equal))
+      (let ((name (string-left-trim ":" (subseq token colon))))
+        (and (plusp (length name)) (not (find #\: name)) (string-upcase name))))))
+
+(defun scan-text (text &key asd (code-strings t) facade)
   "Every use of an SBCL-specific name in the Lisp source TEXT, read as code:
    comments (; and #| |#), strings and character literals are skipped, so
    a name a docstring or a comment mentions is not a use — except a string
@@ -133,7 +234,9 @@
    :INTERNAL (PKG::NAME), :LOOKUP (found at run time, (FIND-SYMBOL \"NAME\"
    \"SB-PKG\") or (SYMBOL-CALL :SB-PKG :NAME)) or :MODULE (a REQUIRE of an
    SB- module; with ASD true, every SB- name a system definition gives,
-   :REQUIRE or :DEPENDS-ON). :HEAD and :FORM are the enclosing top-level
+   :REQUIRE or :DEPENDS-ON); with FACADE, also :FACADE (a name written in
+   the facade's package, HOST:NAME: a reach into SBCL through
+   src/host/facade.lisp, internal record of 2026-12-07). :HEAD and :FORM are the enclosing top-level
    form's operator and name, the site the census records (lines move with
    every edit; a form's name does not)."
   (let ((uses '()) (i 0) (n (length text)) (line 1) (depth 0)
@@ -152,7 +255,10 @@
                        (t (setf form (string-downcase text) want 0))))
                (when (eq kind :symbol)
                  (multiple-value-bind (package name internal) (%qualified text)
-                   (when package (emit (if internal :internal :external) package name))))
+                   (when package (emit (if internal :internal :external) package name)))
+                 ;; a call through the facade (internal record of 2026-12-07), with FACADE
+                 (let ((name (and facade (%facade-name text))))
+                   (when name (emit :facade +facade-package+ name))))
                ;; a lookup: FIND-SYMBOL "NAME" "SB-PKG" (or :SB-PKG)
                (when (member kind '(:string :symbol))
                  (let ((pkg (and (or (eq kind :string) (member (char text 0) '(#\: #\#)))
@@ -259,9 +365,10 @@
                         append (%lisp-files sub)))
         #'string<))
 
-(defun scan (&optional (root *root*))
-  "Every use SCAN-TEXT finds in the trees under ROOT, each plist with :FILE,
-   the file's path relative to ROOT."
+(defun %scan-trees (root facade)
+  "Every use SCAN-TEXT finds in the trees under ROOT (with FACADE, the calls
+   through the facade too), each plist with :FILE, the file's path relative
+   to ROOT."
   (let ((base (namestring (truename root))))
     (flet ((rel (path) (let ((p (namestring (truename path))))
                          (if (eql 0 (search base p)) (subseq p (length base)) p))))
@@ -278,7 +385,19 @@
                append (loop for file in (%lisp-files path)
                             for rel = (rel file)
                             append (mapcar (lambda (u) (list* :file rel u))
-                                           (scan-text (%read-file file)))))))))
+                                           (scan-text (%read-file file) :facade facade))))))))
+
+(defun scan (&optional (root *root*))
+  "Every use SCAN-TEXT finds in the trees under ROOT, each plist with :FILE,
+   the file's path relative to ROOT."
+  (%scan-trees root nil))
+
+(defun scan-with-facade (&optional (root *root*))
+  "(values USES FACADE-USES): SCAN's uses, and every call through the
+   facade in the same trees (:KIND :FACADE, HOST:NAME), from one reading."
+  (let ((all (%scan-trees root t)))
+    (values (remove :facade all :key (lambda (u) (getf u :kind)))
+            (remove :facade all :key (lambda (u) (getf u :kind)) :test-not #'eq))))
 
 ;;; ---------------------------------------------------------------- census
 
@@ -318,6 +437,43 @@
   (if (getf entry :module)
       (format nil "module ~a" (getf entry :module))
       (%key (getf entry :package) (getf entry :name))))
+
+(defun site-wrappers (sites facade-file)
+  "The facade's wrappers among SITES: the name of each top-level form in
+   FACADE-FILE a site is at (`src/host/facade.lisp (defun %shrink-vector)'
+   gives \"%shrink-vector\"), distinct, in order; a form with no name (a
+   (setf F) definition) gives none."
+  (when facade-file
+    (let ((prefix (format nil "~a (" facade-file)) (out '()))
+      (dolist (site sites (nreverse out))
+        (when (eql 0 (search prefix site))
+          (let* ((inner (string-right-trim ")" (subseq site (length prefix))))
+                 (space (position #\Space inner)))
+            (when space (pushnew (subseq inner (1+ space)) out :test #'string-equal))))))))
+
+(defun through-sites (sites facade-uses facade-file)
+  "The sites that reach a name through the facade (internal record of 2026-12-07): every site in
+   FACADE-USES (SCAN-WITH-FACADE's second value) that writes one of the
+   wrappers SITES has in FACADE-FILE, outside FACADE-FILE, distinct and
+   sorted — so src/dom/scaffold.lisp, which writes host:%shrink-vector, is a
+   site of SB-KERNEL:%SHRINK-VECTOR."
+  (let ((wrappers (site-wrappers sites facade-file)))
+    (when wrappers
+      (sort (remove-duplicates
+             (loop for u in facade-uses
+                   when (and (string/= (getf u :file) facade-file)
+                             (member (getf u :name) wrappers :test #'string-equal))
+                     collect (%site u))
+             :test #'string=)
+            #'string<))))
+
+(defun %written-name (entry)
+  "ENTRY's name as the trees write it, lower case: sb-kernel::%shrink-vector,
+   sb-ext:gc, or `module sb-posix'."
+  (if (getf entry :module)
+      (format nil "module ~(~a~)" (getf entry :module))
+      (format nil "~(~a~)~:[:~;::~]~(~a~)" (getf entry :package)
+              (member :internal (getf entry :written)) (getf entry :name))))
 
 (defun read-census (&optional (file (census-file)))
   "(values PLIST PROBLEMS): the census FILE read — :SBCL-VERSION, :PLATFORMS,
@@ -378,21 +534,27 @@
   (let ((*print-pretty* nil) (*print-case* :downcase))
     (prin1-to-string expression)))
 
-(defparameter +hand-fields+ '(:feature :optional :purpose :alternative :pending)
+(defparameter +hand-fields+ '(:feature :optional :used-as :concern :purpose :alternative :pending :ccl)
   "The fields of a census entry REGENERATE carries over from the census it
    replaces (or takes from its HAND argument): written by a person, not read
-   off the trees or the image.")
+   off the trees or the image. :CCL is the name's Clozure CL decision
+   (internal record of 2026-12-09): (:HOW kind [:NAME \"CCL::X\" :STATUS status]), the kind
+   (:EQUAL :PORTABLE :REFUSAL) of the CCL backend's form for the facade
+   wrapper that reaches it, the CCL name it calls and that name's status in
+   CCL 1.14.")
 
 (defun remove-pending (plist)
   "PLIST without :PENDING: an entry whose name is used is pending no more."
   (loop for (k v) on plist by #'cddr unless (eq k :pending) append (list k v)))
 
-(defun build-census (uses old &key hand)
+(defun build-census (uses old &key hand facade-uses facade-file)
   "The census entries for USES (SCAN's), each name's image facts read from
    this image — kept from OLD's entry where the name's feature does not
    hold here — and its hand fields from HAND (an alist KEY to plist) over
-   OLD's. A PENDING entry of OLD (a name a plan not yet on this tree will
-   use) is kept while no use of it is found."
+   OLD's. A name with a wrapper in FACADE-FILE gets :THROUGH, the sites
+   that call the wrapper (THROUGH-SITES over FACADE-USES). A PENDING entry
+   of OLD (a name a plan not yet on this tree will use) is kept while no
+   use of it is found."
   (let ((old-entries (getf old :entries)))
     (flet ((hand-of (key)
              (let ((h (cdr (assoc key hand :test #'string=)))
@@ -423,11 +585,17 @@
                                        :written (getf g :written)))
                              facts
                              (list :sites (getf g :sites))
+                             (let ((through (through-sites (getf g :sites) facade-uses facade-file)))
+                               (and through (list :through through)))
                              (remove-pending hf)))
        (loop for o in old-entries
              when (and (getf o :pending)
                        (not (assoc (entry-key o) (group-uses uses) :test #'string=)))
-               collect o)))))
+               collect (let ((hf (hand-of (entry-key o))))
+                         ;; the read-off fields as they were, the hand fields HAND's over OLD's
+                         (append (loop for (k v) on o by #'cddr
+                                       unless (member k +hand-fields+) append (list k v))
+                                 hf)))))))
 
 (defun write-census (census file)
   "Write CENSUS to FILE: a header saying what the file is and how it is
@@ -437,15 +605,22 @@
       (let ((*package* (find-package :keyword)) (*print-case* :downcase)
             (*print-readably* nil) (*print-right-margin* 100))
         (format s ";;;; data/sbcl-dependence.sexp — the census of every SBCL-specific name src/,~%")
-        (format s ";;;; tools/ and test/ use (internal record plan-0706, decision 1205), read by tools/sbcl-dependence.lisp~%")
+        (format s ";;;; tools/ and test/ use (internal record of 2026-12-02, decision of 2026-12-02), read by tools/sbcl-dependence.lisp~%")
         (format s ";;;; and held against the running SBCL by the dependency-pins label. It is~%")
         (format s ";;;; remade by (cl-xml-vocabularies/sbcl-dependence:regenerate), which keeps each~%")
-        (format s ";;;; entry's :feature :optional :purpose :alternative and :pending, and the census's~%")
-        (format s ";;;; :moves (each (FROM NAME TO): FROM::NAME moved to the exported TO:NAME); the rest~%")
-        (format s ";;;; is read off the trees and the image. docs/sbcl-dependence.md is its rendering.~%")
-        (format s "(:sbcl-version ~s~% :platforms ~s~% :platform-notes~% (~{~s~^~%  ~})~% :moves~% (~{~s~^~%  ~})~% :entries~% ("
+        (format s ";;;; entry's :feature :optional :used-as :concern :purpose :alternative :pending and :ccl, and the census's~%")
+        (format s ";;;; :moves (each (FROM NAME TO): FROM::NAME moved to the exported TO:NAME) and its~%")
+        (format s ";;;; :facade (the one src/ file that may name an internal package, internal record of 2026-12-06); the rest~%")
+        (format s ";;;; is read off the trees and the image (an entry's :through, the sites that reach it~%")
+        (format s ";;;; through a facade wrapper, internal record of 2026-12-07). :checked is the version history, a record per SBCL~%")
+        (format s ";;;; version and platform CHECK ran on (RECORD-CHECK). docs/sbcl-dependence.md is its rendering.~%")
+        (format s "(:sbcl-version ~s~% :platforms ~s~% :platform-notes~% (~{~s~^~%  ~})~% :moves~% (~{~s~^~%  ~})~% :facade ~s~% :checked~% ("
                 (getf census :sbcl-version) (getf census :platforms) (getf census :platform-notes)
-                (getf census :moves))
+                (getf census :moves) (getf census :facade))
+        (loop for (r . more) on (getf census :checked)
+              do (format s "(~{~s ~s~^~%   ~})" r)
+                 (when more (format s "~%  ")))
+        (format s ")~% :entries~% (")
         (loop for (e . more) on (getf census :entries)
               do (format s "(~{~s ~s~^~%   ~})" e)
                  (when more (format s "~%  ")))
@@ -454,15 +629,19 @@
 ;;; ---------------------------------------------------------------- judge
 
 (defun image-verdicts (census)
-  "Each census entry against this image: (KEY VERDICT MESSAGE), VERDICT
+  "Each census entry against this image: (KEY VERDICT MESSAGE STATE), VERDICT
    :PASS, :FAIL (the package or the name missing; a kind the name had at
-   the pin lost; a name the trees write with one colon no longer external
+   the pin lost, unless the entry's :USED-AS names the kinds its uses
+   need and none of those is lost; a name the trees write with one colon no longer external
    in its package; a contrib module that does not REQUIRE), :NOTE (the
    name's status or home differs from the pin's, though every use still
    reads; or an :OPTIONAL name or module is missing, which its sites
    survive) or :SKIP (the entry's feature does not hold here: another
    platform's name). A failure names the sites: they are the files that
-   will not load."
+   will not load. STATE is what the version history records of the name
+   (internal record of 2026-12-07): :RESOLVES, :MOVED (its status or home not the pin's, or
+   no longer external), :MISSING (its package, the name or the module
+   gone, optional or not), :KIND-CHANGED, or :SKIPPED."
   ;; the modules first: a contrib's package exists once it is required
   (loop for e in (append (remove-if-not (lambda (e) (getf e :module)) (getf census :entries))
                          (remove-if (lambda (e) (getf e :module)) (getf census :entries)))
@@ -472,41 +651,104 @@
         (cond
           ((not (feature-holds-p (getf e :feature)))
            (list key :skip (format nil "~a is read only under ~a, which does not hold here"
-                                   key (%feature-text (getf e :feature)))))
+                                   key (%feature-text (getf e :feature)))
+                 :skipped))
           ((getf e :module)
            (cond ((ignore-errors (require (string-downcase (getf e :module))) t)
-                  (list key :pass (format nil "module ~a requires" (getf e :module))))
+                  (list key :pass (format nil "module ~a requires" (getf e :module)) :resolves))
                  ((getf e :optional)
                   (list key :note (format nil "SBCL has no module ~a; optional at ~a: ~a"
-                                          (getf e :module) sites (getf e :optional))))
-                 (t (list key :fail (format nil "SBCL has no module ~a, which ~a require" (getf e :module) sites)))))
+                                          (getf e :module) sites (getf e :optional))
+                        :missing))
+                 (t (list key :fail (format nil "SBCL has no module ~a, which ~a require" (getf e :module) sites)
+                          :missing))))
           (t
            (let* ((facts (image-facts (getf e :package) (getf e :name)))
                   (written (getf e :written)))
              (cond
                ((not (find-package (getf e :package)))
                 (list key :fail (format nil "SBCL has no package ~a: ~a, read at ~a, does not resolve"
-                                        (getf e :package) key sites)))
+                                        (getf e :package) key sites)
+                      :missing))
                ((and (null facts) (getf e :optional))
                 (list key :note (format nil "SBCL ~a has no ~a; optional at ~a: ~a"
-                                        (lisp-implementation-version) key sites (getf e :optional))))
+                                        (lisp-implementation-version) key sites (getf e :optional))
+                      :missing))
                ((null facts)
                 (list key :fail (format nil "SBCL ~a has no ~a (~(~{~a~^, ~}~) at the pin ~a), read at ~a"
                                         (lisp-implementation-version) key (getf e :kinds)
-                                        (getf census :sbcl-version) sites)))
+                                        (getf census :sbcl-version) sites)
+                      :missing))
                ((and (member :external written) (not (eq (getf facts :status) :external)))
                 (list key :fail (format nil "~a:~a is no longer external (~(~a~)): a one-colon read fails at ~a"
-                                        (getf e :package) (getf e :name) (getf facts :status) sites)))
-               ((set-difference (getf e :kinds) (getf facts :kinds))
+                                        (getf e :package) (getf e :name) (getf facts :status) sites)
+                      :moved))
+               ((let ((lost (set-difference (getf e :kinds) (getf facts :kinds))))
+                  (and lost (or (null (getf e :used-as)) (intersection lost (getf e :used-as)))))
                 (list key :fail (format nil "~a is no longer ~(~{~a~^, ~}~) (now ~(~{~a~^, ~}~)), used as one at ~a"
                                         key (set-difference (getf e :kinds) (getf facts :kinds))
-                                        (or (getf facts :kinds) '("only a symbol")) sites)))
+                                        (or (getf facts :kinds) '("only a symbol")) sites)
+                      :kind-changed))
+               ((set-difference (getf e :kinds) (getf facts :kinds))
+                (list key :note (format nil "~a is no longer ~(~{~a~^, ~}~) (now ~(~{~a~^, ~}~)); its uses at ~a are as ~(~{~a~^, ~}~) only, which still reads"
+                                        key (set-difference (getf e :kinds) (getf facts :kinds))
+                                        (or (getf facts :kinds) '("only a symbol")) sites (getf e :used-as))
+                      :kind-changed))
                ((or (not (eq (getf facts :status) (getf e :status)))
                     (not (equal (getf facts :home) (getf e :home))))
                 (list key :note (format nil "~a is ~(~a~) from ~a here, ~(~a~) from ~a at the pin; every use still reads"
                                         key (getf facts :status) (getf facts :home)
-                                        (getf e :status) (getf e :home))))
-               (t (list key :pass key))))))))
+                                        (getf e :status) (getf e :home))
+                      :moved))
+               (t (list key :pass key :resolves))))))))
+
+(defparameter +states+ '(:resolves :moved :missing :kind-changed :skipped)
+  "What a version-history record holds of each census name (IMAGE-VERDICTS'
+   fourth element), each a list of keys in the record (internal record of 2026-12-07).")
+
+(defun %platform ()
+  "This image's platform as the census names platforms: arm64 macOS,
+   x86-64 Linux, …"
+  (format nil "~a ~a"
+          (cond ((member :arm64 *features*) "arm64") ((member :x86-64 *features*) "x86-64")
+                (t (string-downcase (machine-type))))
+          (cond ((member :darwin *features*) "macOS") ((member :linux *features*) "Linux")
+                (t (software-type)))))
+
+(defun %today ()
+  "Today's date, YYYY-MM-DD."
+  (multiple-value-bind (s m h day month year) (get-decoded-time)
+    (declare (ignore s m h))
+    (format nil "~d-~2,'0d-~2,'0d" year month day)))
+
+(defun check-record (census &key (date (%today)) (platform (%platform)) (source "CHECK"))
+  "The version-history record of this image against CENSUS (internal record of 2026-12-07): a
+   plist (:SBCL :PLATFORM :DATE :SOURCE :ENTRIES, then per state of
+   +STATES+ that any name is in, the sorted keys in it) — the running
+   SBCL's version, PLATFORM, DATE, SOURCE (how the record was made) and the
+   number of names judged."
+  (let ((verdicts (image-verdicts census)))
+    (append (list :sbcl (lisp-implementation-version) :platform platform :date date
+                  :source source :entries (length verdicts))
+            (loop for state in +states+
+                  for keys = (sort (loop for v in verdicts when (eq (fourth v) state) collect (first v))
+                                   #'string<)
+                  when keys append (list state keys)))))
+
+(defun add-record (checked record)
+  "CHECKED (a census's :CHECKED) with RECORD: in place of the record of the
+   same SBCL version and platform, where there is one, else last — a
+   version is checked once per platform, the latest check standing."
+  (flet ((same (r) (and (equal (getf r :sbcl) (getf record :sbcl))
+                        (equal (getf r :platform) (getf record :platform)))))
+    (if (some #'same checked)
+        (mapcar (lambda (r) (if (same r) record r)) checked)
+        (append checked (list record)))))
+
+(defun record-state (record key)
+  "The state RECORD holds of the census name KEY (one of +STATES+), or NIL
+   when the record does not judge it (a name the census gained since)."
+  (find-if (lambda (state) (member key (getf record state) :test #'string=)) +states+))
 
 (defun version-verdict (census &optional (running (lisp-implementation-version)))
   "(KEY VERDICT MESSAGE) for the running SBCL against the census's pinned
@@ -520,12 +762,15 @@
               (format nil "SBCL ~a ~a is running; the census (docs/sbcl-dependence.md) is pinned at ~a — an upgrade: follow its UPGRADE section"
                       running (machine-type) pin)))))
 
-(defun freshness-verdicts (census uses)
+(defun freshness-verdicts (census uses &optional (facade-uses nil facade-uses-p))
   "The census against USES (a fresh SCAN): (KEY VERDICT MESSAGE) for every
    name used that the census does not hold, every entry whose ways of
-   writing or sites differ from the trees', every entry no longer used
-   (unless :PENDING), every pending entry now used, and every entry that
-   says nothing of what it is for. One :PASS when there is none."
+   writing or sites differ from the trees' (with FACADE-USES, the calls
+   through the facade SCAN-WITH-FACADE reads, its :THROUGH sites too),
+   every entry no longer used
+   (unless :PENDING), every pending entry now used, every entry that
+   says nothing of what it is for, and every entry filed under no declared
+   concern (+CONCERNS+). One :PASS when there is none."
   (let* ((groups (group-uses uses))
          (entries (getf census :entries))
          (problems '())
@@ -547,13 +792,30 @@
                    ((and (not (getf e :module)) (not (equal (getf g :written) (getf e :written))))
                     (push (format nil "~a is written ~(~{~a~^ ~}~) in the trees, ~(~{~a~^ ~}~) in the census — ~a"
                                   key (getf g :written) (getf e :written) regen)
+                          problems))
+                   ((and facade-uses-p
+                         (not (equal (getf e :through)
+                                     (through-sites (getf g :sites) facade-uses
+                                                    (getf (getf census :facade) :file)))))
+                    (push (format nil "~a: the census's sites through the facade are not the trees' (now ~{~a~^; ~}; census ~{~a~^; ~}) — ~a"
+                                  key (through-sites (getf g :sites) facade-uses
+                                                     (getf (getf census :facade) :file))
+                                  (getf e :through) regen)
                           problems))))
     (dolist (e entries)
       (let ((key (entry-key e)))
         (unless (or (getf e :pending) (assoc key groups :test #'string=))
           (push (format nil "~a is in the census but no longer used — ~a" key regen) problems))
         (when (zerop (length (string-trim " " (or (getf e :purpose) ""))))
-          (push (format nil "~a says nothing of what it is for (:purpose)" key) problems))))
+          (push (format nil "~a says nothing of what it is for (:purpose)" key) problems))
+        (cond ((null (getf e :concern))
+               (push (format nil "~a is filed under no concern (:concern; one of ~(~{~s~^ ~}~))"
+                             key (mapcar #'first +concerns+))
+                     problems))
+              ((not (concern-title (getf e :concern)))
+               (push (format nil "~a is filed under ~s, which is no concern (one of ~(~{~s~^ ~}~))"
+                             key (getf e :concern) (mapcar #'first +concerns+))
+                     problems)))))
     (if problems
         (mapcar (lambda (p) (list "census-fresh" :fail p)) (nreverse problems))
         (list (list "census-fresh" :pass
@@ -563,7 +825,7 @@
 (defun move-verdicts (census uses)
   "One verdict per move in the census's :MOVES, (FROM NAME TO): the
    two-colon spelling FROM::NAME a plan moved off to the exported TO:NAME
-   (internal record plan-0706 S2) — :FAIL naming each site that still writes FROM::NAME,
+   (internal record of 2026-12-02 S2) — :FAIL naming each site that still writes FROM::NAME,
    else :PASS. The moves are the census's own list, not fields of the
    entries, so a census remade after the old spelling came back (the
    entry for TO:NAME gone with its last use) still holds the move."
@@ -582,6 +844,89 @@
                                     old to name sites))
                       (list (format nil "moved ~a" old) :pass
                             (format nil "~a is written ~a:~a everywhere" old to name))))))
+
+(defun facade-verdicts (census uses)
+  "The facade guard (internal record of 2026-12-06, decision of 2026-12-06). With the census's :FACADE,
+   (:FILE F :PACKAGES P), no src/ file but F may name a name of an internal
+   package in P (:ALL, every internal package) — written with one colon or
+   two, or looked up — so an upgrade that moves an internal name src/ uses
+   touches F alone. (KEY VERDICT MESSAGE): a :FAIL per such use in USES (a
+   SCAN's), naming its site and the name, else one :PASS; none when the
+   census has no facade. tools/ and test/ are not held: they name SBCL's
+   internals at their own sites."
+  (let ((facade (getf census :facade)))
+    (when facade
+      (let* ((file (getf facade :file))
+             (packages (getf facade :packages))
+             (outside (remove-duplicates
+                       (loop for u in uses
+                             when (and (eql 0 (search "src/" (getf u :file)))
+                                       (string/= (getf u :file) file)
+                                       (not (eq (getf u :kind) :module))
+                                       (eq (package-tier (getf u :package)) :internal)
+                                       (or (eq packages :all)
+                                           (member (getf u :package) packages :test #'string=)))
+                               collect (format nil "~a names ~a" (%site u) (%key (getf u :package) (getf u :name))))
+                       :test #'string=)))
+        (if outside
+            (mapcar (lambda (o)
+                      (list "facade" :fail
+                            (format nil "~a, an internal SBCL name outside the facade ~a — move it behind the facade" o file)))
+                    outside)
+            (list (list "facade" :pass
+                        (format nil "no src/ file but the facade ~a names ~:[an internal name of ~{~a~^, ~}~;an internal SBCL package~]"
+                                file (eq packages :all) (unless (eq packages :all) packages)))))))))
+
+(defun architecture-file (&optional (root *root*))
+  "The architecture guide's anchors, data/sbcl-architecture-anchors.sexp
+   under ROOT, whose :ENGINE-NAMES is part 6's map."
+  (merge-pathnames "data/sbcl-architecture-anchors.sexp" root))
+
+(defun architecture-verdicts (census &key (file (architecture-file))
+                                          (rows (ignore-errors
+                                                 (with-open-file (s file :external-format :utf-8)
+                                                   (with-standard-io-syntax
+                                                     (let ((*read-eval* nil) (*package* (find-package :keyword)))
+                                                       (getf (read s) :engine-names)))))))
+  "The concerns reconciled with the architecture guide's part 6 (internal record of 2026-12-07):
+   each internal name of CENSUS that part 6's map (FILE's :ENGINE-NAMES)
+   places, against +CONCERN-PLACEMENTS+ — :FAIL when its concern's
+   placements do not include its part-6 placement and +CROSS-PLACEMENTS+
+   does not declare the pair, or when a declared cross pair is stale (the
+   map places the name elsewhere) or needless (the concern pairs it
+   already). One :PASS when there is none; a :SKIP when FILE has no map. A
+   name the map lacks is the sbcl-architecture label's to name, not this.
+   ROWS, the map, is read from FILE unless given (the planted cells')."
+  (let ((problems '()))
+    (if (null rows)
+        (list (list "concern-architecture" :skip
+                    (format nil "~a has no part 6 map to reconcile the concerns with" (namestring file))))
+        (progn
+          (dolist (e (getf census :entries))
+            (when (eq (getf e :tier) :internal)
+              (let* ((name (format nil "~a:~a" (getf e :package) (getf e :name)))
+                     (row (find name rows :key (lambda (r) (getf r :name)) :test #'string=))
+                     (placement (and row (or (getf row :part) (getf row :class))))
+                     (paired (member placement (rest (assoc (getf e :concern) +concern-placements+))))
+                     (cross (assoc name +cross-placements+ :test #'string=)))
+                (cond ((null row))
+                      ((and cross paired)
+                       (push (format nil "~a: the cross pair (~(~s~) ~s) is needless — ~(~s~) pairs ~s already"
+                                     name (getf e :concern) placement (getf e :concern) placement)
+                             problems))
+                      ((and cross (not (eql (second cross) placement)))
+                       (push (format nil "~a: the cross pair declares part 6 placement ~s; the map has ~s"
+                                     name (second cross) placement)
+                             problems))
+                      ((or paired cross))
+                      (t (push (format nil "~a is filed under ~(~s~) (~a), which part 6's placement ~s does not pair (+CONCERN-PLACEMENTS+; or declare it in +CROSS-PLACEMENTS+)"
+                                       name (getf e :concern) (concern-title (getf e :concern)) placement)
+                               problems))))))
+          (if problems
+              (mapcar (lambda (p) (list "concern-architecture" :fail p)) (nreverse problems))
+              (list (list "concern-architecture" :pass
+                          (format nil "every internal name's concern pairs its part 6 placement (~d declared cross pairs)"
+                                  (length +cross-placements+)))))))))
 
 ;;; ---------------------------------------------------------------- render
 
@@ -611,7 +956,8 @@ what its failures mean; do the next step only when this one is clean.
             --eval '(cl-xml-vocabularies/sbcl-dependence:check)'
 
    It prints the version line and one line per census name that is not as
-   it was at ~a, and exits non-zero when any FAILS:
+   it was at ~a, records the result in the census's version history (the
+   compatibility matrix above; commit it), and exits non-zero when any FAILS:
    - `SBCL … has no SB-X::NAME …, read at FILES` — the name is gone. Each
      file named will not load (READ refuses to intern into a locked SB-
      package), nor will anything after it in its system. Rewrite those
@@ -623,7 +969,9 @@ what its failures mean; do the next step only when this one is clean.
      or use the alternative.
    - `… is no longer FUNCTION/MACRO/VARIABLE/…` — the symbol is there but
      is not what the sites use it as: they will compile with warnings and
-     fail when run.
+     fail when run. Where the entry's *used-as* names the kinds its uses
+     are, a lost kind none of them needs is a NOTE instead (2.6.11 dropped
+     `SB-EXT:EXIT`'s condition class; every use is a call).
    - `SBCL has no module …` — a contrib is gone; the systems that REQUIRE
      it will not load.
    - A NOTE (the status or home of a name moved, every use still reading;
@@ -650,8 +998,172 @@ what its failures mean; do the next step only when this one is clean.
    so each name's status, home and kinds are the new version's.
 6. **Move the pin**: `:sbcl-version` in data/sbcl-dependence.sexp (then
    regenerate, which re-renders this document), and README's SBCL
-   paragraph. The version line is a pass again.
+   paragraph (the development pin it names). The version line is a pass
+   again.
+
+The release supports more than the pin: the latest SBCL and every release
+of the 12 months before it (decision of 2026-12-08), gated at each release as
+docs/dist-readiness.md says — step 1 (with its record) and the
+dependency-pins label on every version of the window, steps 2-4 on the
+oldest and the newest. A name that moved inside the window goes through
+the facade, found in each home it has had (src/host/facade.lisp, MOVED IN
+THE WINDOW), never a feature test scattered in src/.
 " (getf census :sbcl-version) (getf census :platforms) (getf census :sbcl-version)))
+
+(defun facade-text (census)
+  "The facade section of docs/sbcl-dependence.md for CENSUS, or NIL when
+   the census has no :FACADE."
+  (let ((facade (getf census :facade)))
+    (when facade
+      (format nil "## The facade
+
+`src/` names SBCL's internal packages in one file, `~a` (the package
+`CL-XML-VOCABULARIES/HOST`; internal record of 2026-12-06, decision of 2026-12-06): an inlined wrapper,
+macro, symbol macro, type or constant a name, named as SBCL names it, which
+calls an extension or contrib, such as sb-posix, where one serves and says why the
+internal name is kept where none does. The dependency-pins label fails when
+another `src/` file names ~:[an internal name of ~{~a~^, ~}~;an internal package~]. An upgrade that
+moves an internal name `src/` uses is a change to that file alone; `tools/`
+and `test/` name internal packages at their own sites, below. The facade is
+for upgrade containment only: an inlined wrapper is not a call
+`sb-int:encapsulate` or `trace` can see, so it is no place to instrument
+the engine.
+"
+              (getf facade :file) (eq (getf facade :packages) :all)
+              (unless (eq (getf facade :packages) :all) (getf facade :packages))))))
+
+(defun %site-files (sites)
+  "The distinct files of SITES, in order."
+  (let ((out '()))
+    (dolist (s sites (nreverse out))
+      (pushnew (subseq s 0 (or (position #\Space s) (length s))) out :test #'string=))))
+
+(defparameter +summary-heading+ "## Summary, by concern"
+  "The heading of the summary section RENDER writes before the per-package
+   census (internal record of 2026-12-07).")
+
+(defun %ccl-cell (entry)
+  "ENTRY's Clozure CL cell (internal record of 2026-12-09): its :CCL kind, and the CCL name the
+   backend calls with that name's status, or — for an entry with no decision."
+  (let ((ccl (getf entry :ccl)))
+    (if ccl
+        (format nil "~(~a~)~@[: ~a~]" (getf ccl :how)
+                (and (getf ccl :name)
+                     (format nil "~a (~(~a~))" (%code (string-downcase (getf ccl :name)))
+                             (getf ccl :status))))
+        "—")))
+
+(defun summary-text (census)
+  "The summary section of docs/sbcl-dependence.md for CENSUS (internal record of 2026-12-07,
+   decision of 2026-12-07): a count per concern, then the reltable — a row per
+   entry, by concern (+CONCERNS+' order), internal names first, then by
+   name — of its concern, its name as the trees write it, the facade
+   wrapper that names it, its Clozure CL decision (%CCL-CELL), the files that reach it (directly, and through
+   the wrapper) and its alternative."
+  (let* ((entries (getf census :entries))
+         (facade-file (getf (getf census :facade) :file))
+         (tier-of (lambda (e) (if (getf e :module) :contrib (getf e :tier)))))
+    (with-output-to-string (s)
+      (format s "~a
+
+Where the code reaches into SBCL, by what it reaches in FOR: each name and
+contrib module the trees use is filed under one concern (its `:concern` in
+the census, read off what it is for). A *wrapper* is the facade's form that
+names it (`~a`): an engine file reaches the name by calling the wrapper,
+written `host:NAME`. Ask the census the same questions in an image:
+`(sbcl-dependence:query :concern :memory :stream t)`, or by `:file`,
+`:tier`, `:name` or `:facade` (internal record docs/view/instruments/sbcl-dependence.md).
+
+| Concern | What it covers | Names | Internal | Wrapped by the facade |
+|---|---|---|---|---|
+" +summary-heading+ (or facade-file "—"))
+      (loop for (key title text) in +concerns+
+            for in = (remove key entries :key (lambda (e) (getf e :concern)) :test-not #'eq)
+            do (format s "| ~a | ~a | ~d | ~d | ~d |~%" title (%md text) (length in)
+                       (count :internal in :key tier-of)
+                       (count-if (lambda (e) (site-wrappers (getf e :sites) facade-file)) in)))
+      (format s "~%| Concern | SBCL name | Facade wrapper | Clozure CL | Reached from | Alternative |~%|---|---|---|---|---|---|~%")
+      (loop for (key title) in +concerns+
+            for in = (stable-sort (sort (remove key entries :key (lambda (e) (getf e :concern)) :test-not #'eq)
+                                        #'string< :key #'entry-key)
+                                  #'< :key (lambda (e) (position (funcall tier-of e) '(:internal :extension :contrib))))
+            do (dolist (e in)
+                 (let ((wrappers (site-wrappers (getf e :sites) facade-file))
+                       (direct (remove facade-file (%site-files (getf e :sites)) :test #'equal)))
+                   (format s "| ~a | ~a | ~:[—~;~:*~{`host:~(~a~)`~^, ~}~] | ~a | ~a | ~a |~%"
+                           title (%code (%written-name e)) wrappers (%ccl-cell e)
+                           (%md (format nil "~@[~{~a~^, ~}~]~:[~;; ~]~@[through the facade: ~{~a~^, ~}~]"
+                                        direct (and direct (getf e :through))
+                                        (%site-files (getf e :through))))
+                           (%md (or (getf e :alternative) "—")))))))))
+
+(defparameter +matrix-heading+ "## Compatibility, by SBCL version"
+  "The heading of the version history's section RENDER writes after the
+   summary (internal record of 2026-12-07).")
+
+(defun matrix-cell (record entries)
+  "The matrix's cell for RECORD over ENTRIES (one concern's): `ok' when
+   none of them is missing, moved or changed in kind, else the count of
+   each; then, in brackets, the names the record skipped (another
+   platform's) and those it does not judge (added since)."
+  (let* ((states (mapcar (lambda (e) (record-state record (entry-key e))) entries))
+         (bad (loop for (state label) in '((:missing "missing") (:moved "moved") (:kind-changed "kind changed"))
+                    for n = (count state states)
+                    when (plusp n) collect (format nil "**~d ~a**" n label)))
+         (skipped (count :skipped states))
+         (unchecked (count nil states)))
+    (format nil "~:[ok~;~:*~{~a~^, ~}~]~:[~; (~:*~{~a~^, ~})~]"
+            bad
+            (append (and (plusp skipped) (list (format nil "~d skipped" skipped)))
+                    (and (plusp unchecked) (list (format nil "~d not checked" unchecked)))))))
+
+(defun matrix-text (census)
+  "The version history's section of docs/sbcl-dependence.md for CENSUS
+   (internal record of 2026-12-07): the records of :CHECKED (one per SBCL version and platform
+   CHECK ran on), the compatibility matrix — a row per concern, a column
+   per record, MATRIX-CELL each — and, per record, every name it found
+   missing, moved or changed in kind."
+  (let ((checked (getf census :checked))
+        (entries (getf census :entries)))
+    (with-output-to-string (s)
+      (format s "~a
+
+Each SBCL version and platform the census has been checked against: `CHECK`
+(the upgrade's step 1) appends a record to the census's `:checked` — or
+replaces the record of the same version and platform — and re-renders this
+document. A cell is `ok` when every name of that concern resolved as it did
+at the pin; otherwise it counts the names **missing**, **moved** (status or
+home changed, or no longer external) or **changed in kind**, then, in
+brackets, the names skipped (read only on another platform) and those not
+checked (added to the census since).
+" +matrix-heading+)
+      (if (null checked)
+          (format s "~%No version has been checked yet: run step 1 of the upgrade below.~%")
+          (progn
+            (format s "~%| SBCL | Platform | Checked | Names | Resolve | Skipped | Source |~%|---|---|---|---|---|---|---|~%")
+            (dolist (r checked)
+              (format s "| ~a | ~a | ~a | ~d | ~d | ~d | ~a |~%"
+                      (getf r :sbcl) (getf r :platform) (getf r :date) (getf r :entries)
+                      (length (getf r :resolves)) (length (getf r :skipped)) (%md (getf r :source))))
+            (format s "~%| Concern ~{| ~a ~}|~%|---~{~*|---~}|~%"
+                    (mapcar (lambda (r) (format nil "~a ~a" (getf r :sbcl) (getf r :platform))) checked)
+                    checked)
+            (loop for (key title) in +concerns+
+                  for in = (remove key entries :key (lambda (e) (getf e :concern)) :test-not #'eq)
+                  do (format s "| ~a ~{| ~a ~}|~%" title
+                             (mapcar (lambda (r) (matrix-cell r in)) checked)))
+            (let ((departures
+                    (loop for r in checked
+                          append (loop for state in '(:missing :moved :kind-changed)
+                                       append (loop for key in (getf r state)
+                                                    for e = (find key entries :key #'entry-key :test #'string=)
+                                                    collect (format nil "- SBCL ~a, ~a: ~a ~a~@[ (~a)~]"
+                                                                    (getf r :sbcl) (getf r :platform)
+                                                                    (%code (if e (%written-name e) (string-downcase key)))
+                                                                    (string-downcase (substitute #\Space #\- (symbol-name state)))
+                                                                    (and e (concern-title (getf e :concern)))))))))
+              (when departures
+                (format s "~%Names not as they were at the pin:~%~%~{~a~%~}" departures))))))))
 
 (defun render (census)
   "docs/sbcl-dependence.md for CENSUS, as a string."
@@ -662,14 +1174,15 @@ what its failures mean; do the next step only when this one is clean.
          (packages (sort (remove-duplicates (mapcar (lambda (e) (getf e :package)) names) :test #'string=)
                          #'string<)))
     (with-output-to-string (s)
-      (format s "# SBCL dependence
+      (format s "<!-- made: generated -->
+# SBCL dependence
 
 The release is built and gated on **SBCL ~a** (~{~a~^, ~}).
 This document is the census of every SBCL-specific name `src/`, `tools/`
 and `test/` use — the exported extensions and the internal names alike —
 and what to do when SBCL changes. It is rendered from
-`data/sbcl-dependence.sexp` by `tools/sbcl-dependence.lisp` (internal record plan-0706,
-decision 1205), which also reads the trees: the dependency-pins label fails
+`data/sbcl-dependence.sexp` by `tools/sbcl-dependence.lisp` (internal record of 2026-12-02,
+decision of 2026-12-02), which also reads the trees: the dependency-pins label fails
 when a name the trees use is not in the census, when a site moves without
 it, and when this document is not the census's rendering.
 
@@ -688,6 +1201,8 @@ package at ~a: *external* (exported), *inherited* (another package's
 external symbol, written through this one) or *internal*.
 
 ~a
+~a
+~@[~a~%~]~a
 ## Platform-dependent behaviour
 
 ~{- ~a~%~}
@@ -702,6 +1217,9 @@ external symbol, written through this one) or *internal*.
 "
               (getf census :sbcl-version) (getf census :platforms) (getf census :sbcl-version)
               (getf census :sbcl-version)
+              (summary-text census)
+              (matrix-text census)
+              (facade-text census)
               (upgrade-text census)
               (getf census :platform-notes)
               (loop for m in modules
@@ -731,7 +1249,7 @@ external symbol, written through this one) or *internal*.
                     (%md (or (getf e :alternative) "—"))
                     (%md (format nil "~{~a~^; ~}" (getf e :sites)))))))
       (when (getf census :moves)
-        (format s "~%## Moved to exported names~%~%Internal spellings moved to the exported name of the same symbol (internal record plan-0706): the compiled code is the same, and the dependency-pins label refuses the old spelling anywhere in the trees.~%~%| Was | Now |~%|---|---|~%")
+        (format s "~%## Moved to exported names~%~%Internal spellings moved to the exported name of the same symbol (internal record of 2026-12-02): the compiled code is the same, and the dependency-pins label refuses the old spelling anywhere in the trees.~%~%| Was | Now |~%|---|---|~%")
         (loop for (from name to) in (getf census :moves)
               do (format s "| ~a | ~a |~%" (%code (format nil "~(~a::~a~)" from name))
                          (%code (format nil "~(~a:~a~)" to name)))))
@@ -757,14 +1275,43 @@ external symbol, written through this one) or *internal*.
                             (namestring file) (1+ (count #\Newline want :end (min at (length want))))))
                   (format nil "~a is missing — (cl-xml-vocabularies/sbcl-dependence:regenerate)" (namestring file)))))))
 
+(defun sections-verdicts (census)
+  "The rendering's door sections (internal record of 2026-12-07): (KEY VERDICT MESSAGE) — :FAIL
+   when RENDER of CENSUS lacks the compatibility matrix or the summary by
+   concern, or places either after
+   the per-package census, or when an entry's name is not in it; :PASS
+   otherwise. The render-verdict holds the document to the rendering; this
+   holds the rendering to what the door promises."
+  (let* ((text (render census))
+         (summary (search +summary-heading+ text))
+         (packages (search "## Names, by package" text))
+         (section (and summary packages (< summary packages) (subseq text summary packages)))
+         (missing (and section
+                       (loop for e in (getf census :entries)
+                             unless (search (%code (%written-name e)) section)
+                               collect (entry-key e)))))
+    (cond ((not (search +matrix-heading+ text :end2 (or packages (length text))))
+           (list (list "census-summary" :fail (format nil "the rendering has no `~a' section before the per-package census" +matrix-heading+))))
+          ((null summary)
+           (list (list "census-summary" :fail (format nil "the rendering has no `~a' section" +summary-heading+))))
+          ((null section)
+           (list (list "census-summary" :fail (format nil "the rendering's `~a' does not come before the per-package census" +summary-heading+))))
+          (missing
+           (list (list "census-summary" :fail (format nil "the summary by concern lacks ~{~a~^, ~}" missing))))
+          (t (list (list "census-summary" :pass
+                         (format nil "the rendering opens with the summary by concern: ~d entries in ~d concerns"
+                                 (length (getf census :entries)) (length +concerns+))))))))
+
 (defun readme-verdict (census &optional (file (merge-pathnames "README.md" *root*)))
-  "(KEY VERDICT MESSAGE): :PASS when README FILE states the census's pinned
-   SBCL version as exact (`2.6.9 exactly', README's own wording: `SBCL only,
-   2.6.9 exactly') and points at docs/sbcl-dependence.md, else :FAIL naming
+  "(KEY VERDICT MESSAGE): :PASS when README FILE names the census's pinned
+   SBCL version as the development pin (`development pin is SBCL 2.6.9',
+   README's own wording since internal record of 2026-12-08: the release supports a window of
+   versions, decision of 2026-12-08, and development and every performance number
+   use the pin) and points at docs/sbcl-dependence.md, else :FAIL naming
    what it lacks — so a pin moved in the census and not in README (UPGRADE
    step 6 half done) is red."
   (let* ((text (and (probe-file file) (%read-file file)))
-         (stated (format nil "~a exactly" (getf census :sbcl-version)))
+         (stated (format nil "development pin is SBCL ~a" (getf census :sbcl-version)))
          (lacks (append (and (not (and text (search stated text))) (list (format nil "`~a'" stated)))
                         (and (not (and text (search "docs/sbcl-dependence.md" text)))
                              (list "a pointer to docs/sbcl-dependence.md")))))
@@ -773,22 +1320,261 @@ external symbol, written through this one) or *internal*.
         (list "census-readme" :pass (format nil "~a states ~a and points at docs/sbcl-dependence.md"
                                             (namestring file) stated)))))
 
-(defun regenerate (&key (root *root*) hand (sbcl-version nil) platforms platform-notes moves)
+(defun regenerate (&key (root *root*) hand (sbcl-version nil) platforms platform-notes moves facade)
   "Remake the census under ROOT from a fresh SCAN and this image (hand
    fields kept from the census it replaces, or taken from HAND), and
-   render docs/sbcl-dependence.md from it. SBCL-VERSION, PLATFORMS and
-   PLATFORM-NOTES replace the census's own when given; MOVES, each (FROM
-   NAME TO), are added to its :MOVES. Returns the census."
+   render docs/sbcl-dependence.md from it. SBCL-VERSION, PLATFORMS,
+   PLATFORM-NOTES and FACADE (:FILE F :PACKAGES P, FACADE-VERDICTS's) replace
+   the census's own when given; MOVES, each (FROM NAME TO), are added to
+   its :MOVES. Returns the census."
   (let* ((old (ignore-errors (read-census (census-file root))))
-         (census (list :sbcl-version (or sbcl-version (getf old :sbcl-version) (lisp-implementation-version))
-                       :platforms (or platforms (getf old :platforms))
-                       :platform-notes (or platform-notes (getf old :platform-notes))
-                       :moves (remove-duplicates (append (getf old :moves) moves) :test #'equal :from-end t)
-                       :entries (build-census (scan root) old :hand hand))))
+         (facade (or facade (getf old :facade)))
+         (census (multiple-value-bind (uses facade-uses) (scan-with-facade root)
+                   (list :sbcl-version (or sbcl-version (getf old :sbcl-version) (lisp-implementation-version))
+                         :platforms (or platforms (getf old :platforms))
+                         :platform-notes (or platform-notes (getf old :platform-notes))
+                         :moves (remove-duplicates (append (getf old :moves) moves) :test #'equal :from-end t)
+                         :facade facade
+                         :checked (getf old :checked)
+                         :entries (build-census uses old :hand hand :facade-uses facade-uses
+                                                         :facade-file (getf facade :file))))))
     (write-census census (census-file root))
     (with-open-file (s (doc-file root) :direction :output :if-exists :supersede :external-format :utf-8)
       (write-string (render census) s))
     census))
+
+(defun record-check (&key (root *root*) (source "CHECK") (date (%today)) (platform (%platform)))
+  "The version history's writer (internal record of 2026-12-07): this image's record against
+   the census under ROOT (CHECK-RECORD) added to its :CHECKED (ADD-RECORD:
+   the record of the same SBCL version and platform replaced), the census
+   written and docs/sbcl-dependence.md re-rendered — nothing else in the
+   census changes. CHECK calls it. Returns the record, or NIL when the
+   census does not read."
+  (let ((census (read-census (census-file root))))
+    (when census
+      (let* ((record (check-record census :date date :platform platform :source source))
+             (census (list* :checked (add-record (getf census :checked) record) census)))
+        (write-census census (census-file root))
+        (with-open-file (s (doc-file root) :direction :output :if-exists :supersede :external-format :utf-8)
+          (write-string (render census) s))
+        record))))
+
+(defun %site-file-p (file site)
+  "True when SITE (`FILE (HEAD NAME)') is in FILE."
+  (and (> (length site) (length file))
+       (string= file site :end2 (length file))
+       (char= (char site (length file)) #\Space)))
+
+(defun query (&key concern file tier name (facade nil facade-p) census stream)
+  "The door to the census (internal record of 2026-12-07, decision of 2026-12-07): the entries that
+   answer every criterion given — CONCERN (a key of +CONCERNS+, e.g.
+   :MEMORY); FILE (a path from the root, e.g. \"src/dom/scaffold.lisp\":
+   the names that file reaches, directly or through a facade wrapper);
+   TIER (:INTERNAL :EXTENSION :CONTRIB; a module is :CONTRIB); NAME (a
+   name with or without its package, \"%SHRINK-VECTOR\" or
+   \"sb-kernel::%shrink-vector\", a facade wrapper's name, or a module's,
+   any case); FACADE (true: the names src/ reaches through
+   src/host/facade.lisp; NIL given: the rest). With none, every entry.
+   CENSUS is the census read from data/sbcl-dependence.sexp unless given.
+   With STREAM, each answer is also printed there, a few lines each.
+
+   Unit: one answer per census ENTRY — an SBCL name or a contrib module —
+   never per site: a name a file reaches at three sites is one answer. An
+   answer is a plist (:KEY :NAME :CONCERN :TIER :WRAPPERS :SITES :THROUGH
+   :PURPOSE :ALTERNATIVE): :NAME as the trees write it, :WRAPPERS the
+   facade's forms that name it, :SITES where the trees name it, :THROUGH
+   where they reach it through a wrapper; in census order (by package,
+   then name; the modules last)."
+  (let* ((census (or census
+                     (multiple-value-bind (c problems) (read-census)
+                       (or c (error "The census does not read: ~{~a~^; ~}" problems)))))
+         (facade-file (getf (getf census :facade) :file))
+         (answers
+           (loop for e in (getf census :entries)
+                 for wrappers = (site-wrappers (getf e :sites) facade-file)
+                 for e-tier = (if (getf e :module) :contrib (getf e :tier))
+                 when (and (or (null concern) (eq concern (getf e :concern)))
+                           (or (null tier) (eq tier e-tier))
+                           (or (not facade-p) (if facade wrappers (not wrappers)))
+                           (or (null file)
+                               (some (lambda (s) (%site-file-p file s))
+                                     (append (getf e :sites) (getf e :through))))
+                           (or (null name)
+                               (let ((bare (string-left-trim ":" (subseq name (or (position #\: name) 0)))))
+                                 (or (string-equal name (entry-key e))
+                                     (string-equal name (%written-name e))
+                                     (and (not (find #\: name))
+                                          (or (string-equal name (or (getf e :name) ""))
+                                              (string-equal name (or (getf e :module) ""))
+                                              (member name wrappers :test #'string-equal)))
+                                     (and (find #\: name)
+                                          (string-equal bare (or (getf e :name) ""))
+                                          (string-equal (subseq name 0 (position #\: name))
+                                                        (or (getf e :package) "")))))))
+                   collect (list :key (entry-key e) :name (%written-name e)
+                                 :concern (getf e :concern) :tier e-tier :wrappers wrappers
+                                 :sites (getf e :sites) :through (getf e :through)
+                                 :purpose (getf e :purpose) :alternative (getf e :alternative)))))
+    (when stream
+      (dolist (a answers)
+        (format stream "~&~a  [~a; ~(~a~)]~@[  facade: ~{host:~(~a~)~^, ~}~]~%  for: ~a~@[~%  alternative: ~a~]~%  sites: ~{~a~^; ~}~@[~%  through the facade: ~{~a~^; ~}~]~%"
+                (getf a :name) (concern-title (getf a :concern)) (getf a :tier) (getf a :wrappers)
+                (getf a :purpose) (getf a :alternative) (getf a :sites) (getf a :through)))
+      (format stream "~&~d answer~:p~%" (length answers)))
+    answers))
+
+(defun query-verdicts (census)
+  "QUERY's cells on known entries of CENSUS (internal record of 2026-12-07): (KEY VERDICT
+   MESSAGE) each — :CONCERN :MEMORY holds %SHRINK-VECTOR (through its
+   facade wrapper) and internal record of 2026-12-07's weak vector; :FILE src/dom/scaffold.lisp
+   holds both only through the facade (the weak vector since internal record of 2026-12-08),
+   and NATIVE-NAMESTRING through it too (since internal record of 2026-12-12); :NAME \"%SHRINK-VECTOR\"
+   is one answer, wrapped by %shrink-vector; :TIER :INTERNAL answers every
+   internal entry; :FACADE T and :FACADE NIL split the census, and every
+   wrapped answer has a site in the facade."
+  (flet ((keys (answers) (mapcar (lambda (a) (getf a :key)) answers))
+         (cell (label ok detail) (list (format nil "query: ~a" label) (if ok :pass :fail)
+                                       (if ok label (format nil "~a — got ~s" label detail)))))
+    (let* ((memory (query :concern :memory :census census))
+           (scaffold (query :file "src/dom/scaffold.lisp" :census census))
+           (shrink (query :name "%SHRINK-VECTOR" :census census))
+           (internal (query :tier :internal :census census))
+           (wrapped (query :facade t :census census))
+           (bare (query :facade nil :census census))
+           (facade-file (getf (getf census :facade) :file))
+           (sv "SB-KERNEL::%SHRINK-VECTOR") (wv "SB-EXT::MAKE-WEAK-VECTOR")
+           (nn "SB-EXT::NATIVE-NAMESTRING"))
+      (list
+       (cell ":concern :memory holds %SHRINK-VECTOR and MAKE-WEAK-VECTOR"
+             (subsetp (list sv wv) (keys memory) :test #'string=) (keys memory))
+       ;; internal record of 2026-12-08: the weak vector moved behind the facade (its home
+       ;; moved at SBCL 2.6.11); internal record of 2026-12-12: NATIVE-NAMESTRING too, so
+       ;; Clozure CL reads the file
+       (cell ":file src/dom/scaffold.lisp holds %SHRINK-VECTOR, MAKE-WEAK-VECTOR and NATIVE-NAMESTRING through the facade"
+             (flet ((answer (key) (find key scaffold :key (lambda (a) (getf a :key)) :test #'string=))
+                    (in-scaffold (sites) (some (lambda (x) (%site-file-p "src/dom/scaffold.lisp" x)) sites)))
+               (let ((s (answer sv)) (w (answer wv)) (n (answer nn)))
+                 (and s w n
+                      (in-scaffold (getf s :through)) (not (in-scaffold (getf s :sites)))
+                      (in-scaffold (getf w :through)) (not (in-scaffold (getf w :sites)))
+                      (in-scaffold (getf n :through)) (not (in-scaffold (getf n :sites)))
+                      t)))
+             (keys scaffold))
+       (cell ":name \"%SHRINK-VECTOR\" is one answer, wrapped by the facade's %shrink-vector"
+             (and (equal (keys shrink) (list sv))
+                  (equalp (getf (first shrink) :wrappers) '("%shrink-vector")))
+             shrink)
+       (cell ":tier :internal answers every internal entry"
+             (= (length internal) (count :internal (getf census :entries) :key (lambda (e) (getf e :tier))))
+             (length internal))
+       (cell ":facade t and :facade nil split the census; every wrapped answer has a facade site"
+             (and (= (+ (length wrapped) (length bare)) (length (getf census :entries)))
+                  (null (intersection (keys wrapped) (keys bare) :test #'string=))
+                  (every (lambda (a) (some (lambda (s) (%site-file-p facade-file s)) (getf a :sites))) wrapped)
+                  (plusp (length wrapped)))
+             (list (length wrapped) (length bare)))))))
+
+(defun history-verdicts (census)
+  "The version history's cells on CENSUS (internal record of 2026-12-07): (KEY VERDICT MESSAGE)
+   — :PASS when the pinned version has a record on some platform that finds
+   no name missing, moved or changed in kind, and the matrix shows that
+   column `ok' in every concern; :FAIL naming what is not so. The pin is
+   the version the release is gated on: it must have been CHECKed."
+  (let* ((pin (getf census :sbcl-version))
+         (records (remove pin (getf census :checked) :key (lambda (r) (getf r :sbcl)) :test-not #'equal))
+         (clean (remove-if (lambda (r) (or (getf r :missing) (getf r :moved) (getf r :kind-changed))) records))
+         (entries (getf census :entries)))
+    (cond ((null records)
+           (list (list "census-history" :fail
+                       (format nil "the pinned SBCL ~a has no record in the census's :checked — run (sbcl-dependence:check) on it" pin))))
+          ((null clean)
+           (list (list "census-history" :fail
+                       (format nil "every record of the pinned SBCL ~a finds a name missing, moved or changed in kind: ~{~a~^; ~}"
+                               pin (mapcar (lambda (r) (getf r :platform)) records)))))
+          (t
+           (let ((not-ok (loop for r in clean
+                               append (loop for (key title) in +concerns+
+                                            for cell = (matrix-cell r (remove key entries :key (lambda (e) (getf e :concern))
+                                                                                          :test-not #'eq))
+                                            unless (eql 0 (search "ok" cell))
+                                              collect (format nil "~a ~a: ~a is `~a'" pin (getf r :platform) title cell)))))
+             (if not-ok
+                 (mapcar (lambda (m) (list "census-history" :fail m)) not-ok)
+                 (list (list "census-history" :pass
+                             (format nil "the pinned SBCL ~a is checked on ~{~a~^, ~}: ok in every concern"
+                                     pin (mapcar (lambda (r) (getf r :platform)) clean))))))))))
+
+(defun %dotted-definition-lines (text)
+  "The lines of the Lisp source TEXT, read as code (comments, strings and
+   character literals skipped), where a list's head is a symbol whose name
+   begins DEF, a keyword too, and what follows it after a dot is a form:
+   `(:default-collation . ,(lambda (ir) ...))'. SBCL 2.5.11 to 2.6.2 take
+   such a list for a definition when naming the component of a lambda
+   inside it, and fail to compile the file (lp#2143114, fixed in 2.6.3;
+   internal record of 2026-12-08 S2). An atom after the dot, (:default . 3), encloses no
+   lambda and is not counted."
+  (let ((n (length text)) (i 0) (line 1) (hits '()))
+    (flet ((at (k) (and (< k n) (char text k)))
+           (blank-p (c) (member c '(#\Space #\Tab #\Newline #\Return #\Page))))
+      (loop while (< i n)
+            do (let ((c (char text i)))
+                 (cond
+                   ((char= c #\Newline) (incf line) (incf i))
+                   ((char= c #\;)
+                    (loop while (and (< i n) (char/= (char text i) #\Newline)) do (incf i)))
+                   ((and (char= c #\#) (eql (at (1+ i)) #\|))
+                    (incf i 2)
+                    (loop with level = 1
+                          while (and (< i n) (plusp level))
+                          do (cond ((and (char= (char text i) #\|) (eql (at (1+ i)) #\#))
+                                    (decf level) (incf i 2))
+                                   ((and (char= (char text i) #\#) (eql (at (1+ i)) #\|))
+                                    (incf level) (incf i 2))
+                                   (t (when (char= (char text i) #\Newline) (incf line))
+                                      (incf i)))))
+                   ((and (char= c #\#) (eql (at (1+ i)) #\\))
+                    (incf i 3)
+                    (loop while (and (< i n) (not (%delimiter-p (char text i)))) do (incf i)))
+                   ((char= c #\")
+                    (incf i)
+                    (loop while (and (< i n) (char/= (char text i) #\"))
+                          do (when (char= (char text i) #\\) (incf i))
+                             (when (and (< i n) (char= (char text i) #\Newline)) (incf line))
+                             (incf i))
+                    (incf i))
+                   ((char= c #\()
+                    (incf i)
+                    (let* ((start (if (eql (at i) #\:) (1+ i) i))
+                           (end (or (position-if #'%delimiter-p text :start start) n)))
+                      (when (and (>= (- end start) 3) (string-equal "DEF" text :start2 start :end2 (+ start 3)))
+                        (let ((k (or (position-if-not #'blank-p text :start end) n)))
+                          (when (and (eql (at k) #\.) (or (null (at (1+ k))) (%delimiter-p (at (1+ k)))))
+                            (let ((k (or (position-if-not #'blank-p text :start (1+ k)) n)))
+                              (when (member (at k) '(#\, #\( #\# #\`))
+                                (push line hits))))))))
+                   (t (incf i)))))
+      (nreverse hits))))
+
+(defun dotted-definition-verdicts (&optional (root *root*))
+  "(KEY VERDICT MESSAGE) for the trees under ROOT (SCANNED-DIRECTORIES):
+   one :FAIL per line %DOTTED-DEFINITION-LINES finds, naming the file and
+   the line, else one :PASS — the window reaches back to SBCL 2.5.11, which
+   does not compile such a file (internal record of 2026-12-08 S2)."
+  (let* ((base (namestring (truename root)))
+         (hits (loop for dir in (scanned-directories)
+                     for path = (merge-pathnames dir root)
+                     when (probe-file path)
+                       append (loop for file in (%lisp-files path)
+                                    for rel = (if (eql 0 (search base file)) (subseq file (length base)) file)
+                                    append (mapcar (lambda (line) (format nil "~a:~d" rel line))
+                                                   (%dotted-definition-lines (%read-file file)))))))
+    (if hits
+        (mapcar (lambda (hit)
+                  (list "dotted-definition" :fail
+                        (format nil "~a: a list headed by a DEF... symbol with a form after its dot — SBCL 2.5.11 to 2.6.2 do not compile the file (lp#2143114); write it (cons :head form) (internal record of 2026-12-08)" hit)))
+                hits)
+        (list (list "dotted-definition" :pass
+                    "no list in the trees headed by a DEF... symbol with a form after its dot, which SBCL 2.5.11 to 2.6.2 do not compile (lp#2143114, internal record of 2026-12-08)")))))
 
 ;;; ---------------------------------------------------------------- cells
 
@@ -803,6 +1589,14 @@ external symbol, written through this one) or *internal*.
                    :home "SB-EXT" :kinds '(:function) :sites site))
          (gc-variable (list :package "SB-EXT" :name "GC" :written '(:external) :status :external
                             :home "SB-EXT" :kinds '(:variable) :sites site))
+         ;; internal record of 2026-12-08: a kind lost that the uses never needed (SB-EXT:EXIT's
+         ;; class at 2.6.11), and one they did
+         (gc-unused-kind (list :package "SB-EXT" :name "GC" :written '(:external) :status :external
+                               :home "SB-EXT" :kinds '(:function :variable) :used-as '(:function)
+                               :sites site))
+         (gc-used-kind (list :package "SB-EXT" :name "GC" :written '(:external) :status :external
+                             :home "SB-EXT" :kinds '(:function :variable) :used-as '(:variable)
+                             :sites site))
          (one-colon (list :package "SB-IMPL" :name "%FIND-SYMBOL" :written '(:external)
                           :status :internal :home "SB-IMPL" :kinds '(:function) :sites site))
          (elsewhere (list :package "SB-IMPL" :name "NO-SUCH-NAME-P706" :written '(:internal)
@@ -814,7 +1608,14 @@ external symbol, written through this one) or *internal*.
          ;; own text holds no string of code a scan of it would count
          (text (format nil "(defun planted (x) \"sb-ext:gc in a docstring\" ; sb-ext:exit~% #| sb-ext:quit |# (SB-VM::CURRENT-SP) (SB-KERNEL:DYNAMIC-USAGE) #\\; (find-symbol \"SETTER\" \"SB-VM\") (uiop:symbol-call :sb-md5 :md5sum-sequence x) \"(~a:gc :full t)\")~%(eval-when (:compile-toplevel) (require :sb-posix))"
                        "sb-ext"))
-         (uses (mapcar (lambda (u) (list* :file "src/planted.lisp" u)) (scan-text text))))
+         (uses (mapcar (lambda (u) (list* :file "src/planted.lisp" u)) (scan-text text)))
+         ;; the facade guard's: every internal package guarded, or SB-UNIX only
+         (facade (list :facade '(:file "src/host/facade.lisp" :packages :all)))
+         (unix-only (list :facade '(:file "src/host/facade.lisp" :packages ("SB-UNIX"))))
+         (quiet (format nil "(defun quiet () \"sb-kernel:%array-data in a docstring\" ; sb-unix:unix-open~% #| sb-vm::current-sp |# 1)"))
+         (allowed (append (mapcar (lambda (u) (list* :file "src/host/facade.lisp" u)) (scan-text text))
+                          (mapcar (lambda (u) (list* :file "tools/planted.lisp" u)) (scan-text text))
+                          (mapcar (lambda (u) (list* :file "src/planted.lisp" u)) (scan-text quiet)))))
     (flet ((verdict (entry) (second (first (image-verdicts (append pin (list :entries (list entry))))))))
       (list
        (list "a census name SBCL does not have fails, naming its site"
@@ -823,6 +1624,8 @@ external symbol, written through this one) or *internal*.
              (first (image-verdicts (append pin (list :entries (list missing))))))
        (list "a census name SBCL has, as the kind it had, passes" (eq (verdict gc) :pass) (verdict gc))
        (list "a census name that lost the kind it had fails" (eq (verdict gc-variable) :fail) (verdict gc-variable))
+       (list "a lost kind the :used-as kinds do not name is a note" (eq (verdict gc-unused-kind) :note) (verdict gc-unused-kind))
+       (list "a lost kind the :used-as kinds name fails" (eq (verdict gc-used-kind) :fail) (verdict gc-used-kind))
        (list "a one-colon name that is not external fails" (eq (verdict one-colon) :fail) (verdict one-colon))
        (list "a name read under a feature that does not hold is a skip" (eq (verdict elsewhere) :skip) (verdict elsewhere))
        (list "an optional name SBCL does not have is a note" (eq (verdict optional) :note) (verdict optional))
@@ -842,13 +1645,130 @@ external symbol, written through this one) or *internal*.
        (list "a moved name still written the old way fails, naming the site"
              (let ((v (first (move-verdicts moved uses))))
                (and (eq (second v) :fail) (search "src/planted.lisp (defun planted)" (third v)) t))
-             (move-verdicts moved uses))))))
+             (move-verdicts moved uses))
+       (list "a src/ file outside the facade naming an internal name fails, naming the file and the name"
+             (let ((v (facade-verdicts facade uses)))
+               (and (every (lambda (x) (eq (second x) :fail)) v)
+                    (some (lambda (x) (and (search "src/planted.lisp (defun planted)" (third x))
+                                           (search "SB-VM::CURRENT-SP" (third x))))
+                          v)
+                    t))
+             (facade-verdicts facade uses))
+       (list "the facade itself, tools/, and an internal name in a comment or a docstring pass the facade guard"
+             (equal '(:pass) (mapcar #'second (facade-verdicts facade allowed)))
+             (facade-verdicts facade allowed))
+       (list "an internal package the facade does not yet guard passes it"
+             (equal '(:pass) (mapcar #'second (facade-verdicts unix-only uses)))
+             (facade-verdicts unix-only uses))
+       ;; internal record of 2026-12-07: the calls through the facade
+       (let* ((calls (mapcar (lambda (u) (list* :file "src/planted.lisp" u))
+                             (remove :facade (scan-text (format nil "(defun planted () \"host:in-a-string\" ; host:in-a-comment~% (host:%shrink-vector v 1) (cl-xml-vocabularies/host::unix-open p 0 0))") :facade t)
+                                     :key (lambda (u) (getf u :kind)) :test-not #'eq)))
+              (through (through-sites '("src/host/facade.lisp (defun %shrink-vector)") calls "src/host/facade.lisp")))
+         (list "with FACADE the scan reads a call through the facade by nickname or full name, not in a string or a comment; the call is a site of the name the wrapper wraps"
+               (and (equal (mapcar (lambda (u) (getf u :name)) calls) '("%SHRINK-VECTOR" "UNIX-OPEN"))
+                    (equal through '("src/planted.lisp (defun planted)")))
+               (list calls through)))
+       ;; internal record of 2026-12-07: the version history
+       (let* ((shrink (list :package "SB-KERNEL" :name "%SHRINK-VECTOR" :written '(:external) :tier :internal
+                            :concern :memory :sites site))
+              (fake (list :sbcl "9.9.9-planted" :platform "planted" :date "2026-12-07" :source "planted"
+                          :entries 2 :resolves '("SB-EXT::GC") :missing '("SB-KERNEL::%SHRINK-VECTOR")))
+              (text (matrix-text (list :checked (list fake)
+                                       :entries (list (list* :concern :memory gc) shrink))))
+              (row (let ((at (search "| memory and the collector |" text)))
+                     (and at (subseq text at (position #\Newline text :start at))))))
+         (list "a planted record of a version in which %SHRINK-VECTOR is missing renders `missing' in the memory row and names it"
+               (and row (search "**1 missing**" row)
+                    (search "- SBCL 9.9.9-planted, planted: `sb-kernel:%shrink-vector` missing" text)
+                    t)
+               text))
+       (let* ((old (list :sbcl "9.9.9-planted" :platform "planted" :date "2026-12-01" :entries 1))
+              (other (list :sbcl "9.9.9-planted" :platform "elsewhere" :date "2026-12-01" :entries 1))
+              (new (list :sbcl "9.9.9-planted" :platform "planted" :date "2026-12-07" :entries 1))
+              (checked (add-record (add-record (list old other) new) new)))
+         (list "a check of a version and platform already recorded replaces its record; another platform's stays"
+               (equal checked (list new other))
+               checked))
+       (let ((r (check-record (append pin (list :entries (list gc missing elsewhere))) :platform "planted")))
+         (list "a check records each name's state: resolves, missing, skipped"
+               (and (equal (getf r :resolves) '("SB-EXT::GC"))
+                    (equal (getf r :missing) '("SB-IMPL::NO-SUCH-NAME-P706"))
+                    (equal (getf r :skipped) '("SB-IMPL::NO-SUCH-NAME-P706"))
+                    (eql (getf r :entries) 3))
+               r))
+       ;; internal record of 2026-12-07: the concerns
+       (let ((v (freshness-verdicts (list :entries (list (list* :purpose "planted" gc))) nil)))
+         (list "an entry filed under no concern fails freshness, naming it"
+               (some (lambda (x) (and (eq (second x) :fail) (search "SB-EXT::GC is filed under no concern" (third x)))) v)
+               v))
+       (let ((v (freshness-verdicts (list :entries (list (list* :purpose "planted" :concern :no-such-concern gc))) nil)))
+         (list "an entry filed under an undeclared concern fails freshness, naming it"
+               (some (lambda (x) (and (eq (second x) :fail) (search "SB-EXT::GC is filed under :NO-SUCH-CONCERN" (third x) :test #'char-equal))) v)
+               v))
+       (let* ((internal (list :package "SB-KERNEL" :name "DYNAMIC-USAGE" :tier :internal :concern :memory))
+              (map '((:name "SB-KERNEL:DYNAMIC-USAGE" :part 3)))
+              (good (architecture-verdicts (list :entries (list internal)) :rows map))
+              (bad (architecture-verdicts (list :entries (list (list* :concern :text internal))) :rows map)))
+         (list "a concern part 6's placement pairs passes the reconciliation; one it does not pair fails, naming the name"
+               (and (equal '(:pass) (mapcar #'second good))
+                    (eq (second (first bad)) :fail)
+                    (search "SB-KERNEL:DYNAMIC-USAGE is filed under :text" (third (first bad)) :test #'char-equal)
+                    t)
+               (list good bad)))
+       ;; internal record of 2026-12-08: the list SBCL 2.5.11-2.6.2 take for a definition
+       ;; (lp#2143114), both ways — written dotted it is found, by line;
+       ;; CONSed, with an atom after the dot, or in a comment, it is not
+       (let* ((dotted (format nil "(defparameter +planted+~%  `((:default-x . ,(lambda (ir) ir))))"))
+              (consed (format nil "(defparameter +planted+~%  `(,(cons :default-x (lambda (ir) ir)) (:default-y . 3)))~%; `((:default-z . ,(lambda (ir) ir)))"))
+              (found (list (%dotted-definition-lines dotted) (%dotted-definition-lines consed))))
+         (list "a list headed by a DEF... symbol with a form after its dot is found, by line; CONSed, with an atom after the dot, or in a comment, it is not (lp#2143114)"
+               (equal found '((2) nil))
+               found))))))
+
+(defun rule-ledger (&optional (census (read-census)))
+  "The ledger of decision of 2026-12-09's rule, \"src/ names no SB- package outside
+   the SBCL backend\" (internal record of 2026-12-09; docs/design/ccl-compatibility-layer.md):
+   every census site in src/ that is not the backend (the census's :FACADE
+   file), grouped by concern in +CONCERNS+'s order. One element per concern
+   with a site: (KEY TITLE SITES NAMES FILES), SITES a list of (SITE NAME...)
+   sorted by SITE, NAMES the census names it reaches, FILES the distinct
+   files. REPORT-ONLY: the sites move behind the layer in later plans; until
+   then this counts them and refuses nothing.
+
+   Unit: one entry of SITES is a SITE — a top-level form of a src/ file
+   (\"src/dom/scaffold.lisp (defun x)\"), named once however many SB- names
+   it writes; a name is a census entry (PACKAGE::NAME). What the census does
+   not see (:WEAKNESS and :SYNCHRONIZED keywords, external-format lists,
+   #+sbcl) is not counted."
+  (let ((backend (getf (getf census :facade) :file)))
+    (loop for (key title) in +concerns+
+          for found = '()
+          do (dolist (e (getf census :entries))
+               (when (eq (getf e :concern) key)
+                 (dolist (site (getf e :sites))
+                   (when (and (eql 0 (search "src/" site))
+                              (not (and backend (eql 0 (search backend site)))))
+                     (let ((cell (assoc site found :test #'equal)))
+                       (if cell
+                           (pushnew (entry-key e) (cdr cell) :test #'equal)
+                           (push (list site (entry-key e)) found)))))))
+          when found
+            collect (let ((sites (sort (mapcar (lambda (c) (cons (car c) (sort (copy-list (cdr c)) #'string<)))
+                                               found)
+                                       #'string< :key #'car)))
+                      (list key title sites
+                            (sort (remove-duplicates (loop for s in sites append (copy-list (cdr s))) :test #'equal) #'string<)
+                            (sort (remove-duplicates (mapcar (lambda (s) (subseq (car s) 0 (or (position #\Space (car s)) (length (car s)))))
+                                                             sites)
+                                                     :test #'equal)
+                                  #'string<))))))
 
 (defun cells (&key (root *root*) (file (census-file root)))
   "The census's cells for the dependency-pins label: (KEY VERDICT MESSAGE)
    each, VERDICT :PASS, :FAIL, :NOTE or :SKIP — the planted cells, the
    version, every census name against the image, the census against a
-   fresh scan of ROOT, each move, the document against its rendering, and
+   fresh scan of ROOT, each move, the facade guard, the document against its rendering, and
    README against the pin."
   (multiple-value-bind (census problems) (read-census file)
     (append
@@ -856,11 +1776,17 @@ external symbol, written through this one) or *internal*.
            collect (list label (if ok :pass :fail) (if ok label (format nil "~a: ~s" label detail))))
      (mapcar (lambda (p) (list "census" :fail p)) problems)
      (when census
-       (let ((uses (scan root)))
+       (multiple-value-bind (uses facade-uses) (scan-with-facade root)
          (append (list (version-verdict census))
                  (image-verdicts census)
-                 (freshness-verdicts census uses)
+                 (freshness-verdicts census uses facade-uses)
                  (move-verdicts census uses)
+                 (facade-verdicts census uses)
+                 (architecture-verdicts census :file (architecture-file root))
+                 (query-verdicts census)
+                 (sections-verdicts census)
+                 (history-verdicts census)
+                 (dotted-definition-verdicts root)
                  (list (render-verdict census (doc-file root))
                        (readme-verdict census (merge-pathnames "README.md" root)))))))))
 
@@ -881,10 +1807,15 @@ external symbol, written through this one) or *internal*.
               (length fails))))
     (error (c) (format stream "~&SBCL-DEPENDENCE: the pre-flight could not run: ~a~%" c) 1)))
 
-(defun check (&key (root *root*) (stream *standard-output*) (exit t))
+(defun check (&key (root *root*) (stream *standard-output*) (exit t) (record t) (source "CHECK"))
   "Step 1 of the UPGRADE: every census name against this image, before the
    systems load; one line per name that is not as it was at the pin. With
-   EXIT, leaves SBCL with status 1 when any fails, else 0; otherwise
+   RECORD (the default), the result is added to the census's version
+   history (RECORD-CHECK, SOURCE saying how it was run: the record of this
+   SBCL version and platform replaced) and docs/sbcl-dependence.md
+   re-rendered. Before the systems load, a name read under a feature only
+   they set (the NEON names, under :CL-XML-VOCABULARIES-SIMD) is skipped.
+   With EXIT, leaves SBCL with status 1 when any fails, else 0; otherwise
    returns the number of failures."
   (multiple-value-bind (census problems) (read-census (census-file root))
     (let ((fails (length problems)))
@@ -895,5 +1826,9 @@ external symbol, written through this one) or *internal*.
               unless (eq verdict :pass)
                 do (format stream "~&~a ~a~%" verdict message)
                    (when (eq verdict :fail) (incf fails)))
-        (format stream "~&~d census entr~:@p, ~d failing~%" (length (getf census :entries)) fails))
+        (format stream "~&~d census entr~:@p, ~d failing~%" (length (getf census :entries)) fails)
+        (when record
+          (let ((r (record-check :root root :source source)))
+            (format stream "~&recorded: SBCL ~a ~a ~a in the census's version history (docs/sbcl-dependence.md)~%"
+                    (getf r :sbcl) (getf r :platform) (getf r :date)))))
       (if exit (sb-ext:exit :code (if (plusp fails) 1 0)) fails))))

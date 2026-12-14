@@ -118,11 +118,9 @@
                              "the text is ~d characters, not ~a" (length text) value)))
           ((equal key "md5")
            (let ((got (format nil "~(~{~2,'0x~}~)"
-                              ;; sb-md5 is a contrib the engine does not
-                              ;; otherwise load: required when a check asks
-                              (coerce (progn (require :sb-md5)
-                                             (uiop:symbol-call :sb-md5 :md5sum-sequence
-                                                               (sb-ext:string-to-octets text :external-format :utf-8)))
+                              ;; the host's MD5 (SBCL's sb-md5, required
+                              ;; when a check asks; ironclad's on CCL)
+                              (coerce (host:md5sum-sequence (text:encode-string text))
                                       'list))))
              (unless (string-equal got value)
                (%fragment-fail 'text-fragment-unresolved "text/plain" fragment

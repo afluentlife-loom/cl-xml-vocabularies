@@ -82,6 +82,43 @@
 (defun negative-p (x)
   (or (eq x :-inf) (and (numberp x) (minusp x))))
 
+(defun host-float-xnum (x)
+  "X as this engine's number: a host float that is an IEEE 754 infinity or
+   NaN — its exponent field all ones — as :+INF / :-INF / :NAN, every
+   other value as it is. THE one door a host float takes into the XDM
+   numbers (internal record of 2026-12-09, decision of 2026-12-09(f); internal record docs/investigations/plan-1006/
+   census.md names the eleven places that call it or WITH-HOST-FLOAT).
+   The bits are READ, never compared: a NaN compared signals
+   FLOATING-POINT-INVALID-OPERATION where that trap is on (SBCL, Clozure
+   CL x86-64), and no trap mode decides the answer. Until internal record of 2026-12-09 the
+   trap was the only guard at most doors, so Clozure CL on arm64, which
+   traps nothing, printed a raw infinity as 1.797693134862316E308
+   (internal record of 2026-12-09 question 10)."
+  (typecase x
+    (double-float
+     (let ((hi (host:double-float-high-bits x)))
+       (cond ((/= (ldb (byte 11 20) hi) #x7FF) x)
+             ((or (plusp (ldb (byte 20 0) hi)) (plusp (host:double-float-low-bits x))) :nan)
+             ((minusp hi) :-inf)
+             (t :+inf))))
+    (single-float
+     (let ((b (host:single-float-bits x)))
+       (cond ((/= (ldb (byte 8 23) b) #xFF) x)
+             ((plusp (ldb (byte 23 0) b)) :nan)
+             ((minusp b) :-inf)
+             (t :+inf))))
+    (t x)))
+
+(defmacro with-host-float (&body body)
+  "BODY, a computation on host floats, under IEEE 754's rules rather than
+   the trap: the overflow, invalid, divide-by-zero and inexact traps masked
+   (HOST:WITH-FLOAT-TRAPS-MASKED), its value through HOST-FLOAT-XNUM — an
+   infinity or NaN it makes is :+INF / :-INF / :NAN whatever the
+   implementation's trap mode (internal record of 2026-12-09). Masking switches the modes
+   twice: a hot door asks it only when a float is in play."
+  `(host-float-xnum (host:with-float-traps-masked (:overflow :inexact :invalid :divide-by-zero)
+                      ,@body)))
+
 ;;; ===================================================================
 ;;; xs:decimal — exact arbitrary-precision decimal
 ;;; ===================================================================
@@ -299,7 +336,7 @@
    without FORMAT: F&O 3.1 §19.1.2.2's canonical xs:integer (casting
    xs:integer to xs:string). A fixnum's digits are written into one buffer;
    a bignum is printed in base 10. XT-Speedo's number strings went through
-   FORMAT's directive interpreter (internal record plan-0702 R3)."
+   FORMAT's directive interpreter (internal record of 2026-12-02 R3)."
   (if (typep n 'fixnum)
       (let ((buffer (make-string 21))
             (i 21)
@@ -320,20 +357,81 @@
             (concatenate 'string "-" digits)
             digits))))
 
+(defun %shortest-float-digits (x)
+  "(values K DIGITS) for a finite positive float X (single or double):
+   DIGITS the fewest decimal digits that read back as X, X = 0.DIGITS x
+   10^K. The engine's own generator (internal record of 2026-12-08, decision of 2026-12-08), not the
+   host printer's: Steele and White's free-format algorithm (`How to Print
+   Floating-Point Numbers Accurately', PLDI 1990, FPP2) as Burger and
+   Dybvig give it (`Printing Floating-Point Numbers Quickly and
+   Accurately', PLDI 1996, section 2), on exact integers: R/S is X, and
+   M+ and M- reach to the midpoints with X's neighbours — included when
+   X's significand is even, as a round-half-even reader takes them. The
+   gap below is half the gap above only at a power of two that is not the
+   least normal. A subnormal is treated as every other float, so the
+   least double is `5' (5.0E-324), not its 17 binary digits (F&O 3.1
+   19.1.1: any string that casts back to the value; which one is
+   implementation-dependent). Of two shortest strings, the nearer; a tie,
+   the larger, as SBCL's printer chooses — for a normal float the digits
+   are SB-IMPL::FLONUM-TO-DIGITS's (TEST-GAP-TRANSFORM-ROUND-FIVE)."
+  (multiple-value-bind (f e) (integer-decode-float x)
+    (let* ((min-e (nth-value 1 (integer-decode-float
+                                (if (typep x 'double-float)
+                                    least-positive-normalized-double-float
+                                    least-positive-normalized-single-float))))
+           (unequal (and (= f (ash 1 (1- (float-digits x)))) (> e min-e)))
+           (even (evenp f))
+           ;; within one of the first digit's position; the loops below fix it
+           (k (ceiling (* (+ (integer-length f) e -1) 0.30102999566398120d0)))
+           r s m+ m-)
+      (if (>= e 0)
+          (let ((be (ash 1 e)))
+            (if unequal
+                (setf r (* f be 4) s 4 m+ (* be 2) m- be)
+                (setf r (* f be 2) s 2 m+ be m- be)))
+          (if unequal
+              (setf r (* f 4) s (ash 1 (- 2 e)) m+ 2 m- 1)
+              (setf r (* f 2) s (ash 1 (- 1 e)) m+ 1 m- 1)))
+      (if (>= k 0)
+          (setf s (* s (expt 10 k)))
+          (let ((p (expt 10 (- k))))
+            (setf r (* r p) m+ (* m+ p) m- (* m- p))))
+      (loop while (if even (>= (+ r m+) s) (> (+ r m+) s))
+            do (setf s (* s 10)) (incf k))
+      (loop while (if even (< (* 10 (+ r m+)) s) (<= (* 10 (+ r m+)) s))
+            do (setf r (* r 10) m+ (* m+ 10) m- (* m- 10)) (decf k))
+      (values k
+              (with-output-to-string (out)
+                (loop
+                  (multiple-value-bind (d rem) (floor (* r 10) s)
+                    (setf r rem m+ (* m+ 10) m- (* m- 10))
+                    (let ((low (if even (<= r m-) (< r m-)))
+                          (high (if even (>= (+ r m+) s) (> (+ r m+) s))))
+                      (when (or low high)
+                        (write-char (digit-char (cond ((not high) d)
+                                                      ((not low) (1+ d))
+                                                      ((< (* 2 r) s) d)
+                                                      (t (1+ d))))
+                                    out)
+                        (return))
+                      (write-char (digit-char d) out)))))))))
+
 (defun %float-decimal-string (x scientific)
   "X, a finite non-zero float, as XNUM-TO-STRING writes it, without FORMAT
-   (internal record plan-0702 R3): in SCIENTIFIC notation `D.DDDDEn' (one digit before the
+   (internal record of 2026-12-02 R3): in SCIENTIFIC notation `D.DDDDEn' (one digit before the
    point, at least one after it, no plus sign in the exponent), else in
    decimal notation with no trailing zero after the point and no point when
    nothing follows it — F&O 3.1 §19.1.2.1 (casting xs:float and xs:double
-   to xs:string). The digits are SB-IMPL::FLONUM-TO-DIGITS's, SBCL's
-   free-format generator: the shortest that read back as X for a normal
-   float, every digit for a subnormal (4.9406564584124654E-324). They are
-   the digits FORMAT's ~E and ~F print when given no parameters, which is
-   how the base wrote these strings, so the strings are the same
+   to xs:string). The digits are the engine's own, %SHORTEST-FLOAT-DIGITS's
+   (internal record of 2026-12-08, decision of 2026-12-08): the shortest that read back as X, a
+   subnormal's too (5.0E-324). For a normal float they are the digits
+   FORMAT's ~E and ~F print when given no parameters, which is how the base
+   wrote these strings, so those strings are the same
    (TEST-GAP-TRANSFORM-ROUND-FIVE holds them to the base's FORMAT path over
-   a seeded sample)."
-  (multiple-value-bind (k digits) (sb-impl::flonum-to-digits (abs x))
+   a seeded sample, and every string to SBCL's reader). Until internal record of 2026-12-08 they
+   were SBCL's printer's, and a subnormal's moved with the SBCL release
+   (every digit before 2.6.10, the shortest after)."
+  (multiple-value-bind (k digits) (%shortest-float-digits (abs x))
     (declare (type fixnum k))
     (let* ((n (let ((e (length digits)))
                 (loop while (and (> e 1) (char= (char digits (1- e)) #\0))
@@ -353,6 +451,109 @@
         (t
          (concatenate 'string sign (subseq digits 0 n)
                       (make-string (- k n) :initial-element #\0)))))))
+
+(defun rational-to-float (r format)
+  "The float of FORMAT (DOUBLE-FLOAT or SINGLE-FLOAT) nearest the rational
+   R, rounded ONCE, ties to the even significand: XSD 1.1 Part 2's
+   floatingPointRound(nV, 53, -1074, 971) for a double and (nV, 24, -149,
+   104) for a float, on exact integers (internal record of 2026-12-08, decision of 2026-12-08). Its
+   steps: e with 2^cWidth x 2^(e-1) <= |nV| < 2^cWidth x 2^e, INF when
+   eMax < e, e raised to eMin (underflow), c with (c - 1) x 2^e <= |nV| <
+   c x 2^e, the nearer of c and c - 1 (the even one at the midpoint), INF
+   when the result reaches 2^cWidth x 2^eMax. The answer is :+INF / :-INF
+   past the range; a result of zero keeps R's sign (-0 for a negative R,
+   +0 for zero). The bits are built here (HOST:MAKE-DOUBLE-FLOAT /
+   MAKE-SINGLE-FLOAT take an IEEE encoding), so no host conversion rounds:
+   before 2.6.2 SBCL's ratio->float turned 4.9E-324 into 0 (internal record of 2026-12-08)."
+  (declare (type rational r))
+  (let* ((double (eq format 'double-float))
+         (width (if double 53 24))
+         (emin (if double -1074 -149))
+         (emax (if double 971 104))
+         (p (abs (numerator r)))
+         (q (denominator r))
+         (inf (if (minusp r) :-inf :+inf)))
+    (flet ((bits (b)
+             (when (minusp r) (setf b (logior b (ash 1 (if double 63 31)))))
+             (if double
+                 (let ((hi (ldb (byte 32 32) b)))
+                   (host:make-double-float (if (logbitp 31 hi) (- hi (ash 1 32)) hi)
+                                           (ldb (byte 32 0) b)))
+                 (host:make-single-float (if (logbitp 31 b) (- b (ash 1 32)) b)))))
+      (when (zerop p) (return-from rational-to-float (bits 0)))
+      ;; |R| lies in (2^(lp-lq-1), 2^(lp-lq+1)): e is this or one less
+      (let ((e (- (integer-length p) (integer-length q) width -1)))
+        (flet ((below (k)              ; |R| < 2^k, exactly
+                 (if (minusp k) (< (ash p (- k)) q) (< p (ash q k)))))
+          (when (below (+ width e -1)) (decf e)))
+        (when (> e emax) (return-from rational-to-float inf))
+        (setf e (max e emin))
+        (let ((den (if (minusp e) q (ash q e))))
+          (multiple-value-bind (c rem) (floor (if (minusp e) (ash p (- e)) p) den)
+            ;; c is the spec's c - 1; past the midpoint, or at it with c odd, c + 1
+            (when (or (> (* 2 rem) den) (and (= (* 2 rem) den) (oddp c)))
+              (incf c))
+            (if (>= c (ash 1 (+ width (- emax e))))
+                inf
+                ;; the encoding: biased exponent e - eMin (+1 for a normal,
+                ;; carried in by c's hidden bit), significand c's low bits
+                (bits (+ (ash (- e emin) (1- width)) c)))))))))
+
+(defparameter *exact-powers-of-ten*
+  (let ((v (make-array 23 :element-type 'double-float)))
+    (dotimes (k 23 v) (setf (aref v k) (rational-to-float (expt 10 k) 'double-float))))
+  "10^k as a double, k <= 22: each exact (5^22 < 2^53), built by RATIONAL-TO-FLOAT.")
+
+(defun decimal-to-float (n k format)
+  "N x 10^K (N an integer) as RATIONAL-TO-FLOAT rounds it to FORMAT — the
+   value of a numeral whose digits are N and whose point and exponent
+   come to K (internal record of 2026-12-08, decision of 2026-12-08). Two ways, one answer:
+   - FAST (Clinger, `How to Read Floating Point Numbers Accurately', PLDI
+     1990): a double with |N| < 2^53 and |K| <= 22. N and 10^|K| are then
+     both doubles exactly, and the one IEEE multiply or divide is rounded
+     once, to nearest, ties to even — the result is RATIONAL-TO-FLOAT's.
+     The quotient is at least 10^-22 and the product below 10^38: no
+     subnormal, no overflow.
+   - EXACT: the rational N x 10^K through RATIONAL-TO-FLOAT, after a guard
+     that answers a value certainly past the range (above 10^310) or
+     certainly below half the least subnormal (under 10^-330) without
+     building the bignum: (il - 1) x 0.3 <= log10 |N| < il x 0.31."
+  (let ((a (abs n)) (double (eq format 'double-float)))
+    (cond
+      ((and double (< a (ash 1 53)) (<= -22 k 22))
+       (let* ((x (float n 1d0)) (p (aref *exact-powers-of-ten* (abs k))))
+         (if (minusp k) (/ x p) (* x p))))
+      ((zerop a) (if double 0d0 0f0))
+      ((> (+ k (floor (* 3 (1- (integer-length a))) 10)) 310) (if (minusp n) :-inf :+inf))
+      ((< (+ k (ceiling (* 31 (integer-length a)) 100)) -330)
+       (if double (if (minusp n) -0d0 0d0) (if (minusp n) -0f0 0f0)))
+      (t (rational-to-float (* n (expt 10 k)) format)))))
+
+(defun promote-to-float (x format)
+  "The real X promoted to FORMAT (DOUBLE-FLOAT or SINGLE-FLOAT), as XPath
+   3.1 B.1 promotes an xs:decimal or xs:integer to xs:double or xs:float —
+   `created by casting the original value to the required type' — in
+   arithmetic, comparison, aggregates, function conversion and untyped
+   casting: a rational is rounded ONCE by RATIONAL-TO-FLOAT (XSD 1.1
+   floatingPointRound; a decimal goes to xs:float in one step, F&O 3.1
+   19.1.2.1), never by the host's COERCE (internal record of 2026-12-08, decision of 2026-12-08,
+   extending 1973). Past the range the answer is :+INF / :-INF, the
+   engine's infinity. A float is COERCEd: widening is exact, and narrowing a
+   double is not promotion (open question 2040).
+   FAST PATH: an integer of magnitude at most 2^53 (2^24 for a float) IS a
+   double (float) — its significand fits — so the host's conversion is
+   exact and rounds nothing; integer + double, the hot mixed pair, pays
+   one type test for it."
+  (if (eq format 'double-float)
+      (typecase x
+        ((integer #.(- (expt 2 53)) #.(expt 2 53)) (float x 1d0))
+        (rational (rational-to-float x 'double-float))
+        (t (coerce x 'double-float)))
+      (typecase x
+        ((integer #.(- (expt 2 24)) #.(expt 2 24)) (float x 1f0))
+        (rational (rational-to-float x 'single-float))
+        ;; narrowing past the range is ±INF by WITH-HOST-FLOAT, not a trap (internal record of 2026-12-09)
+        (t (with-host-float (coerce x 'single-float))))))
 
 (defun xpath-decimal-to-string (dec)
   "Convert xpath-decimal to its CANONICAL XPath lexical
@@ -380,7 +581,7 @@
                (int-part (truncate total-units denom))
                (frac-val (- total-units (* int-part denom)))
                ;; The fraction with leading zeros to fill scale width (what
-               ;; ~V,'0D wrote; no FORMAT here since internal record plan-0702 R3)
+               ;; ~V,'0D wrote; no FORMAT here since internal record of 2026-12-02 R3)
                (frac-str (let ((digits (%integer-decimal-string frac-val)))
                            (if (< (length digits) scale)
                                (concatenate 'string
@@ -556,6 +757,21 @@
         (values -0.0d0 t)
         (values n ok))))
 
+(defun parse-xnum-float (string)
+  "PARSE-XNUM for a caller CASTING TO xs:float: the same (values result
+   success-p), except that a form with a point or an exponent is rounded
+   ONCE, straight to the float — XSD 1.1 floatLexicalMap's
+   floatingPointRound(nV, 24, -149, 104) (internal record of 2026-12-08, decision of 2026-12-08). Read
+   as a double first and then narrowed, it was rounded TWICE, and a value
+   just above a float midpoint fell onto it and then to even:
+   xs:float('1.00000005960464477539062500001') was 1, not 1.0000001. An
+   integral form stays PARSE-XNUM's integer; RATIONAL-TO-FLOAT rounds it."
+  (multiple-value-bind (n ok) (parse-xnum string)
+    (if (and ok (floatp n))
+        (parse-numeric-string (string-trim '(#\Space #\Tab #\Newline #\Return) string)
+                              'single-float)
+        (values n ok))))
+
 (defun %parse-xnum-legacy (string)
   "Original hand-written implementation of parse-xnum. Called by the
    wrapper when the wrapper hasn't been swapped for a reader-based
@@ -606,9 +822,11 @@
 ;; only writer, and DEFVAR carries an installed wrapper across
 ;; re-loads. Do not restore a default install here.
 
-(defun parse-numeric-string (s)
+(defun parse-numeric-string (s &optional (format 'double-float))
   "Parse a numeric string. Returns (values number t) on success,
-   (values nil nil) on failure.
+   (values nil nil) on failure. A form with a point or an exponent is a
+   float of FORMAT (DOUBLE-FLOAT, or SINGLE-FLOAT for xs:float), rounded
+   once by DECIMAL-TO-FLOAT (internal record of 2026-12-08, decision of 2026-12-08).
 
    DELIBERATELY STILL CL:DIGIT-CHAR-P, and this is the one numeric
    parser in the engine where that is correct. It is the LEGACY
@@ -701,36 +919,20 @@
       ;; both engines, because the Swift port receives its literals
       ;; from this parser through the IR.
       ;;
-      ;; Building the exact RATIONAL first and coercing once gives the
-      ;; correctly-rounded double, which is what XSD's "round to
-      ;; nearest" means. CL's ratio->double coercion is the same
-      ;; correctly-rounded operation the reader itself uses.
+      ;; The digits and the scale, exact, rounded ONCE by the engine's own
+      ;; DECIMAL-TO-FLOAT (internal record of 2026-12-08, decision of 2026-12-08): XSD's
+      ;; floatingPointRound. Until then a ratio COERCEd here, which SBCL
+      ;; before 2.6.2 rounded to 0 at the subnormals (4.9E-324, internal record of 2026-12-08).
       (let* ((digits (+ (* integer-part (expt 10 frac-digits)) frac-part))
              (scale (- (if has-exp (* exp-sign exp-val) 0) frac-digits))
-             ;; Magnitude guard: 10^scale for an absurd exponent would
-             ;; build a bignum with that many digits before anyone
-             ;; noticed it was going to be an infinity anyway.
-             (magnitude (if (zerop digits)
-                            0
-                            (+ (length (princ-to-string digits)) scale)))
              (value
                (cond
                  ((not (or has-dot has-exp))
                   (if negative (- integer-part) integer-part))
-                 ((zerop digits) (if negative -0.0d0 0.0d0))
-                 ((> magnitude 400) (if negative :-inf :+inf))
-                 ((< magnitude -400) (if negative -0.0d0 0.0d0))
-                 (t
-                  (let* ((exact (if (minusp scale)
-                                    (/ digits (expt 10 (- scale)))
-                                    (* digits (expt 10 scale))))
-                         (d (handler-case (coerce exact 'double-float)
-                              (floating-point-overflow () :overflow)
-                              (floating-point-underflow () :underflow))))
-                    (case d
-                      (:overflow (if negative :-inf :+inf))
-                      (:underflow (if negative -0.0d0 0.0d0))
-                      (t (if negative (- d) d))))))))
+                 (t (decimal-to-float (if negative (- digits) digits) scale format)))))
+        ;; a zero keeps the numeral's sign: XSD's negativeZero when LEX begins `-'
+        (when (and negative (floatp value) (zerop value))
+          (setf value (- (abs value))))
         (values value t)))))
 
 ;;; ===================================================================
@@ -742,8 +944,11 @@
    Uses E notation (not d) for scientific, trims trailing zeros.
    Handles both single-float and double-float. No number is written
    through FORMAT (%INTEGER-DECIMAL-STRING, %FLOAT-DECIMAL-STRING;
-   internal record plan-0702 R3): F&O 3.1 §19.1.2.1 and §19.1.2.2's strings, the base's
-   characters."
+   internal record of 2026-12-02 R3): F&O 3.1 §19.1.2.1 and §19.1.2.2's strings, the base's
+   characters. A raw host infinity or NaN is written as the engine's
+   (HOST-FLOAT-XNUM; internal record of 2026-12-09): it signalled in SBCL, and Clozure CL wrote
+   1.797693134862316E308."
+  (setf x (host-float-xnum x))
   (cond
     ((eq x :nan) "NaN")
     ((eq x :+inf) "INF")
@@ -792,7 +997,7 @@
             ;; window and printed "1.0E-6" (2026-10-08; QT3 orderBy45, -55,
             ;; orderbylocal-45, -55, orderbywithout-30, -37).
             (use-sci (or (>= abs-x (float 1d6 x)) (< abs-x (float 1d-6 x)))))
-       ;; The digits and their layout without FORMAT (internal record plan-0702 R3): ~E
+       ;; The digits and their layout without FORMAT (internal record of 2026-12-02 R3): ~E
        ;; and ~F were the same digits through the directive interpreter,
        ;; then an E substituted and a plus sign or trailing zeros removed.
        (%float-decimal-string x use-sci)))))
@@ -834,7 +1039,10 @@
        (cond ((and (rationalp a) (rationalp b))
               (= a b))  ; exact rational comparison — no float coercion
              ((and (numberp a) (numberp b))
-              (= (coerce a 'double-float) (coerce b 'double-float)))
+              ;; promoted by the engine (internal record of 2026-12-08); past the range, INF
+              (let ((pa (promote-to-float a 'double-float))
+                    (pb (promote-to-float b 'double-float)))
+                (if (or (keywordp pa) (keywordp pb)) (eq pa pb) (= pa pb))))
              (t (eq a b)))))
 
 (defun xnum< (a b)
@@ -843,7 +1051,11 @@
              ((eq b :+inf) (not (eq a :+inf)))
              ((or (eq a :+inf) (eq b :-inf)) nil)
              ((and (rationalp a) (rationalp b)) (< a b))
-             (t (< (coerce a 'double-float) (coerce b 'double-float))))))
+             ;; promoted by the engine (internal record of 2026-12-08); an INF it makes is
+             ;; ordered by the arms above
+             (t (let ((pa (promote-to-float a 'double-float))
+                      (pb (promote-to-float b 'double-float)))
+                  (if (or (keywordp pa) (keywordp pb)) (xnum< pa pb) (< pa pb)))))))
 
 ;;; The derived three — xnum<=, xnum>, xnum>= — went with 0cd4468's
 ;;; deletion of the QT3 shadow evaluator, which was their only
@@ -860,12 +1072,14 @@
 
 (defmacro with-nan-guard ((&rest args) &body body)
   "Return :nan if any arg is :nan or if body signals an error or
-   returns a complex number."
+   returns a complex number. BODY runs under WITH-HOST-FLOAT: an overflow
+   is the infinity IEEE 754's function gives (math:exp(1000) is INF), not
+   a trapped error made NaN, as it was until internal record of 2026-12-09."
   (let ((arg-checks (loop for a in args
                           collect `(nan-p ,a))))
     `(if (or ,@arg-checks)
          :nan
-         (let ((result (handler-case (progn ,@body)
+         (let ((result (handler-case (with-host-float ,@body)
                          (arithmetic-error () :nan)
                          (error () :nan))))
            (if (complexp result) :nan result)))))
@@ -886,8 +1100,17 @@
    the same way: math:log(xs:decimal(0)) gave NaN where -INF is due."
   (if (xpath-decimal-p x) (xpath-decimal-value x) x))
 
+(defun xnum-double-operand (x)
+  "The operand of a math:* function as the xs:double its signature takes:
+   XNUM-REAL-OPERAND's real, a rational (xs:integer, xs:decimal) promoted
+   by PROMOTE-TO-FLOAT — the engine's rounding, :+INF / :-INF past the
+   range, which each function's own infinity arms then answer (internal record of 2026-12-08,
+   decision of 2026-12-08: `math:sqrt' of a 400-digit integer is INF)."
+  (let ((r (xnum-real-operand x)))
+    (if (rationalp r) (promote-to-float r 'double-float) r)))
+
 (defun xnum-sqrt (x)
-  (let ((x (xnum-real-operand x)))
+  (let ((x (xnum-double-operand x)))
     (cond ((null x) nil)
           ((nan-p x) :nan)
           ((eq x :+inf) :+inf)
@@ -895,7 +1118,7 @@
           (t (with-nan-guard (x) (cl:sqrt (coerce x 'double-float)))))))
 
 (defun xnum-exp (x)
-  (let ((x (xnum-real-operand x)))
+  (let ((x (xnum-double-operand x)))
     (cond ((null x) nil)
           ((nan-p x) :nan)
           ((eq x :+inf) :+inf)
@@ -903,7 +1126,7 @@
           (t (with-nan-guard (x) (cl:exp (coerce x 'double-float)))))))
 
 (defun xnum-log (x)
-  (let ((x (xnum-real-operand x)))
+  (let ((x (xnum-double-operand x)))
     (cond ((null x) nil)
           ((nan-p x) :nan)
           ((and (numberp x) (minusp x)) :nan)
@@ -924,6 +1147,28 @@
   "True if X is negative zero."
   (and (numberp x) (zerop x) (floatp x) (minusp (float-sign x))))
 
+(defun pow-of-infinite-base (x y)
+  "XNUM-POW's infinite base X (:+INF / :-INF) to a non-zero, non-NaN exponent
+   Y, IEEE 754-2008 §9.2.1: pow(+∞, y) is +∞ for y > 0, +0 for y < 0;
+   pow(−∞, y) is pow(−0, −y) — −∞ / −0 for an odd integer y, +∞ / +0
+   otherwise. XNUM-POW's own two arms until internal record of 2026-12-08 moved them here, to
+   keep its complexity under the ratchet when the finite-base arm joined."
+  (if (eq x :+inf)
+      (if (positive-p y) :+inf 0.0d0)
+      (cond ((and (negative-p y) (odd-integer-valued-p y)) -0.0d0)
+            ((negative-p y) 0.0d0)
+            ((odd-integer-valued-p y) :-inf)
+            (t :+inf))))
+
+(defun pow-at-infinity (x y)
+  "IEEE 754-2008 §9.2.1's pow of a finite base X — neither zero nor ±1, which
+   XNUM-POW answers before — to an infinite exponent Y (:+INF / :-INF):
+     pow(x, +∞) = +∞ for |x| > 1, +0 for |x| < 1
+     pow(x, −∞) = +0 for |x| > 1, +∞ for |x| < 1
+   F&O 3.1 §4.8.6 (math:pow) defers to IEEE's pow; its own examples at the
+   infinities, (±1)^±INF = 1, are IEEE's too (decision of 2026-12-08, internal record of 2026-12-08)."
+  (if (eq (> (abs x) 1) (eq y :+inf)) :+inf 0.0d0))
+
 (defun xnum-pow (x y)
   "IEEE 754 pow with XPath/IEEE special cases.
    Key rules:
@@ -935,8 +1180,8 @@
    Both operands pass XNUM-REAL-OPERAND first: an xs:decimal in either
    position is the XPATH-DECIMAL struct, which every NUMBERP door below
    and the final COERCE would otherwise miss."
-  (let ((x (xnum-real-operand x))
-        (y (xnum-real-operand y)))
+  (let ((x (xnum-double-operand x))
+        (y (xnum-double-operand y)))
     (cond ((null x) nil)
           ;; y=0: ALWAYS 1, even for NaN base (IEEE 754-2008 pow rule)
           ((and (numberp y) (zerop y)) 1.0d0)
@@ -960,15 +1205,10 @@
            (if (and (negative-zero-p x) (odd-integer-valued-p y))
                -0.0d0
                0.0d0))
-          ;; +INF cases
-          ((eq x :+inf)
-           (if (positive-p y) :+inf 0.0d0))
-          ;; -INF cases
-          ((eq x :-inf)
-           (cond ((and (negative-p y) (odd-integer-valued-p y)) -0.0d0)
-                 ((negative-p y) 0.0d0)
-                 ((odd-integer-valued-p y) :-inf)
-                 (t :+inf)))
+          ;; ±INF to a non-zero exponent
+          ((infinite-p x) (pow-of-infinite-base x y))
+          ;; a finite base to ±INF (IEEE 754-2008 §9.2.1; internal record of 2026-12-08)
+          ((infinite-p y) (pow-at-infinity x y))
           ;; Negative base with non-integer-valued exponent = NaN
           ((and (numberp x) (minusp x) (numberp y) (not (integer-valued-p y)))
            :nan)
@@ -976,61 +1216,80 @@
           ;; (-x)^n = sign * |x|^|n| for positive n, 1/(sign * |x|^|n|) for negative
           ((and (numberp x) (minusp x) (numberp y) (integer-valued-p y))
            (let ((n (cl:round y)))
+             ;; an overflow is ±INF (WITH-HOST-FLOAT; internal record of 2026-12-09), not NaN
              (handler-case
-                 (let ((magnitude (cl:expt (coerce (cl:abs x) 'double-float)
-                                           (coerce (cl:abs n) 'double-float)))
-                       (sign (if (oddp n) -1.0d0 1.0d0)))
-                   (if (minusp n)
-                       (/ sign magnitude)
-                       (* sign magnitude)))
+                 (with-host-float
+                   (let ((magnitude (cl:expt (coerce (cl:abs x) 'double-float)
+                                             (coerce (cl:abs n) 'double-float)))
+                         (sign (if (oddp n) -1.0d0 1.0d0)))
+                     (if (minusp n)
+                         (/ sign magnitude)
+                         (* sign magnitude))))
                (error () :nan))))
           (t (with-nan-guard (x y)
                (cl:expt (coerce x 'double-float) (coerce y 'double-float)))))))
 
 (defun xnum-sin (x)
-  (let ((x (xnum-real-operand x)))
+  (let ((x (xnum-double-operand x)))
     (cond ((null x) nil)
           ((or (nan-p x) (infinite-p x)) :nan)
           (t (with-nan-guard (x) (cl:sin (coerce x 'double-float)))))))
 
 (defun xnum-cos (x)
-  (let ((x (xnum-real-operand x)))
+  (let ((x (xnum-double-operand x)))
     (cond ((null x) nil)
           ((or (nan-p x) (infinite-p x)) :nan)
           (t (with-nan-guard (x) (cl:cos (coerce x 'double-float)))))))
 
 (defun xnum-tan (x)
-  (let ((x (xnum-real-operand x)))
+  (let ((x (xnum-double-operand x)))
     (cond ((null x) nil)
           ((or (nan-p x) (infinite-p x)) :nan)
           (t (with-nan-guard (x) (cl:tan (coerce x 'double-float)))))))
 
 (defun xnum-asin (x)
-  (let ((x (xnum-real-operand x)))
+  (let ((x (xnum-double-operand x)))
     (cond ((null x) nil)
           ((nan-p x) :nan)
           ((and (numberp x) (> (abs x) 1.0d0)) :nan)
           (t (with-nan-guard (x) (cl:asin (coerce x 'double-float)))))))
 
 (defun xnum-acos (x)
-  (let ((x (xnum-real-operand x)))
+  (let ((x (xnum-double-operand x)))
     (cond ((null x) nil)
           ((nan-p x) :nan)
           ((and (numberp x) (> (abs x) 1.0d0)) :nan)
           (t (with-nan-guard (x) (cl:acos (coerce x 'double-float)))))))
 
 (defun xnum-atan (x)
-  (let ((x (xnum-real-operand x)))
+  (let ((x (xnum-double-operand x)))
     (cond ((null x) nil)
           ((nan-p x) :nan)
           ((eq x :+inf) (/ pi 2.0d0))
           ((eq x :-inf) (/ pi -2.0d0))
           (t (with-nan-guard (x) (cl:atan (coerce x 'double-float)))))))
 
+(defun atan2-at-infinity (y x)
+  "IEEE 754-2008 §9.2.1's atan2 when Y or X is infinite (:+INF / :-INF), the
+   other a double:
+     atan2(±∞, +∞) = ±π/4     atan2(±∞, −∞) = ±3π/4    atan2(±∞, x) = ±π/2
+     atan2(±y, +∞) = ±0       atan2(±y, −∞) = ±π       (y finite, zero too)
+   Each row is the angle of the unit square's point: an infinity is ±1, the
+   finite operand a zero of its own sign, and the host's two-argument ATAN —
+   which answers the signed zeros' rows already (F&O 3.1 §4.8.14's examples)
+   — gives the angle. F&O defers to IEEE's atan2 (decision of 2026-12-08, internal record of 2026-12-08)."
+  (flet ((unit (v)
+           (case v
+             (:+inf 1.0d0)
+             (:-inf -1.0d0)
+             (t (float-sign (coerce v 'double-float) 0.0d0)))))
+    (cl:atan (unit y) (unit x))))
+
 (defun xnum-atan2 (y x)
-  (let ((y (xnum-real-operand y))
-        (x (xnum-real-operand x)))
+  (let ((y (xnum-double-operand y))
+        (x (xnum-double-operand x)))
     (cond ((or (nan-p y) (nan-p x)) :nan)
+          ((or (infinite-p y) (infinite-p x)) (atan2-at-infinity y x))
           (t (with-nan-guard (y x)
                (cl:atan (coerce y 'double-float)
                         (coerce x 'double-float)))))))

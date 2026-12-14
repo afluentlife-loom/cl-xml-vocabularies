@@ -13,10 +13,10 @@
 ;;;;     [fallback content, if any, OR a "Loading…" indicator]
 ;;;;   </div>
 ;;;;
-;;;; A POLICY over the XInclude core (core.lisp; internal record plan-0541, decision 893):
+;;;; A POLICY over the XInclude core (core.lisp; internal record of 2026-11-25, decision of 2026-11-25):
 ;;;; HTMX-STUB-PROCESSOR replaces PROCESS-INCLUDE and nothing else, so the
 ;;;; walk, the copy and the NEW result document are the core's, as the
-;;;; facade's are. Until internal record plan-0541 it mutated an fxml tree in place.
+;;;; facade's are. Until internal record of 2026-11-25 it mutated an fxml tree in place.
 ;;;;
 ;;;; Trade-offs vs inline composition (handled by xinclude:resolve):
 ;;;;
@@ -123,7 +123,7 @@
    bare `<div>' in no namespace. The engine's builder keeps the copied
    fallback content in its own namespace under that default — a
    no-namespace <oops> is written with xmlns=\"\", where under fxml it was
-   written bare and so re-read as XHTML (internal record plan-0541 K5)."
+   written bare and so re-read as XHTML (internal record of 2026-11-25 K5)."
   (dom:pb-start-element builder nil "div" +xhtml-namespace-uri+)
   (dom:pb-declare-namespace builder "" +xhtml-namespace-uri+)
   (loop for (name . value) in (stub-attributes href xpointer updates)
@@ -158,7 +158,7 @@
    default `Loading…' is used when no fallback exists.
 
    UPDATES makes the stubs live, told of changes by the change stream
-   (src/web/change-stream.lisp, internal record plan-0734): :REFETCH, an htmx stub that asks
+   (src/web/change-stream.lisp, internal record of 2026-12-04): :REFETCH, an htmx stub that asks
    for its fragment again at *HTMX-UPDATE-EVENT*; :APPLY, a stub with no
    htmx, its fragment fetched and edited in place by the page's script
    (src/web/live-includes.js)."

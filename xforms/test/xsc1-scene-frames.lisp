@@ -1,4 +1,4 @@
-;;;; xforms/test/xsc1-scene-frames.lisp — XSC1 (internal record plan-0250, 2026-11-14): the
+;;;; xforms/test/xsc1-scene-frames.lisp — XSC1 (internal record of 2026-11-14, 2026-11-14): the
 ;;;; scene target's generic scene and its canonical frames
 ;;;; (xforms/src/form-scene.lisp; docs/backlog/xforms-scene.xhtml §4).
 ;;;;
@@ -62,7 +62,7 @@
                    (drop id)
                    (when p (setf (gethash p kids) (remove id (gethash p kids) :test #'string=)))))
                 ((string= name "move")
-                 ;; out of the old parent's children first (internal record plan-0254 S1: the
+                 ;; out of the old parent's children first (internal record of 2026-11-15 S1: the
                  ;; golden frames held no move, so a move that left the item
                  ;; in both parents went unseen until the Swift player's fold
                  ;; disagreed)
@@ -142,7 +142,7 @@
   <xf:trigger id='add'><xf:label>Add</xf:label><xf:insert ev:event='DOMActivate' nodeset='node' at='last()' position='after' origin=\"instance('proto')/node\"/></xf:trigger>
   <xf:trigger id='del'><xf:label>Delete</xf:label><xf:delete ev:event='DOMActivate' nodeset='node' at=\"index('nodes')\"/></xf:trigger>
 </h:body></h:html>"
-  "internal record plan-0235 S2's node-graph stand-in: two nodes in a repeat, insert and delete.")
+  "internal record of 2026-11-14 S2's node-graph stand-in: two nodes in a repeat, insert and delete.")
 
 (defun xsc1-graph-run (steps)
   "STEPS ((VERB KEY [VALUE]) …) on a fresh FormModel of +XSC1-GRAPH+: the
@@ -203,9 +203,9 @@
 ;;; ------------------------------------------------------------ the pins
 
 (defun test-xquery-reader-xsc1-scene-frames ()
-  "XSC1 (internal record plan-0250): identity, minimal ops, the canonical text, the address
+  "XSC1 (internal record of 2026-11-14): identity, minimal ops, the canonical text, the address
    trace on frames alone, fold = a fresh full frame."
-  (format t "~%--- XSC1: the scene target's frames (internal record plan-0250) ---~%")
+  (format t "~%--- XSC1: the scene target's frames (internal record of 2026-11-14) ---~%")
   ;; H1/H2: identity and minimal ops on the node graph
   (destructuring-bind (first edit insert index delete reinsert)
       (xsc1-graph-run '((:set-value "px@2" "99") (:activate "add") (:set-index "nodes" 1) (:activate "del") (:activate "add")))
@@ -260,31 +260,31 @@
       (xsc1-apply fresh (xf:scene-first-frame (xf:make-scene-producer fm)))
       (check "xsc1 H4: fold(frames) = a fresh full frame, child order included"
              (xsc1-svg fresh) (xsc1-svg player) :test #'string=)))
-  ;; internal record plan-0254 S1: a move takes the item out of its old parent (the golden
+  ;; internal record of 2026-11-15 S1: a move takes the item out of its old parent (the golden
   ;; frames hold no move; the Swift player's fold disagreed with this one's)
   (let* ((h "<frame xmlns=\"http://afluentlife.com/ns/ui-scene\" xmlns:s=\"http://afluentlife.com/ns/ui-scene\" xmlns:svg=\"http://www.w3.org/2000/svg\"")
          (player (xsc1-player)))
     (xsc1-apply player (format nil "~a full=\"true\" revision=\"0\"><insert><svg:svg s:id=\"scene\"/></insert><insert parent=\"scene\"><svg:g s:id=\"a\"/></insert><insert parent=\"scene\"><svg:g s:id=\"c\"/></insert></frame>" h))
     (xsc1-apply player (format nil "~a revision=\"1\"><move id=\"a\" parent=\"c\"/></frame>" h))
-    (check "xsc1 internal record plan-0254: a moved item leaves its old parent and appears once, under the new one"
+    (check "xsc1 internal record of 2026-11-15: a moved item leaves its old parent and appears once, under the new one"
            '(("c") ("a") "c")
            (destructuring-bind (nodes kids) player
              (list (gethash "scene" kids) (gethash "c" kids) (first (gethash "a" nodes))))
            :test #'equal))
-  ;; decision 422 (David, 2026-11-14; §4.3): NEL and LINE SEPARATOR are
+  ;; decision of 2026-11-14 (David, 2026-11-14; §4.3): NEL and LINE SEPARATOR are
   ;; written as character references in attribute values and in text, as
   ;; Serialization 3.1 §5 does and the Swift port pins
   (let* ((nel (string (code-char #x85)))
          (ls (string (code-char #x2028)))
          (text (xf::scene-frame-text 1 (list (list :set "x" "class" (concatenate 'string "a" nel "b" ls "c"))
                                              (list :content "x" (concatenate 'string "d" ls "e" nel "f"))))))
-    (check "xsc1 decision 422: a set value writes NEL and LS as &#133; and &#8232;"
+    (check "xsc1 decision of 2026-11-14: a set value writes NEL and LS as &#133; and &#8232;"
            t (and (search "value=\"a&#133;b&#8232;c\"" text) t))
-    (check "xsc1 decision 422: content writes LS and NEL as &#8232; and &#133;"
+    (check "xsc1 decision of 2026-11-14: content writes LS and NEL as &#8232; and &#133;"
            t (and (search ">d&#8232;e&#133;f</content>" text) t))
-    (check "xsc1 decision 422: neither character appears raw in the frame"
+    (check "xsc1 decision of 2026-11-14: neither character appears raw in the frame"
            nil (or (find (code-char #x85) text) (find (code-char #x2028) text)))
-    (check "xsc1 decision 422: the frame is valid and parses back to both characters"
+    (check "xsc1 decision of 2026-11-14: the frame is valid and parses back to both characters"
            (list t (concatenate 'string "a" nel "b" ls "c"))
            (list (xsc1-valid-p text)
                  (xf::attr (first (xf::element-children (first (xf::element-children (xsc1-parse text))))) "value"))

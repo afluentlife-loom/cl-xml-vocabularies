@@ -41,7 +41,7 @@
     ("analyze-string" . 5)
     ("apply-templates" . 12)
     ("as" . 7)
-    ;; assert left 2026-11-10 (integration i75): internal record plan-0154 S2 (99fc9646)
+    ;; assert left 2026-11-10 (integration i75): internal record of 2026-11-09 S2 (99fc9646)
     ;; sets the assertion switch a case names instead of declining it, 1 -> 0
     ("attribute-set" . 1)
     ("bug" . 3)
@@ -50,10 +50,10 @@
     ("catalog" . 2)
     ("date" . 8)
     ("disable-output-escaping" . 4)
-    ;; 2026-11-10 (integration i75): internal record plan-0154 S2 (4ed66144) runs the
+    ;; 2026-11-10 (integration i75): internal record of 2026-11-09 S2 (4ed66144) runs the
     ;; ignore_doc_failure case, 44 -> 43
     ("error" . 43)
-    ;; internal record plan-0597 (decision 1008): evaluate-048 skipped by name under the
+    ;; internal record of 2026-11-27 (decision of 2026-11-27): evaluate-048 skipped by name under the
     ;; network mock, its body unshipped (a booked failure until then), 0 -> 1
     ("evaluate" . 1)
     ("for-each-group" . 4)
@@ -70,7 +70,7 @@
     ("mode" . 2)
     ("output" . 8)
     ("package-version" . 2)
-    ;; regex-classes 120 -> 0 (internal record plan-0224, decision 349): run at 6.0.0 in
+    ;; regex-classes 120 -> 0 (internal record of 2026-11-13, decision of 2026-11-09): run at 6.0.0 in
     ;; the gate, no longer the occasional tier's
     ("regex-syntax" . 3)
     ("result-document" . 12)
@@ -99,7 +99,7 @@
     ("fn/collection.xml" . 9)
     ;; fn/contains-token.xml left 2026-10-15 (X11 X3): its two xml-version 1.1 cases run, 2 -> 0
     ("fn/deep-equal.xml" . 67)
-    ;; fn/default-language.xml left 2026-11-10 (integration i75): internal record plan-0154 S2
+    ;; fn/default-language.xml left 2026-11-10 (integration i75): internal record of 2026-11-09 S2
     ;; (72324f24) sets the default language a case names instead of declining it, 1 -> 0
     ("fn/distinct-values.xml" . 1)
     ("fn/doc-available.xml" . 1)
@@ -121,7 +121,7 @@
     ("fn/local-name-from-QName.xml" . 1)
     ("fn/lower-case.xml" . 1)
     ("fn/matches.re.xml" . 3)
-    ;; fn/matches.xml 2 -> 1 (2026-11-22, internal record plan-0422, decision 687):
+    ;; fn/matches.xml 2 -> 1 (2026-11-22, internal record of 2026-11-22, decision of 2026-11-15):
     ;; fn-matches-50 runs without its four XSD 1.0 hyphen sub-tests
     ;; (+QT3-SUB-TESTS-DROPPED+); K2-MatchesFunc-16a still skips
     ("fn/matches.xml" . 1)
@@ -133,7 +133,7 @@
     ;; measured under band T, the ceiling was red in the :GATED gate (m13i)
     ;; until the set joined *QT3-XQUERY-BAND-SETS* (2026-10-23). The 2 left:
     ;; cbcl-fn-normalize-unicode-001 and -006, :UNSUPPORTED-NORMALIZATION-FORM
-    ;; until 2026-10-29 (internal record plan-0045 S5, FULLY-NORMALIZED built: an optional
+    ;; until 2026-10-29 (internal record of 2026-10-29 S5, FULLY-NORMALIZED built: an optional
     ;; form in F&O 3.1 §5.4.6 and spec:fn-40#func-normalize-unicode “fn:normalize-unicode” alike); since then
     ;; their satisfied="false" twins -001a and -006a, :DEPENDENCY-SATISFIED
     ("fn/normalize-unicode.xml" . 2)
@@ -144,7 +144,7 @@
     ("fn/string-join.xml" . 2)
     ("fn/tokenize.xml" . 1)   ; X11 X3: 2 -> 1
     ("fn/trace.xml" . 1)
-    ;; 5 -> 4 (internal record plan-0597): fn-unparsed-text-054 runs under the network
+    ;; 5 -> 4 (internal record of 2026-11-27): fn-unparsed-text-054 runs under the network
     ;; mock (and passes, the refusal's FOUT1170)
     ("fn/unparsed-text.xml" . 4)
     ("fn/unparsed-text-available.xml" . 3)
@@ -281,7 +281,7 @@
                  (when (or (plusp n) (< n ceiling))
                    (format t "~&  ~a skips: ~a ~d (ceiling ~d)~:[~; — tighten~]~%"
                            label name n ceiling (< n ceiling)))
-                 ;; counted against RUN-ALL's advisory cap (internal record plan-0144)
+                 ;; counted against RUN-ALL's advisory cap (internal record of 2026-11-09)
                  (when (< n ceiling)
                    (note-advisory (format nil "~a-skip-ceilings" label)
                                   (format nil "~a ~d skipped, ceiling ~d" name n ceiling))))))))

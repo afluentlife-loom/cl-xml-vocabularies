@@ -1,4 +1,4 @@
-;;;; scxml/src/machine.lisp — reference-driven machines (internal record plan-0625): the
+;;;; scxml/src/machine.lisp — reference-driven machines (internal record of 2026-11-29): the
 ;;;; machine layer of David's handover "Reference-Driven State Machines for
 ;;;; Loom" (2026-11-28), as an extension of the SCXML engine (decisions
 ;;;; 1052 to 1054).
@@ -59,7 +59,7 @@
 ;;;;   - Q4, migrate-by-event.
 ;;;;   - Q5, the placeholder namespace urn:loom:machine with the prefix m.
 ;;;;   - Q3, parallel regions or several machines per object, has no default.
-;;;;     internal record plan-0634 measured both and decided nothing; the layer takes either.
+;;;;     internal record of 2026-12-02 measured both and decided nothing; the layer takes either.
 ;;;;     For REGIONS: unviable-p reads completion, the machine in a final
 ;;;;     state with every region of a <parallel> so (CONFIGURATION-COMPLETE-P);
 ;;;;     two setters conflict only on states that are not orthogonal
@@ -72,7 +72,7 @@
 ;;;;     `contract' where the object holds several.
 ;;;;
 ;;;; NOT HERE: the CLOS class-as-state mapping of the handover's §6 is for
-;;;; later, with internal record plan-0598's and internal record plan-0608's measurements of dispatch state
+;;;; later, with internal record of 2026-11-27's and internal record of 2026-11-28's measurements of dispatch state
 ;;;; as the caution.
 
 (in-package #:cl-xml-vocabularies-scxml)
@@ -179,7 +179,7 @@
   ((entries :initform (make-array 0 :adjustable t :fill-pointer t) :reader log-entries
             :documentation "MACHINE-LOG-ENTRYs, in order"))
   (:documentation "The fixture log: append-only and in memory, a stand-in
-   for Loom's log store (not built here, decision 1052). Nothing in it is
+   for Loom's log store (not built here, decision of 2026-11-28). Nothing in it is
    changed or removed."))
 
 (defun make-machine-log ()
@@ -307,7 +307,7 @@
 
 (defun find-machine-instance (projection id &optional machine)
   "PROJECTION's instance at the address ID, of the machine MACHINE when
-   given (an object may hold several machines, internal record plan-0634 RB1), or NIL."
+   given (an object may hold several machines, internal record of 2026-12-02 RB1), or NIL."
   (find-if (lambda (instance)
              (and (string= (instance-id instance) id)
                   (or (null machine) (string= (instance-machine instance) machine))))
@@ -315,7 +315,7 @@
 
 (defun object-instances (projection id)
   "Every machine instance on the object at the address ID, in the order
-   they were posted: one, or several machines on one object (internal record plan-0634
+   they were posted: one, or several machines on one object (internal record of 2026-12-02
    RB1)."
   (remove id (projection-instances projection) :key #'instance-id :test #'string/=))
 
@@ -336,7 +336,7 @@
 (defun reference-instance (projection entry element)
   "The instance an m:reference (ELEMENT, ENTRY's payload) is about, on the
    object at ENTRY's target: the machine its `contract' attribute names
-   (internal record plan-0634 RB3); without one, the object's only machine. NIL when there
+   (internal record of 2026-12-02 RB3); without one, the object's only machine. NIL when there
    is none, or when the object holds several and the reference names none."
   (let ((instances (object-instances projection (entry-target entry)))
         (contract (attribute element "contract")))
@@ -382,7 +382,7 @@
    stability. Its form: the object's (ELEMENT's content) made a form when
    the definition's data model is the XForms instance; for a further
    machine on an object that already has one, that object's form, shared
-   (internal record plan-0634 RB1: one object, several machines)."
+   (internal record of 2026-12-02 RB1: one object, several machines)."
   (let* ((contract (projection-contract projection (attribute element "machine")))
          (chart (contract-chart contract))
          (object (first (child-elements element)))
@@ -456,7 +456,7 @@
   "An m:migrate (a MOVE between configurations, the handover's §5.6): its
    unmigrated instance placed in the configuration `to' of the version in
    force, provided it stands where `from' says; on an object with several
-   machines, the one its `contract' names (internal record plan-0634 RB3)."
+   machines, the one its `contract' names (internal record of 2026-12-02 RB3)."
   (let ((instance (find-machine-instance projection (attribute element "machine") (attribute element "contract"))))
     (when (and instance (not (live-p instance))
                (equal (instance-carried instance) (split-tokens (attribute element "from"))))
@@ -464,7 +464,7 @@
 
 (defun fold-verb (projection entry)
   "A plain verb: the SCXML event of its name sent to the session of every
-   live machine on its object, in the order they were posted (internal record plan-0634
+   live machine on its object, in the order they were posted (internal record of 2026-12-02
    RB2: one machine, or several on one object), a PUT to a field carrying
    the field and the value as the event's data, the host then run to
    stability. A disturbance is this and nothing more: e and o are
@@ -582,7 +582,7 @@
           (values :infinity nil)))))
 
 (defun configuration-joint-distance (chart ids targets)
-  "The JOINT error (internal record plan-0634 RA3): the fewest transitions from the
+  "The JOINT error (internal record of 2026-12-02 RA3): the fewest transitions from the
    configuration IDS to one holding every state of TARGETS at once, over
    CHART's structure, one transition an edge, as CONFIGURATION-DISTANCE
    counts; :INFINITY when no such configuration is reachable (two targets
@@ -599,7 +599,7 @@
   "Is the configuration IDS of CHART COMPLETE: is one of its top-level
    states (a child of the root) a <final>, or in a final state by SCXML 1.0
    Appendix D's isInFinalState — a compound state whose final child is
-   active, a <parallel> all of whose regions are so (internal record plan-0634 RA1)? A final
+   active, a <parallel> all of whose regions are so (internal record of 2026-12-02 RA1)? A final
    child of one region alone does not complete the machine."
   (let ((session (probe-session chart ids)))
     (and (some (lambda (state)
@@ -610,7 +610,7 @@
 
 (defun final-reachable-p (chart ids)
   "Is a complete configuration (CONFIGURATION-COMPLETE-P) reachable from
-   IDS over CHART's structure (IDS itself included)? Before internal record plan-0634 any
+   IDS over CHART's structure (IDS itself included)? Before internal record of 2026-12-02 any
    configuration holding a <final> counted, a final child of one region
    among them."
   (and (some (lambda (key) (configuration-complete-p chart key))
@@ -632,7 +632,7 @@
   "Are the states ID1 and ID2 of CHART ORTHOGONAL: descendants (or
    themselves children) of two different children of one <parallel>, so
    that one configuration can hold both and a transition of one region
-   leaves the other alone (internal record plan-0634)? A state is never orthogonal to
+   leaves the other alone (internal record of 2026-12-02)? A state is never orthogonal to
    itself, nor to its ancestors."
   (let ((a (find-chart-state chart id1))
         (b (find-chart-state chart id2)))
@@ -657,7 +657,7 @@
       :unmigrated))
 
 (defun instance-joint-error (instance)
-  "The joint e of INSTANCE (internal record plan-0634 RA3): the distance from c to a
+  "The joint e of INSTANCE (internal record of 2026-12-02 RA3): the distance from c to a
    configuration holding every live reference's state at once, or
    :INFINITY; NIL with no live reference; :UNMIGRATED while c is not yet
    the version in force's. With references in separate regions it is the
@@ -672,7 +672,7 @@
   "o: the first transition of a shortest path from c to a configuration
    holding every live reference's state (CONFIGURATION-JOINT-DISTANCE), as
    SOURCE[EVENTS]->TARGETS, when the live references are pairwise
-   ORTHOGONAL (STATES-ORTHOGONAL-P: each sets its own region, internal record plan-0634
+   ORTHOGONAL (STATES-ORTHOGONAL-P: each sets its own region, internal record of 2026-12-02
    RA3); one reference is its own. NIL with no reference, with two in one
    region (a conflict, which this layer never resolves), when r is reached
    or unreachable, or while unmigrated."
@@ -807,7 +807,7 @@
    candidate CHART. (values REASONS MIGRATION): REASONS why the candidate
    is rejected for INSTANCE, MIGRATION (ID FROM TO MACHINE) when its configuration
    needs a MOVE (the handover's §5.6), else NIL. READING :BECOMES (the
-   default, decision 1052's words) rejects an accepted configuration
+   default, decision of 2026-11-28's words) rejects an accepted configuration
    reachable from INSTANCE's under the version in force and unreachable
    from its counterpart under CHART; :LITERAL (the handover's §5.5 as
    written) rejects one unreachable under CHART at all."
@@ -874,7 +874,7 @@
   "Refuse an m:reference unless it is POSTed to an instance with a `to' its
    contract accepts, or DELETEd by a setter whose reference is live. On an
    object holding several machines the reference names its machine by
-   `contract' (internal record plan-0634 RB3)."
+   `contract' (internal record of 2026-12-02 RB3)."
   (let ((instance (reference-instance projection entry element))
         (instances (object-instances projection (entry-target entry)))
         (setter (attribute element "setter"))
@@ -899,7 +899,7 @@
   "Refuse an m:instance unless it is POSTed for a machine with a version in
    force and not yet on the object at its address. A further machine on an
    object that has one carries no content: the object is the first's, and
-   its form is shared (internal record plan-0634 RB1)."
+   its form is shared (internal record of 2026-12-02 RB1)."
   (let ((machine (attribute element "machine")))
     (unless (string= (entry-verb entry) "POST")
       (refuse "an instance is created by POST, not ~a" (entry-verb entry)))
@@ -913,7 +913,7 @@
 (defun check-verb (projection entry)
   "The state-legality stage (the handover's §5.3): refuse a plain verb
    unless it addresses an object and VERB-LEGAL-P holds in the c of at
-   least one of its machines (internal record plan-0634 RB2: a verb an object's other
+   least one of its machines (internal record of 2026-12-02 RB2: a verb an object's other
    machines do not take reaches them and moves nothing)."
   (let ((instances (entry-instances projection entry))
         (verb (entry-verb entry)))
@@ -951,8 +951,8 @@
 
 (defun signal-contract (runtime instance)
   "The `contract' a signal or a migration about INSTANCE carries: its
-   machine's name when its object holds several machines (internal record plan-0634 RB3),
-   else NIL, the entry then written as internal record plan-0625 wrote it."
+   machine's name when its object holds several machines (internal record of 2026-12-02 RB3),
+   else NIL, the entry then written as internal record of 2026-11-29 wrote it."
   (and (rest (object-instances (runtime-projection runtime) (instance-id instance)))
        (instance-machine instance)))
 
@@ -961,7 +961,7 @@
    INSTANCE while another setter's was live (HELD, the references before
    it) on the same variable: a state NOT ORTHOGONAL to the new one
    (STATES-ORTHOGONAL-P; two setters on two regions of one <parallel> do
-   not fight, internal record plan-0634 RA2). An m:conflict is written naming the earliest
+   not fight, internal record of 2026-12-02 RA2). An m:conflict is written naming the earliest
    such and the contender, and the machine by `contract' on an object
    holding several (RB3); it is never resolved here."
   (let ((payload (entry-payload entry)))
@@ -984,7 +984,7 @@
   "The upward signal (the handover's §4.3 and §5.7): unviable-p has just
    become true for INSTANCE (it was not, WAS-UNVIABLE false). An m:unviable
    is written naming the instance (and its machine by `contract' on an
-   object holding several, internal record plan-0634 RB3), its first live reference and
+   object holding several, internal record of 2026-12-02 RB3), its first live reference and
    its atomic states, once. While a route exists nothing is written."
   (when (and (not was-unviable) (instance-unviable-p instance))
     (let* ((chart (instance-chart instance))
@@ -1004,7 +1004,7 @@
    legality (CHECK-ENTRY); evaluate (RUNTIME-APPEND), then the layer's own
    signals, m:conflict and m:unviable: a reference's on its machine, an
    unviable-p on each machine of the object the entry is about that has
-   just become unviable (internal record plan-0634 RB2). (values :ACCEPTED INDEX), or
+   just become unviable (internal record of 2026-12-02 RB2). (values :ACCEPTED INDEX), or
    (values :REFUSED REASON) with nothing appended."
   (handler-case
       (let* ((projection (runtime-projection runtime))
@@ -1042,7 +1042,7 @@
    handover's §5.2), then the contract, then for each instance whose
    configuration has no counterpart a MOVE carrying m:migrate
    (migrate-by-event, the handover's §5.6 and its §9 Q4 default), naming
-   its machine by `contract' on an object holding several (internal record plan-0634 RB3).
+   its machine by `contract' on an object holding several (internal record of 2026-12-02 RB3).
    (values :ACCEPTED INDEX-OF-THE-CONTRACT) or (values :REJECTED REASONS),
    nothing appended."
   (multiple-value-bind (verdict reasons migrations)

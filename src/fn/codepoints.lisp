@@ -11,39 +11,86 @@
       (when (> (length str) 0)
         (map 'list #'char-code str)))))
 
-(defvar *xml-character-version* "1.1"
-  "THE ENGINE'S XML VERSION — one binding, read by every door: whose Char
+(defvar *xml-character-version* "1.0"
+  "THE RUN'S XML VERSION — one binding, read by every door: whose Char
    production decides what fn:codepoints-to-string accepts (F&O 3.1 §5.2.1
    FOCH0001, `not a permitted XML character'), fn:char, XQuery's character
-   references (XQST0090, `the version of XML that is in use'), the version
-   of XML Names a direct constructor may undeclare a prefix under
-   (XQST0085), and the reader's line-end rule. NOT the version a query's
-   result is written as: that is *DEFAULT-OUTPUT-VERSION*'s, \"1.0\" (internal record plan-0223,
-   decision 345; until 2026-11-14 it was this).
+   references (XQST0090, `the version of XML that is in use'), the raw text
+   of a query or an XPath expression (XPST0003), the version of XML Names a
+   direct constructor may undeclare a prefix under (XQST0085), and the
+   reader's line-end rule. NOT the version a result is written as: that is
+   the version parameter's, else *DEFAULT-OUTPUT-VERSION*'s, \"1.0\"
+   (internal record of 2026-11-14, decision of 2026-11-09), and the serializer refuses a character that
+   version does not permit (SERE0006) whatever this says.
 
-   \"1.1\", the XML version the processor supports (internal record plan-0210, decision
-   314): its reader reads XML 1.1 documents, its serializers write them,
-   and XSLT claims the XML_1.1 feature; XPath 3.1 and XQuery 3.1 make the
-   version implementation-defined and recommend `that the latest
-   applicable version be used' (spec:xquery-31#id-impl-defined-items).
-   \"1.0\" is the processor's 1.0 mode, which XSLT 3.0 recommends a 1.1
-   processor also provide (spec:xslt-30#xml-versions): a HOST binds it —
-   the QT3/QT4 driver per case from the case's xml-version dependencies.
-   Until 2026-11-13 this was \"1.0\" while XSLT's transform rebound it to
-   \"1.1\": codepoints-to-string(1) was a string inside a transform and
-   FOCH0001 at XPath, XQuery and XSLT's own compile-time doors (static
-   parameters, use-when), and a host's 1.0 mode did not reach a
-   transform. A DOCUMENT's version is its own, decided by the reader
-   (dom::%DOCUMENT-XML-VERSION) and not by this. Under 4.0 the repertoire
-   is XML 1.1's whatever this says (PERMITTED-UNDER-40-P, internal record plan-0227): this
-   decides the C0 controls under 3.1 only.")
+   \"1.0\" unless the run is EXPLICITLY 1.1 (internal record of 2026-12-08, decision of 2026-12-07): a
+   processor or host option — :XML-VERSION on XSLT:TRANSFORM,
+   TRANSFORM-TO-STRING and XQ:EVALUATE-XQUERY, cl-xslt's -xmlversion:, a
+   test driver's binding from a case's XML 1.1 dependency — or the PRINCIPAL
+   INPUT declaring version=\"1.1\", which wins over an explicit 1.0, with a
+   warning (decision of 2026-12-08); one run, one version, decided at its door by
+   RUN-XML-VERSION. Never inferred from xsl:output or serialization
+   parameters. XML 1.0's Char is the default because a 1.1 character the
+   run makes can only be written as 1.1, and XSLT 3.0 recommends a 1.1
+   processor keep a 1.0 mode: spec:xslt-30#xml-versions “XML Versions”
+   (implements) `it is recommended that an XSLT 3.0 processor that
+   implements the 1.1 versions should also provide a mode that supports the
+   1.0 versions'. Until internal record of 2026-12-08 this was \"1.1\" for every run a host did
+   not bind (internal record of 2026-11-13, decision of 2026-11-12), so codepoints-to-string(1) was a
+   string whatever the input declared; before 2026-11-13 it was \"1.0\" with
+   XSLT's transform rebinding it to \"1.1\". A DOCUMENT's version is its own,
+   decided by the reader (dom::%DOCUMENT-XML-VERSION) and not by this. Under
+   4.0 the repertoire is XML 1.1's whatever this says (PERMITTED-UNDER-40-P,
+   internal record of 2026-11-14): this decides the C0 controls under 3.1 only.")
+
+(define-condition xml-version-overruled (warning)
+  ()
+  (:report
+   (lambda (c stream)
+     (declare (ignore c))
+     (format stream "the explicit XML version 1.0 was overruled: the principal input declares ~
+                     version=\"1.1\", so the run follows XML 1.1's characters; a result written ~
+                     as version 1.0 still refuses a character only 1.1 permits (SERE0006)")))
+  (:documentation
+   "Signalled (WARN) by RUN-XML-VERSION when the caller's explicit XML
+    version is 1.0 and the principal input declares 1.1: the input's
+    declaration wins (decision of 2026-12-08). XQ:EVALUATE-XQUERY lets it through as
+    a CL warning; XSLT's doors hand it to XSLT-WARNING (*XSL-WARNING-SINK*,
+    else a `Warning:' line on *ERROR-OUTPUT*, cl-xslt's stderr)."))
+
+(defun run-xml-version (option principal)
+  "The XML version a run is under — \"1.0\" or \"1.1\" — decided ONCE at the
+   run's door (XSLT:TRANSFORM, XQ:EVALUATE-XQUERY) and bound there as
+   *XML-CHARACTER-VERSION* for the whole run, compilation included
+   (internal record of 2026-12-08, decision of 2026-12-07):
+
+     \"1.1\" when PRINCIPAL, the run's principal input, declared
+       version=\"1.1\" (DOM::NODE-DECLARED-XML-VERSION), WHATEVER OPTION says;
+     else OPTION, the caller's explicit choice, \"1.0\" or \"1.1\", when given;
+     else the binding in force — \"1.0\", or a host's own.
+
+   The input's declaration wins over an explicit \"1.0\" (decision of 2026-12-08,
+   reversing internal record of 2026-12-08's answer to its question 1), and the caller is told:
+   an XML-VERSION-OVERRULED warning, which each door delivers through its
+   own warning channel. Output stays protected whatever this answers: the
+   serializer judges by the output version (SERE0006). Anything but \"1.0\"
+   or \"1.1\" as OPTION is refused: a processor option names a version this
+   processor has."
+  (when (and option (not (member option '("1.0" "1.1") :test #'equal)))
+    (error "the XML version of a run is \"1.0\" or \"1.1\", not ~s" option))
+  (cond ((equal (cl-xml-vocabularies/dom::node-declared-xml-version principal) "1.1")
+         (when (equal option "1.0")
+           (warn 'xml-version-overruled))
+         "1.1")
+        (option option)
+        (t *xml-character-version*)))
 
 (defun permitted-under-40-p (code)
   "Is CODE a character THE 4.0 RULE adds to XML 1.0's Char — one of the C0
    controls XML 1.1 admits (#x1-#x8, #xB, #xC, #xE-#x1F) while the run is
    4.0 (CK:*LANGUAGE-VERSION* :4.0)?
 
-   THE ONE OWNER OF THE 4.0 RULE (internal record plan-0227, decision 379).
+   THE ONE OWNER OF THE 4.0 RULE (internal record of 2026-11-14, decision of 2026-11-09).
    spec:xdm-40#xml-and-xsd-versions “XML and XSD Versions” (implements):
    `Implementations are now required to accept all characters allowed by
    XML 1.1, even if they do not support an XML 1.1 parser';
@@ -54,7 +101,7 @@
    door that names the permitted character asks this as an arm of its own
    test: PERMITTED-CODEPOINT-P (fn:codepoints-to-string, fn:char, XQuery's
    character references), JSON-VALID-XDM-CHAR-P (fn:parse-json,
-   fn:json-to-xml, fn:json-doc's escapes; since internal record plan-0246 through
+   fn:json-to-xml, fn:json-doc's escapes; since internal record of 2026-11-15 through
    PERMITTED-40-CHARACTER-P, the whole repertoire), XML-CHAR-CODE-P
    (fn:unparsed-text and its kin, fn:json-doc's raw characters, EXPath
    File's read-text), %XML-CHARACTER-CODE-P (fn:decode-from-uri). Under 3.1
@@ -71,7 +118,7 @@
   "Is CODE, an integer, a PERMITTED character — the XML Char production of
    *XML-CHARACTER-VERSION*: #x9 #xA #xD, #x20-#xD7FF, #xE000-#xFFFD,
    #x10000-#x10FFFF, and the C0 controls #x1-#x1F too under XML 1.1 — and
-   under 4.0 whatever the version (PERMITTED-UNDER-40-P, internal record plan-0227).
+   under 4.0 whatever the version (PERMITTED-UNDER-40-P, internal record of 2026-11-14).
 
    THE ONE OWNER OF THE REPERTOIRE (2026-10-11). It was written inline in
    fn:codepoints-to-string; F&O 4.0 fn:char raises FOCH0005 for `not a valid
@@ -98,7 +145,7 @@
    Char (the C0 controls), which is all a door whose own test is XML 1.0's
    Char needs. A door that excludes more than XML 1.0 does —
    JSON-VALID-XDM-CHAR-P's noncharacters — asks this instead, so that under
-   4.0 it admits the whole repertoire (internal record plan-0246, decision 437):
+   4.0 it admits the whole repertoire (internal record of 2026-11-15, decision of 2026-11-14):
    spec:fn-40#json-character-repertoire “JSON character repertoire”
    (implements) `requires the set of permitted characters in the xs:string
    data type to include all characters allowed by XML 1.1'."
@@ -115,7 +162,7 @@
 
 (defun query-text-char-p (code &key references)
   "May CODE stand RAW in query text? THE ONE OWNER of what query text may
-   hold (internal record plan-0246, decision 435), the successor of the XQuery reader's
+   hold (internal record of 2026-11-15, decision of 2026-11-14), the successor of the XQuery reader's
    Char terminal (XQUERY::XML-CHAR-P, which asks this).
 
    A raw character is a permitted character of the version in use
@@ -156,11 +203,11 @@
    one query text may hold (QUERY-TEXT-CHAR-P, without references: XPath
    has none); else XPST0003, as PARSE:PARSE-XPATH signals it. The XPath
    doors ask this before they parse: EVAL:EVALUATE-XPATH and xsl:evaluate
-   (internal record plan-0246), and a stylesheet's own XPath — XSLT::COMPILE-XPATH (a
+   (internal record of 2026-11-15), and a stylesheet's own XPath — XSLT::COMPILE-XPATH (a
    select, a test, an AVT, a text value template), XSLT::COMPILE-PATTERN
    (which reports the refusal as an invalid pattern) and XSLT::CANONICAL-AS-TYPE (an as
    attribute) — under the stylesheet's generation and the host's XML
-   binding (internal record plan-0349, decision 556)."
+   binding (internal record of 2026-11-17, decision of 2026-11-16)."
   (let ((p (query-text-refusal expr)))
     (when p
       (error 'cl-xml-vocabularies/parser:xpath-parse-error
@@ -175,7 +222,7 @@
 
    The builders that write their result as markup and read it back through
    the document door (fn:json-to-xml, fn:analyze-string, fn:csv-to-xml)
-   meet, since internal record plan-0227, the C0 controls the 4.0 rule permits
+   meet, since internal record of 2026-11-14, the C0 controls the 4.0 rule permits
    (PERMITTED-UNDER-40-P): XML 1.0 has no such character, and XML 1.1
    admits one only as a reference (its RestrictedChar). So a C0 control is
    written `&#xN;' — HEX, the mark PARSE-REPARSED-MARKUP reads the text as
@@ -195,7 +242,7 @@
    no XML declaration of its own — read through the document door: as XML
    1.1 when it holds a hexadecimal character reference (a C0 control, the
    only character WRITE-REPARSED-REFERENCE writes in hex), else as it is
-   (1.0), so a text without one is read exactly as before internal record plan-0227."
+   (1.0), so a text without one is read exactly as before internal record of 2026-11-14."
   (cl-xml-vocabularies/dom:parse-xml
    (coerce (if (search "&#x" text)
                (concatenate 'string "<?xml version=\"1.1\"?>" text)

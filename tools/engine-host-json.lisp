@@ -1,4 +1,4 @@
-;;;; tools/engine-host-json.lisp — the JSON the engine host speaks (internal record plan-0371):
+;;;; tools/engine-host-json.lisp — the JSON the engine host speaks (internal record of 2026-11-18):
 ;;;; read by the MCP stdio server (tools/engine-host-mcp.lisp) and the gap
 ;;;; lister (tools/host-gaps.lisp), written by all three and by the host in
 ;;;; the image (tools/engine-host.lisp). No dependency beyond CL, so the two

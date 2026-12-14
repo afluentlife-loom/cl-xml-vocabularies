@@ -1,0 +1,1 @@
+<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" exclude-result-prefixes="#all"><xsl:template name="main"><xsl:variable name="t" as="text()"><xsl:text/></xsl:variable><xsl:variable name="c" select="copy-of($t)"/><r count="{count($c)}" same="{$c is $t}" len="{string-length($c)}" text="{$c instance of text()}"/></xsl:template></xsl:stylesheet>

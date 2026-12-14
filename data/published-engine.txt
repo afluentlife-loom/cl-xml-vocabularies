@@ -1,7 +1,7 @@
 # The commit of this repository's PUBLISHED tree that links into our own
 # pages name (tools/doc-copies.lisp, PUBLISHED-COMMIT): a public point update
 # is a new commit on the published main, not a commit of this history, so its
-# id is recorded here when it is pushed (decision 1241). The published
+# id is recorded here when it is pushed (decision of 2026-12-02). The published
 # repository carries no release tag. One line: the repository's name and the
 # commit, as data/published-siblings.txt gives a sibling's.
-cl-xml-vocabularies 3023df8b41871635362483b4358c0e26a7fc3e4f
+cl-xml-vocabularies e94eae8ec0e33e1d7b4e36ee52583cd4ed20544c

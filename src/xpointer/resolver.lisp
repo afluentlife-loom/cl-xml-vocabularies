@@ -79,7 +79,7 @@
              (when r (return-from resolve-scheme-based r))))
           ;; xpointer() — unprefixed scheme
           ((and (null prefix) (equal local "xpointer"))
-           ;; REVERSE, not NREVERSE (internal record plan-0709): NREVERSE left BINDINGS
+           ;; REVERSE, not NREVERSE (internal record of 2026-12-03): NREVERSE left BINDINGS
            ;; holding its last cell alone, so a part after one that
            ;; identified nothing lost every binding but the latest — the
            ;; Framework's §3.4 binds them for "all pointer parts to the

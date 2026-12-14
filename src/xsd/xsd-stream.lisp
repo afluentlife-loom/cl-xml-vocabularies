@@ -17,7 +17,7 @@
 ;;;;   - a forward IDREF is a :DOCUMENT obligation, discharged early when its
 ;;;;     ID arrives, else judged at end-document;
 ;;;;   - identity constraints are a :SCOPE obligation whose check is
-;;;;     XSD-TAP-SCOPE-CHECK, the seam step K (WSL) specialises.
+;;;;     XSD-TAP-SCOPE-CHECK, the seam step K (the x86-64 Linux machine) specialises.
 ;;;;
 ;;;; A validating stream annotates provisionally (XSLT 3.0 §2.12): each
 ;;;; element opened against a named governing type carries it from its start
@@ -30,7 +30,7 @@
 ;;; ------------------------------------------------------------------
 
 (defvar *stream-provisional-annotations*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Stream node or stream attribute → the (URI . LOCAL) type a validating
    stream gave it: XSLT 3.0 §2.12, a validator running in tandem presents
    element nodes with a provisional type annotation. An element's is its
@@ -90,7 +90,7 @@
                 :documentation "Open element → its frame, for each whose declaration
                  has a value constraint and which is assessed and not nilled: empty
                  for nearly every schema, so an element's end asks its count alone
-                 (%XVT-DEFAULT-TEXT; internal record plan-0753).")
+                 (%XVT-DEFAULT-TEXT; internal record of 2026-12-04).")
    (unjudged :initform '() :accessor xsd-tap-unjudged-scopes
              :documentation "The :SCOPE obligations XSD-TAP-SCOPE-CHECK's default
               method left unjudged, newest first."))
@@ -110,7 +110,7 @@
     declaration), after its :CONTENT obligation: XSD 1.1 Part 1 §3.11.4's
     tables, which the tree checks in %VFRAME-CLOSE. Return the violations
     found (REPORT-VIOLATION). THE SEAM FOR STEP K (identity constraints over
-    events, WSL's): its validator specialises this. The default judges
+    events, the x86-64 Linux machine's): its validator specialises this. The default judges
     nothing and records OBLIGATION in XSD-TAP-UNJUDGED-SCOPES, so a streamed
     verdict on such a document says it is partial.")
   (:method ((tap xsd-validating-tap) obligation)
@@ -130,7 +130,7 @@
    §2.12). CLASS is XSD-VALIDATING-TAP or a subclass: by default
    XSD-IC-VALIDATING-TAP, which judges identity constraints too (step K,
    W2a 2026-10-20); the bare tap leaves them at its seam, unjudged. *SAFETY* is read here, on the caller's thread (SX5)."
-  (let* (;; handed over: a keyref still pending is judged now (internal record plan-0226)
+  (let* (;; handed over: a keyref still pending is judged now (internal record of 2026-11-14)
          (vocabularies (judge-handed-over-keyrefs (vocabulary-import-closure vocabularies)))
          (tap nil)
          (ctx (%make-validation-context
@@ -441,6 +441,16 @@
       (setf (%xict-opened tap) nil))
     state))
 
+(defmethod nav:tap-stripped :after ((tap xsd-ic-validating-tap) node parent-state)
+  ;; a text the stream holds back from the body (%FRAME-HOLDS-TEXT-P; internal record of 2026-12-05)
+  ;; is still the field's text, as TAP-OPEN :AROUND hands a kept one to the
+  ;; IC-VALIDATOR: opened and closed there now, inside a region. Whitespace the
+  ;; stream strips is handed to it no more than before.
+  (when (and (%xict-ic tap) (nav:obligation-p parent-state) (nav:ob-data parent-state)
+             (%frame-holds-text-p (nav:ob-data parent-state)))
+    (nav::fold-tap-enter (%xict-ic tap) node)
+    (%xict-leave tap node)))
+
 (defmethod nav:tap-close :around ((tap xsd-ic-validating-tap) node state)
   ;; after the frames' close and its discharges (the element's type is
   ;; recorded): the IC-VALIDATOR's close, unless the :SCOPE check made it;
@@ -481,14 +491,36 @@
          (nav:ob-data state)
          (%frame-empties-whitespace-p (nav:ob-data state)))))
 
+(defun %xvt-top-frame (tap node)
+  "TAP's frame for NODE when NODE is the innermost element TAP has open, read
+   off the top of its stack as TAP-STRIPPED reads its parent's; else NIL: a
+   text's parent at the text, an element at its end tag. internal record of 2026-12-05."
+  (let* ((top (first (nav::fold-tap-stack tap)))
+         (state (and top (eq (nav::ff-node top) node) (nav::ff-state top))))
+    (and (nav:obligation-p state) (nav:ob-data state))))
+
+(defun %xvt-holds-text-p (tap parent)
+  "Does the stream hold back PARENT's text children, to give it its schema
+   normalized value as one text node at its end tag (%FRAME-HOLDS-TEXT-P, by
+   TAP's frame for it, the innermost open: %XVT-TOP-FRAME)? Asked at each text,
+   answered once a frame. internal record of 2026-12-05."
+  (let ((frame (%xvt-top-frame tap parent)))
+    (and frame (%frame-holds-text-p frame))))
+
 (defun %xvt-default-text (tap node)
-  "The default or fixed value the open element NODE takes, its end at hand, by
-   TAP's frame for it, or NIL (XSD 1.1 Part 1 §3.3.4.3 Element Locally Valid
-   (Element) clause 5.1, ELEMENT-VALUE-CONSTRAINT-TAKEN, asked of the kinds its
-   events showed): the judgement %VFRAME-CLOSE makes of it a moment later. internal record plan-0753."
-  (and (plusp (hash-table-count (%xvt-constrained tap)))
-       (let ((frame (gethash node (%xvt-constrained tap))))
-         (and frame (element-value-constraint-taken (vframe-decl frame) (vframe-kinds frame))))))
+  "The text the open element NODE takes, its end at hand, by TAP's frame for it,
+   or NIL: the default or fixed value it takes (XSD 1.1 Part 1 §3.3.4.3 Element
+   Locally Valid (Element) clause 5.1, ELEMENT-VALUE-CONSTRAINT-TAKEN, asked of
+   the kinds its events showed), the judgement %VFRAME-CLOSE makes of it a moment
+   later (internal record of 2026-12-04); else, for an element whose text the stream held (its
+   frame, the innermost open, marked so: VFRAME-HELD), its [schema normalized
+   value] (%FRAME-HELD-TEXT; internal record of 2026-12-05). Asked more than once of one end (a
+   has-children probe asks first): it changes nothing."
+  (or (and (plusp (hash-table-count (%xvt-constrained tap)))
+           (let ((frame (gethash node (%xvt-constrained tap))))
+             (and frame (element-value-constraint-taken (vframe-decl frame) (vframe-kinds frame)))))
+      (let ((frame (%xvt-top-frame tap node)))
+        (and frame (eq (vframe-held frame) t) (%frame-held-text frame)))))
 
 (defun xsd-tap-attach (tap doc &key (empty (xvt-provisional tap)))
   "Add TAP to the stream document DOC (NAV:STREAM-ADD-FOLD-TAP) as a
@@ -502,7 +534,10 @@
    its string before the element reaches the body (XDM 3.1 §6.3.4 Construction
    from a PSVI), and an element that takes its declaration's default or fixed
    value has it as its text (NAV:STREAM-SET-DEFAULT-TEXT; XDM 3.1 §6.2.4
-   Construction from a PSVI; internal record plan-0753). A
+   Construction from a PSVI; internal record of 2026-12-04), and an element of simple content whose
+   type's facet can change its text has its [schema normalized value] as its one
+   text node there, its text events held back (NAV:STREAM-SET-TEXT-HELD;
+   internal record of 2026-12-05). A
    host that strips the annotations again but still reads the PSVI's
    children passes EMPTY T (input-type-annotations=\"strip\": the tree
    route discards the whitespace before it strips; W3d). Returns TAP."
@@ -510,6 +545,7 @@
   (when empty
     (nav:stream-set-empty-decision doc (lambda (parent) (%xvt-empties-whitespace-p tap parent)))
     (nav:stream-set-default-text doc (lambda (element) (%xvt-default-text tap element)))
+    (nav:stream-set-text-held doc (lambda (parent) (%xvt-holds-text-p tap parent)))
     (setf (vctx-normalize (xvt-ctx tap))
           (lambda (attribute value)
             (when (nav:stream-attribute-p attribute)

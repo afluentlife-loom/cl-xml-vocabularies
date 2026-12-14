@@ -20,14 +20,14 @@
 ;;;;       (2026-10-09, src/xquery/print.lisp);
 ;;;;   (j) code-query's CL-qualified name test `pkg::sym' resolves PKG as
 ;;;;       the queried file reads it and matches by package identity; an
-;;;;       unknown PKG is an error; no other door reads it (internal record plan-0365);
+;;;;       unknown PKG is an error; no other door reads it (internal record of 2026-11-18);
 ;;;;   (k) the code DOM reads a file under its own package, never the
 ;;;;       caller's, interning nothing there, and `pkg::sym' matches the
-;;;;       symbol an unqualified token IS in its form's package (internal record plan-0380);
+;;;;       symbol an unqualified token IS in its form's package (internal record of 2026-11-19);
 ;;;;   (l) every argument of an IF is projected, each past the third an
-;;;;       `extra' element, so a call written there is seen (internal record plan-0581);
+;;;;       `extra' element, so a call written there is seen (internal record of 2026-11-27);
 ;;;;   (m) IF->COND refuses an IF with such arguments, on each of its
-;;;;       paths, where it dropped them (internal record plan-0594).
+;;;;       paths, where it dropped them (internal record of 2026-11-27).
 ;;;;
 ;;;;   (code-dom-builder-tests:run)  =>  (:pass N :fail M :failures (...))
 
@@ -506,7 +506,7 @@
    package's PLN XEVAL, one of an escaped lower-case name, one by NAV.")
 
 (defun cl-qualified-cells ()
-  "(j) code-query's CL-qualified name test (internal record plan-0365, decision 605): PKG
+  "(j) code-query's CL-qualified name test (internal record of 2026-11-18, decision of 2026-11-18): PKG
    resolved by FIND-PACKAGE in the package the file is read in (its PLNs
    first) and matched by package identity; SYM as the CL reader reads an
    unescaped token (upcased); an unknown PKG an error naming it; and the
@@ -537,7 +537,7 @@
      (cons "(j) identity, not spelling: nav:: is NAV's one call, sp:: (a package) none"
            (lambda () (let ((n (packages (q "//nav::evaluate-xpath"))) (s (q "//sp::evaluate-xpath")))
                         (or (and (equal n '("NAV")) (null s)) (list :nav n :sp (length s))))))
-     (cons "(j) a file with no IN-PACKAGE is read in the default, COMMON-LISP-USER's names, whoever calls: xeval:: unknown (internal record plan-0380)"
+     (cons "(j) a file with no IN-PACKAGE is read in the default, COMMON-LISP-USER's names, whoever calls: xeval:: unknown (internal record of 2026-11-19)"
            (lambda () (let* ((text (subseq +cl-qualified-text+ (1+ (position #\Newline +cl-qualified-text+))))
                              (r (let ((*package* (find-package "CL-XML-VOCABULARIES/CODE-DOM")))
                                   (unknown "//xeval::evaluate-xpath" (cd:text-to-dom text)))))
@@ -565,11 +565,11 @@
 
 (defun reading-package-cells ()
   "(k) the code DOM reads a file under the FILE's package, never the
-   caller's (internal record plan-0380, decision 632): building a document and reading its
+   caller's (internal record of 2026-11-19, decision of 2026-11-18): building a document and reading its
    live forms intern nothing into the caller's package, a form with no
    package of its own read in a scratch default; and code-query's
    `pkg::sym' matches the symbol an element's token IS, read in its form's
-   package (decision 633), interning nothing."
+   package (decision of 2026-11-18), interning nothing."
   (labels ((caller-names (thunk)
              (let ((p (make-package (symbol-name (gensym "CODE-DOM-0380-CALLER-")) :use '("COMMON-LISP"))))
                (unwind-protect
@@ -582,7 +582,7 @@
     (fixture-package "CODE-DOM-0380-Q" :use '("CODE-DOM-0380-U"))
     (fixture-package "CODE-DOM-0380-S" :shadow '("FORMAT"))
     (list
-     (cons "(k) FILE-DOCUMENT of src/dom/scaffold.lisp interns nothing into the caller's package (45 at internal record plan-0380's base)"
+     (cons "(k) FILE-DOCUMENT of src/dom/scaffold.lisp interns nothing into the caller's package (45 at internal record of 2026-11-19's base)"
            (lambda () (let ((n (caller-names (lambda () (cd:file-document (here "src/dom/scaffold.lisp"))))))
                         (or (zerop n) (list :interned n)))))
      (cons "(k) the live forms of a text with no IN-PACKAGE intern nothing into the caller's package; DEFUN is CL's, the new name homeless"
@@ -598,7 +598,7 @@
      (cons "(k) one name is one symbol across the forms of a text with no IN-PACKAGE"
            (lambda () (let ((forms (live (format nil "(defun c3-f (x) (c3-g x))~%(c3-g 1)"))))
                         (or (eq (first (fourth (first forms))) (first (second forms))) (list :forms forms)))))
-     (cons "(k) src/code-dom/edit.lisp: every unqualified FORMAT call is cl::format (0 at internal record plan-0380's base)"
+     (cons "(k) src/code-dom/edit.lisp: every unqualified FORMAT call is cl::format (0 at internal record of 2026-11-19's base)"
            (lambda () (let* ((dom (cd:file-to-dom (here "src/code-dom/edit.lisp")))
                              (cl (cd:code-query dom "count(//cl::format)"))
                              (all (cd:code-query dom "count(//call[@name='FORMAT'])")))
@@ -619,9 +619,9 @@
                         (or (= r 1) (list :got r))))))))
 
 (defun if-arguments-cells ()
-  "(l) every argument of an IF is projected (internal record plan-0581, decision 969): each
+  "(l) every argument of an IF is projected (internal record of 2026-11-27, decision of 2026-11-26): each
    past the third an `extra' element of its own after else, in order, so a
-   call written there is a node a query counts (internal record plan-0560 F9: none had a
+   call written there is a node a query counts (internal record of 2026-11-26 F9: none had a
    node, and the separation guards read such a call GREEN); an edited IF
    is rebuilt with them."
   (labels ((if-node (text) (first (nodes-if (cd:text-to-dom text) (tagged "if"))))
@@ -654,7 +654,7 @@
   "(m) IF->COND refuses an IF of the chain with arguments past its third —
    IF->COND-EXTRA-ARGUMENTS naming the IF and the count, the tree
    untouched — on each of its paths, where the base dropped them
-   (internal record plan-0594, decision 1001): the FORM path reads the IF's live form, the
+   (internal record of 2026-11-27, decision of 2026-11-27): the FORM path reads the IF's live form, the
    DOM path its node's children (an edited node, its live form cleared).
    An ordinary IF's COND is what it was."
   (labels ((names (x) (cond ((null x) nil)

@@ -195,6 +195,17 @@
    or array type makes the argument absorption, a function type gives
    its parameter types, and no type at all is navigation.")
 
+(defvar *stream-declared-variable-types* nil
+  "XSLT 3.0 §19.1 Determining the Static Type of a Construct's VarRef row
+   for the xsl:variable and xsl:param bindings in scope: `the declared type
+   of the variable, defaulting to U{*}' — an alist (SYMBOL . SEQ-TYPE),
+   innermost first, item()* for a binding with no `as', so that an untyped
+   local shadows a typed global. Bound by src/xslt/streamability.lisp (the
+   globals, then each local, template, function and xsl:iterate parameter
+   where its body is assessed) and read only by %STATIC-TYPE-WITH-SIGNATURE
+   for a variable the expression does not bind itself; unlike
+   *STREAM-VARIABLE-TYPES* it moves no stream rule (internal record of 2026-12-06).")
+
 (defvar *stream-expression-root* nil
   "XSLT 3.0 §19.8.9.3: *STREAM-UNDER-HIGHER-ORDER*'s value at the root of
    the outermost containing XPath expression E — bound by the XSLT layer
@@ -462,13 +473,80 @@
       ((eq (first expr) :path) (%static-type-with-signature (car (last expr))))
       ((eq (first expr) :filter) (%static-type-with-signature (second expr)))
       ((member (first expr) '(:stamp :in-scope-namespaces :default-element-namespace
-                              :xpath-1.0-compat :default-collation :static-base-uri))
+                              :xpath-1.0-compat :default-collation :static-base-uri
+                              :xpath-language-version))
        (%static-type-with-signature (car (last expr))))
+      ;; XSLT 3.0 §19.1 Determining the Static Type of a Construct's
+      ;; LetExpr, ForExpr and VarRef rows (internal record of 2026-12-06, internal record of 2026-12-06); a
+      ;; variable the expression binds itself is STATIC-TYPE-OF's
+      ((eq (first expr) :let) (%static-type-of-let expr))
+      ((eq (first expr) :for) (%static-type-of-for expr))
+      ((and (eq (first expr) :variable) (not (%static-variable-entry (second expr))))
+       (%static-type-of-declared-variable expr))
       (t (%declared-call-type expr)))))
+
+(defun %static-type-of-let (expr)
+  "XSLT 3.0 §19.1 Determining the Static Type of a Construct: `LetExpr …
+   let $x := S return E the static type of E', and a VarRef bound by let
+   has `the static type of the expression to which the variable is bound'
+   — each binding typed in turn, in scope for the later ones and for E.
+   STATIC-TYPE-OF, which the raises read, keeps its :BINDING abstention
+   (internal record of 2026-12-06)."
+  (let ((*static-variable-types* *static-variable-types*))
+    (dolist (b (second expr))
+      (push (cons (second b) (%static-type-with-signature (third b)))
+            *static-variable-types*))
+    (%static-type-with-signature (third expr))))
+
+(defun %static-type-of-for (expr)
+  "XSLT 3.0 §19.1 Determining the Static Type of a Construct: `ForExpr …
+   for $x in S return E the static type of E'. Each plain binding's
+   variable is one item of its in-expression's type, in scope for the later
+   bindings and for E, and the occurrence is
+   spec:xslt-streaming-40#static-type-of-xpath-expressions “Static Type
+   Inference for XPath Expressions”'s `C(S) * C(E)', with `(1,1) in the
+   case of a variable declared in a ForExpr'. An XPath 4.0 typed or keyword
+   binding (keywords after its expression) leaves its variables :UNKNOWN,
+   which no XSLT 3.0 row types (internal record of 2026-12-06)."
+  (flet ((times (a b)
+           (cond ((null a) b) ((null b) a) ((eq a b) a) (t :*))))
+    (let ((*static-variable-types* *static-variable-types*)
+          (occ nil))
+      (dolist (b (second expr))
+        (let ((ty (if (cdddr b) :unknown (%static-type-with-signature (third b)))))
+          (setf occ (times occ (if (st-unknown-p ty) :* (st-occ ty))))
+          (push (cons (second b) (st-with-occ ty nil)) *static-variable-types*)
+          (let ((value (getf (cdddr b) :value)))
+            (when value (push (cons value :unknown) *static-variable-types*)))))
+      (let ((e (%static-type-with-signature (third expr))))
+        (st-with-occ e (times occ (and (consp e) (st-occ e))))))))
+
+(defun %static-type-of-declared-variable (expr)
+  "XSLT 3.0 §19.1 Determining the Static Type of a Construct: a VarRef to an
+   xsl:variable or xsl:param has `the declared type of the variable,
+   defaulting to U{*}' — the XSLT layer's *STREAM-DECLARED-VARIABLE-TYPES*,
+   asked only when the expression does not bind the name itself; :UNKNOWN
+   outside a stylesheet (internal record of 2026-12-06)."
+  (let ((hit (assoc (second expr) *stream-declared-variable-types*)))
+    (if hit (cdr hit) :unknown)))
 
 (defun %positional-call-p (ir)
   "Does IR call, or reference, position, last or function-lookup —
-   outside any nested predicate (XSLT 3.0 §19.8.10)?"
+   outside any nested predicate (XSLT 3.0 §19.8.10)?
+
+   THE ONE OWNER of that question (internal record of 2026-12-07, internal record of 2026-12-07 F1/F4): the
+   evaluator's cheap NON-POSITIONAL-PREDICATE-P, which the `//' folds and
+   the pattern matcher consult, asks it here. A name is judged by its LOCAL
+   part whatever its prefix or namespace — `position', `fn:position',
+   `Q{…}position' as a call, `position#0' or `fn:position#0' as a named
+   reference — so a user function locally named position, last or
+   function-lookup is judged positional too (conservative: it loses a fold,
+   never an answer). Exempt is a predicate nested in a filter or an axis
+   step, which has its own focus; NOT exempt are a filter's base, a dynamic
+   call's arguments and a lookup's key (`$f(position())', `$m?(position())'),
+   which the outer focus evaluates. Every element of a list is walked,
+   including a list's head when it is itself a list (a let's or a for's
+   bindings, `let $x := position()')."
   (labels ((named (h)
              (cond ((stringp h) h)
                    ((and (consp h) (eq (car h) :qfunc)) (third h))
@@ -476,19 +554,27 @@
            (positional-name-p (name)
              (and (stringp name)
                   (member name '("position" "last" "function-lookup") :test #'string=)))
+           (walk-elements (x)
+             (loop for tail on x while (consp tail)
+                   do (walk (car tail))))
            (walk (x)
              (when (consp x)
                (cond
                  ((and (call-ir-p x) (positional-name-p (named (call-name x))))
                   (return-from %positional-call-p t))
-                 ((and (eq (car x) :named-fn-ref) (positional-name-p (second x)))
+                 ((and (eq (car x) :named-fn-ref) (positional-name-p (named (second x))))
                   (return-from %positional-call-p t))
-                 ;; a nested predicate is exempt: a filter's predicates,
-                 ;; an axis step's predicates
-                 ((eq (car x) :filter) (walk (second x)))
+                 ;; a nested predicate is exempt: a filter's predicates —
+                 ;; but not its base, nor a dynamic call's arguments or a
+                 ;; lookup's key, which are evaluated in the outer focus
+                 ((eq (car x) :filter)
+                  (walk (second x))
+                  (dolist (op (cddr x))
+                    (when (and (consp op) (member (car op) '(:dynamic-call :lookup-op)))
+                      (walk-elements (cdr op)))))
+                 ;; …and an axis step's predicates
                  ((member (car x) +axis-heads+) nil)
-                 (t (loop for tail on (cdr x) while (consp tail)
-                          do (walk (car tail))))))))
+                 (t (walk-elements x))))))
     (walk ir)
     nil))
 
@@ -1280,12 +1366,73 @@
                          usages))
         (general-rules-over (nreverse supplied) (or (nreverse usages) '(:navigation))))))
 
+(defparameter +xslt-40-declared-defaults+
+  '(("copy-of" ".")                     ; spec:xslt-40#func-copy-of: `$input as item()* := .'
+    ("snapshot" ".")                    ; spec:xslt-40#func-snapshot: `$input as item()* := .'
+    ("key" nil nil "/")                 ; spec:xslt-40#func-key: the third, `… := /'
+    ("map-for-key" nil "/")             ; spec:xslt-40#func-map-for-key: the second, `… := /'
+    ("unparsed-entity-uri" nil ".")     ; spec:xslt-40#func-unparsed-entity-uri: the second, `… := .'
+    ("unparsed-entity-public-id" nil ".")
+    ("apply-templates" nil "{}")
+    ("current-merge-group" "()")
+    ("document" nil "map{}")
+    ("function-available" nil "()"))
+  "The default values XSLT 4.0 declares for its own fn-namespace functions'
+   optional parameters, which no F&O 4.0 table carries: (LOCAL DEFAULT-1
+   DEFAULT-2 …), each DEFAULT the `:= …' text of that parameter in the
+   function's signature (NIL for a required one), read from the draft's
+   signatures (specs/xslt-40.xml, `<code class=\"assign\">'; internal record of 2026-12-11).
+   %STREAM-40-DEFAULTED-ARGS reads these after F&O 4.0's own
+   (FN-40-SIGNATURE-PARAMETERS).")
+
+(defun %stream-40-default-text (prefix local position n)
+  "The default value text F&O 4.0 or XSLT 4.0 declares for parameter
+   POSITION (1-based) of PREFIX:LOCAL called with N arguments, or NIL when
+   that parameter is required or no signature says."
+  (let ((fo (ignore-errors (fn-40-signature-parameters prefix local n))))
+    (if fo
+        (let ((d (cdr (nth (1- position) fo))))
+          (and (stringp d) d))
+        (and (string= prefix "fn")
+             (nth position (assoc local +xslt-40-declared-defaults+ :test #'string=))))))
+
+(defun %stream-40-defaulted-args (prefix local args arity)
+  "ARGS with the omitted parameters up to ARITY filled in from their
+   declared defaults, parsed, or NIL when any of them has none.
+   spec:xslt-streaming-40#classifying-built-in-functions “Classifying Calls to Built-In Functions”: `For functions that default one of their
+   arguments (typically to the context item), the relevant entry shows the
+   equivalence, and the posture and sweep can in these cases be computed by
+   filling in the default value for the relevant argument.' The 4.0 list
+   names each function once, at its greatest arity, and shows no
+   equivalence — `fn:data(A)', not XSLT 3.0's `fn:data() – Equivalent to
+   fn:data(.)' — so the defaults are read from the signatures, which state
+   them (`$input as item()* := .'). Until internal record of 2026-12-11 a call that omitted
+   them, `data()', `path()', `copy-of()', took the longer proforma over no
+   arguments at all: grounded and motionless, and the context item it
+   reads was never assessed (sf-current-904/905, su-absorbing-912,
+   si-copy-200, si-iterate-036 under XSLT 4.0's rules)."
+  (let ((n (length args)))
+    ;; the 3.0 list spells every equivalence out (an :EQUIVALENT row)
+    (unless (eq ck:*language-version* :4.0)
+      (return-from %stream-40-defaulted-args nil))
+    (loop for position from (1+ n) to arity
+          for text = (%stream-40-default-text prefix local position n)
+          unless text do (return-from %stream-40-defaulted-args nil)
+          collect (cond ((string= text ".") '(:context-item))
+                        ((string= text "/") '(:path (:root :node)))
+                        (t (or (ignore-errors (parse:parse-xpath text))
+                               (return-from %stream-40-defaulted-args nil))))
+            into filled
+          finally (return (append args filled)))))
+
 (defun %apply-usage-row (prefix local args head depth)
   "Resolve PREFIX:LOCAL at this arity through the derived rows, in
    this order: an exact-arity :proforma; an exact-arity :equivalent,
    expanded and re-entered (DEPTH bounds the chain); a :special row,
    by section id; the longest shorter :proforma with its last usage
-   repeating (`fn:concat(A, A, A)' at any arity); a function with no
+   repeating (`fn:concat(A, A, A)' at any arity); a 4.0 call omitting
+   defaulted arguments, filled in (%STREAM-40-DEFAULTED-ARGS) and
+   re-entered, else the shortest longer proforma; a function with no
    row at all, by navigation with a decline; a listed function at an
    unlisted arity, declined."
   (let* ((rows (stream-usage-rows prefix local))
@@ -1321,7 +1468,13 @@
              (funcall handler args)
              (%decline head (format nil "XSLT 3.0 §19.8.9 special rules in ~A have no handler" (fifth special))))))
       (varargs (general-rules-over args (fifth varargs)))
-      (shortest-longer (general-rules-over args (fifth shortest-longer)))
+      ;; a 4.0 call that omits defaulted arguments: filled in and re-entered
+      ;; (%STREAM-40-DEFAULTED-ARGS, internal record of 2026-12-11); else positionally
+      (shortest-longer
+       (let ((defaulted (%stream-40-defaulted-args prefix local args (fourth shortest-longer))))
+         (if defaulted
+             (%apply-usage-row prefix local defaulted head (1+ depth))
+             (general-rules-over args (fifth shortest-longer)))))
       ((null rows)
        (push (cons head "not listed in XSLT 3.0 §19.8.9: navigation assumed") *stream-type-declines*)
        (general-rules-over args '(:navigation)))
@@ -1484,7 +1637,7 @@
                             (general-rules-over (list (second ir)) '(:transmission)))))
     ;; The XSLT streaming inliner's function conversion of a node argument
     ;; or result, (:xslt-convert E SEQ-TYPE …) (an IR extension the XSLT
-    ;; evaluator registers; internal record plan-0731 H5): the value itself, checked, as
+    ;; evaluator registers; internal record of 2026-12-03 H5): the value itself, checked, as
     ;; treat's — E transmitted
     (:xslt-convert . ,(lambda (ir)
                         (if (%document-with-element-test-p (third ir))
@@ -1511,10 +1664,10 @@
     ;; free-ranging, the answer that claims nothing is streamable.
     (:pipeline     . ,(lambda (ir) (declare (ignore ir)) (values :roaming :free-ranging nil)))
     ;; `A but with B' (XPath 4.0) builds a record from two maps: XSLT 3.0
-    ;; §19 has no rule for it, and none is invented (internal record plan-0209 S2)
+    ;; §19 has no rule for it, and none is invented (internal record of 2026-11-12 S2)
     (:but-with     . ,(lambda (ir) (declare (ignore ir)) (values :roaming :free-ranging nil)))
     ;; `E coerce as T' (XPath 4.0) converts a value by the coercion rules:
-    ;; XSLT 3.0 §19 has no rule for it, and none is invented (internal record plan-0329 S2)
+    ;; XSLT 3.0 §19 has no rule for it, and none is invented (internal record of 2026-11-16 S2)
     (:coerce       . ,(lambda (ir) (declare (ignore ir)) (values :roaming :free-ranging nil)))
     (:path         . ,(lambda (ir) (stream-type-of-path (rest ir))))
     (:filter       . ,(lambda (ir) (stream-type-of-filter (second ir) (cddr ir))))

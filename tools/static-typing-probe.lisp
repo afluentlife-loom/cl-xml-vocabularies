@@ -97,11 +97,11 @@
    feature gate bypassed. Returns a list of
    (SCOPE SET CASE EXPECTED-CODES OUTCOME), OUTCOME being
    (:value N) | (:error CODE) | (:parse-error) — CODE read by
-   QT3-RAISED-CODE-OR, the reader bare (internal record plan-0568), and for a raise naming
+   QT3-RAISED-CODE-OR, the reader bare (internal record of 2026-11-26), and for a raise naming
    no code its condition's type, the outcome (:error TYPE :fallback). A set
    that does not load is the row (:file-error SET MESSAGE NIL NIL); a
    failure that leaves a case's own handler (the reader's) leaves
-   TRUTH-TABLE, never a set's row (internal record plan-0582, decision 972)."
+   TRUTH-TABLE, never a set's row (internal record of 2026-11-27, decision of 2026-11-26)."
   (let ((rows '()))
     (dolist (f *xpath-applicable-sets* (nreverse rows))
       ;; the set's handler around its LOAD only
@@ -142,7 +142,7 @@
                                         :decimal-formats (getf env :decimal-formats)
                                         :schemas (getf env :schemas))))
                              (list :value (if (listp r) (length r) 1)))
-                         ;; the reader bare (internal record plan-0568): its failure
+                         ;; the reader bare (internal record of 2026-11-26): its failure
                          ;; raised; a raise naming no code its type, marked
                          (error (e)
                            (multiple-value-bind (code fallback) (%t "qt3-raised-code-or" e (type-of e))

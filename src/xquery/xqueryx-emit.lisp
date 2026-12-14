@@ -19,11 +19,11 @@
 ;;;; AN EXTENSION'S HEADS are registered into the same table by the
 ;;;; extension, which this file does not name: the XQuery Update Facility's,
 ;;;; as XQUF 3.0 Appendix E spells them, by src/xquery-update/xqueryx.lisp
-;;;; when cl-xml-vocabularies/xquery-update loads (internal record plan-0496), which also
+;;;; when cl-xml-vocabularies/xquery-update loads (internal record of 2026-11-23), which also
 ;;;; registers the translator's clauses for those elements. A prolog SETTER
 ;;;; an extension carries as an inner stamp is registered the same way
 ;;;; (REGISTER-SETTER-EMITTER): the facility's revalidation mode, as
-;;;; Appendix E.1's revalidationDecl (internal record plan-0501). A form an extension's
+;;;; Appendix E.1's revalidationDecl (internal record of 2026-11-24). A form an extension's
 ;;;; XQueryX cannot spell is XQUERYX-NO-STANDARD-SPELLING, with its reason.
 ;;;;
 ;;;; The emitter writes TEXT (EMIT-XQUERYX) and the caller parses it: the
@@ -47,7 +47,7 @@
    "A form the language has but its XQueryX does not spell — the schema that
     defines its elements admits no document meaning it — refused with
     REASON, which says what the schema holds where the form needs more.
-    Nothing is invented for it (internal record plan-0501, decision 815: the update
+    Nothing is invented for it (internal record of 2026-11-24, decision of 2026-11-23: the update
     export writes it {\"no-standard-spelling\": REASON}, and a port compares
     such a text by its text). A kind of XQUERYX-EMIT-UNSUPPORTED, so every
     handler of that still takes it; signalled by an extension's emitters,
@@ -242,12 +242,12 @@
 
 (define-xqx-emit :but-with (f s)
   ;; XQueryX 3.1 has no element for the but with operator (XQuery 4.0):
-  ;; refused by name (internal record plan-0209 S2)
+  ;; refused by name (internal record of 2026-11-12 S2)
   (error 'xqueryx-emit-unsupported :head :but-with))
 
 (define-xqx-emit :coerce (f s)
   ;; XQueryX 3.1 has no element for the coerce expression (XQuery 4.0):
-  ;; refused by name (internal record plan-0329 S2)
+  ;; refused by name (internal record of 2026-11-16 S2)
   (error 'xqueryx-emit-unsupported :head :coerce))
 
 (defun emit-arguments (args stream)
@@ -470,7 +470,7 @@
    XQuery 4.0 draft's `-1', `true()', a QName literal) is refused by name.
    The one writing of them for a declaration's annotations
    (EMIT-DECLARATION-ANNOTATIONS) and a function test's assertions
-   (EMIT-FUNCTION-LIKE-TEST, internal record plan-0462)."
+   (EMIT-FUNCTION-LIKE-TEST, internal record of 2026-11-23)."
   (when values
     (with-xqx (stream "arguments")
       (dolist (value values)
@@ -487,7 +487,7 @@
   (ecase (first item)
     (:function-test
      ;; (:FUNCTION-TEST :WILDCARD|PARAMS [RETURN] [:ANNOTATIONS (((URI . LOCAL) VALUE-IR …) …)]):
-     ;; each assertion with its constants (internal record plan-0462)
+     ;; each assertion with its constants (internal record of 2026-11-23)
      (let ((annotations (getf (if (eq (second item) :wildcard) (cddr item) (cdddr item)) :annotations)))
        (flet ((annotate ()
                 (loop for ((uri . local) . values) in annotations
@@ -745,10 +745,10 @@
               (dolist (a attrs) (emit-direct-attribute a s))))
           (when content
             ;; an enclosed expression's element constructor (XQ:ENCLOSED-
-            ;; CONTENT-ITEM, internal record plan-0631) as XQueryX says one, a sequenceExpr
+            ;; CONTENT-ITEM, internal record of 2026-11-29) as XQueryX says one, a sequenceExpr
             ;; holding it — the XQueryX 3.1 stylesheet writes an elementContent
             ;; child that is no elementConstructor between braces, and the
-            ;; translator reads it back marked (internal record plan-0659; until then written
+            ;; translator reads it back marked (internal record of 2026-11-30; until then written
             ;; as a nested constructor)
             (with-xqx (s "elementContent")
               (dolist (c content)
@@ -1002,7 +1002,7 @@
    one after the core's setters (XQueryX 3.1's prologPartOneItem). This
    file names no extension: the update facility registers :REVALIDATION as
    XQUF 3.0 Appendix E.1's revalidationDecl (REGISTER-SETTER-EMITTER,
-   internal record plan-0501). Empty, such a stamp reaches the body and is refused by its
+   internal record of 2026-11-24). Empty, such a stamp reaches the body and is refused by its
    head.")
 
 (defun register-setter-emitter (head function)
@@ -1184,7 +1184,7 @@
                    do (with-xqx (stream "decimalFormatParam")
                         (emit-text-element "decimalFormatParamName" param stream)
                         (emit-text-element "decimalFormatParamValue" value stream)))))
-  ;; an extension's setters, after the core's (*SETTER-EMITTERS*, internal record plan-0501)
+  ;; an extension's setters, after the core's (*SETTER-EMITTERS*, internal record of 2026-11-24)
   (loop for (head . write) in (reverse *setter-emitters*)
         when (getf inner head)
           do (funcall write (getf inner head) stream)))
@@ -1214,7 +1214,7 @@
    to declare. An extension's setter at the default every module receives
    (XQ::DEFAULTED-SETTING-P) is no declaration, and is not written: the
    text that left it undeclared and the text that declared it read to one
-   IR, which the translator stamps again (internal record plan-0548) — so the canonical
+   IR, which the translator stamps again (internal record of 2026-11-25) — so the canonical
    XQueryX of a module declaring nothing holds no revalidationDecl."
   (multiple-value-bind (declared den-by-import output-prefix)
       (prolog-namespace-plan prolog namespaces outer inner)

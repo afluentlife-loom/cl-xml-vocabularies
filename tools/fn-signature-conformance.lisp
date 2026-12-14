@@ -86,7 +86,7 @@
    A function type written bare — `fn($node as node()) as node()*' — has
    no occurrence of its own: the last indicator is its RETURN type's, and
    an occurrence on a function type needs parentheses (XPath's
-   ParenthesizedItemType). Read as the whole type's until internal record plan-0088 S8,
+   ParenthesizedItemType). Read as the whole type's until internal record of 2026-11-05 S8,
    which made fn:update's callback a sequence."
   (let* ((s (string-trim " " type))
          (last (and (plusp (length s)) (char s (1- (length s))))))
@@ -103,7 +103,7 @@
    atomizing would change: a node kind, item(), a function, map, array or
    record type? A parenthesised type — a choice of the 4.0 drafts, or a
    parenthesised function type — is, when any of its members is
-   (SPLIT-UNION). Until internal record plan-0088 S8 every parenthesised type counted, which
+   (SPLIT-UNION). Until internal record of 2026-11-05 S8 every parenthesised type counted, which
    no F&O 3.1 row tells apart (its only ones are function types) and the
    4.0 rows' atomic choices do: (xs:string | xs:integer)."
   (if (and (> (length item) 1) (char= (char item 0) #\() (char= (char item (1- (length item))) #\)))
@@ -122,12 +122,12 @@
    the type puts no requirement on the table.
    - a node kind, item(), a function/map/array type → never :atomic
      (atomizing would change the value: the gap-2 hazard); and by its
-     occurrence (internal record plan-0088 S8, internal record plan-0085 Q4): a SEQUENCE, `*' or `+',
+     occurrence (internal record of 2026-11-05 S8, internal record of 2026-11-05 Q4): a SEQUENCE, `*' or `+',
      needs :item*, the convention that hands the body the whole sequence
      — :node unwraps a one-item sequence and so gives the body an item
      where it was promised a sequence; a SINGLE item, none or `?', takes
      :node or :item*. The looser :item* on a single item is allowed: it is
-     what the 63 positions of internal record plan-0085's census carry, all but two a
+     what the 63 positions of internal record of 2026-11-05's census carry, all but two a
      callback (a function item, which :item* passes as a one-item list the
      body unwraps, and :node would pass the same) and fn:string's and
      fn:serialize's item()?, whose bodies take either;
@@ -212,7 +212,7 @@
    position of 4.0 meets choices of atomic and function types the 4.0 rows
    serve with conventions of their own (:atomic-or-function), and the
    atomic requirements (:integer, :numeric) stay the 3.1 table's question,
-   as before. Added by internal record plan-0088 S8: fn:element-to-map-plan, a 4.0 function
+   as before. Added by internal record of 2026-11-05 S8: fn:element-to-map-plan, a 4.0 function
    whose $input is (document-node() | element())*, had no row any derived
    check read."
   (let ((problems '()) (rows 0) (positions 0)

@@ -1,0 +1,1 @@
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:p" version="3.0" xmlns:fn="urn:x"><xsl:template name="main"><out><xsl:variable name="x" as="xs:string">abs(-1)</xsl:variable><xsl:evaluate xpath="$x"/></out></xsl:template></xsl:stylesheet>

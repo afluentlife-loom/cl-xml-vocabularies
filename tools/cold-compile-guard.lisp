@@ -16,12 +16,12 @@
 ;;;; the names-as-symbols rung-2 review (31bd40e) verified a staged
 ;;;; state in a local clone and met the first one (2026-08-22).
 ;;;;
-;;;; THE LEXICAL BINDING (internal record plan-0157, 2026-11-09). "Both compile as one
+;;;; THE LEXICAL BINDING (internal record of 2026-11-09, 2026-11-09). "Both compile as one
 ;;;; warning" holds only when the special is also read free before its
 ;;;; DEFVAR. A LET of it alone warns only in STYLE —
 ;;;; SB-KERNEL:ASTERISKS-AROUND-LEXICAL-VARIABLE-NAME, "using the lexical
 ;;;; binding of the symbol *X*, not the dynamic binding" — and the guard
-;;;; was green on it (internal record plan-0138's parent compile-stylesheet-rust had three).
+;;;; was green on it (internal record of 2026-11-09's parent compile-stylesheet-rust had three).
 ;;;; Checks 1 and 3 now count that warning red too, never allowlisted:
 ;;;; check 1's handler sits outside COMPILE-FILE and sees it in every system
 ;;;; and standalone compile; check 3's cells record it beside the full
@@ -30,8 +30,8 @@
 ;;;; THE CHECK. A child SBCL — the runtime this image runs on — compiles
 ;;;; the gate's systems from the SAME source tree this image loaded
 ;;;; into a scratch FASL directory (every FASL the child compiles goes
-;;;; there, by the gate's one owner of a child's translation, decision 355,
-;;;; internal record plan-0225; the project tree's cold, the dependencies' seeded from this
+;;;; there, by the gate's one owner of a child's translation, decision of 2026-11-09,
+;;;; internal record of 2026-11-14; the project tree's cold, the dependencies' seeded from this
 ;;;; image's cache and never written back to it), under a handler
 ;;;; that reports every WARNING naming an undefined variable. Expected
 ;;;; count: zero. A child process rather than (asdf:compile-system
@@ -65,32 +65,32 @@
 ;;;; Measured 2026-08-30: 53 systems, ~61 s for the whole isolation pass
 ;;;; with a warm scratch cache.
 ;;;;
-;;;; THE THIRD CHECK — THE TOOLS/ FILES THE GATE LOADS (internal record plan-0131,
+;;;; THE THIRD CHECK — THE TOOLS/ FILES THE GATE LOADS (internal record of 2026-11-09,
 ;;;; 2026-11-09). The first check compiles systems and seven named
 ;;;; standalone files; the gate also LOADs a hundred tools/ files that
 ;;;; belong to no system, and a full WARNING in one of them
 ;;;; (emit-swift's +FO-PREFIX-NAMESPACES+, read before its DEFPARAMETER;
-;;;; internal record plan-0124) went through a green gate. The set is DERIVED, never
+;;;; internal record of 2026-11-09) went through a green gate. The set is DERIVED, never
 ;;;; listed (GATE-LOADED-TOOLS): every "tools/….lisp" literal in the gate's
 ;;;; sources whose value reaches a load call, followed to a fixed point —
 ;;;; 107 files on 2026-11-09. Each is LOADed (source, form by form: the
-;;;; per-form oracle of internal record plan-0124) in a FORK of the cold child, so each
+;;;; per-form oracle of internal record of 2026-11-09) in a FORK of the cold child, so each
 ;;;; meets a fresh copy of an image holding every system, and every
 ;;;; WARNING is recorded with the file being loaded when it was signalled.
 ;;;; A full WARNING is red, and so is a file whose LOAD errors or whose
 ;;;; fork reports nothing: a bare cold COMPILE-FILE of most of these files
 ;;;; aborts at the first package its own LOAD makes, with no warning to
-;;;; count (internal record plan-0138), and that must never read as clean.
+;;;; count (internal record of 2026-11-09), and that must never read as clean.
 ;;;;
 ;;;; COST. The 2026-08-22 and 08-30 figures above were the guard's first
 ;;;; two checks when it was new. Measured in the gate since: 238 s of a
 ;;;; 3,938 s gate (the review of 2026-11-09), the cold compile of every
 ;;;; system and the 53 isolation children being nearly all of it. The
-;;;; third check adds what internal record plan-0131 S2 records (derivation ~25 s, the
+;;;; third check adds what internal record of 2026-11-09 S2 records (derivation ~25 s, the
 ;;;; forks ~15 s at *TOOLS-PARALLELISM* 2). The lexical binding
-;;;; (internal record plan-0157) adds nothing measurable: a TYPEP per warning already
+;;;; (internal record of 2026-11-09) adds nothing measurable: a TYPEP per warning already
 ;;;; handled; 750.8 s against 750.8 s for the guard before it, the two run
-;;;; side by side on the Intel.
+;;;; side by side on the x86-64 Intel Mac.
 ;;;;
 ;;;; Usage (any image with ASDF + quicklisp):
 ;;;;   sbcl --non-interactive --load ~/quicklisp/setup.lisp \
@@ -128,9 +128,9 @@
    .asd evaluates all of its DEFSYSTEM forms, so every system in it is
    registered, and SYSTEM-SOURCE-FILE is what says which ones came from
    ours rather than from a dependency. The tools tier (-tools.asd) is read
-   only when one of its systems is first asked for (internal record plan-0711), and names
+   only when one of its systems is first asked for (internal record of 2026-12-02), and names
    cl-xml-vocabularies.asd as its source file; the contrib systems are
-   cl-xml-vocabularies-contrib/X since internal record plan-0723, found through their own
+   cl-xml-vocabularies-contrib/X since internal record of 2026-12-03, found through their own
    file, cl-xml-vocabularies-contrib.asd, which is their source file. So one
    system of each is asked for here before the registry is read."
   (asdf:find-system "cl-xml-vocabularies/test" nil)
@@ -205,7 +205,7 @@
 (defun scratch-directory ()
   "A fresh FASL directory under the temporary directory, for every child of
    this guard, made by the gate's one owner of a child's FASL translation
-   (CL-XML-VOCABULARIES/VERIFY:CHILD-FASL-SCRATCH; decision 355, internal record plan-0225),
+   (CL-XML-VOCABULARIES/VERIFY:CHILD-FASL-SCRATCH; decision of 2026-11-09, internal record of 2026-11-14),
    COLD for this tree: every FASL compiled from it is compiled into the
    scratch from nothing. Fresh is the whole point: an existing cache is
    exactly what hides the class. The dependencies' FASLs come seeded from
@@ -226,7 +226,7 @@
          (home (and sym (boundp sym) (symbol-value sym))))
     (and home (namestring (merge-pathnames "setup.lisp" home)))))
 
-;;; ── The third check: the tools/ files the gate LOADs (internal record plan-0131)
+;;; ── The third check: the tools/ files the gate LOADs (internal record of 2026-11-09)
 ;;;
 ;;; The set is DERIVED, never listed: GATE-LOADED-TOOLS reads the gate's
 ;;; own sources through the code DOM and follows each "tools/….lisp"
@@ -239,12 +239,12 @@
    two that load a suite into a child SBCL. A function one of whose
    parameters reaches one of these is a loader too (%DERIVE-LOADERS), one
    level deep: a fixed point over derived loaders cascades through every
-   function that passes anything to anything (internal record plan-0131 S1: CHECK became
+   function that passes anything to anything (internal record of 2026-11-09 S1: CHECK became
    a loader, then three hundred callers of it).")
 
 (defparameter *tools-parallelism* 2
   "How many forks of the cold child LOAD tools/ files at once. Two:
-   measured 2026-11-09 on the Intel, the 107 files take 14.9 s at two, and
+   measured 2026-11-09 on the x86-64 Intel Mac, the 107 files take 14.9 s at two, and
    two is what a host running a sibling's images can spare.")
 
 (defvar *loaders* *base-loaders*
@@ -397,7 +397,7 @@
 
 (defun gate-loaded-tools (&optional (src (source-directory)))
   "Every tools/*.lisp file of SRC the gate LOADs, relative and sorted,
-   derived from the gate's own load calls (internal record plan-0131): the literals
+   derived from the gate's own load calls (internal record of 2026-11-09): the literals
    %LOADED-NAMES finds in tools/verify-everything.lisp and in every
    component file of PROJECT-SYSTEMS, then in each tools/ or test/ file so
    found, to a fixed point. A literal naming a file not in SRC (the Swift
@@ -436,9 +436,9 @@
   "The form the child evaluates. Pins the source registry to SRC (the
    tree THIS image loaded, so a gate run in a clone tests the clone) and
    loads SYSTEMS — its FASLs going to SCRATCH by the environment RUN-CHILD
-   starts it in (CHILD-FASL-ENVIRONMENT, decision 355) — under a handler
+   starts it in (CHILD-FASL-ENVIRONMENT, decision of 2026-11-09) — under a handler
    that prints each distinct undefined-variable warning, and each
-   distinct lexical binding of an earmuffed name (internal record plan-0157), on a marker
+   distinct lexical binding of an earmuffed name (internal record of 2026-11-09), on a marker
    line. Printed with *PACKAGE* = this package, so the form's own local
    symbols print bare (the child interns them in CL-USER) while ASDF's
    print home-qualified; printing in CL-USER would qualify the locals
@@ -467,7 +467,7 @@
                                      ": "
                                      (subseq text (+ at (length "undefined variable")))))
                             (finish-output))
-                           ;; The forward reference's sibling (internal record plan-0157): a
+                           ;; The forward reference's sibling (internal record of 2026-11-09): a
                            ;; LET of a special before its DEFVAR binds it
                            ;; lexically, and SBCL says so only in style
                            ((typep c 'sb-kernel:asterisks-around-lexical-variable-name)
@@ -490,7 +490,7 @@
                   (format t "~&~A broken ~A | ~A~%" ,*marker* s
                           (substitute #\Space #\Newline (princ-to-string e)))
                   (finish-output))))
-            ;; The tools/ files the gate LOADs (internal record plan-0131), each LOADed in
+            ;; The tools/ files the gate LOADs (internal record of 2026-11-09), each LOADed in
             ;; a FORK of this image: a fresh copy of it in a millisecond,
             ;; where a new SBCL is a 30 s load of the systems. This image
             ;; never loads the guard file (it is in the set, and a second
@@ -500,7 +500,7 @@
             ;; Every fork is a copy of this heap. Having compiled every system
             ;; this image holds up to 1.8 GB, 187 MB of it alive, and a fork
             ;; whose own collection had to copy that died of it (`Heap
-            ;; exhausted', or `misuse of mprotect()'; internal record plan-0741 S4): collected
+            ;; exhausted', or `misuse of mprotect()'; internal record of 2026-12-04 S4): collected
             ;; here, once, for all of them.
             (sb-ext:gc :full t)
             (let ((t0 (get-internal-real-time))
@@ -512,7 +512,7 @@
                          ;; (ERROR WARNINGS), a warning (RED-P FROM TEXT),
                          ;; FROM the file being loaded when it was signalled;
                          ;; red, a full WARNING or the lexical binding of a
-                         ;; special (internal record plan-0157)
+                         ;; special (internal record of 2026-11-09)
                          (let ((ws '()) (err nil))
                            (handler-case
                                (handler-bind
@@ -651,7 +651,7 @@
         (uiop:run-program (cons (namestring sb-ext:*runtime-pathname*) args)
                           :output :string :error-output :output
                           :ignore-error-status t
-                          ;; every FASL into SCRATCH (decision 355, internal record plan-0225)
+                          ;; every FASL into SCRATCH (decision of 2026-11-09, internal record of 2026-11-14)
                           :environment (uiop:symbol-call "CL-XML-VOCABULARIES/VERIFY"
                                                          "CHILD-FASL-ENVIRONMENT" scratch))
       (declare (ignore err))
@@ -662,7 +662,7 @@
    list of (SYSTEM . NAME) in order of appearance, SYSTEM being the system
    whose load was in progress; BROKEN the systems whose load signalled.
    LEXICALS, (SYSTEM . NAME) the same way, a special LET-bound lexically
-   before its DEFVAR (internal record plan-0157).
+   before its DEFVAR (internal record of 2026-11-09).
    TOOLS, the third check's report: a plist of :COUNT (the derived set's
    size, NIL if it was not derived), :FILES (those reported), :WARNINGS
    ((FILE FROM TEXT) per full WARNING), :BROKEN ((FILE . MESSAGE)),
@@ -716,7 +716,7 @@
    variable: NAME` report. The marker lines carry the name; these
    carry where, which is what the reader needs to fix it. (:LEXICAL .
    NAME) → the same, from the `using the lexical binding of the symbol
-   (NAME)` report (internal record plan-0157)."
+   (NAME)` report (internal record of 2026-11-09)."
   (let ((table (make-hash-table :test 'equal)) (file nil) (in nil))
     (with-input-from-string (s out)
       (loop for line = (read-line s nil) while line
@@ -741,7 +741,7 @@
 
 (defun lexical-binding-text-p (text)
   "True when TEXT, a warning as the third check records it, is SBCL's
-   report of a special LET-bound lexically before its DEFVAR (internal record plan-0157)."
+   report of a special LET-bound lexically before its DEFVAR (internal record of 2026-11-09)."
   (and (search "using the lexical binding of the symbol" text) t))
 
 ;;; ── The isolation pass
@@ -756,7 +756,7 @@
 
 (defun isolation-child-form (src system)
   "The form a single isolation child evaluates. Its FASLs go to the scratch
-   by the environment RUN-ISOLATION starts it in (decision 355)."
+   by the environment RUN-ISOLATION starts it in (decision of 2026-11-09)."
   (let ((*package* (symbol-package 'child-form))
         (*print-case* :downcase)
         (*print-pretty* nil))
@@ -789,7 +789,7 @@
                                 (cons (namestring sb-ext:*runtime-pathname*) args)
                                 :output :string :error-output :output
                                 :ignore-error-status t
-                                ;; every FASL into SCRATCH (decision 355, internal record plan-0225)
+                                ;; every FASL into SCRATCH (decision of 2026-11-09, internal record of 2026-11-14)
                                 :environment (uiop:symbol-call "CL-XML-VOCABULARIES/VERIFY"
                                                                "CHILD-FASL-ENVIRONMENT" scratch))))
              (hit nil))
@@ -816,7 +816,7 @@
    undefined-variable warning or lexical binding; FAIL counts distinct
    undefined-variable warnings not in *ALLOWLIST*, each distinct special
    LET-bound lexically before its DEFVAR (SBCL's
-   ASTERISKS-AROUND-LEXICAL-VARIABLE-NAME style warning, internal record plan-0157; never
+   ASTERISKS-AROUND-LEXICAL-VARIABLE-NAME style warning, internal record of 2026-11-09; never
    allowlisted), systems whose load signalled, plus one if the child did
    not finish or compiled a different tree than this image loaded.
 
@@ -824,7 +824,7 @@
    declared dependencies in a child of their own; FAIL counts those
    that do not.
 
-   Check 3 (tools, internal record plan-0131): PASS counts the tools/ files the gate
+   Check 3 (tools, internal record of 2026-11-09): PASS counts the tools/ files the gate
    LOADs (GATE-LOADED-TOOLS) that LOADed cold, each in a fork of the cold
    child, with no full WARNING and no lexical binding of a special; FAIL
    counts each distinct full WARNING or lexical-binding style warning, by
@@ -832,7 +832,7 @@
    undefined variable in *ALLOWLIST* excepted), each file whose LOAD
    signalled or whose fork reported nothing, plus one if the set was not
    derived or not every file of it was reported. One cell more: the heap the
-   forks inherit was collected first (internal record plan-0741 S4)."
+   forks inherit was collected first (internal record of 2026-12-04 S4)."
   (let* ((systems (resolved-systems systems))
          (src (source-directory))
          (scratch (scratch-directory))
@@ -888,13 +888,13 @@
                                         :test #'equal)))
                     ;; One failure per WARNING, not per cell that met it: a
                     ;; file several tools LOAD at load time warns in each
-                    ;; of their cells (internal record plan-0131 S3: emit-swift's in four).
+                    ;; of their cells (internal record of 2026-11-09 S3: emit-swift's in four).
                     (tool-defects (remove-duplicates (mapcar #'rest tool-unexpected)
                                                      :test #'equal :from-end t))
                     (tool-lexical (count-if (lambda (d) (lexical-binding-text-p (second d)))
                                             tool-defects))
                     ;; a quarter over what a collection leaves; uncollected it
-                    ;; was 1.6 to 9.7 times that (internal record plan-0741 S4)
+                    ;; was 1.6 to 9.7 times that (internal record of 2026-12-04 S4)
                     (heap-ok (destructuring-bind (&optional given left) (getf tools :heap)
                                (and given left (<= given (* 5/4 left)))))
                     (tool-fail (+ (length tool-defects) (length tool-broken)

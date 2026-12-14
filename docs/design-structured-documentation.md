@@ -1,5 +1,7 @@
 # Structured documentation — design (DRAFT, 2026-09-30)
 
+<!-- audience: contributor -->
+
 **Status:** DECIDED 2026-09-30 — **Option B, literate XHTML** (David),
 on the comparison pilot's evidence. The value is not only the prose but
 the automation: every further view is a stylesheet over the same source

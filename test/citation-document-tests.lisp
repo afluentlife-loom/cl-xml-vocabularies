@@ -36,7 +36,7 @@
    stays skipped, by every consumer, and what it costs is listed here.
    CHECK checks each entry both ways: its file still holds the text, and is
    still skipped. Moved here from src/spec-cohesion/extract.lisp, CHECK its
-   only reader (decision 885, internal record plan-0530).")
+   only reader (decision of 2026-11-25, internal record of 2026-11-25).")
 
 (defparameter +site+
   "<site pointer=\"function(p::f)\" head=\"defun\" line=\"1\" end-line=\"3\">~A</site>")

@@ -19,7 +19,7 @@
   (:local-nicknames
    (#:nav  #:cl-xml-vocabularies/clos-navigator)
    (#:lw   #:lwcells)
-   ;; the XSD classes' engine slots, CONTENT and kin (internal record plan-0383)
+   ;; the XSD classes' engine slots, CONTENT and kin (internal record of 2026-11-19)
    (#:xsd  #:cl-xml-vocabularies/xsd))
   (:export
    ;; Fix definitions

@@ -45,21 +45,21 @@
 
 (in-package #:cl-xml-vocabularies/swift-emit)
 
-(defparameter *emitter-version* 5
+(defparameter *emitter-version* 6
   "Bumped when the emitted SHAPE changes (not when the data does).
    Travels in every banner so a generated file states which emitter
-   produced it. 2 (internal record plan-0054 S2, 2026-10-30): FunctionTable.Row's
-   `language' and the FunctionTable.Language enum. 3 (internal record plan-0096 S2,
-   internal record plan-0087 Q9, Swift plan-0094 S3): the signature rows naming a map or
+   produced it. 2 (internal record of 2026-10-30 S2, 2026-10-30): FunctionTable.Row's
+   `language' and the FunctionTable.Language enum. 3 (internal record of 2026-11-06 S2,
+   internal record of 2026-11-05 Q9, Swift plan-0094 S3): the signature rows naming a map or
    an array, as SequenceType.ItemType's .map(key:value:) and .array(_:)
-   (RENDERABLE-SEQUENCE-TYPE-P). 4 (internal record plan-0105; David, internal record plan-0096 Q1 and Q2;
+   (RENDERABLE-SEQUENCE-TYPE-P). 4 (internal record of 2026-11-06; David, internal record of 2026-11-06 Q1 and Q2;
    Swift plan-0100 Q3): every signature key is `prefix:local#arity' and a
    variadic rule's `prefix:local' (SIGNATURE-KEY), in the 3.1 and the 4.0
    tables alike; each table carries the keys it leaves out with their
    reasons (leftOut, UNRENDERABLE-REASONS); the 4.0 index carries map:,
    array:, math: and xs:; xnode() renders as the ports' node and a 4.0
    node() (a GNode test) is left out; a kind test's name is kept
-   (.namedNode). 5 (internal record plan-0149; David, Rust plan-0134 Q1 and Swift plan-0133
+   (.namedNode). 5 (internal record of 2026-11-09; David, Rust plan-0134 Q1 and Swift plan-0133
    Q4): the 3.1 index carries F&O 3.1's map:, array: and math: rows and
    fn:error (.noneType), from FO31-SIGNATURE-ENTRIES; every 4.0 key is
    carried, in SequenceType.ItemType's .choice([ItemType]),
@@ -67,7 +67,10 @@
    .jnode(root:value:) and .mapKeyed(key:value:); byID covers every
    namespace of the index; fn:snapshot#0/#1's undeclared hand types and the
    function table's arities no static context has
-   (STATIC-CONTEXT-ARITY-P) are dropped.")
+   (STATIC-CONTEXT-ARITY-P) are dropped. 6 (internal record of 2026-12-12, decision of 2026-12-12; Swift
+   plan-1048 item 4): CaseMapping.generated.swift, the case tables and full
+   case folding at the owned Unicode version (EMIT-CASE-MAPPING, from
+   CASE-MAPPING-TABLES, which emit-rust prints too).")
 
 (defparameter *default-output-root*
   (merge-pathnames "swift-xml-vocabularies/Sources/XDMGenerated/"
@@ -82,7 +85,7 @@
 (defun engine-revision ()
   "The engine's git SHA in its first 8 hex digits (git lengthens it only
    if 8 are ambiguous among the checkout's objects — not met at 8 here),
-   or \"unknown\" outside a checkout. A FIXED length (internal record plan-0054 S3, Rust
+   or \"unknown\" outside a checkout. A FIXED length (internal record of 2026-10-30 S3, Rust
    plan-0049 F5): bare
    `--short' is as long as the host's core.abbrev and object count make
    it, so two hosts could print one revision two ways into the same
@@ -154,18 +157,18 @@
                              which swiftc refuses (\"an enum with no cases cannot declare a ~
                              raw type\")"
                      (empty-raw-enum-name c))))
-  (:documentation "Signalled by CHECK-RAW-ENUM-CASES (internal record plan-0072 S3)."))
+  (:documentation "Signalled by CHECK-RAW-ENUM-CASES (internal record of 2026-10-31 S3)."))
 
 (defun check-raw-enum-cases (names context)
   "Refuse to emit an enum with a raw type and no cases, as CHECK-DISTINCT
    refuses duplicate cases: `enum X: String, … {' `}' is not Swift — swiftc
    5.7.2, \"an enum with no cases cannot declare a raw type\" (measured in
-   internal record plan-0067 S1 and internal record plan-0072 S3). CastFamily and WhitespaceFacet print
+   internal record of 2026-10-31 S1 and internal record of 2026-10-31 S3). CastFamily and WhitespaceFacet print
    their cases from engine tables that are never empty today, so the
    emitter is where an empty one must stop. Signals EMPTY-RAW-ENUM naming
    CONTEXT, with a CONTINUE restart that prints the empty enum anyway — for
    a caller that asks for it, such as a pin rendering an empty world;
-   EMIT-ALL and CHECK-DRIFT do not ask. Returns NAMES. CL internal record plan-0067 Q4 and
+   EMIT-ALL and CHECK-DRIFT do not ask. Returns NAMES. CL internal record of 2026-10-31 Q4 and
    R3."
   (when (null names)
     (cerror "Print the empty enum anyway." 'empty-raw-enum :name context))
@@ -182,7 +185,7 @@
    swiftc refuses where a dictionary is declared (\"use [:] to get an empty
    dictionary literal\"; The Swift Programming Language, Lexical Structure:
    dictionary-literal → [ dictionary-literal-items ] | [ : ]). Every `[K: V]'
-   table of this file opens here (internal record plan-0067 S2; Swift plan-0065 Q1, the
+   table of this file opens here (internal record of 2026-10-31 S2; Swift plan-0065 Q1, the
    empty declaredNotImplemented at fe8d5646)."
   (let ((entries (with-output-to-string (s) (funcall print-entries s))))
     (format stream "~a [~:[:~;~]~%~a" declaration (plusp (length entries)) entries)))
@@ -221,9 +224,9 @@
 (defun function-namespace-packages ()
   "(URI . PACKAGE-NAME) for the standard function namespaces, in DOM's one
    table's order (fn, math, map, array: +STANDARD-NAMESPACES+'s :functions
-   rows, read through SYM-VALUE like every table here, so the internal record plan-0067 empty
+   rows, read through SYM-VALUE like every table here, so the internal record of 2026-10-31 empty
    world empties this one too): each URI's home as the registry has it, by
-   EVAL's FUNCTION-NAMESPACE-PACKAGE-NAME. Until internal record plan-0383 this read EVAL's
+   EVAL's FUNCTION-NAMESPACE-PACKAGE-NAME. Until internal record of 2026-11-19 this read EVAL's
    +FUNCTION-NAMESPACE-URI-PACKAGES+, a table of names beside the registry,
    which is gone."
   (loop for (nil uri . roles) in (sym-value "+STANDARD-NAMESPACES+" "CL-XML-VOCABULARIES/DOM")
@@ -427,8 +430,10 @@
                      #'string< :key #'first)))
     (check-distinct (mapcar #'first codes) "ErrorCode")
     (dolist (row codes)
-      (destructuring-bind (code family gloss) row
-        (declare (ignore family))
+      ;; a row may carry `:source' after its gloss (decision of 2026-12-05), which
+      ;; the Swift side does not take
+      (destructuring-bind (code family gloss &key source) row
+        (declare (ignore family source))
         (format stream "    /// ~a~%" gloss)
         (format stream "    public static let ~a = ErrorCode(~a)~%~%" code
                 (swift-string code))))
@@ -584,7 +589,7 @@
 
 (defvar *render-version* :|3.1|
   "The language the types being rendered were read under, :|3.1| or :|4.0|:
-   what node() renders as (internal record plan-0149 S2). Under 3.1 every node is an XNode,
+   what node() renders as (internal record of 2026-11-09 S2). Under 3.1 every node is an XNode,
    the ports' node; under 4.0 node() is a GNode test — spec:xpath-40#id-generalized-node-types
    `The type node() is equivalent to the choice type jnode() | xnode()' — and
    renders as the ports' GNode case. Bound :|4.0| by the two 4.0 signature
@@ -609,14 +614,14 @@
    type (:SEQ-TYPE (:NONE)) the renderers write as the ports' none case —
    spec:fn-31#func-error `The type \"none\" is a special type […] It
    indicates that the function never returns' — so fn:error#0-3 are carried
-   rather than left out (internal record plan-0149 S2; David, Rust plan-0134 Q1). Any other
+   rather than left out (internal record of 2026-11-09 S2; David, Rust plan-0134 Q1). Any other
    value is returned as it is."
   (if (eq seq-type :none) '(:seq-type (:none)) seq-type))
 
 (defun enumeration-strings (item-type)
   "The strings of an enumeration type's IR, (:ENUM-TYPE S …), in the order
    written. Rendered as a form of its own (Swift's .enumeration, Rust's
-   ItemType::Enum), NOT as xs:string with a list beside it (internal record plan-0149 S2;
+   ItemType::Enum), NOT as xs:string with a list beside it (internal record of 2026-11-09 S2;
    David, Rust plan-0134 Q1 offered either): spec:xpath-40#id-enumeration-types
    `An enumeration type has a value space consisting of a set of xs:string
    values' and `An enumeration type is a generalized atomic type' — a type of
@@ -630,7 +635,7 @@
 (defun record-ref-name (item-type)
   "The expanded name (URI . LOCAL) of a labeled record type's IR,
    (:RECORD-REF NAMED), NAMED a PARSER:NAMED-RECORD-TYPE: the record type by
-   name (internal record plan-0149 S2; David, Rust plan-0134 Q1) —
+   name (internal record of 2026-11-09 S2; David, Rust plan-0134 Q1) —
    spec:xpath-40#id-labeled-record-types `Labeled record types are always
    named, and can only be referenced by name.' The built-in fn: ones are
    F&O 4.0's appendix C."
@@ -639,7 +644,7 @@
 (defun swift-item-type (item-type)
   (cond
     ;; a kind test with a name (KIND-TEST-NAME): the port's
-    ;; .namedNode(kind, QName) since emitter version 4 (internal record plan-0105 S3)
+    ;; .namedNode(kind, QName) since emitter version 4 (internal record of 2026-11-06 S3)
     ((and (eq (first item-type) :kind-test) (kind-test-name item-type))
      (destructuring-bind (uri . local) (kind-test-name item-type)
        (format nil ".namedNode(.~a, QName(namespaceURI: ~a, localName: ~a))"
@@ -651,7 +656,7 @@
        (:empty-sequence ".emptySequence")
        ;; 3.1's node() and 4.0's xnode() — an XML node — are the port's
        ;; node; 4.0's node(), a GNode, is .gnode since emitter version 5
-       ;; (*RENDER-VERSION*, internal record plan-0149 S2)
+       ;; (*RENDER-VERSION*, internal record of 2026-11-09 S2)
        (:node (if (eq *render-version* :|4.0|) ".gnode" ".node(nil)"))
        (:xnode ".node(nil)")
        (:element ".node(.element)")
@@ -670,13 +675,13 @@
                  (mapcar #'swift-sequence-type (second item-type))
                  (swift-sequence-type (third item-type)))))
     ;; the Swift port's SequenceType.ItemType.map(key:value:) and
-    ;; .array(_:) (Swift plan-0094 S3, internal record plan-0087 Q9, internal record plan-0096 S2): map(*)
+    ;; .array(_:) (Swift plan-0094 S3, internal record of 2026-11-05 Q9, internal record of 2026-11-06 S2): map(*)
     ;; and array(*) are both nil; a typed map's key is its atomic type's
     ;; local name, as .atomic writes one
     ((and (eq (first item-type) :map-test) (rest item-type)
           (not (eq (first (second item-type)) :atomic-type)))
      ;; a map keyed by a choice or an enumeration, map((xs:NCName |
-     ;; enum('')), xs:anyURI): .mapKeyed since emitter version 5 (internal record plan-0149
+     ;; enum('')), xs:anyURI): .mapKeyed since emitter version 5 (internal record of 2026-11-09
      ;; S2), so the rows whose map key is an atomic type's name keep their
      ;; bytes
      (format nil ".mapKeyed(key: ~a, value: ~a)"
@@ -692,7 +697,7 @@
      (if (rest item-type)
          (format nil ".array(~a)" (swift-sequence-type (second item-type)))
          ".array(nil)"))
-    ;; THE 4.0 ITEM FORMS, since emitter version 5 (internal record plan-0149 S2; David,
+    ;; THE 4.0 ITEM FORMS, since emitter version 5 (internal record of 2026-11-09 S2; David,
     ;; Rust plan-0134 Q1): each as written, never dropped. A choice is its
     ;; alternatives in order; an enumeration its strings, a form of its own
     ;; (ENUMERATION-STRINGS says why not xs:string); a labeled record its
@@ -735,7 +740,7 @@
    element's of document-node(element(Q)) — 4.0's document-node(Q) reads the
    same. NIL for a test with no name or a wildcard one (element(*), *:L,
    P:*), and for every other kind test, which render as the bare kind, as
-   every named test did until emitter version 4 (internal record plan-0105 S3; Swift
+   every named test did until emitter version 4 (internal record of 2026-11-06 S3; Swift
    plan-0100 Q3: analyze-string#2 and #3 rendered element() and dropped
    fn:analyze-string-result). A type argument, element(Q, T), is dropped,
    as the Swift port's reader drops it. A prefix +FO-PREFIX-NAMESPACES+ does
@@ -751,7 +756,7 @@
           ((eq (first name) :qname)
            ;; and F&O's output: prefix, which fn:serialize#2's choice names
            ;; (element(output:serialization-parameters)), carried since
-           ;; emitter version 5 (internal record plan-0149 S2)
+           ;; emitter version 5 (internal record of 2026-11-09 S2)
            (cons (or (cdr (assoc (second name)
                                  (append +fo-prefix-namespaces+
                                          '(("output" . "http://www.w3.org/2010/xslt-xquery-serialization")))
@@ -765,23 +770,23 @@
    cases — render SEQ-TYPE, a type read under VERSION (:|3.1| or :|4.0|)?
    Its item type is item(), empty-sequence(), a node kind the ports'
    SequenceType names, an atomic type, a function test whose types are all
-   renderable, or — since emitter version 3 (internal record plan-0096 S2, internal record plan-0087 Q9) — a
+   renderable, or — since emitter version 3 (internal record of 2026-11-06 S2, internal record of 2026-11-05 Q9) — a
    map test, map(*) or one whose key is an atomic type and whose value type
    is renderable, or an array test, array(*) or one whose member type is
    renderable: both ports' SequenceType has those cases (Swift's
    .map(key:value:) and .array(_:), Rust's MapWildcard, MapTyped,
    ArrayWildcard, ArrayTyped). Until then a map or array test was not
-   renderable (internal record plan-0087 S3), and the two port workers (Rust plan-0093,
+   renderable (internal record of 2026-11-05 S3), and the two port workers (Rust plan-0093,
    Swift plan-0094) each wrote this widening for its own emitter; it is one
    judgment, so it is written once, here.
 
-   THE NODE TESTS since emitter version 4 (internal record plan-0105 S3; David, internal record plan-0096
+   THE NODE TESTS since emitter version 4 (internal record of 2026-11-06 S3; David, internal record of 2026-11-06
    Q2). The ports' node (.node(nil), ItemType::Node(None)) is an XML node:
    neither port has a JNode. So 4.0's xnode() renders as it. A kind test with
    a name renders with it (KIND-TEST-NAME: element(Q), attribute(Q),
    document-node(element(Q))); a wildcard name as the bare kind.
 
-   THE 4.0 ITEM FORMS since emitter version 5 (internal record plan-0149 S2; David, Rust
+   THE 4.0 ITEM FORMS since emitter version 5 (internal record of 2026-11-09 S2; David, Rust
    plan-0134 Q1). Until then a row naming one was left out whole — 82 of F&O
    4.0's 550 keys — and the ports carried it themselves. Now a choice item
    type renders when each alternative does; an enumeration, a labeled
@@ -820,7 +825,7 @@
    function's lexical QName under F&O's prefix (+FO-PREFIX-NAMESPACES+:
    fn, map, array, math, xs) and its arity, `fn:abs#1', `map:get#2' — or,
    for a variadic rule, which no arity names, the QName alone,
-   `fn:concat'. Since emitter version 4 (internal record plan-0105; David, internal record plan-0096 Q1):
+   `fn:concat'. Since emitter version 4 (internal record of 2026-11-06; David, internal record of 2026-11-06 Q1):
    until then the 3.1 and the 4.0 tables were keyed `local#arity', which
    names one function only while a table holds fn: alone, so the 4.0 index
    could not carry map:, array:, math: and xs:. Both tables, both emitters
@@ -837,7 +842,7 @@
     ("record-ref" "a labeled record type (fn:parse-uri's uri-structure-record ...)")
     ("enum-type" "an enumeration type, enum(\"a\", \"b\")")
     ("jnode-type" "a JNode type, jnode(...)")
-    ("gnode" "node() under the 4.0 grammar, a GNode test (an XNode or a JNode): neither port has a JNode (internal record plan-0096 Q2)"))
+    ("gnode" "node() under the 4.0 grammar, a GNode test (an XNode or a JNode): neither port has a JNode (internal record of 2026-11-06 Q2)"))
   "The reasons a table's leftOut carries for a key it leaves out
    (UNRENDERABLE-REASONS), each with the gloss the generated files print.
    Another reason is the IR head of an item type, or a kind test's kind,
@@ -848,7 +853,7 @@
   "The language a declared-type reader PARSE reads under: :|4.0| for
    FO40-DECLARED-TYPE (F&O 4.0's rows), :|3.1| for any other
    (FN::PARSE-DECLARED-TYPE, F&O 3.1's) — the version
-   RENDERABLE-SEQUENCE-TYPE-P judges node() by (internal record plan-0105 S3), so a row's
+   RENDERABLE-SEQUENCE-TYPE-P judges node() by (internal record of 2026-11-06 S3), so a row's
    reader and its judgment cannot be given apart."
   (if (or (eq parse 'fo40-declared-type)
           (and (functionp parse) (eq parse (fdefinition 'fo40-declared-type))))
@@ -859,7 +864,7 @@
                                         (version (reader-version parse)))
   "Why the exports leave ENTRY out — a signature row (LOCAL ARITY (PARAM …)
    RETURN …) — as a sorted list of reason strings, NIL for a row they carry
-   (since emitter version 5, internal record plan-0149 S2, every row of both catalogues: a
+   (since emitter version 5, internal record of 2026-11-09 S2, every row of both catalogues: a
    function declared to return none is carried, as are choice, enumeration,
    record and GNode types, so the reasons below name what a later draft may
    bring): `unread' for a type PARSE
@@ -872,7 +877,7 @@
    were read under (READER-VERSION of PARSE). +LEFT-OUT-REASONS+ glosses the
    common ones.
 
-   Since emitter version 4 (internal record plan-0105; Swift plan-0100 Q3) every table
+   Since emitter version 4 (internal record of 2026-11-06; Swift plan-0100 Q3) every table
    carries its left-out keys with these reasons, so a key absent from both
    means only that the catalogue declares no such signature: the Swift port
    measured that an absence read either way costs 4 qt4 verdicts. And since
@@ -893,7 +898,7 @@
                                   (walk-item (second item-type)))
                                 (walk-seq (third item-type))))
                    (:array-test (when (rest item-type) (walk-seq (second item-type))))
-                   ;; since emitter version 5 (internal record plan-0149 S2) a choice is
+                   ;; since emitter version 5 (internal record of 2026-11-09 S2) a choice is
                    ;; carried when every alternative is, so the reason names
                    ;; the alternative that is not
                    (:choice-type (mapc #'walk-item (rest item-type)))
@@ -903,7 +908,7 @@
                                     (t (string-downcase (first item-type))))))))))
         (dolist (text (cons return params))
           ;; `none' (fn:error's) is carried since emitter version 5
-          ;; (NONE-AS-SEQUENCE-TYPE, internal record plan-0149 S2)
+          ;; (NONE-AS-SEQUENCE-TYPE, internal record of 2026-11-09 S2)
           (let ((seq-type (none-as-sequence-type (funcall parse text))))
             (cond ((not (and (consp seq-type) (eq (first seq-type) :seq-type))) (note "unread"))
                   (t (walk-seq seq-type))))))
@@ -913,16 +918,16 @@
   "Is ENTRY, a signature row (LOCAL ARITY (PARAM …) RETURN …), one the
    exports carry? Not a function declared to return none (fn:error: no
    sequence type to compare against), nor one with a type the ports'
-   SequenceType cannot hold (RENDERABLE-SEQUENCE-TYPE-P). Since internal record plan-0087
+   SequenceType cannot hold (RENDERABLE-SEQUENCE-TYPE-P). Since internal record of 2026-11-05
    S3 the table is derived from F&O 3.1 whole; the rows that name a map or
    an array (fn:apply, the JSON functions …) were left out of the export
-   until emitter version 3 (internal record plan-0096 S2), and are carried since: of the
+   until emitter version 3 (internal record of 2026-11-06 S2), and are carried since: of the
    231 rows only fn:error#0-3 are left out. ONE judgment for both
    emitters: tools/emit-rust.lisp calls this function — and for both
    catalogues: PARSE reads a declared type, FN::PARSE-DECLARED-TYPE for
    F&O 3.1's rows, FO40-DECLARED-TYPE for F&O 4.0's (FO40-SIGNATURE-ENTRIES,
-   internal record plan-0096 S2b); a type PARSE cannot read (NIL) is not renderable. Since
-   emitter version 4 (internal record plan-0105) it is the absence of UNRENDERABLE-REASONS,
+   internal record of 2026-11-06 S2b); a type PARSE cannot read (NIL) is not renderable. Since
+   emitter version 4 (internal record of 2026-11-06) it is the absence of UNRENDERABLE-REASONS,
    the reasons a table's leftOut carries."
   (null (unrenderable-reasons entry :parse parse :version (reader-version parse))))
 
@@ -939,7 +944,7 @@
    string alone. Read from a 3.1 image, fn:location-record was memoized
    declined (NIL), and a later 4.0 caller in the same image found
    fn:location#0, #1 and fn:schema-type#1 without an item signature
-   (internal record plan-0096 S4, internal record plan-0085 S3's cell red)."
+   (internal record of 2026-11-06 S4, internal record of 2026-11-05 S3's cell red)."
   (if (string= text "none")
       :none
       (progv (list (find-symbol "*LANGUAGE-VERSION*" "CL-XML-VOCABULARIES/COERCION-KERNEL")) (list :|4.0|)
@@ -998,7 +1003,7 @@
    are locals, not arguments. Counted as required, fn:transform (OPTIONS
    &AUX A B C) read as arity 5 at 98ae45c8, and as 3 in the Swift port's
    table since 97579469 added the first binding (Rust plan-0049 F3,
-   internal record plan-0054 S1)."
+   internal record of 2026-10-30 S1)."
   (let* ((ll (sb-introspect:function-lambda-list symbol))
          (required (loop for x in ll until (member x '(&optional &rest &key &aux)) count t))
          (optional (let ((tail (member '&optional ll)))
@@ -1018,7 +1023,7 @@
 (defun static-context-arity-p (symbol arity)
   "Is the function SYMBOL names at ARITY in some static context the engine
    makes, under 3.1 or under 4.0? Asked of the engine's own judgment, never
-   of a list typed here (internal record plan-0149 S2; David, Swift plan-0133 Q4): not a
+   of a list typed here (internal record of 2026-11-09 S2; David, Swift plan-0133 Q4): not a
    function the tracked draft dropped (EVAL::FN-RETIRED-SYMBOL-P —
    fn:csv-to-arrays, fn:jposition, fn:subsequence-where, declared only by
    fn-40@2026-09-15; their definitions and fn vocabulary declarations went
@@ -1030,7 +1035,7 @@
    arity F&O declares no signature at — fn:sort-by#1, array:sort-by#1,
    fn:in-scope-prefixes#0, fn:parse-xml#0, fn:parse-xml-fragment#0 — is
    refused under both, and the engine answers a call to it XPST0017
-   (internal record plan-0149/s1-engine-cells.txt), so the table does not offer it."
+   (internal record of 2026-11-09/s1-engine-cells.txt), so the table does not offer it."
   (let ((version (find-symbol "*LANGUAGE-VERSION*" "CL-XML-VOCABULARIES/COERCION-KERNEL"))
         (admits (find-symbol "FN-SIGNATURE-ADMITS-ARITY-P" "CL-XML-VOCABULARIES/EVAL"))
         (decided nil))
@@ -1062,7 +1067,7 @@
                                     uri local))
                            ;; an arity no static context of the engine has
                            ;; is not a row (STATIC-CONTEXT-ARITY-P,
-                           ;; internal record plan-0149 S2)
+                           ;; internal record of 2026-11-09 S2)
                            (loop for arity from low to high
                                  when (static-context-arity-p symbol arity)
                                    do (push (list uri local arity arity) rows)))))))))
@@ -1095,7 +1100,7 @@
                   ((string/= (second a) (second b)) (string< (second a) (second b)))
                   (t (< (third a) (third b))))))))
 
-;;; THE LANGUAGE COLUMN (internal record plan-0054 S2; Rust plan-0049 P4, F4). A row says
+;;; THE LANGUAGE COLUMN (internal record of 2026-10-30 S2; Rust plan-0049 P4, F4). A row says
 ;;; which F&O catalogues declare its name at its arity, read from the
 ;;; engine's own tables derived from the two documents
 ;;; (src/eval/fn-signatures-derived.lisp, fn-signatures-40-derived.lisp),
@@ -1151,14 +1156,14 @@
 
 (defparameter +fo40-index-prefixes+ '("fn" "map" "array" "math" "xs")
   "The namespaces of F&O 4.0 whose functions CL's 4.0 signature index carries
-   (internal record plan-0105 S2; David, internal record plan-0096 Q1; Rust plan-0093 Q4's \"every 4.0
+   (internal record of 2026-11-06 S2; David, internal record of 2026-11-06 Q1; Rust plan-0093 Q4's \"every 4.0
    function\"): fn: alone until emitter version 4, when the keys became
    prefixed (SIGNATURE-KEY) and a `local#arity' no longer had to name one
    function. op: (operators) and eg: (F&O's examples) name nothing callable.")
 
 (defun fo40-signature-entries ()
-  "The signatures of CL's F&O 4.0 signature index (internal record plan-0086 Q2, internal record plan-0087
-   S2), for the exports' 4.0 tables (internal record plan-0096 S2b, Rust plan-0093 Q4):
+  "The signatures of CL's F&O 4.0 signature index (internal record of 2026-11-05 Q2, internal record of 2026-11-05
+   S2), for the exports' 4.0 tables (internal record of 2026-11-06 S2b, Rust plan-0093 Q4):
    (VALUES FIXED VARIADIC).
 
    FIXED is ((LOCAL ARITY (PARAM …) RETURN PREFIX) …) — *FN-SIGNATURES*' row
@@ -1175,7 +1180,7 @@
    The rows of the notation section (+FO-NOTATION-ANCHORS+) are F&O's worked
    examples of how to read a signature, not functions, and are left out as
    the 3.1 table leaves them out. fn: alone until emitter version 4
-   (internal record plan-0105 S2), the keys being `local#arity'; map:, array:, math: and xs:
+   (internal record of 2026-11-06 S2), the keys being `local#arity'; map:, array:, math: and xs:
    since, each key SIGNATURE-KEY's. Which rows an export carries is
    EXPORTABLE-SIGNATURE-P's, the 3.1 rows' judgment, each type read by
    FO40-DECLARED-TYPE."
@@ -1206,13 +1211,13 @@
   "The rows of FN::*XSLT-FN-SIGNATURES* the 3.1 index carries, each with the
    specification that declares it (KEY#ANCHOR) and that declaration's
    signature as it is written there: (LOCAL ARITY ANCHOR SIGNATURE). A hand
-   row is carried only when its types are the declaration's (internal record plan-0149 S1,
+   row is carried only when its types are the declaration's (internal record of 2026-11-09 S1,
    S2; David, Swift plan-0133 Q4: name the declaring draft of every row
    emitted, or drop it). fn:snapshot#0/#1 are not here: the hand rows say
    `() as node()*' and `(node()*) as node()*', where xslt-30#func-snapshot
    declares `fn:snapshot() as item()' and `fn:snapshot($input as item()*)
-   as item()*' (internal record plan-0149/s1-undeclared.tsv). test/xqueryx-tests.lisp's
-   internal record plan-0149 cell holds each SIGNATURE to its anchor's text.")
+   as item()*' (internal record of 2026-11-09/s1-undeclared.tsv). test/xqueryx-tests.lisp's
+   internal record of 2026-11-09 cell holds each SIGNATURE to its anchor's text.")
 
 (defun fo31-signature-entries ()
   "The rows of the export's 3.1 signature index (FunctionSignatures.table,
@@ -1223,7 +1228,7 @@
    section (+FO-NOTATION-ANCHORS+) left out, then the XSLT rows
    +XSLT-DECLARED-SIGNATURES+ names, from FN::*XSLT-FN-SIGNATURES*.
 
-   Until emitter version 5 (internal record plan-0149 S2; David, Rust plan-0134 Q1) the index
+   Until emitter version 5 (internal record of 2026-11-09 S2; David, Rust plan-0134 Q1) the index
    read FN::*FN-SIGNATURES*, the fn: rows alone: F&O 3.1's 46
    map:/array:/math: rows were in no table of the export, and the Rust port
    carried them itself (xdm::rt::carried). The fn: rows' types are the same
@@ -1273,7 +1278,7 @@
     "XSD-VOCABULARY-GROUPS" "XSD-VOCABULARY-ATTRIBUTE-GROUPS")
   "The accessors of every name-keyed table of a registered vocabulary — one
    per kind of top-level schema component src/xsd/symbol-walker.lisp interns
-   and exports a symbol for. Until internal record plan-0054 S1 only the first, third and
+   and exports a symbol for. Until internal record of 2026-10-30 S1 only the first, third and
    fourth were asked, so an attribute group or a model group in a function
    namespace read as a function declared and not implemented.")
 
@@ -1327,7 +1332,7 @@
                           ;; first json-to-xml validate=true(), exports
                           ;; fn::|key-group|, which read as `declared, not
                           ;; implemented' in an image that had run the QT3
-                          ;; export first (Rust plan-0049 F2, internal record plan-0054 S1)
+                          ;; export first (Rust plan-0049 F2, internal record of 2026-10-30 S1)
                           (some (lambda (accessor)
                                   (nth-value 1 (gethash name (funcall (find-symbol accessor "CL-XML-VOCABULARIES/XSD") vocab))))
                                 +schema-component-tables+)))
@@ -1339,7 +1344,7 @@
    in src/vocab/ whose :FULL-NAME it is, read from the file, sorted and
    without duplicates; NIL when no form names it.
 
-   READ FROM THE SOURCE, NOT THE PACKAGE (internal record plan-0058 S2). The package's
+   READ FROM THE SOURCE, NOT THE PACKAGE (internal record of 2026-10-30 S2). The package's
    external symbols are these AND every name a schema walk has exported
    since the image started (src/xsd/symbol-walker.lisp's
    INTERN-VOCAB-SYMBOL): F&O's own result schemas and any schema a query
@@ -1352,8 +1357,18 @@
     (with-open-file (in file :external-format :utf-8)
       (let ((*read-eval* nil)
             (*package* (find-package "CL-USER")))
+        ;; each file READ in its own package, as the compiler reads it: a
+        ;; file's IN-PACKAGE is followed when its package exists, so a
+        ;; package-local nickname the file's package declares resolves —
+        ;; src/vocab/eqname.lisp's `host:' (internal record of 2026-12-09), which CL-USER
+        ;; does not have, and READ refused the whole walk
         (loop for form = (read in nil in)
               until (eq form in)
+              when (and (consp form)
+                        (symbolp (first form))
+                        (string= (symbol-name (first form)) "IN-PACKAGE")
+                        (find-package (second form)))
+                do (setf *package* (find-package (second form)))
               when (and (consp form)
                         (symbolp (first form))
                         (string= (symbol-name (first form)) "DEFINE-XML-VOCABULARY")
@@ -1367,7 +1382,7 @@
    DECLARES (VOCABULARY-DECLARED-NAMES, read from src/vocab/) with no
    defun.
 
-   Until internal record plan-0058 S2 the candidates were the package's EXTERNAL symbols,
+   Until internal record of 2026-10-30 S2 the candidates were the package's EXTERNAL symbols,
    less those SCHEMA-DECLARED-SYMBOL-P found in a vocabulary the image
    still held. That asked the image's history twice: what schema walks had
    exported, and which of their vocabularies were still registered. Gate
@@ -1472,7 +1487,7 @@
   "The `leftOut' dictionary of a signature enum: LEFT-OUT is ((KEY REASONS) …),
    the catalogue's keys the table does not carry (UNRENDERABLE-REASONS), each
    written with its reasons joined by a space, sorted by key, after a gloss
-   of every reason they name (internal record plan-0105 S1; Swift plan-0100 Q3)."
+   of every reason they name (internal record of 2026-11-06 S1; Swift plan-0100 Q3)."
   (let ((named (sort (remove-duplicates (loop for (nil reasons) in left-out append reasons)
                                         :test #'string=)
                      #'string<)))
@@ -1491,9 +1506,9 @@
 
 (defun emit-fn-signatures (stream)
   (banner stream "Declared signatures of F&O 3.1 (fn:, map:, array:, math:), as sequence types.")
-  ;; QName, for .namedNode (emitter version 4, internal record plan-0105 S3)
+  ;; QName, for .namedNode (emitter version 4, internal record of 2026-11-06 S3)
   (format stream "import XDM~%~%")
-  ;; the declaring documents of every row (internal record plan-0149 S2; David, Swift
+  ;; the declaring documents of every row (internal record of 2026-11-09 S2; David, Swift
   ;; plan-0133 Q4)
   (format stream "//  Declared by: F&O 3.1 (fn-31), every row but fn:copy-of#0 and #1,~%")
   (format stream "//  which XSLT 3.0 declares (xslt-30#func-copy-of). fn:error's result is~%")
@@ -1538,7 +1553,7 @@
         (left-out nil))
     ;; F&O 3.1's rows of all four callable namespaces and the XSLT rows
     ;; declared as written (FO31-SIGNATURE-ENTRIES, emitter version 5,
-    ;; internal record plan-0149 S2): fn:error's `none' is carried as .noneType; a row
+    ;; internal record of 2026-11-09 S2): fn:error's `none' is carried as .noneType; a row
     ;; naming a type SequenceType has no case for is still left out
     ;; (EXPORTABLE-SIGNATURE-P), and none does
     (dolist (entry (fo31-signature-entries))
@@ -1607,7 +1622,7 @@
   (format stream "    /// signature, and a typed function test on that id answers by~%")
   (format stream "    /// arity alone. Sparse by declaration, not by accident.~%")
   (format stream "    public static let byID: [FunctionSignature?] = [~%")
-  ;; every namespace of the index since emitter version 5 (internal record plan-0149 S2):
+  ;; every namespace of the index since emitter version 5 (internal record of 2026-11-09 S2):
   ;; a map:, array: or math: id has its row too
   (let ((signatures (fo31-signature-entries))
         (parse (find-symbol "PARSE-DECLARED-TYPE" "CL-XML-VOCABULARIES/FN")))
@@ -1656,14 +1671,14 @@
    fn: rows FO40-SIGNATURE-ENTRIES answers, carried as FunctionSignatures'
    3.1 rows are (EXPORTABLE-SIGNATURE-P, each type read by
    FO40-DECLARED-TYPE), in FunctionSignatures.generated.swift's shapes, so a
-   port can have a 4.0 static context (internal record plan-0096 S2b, Rust plan-0093 Q4).
+   port can have a 4.0 static context (internal record of 2026-11-06 S2b, Rust plan-0093 Q4).
    Named apart from the Swift port's own FunctionSignatures40, which its
    tools/fo40-signatures.py writes from the same draft. Rendered under
    *RENDER-VERSION* :|4.0|, node() a GNode; since emitter version 5
-   (internal record plan-0149 S2) every key is carried, the choice, enumeration, record,
+   (internal record of 2026-11-09 S2) every key is carried, the choice, enumeration, record,
    JNode and GNode types in forms of their own, and leftOut is empty."
   (banner stream "Declared signatures of F&O 4.0 (fn:, map:, array:, math:, xs:), as sequence types.")
-  ;; QName, for .namedNode (emitter version 4, internal record plan-0105 S3)
+  ;; QName, for .namedNode (emitter version 4, internal record of 2026-11-06 S3)
   (format stream "import XDM~%~%")
   (format stream "//  CL's F&O 4.0 signature index: for every arity F&O 4.0 declares~%")
   (format stream "//  a fn:, map:, array:, math: or xs: function at (each key the~%")
@@ -1778,18 +1793,110 @@ isLeftAssociative: ~a),~%"
   (format stream "        Dictionary(uniqueKeysWithValues: binary.map { ($0.spelling, $0) })~%")
   (format stream "}~%"))
 
+(defun case-mapping-tables ()
+  "The engine's case tables at its OWNED Unicode version, read ONCE for both
+   ports: this file's EMIT-CASE-MAPPING and tools/emit-rust.lisp's print the
+   same rows in the same order (internal record of 2026-12-12; the Swift port's plan-1048 REPORT,
+   item 4). A plist:
+
+     :VERSION — +OWNED-UNICODE-VERSION+, the version every table answers at.
+     :UPPER, :LOWER, :FOLD — ((CODE . (CODE ...)) ...) sorted, one row per
+       character whose full uppercase, lowercase out of context, or full
+       case folding (CaseFolding C and F) is not itself. Each is ASKED OF
+       THE ENGINE one character at a time (TO-UPPER-CASE, TO-LOWER-CASE,
+       OWNED-CASEFOLD), so the ports agree with it by construction; one
+       character is the whole mapping, since the engine's only
+       locale-insensitive context, Final_Sigma, needs a cased letter before
+       the sigma.
+     :CASED, :CASE-IGNORABLE — ((START . END) ...) sorted inclusive ranges of
+       the owned bits Final_Sigma reads (Unicode §3.13), OWNED-CASED and
+       OWNED-CASE-IGNORABLE: the library's own readers, exported since
+       internal record of 2026-12-12 (named with :: here until then).
+
+   NEVER SB-UNICODE. Its predicates answer at the host SBCL's Unicode (15.0
+   on 2.6.9), while the engine's case mapping answers at the owned version on
+   every host (internal record of 2026-12-08); until internal record of 2026-12-12 the Rust module's two bit tables
+   came from SB-UNICODE beside mappings from the owned tables, and disagreed
+   with them by 272 Cased and 184 Case_Ignorable code points."
+  (let ((cased (cl-xml-vocabularies/unicode:owned-cased (cl-xml-vocabularies/unicode:owned-tables)))
+        (ignorable (cl-xml-vocabularies/unicode:owned-case-ignorable
+                    (cl-xml-vocabularies/unicode:owned-tables)))
+        (upper '()) (lower '()) (fold '()) (cased-ranges '()) (ignorable-ranges '()))
+    (flet ((note-range (cp list)
+             ;; LIST holds (start . end) newest first; extend it or open one.
+             (if (and list (= (cdr (first list)) (1- cp)))
+                 (progn (setf (cdr (first list)) cp) list)
+                 (cons (cons cp cp) list)))
+           (note-mapping (cp s mapped list)
+             (if (string= mapped s) list (cons (cons cp (map 'list #'char-code mapped)) list))))
+      (dotimes (cp #x110000)
+        (unless (<= #xD800 cp #xDFFF)
+          (let ((s (string (code-char cp))))
+            (setf upper (note-mapping cp s (cl-xml-vocabularies/unicode:to-upper-case s) upper)
+                  lower (note-mapping cp s (cl-xml-vocabularies/unicode:to-lower-case s) lower)
+                  fold (note-mapping cp s (cl-xml-vocabularies/unicode:owned-casefold s) fold)))
+          (when (= 1 (sbit cased cp)) (setf cased-ranges (note-range cp cased-ranges)))
+          (when (= 1 (sbit ignorable cp)) (setf ignorable-ranges (note-range cp ignorable-ranges))))))
+    (list :version cl-xml-vocabularies/unicode:+owned-unicode-version+
+          :upper (nreverse upper) :lower (nreverse lower) :fold (nreverse fold)
+          :cased (nreverse cased-ranges) :case-ignorable (nreverse ignorable-ranges))))
+
+(defun emit-case-mapping (stream)
+  "fn:upper-case / fn:lower-case (F&O 3.1 §5.4.7-8) and full case folding,
+   as the five tables of CASE-MAPPING-TABLES — the Rust module's four
+   (tools/emit-rust.lisp, the same rows in the same order) and FOLD, which
+   fn:lang's caseless default match needs (F&O 3.1 §13.4: `a caseless
+   default match as specified in section 3.13 of [The Unicode Standard]').
+   The algorithm over them is the port's (Rust: xdm::unicode::{upper_case,
+   lower_case}): map each scalar through UPPERCASE or LOWERCASE, else keep
+   it; in LOWERCASE, U+03A3 becomes U+03C2 where Final_Sigma holds, read off
+   CASED and CASE_IGNORABLE. Plain tuple arrays with their types written,
+   so the type checker has nothing to infer (internal record of 2026-12-12: swiftc -typecheck
+   of the whole file under one second)."
+  (let ((tables (case-mapping-tables)))
+    (banner stream "Unicode full case mapping, full case folding, and the two properties Final_Sigma reads.")
+    (format stream "//  Derived from the engine's own case mapping, at its owned Unicode~%")
+    (format stream "//  version, one character at a time: the Rust port's case_mapping.rs~%")
+    (format stream "//  carries the same rows.~%~%")
+    (format stream "public enum CaseMapping {~%")
+    (format stream "    /// The Unicode version every table answers at: the engine's owned version.~%")
+    (format stream "    public static let unicodeVersion = ~a~%~%" (swift-string (getf tables :version)))
+    (flet ((mapping (name doc rows)
+             (format stream "    /// ~a~%" doc)
+             (format stream "    public static let ~a: [(UInt32, [UInt32])] = [~%" name)
+             (dolist (row rows)
+               (format stream "        (0x~4,'0X, [~{0x~4,'0X~^, ~}]),~%" (car row) (cdr row)))
+             (format stream "    ]~%~%"))
+           (ranges (name doc rows)
+             (format stream "    /// ~a~%" doc)
+             (format stream "    public static let ~a: [(UInt32, UInt32)] = [~%" name)
+             (dolist (row rows)
+               (format stream "        (0x~4,'0X, 0x~4,'0X),~%" (car row) (cdr row)))
+             (format stream "    ]~%~%")))
+      (mapping "uppercase" "Every character whose full uppercase is not itself, sorted." (getf tables :upper))
+      (mapping "lowercase" "Every character whose full lowercase (out of context) is not itself, sorted."
+               (getf tables :lower))
+      (ranges "cased" "Unicode `Cased`, as sorted inclusive ranges." (getf tables :cased))
+      (ranges "caseIgnorable" "Unicode `Case_Ignorable`, as sorted inclusive ranges."
+              (getf tables :case-ignorable))
+      (mapping "fold" "Every character whose full case folding (CaseFolding C and F) is not itself, sorted."
+               (getf tables :fold)))
+    (format stream "}~%")))
+
 (defparameter *files*
   '(("CastMatrix.generated.swift" . emit-cast-matrix)
     ("FunctionTable.generated.swift" . emit-function-table)
     ("ArgConventions.generated.swift" . emit-conventions)
     ("XPathIRVocabulary.generated.swift" . emit-ir-heads)
     ("CollationCapabilities.generated.swift" . emit-collation-capabilities)
-    ("AtomicTypes.generated.swift" . emit-atomic-types))
+    ("AtomicTypes.generated.swift" . emit-atomic-types)
+    ;; the case tables and full case folding at the owned Unicode version (internal record of 2026-12-12)
+    ("CaseMapping.generated.swift" . emit-case-mapping))
   "Emitted into the XDMGenerated target.")
 
 (defparameter *xpath-files*
   '(("FunctionSignatures.generated.swift" . emit-fn-signatures)
-    ;; CL's F&O 4.0 signature index (internal record plan-0096 S2b)
+    ;; CL's F&O 4.0 signature index (internal record of 2026-11-06 S2b)
     ("FunctionSignaturesFO40.generated.swift" . emit-fn-signatures-40)
     ("OperatorTable.generated.swift" . emit-operator-table))
   "Emitted into the XPath target: these reference SequenceType, which
@@ -1854,7 +1961,7 @@ isLeftAssociative: ~a),~%"
                                      :if-does-not-exist :create
                                      ;; the banner's dash is not ASCII: the
                                      ;; bytes must not follow the host's
-                                     ;; locale (internal record plan-0054 S1; emit-rust
+                                     ;; locale (internal record of 2026-10-30 S1; emit-rust
                                      ;; already names it)
                                      :external-format :utf-8)
              (write-string text out))

@@ -74,7 +74,7 @@ image, and watches that repair's pins go red. Removing it in the image —
 replacing the function once the systems are loaded — is exact and cheap, but
 any later load puts the definition back. ASDF rebuilding the stack during a
 corpus warm-up does this, and so does a plain `load` of a source file.
-internal record plan-0330 measured three of its five removals on rebuilt code before it
+internal record of 2026-11-16 measured three of its five removals on rebuilt code before it
 noticed. `tools/falsify.lisp` (page: `internal record docs/view/instruments/falsify.md`)
 holds a removal past those loads. It records the function each removal
 installed and re-applies the removal when a load undoes it, counting each
@@ -276,6 +276,21 @@ far. Each one carries forward the rules the last ones learned.
 - Worktrees were created half-made (missing the files git does not track) and
   repaired by hand, in about five queues.
 - Ten gate runs started while another was already running on the same machine.
+- A cleanup approved as "branches kept" removed 129 merged worktrees, and with
+  each its state directory: briefs, logs, run outputs, and one directory that
+  was shared infrastructure (a landing clone other sessions had worktrees of, a
+  pinned export, a launch template). Nothing recorded that it was shared. Now
+  every play root keeps a register, `.state/REGISTER`: one tab-separated row
+  per worktree name (`name host plan owner status dependents created note`,
+  status `active`, `harvested` or `infrastructure`), written when a worktree is
+  made and changed with `tools/play-worktree.sh mark`, with an append-only
+  `REGISTER.history`. **Cleanup removes what is marked harvested, nothing
+  else.** `tools/play-worktree.sh rm` prints everything it would delete and
+  refuses a name that is active, infrastructure, unregistered, depended on, or
+  whose state holds a repository with worktrees elsewhere, unless forced with a
+  written reason; `--keep-state` removes only the worktree. The remote hosts
+  keep the same register beside their worktrees (`tools/remote-gate.sh`'s
+  header gives their layout).
 
 ## 11. Decisions recorded in the person's own words
 
@@ -296,6 +311,66 @@ falsifications) are not published either; the published tree's citations of
 them read "internal record plan-NNNN", written there by the snapshot builder
 (`tools/public-snapshot.sh`), so the id stays as provenance and a reader knows
 it is not a link.
+
+## 12. The collector used as a region allocator
+
+**The idea.** Greenspun's tenth rule says that a large enough C program grows
+an informal half of Common Lisp. This project shows the other side: a Lisp
+program that cares about memory grows an informal half of a manual memory
+manager. The ANSI standard says almost nothing about memory. It does not
+require a garbage collector, and its one opening for another discipline is the
+`dynamic-extent` declaration. So the choice is the program's to make. Here it is
+made once, where the input enters the engine, and the collector is left to do
+what it does best.
+
+**What it looks like here.**
+
+- **A parsed document is a region.** It is built as records in a few large,
+  typed arrays, linked by integer indexes rather than by Lisp pointers. Its
+  lifetime is the document's, and it is freed as a unit when the document is no
+  longer referenced. To the collector it is a handful of opaque blocks with
+  almost nothing inside to trace.
+- **The index width lives behind one name** in each engine: a type in the
+  Lisp engine, a type with an off-by-default wider variant in the Rust port.
+  Widening is a recompile or a build feature, not a rewrite. Past the limit
+  (2^31 − 1 records today), the in-memory builder refuses, names its limit, and
+  points to streaming.
+- **Repeated strings are stored once.** Interning the namespace tables' strings
+  brought a namespace-heavy document from about 7.6 to about 4 bytes of live
+  memory per input byte, measured on one development machine.
+- **Everything else keeps the collector's safety.** Expression values,
+  compiled stylesheets and the engine's own structures are ordinary Lisp
+  objects.
+
+The Rust port reached the same layout from the other direction: a vector of
+nodes addressed by 32-bit indexes is how Rust is usually written. Two languages
+from opposite ends of memory management arrived at one design, which suggests
+the problem chose it more than either language did.
+
+It is also, David notes, an incidental benefit of a hygiene rule he applies
+generally: "taking ownership of computation at the implementation boundary"
+(David, 2026-12-08). Because the engine builds its own tree where the input
+enters, rather than adopting another library's object model, the
+representation is the engine's to choose, and the region falls out of that
+choice.
+
+**What it costs.**
+
+- Integer indexes are not Lisp objects, so a node handed out of the tree needs
+  a handle, and the handle's representation is its own design question.
+- The limit is real, and so is the arithmetic behind it. Widening the index
+  from 32 to 64 bits was measured, not adopted: it added about a third to the
+  memory of dense documents in the port and about a fifth in the Lisp engine.
+- What the language does not provide, the program provides by hand. Caches
+  that must let go of their entries use weak vectors, which ANSI does not
+  define. When an SBCL release moved them to another package, the engine's one
+  file of implementation-specific calls had to follow.
+- The pattern is rebuilt per program. Lisp is already multi-paradigm about
+  memory in practice; what it lacks is a way to say so in the language. Earlier
+  systems tried: the Lisp Machines' allocation areas and object pools, Henry
+  Baker's Linear Lisp, Pre-Scheme, the ML Kit's region inference, and Carp's
+  ownership. This project only borrows the easy case, where a lifetime is
+  obvious.
 
 ## What this note is not
 

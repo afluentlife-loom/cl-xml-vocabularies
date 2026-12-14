@@ -13,14 +13,17 @@
 ;;;; Separately defsystem'd so the main impl doesn't drag Clack in
 ;;;; by default. Load with:
 ;;;;   (asdf:load-system :cl-xml-vocabularies-contrib/web)
-;;;; (the system's name since internal record plan-0723; the package keeps its name)
+;;;; (the system's name since internal record of 2026-12-03; the package keeps its name)
 
 (defpackage #:cl-xml-vocabularies/web
   (:use #:cl)
   (:local-nicknames
    (#:xpointer #:cl-xml-vocabularies/xpointer)
    (#:xinclude #:cl-xml-vocabularies/xinclude)
-   (#:dom #:cl-xml-vocabularies/dom))
+   (#:dom #:cl-xml-vocabularies/dom)
+   ;; the change log's mutex and waitqueue (internal record of 2026-12-10 web, decision of 2026-12-09)
+   ;; and its one-release alias (internal record of 2026-12-09, decision of 2026-12-09; dependency-pins)
+   (#:host #:cl-xml-vocabularies/host))
   (:export
    #:make-fragment-app
    #:start-fragment-server
@@ -28,7 +31,7 @@
    #:*document-root*
    #:*fragment-cache-control*
    ;; documents edited in sets, and what each set touched (change-log.lisp,
-   ;; internal record plan-0734)
+   ;; internal record of 2026-12-04)
    #:change-log
    #:open-change-log
    #:close-change-log

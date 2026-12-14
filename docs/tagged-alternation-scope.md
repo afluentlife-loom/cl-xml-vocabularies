@@ -1,5 +1,7 @@
 # Tagged alternation — scope
 
+<!-- audience: contributor -->
+
 **Branch `tagged-alternation`, opened 2026-08-20.** Narrative:
 `memory/narrative/tagged-alternation-2026-08.md`. The brief in the
 `feedback_spec_tests_review_protocol` sense, staged like the Thompson

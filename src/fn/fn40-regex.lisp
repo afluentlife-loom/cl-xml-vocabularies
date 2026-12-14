@@ -104,7 +104,7 @@
    else is err:XPTY0004 here. Every argument is first converted to the
    field's declared types (RECORD-FIELD-ARGUMENTS), at every *SAFETY*:
    replace's $r was not checked at all at *SAFETY* 0, and `1' reached
-   fn:replace as a Lisp TYPE-ERROR (internal record plan-0112)."
+   fn:replace as a Lisp TYPE-ERROR (internal record of 2026-11-08)."
   (make-xpath-function-item
    :arity arity :param-types nil :return-type nil
    :body (lambda (&rest args)

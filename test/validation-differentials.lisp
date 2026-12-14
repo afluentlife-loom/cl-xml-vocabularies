@@ -1,5 +1,5 @@
 ;;;; test/validation-differentials.lisp — the streamed validators' corpus
-;;;; differentials, as gate cells (internal record plan-0044 S4, intel-sv, 2026-10-29).
+;;;; differentials, as gate cells (internal record of 2026-10-29 S4, intel-sv, 2026-10-29).
 ;;;;
 ;;;; WHY. Steps D, X and K of docs/backlog/streamed-validation.xhtml each
 ;;;; claim 0 disagreements against their oracle over a corpus — the DTD tap
@@ -8,7 +8,7 @@
 ;;;; over 767 calls (tools/xsd-frames-differential.lisp), identity
 ;;;; constraints over events against the tree code over 318 instances
 ;;;; (tools/ic-stream-differential.lisp) — and until now the gate ran none of
-;;;; the three. internal record plan-0044 S1 broke the XSD stream's text accumulation
+;;;; the three. internal record of 2026-10-29 S1 broke the XSD stream's text accumulation
 ;;;; (%XVT-TEXT kept only an element's last text chunk): all 13 XSD-stream
 ;;;; pins, 516 cells, and the validated-stream-differential suite stayed
 ;;;; green, while the :STREAM reading counted 221 disagreements.
@@ -37,7 +37,7 @@
 
 (defparameter +floors+
   '(:dtd-cases 2258 :dtd-holds 4136 :standalone 13 :xsd-calls 767 :ic-cases 318)
-  "What each differential judged at 98ae45c8 (internal record plan-0044 S3): xmlconf's
+  "What each differential judged at 98ae45c8 (internal record of 2026-10-29 S3): xmlconf's
    applicable cases per reading (800 valid, 240 invalid, 1,186 not-wf, 32
    error), the hold rows (1,034 cases x 4 failure modes), the standalone
    cases, the XSD calls, the identity-constraint instances. A run that judges
@@ -80,7 +80,7 @@
   "The DTD stream validator against DTD-VALIDATE over xmlconf, the held copy
    in every failure mode, at *safety* 3, and the standalone hold. The
    xmlconf documents are this harness's own: it grants the parse trust
-   (DOM:*TRUST-EXTERNAL* NIL by default since decision 716, internal record plan-0442)."
+   (DOM:*TRUST-EXTERNAL* NIL by default since decision of 2026-11-21, internal record of 2026-11-21)."
   (%load-tools "tools/corpus-cache.lisp" "tools/xmlconf.lisp" "tools/dtd-stream-differential.lisp")
   (let ((cl-xml-vocabularies/dom:*trust-external* t)
         (run (find-symbol "RUN" "DTD-STREAM-DIFFERENTIAL"))
@@ -126,7 +126,7 @@
   "Identity constraints over events (tree and stream drivers, and the typed
    reading through step X's frames) against the tree code. The corpora's
    schemas and instances are the harness's own: it grants the parse trust
-   (DOM:*TRUST-EXTERNAL* NIL by default since decision 716, internal record plan-0442)."
+   (DOM:*TRUST-EXTERNAL* NIL by default since decision of 2026-11-21, internal record of 2026-11-21)."
   (%load-tools "tools/corpus-cache.lisp" "tools/ic-stream-differential.lisp")
   (multiple-value-bind (r out)
       (%captured (lambda (s)
@@ -149,9 +149,9 @@
    re-runs RUN-XSD-TESTS, whose fixtures delete and redefine their test
    vocabularies, and cl-xml-xmlns keeps a deleted package's URI, so a
    second definition in the image that ran xsd-test is refused
-   (NAMESPACE-URI-CONFLICT, internal record plan-0111) — gate i74a's red. Its documents
+   (NAMESPACE-URI-CONFLICT, internal record of 2026-11-07) — gate i74a's red. Its documents
    are the harness's own: it grants the parse trust (DOM:*TRUST-EXTERNAL*
-   NIL by default since decision 716, internal record plan-0442)."
+   NIL by default since decision of 2026-11-21, internal record of 2026-11-21)."
   (%load-tools "tools/corpus-cache.lisp" "tools/xmlconf.lisp" "tools/xsd-frames-differential.lisp"
                "tools/dtd-stream-differential.lisp" "tools/partial-validation-differential.lisp")
   (multiple-value-bind (disagreements control)

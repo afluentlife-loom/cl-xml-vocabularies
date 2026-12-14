@@ -1,4 +1,4 @@
-;;;; tools/emit-rust-bench-ir.lisp — the fixed expressions of internal record plan-0012's
+;;;; tools/emit-rust-bench-ir.lisp — the fixed expressions of internal record of 2026-10-26's
 ;;;; benchmark (S4), parsed by the engine and written as the wire form.
 ;;;;
 ;;;; The Rust evaluator has no parser: the CL engine is its front end, and

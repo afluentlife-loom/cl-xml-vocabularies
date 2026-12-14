@@ -1,7 +1,7 @@
 ;;;; tools/spec-continuity.lisp — does an anchor citation of a moving draft
-;;;; still refer to the same section in a later revision? (internal record plan-0078)
+;;;; still refer to the same section in a later revision? (internal record of 2026-11-04)
 ;;;;
-;;;; WHY. internal record plan-0077 re-cited every 4.0 § citation of the seven QT4 drafts by
+;;;; WHY. internal record of 2026-11-01 re-cited every 4.0 § citation of the seven QT4 drafts by
 ;;;; anchor, because a number names whatever the next draft puts there. An
 ;;;; anchor is steadier, not stable: at 28 October 2026 50 of the anchors
 ;;;; cited were gone and 61 retitled, and those 111 citations were held at the
@@ -29,7 +29,7 @@
 ;;;; revision's sections, strictly, and the earlier one is the later one's
 ;;;; best match among all of the earlier revision's, strictly.
 ;;;;
-;;;; WHY NOT A THRESHOLD ON THE SCORE, measured (internal record plan-0078 S1) over the 19
+;;;; WHY NOT A THRESHOLD ON THE SCORE, measured (internal record of 2026-11-04 S1) over the 19
 ;;;; pairs of held revisions of the seven drafts: 5,586 title-stable sections
 ;;;; with own text on both sides. Two DIFFERENT sections reach cosine 1.000:
 ;;;; twins whose own text is word for word the same (XDM's const-psvi-*
@@ -92,7 +92,7 @@
   "The largest lead over the next best that the successor search reaches
    with the true continuation REMOVED (CONTROLS :ceiling): a title-stable
    section's search, which must find nothing, finding a new anchor anyway.
-   Measured, internal record plan-0078 S1, over the 19 pairs of held revisions: XQuery 4.0's
+   Measured, internal record of 2026-11-04 S1, over the 19 pairs of held revisions: XQuery 4.0's
    #id-record-test, 15 September to 13 October, finds
    #id-structural-record-types, where its definitions went, leading by
    0.19179. Not picked: CHECK re-measures it and reds when the held
@@ -428,7 +428,7 @@
 (defun held-keys ()
   "Every document key the register holds more than one revision of, and
    that spec-queries reads (SPEC-DRAFTS::TRACKED-FILE-OF): continuity reads
-   a revision's sections through spec-queries. Since internal record plan-0083 S5 the
+   a revision's sections through spec-queries. Since internal record of 2026-11-05 S5 the
    register holds two revisions of xforms-20, a wiki page with no section
    elements, which spec-queries does not track: it is left out, and its
    citations are file paths (specs/xforms-20.xml#ID), not anchor citations."
@@ -512,7 +512,7 @@
                           (funcall (sc "EDGE-REVISION") e)))))
 
 (defun title-stable-advisory (key from-rev to-rev)
-  "TIER 1'S BLIND SPOT, read (David, 2026-11-05, internal record plan-0078 Q5: an advisory
+  "TIER 1'S BLIND SPOT, read (David, 2026-11-05, internal record of 2026-11-04 Q5: an advisory
    list): every anchor of KEY that tier 1 settles unread from FROM-REV to
    TO-REV — the same anchor, the same verbatim title, own text on both sides
    (STABLE-P) — whose two sections are NOT mutual strict nearest neighbours
@@ -520,10 +520,10 @@
    document order, of plists :anchor :title :forward (TO's section strictly
    nearest the earlier text, another anchor: where the text went) and
    :reverse; TIES how many such anchors were left out because a twin ties
-   (no strict nearest either way: word-for-word twins, internal record plan-0078 S1's 42);
+   (no strict nearest either way: word-for-word twins, internal record of 2026-11-04 S1's 42);
    STABLE how many title-stable anchors were read. It judges nothing:
    CONTINUITY's verdicts are not consulted or changed, and a person reads
-   the list. Measured, internal record plan-0078 S1: XSLT's #shallow-copy and XPath's and
+   the list. Measured, internal record of 2026-11-04 S1: XSLT's #shallow-copy and XPath's and
    XQuery's #id-record-test are the known cases from 15 September. A key
    spec-queries does not read (xforms-20, a wiki page) has no sections to
    compare: (values NIL 0 0)."
@@ -554,7 +554,7 @@
    the count tier 1 settles FIRST, then every anchor tier 2 examined, with
    its verdict and the lines citing it. Then, APART FROM THE VERDICTS and
    changing none of them, with ADVISORY (the default; David, 2026-11-05,
-   internal record plan-0078 Q5), tier 2 over every title-stable anchor from FROM-REV to
+   internal record of 2026-11-04 Q5), tier 2 over every title-stable anchor from FROM-REV to
    TO-REV (TITLE-STABLE-ADVISORY): the anchors tier 1 settled unread whose
    text is nearer another section, each with where it went and how many
    citations name it. Returns a plist: :citations, :tier-1 (citations
@@ -643,16 +643,26 @@
      ((:verdict) :not-a-section))
     ("an @REV citation goes through, read from its REV"
      (citation-continuity "spec:xquery-40@2026-10-13#named-records-as-functions “Constructor Functions for Nominative Record Types”")
-     ;; :to is the current revision: 2026-10-28 until internal record plan-0306 S2 adopted
+     ;; :to is the current revision: 2026-10-28 until internal record of 2026-11-15 S2 adopted
      ;; the drafts of 11 November 2026
      ((:verdict) :continuous) ((:from) "2026-10-13") ((:to) "2026-11-11"))
     ("a plain citation goes through, read from the FROM-REV given"
      (citation-continuity "spec:fn-40#func-array-empty" :from-rev "2026-10-13")
-     ((:verdict) :continuous) ((:tier) 1) ((:from) "2026-10-13")))
+     ((:verdict) :continuous) ((:tier) 1) ((:from) "2026-10-13"))
+    ;; internal record of 2026-12-08 (decision of 2026-12-08): a 1.2 draft, whose headings sit in
+    ;; ReSpec's div.header-wrapper. The register holds one revision of each
+    ;; (internal record of 2026-12-08), so its dated draft and its current revision are one:
+    ;; tier 1 by its title, and tier 2 by its own text, the wrapper left out
+    ("a 1.2 draft's dated revision reads its own sections (tier 1)"
+     (citation-continuity "spec:rdf12-turtle@2026-11-11#reifying-triples")
+     ((:verdict) :continuous) ((:tier) 1) ((:title-from) "Reifying Triples"))
+    ("a 1.2 draft's section by its own text (tier 2)"
+     (continuity "sparql12-query" "func-langdir" "2026-12-01" nil :text t)
+     ((:verdict) :continuous) ((:tier) 2) ((:measure :mutual) t)))
   "CHECK's pins, (LABEL (FUNCTION . ARGUMENTS) (PATH VALUE) …): PATH a list
    of indicators into the answer's plists, VALUE what must be there (EQUAL),
    or :PRESENT for anything but NIL. Each was measured cold before it was
-   pinned (internal record plan-0078 S1).")
+   pinned (internal record of 2026-11-04 S1).")
 
 (defun pin-failures (answer expectations)
   "Each of a pin's EXPECTATIONS, (PATH VALUE), that ANSWER does not meet, as
@@ -683,12 +693,12 @@
    PASS FAIL SKIP). The controls' rows: no section both revisions have reads
    as another's continuation; the recorded *SUCCESSOR-MARGIN-CEILING* is the
    measured one; and the two known-moved sections read :changed by their
-   text. Then the advisory list's rows (TITLE-STABLE-ADVISORY, internal record plan-0083
+   text. Then the advisory list's rows (TITLE-STABLE-ADVISORY, internal record of 2026-11-05
    S6): from 15 September, XSLT's #shallow-copy and XPath's and XQuery's
    #id-record-test are listed with the anchor their text went to, and each
    still reads :continuous at tier 1. Skips, saying so, when the engine is
    not loaded; a row whose revision's copy, or the register, is absent
-   (SPEC-COPIES, internal record plan-0683) is a skip naming it."
+   (SPEC-COPIES, internal record of 2026-12-01) is a skip naming it."
   (unless (spec-queries::engine-available-p)
     (format stream "~&  [spec-continuity: engine not loaded — skipped]~%")
     (return-from check-in-own-caches (values 0 0 1)))
@@ -734,7 +744,7 @@
                   (format stream "~&  spec-continuity controls: ~D pairs, ~D title-stable, ~D continuous, ~D blinded finds, ceiling ~,4F, overlap ~D~%"
                           (getf c :pairs) (getf c :stable) (getf c :stable-continuous)
                           (length (getf c :blinded)) (getf c :ceiling) (getf c :overlap))))))
-      ;; the advisory list (internal record plan-0083 S6) finds the known-moved sections
+      ;; the advisory list (internal record of 2026-11-05 S6) finds the known-moved sections
       ;; that tier 1 settles unread, and changes no verdict of theirs
       (loop for (key anchor moved-to) in '(("xslt-40" "shallow-copy" "id-shallow-copy-xnode")
                                            ("xpath-40" "id-record-test" "id-simple-record-types")

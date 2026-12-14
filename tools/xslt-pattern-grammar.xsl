@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   tools/xslt-pattern-grammar.xsl — the XSLT pattern grammar, lifted out of
-  the XSLT specification's own markup (internal record plan-0041 S1, 2026-10-29): XSLT 3.0
+  the XSLT specification's own markup (internal record of 2026-10-29 S1, 2026-10-29): XSLT 3.0
   §5.5.2 Syntax of Patterns (Pattern30 and its sixteen productions,
   specs/xslt-rec30.xml) and, with the parameters below, the XSLT 4.0
   draft's appendix E, Pattern Syntax Summary (specs/xslt-40.xml).

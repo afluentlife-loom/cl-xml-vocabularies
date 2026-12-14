@@ -26,7 +26,7 @@
     sounds good - error if called when off?" The coordinator's answer, which
     this item implements: off is XPST0003, the standard answer for syntax that
     is not XQuery without the extension, with a message naming the feature and
-    the system to load. Written before the code (WSL day12 item 01, U0).</p>
+    the system to load. Written before the code (the x86-64 Linux machine day12 item 01, U0).</p>
 
     <h2>What is measured before anything is built</h2>
     <ul>
@@ -197,12 +197,12 @@
       two become one when they meet.</li>
       <li><strong>Revalidation</strong> (XQUF 3.0 §2.6, §3.1, §4.1, §8.2.4):
       all three modes, <code>strict</code>, <code>lax</code> and
-      <code>skip</code>, since internal record plan-0480. The declaration sets the mode in
+      <code>skip</code>, since internal record of 2026-11-23. The declaration sets the mode in
       its module's static context (the <code>:revalidation</code> stamp);
       upd:removeType marks the topmost ancestor of each changed node, and
       upd:applyUpdates revalidates every mark in the mode through
       <code>XSD:VALIDATE-INSTANCE</code>, in place, invalid XQDY0027
-      (<code>REVALIDATE</code>, src/xquery-update/pul.lisp). Until internal record plan-0480
+      (<code>REVALIDATE</code>, src/xquery-update/pul.lisp). Until internal record of 2026-11-23
       only skip, <code>strict</code> and <code>lax</code> XUST0026; the
       corpus's strict and lax <code>*Unsupported</code> sets are now another
       processor's cases.</li>
@@ -246,7 +246,7 @@
       (src/xquery/eval.lisp); <code>PD-RENAME</code> and
       <code>PD-ADD-ATTRIBUTE</code> in the mutation layer
       (src/dom/mutation.lisp); the XU codes declared in
-      src/eval/spec-codes.lisp. Since internal record plan-0733 (2026-12-03) each primitive's
+      src/eval/spec-codes.lisp. Since internal record of 2026-12-03 (2026-12-03) each primitive's
       tree edit is <code>DOM:APPLY-CHANGE</code> (src/dom/change.lisp), which
       answers what it changed and which the XForms actions use too; the list,
       its checks and order, types, namespaces and the one text merge stay in
@@ -282,14 +282,14 @@
       <code>+OPTIONAL-EXTENSION-SETS+</code>, and
       <code>LOWER-LIMIT-WITH-EXTENSIONS:</code> beside it counts them.</li>
       <li><strong>Implementation-defined (XQUF 3.0 appendix B)</strong>:
-      revalidation modes supported, strict, lax and skip (internal record plan-0480; skip
+      revalidation modes supported, strict, lax and skip (internal record of 2026-11-23; skip
       alone before); the default revalidation mode, skip (XQUF 3.0 §3.1
       makes lax the component's default initial value, overwritable by the
       implementation); external functions return no pending update list; fn:put stores
       document and element nodes, to a file: URI or a path, serialized, only
       under EXPath File's trust cell, <code>DOM:*TRUST-EXPATH-FILE*</code>
       (NIL, T or a root directory; <code>*FILE-WRITE-TRUST*</code> retired by
-      internal record plan-0147, review decision 38).</li>
+      internal record of 2026-11-09, review decision of 2026-11-09).</li>
     </ul>
 
     <h2>Status, and what is left by section of XQUF 3.0</h2>
@@ -303,20 +303,20 @@
     rules (spec-correct by 3.0), 38 a revalidating processor (spec-correct:
     implementation-defined), 42 schema-typed sources (gap), 11 no-inherit
     (gap), 4 fn:put writes refused by the trust (decided), 1 an anyURI check
-    XSD 1.1 does not make (spec-correct). On 2026-10-24 (WSL day14 item 02)
+    XSD 1.1 does not make (spec-correct). On 2026-10-24 (the x86-64 Linux machine day14 item 02)
     the two gap tables moved: 52 of their 53 cases pass, and 97 remain in
     five tables — the schema-typed one holding the single strip case.</p>
     <ul>
-      <li>XQUF 3.0 §2.6, §8.2.4 revalidation strict and lax: BUILT (internal record plan-0480,
+      <li>XQUF 3.0 §2.6, §8.2.4 revalidation strict and lax: BUILT (internal record of 2026-11-23,
       2026-11-23). Of the corpus's 41 revalidation cases 39 passed then; the
       two ren-003 cases failed on a schema-element() test, not on
-      revalidation, and pass since internal record plan-0481 (decision 812) resolved the
+      revalidation, and pass since internal record of 2026-11-24 (decision of 2026-11-23) resolved the
       test's substitution arm under the default element namespace (XPath 3.1
       §2.5.5.4): all 41 pass, the booking and its cause retired. Not
       done: a default or fixed element value the revalidation supplies is
       not inserted (XQUF 3.0 §8.2.4's nodes with no counterpart).</li>
       <li>§8.2.5 upd:removeType, §8.2.6 upd:setToUntyped, §5.6's copy is-id:
-      BUILT (WSL day14 item 02, 2026-10-24). Each primitive of §8.1 invokes
+      BUILT (the x86-64 Linux machine day14 item 02, 2026-10-24). Each primitive of §8.1 invokes
       removeType where its section says (REMOVE-TYPE, the write
       DOM::MARK-PIECE-NODE-TYPE-REMOVED), content landing under an untyped
       parent is set to untyped (SET-TO-UNTYPED, DOM::MARK-PIECE-NODE-

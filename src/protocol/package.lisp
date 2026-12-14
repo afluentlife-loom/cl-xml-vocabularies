@@ -5,7 +5,7 @@
 
 (defpackage #:cl-xml-vocabularies/sequences
   (:use #:cl)
-  ;; the coded raise (src/vocab/error-kind.lisp, internal record plan-0640)
+  ;; the coded raise (src/vocab/error-kind.lisp, internal record of 2026-12-01)
   (:import-from #:cl-xml-vocabularies/error-kind #:coded-error)
   (:local-nicknames
     (#:xn #:cl-xml-vocabularies/xnum))

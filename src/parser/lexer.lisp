@@ -428,8 +428,8 @@
      ;; whether PREV-TOKEN-NAME, a `+', `*' or `?', was emitted where an
      ;; ItemType ended, so is an occurrence indicator — which a continuation
      ;; keyword or an operator may follow — and no binary operator or
-     ;; lookup (CONTINUATION-KEYWORD-P; internal record plan-0361, decision 591: until then
-     ;; the token before PREV-TOKEN-NAME, internal record plan-0222's second token of
+     ;; lookup (CONTINUATION-KEYWORD-P; internal record of 2026-11-18, decision of 2026-11-17: until then
+     ;; the token before PREV-TOKEN-NAME, internal record of 2026-11-14's second token of
      ;; look-back, guessed it)
      (let (a b c aname bname cname prev-token-name item-type-state occurrence-indicator-p)
        (setf (values bname b) (funcall next-lexer))
@@ -781,7 +781,7 @@
   ;; inline or focus function's body, a map key, `array {', 4.0's braced
   ;; `if' and `child::{E}'; a let binding and a 4.0 keyword argument; a
   ;; map value — so a `*' there is the wildcard. None was named until
-  ;; internal record plan-0211 (decision 317), and `fn { * }', `function($x) { * }',
+  ;; internal record of 2026-11-13 (decision of 2026-11-12), and `fn { * }', `function($x) { * }',
   ;; `let $x := *' and `map { 'k' : * }' were XPST0003 at both versions,
   ;; where the XQuery reader reads them. A `:' is never followed by an
   ;; operator: `ncname :*' (QT3 K2-Axes-9) stays XPST0003, no rule taking
@@ -838,11 +838,11 @@
    expression that is not a function call.' XPath 3.1 §A.3's eighteen
    (+XPATH-RESERVED-FUNCTION-NAMES+) less `empty-sequence', and xnode,
    enum, fn, jnode, record and type. What XPATH-RESERVED-FUNCTION-NAMES
-   answers under :4.0 (internal record plan-0230, B7: until then the 3.1 list served every
+   answers under :4.0 (internal record of 2026-11-15, B7: until then the 3.1 list served every
    generation, so `fn#0' was read and `empty-sequence#0' refused).
 
    The reader's copy is (GETF XQ::*GRAMMAR-XPATH-40* :RESERVED), generated
-   from the same draft (internal record plan-0035 S5); the pin
+   from the same draft (internal record of 2026-10-28 S5); the pin
    TEST-XQUERY-READER-P230-XPATH40-DEPARTURES holds the two equal, and
    both equal to the list items of the tracked draft's section.")
 
@@ -852,7 +852,7 @@
    §A.3's (+XPATH-RESERVED-FUNCTION-NAMES+), or under :4.0 the draft's
    (+XPATH-40-RESERVED-FUNCTION-NAMES+). The fixup lexer's two
    reserved-name rules read it — before `#' and before `(' — so one list
-   decides both (internal record plan-0230)."
+   decides both (internal record of 2026-11-15)."
   (if (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
       +xpath-40-reserved-function-names+
       +xpath-reserved-function-names+))
@@ -864,7 +864,7 @@
   ;; XPST0003 in the XPath grammar for one commit (the reader read it).
   ;; :uri-qualified-name and :uri-namespace, `Q{u}a' and `Q{u}*', are a
   ;; NameTest's EQName and wildcard as :qname and :ns-name are; until
-  ;; internal record plan-0222 (B5) they were missing, so `Q{u}a div 2' and `Q{u}* and 1'
+  ;; internal record of 2026-11-14 (B5) they were missing, so `Q{u}a div 2' and `Q{u}* and 1'
   ;; were XPST0003 where the 3.1 grammar reads them.
   '(:rparen :rbracket :rbrace :dot :two-dots :star
     :number :radix-number :literal :qname-literal :variable :ncname :qname :ns-name
@@ -912,12 +912,12 @@
    | \"item\" | \"namespace\" | …) \"::\"'. Asked by the fixup lexer's
    CL-qualified-name rule under every generation (so `item::foo' is a
    step under 4.0 and XPST0003 before it, never the code DOM's
-   package::symbol; internal record plan-0352) and by AXIS-KEYWORD under :4.0
-   (internal record plan-0197).
+   package::symbol; internal record of 2026-11-17) and by AXIS-KEYWORD under :4.0
+   (internal record of 2026-11-12).
    Compared as written: spec:xpath-40#id-terminology “Terminology”, `XPath 4.0 is a
    case-sensitive language. Keywords in XPath 4.0 use lower-case
    characters', so `FOLLOWING-OR-SELF::a' names no axis (STRING-EQUAL
-   against the keyword read it as the axis until internal record plan-0351, class B); the
+   against the keyword read it as the axis until internal record of 2026-11-17, class B); the
    keyword's name is compared in lower case, as the grammar spells it."
   (or (find name +or-self-axes+ :key (lambda (entry) (string-downcase (first entry)))
                                 :test #'string=)
@@ -957,7 +957,7 @@
    assumed to be an occurrence indicator\"), which a keyword may follow —
    `$s treat as item()+ return $x' — which the lexer tells from a binary
    operator by the ItemType it has read (ITEM-TYPE-STATE,
-   CONTINUATION-KEYWORD-P; internal record plan-0361).")
+   CONTINUATION-KEYWORD-P; internal record of 2026-11-18).")
 
 (defparameter +operand-closing-tokens+
   '(nil :rparen :rbracket :rbrace :comma :hash
@@ -984,10 +984,10 @@
    '*', as well as '?', following a sequence type is assumed to be an
    occurrence indicator', so a `+', `*' or `?' emitted in the state
    :ENDED is one, and any other is a binary operator or a lookup (XPath
-   4.0's spec:xpath-40#id-lookup “Lookup Expressions”). Until internal record plan-0361 (decision 591) the
+   4.0's spec:xpath-40#id-lookup “Lookup Expressions”). Until internal record of 2026-11-18 (decision of 2026-11-17) the
    lexer guessed from the two tokens before it, and `(1) + return(1)',
    `?* div 2' and `$x instance of xs:integer+ and $y' were XPST0003
-   (internal record plan-0222's B3 residue and B8; internal record plan-0351's classes D and E).
+   (internal record of 2026-11-14's B3 residue and B8; internal record of 2026-11-17's classes D and E).
 
    Inside the parentheses nothing is an expression (a function test's
    parameter types, a record's fields, an enumeration's strings, a choice's
@@ -1027,12 +1027,12 @@
    each was the keyword after every token but the step and opening ones,
    so all those were XPST0003 where the XQuery reader read them (XD2).
 
-   Nor (internal record plan-0222, B2) where a TYPE must follow — after `as' and `instance
+   Nor (internal record of 2026-11-14, B2) where a TYPE must follow — after `as' and `instance
    of', whose grammar continues with a SequenceType or a SingleType, whose
    EQName may be spelled like any keyword: `$x instance of return?',
    `$x cast as of?'.
 
-   After `+', `*' or `?' (internal record plan-0222, B3) the name is the keyword only when
+   After `+', `*' or `?' (internal record of 2026-11-14, B3) the name is the keyword only when
    that token is an occurrence indicator, and XPath 4.0 A.1.2
    xgc:occurrence-indicators makes it one only \"following a sequence
    type\": OCCURRENCE-INDICATOR-P, the fixup lexer's ITEM-TYPE-STATE. Any
@@ -1040,9 +1040,9 @@
    a name, and XPath 4.0 A.4 Reserved Function Names reserves none of these:
    `1 + return()', `$m?return(1)', `(1) + return(1)', `a * return(1)',
    `(1)?return(1)' are calls, `$y treat as item()+ return (1)' the keyword.
-   Until internal record plan-0361 (decision 591) the token before the `+' decided it, and
-   after `)' or a name the name was the keyword (internal record plan-0222's B3 residue;
-   internal record plan-0351's class D). After `?*', whose `*' is the lookup's wildcard
+   Until internal record of 2026-11-18 (decision of 2026-11-17) the token before the `+' decided it, and
+   after `)' or a name the name was the keyword (internal record of 2026-11-14's B3 residue;
+   internal record of 2026-11-17's class D). After `?*', whose `*' is the lookup's wildcard
    KeySpecifier (:STAR, which ends an operand), it is the keyword: `some $x
    in $m?* satisfies $x' (QT3 Lookup-160, UseCaseNLP-003's `?* return')."
   (let ((pair (assoc name +two-token-keywords+ :test #'string=)))
@@ -1066,7 +1066,7 @@
    quantifier's keyword whatever followed, so
    `every(//*, fn { … })' — QT4 fn/parse-html's assertions — was XPST0003,
    and fn/every.xml and fn/some.xml passed only through the XQuery reader's
-   fallback (internal record plan-0045 S3)."
+   fallback (internal record of 2026-10-29 S3)."
   (and (member name '("some" "every") :test #'string=)
        (member next-token '(:lparen :hash))))
 
@@ -1083,7 +1083,7 @@
    (XPath 3.1 A.3, XPath 4.0 A.4), and `if' only as a function's name. So
    before anything else the name is a name — `let()' and `for(1)' a call,
    `for#0' a reference, `if * 2' and `let[1]' a NameTest — where until
-   internal record plan-0222 (B1) each was the keyword after every token but one that
+   internal record of 2026-11-14 (B1) each was the keyword after every token but one that
    ends an operand, and XPST0003."
   (if (string= name "if")
       (eq next-token :lparen)
@@ -1108,7 +1108,7 @@
    with a prefix or a URI is refused by the grammar's action,
    COMPUTED-NODE-NAME). The XPath 4.0 grammar names a node by no bare
    EQName: `element a {1}' is no constructor. The fixup lexer asks where
-   an operand can start (internal record plan-0230, N1; internal record plan-0309, decision 480)."
+   an operand can start (internal record of 2026-11-15, N1; internal record of 2026-11-15, decision of 2026-11-14)."
   (let ((keyword (cond ((string= name "text") :text-kw)
                        ((string= name "comment") :comment-kw)
                        ((string= name "document") :document-kw)
@@ -1128,7 +1128,7 @@
    — XPath, XSLT's expressions and patterns, every generation — the same
    tokens are an axis step whose name AXIS-KEYWORD refuses XPST0003: XPath
    4.0 A.1's AxisStep writes `::' only after a ForwardAxis or ReverseAxis
-   name (internal record plan-0365, decision 605; internal record plan-0351's class A, 1,013 census cells
+   name (internal record of 2026-11-18, decision of 2026-11-18; internal record of 2026-11-17's class A, 1,013 census cells
    read where the peg reader refuses them).")
 
 (define-fixup-lexer make-xpath2-fixup-lexer
@@ -1179,7 +1179,7 @@
   ;; through to the rules below, which refuse it or read `fn' / `function'
   ;; as an inline function's keyword; `empty-sequence', no longer
   ;; reserved, is a name. First for the same reason as the method name
-  ;; above. Refused before internal record plan-0309 (decision 479), where the generated
+  ;; above. Refused before internal record of 2026-11-15 (decision of 2026-11-14), where the generated
   ;; grammar reads them.
   ((and (match :ncname :lparen)
         (member prev-token-name '(:arrow :mapping-arrow))
@@ -1191,7 +1191,7 @@
   ;; When the first NCName is NOT a known XPath axis, treat as
   ;; CL package::symbol qualification — in code-query's door alone
   ;; (*CL-QUALIFIED-NAMES*); in every other door the tokens fall to the
-  ;; axis rule below and AXIS-KEYWORD's XPST0003 (internal record plan-0365, decision 605)
+  ;; axis rule below and AXIS-KEYWORD's XPST0003 (internal record of 2026-11-18, decision of 2026-11-18)
   ((and *cl-qualified-names*
         (match :ncname :colons :ncname)
         (not (find a '("child" "descendant" "descendant-or-self"
@@ -1201,11 +1201,11 @@
                        "self" "attribute" "namespace")
                    :test #'string-equal))
         ;; XPath 4.0's four -or-self axes and the item axis
-        ;; (AXIS-NAME-40-P; `item' since internal record plan-0197) are no CL-qualified
+        ;; (AXIS-NAME-40-P; `item' since internal record of 2026-11-12) are no CL-qualified
         ;; name under any generation: axes under :4.0, and before it an
         ;; :AXIS-NAME that AXIS-KEYWORD refuses XPST0003, as XPath 3.1
         ;; §A.1's ForwardAxis and ReverseAxis spell none of them
-        ;; (internal record plan-0352, decision 571: `item::a' under 3.1 was read as
+        ;; (internal record of 2026-11-17, decision of 2026-11-17: `item::a' under 3.1 was read as
         ;; (:child (:cl-qualified "item" "a")) and counted 0)
         (not (axis-name-40-p a)))
    (let ((value (cons a c)))
@@ -1224,7 +1224,7 @@
   ;; and under :4.0 only, is one token, as `instance of' is one. Anywhere
   ;; else each stays the name it was — `$e/but/with' is two steps — and
   ;; under 3.1 the pair after an operand is the XPST0003 it always was
-  ;; (internal record plan-0217, decision 328).
+  ;; (internal record of 2026-11-13, decision of 2026-11-09).
   ((and (match :ncname :ncname)
         (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
         (or (find prev-token-name *operator-preceding-tokens*) occurrence-indicator-p)
@@ -1240,7 +1240,7 @@
   ;; :treat — `as' then becomes :as by the rule below, so a SequenceType
   ;; follows :as exactly as it does after `treat'. Anywhere else `coerce' is
   ;; the name it was (`$e/coerce', `$coerce'), and under 3.1 the pair after
-  ;; an operand is the XPST0003 it always was (internal record plan-0329, decision 525).
+  ;; an operand is the XPST0003 it always was (internal record of 2026-11-16, decision of 2026-11-16).
   ((and (match :ncname :ncname)
         (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
         (find prev-token-name *operator-preceding-tokens*)
@@ -1259,7 +1259,7 @@
   ;; whose pattern must NOT match the root).
   ;; An occurrence indicator ends its SequenceType and so the operand
   ;; (OCCURRENCE-INDICATOR-P): `$x instance of xs:integer+ and $y',
-  ;; `... item()* otherwise 1' — XPST0003 until internal record plan-0361 (class F), as
+  ;; `... item()* otherwise 1' — XPST0003 until internal record of 2026-11-18 (class F), as
   ;; `+', `*' and `?' are no *OPERATOR-PRECEDING-TOKENS* (each may be binary).
   ((and (match :ncname)
         (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
@@ -1323,7 +1323,7 @@
   ;; and a `(' after it is a dynamic call's ArgumentList: `$m?element()'
   ;; calls the entry `element'. No kind test, constructor or reserved name
   ;; follows an occurrence indicator `?', so the rules below must not see
-  ;; it — until internal record plan-0222 (B6) `$m?map(1)' and `$m?switch()' were XPST0003.
+  ;; it — until internal record of 2026-11-14 (B6) `$m?map(1)' and `$m?switch()' were XPST0003.
   ;; A continuation keyword was decided above (CONTINUATION-KEYWORD-P).
   ((and (match :ncname :lparen) (eq prev-token-name :question))
    (ersetze! :function-name a))
@@ -1338,7 +1338,7 @@
   ;; 001..018). A prefixed `fn:if#0' lexes as :qname and is untouched.
   ;; The list is the generation's (XPATH-RESERVED-FUNCTION-NAMES): under
   ;; :4.0 the draft's, so `fn#0' is refused and `empty-sequence#0' read
-  ;; (internal record plan-0230, B7).
+  ;; (internal record of 2026-11-15, B7).
   ((and (match :ncname :hash)
         (find a (xpath-reserved-function-names) :test #'string=))
    (ersetze! :reserved-function-name a))
@@ -1362,7 +1362,7 @@
         ;; `every(…)' and `some#2' name fn:every and fn:some (QUANTIFIER-CALL-P)
         (not (quantifier-call-p a bname))
         ;; only before the token its production puts next, and never as
-        ;; a lookup key (`$m?if(1)'): CLAUSE-KEYWORD-OPENS-P (internal record plan-0222)
+        ;; a lookup key (`$m?if(1)'): CLAUSE-KEYWORD-OPENS-P (internal record of 2026-11-14)
         (clause-keyword-opens-p a bname b)
         (not (eq prev-token-name :question))
         ;; Must NOT be in operator context (otherwise it's a keyword above)
@@ -1432,8 +1432,8 @@
   ;; stands, nor after `as' or `instance of', where a type's EQName does
   ;; (`function($x) as text {…}' returns the type named text), nor after
   ;; an operand. The grammar's action refuses it under any generation but
-  ;; 4.0, so a 3.1 expression keeps its syntax error (internal record plan-0230, N1: text
-  ;; and comment; internal record plan-0309, decision 480: document, element, attribute,
+  ;; 4.0, so a 3.1 expression keeps its syntax error (internal record of 2026-11-15, N1: text
+  ;; and comment; internal record of 2026-11-15, decision of 2026-11-14: document, element, attribute,
   ;; namespace, processing-instruction).
   ((and (or (match :ncname :lbrace) (match :ncname :qname-literal))
         (computed-constructor-keyword a bname)
@@ -1442,7 +1442,7 @@
    (ersetze! (computed-constructor-keyword a bname) a))
 
   ;; `map (` and `array (` introduce the MapTest / ArrayTest item
-  ;; types (§2.5.5.5-6), which the grammar could not see before
+  ;; types (XPath 3.1 §2.5.5.8 Map Test, XPath 3.1 §2.5.5.9 Array Test), which the grammar could not see before
   ;; 2026-08-18 because these fell through to the :function-name rule
   ;; below and parsed as calls: `map(*)` became ("map" (:CHILD *)).
   ;;
@@ -1475,7 +1475,7 @@
   ;; `(' are kind tests, keywords or constructors, caught above; what
   ;; reaches here from the generation's list (XPATH-RESERVED-FUNCTION-NAMES)
   ;; is `switch' and `typeswitch', under :4.0 `type' too, and `if' after an
-  ;; operand, where no rule reads it either (internal record plan-0230, B7).
+  ;; operand, where no rule reads it either (internal record of 2026-11-15, B7).
   ((and (match :ncname :lparen) (find a (xpath-reserved-function-names) :test #'string=))
    (ersetze! :reserved-function-name a))
 
@@ -1504,8 +1504,8 @@
   ;; (docs/fuzz-findings-scope.md F4). After any other `?', a lookup's,
   ;; * is the KeySpecifier wildcard, which ends the operand as a name does
   ;; (:STAR is in *OPERATOR-PRECEDING-TOKENS*): `?* div 2', `$m?* * 2'.
-  ;; Until internal record plan-0361 (decision 591) every `*' after `?' was :MULTIPLY, and
-  ;; an operator keyword after it a name (internal record plan-0222's B8, internal record plan-0351's
+  ;; Until internal record of 2026-11-18 (decision of 2026-11-17) every `*' after `?' was :MULTIPLY, and
+  ;; an operator keyword after it a name (internal record of 2026-11-14's B8, internal record of 2026-11-17's
   ;; class E). The base lexer makes a `*' after `+' :STAR already, so
   ;; after an indicator both are taken.
   ((and (or (match t :star-or-multiply) (match t :star))

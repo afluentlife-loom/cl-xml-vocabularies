@@ -1,0 +1,1 @@
+<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" exclude-result-prefixes="#all"> <xsl:output html-version="five"/> <xsl:template name="main"><doc><e1>a</e1><e2>b</e2><p>z</p></doc></xsl:template> </xsl:stylesheet>

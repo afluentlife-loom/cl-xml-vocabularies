@@ -520,9 +520,8 @@
                             :attdefs (remove-if-not (lambda (d) (eq (dad-origin d) :internal)) (dm-attdefs model))
                             :notations (remove-if-not (lambda (d) (eq (dnd-origin d) :internal)) (dm-notations model))
                             :entities (remove-if-not (lambda (d) (eq (dee-origin d) :internal)) (dm-entities model))))
-                 (head (sb-ext:string-to-octets
-                        (format nil "<!DOCTYPE ~a [~{~a~}]>" (dm-root model) (dtd-model-declarations internal))
-                        :external-format :utf-8))
+                 (head (cl-xml-vocabularies/text:encode-string
+                        (format nil "<!DOCTYPE ~a [~{~a~}]>" (dm-root model) (dtd-model-declarations internal))))
                  (bytes (concatenate '(simple-array (unsigned-byte 8) (*))
                                      (subseq source 0 start) head (subseq source end)))
                  (why (handler-case

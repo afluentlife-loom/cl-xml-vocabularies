@@ -51,7 +51,7 @@
    COMPLEMENT-PLAN projects (OUTCOME-GRAPH's +CATALOGUES+), each with a
    driver in %COMPLEMENT-RUN-SET (qt3 and qt4 the QT3 driver's, xslt30 and
    xslt40 the XSLT 3.0 driver's). The other corpora a results stream holds
-   — xsd-test, xsd-migration-test, relaxng since internal record plan-0195 — have neither."
+   — xsd-test, xsd-migration-test, relaxng since internal record of 2026-11-11 — have neither."
   (mapcar (lambda (entry) (string-downcase (first entry)))
           (symbol-value (find-symbol "+CATALOGUES+" "OUTCOME-GRAPH"))))
 
@@ -61,7 +61,7 @@
    qt3's XPath band (qt3-implemented), qt3's XQuery band
    (qt3-xquery-band-booked), qt4 (qt4-gate). A band's cases are recorded
    under its suite, so a gate whose files hold none there did not run that
-   band (internal record plan-0214, decision 323)."
+   band (internal record of 2026-11-13, decision of 2026-11-12)."
   (let ((root (asdf:system-source-directory :cl-xml-vocabularies)))
     (unless (find-package "CL-XML-VOCABULARIES/GATE-ROSTER")
       (load (merge-pathnames "tools/gate-roster.lisp" root)))
@@ -73,7 +73,7 @@
    well-formed (a gate that died mid-write), not a gate results document, a
    run of another kind, no <total> — else NIL; CORPORA the corpora its
    <cases> name; SUITES the names of the suites that hold <cases>
-   (internal record plan-0214)."
+   (internal record of 2026-11-13)."
   (cond ((not (probe-file file)) (format nil "~a does not exist" file))
         (t
          (let ((doc (handler-case (nav:parse-xml (pathname file))
@@ -106,9 +106,9 @@
    (%COMPLEMENT-CORPORA), and <cases> under the suite of every QT band the
    roster marks (%COMPLEMENT-BANDS: a gate can hold every corpus and not
    every band of one — qt3's cases from its XQuery band alone, the XPath
-   band not run — internal record plan-0214, decision 323).
+   band not run — internal record of 2026-11-13, decision of 2026-11-12).
 
-   WHY (decision 294, internal record plan-0207; internal record plan-0195 Q4). The complement is every
+   WHY (decision of 2026-11-18, internal record of 2026-11-12; internal record of 2026-11-11 Q4). The complement is every
    catalogue set no gate run holds, so it is only as right as its inputs
    are whole: with no file every set of all four corpora is selected :ALL,
    and with a label run's or one shard's file every set of the corpora it
@@ -137,7 +137,7 @@
    every corpus catalogue: a list of (CORPUS SET TARGETS), TARGETS :ALL for
    a set no gate run holds, else the declined case names. Ordered by
    corpus, then set. REFUSED (an error naming why) when GATE-FILES are
-   absent or partial (COMPLEMENT-INPUTS-REFUSAL; decision 294)."
+   absent or partial (COMPLEMENT-INPUTS-REFUSAL; decision of 2026-11-18)."
   (%ensure-complement-tools)
   (let ((why (complement-inputs-refusal gate-files)))
     (when why (error "complement-plan refused: ~a" why)))
@@ -174,7 +174,7 @@
    read before the complement lifts them), or NIL when the driver does not
    decline TC for a feature. Asked of QT3-CASE-APPLICABILITY itself, so a
    feature named on TC's test set counts as one named on TC, as the gate
-   reads it (internal record plan-0017 S2, 2026-10-27)."
+   reads it (internal record of 2026-10-27 S2, 2026-10-27)."
   (let ((*qt3-unsupported-features* features))
     (when (eq (qt3-case-applicability tc) :unsupported-feature)
       (loop for dep in (append (qt3-children tc "dependency")
@@ -190,7 +190,7 @@
    (LIFTED-FEATURE-DECLINE over FEATURES, the gate's unsupported features)
    takes that feature's class and cause from +FEATURE-CAUSES+.
 
-   WHY (internal record plan-0017 S2, 2026-10-27). The complement lifts the decline to see
+   WHY (internal record of 2026-10-27 S2, 2026-10-27). The complement lifts the decline to see
    what such a case would do; a pass is news, but a failure is the decision
    the gate already classes (staticTyping: decided scope,
    static-typing-not-claimed), not an unexplained gap of its set. Classed
@@ -230,7 +230,7 @@
    A plan naming a corpus the pass has no driver for (%COMPLEMENT-CORPORA:
    xsd-test, xsd-migration-test or relaxng, say) is REFUSED before FILE is
    written: %COMPLEMENT-RUN-SET would hand it to the XSLT 3.0 driver
-   (decision 294, internal record plan-0207; internal record plan-0195 Q4)."
+   (decision of 2026-11-18, internal record of 2026-11-12; internal record of 2026-11-11 Q4)."
   (%ensure-complement-tools)
   (let ((undriven (remove-duplicates (remove-if (lambda (c) (member c (%complement-corpora) :test #'equal))
                                                 (mapcar #'first plan))
@@ -242,7 +242,7 @@
          (results (funcall gr "OPEN-RESULTS" file))
          (recorded 0) (failed-sets '()) (open-corpus nil) (counts (list 0 0 0))
          ;; the features the GATE declines, read before any set lifts them
-         ;; (CLASSIFY-COMPLEMENT-RECORDS; internal record plan-0017 S2)
+         ;; (CLASSIFY-COMPLEMENT-RECORDS; internal record of 2026-10-27 S2)
          (gate-features *qt3-unsupported-features*))
     (progv (list (find-symbol "*RESULTS*" "GATE-RESULTS")) (list results)
       (flet ((close-suite ()

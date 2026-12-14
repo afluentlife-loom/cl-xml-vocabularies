@@ -1,5 +1,5 @@
 ;;;; tools/stream-serve.lisp — the server's part of streaming in the browser,
-;;;; a PROTOTYPE (internal record plan-0690, decision 1182; nothing deployed, 127.0.0.1 only).
+;;;; a PROTOTYPE (internal record of 2026-12-01, decision of 2026-12-01; nothing deployed, 127.0.0.1 only).
 ;;;;
 ;;;; THE VERDICTS. XSLT 3.0 §19.10's check (CHECK-STREAMABILITY, src/xslt/
 ;;;; streamability.lisp) refuses a package at its FIRST failure; a server
@@ -63,6 +63,7 @@
          (xeval::*stream-type-declines* nil)
          (xeval::*stream-variable-postures* nil)
          (xeval::*stream-variable-types* nil)
+         (xeval::*stream-declared-variable-types* (xslt::sa-global-declared-types ,state))
          (xeval::*stream-extensions* t)
          (xslt::*sa-in-fork* nil)
          (xslt::*sa-iterate-params* nil)

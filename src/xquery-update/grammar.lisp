@@ -7,7 +7,7 @@
 ;;;; productions, what it adds is small and is all here: twelve new
 ;;;; productions ([27] CompatibilityAnnotation, [198] RevalidationDecl and
 ;;;; [199]-[208]), numbered as XQUF 3.0 Appendix A numbers them — until
-;;;; internal record plan-0496 this said ten (internal record plan-0489 F4) — and four deltas on
+;;;; internal record of 2026-11-23 this said ten (internal record of 2026-11-23 F4) — and four deltas on
 ;;;; base productions — six alternatives in [41] ExprSingle, [198]
 ;;;; RevalidationDecl in [8] Setter, [27] CompatibilityAnnotation in [26]
 ;;;; AnnotatedDecl, and [97] TransformWithExpr as a new level under CastExpr

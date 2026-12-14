@@ -1,5 +1,5 @@
 ;;;; scxml/src/form-instance.lisp — the XForms-instance data model: the
-;;;; project's own policy (internal record plan-0545's design), not a specification's.
+;;;; project's own policy (internal record of 2026-11-25's design), not a specification's.
 ;;;;
 ;;;; A statechart and an XForms form share one instance. The session's
 ;;;; expressions are evaluated with the form's default instance's root

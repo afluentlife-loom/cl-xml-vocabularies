@@ -23,7 +23,7 @@
            #:host-refuse
            #:convert-item
            #:promotable-p
-           ;; 4.0's Implicit Casting table, one for every door (internal record plan-0090 S4)
+           ;; 4.0's Implicit Casting table, one for every door (internal record of 2026-11-06 S4)
            #:implicitly-castable-p
            #:common-promoted-type
            #:common-promoted-type*

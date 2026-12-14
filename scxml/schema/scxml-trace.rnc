@@ -1,5 +1,5 @@
 # scxml/schema/scxml-trace.rnc — the run trace of an SCXML session
-# (internal record plan-0560; internal record plan-0545's build plan, stage 2).
+# (internal record of 2026-11-26; internal record of 2026-11-25's build plan, stage 2).
 #
 # One <trace> per session: a <step> per microstep of SCXML 1.0 Appendix D
 # and one for each piece of work outside a microstep (initializing the data

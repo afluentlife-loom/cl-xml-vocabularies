@@ -16,9 +16,9 @@
 ;;;;      SelvedgeRemote's;
 ;;;;   4. THE REPORT — the conformance output, each element's status;
 ;;;;   5. LIVE, where xcrun finds ibtool — ibtool compiles the storyboard
-;;;;      without error or warning (the M5's own Interface Builder;
+;;;;      without error or warning (the Apple M5 Max machine's own Interface Builder;
 ;;;;      elsewhere each live cell a skip naming ibtool, in the population
-;;;;      on every host: internal record plan-0363, decision 594).
+;;;;      on every host: internal record of 2026-11-18, decision of 2026-11-17).
 
 (in-package #:cl-xml-vocabularies-xforms/test)
 
@@ -199,8 +199,8 @@
    facility HOST-CHECK names in the skip. Asked of xcrun, not `which'
    (FE1-TOOL): Command Line Tools without Xcode put a /usr/bin/ibtool shim
    on the path whose every run is `xcrun: error: unable to find utility
-   \"ibtool\"' (exit 72). Until internal record plan-0363 (decision 594) the live cells
-   asked only UIOP:OS-MACOSX-P, so such a Mac — the Intel — failed all
+   \"ibtool\"' (exit 72). Until internal record of 2026-11-18 (decision of 2026-11-17) the live cells
+   asked only UIOP:OS-MACOSX-P, so such a Mac — the x86-64 Intel Mac — failed all
    five, and a host that is no Mac left three of them out of the
    population."
   (unless (and (not (member "ibtool" *fe1-hidden-tools* :test #'string=))
@@ -281,7 +281,7 @@
                                                         (equal (xuk1-attribute e "destination") "xf-marker")))
                                        elements)
                               t)))))
-    ;; each live cell a skip by name where ibtool is absent (internal record plan-0363)
+    ;; each live cell a skip by name where ibtool is absent (internal record of 2026-11-18)
     (host-check (xuk1-ibtool-absent)
                 "xuk1 marker live: ibtool compiles the marked storyboard, no error or warning"
                 '(0 "") (lambda () (xuk1-ibtool marked))))

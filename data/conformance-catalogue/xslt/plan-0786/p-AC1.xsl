@@ -1,0 +1,1 @@
+<xsl:package name="urn:p" package-version="1.0.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:p" xmlns:s="urn:s" version="3.0"><xsl:accumulator name="p:a" initial-value="0"><xsl:accumulator-rule match="*" select="$value + 1"/></xsl:accumulator></xsl:package>

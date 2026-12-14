@@ -6,16 +6,16 @@
 ;;;; the specification's processor of core.lisp — and only ONE step is
 ;;;; different, because only one thing is: who is asking. RESOLVE
 ;;;; (resolver.lisp) is called by a host, and reads any file an xi:include
-;;;; names (decision 78, internal record plan-0161: XInclude stays host-invoked). This
+;;;; names (decision of 2026-11-10, internal record of 2026-11-09: XInclude stays host-invoked). This
 ;;;; facade is called by a stylesheet or a query, through the fn: doors, so
 ;;;; its ACQUIRE asks the trust every fn: door asks before anything is
 ;;;; fetched (FN-OPTION-PROCESSOR). A policy, a subclass with a method on
-;;;; one step — never a fork of the spec path (internal record plan-0541, decision 893).
+;;;; one step — never a fork of the spec path (internal record of 2026-11-25, decision of 2026-11-25).
 ;;;;
 ;;;; fn cannot call this system (it depends on fn's shared resolver), so fn
 ;;;; declares a hook, FN::*XINCLUDE-HOOK*, and this file installs it at
 ;;;; load: an image with /xinclude has an XInclude processor, and
-;;;; fn:system-properties' supports-xinclude says so (internal record plan-0542, decision
+;;;; fn:system-properties' supports-xinclude says so (internal record of 2026-11-26, decision
 ;;;; 894).
 
 (in-package #:cl-xml-vocabularies/xinclude)
@@ -60,7 +60,7 @@
   "BASE, a base URI as an fn: door holds it — a pathname, a file: URI, a
    path, another URI, or NIL — as the core resolves hrefs against it: a
    file's path as a namestring, anything else as it is (the core merges a
-   remote document's relative hrefs as pathnames, internal record plan-0541's F4)."
+   remote document's relative hrefs as pathnames, internal record of 2026-11-25's F4)."
   (cond ((pathnamep base) (namestring base))
         ((not (and (stringp base) (plusp (length base)))) nil)
         ((and (>= (length base) 5) (string-equal "file:" base :end2 5))

@@ -1,5 +1,5 @@
-;;;; schema-compiled-tests.lisp — the schema-compiled validation pass (internal record plan-0672; the default since
-;;;; internal record plan-0682) held to the frames, and the engine gaps internal record plan-0672 found, repaired by internal record plan-0682.
+;;;; schema-compiled-tests.lisp — the schema-compiled validation pass (internal record of 2026-11-30; the default since
+;;;; internal record of 2026-12-01) held to the frames, and the engine gaps internal record of 2026-11-30 found, repaired by internal record of 2026-12-01.
 ;;;;
 ;;;; XSD::SCHEMA-COMPILED-VALIDATE answers only for a document it judges valid, annotating exactly what
 ;;;; the frames annotate; anything else falls back, by a named cause, to the frames. The pins:
@@ -9,7 +9,7 @@
 ;;;;      attribute): the :VIOLATION fallback, and VALIDATE-INSTANCE with the pass on gives the frames'
 ;;;;      violations word for word;
 ;;;;   3. each fallback cause the pass names, one cell each;
-;;;;   4. internal record plan-0682: the typed-value parser's white space (F-boolean) and strictness (F-lenient), an
+;;;;   4. internal record of 2026-12-01: the typed-value parser's white space (F-boolean) and strictness (F-lenient), an
 ;;;;      element reference's {abstract} and {disallowed substitutions} (F-ref), and the general
 ;;;;      validator's substitution-group probe asked once per match.
 
@@ -143,7 +143,7 @@
              (schema-compiled-column doc) column))
     (check "valid order: the typed values include 42 and 7"
            (and (member 42 typed) (member 7 typed) t) t)
-    ;; F-boolean (internal record plan-0672, repaired by internal record plan-0682): a valid xs:boolean
+    ;; F-boolean (internal record of 2026-11-30, repaired by internal record of 2026-12-01): a valid xs:boolean
     ;; written with white space around it is :TRUE — the value parser now
     ;; collapses it first (XSD 1.1 Part 2 §4.3.6 whiteSpace, collapse);
     ;; until then it read :FALSE, and the pass kept the same wrong answer
@@ -158,7 +158,7 @@
     ("<order><id>1</id><zzz/></order>" :violation "a name the schema never declares")
     ("<order><id>x</id><item price='1'><sku>a</sku><qty>1</qty></item></order>" :violation "an id that is no integer")
     ;; *ANNOTATION-VALUE-PARSER* read these leniently (:FALSE, 1000) until
-    ;; internal record plan-0682 F-lenient: part (c)'s readers are the check, not it (internal record plan-0672 S2)
+    ;; internal record of 2026-12-01 F-lenient: part (c)'s readers are the check, not it (internal record of 2026-11-30 S2)
     ("<order><id>1</id><item price='1'><sku>a</sku><qty>1</qty></item><flag>TRUE</flag></order>"
      :violation "an xs:boolean TRUE")
     ("<order><id>1</id><item price='1e3'><sku>a</sku><qty>1</qty></item></order>" :violation "an xs:decimal 1e3")
@@ -185,8 +185,8 @@
     ("<wild z='1'/>" :attribute-wildcard "xs:anyAttribute admitting z")
     ("<abs>a</abs>" :abstract "an abstract declaration met")
     ;; a ref's particle held a COPY of the global declaration without its
-    ;; {abstract}, so the frames and the pass accepted this (internal record plan-0672
-    ;; F-ref); since internal record plan-0682 the copy carries it (XSD 1.1 Part 1 §3.3.4.3
+    ;; {abstract}, so the frames and the pass accepted this (internal record of 2026-11-30
+    ;; F-ref); since internal record of 2026-12-01 the copy carries it (XSD 1.1 Part 1 §3.3.4.3
     ;; cvc-elt clause 2) and the pass falls back for it
     ("<absholder><inner>i</inner><abs>a</abs></absholder>" :abstract "an abstract declaration through a ref")
     ("<dflt>v</dflt>" :element-value-constraint "an element default")
@@ -234,7 +234,7 @@
            "http://www.w3.org/2001/XMLSchema" local))
 
 (defun test-typed-value-white-space ()
-  "internal record plan-0682 F-boolean: the typed-value parser applies the type's whiteSpace facet before it converts
+  "internal record of 2026-12-01 F-boolean: the typed-value parser applies the type's whiteSpace facet before it converts
    (XSD 1.1 Part 2 §4.3.6: collapse for every atomic built-in but the string family, replace for
    xs:normalizedString, preserve for xs:string). Until then a valid \"\\n true\\n\" read :FALSE, a padded
    xs:date or xs:duration declined, and xs:token kept its runs of spaces."
@@ -260,7 +260,7 @@
          (cl-xml-vocabularies/types:unwrap (annotation-parse " a " "string")) " a "))
 
 (defun test-typed-value-strict ()
-  "internal record plan-0682 F-lenient: the typed-value parser declines (NIL) a form the type's lexical space refuses
+  "internal record of 2026-12-01 F-lenient: the typed-value parser declines (NIL) a form the type's lexical space refuses
    (XSD 1.1 Part 2 §2.3), as the cast does, instead of converting it leniently — until then xs:integer
    \"x\" read :NAN, \"1.5\" 1, xs:boolean \"TRUE\" and \"yes\" :FALSE, xs:decimal \"1e3\" 1000. A form in
    the lexical space still converts."
@@ -283,11 +283,11 @@
 <xs:element name='blk' type='T' block='extension'/>
 <xs:element name='blkholder'><xs:complexType><xs:sequence><xs:element ref='blk'/></xs:sequence></xs:complexType></xs:element>
 </xs:schema>"
-  "internal record plan-0682 F-ref: an abstract head with a member, referenced; a declaration blocking extension,
+  "internal record of 2026-12-01 F-ref: an abstract head with a member, referenced; a declaration blocking extension,
    referenced.")
 
 (defun test-element-ref-properties ()
-  "internal record plan-0682 F-ref: an element reference's particle carries the global declaration's {abstract} and
+  "internal record of 2026-12-01 F-ref: an element reference's particle carries the global declaration's {abstract} and
    {disallowed substitutions} (XSD 1.1 Part 1 §3.3.4.3 cvc-elt clauses 2 and 4.3). Until then an
    abstract element, and an xsi:type its block= forbids, validated through a ref while refused direct."
   (let* ((vocab (xsd:walk-xsd-tree (cl-xml-vocabularies/dom:document-element
@@ -307,8 +307,8 @@
              (valid-p "<blkholder><blk><a/></blk></blkholder>") t))))
 
 (defun test-substitution-group-probe ()
-  "internal record plan-0682 step 2: the general validator asks a list's substitution-group index once per content-model
-   match, not once per missed alternative of a choice (internal record plan-0672 F2: with the keys FORMAT made, two-thirds
+  "internal record of 2026-12-01 step 2: the general validator asks a list's substitution-group index once per content-model
+   match, not once per missed alternative of a choice (internal record of 2026-11-30 F2: with the keys FORMAT made, two-thirds
    of iTunes's validation). A choice of four element references, twenty children of the last: the
    index asked at most twice (it was asked for each of the 60 misses), and the verdict unchanged."
   (let* ((vocab (xsd:walk-xsd-tree
@@ -360,7 +360,7 @@
                                    'list))))))))
 
 (defun test-schema-compiled-piece ()
-  "internal record plan-0682 step 4: a constructed result — a piece document — is validated by the pass over its
+  "internal record of 2026-12-01 step 4: a constructed result — a piece document — is validated by the pass over its
    columns: the valid order answered (:VALID counted) with the frames' values and type-id column; an
    invalid one the frames' violations word for word; a piece document holding a late attribute, and
    one with part :PIECES off, left to the frames by name."
@@ -388,7 +388,7 @@
              '(1 1 nil)))))
 
 (defun test-schema-compiled ()
-  (format t "~%=== the schema-compiled validation pass (internal record plan-0672) ===~%")
+  (format t "~%=== the schema-compiled validation pass (internal record of 2026-11-30) ===~%")
   (test-schema-compiled-valid)
   (test-schema-compiled-cells)
   (test-typed-value-white-space)

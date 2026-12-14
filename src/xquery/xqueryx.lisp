@@ -200,7 +200,7 @@
    EVAL::EVAL-ERROR, the door TRANSLATE-FILE answers an ill-formed query
    document by (the reader's XQ::XQUERY-LIMIT-ERROR is defined after this
    file). Text being turned into a query keeps a named limit (decision
-   1022): until internal record plan-0605 14,928 nested xqx:sequenceExpr ran the
+   1022): until internal record of 2026-11-28 14,928 nested xqx:sequenceExpr ran the
    translator into the guard page and ended the image."
   (when (dom:control-stack-exhausted-p)
     (cl-xml-vocabularies/eval::eval-error
@@ -212,7 +212,7 @@
   (let ((clause (gethash (elt-name node) *clauses*)))
     (unless clause
       (error 'xqueryx-unsupported :name (elt-name node)))
-    ;; the descent's named limit (internal record plan-0605)
+    ;; the descent's named limit (internal record of 2026-11-28)
     (refuse-translation-past-stack node)
     (funcall clause node)))
 
@@ -1022,7 +1022,7 @@
    XQST0045, any other is carried and has no effect but XQUF 3.0 §2.3.2's
    updating function assertion. <annotation> was not looked for here until
    2026-10-08, so `%xs:x function(*)' (QT3 annotation-assertion-13) read
-   as `function(*)'; its constants were not until internal record plan-0455 (2026-11-22),
+   as `function(*)'; its constants were not until internal record of 2026-11-22 (2026-11-22),
    so `%updating(\"required\")' read as `%updating'."
   (xq:annotated-function-test
    (if (string= (elt-name node) "anyFunctionTest")
@@ -1414,11 +1414,11 @@
                                (els-named attrs "attributeConstructor")))
      ;; a direct elementConstructor child is a nested constructor, and
      ;; every other child an enclosed expression, marked as the reader
-     ;; marks one (XQ:ENCLOSED-CONTENT-ITEM, internal record plan-0631): the XQueryX 3.1
+     ;; marks one (XQ:ENCLOSED-CONTENT-ITEM, internal record of 2026-11-29): the XQueryX 3.1
      ;; stylesheet's template for xqx:elementContent writes each child
      ;; `not(self::xqx:elementConstructor)' between $LBRACE and $RBRACE, so
      ;; `{<e/>}' is <xqx:sequenceExpr><xqx:elementConstructor>. Until
-     ;; internal record plan-0659 only a computedElementConstructor was marked (internal record plan-0631
+     ;; internal record of 2026-11-30 only a computedElementConstructor was marked (internal record of 2026-11-29
      ;; F6 read the two as one), and QT3 K2-CopyNamespacesProlog-1 and -7
      ;; built b in place in the XQueryX band
      :content (and content
@@ -1493,7 +1493,7 @@
      :namespace namespace
      :content (let ((content (el n "contentExpr")))
                 ;; an enclosed expression's: an element constructor marked
-                ;; (XQ:ENCLOSED-CONTENT-ITEM, internal record plan-0631)
+                ;; (XQ:ENCLOSED-CONTENT-ITEM, internal record of 2026-11-29)
                 (and content (list (xq:enclosed-content-item (xl-only content))))))))
 
 (define-xqx "computedAttributeConstructor" (n)
@@ -1778,7 +1778,7 @@
    XQ:MODULE-EXPRESSION-STAMP's own key, as the text reader's setter entry
    is. This file names no extension: the update facility registers XQUF
    3.0 Appendix E.1's revalidationDecl as :REVALIDATION
-   (REGISTER-SETTER-READER, internal record plan-0501). Empty, such an element is refused
+   (REGISTER-SETTER-READER, internal record of 2026-11-24). Empty, such an element is refused
    by name (PROLOG-DECLS).")
 
 (defun register-setter-reader (local-name head function)
@@ -1798,7 +1798,7 @@
    Prologs: setters `set the value of some property that affects query
    processing, such as construction mode, ordering mode, or default
    collation'. Then an extension's setters (PROLOG-EXTENSION-SETTINGS):
-   the update facility's revalidation mode since internal record plan-0501.
+   the update facility's revalidation mode since internal record of 2026-11-24.
 
    RECORDED LIMITATION, measured 2026-08-26 and unchanged: an UNDECLARED
    setting emits NO stamp, which makes it TRANSPARENT rather than the
@@ -1821,7 +1821,7 @@
   "The setter plist entries an extension's prolog elements in PROLOG (a
    <prolog>, or NIL) answer, each through the reader it registered
    (*SETTER-READERS*): (HEAD VALUE …) for each LOCAL-NAME present. Since
-   internal record plan-0501."
+   internal record of 2026-11-24."
   (and prolog
        (loop for (local-name head . read) in *setter-readers*
              for decls = (els-named prolog local-name)
@@ -2086,7 +2086,7 @@
                             (let ((p (el decl "namespacePrefix"))) (and p (txt p)))
                             (xq:uri-literal-value (txt (el! decl "targetNamespace")))
                             ;; each hint read beside the prolog's baseUriDecl,
-                            ;; by the PEG route's owner (internal record plan-0363)
+                            ;; by the PEG route's owner (internal record of 2026-11-18)
                             (mapcar (lambda (l) (xq::module-location-hint (xq:uri-literal-value (txt l))
                                                                           (prolog-base-uri prolog)))
                                     (els-named decl "targetLocation"))))
@@ -2100,7 +2100,7 @@
                                      "optionDecl" "versionDecl")
                               :test #'string=)
                       nil)
-                     ;; an extension's setter: PROLOG-SETTINGS (internal record plan-0501)
+                     ;; an extension's setter: PROLOG-SETTINGS (internal record of 2026-11-24)
                      ((find name *setter-readers* :key #'first :test #'string=) nil)
                      (t (error 'xqueryx-unsupported :name name :context "prolog")))
         when form collect form))
@@ -2134,7 +2134,7 @@
    (PRIVATE-IF-ANNOTATED, 2026-10-13) and, since 2026-10-17 (afl-fa FA1),
    the inline function expression, whose annotations spec:xquery-40#id-inline-func “Inline Function Expressions”
    Inline Function Expressions makes its function item's, and since
-   internal record plan-0455 (2026-11-22) a function test's assertions (FUNCTION-TEST)."
+   internal record of 2026-11-22 (2026-11-22) a function test's assertions (FUNCTION-TEST)."
   (mapcar (lambda (name annotation)
             (cons name (let ((arguments (el annotation "arguments")))
                          (and arguments (xl-all arguments)))))
@@ -2336,7 +2336,7 @@
           (prolog-default-function-namespace (find-prolog node))))
     (let ((form (xl node)))
       ;; the form's named limit, as the text doors refuse theirs
-      ;; (XQ::REFUSE-FORM-PAST-NESTING-LIMIT; internal record plan-0605): a nest the
+      ;; (XQ::REFUSE-FORM-PAST-NESTING-LIMIT; internal record of 2026-11-28): a nest the
       ;; translator builds a level an element, past
       ;; PARSER:+IR-NESTING-LIMIT+, would end the image in static analysis
       (when (cl-xml-vocabularies/parser:ir-nesting-past-limit-p form)

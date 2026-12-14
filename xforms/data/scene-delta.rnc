@@ -1,4 +1,4 @@
-# xforms/data/scene-delta.rnc — the scene target's delta vocabulary (internal record plan-0235 S3).
+# xforms/data/scene-delta.rnc — the scene target's delta vocabulary (internal record of 2026-11-14 S3).
 #
 # What a scene producer sends a player, and what a player sends back. A
 # producer is the CL image (live), the Rust core interpreting (dev) or the
@@ -8,7 +8,7 @@
 #
 # IDENTITY. Every scene item has an `id' that is stable for the item's
 # life: minted once, never reused, kept across inserts and deletes around
-# it (internal record plan-0235 S2's third gap). `key' is the feed key (KEY or KEY@ITEM)
+# it (internal record of 2026-11-14 S2's third gap). `key' is the feed key (KEY or KEY@ITEM)
 # an event goes back to; it may change when items move, the id never does.
 #
 # GEOMETRY is SVG 1.1's micro-syntaxes (path data, transform lists,
@@ -22,7 +22,7 @@ datatypes xsd = "http://www.w3.org/2001/XMLSchema-datatypes"
 start = frame | events
 
 ## The producer's frame sequence number: 0 for the first frame, then one more
-## per frame, so a player sees a gap (internal record plan-0250; a set-index changes no model
+## per frame, so a player sees a gap (internal record of 2026-11-14; a set-index changes no model
 ## revision but is a frame).
 ## A first frame is `full': inserts from the root down, each naming its
 ## parent, so it builds the whole scene on an empty player.
@@ -37,11 +37,11 @@ op = insert | remove | set | content | move | stroke
 
 ## An item's text content, replaced whole (an output's value, a label from
 ## the data): SVG text is element content, not an attribute, so `set'
-## cannot carry it (found by internal record plan-0235 S4's spike).
+## cannot carry it (found by internal record of 2026-11-14 S4's spike).
 content = element content { attribute id { id-ref }, text }
 
 ## A subtree, placed under `parent' before `before' (absent: last); a
-## sensor is inserted as any item is (internal record plan-0572).
+## sensor is inserted as any item is (internal record of 2026-11-26).
 insert =
   element insert {
     attribute parent { id-ref }?,
@@ -80,24 +80,24 @@ scene-element =
     attribute s:key { text }?,
     ## a control's or group's label, what a player names it by (a screen
     ## reader above all): the label's string value, whether bound, computed
-    ## or inline text (XForms 1.1 §8.2.1); absent when it has none (internal record plan-0254
+    ## or inline text (XForms 1.1 §8.2.1); absent when it has none (internal record of 2026-11-15
     ## H8, David 2026-11-15)
     attribute s:label { text }?,
     ## a range control's start, end and step (XForms 1.1 §8.1.7), what a
     ## player adjusts it by, as a screen reader's adjustable element does
-    ## (internal record plan-0262 H2); only on a range bounded both ways
+    ## (internal record of 2026-11-16 H2); only on a range bounded both ways
     attribute s:range { list { xsd:double, xsd:double, xsd:double? } }?,
     ## the native text field a player hands editing to (IME, selection)
     attribute s:edit { "text" | "multiline" | "secure" }?,
     ## gesture and key bindings from an SVG-hosted form's substrate
-    ## (internal record plan-0251): each names the s:ending of the XForms action its gesture
-    ## ends in; in progress the gesture is the player's (internal record plan-0235 H3)
+    ## (internal record of 2026-11-14): each names the s:ending of the XForms action its gesture
+    ## ends in; in progress the gesture is the player's (internal record of 2026-11-14 H3)
     attribute s:tap { xsd:NCName }?,
     attribute s:drag { xsd:NCName }?,
-    ## DEPRECATED (decision 973): s:track, internal record plan-0262 H1's gesture, kept one
+    ## DEPRECATED (decision of 2026-11-26): s:track, internal record of 2026-11-16 H1's gesture, kept one
     ## release as an alias of the PlaneSensor, for players that read it
     ## (selvedge's ScenePlayer); it goes in the next main integration after
-    ## the one that lands internal record plan-0572 and internal record plan-0583. s:track="E" is a
+    ## the one that lands internal record of 2026-11-26 and internal record of 2026-11-26. s:track="E" is a
     ## PlaneSensor child with s:ending E, unclamped, its trackPoint_changed's
     ## first two numbers the s:x and s:y the gesture reports; a producer
     ## writes it on the parent of every PlaneSensor (form-scene.lisp, the
@@ -110,10 +110,10 @@ scene-element =
     ## the gestures on this item whose position the player sends while
     ## they last, as their ending's gesture, at most one unanswered at a
     ## time; the form declares one only where that ending's action is
-    ## idempotent (a move, not an insert). A contract change to internal record plan-0235 H3,
-    ## decided by David (internal record plan-0261): the rest stay the player's until they
+    ## idempotent (a move, not an insert). A contract change to internal record of 2026-11-14 H3,
+    ## decided by David (internal record of 2026-11-15): the rest stay the player's until they
     ## end
-    ## "track": DEPRECATED (decision 973), with s:track and going with it in
+    ## "track": DEPRECATED (decision of 2026-11-26), with s:track and going with it in
     ## the same release: a live s:track, the alias of a PlaneSensor whose
     ## s:live is "true"
     attribute s:live { list { ("drag" | "track")+ } }?,
@@ -123,7 +123,7 @@ scene-element =
 
 ## SENSORS — X3D's pointing-device sensors (ISO/IEC 19775-1:2023 clause 20)
 ## as the scene's gesture vocabulary, a view model and never a renderer
-## (internal record plan-0572, decision 958). X3D's XML encoding has no namespace (ISO/IEC
+## (internal record of 2026-11-26, decision of 2026-11-26). X3D's XML encoding has no namespace (ISO/IEC
 ## 19776-1:2015 attaches its schema by noNamespaceSchemaLocation), so each
 ## node is mirrored under its X3D name in this namespace, and its simple
 ## fields as attributes (ISO/IEC 19776-1:2015 §4.3.3) under their X3D names,
@@ -212,8 +212,8 @@ stroke =
 
 ## What a player sends back: the way back is FORM-CONTROLLER-ACTION's
 ## verbs on feed keys, plus ink. Gestures in progress never leave the
-## player (internal record plan-0235 H3); only their endings do, except on an item whose
-## s:live names the gesture (internal record plan-0261), where its position goes as its
+## player (internal record of 2026-11-14 H3); only their endings do, except on an item whose
+## s:live names the gesture (internal record of 2026-11-15), where its position goes as its
 ## ending while it lasts.
 events =
   element events {
@@ -225,9 +225,9 @@ events =
      | element ink { stroke+ })*
   }
 
-## A finished gesture (internal record plan-0253): ENDING names the XForms action it ends
+## A finished gesture (internal record of 2026-11-14): ENDING names the XForms action it ends
 ## (the form's s:ending), TARGET the scene item it was made on. A sensor's
-## record is one too (internal record plan-0572): its TARGET the sensor, its `with's the
+## record is one too (internal record of 2026-11-26): its TARGET the sensor, its `with's the
 ## sensor's outputs under their X3D names (s:isActive, s:isOver,
 ## s:trackPoint_changed, s:translation_changed, s:rotation_changed,
 ## s:hitPoint_changed, s:touchTime) and the two extensions, s:activeTime
@@ -242,12 +242,12 @@ gesture =
     attribute target { id-ref }?,
     element with {
       ## the string event() is called with (event('s:x')): a name, not a
-      ## QName resolved against this document (internal record plan-0253's first pin run)
+      ## QName resolved against this document (internal record of 2026-11-14's first pin run)
       attribute name { xsd:token },
       (attribute value { text } | attribute ref { id-ref })
     }*
   }
 
 ## Opaque, whitespace-free. A scene id joins NCName feed keys with "~"
-## (never in an NCName), so ids cannot collide (internal record plan-0250).
+## (never in an NCName), so ids cannot collide (internal record of 2026-11-14).
 id-ref = xsd:token { pattern = "\S+" }

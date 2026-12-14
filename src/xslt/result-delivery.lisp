@@ -174,7 +174,7 @@
   "Buffer one result for its file — once DOM:*TRUST-LOCAL-FILES* admits the
    path (FN::REFUSE-UNTRUSTED-FILE: FODC0016 otherwise). Refused HERE, while
    every result is still in memory, so a refused delivery writes nothing at
-   all (internal record plan-0147, review decision 35)."
+   all (internal record of 2026-11-09, review decision of 2026-11-09)."
   (declare (ignore spec))
   (push (cons (cl-xml-vocabularies/fn::refuse-untrusted-file (result-uri-pathname uri) "xsl:result-document delivery")
               octets)
@@ -211,7 +211,7 @@
     (unless part
       (xslt-error "xsl:result-document: ~A names no part inside the archive" uri))
     ;; the archive, once the read cell admits it — before anything is
-    ;; buffered, so a refused delivery writes nothing (internal record plan-0147)
+    ;; buffered, so a refused delivery writes nothing (internal record of 2026-11-09)
     (cl-xml-vocabularies/fn::refuse-untrusted-file archive "xsl:result-document delivery")
     (let ((key (namestring archive)))
       (setf (gethash key (zip-delivery-archives h))
@@ -230,7 +230,10 @@
   "ARCHIVE-PATHNAME rewritten with PARTS (alist part-name → octets)
    replaced or added and every other entry passed through unchanged;
    created when absent. Written to a temporary file beside the archive
-   and renamed over it, so a reader never sees a partial archive."
+   and renamed over it, so a reader never sees a partial archive. The
+   passed-through entries keep their archive order (ZIP-ORDER:DO-ZIP-ENTRIES,
+   internal record of 2026-12-14) — an ODF or EPUB `mimetype' entry stays first — and the
+   delivered parts follow them in delivery order."
   (let ((tmp (make-pathname :type (format nil "~a.tmp~d" (or (pathname-type archive-pathname) "zip")
                                           (random 1000000))
                             :defaults archive-pathname)))
@@ -238,12 +241,12 @@
     (zip:with-output-to-zipfile (out tmp :if-exists :supersede)
       (when (probe-file archive-pathname)
         (zip:with-zipfile (zf archive-pathname)
-          (zip:do-zipfile-entries (name entry zf)
+          (cl-xml-vocabularies/zip-order:do-zip-entries (name entry zf)
             (unless (assoc name parts :test #'equal)
               (%write-zip-entry out name (zip:zipfile-entry-contents entry))))))
       (loop for (name . octets) in (reverse parts)
             do (%write-zip-entry out name octets)))
-    (rename-file tmp archive-pathname)
+    (uiop:rename-file-overwriting-target tmp archive-pathname)
     archive-pathname))
 
 (defmethod commit-delivery ((h zip-result-delivery))
@@ -257,10 +260,10 @@
   (register-result-delivery-scheme scheme 'zip-result-delivery))
 
 ;;; ------------------------------------------------------------------
-;;; Result events (internal record plan-0730, decision 1253): what a consumer of a
+;;; Result events (internal record of 2026-12-03, decision of 2026-12-03): what a consumer of a
 ;;; transformation is told as it goes. A result is append-only — what a
 ;;; hold covers (xsl:try's, a streamed validation's) is released only once
-;;; decided, and nothing released is withdrawn (internal record plan-0730 S1) — so these
+;;; decided, and nothing released is withdrawn (internal record of 2026-12-03 S1) — so these
 ;;; events are never retracted either: a result document is announced once
 ;;; it is closed, and progress only grows.
 ;;; ------------------------------------------------------------------
@@ -309,7 +312,7 @@
    bindings its ancestors introduced) does not bind so. An unbound prefix
    is bound to \"\", so a no-namespace element under a default namespace
    introduces (\"\" . \"\"), its undeclaring. The rule the port's
-   xdm::events applies, so the two engines' events compare (internal record plan-0730)."
+   xdm::events applies, so the two engines' events compare (internal record of 2026-12-03)."
   (let ((needed (list* (cons (%result-node-prefix element) (or (nav:namespace-uri element) ""))
                        (append (loop for a in (nav:attributes element)
                                      for p = (%result-node-prefix a)
@@ -333,7 +336,7 @@
    (:END-ELEMENT URI LOCAL PREFIX), (:TEXT STRING) for a non-empty text
    node, (:COMMENT STRING), (:PROCESSING-INSTRUCTION TARGET DATA). The
    vocabulary of the sink protocol (sink.lisp) and of the port's
-   xdm::events (internal record plan-0730, decision 1253); SCOPE as %INTRODUCED-BINDINGS
+   xdm::events (internal record of 2026-12-03, decision of 2026-12-03); SCOPE as %INTRODUCED-BINDINGS
    has it. Returns how many events it gave."
   (let ((n 0))
     (flet ((emit (&rest event) (incf n) (apply fn event)))
@@ -362,7 +365,7 @@
 
 (defun signal-result-completed (href result compiled &key output)
   "SIGNAL RESULT-DOCUMENT-COMPLETED for RESULT, the result document HREF
-   names, now finished (internal record plan-0730): a tree is counted in events, a raw
+   names, now finished (internal record of 2026-12-03): a tree is counted in events, a raw
    serialized result and an octet sink in octets."
   (let* ((tree-p (nav:node-p result))
          (spec (and tree-p (effective-output-spec result compiled)))
@@ -382,7 +385,7 @@
 
 (defun install-progress-tap (doc progress sink)
   "PROGRESS, TRANSFORM's :PROGRESS — (EVERY FUNCTION) — as a tap on DOC, the
-   streamed principal source (internal record plan-0730): FUNCTION is called with :NODES
+   streamed principal source (internal record of 2026-12-03): FUNCTION is called with :NODES
    (the source's nodes the cursor has passed, each counted at its start)
    and :OCTETS (what SINK, an octet sink, has released —
    OCTET-SINK-OCTETS-RELEASED — else NIL) each time NODES reaches the next
@@ -406,7 +409,7 @@
 (defun call-with-result-completion (on-result-complete thunk)
   "THUNK, with ON-RESULT-COMPLETE (TRANSFORM's option: a function of a
    RESULT-DOCUMENT-COMPLETED, or NIL) told of each result document as it
-   is completed (internal record plan-0730). The function returns normally, and the
+   is completed (internal record of 2026-12-03). The function returns normally, and the
    transformation goes on."
   (if on-result-complete
       (handler-bind ((result-document-completed on-result-complete))

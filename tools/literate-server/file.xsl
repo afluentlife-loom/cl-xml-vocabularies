@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- tools/literate-server/file.xsl — a source file as literate XHTML
-     (internal record plan-0674; warp catalogue literate-xhtml): its comment runs as prose,
+     (internal record of 2026-11-30; warp catalogue literate-xhtml): its comment runs as prose,
      each top-level form a code block under its definition's name, with its
      docstring as prose above it and its spec citations beside it. A form's
      element id is its pointer's typed id (rev-uri:encode-pointer), the same

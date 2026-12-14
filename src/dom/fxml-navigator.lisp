@@ -23,14 +23,15 @@
   (:local-nicknames
     (#:dom       #:fxml.dom)
     (#:rune-dom  #:fxml.rune-dom)
-    (#:sax       #:fxml.sax)))
+    (#:sax       #:fxml.sax)
+    (#:host      #:cl-xml-vocabularies/host)))
 
 (in-package #:cl-xml-vocabularies/dom-fxml)
 
 ;;; The one helper the fxml methods share.
 
 (defvar *fxml-tree-creation-orders*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "fxml document → its creation order, a value from
    *DOCUMENT-CREATION-COUNTER* taken the first time TREE-CREATION-ORDER
    is asked for one of its nodes, and kept for as long as the document
@@ -133,7 +134,7 @@
   (let ((doc (if (typep n 'dom:document) n (dom:owner-document n))))
     (when doc
       (or (gethash doc *fxml-tree-creation-orders*)
-          (sb-ext:with-locked-hash-table (*fxml-tree-creation-orders*)
+          (host:with-locked-hash-table (*fxml-tree-creation-orders*)
             (or (gethash doc *fxml-tree-creation-orders*)
                 (setf (gethash doc *fxml-tree-creation-orders*)
                       (incf *document-creation-counter*))))))))
@@ -215,16 +216,16 @@
    an undeclaration — else \"\" for the default prefix where none is
    declared, the XML namespace for xml, the xmlns namespace for xmlns,
    else NIL — the walk's end is RAW-PREFIX-DEFAULT, the scaffold's, piece's,
-   stream's and s-xml's too (internal record plan-0177; until then xmlns answered NIL).
+   stream's and s-xml's too (internal record of 2026-11-10; until then xmlns answered NIL).
 
    DOM keeps no namespace-lookup API of its own — the bindings are
    only ever present as ordinary attributes — so unlike STP this has
    to reconstruct the scope chain by hand. Nearest declaration wins,
-   which is what scoping means. Until internal record plan-0171 (decision 150,
+   which is what scoping means. Until internal record of 2026-11-10 (decision of 2026-11-10,
    2026-11-10) the walk read `xmlns:p' only and answered NIL for \"\" and
    xml, so a direct caller — the XSD lexical QName check, RELAX NG's
    QName datatype, XQUF's XUDY0023 — saw no default namespace on an FXML
-   element (internal record plan-0152's cells, internal record plan-0171's caller cells)."
+   element (internal record of 2026-11-09's cells, internal record of 2026-11-10's caller cells)."
   (let* ((prefix (or prefix ""))
          (default-p (string= prefix "")))
     (loop for n = node then (dom:parent-node n)

@@ -127,7 +127,7 @@
     ;; line dropped, web ported off STP) — narrative/stp-out-of-core-2026-10.
     ("cl-xml-vocabularies/xquery"   :must-not ("cxml-stp"))
     ("cl-xml-vocabularies/impl"     :must-not ("cxml-stp"))
-    ("cl-xml-vocabularies-contrib/web" :must-not ("cxml-stp")) ; named so since internal record plan-0723
+    ("cl-xml-vocabularies-contrib/web" :must-not ("cxml-stp")) ; named so since internal record of 2026-12-03
     ;; ▶ fxml is NOT asserted for /xslt, and the guard's first run with
     ;; it on said why: /xslt names no fxml in code (the serialiser went
     ;; to xslt-stp), but the BASE vocabulary system cl-xml-vocabularies
@@ -154,8 +154,8 @@
     ;; stopped being able to read a document. It says the port landed
     ;; on a named representation, not merely off the old one.
     ;;
-    ;; ▶ ON 2026-11-25 (internal record plan-0555) the representation it names is the
-    ;; ENGINE'S OWN: internal record plan-0541 (decision 893) took fxml and /dom-fxml out
+    ;; ▶ ON 2026-11-25 (internal record of 2026-11-25) the representation it names is the
+    ;; ENGINE'S OWN: internal record of 2026-11-25 (decision of 2026-11-25) took fxml and /dom-fxml out
     ;; of /xinclude's :depends-on, and `:must ("fxml")' stayed green
     ;; anyway — VACUOUSLY, since fxml (and /dom-fxml) still reach
     ;; /xinclude through /xpath-fn, which it must name for fn:'s shared
@@ -164,8 +164,9 @@
     ("cl-xml-vocabularies/xpointer" :must-not ("cxml-stp"))
     ("cl-xml-vocabularies/xinclude" :must ("cl-xml-vocabularies/dom") :must-not ("cxml-stp")
                                     :direct-must-not ("fxml" "cl-xml-vocabularies/dom-fxml"))
-    ;; The optional STP sink+serialiser brings both, and only it does.
-    ("cl-xml-vocabularies/xslt-stp" :must ("cxml-stp" "fxml"))
+    ;; The optional STP sink+serialiser, xslt-stp, was asserted here to
+    ;; bring both (:must ("cxml-stp" "fxml")) until internal record of 2026-12-06 retired it
+    ;; (decision of 2026-12-06): no system holds an STP result sink now.
     ;; The backends stay OPTIONAL: nothing in the core's own closure
     ;; names them.
     ("cl-xml-vocabularies/dom"      :must-not ("cl-xml-vocabularies/dom-stp"
@@ -192,7 +193,7 @@
               (direct (direct-names (asdf:system-depends-on (asdf:find-system sys)))))
           ;; DIRECT-MUST-NOT: SYS's own :depends-on, not its closure — what
           ;; a system lands on when a dependency it must name brings the
-          ;; library anyway (internal record plan-0555: /xinclude and fxml via /xpath-fn).
+          ;; library anyway (internal record of 2026-11-25: /xinclude and fxml via /xpath-fn).
           (dolist (m direct-must-not)
             (if (member m direct :test #'string=)
                 (progn (incf fail)

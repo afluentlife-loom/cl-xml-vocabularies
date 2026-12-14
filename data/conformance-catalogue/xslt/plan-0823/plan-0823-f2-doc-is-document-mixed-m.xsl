@@ -1,0 +1,1 @@
+<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" exclude-result-prefixes="#all"><xsl:import-schema schema-location="m.xsd"/><xsl:template name="main"><r><xsl:value-of select="doc('v.xml') is document(string(resolve-uri('v.xml')))"/></r></xsl:template></xsl:stylesheet>

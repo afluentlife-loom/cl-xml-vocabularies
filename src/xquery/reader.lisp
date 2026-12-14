@@ -16,7 +16,7 @@
    of [XML 1.0] or [XML 1.1]. It is implementation-defined which version
    is used.' This processor uses the version it runs as, the engine's XML
    version (FN::*XML-CHARACTER-VERSION*, \"1.1\" unless a host binds its
-   1.0 mode; internal record plan-0210).
+   1.0 mode; internal record of 2026-11-13).
    XML 1.0's (XQuery 3.1 §A.2.3.1): `the two-character sequence #xD #xA'
    and `any #xD character that is not immediately followed by #xA' are
    each translated to a single #xA. XML 1.1's (XQuery 3.1 §A.2.3.2) adds
@@ -80,10 +80,10 @@
   "XPST0003 at the first character of the module TEXT that may not stand
    raw in XQuery (FN::QUERY-TEXT-CHAR-P with references: a permitted
    character, and no C0 or C1 control where the XML 1.1 rules apply);
-   else NIL. The XQuery door of internal record plan-0246's owner, asked by PARSE-XQUERY
+   else NIL. The XQuery door of internal record of 2026-11-15's owner, asked by PARSE-XQUERY
    of every module — main, imported, loaded — once its generation is
    known. Until 2026-11-15 a string literal and a comment read any
-   character, U+0000, U+FFFE and U+FFFF included (internal record plan-0227's cell RAW)."
+   character, U+0000, U+FFFE and U+FFFF included (internal record of 2026-11-14's cell RAW)."
   (let ((p (cl-xml-vocabularies/fn::query-text-refusal text :references t)))
     (when p
       (error 'xquery-syntax-error
@@ -98,7 +98,7 @@
    (PARSER:IR-NESTING-PAST-LIMIT-P); else NIL. Asked by PARSE-XQUERY and
    the reader's XPath mode once TRANSFORM has built the form, before any
    walker recurses over it: a chain the grammar reads by repetition is
-   folded into a form nested one level a link, and until internal record plan-0596 a
+   folded into a form nested one level a link, and until internal record of 2026-11-27 a
    100,000-link `1 + 1 + …' ended the image in static analysis."
   (when (cl-xml-vocabularies/parser:ir-nesting-past-limit-p form)
     (error 'xquery-limit-error
@@ -138,27 +138,27 @@
            (or (and (string= start "Module") (declared-version-of-text text))
                cl-xml-vocabularies/coercion-kernel:*language-version*))
          ;; a raw non-Char is refused before the grammar reads, under
-         ;; the generation just chosen (REFUSE-RAW-NON-CHAR, internal record plan-0246)
+         ;; the generation just chosen (REFUSE-RAW-NON-CHAR, internal record of 2026-11-15)
          (tree (progn (refuse-raw-non-char text)
                       (parse-production text start))))
     ;; the module's form is its compiled unit: it PINS every namespace home
-    ;; its names were read into (internal record plan-0395, decision 655)
+    ;; its names were read into (internal record of 2026-11-20, decision of 2026-11-19)
     (cl-xml-vocabularies/eqname:with-home-pins
       (let ((form (transform tree)))
-        ;; the form's nesting, a named limit (internal record plan-0596)
+        ;; the form's nesting, a named limit (internal record of 2026-11-27)
         (refuse-form-past-nesting-limit form text)
         (values form (module-namespace-bindings tree))))))
 
 (defun parse-xpath-31-generation (text start namespaces)
   "The reader's XPath mode under the language generation in force
    (CK:*LANGUAGE-VERSION*): PARSE-XPATH-31 binds :3.1, PARSE-XPATH-40 :4.0
-   (internal record plan-0035 S5)."
+   (internal record of 2026-10-28 S5)."
   (let* ((*grammar* :xpath-31)
          (*reader-namespaces* namespaces)
          (*source* text)
          (tree (parse-production text start))
          (form (transform tree)))
-    ;; the form's nesting, a named limit (internal record plan-0596)
+    ;; the form's nesting, a named limit (internal record of 2026-11-27)
     (refuse-form-past-nesting-limit form text)
     form))
 
@@ -166,7 +166,7 @@
   "String-XPath -> the engine's IR, read by the peg interpreter over the
    XPath 3.1 REC's own grammar (grammar-xpath-31; *GRAMMAR* :XPATH-31),
    with the same notes and actions as PARSE-XQUERY — the reader's XPath
-   mode (internal record plan-0031). START names the production; the default is [1]
+   mode (internal record of 2026-10-28). START names the production; the default is [1]
    XPath.
 
    NO LINE-END NORMALIZATION, unlike PARSE-XQUERY: XQuery 3.1 §A.2.3
@@ -174,14 +174,14 @@
    the host language (XPath 3.1 §A.2.3 End-of-Line Handling: `The host
    language must specify whether the XPath 3.1 processor normalizes all
    line breaks on input, before parsing'). This engine's XPath parser reads
-   the text as given, and so does this (internal record plan-0027 H1's 42 rows).
+   the text as given, and so does this (internal record of 2026-10-28 H1's 42 rows).
    The language generation is 3.1: grammar-xpath-31 is the 3.1 REC's.
 
    NAMESPACES, ((prefix . uri) …), are the host's statically known
    namespaces (XPath 3.1 §2.1.1: the host supplies them; XPath predeclares
    none). A prefixed variable name a NAMESPACES prefix binds is read as
    its expanded name, Q{uri}local; any other stays the lexical `p:local',
-   as src/parser has it (VAR-SYMBOL; internal record plan-0035 S4)."
+   as src/parser has it (VAR-SYMBOL; internal record of 2026-10-28 S4)."
   (let ((cl-xml-vocabularies/coercion-kernel:*language-version* :3.1))
     (parse-xpath-31-generation text start namespaces)))
 
@@ -190,7 +190,7 @@
    XPath mode (PARSE-XPATH-31's notes, actions, entry point and NAMESPACES)
    with the language generation :4.0, so the grammar read is
    grammar-xpath-31 with the adopted productions the XPath 4.0 draft's
-   (grammar-xpath-40, BASE-PRODUCTION; internal record plan-0035 S5) and the reserved
+   (grammar-xpath-40, BASE-PRODUCTION; internal record of 2026-10-28 S5) and the reserved
    function names the draft's A.4. The adopted names are the XQuery
    reader's (*ADOPTED-40-PRODUCTIONS*): what the reader reads of 4.0, it
    reads in both languages."
@@ -199,7 +199,7 @@
 
 (defun recognise-xslt-pattern-30 (text)
   "TEXT read against XSLT 3.0 §5.5.2's [1] Pattern30, generated from the REC
-   (grammar-xslt-patterns-30; internal record plan-0041 S1): the pattern productions laid
+   (grammar-xslt-patterns-30; internal record of 2026-10-29 S1): the pattern productions laid
    over the XPath 3.1 REC's grammar (*PATTERN-PRODUCTIONS* over *GRAMMAR*
    :XPATH-31), read with the XPath mode's notes — XSLT 3.0 §5.5.2: `The
    lexical rules for patterns are the same as the lexical rules for XPath
@@ -245,7 +245,7 @@
    — or NIL (a text that does not parse is the evaluator's to report). The
    function reads the text's nodes when it is called, so it binds what
    they are read under (the text, its generation) each time. Added by
-   internal record plan-0330 (decision 525)."
+   internal record of 2026-11-16 (decision of 2026-11-16)."
   (let* ((text (normalize-line-breaks text))
          (version (or (declared-version-of-text text)
                       cl-xml-vocabularies/coercion-kernel:*language-version*))
@@ -260,7 +260,7 @@
                  (cl-xml-vocabularies/coercion-kernel:*language-version* version))
              (funcall resolve name visiting))))))
 
-(defun evaluate-xquery (text &rest keys &key language-version
+(defun evaluate-xquery (text &rest keys &key language-version xml-version
                                         &allow-other-keys)
   "Parse TEXT as XQuery and evaluate it. KEYS are passed to
    EVAL-S-XQUERY unchanged.
@@ -279,6 +279,15 @@
    that covered only half the pipeline would read one language and
    evaluate another.
 
+   XML-VERSION, \"1.0\" or \"1.1\", is consumed here the same way: the
+   processor option that makes the run's XML version explicit (internal record of 2026-12-08,
+   decision of 2026-12-07) — whose Char decides FOCH0001, XQST0090 and the query
+   text's characters. The run is 1.1 when the environment's context item,
+   the principal input, was read from a document declaring version=\"1.1\" —
+   even over an explicit \"1.0\", which then signals the CL warning
+   FN::XML-VERSION-OVERRULED (decision of 2026-12-08) — and otherwise XML-VERSION,
+   else the binding in force, \"1.0\" (FN::RUN-XML-VERSION).
+
    A query's own `xquery version \"4.0\"' selects :4.0 as well, for the
    parse (PARSE-XQUERY) and, through the stamp in its IR, for the
    evaluation (EVAL-LANGUAGE-VERSION) — whatever LANGUAGE-VERSION says:
@@ -289,12 +298,30 @@
    value) are installed AHEAD of the environment's own, as the query's
    statically known namespaces: a prolog declaration overrides a
    predeclared prefix (XQuery 3.1 §4.13). Not installed until 2026-10-07
-   (see MODULE-NAMESPACE-BINDINGS)."
+   (see MODULE-NAMESPACE-BINDINGS).
+
+   READINGS (internal record of 2026-12-09, decision of 2026-12-06), consumed here too: the reading
+   profile of the parse and the evaluation — a bundle keyword, a
+   DOM:READING-PROFILE or a plist (DOM:RESOLVE-READINGS); NIL, the profile in
+   force."
+  (cl-xml-vocabularies/dom:enter-readings ((getf keys :readings) evaluate-xquery)
+                                          (apply #'evaluate-xquery text keys))
   (let ((cl-xml-vocabularies/coercion-kernel:*language-version*
           (cl-xml-vocabularies/coercion-kernel:language-version-for
             language-version))
+        ;; THE RUN'S XML VERSION (internal record of 2026-12-08, decision of 2026-12-07), over the parse
+        ;; too: 1.1 when the context item — the principal input — declared
+        ;; it (over an explicit 1.0, warned: decision of 2026-12-08), else
+        ;; XML-VERSION when given, else the binding in force
+        (cl-xml-vocabularies/fn::*xml-character-version*
+          (cl-xml-vocabularies/fn::run-xml-version
+           xml-version
+           (let ((env (getf keys :environment)))
+             (and env (eval::environment-context-item env)))))
         (rest (copy-list keys)))
     (remf rest :language-version)
+    (remf rest :xml-version)
+    (remf rest :readings)
     (multiple-value-bind (form namespaces) (parse-xquery text)
       (when namespaces
         (let* ((base (or (getf rest :environment) eval:*environment*))

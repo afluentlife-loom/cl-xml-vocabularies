@@ -246,7 +246,7 @@
     ;; §25.2: `It is a dynamic error for a stylesheet to write to an
     ;; external resource and read from the same resource during a single
     ;; transformation, if the same absolute URI is used to access the
-    ;; resource in both cases.' Until internal record plan-0665 a read inside the writing
+    ;; resource in both cases.' Until internal record of 2026-11-30 a read inside the writing
     ;; instruction's body was not seen, and this cell's round trip did
     ;; exactly that.
     (note "in+out: one.xml read inside the instruction writing it is XTDE1500"
@@ -268,6 +268,78 @@
     (note "in+out: the round trip left the other parts in place"
           (= 4 (length (zip-entries archive))) (mapcar #'car (zip-entries archive)))))
 
+(defun central-directory-names (path)
+  "The entry names of the zip at PATH in CENTRAL DIRECTORY order, read from
+   the file's bytes — the oracle for archive order, independent of the zip
+   library, whose reader files the directory in an EQUAL hash table (and
+   whose ZIP:DO-ZIPFILE-ENTRIES is that table's order, the host's:
+   internal record of 2026-12-14). The end record's directory offset and count, then one
+   46-byte header per entry (name length at 28, extra at 30, comment at
+   32). Names are read as ISO-8859-1; the cells' names are ASCII."
+  (let* ((octets (file-octets path))
+         (n (length octets)))
+    (flet ((u16 (i) (logior (aref octets i) (ash (aref octets (1+ i)) 8)))
+           (u32 (i) (logior (aref octets i) (ash (aref octets (+ i 1)) 8)
+                            (ash (aref octets (+ i 2)) 16) (ash (aref octets (+ i 3)) 24))))
+      (let ((eocd (loop for i from (- n 22) downto 0
+                        when (= (u32 i) #x06054b50) return i)))
+        (when eocd
+          (loop with p = (u32 (+ eocd 16))
+                repeat (u16 (+ eocd 10))
+                while (= (u32 p) #x02014b50)
+                collect (let ((len (u16 (+ p 28))))
+                          (prog1 (map 'string #'code-char (subseq octets (+ p 46) (+ p 46 len)))
+                            (setf p (+ p 46 len (u16 (+ p 30)) (u16 (+ p 32))))))))))))
+
+(defun check-archive-order (dir)
+  "ARCHIVE ORDER at each door that promises or shows it (internal record of 2026-12-14): the
+   archive layer's PART-NAMES (`in archive order'), fn:collection over a
+   zip: archive, and xsl:result-document's rewrite of an existing archive,
+   whose passed-through entries keep their order — an ODF or EPUB
+   `mimetype' entry first. Forty entries, so a host table's order differs
+   from the archive's where the host's tables do not iterate in insertion
+   order (Clozure CL); on SBCL they coincide, and these cells pin that
+   they keep coinciding. The oracle is CENTRAL-DIRECTORY-NAMES, the file's
+   own bytes, never the zip library's table."
+  (let* ((archive (merge-pathnames "ordered.zip" dir))
+         (p (namestring archive))
+         (names (cons "mimetype"
+                      (loop for i below 39
+                            collect (format nil "d~2,'0d/p~2,'0d.xml" (mod (* i 17) 39) i))))
+         (target (nth 10 names)))
+    (write-zip archive (mapcar (lambda (n) (cons n (babel:string-to-octets
+                                                     (if (equal n "mimetype")
+                                                         "application/epub+zip"
+                                                         (format nil "<p n='~a'/>" n))
+                                                     :encoding :utf-8)))
+                               names))
+    (note "order: the oracle reads the archive in the order it was written (control)"
+          (equal (central-directory-names archive) names))
+    (let ((open (find-symbol "OPEN-PACKAGE" "CL-XML-VOCABULARIES/ARCHIVE"))
+          (part-names (find-symbol "PART-NAMES" "CL-XML-VOCABULARIES/ARCHIVE"))
+          (close (find-symbol "CLOSE-PACKAGE" "CL-XML-VOCABULARIES/ARCHIVE")))
+      (if (and open part-names close)
+          (let* ((pkg (funcall open archive))
+                 (got (unwind-protect (funcall part-names pkg) (funcall close pkg))))
+            (note "order: ARCHIVE:PART-NAMES lists the parts in archive order"
+                  (equal got (mapcar (lambda (n) (concatenate 'string "/" n)) names))
+                  got))
+          (note "order: ARCHIVE:PART-NAMES lists the parts in archive order" nil
+                "the archive layer (cl-xml-vocabularies/ooxml) is not loaded")))
+    (let ((got (run-string (format nil "string-join(collection('zip:file:~a!/') ! substring-after(., '!/'), ',')" p))))
+      (note "order: fn:collection lists a zip: archive's parts in archive order"
+            (equal got (format nil "~{~a~^,~}" names))
+            got))
+    (run (ss (format nil "<xsl:result-document href='zip:file:~a!/~a' omit-xml-declaration='yes'><xsl:element name='p'>new</xsl:element></xsl:result-document>"
+                     p target)))
+    (let ((after (central-directory-names archive)))
+      (note "order: an archive rewritten by xsl:result-document keeps its mimetype entry first"
+            (equal (first after) "mimetype")
+            (first after))
+      (note "order: the rewrite passes untouched entries through in archive order, the delivered part after them"
+            (equal after (append (remove target names :test #'equal) (list target)))
+            after))))
+
 (defun check (&key verbose)
   (let ((*pass* 0) (*fail* 0) (*verbose* verbose)
         (dir (fresh-dir)))
@@ -277,7 +349,8 @@
            (check-files dir)
            (check-zip (let ((d (merge-pathnames "zip/" dir))) (ensure-directories-exist d) d))
            (check-refusals (let ((d (merge-pathnames "refuse/" dir))) (ensure-directories-exist d) d))
-           (check-inbound (let ((d (merge-pathnames "in/" dir))) (ensure-directories-exist d) d)))
+           (check-inbound (let ((d (merge-pathnames "in/" dir))) (ensure-directories-exist d) d))
+           (check-archive-order (let ((d (merge-pathnames "order/" dir))) (ensure-directories-exist d) d)))
       (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore))
     (format t "~&result-delivery: pass ~a fail ~a~%" *pass* *fail*)
     (values *pass* *fail*)))

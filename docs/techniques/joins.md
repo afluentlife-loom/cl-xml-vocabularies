@@ -27,7 +27,7 @@ Techniques, and Tools*, 2nd edition, 2006, chapter 9.
 
 With one repair to how an unvalidated attribute's value is read, this took 62%
 of the instructions off XMark's q8 and q9 before any join was built
-(internal record plan-0651).
+(internal record of 2026-11-30).
 
 <a id="hash-join"></a>
 ## Equality: a hash join
@@ -66,7 +66,7 @@ Computing Surveys 25(2), 1993, <https://doi.org/10.1145/152610.152611>.
 ### Measured
 
 Transform instructions over a 4 MB source, with the whole of this page in
-force (internal record plan-0651): XMark q8 98.9% fewer, q9 98.4% fewer. No output changed.
+force (internal record of 2026-11-30): XMark q8 98.9% fewer, q9 98.4% fewer. No output changed.
 
 <a id="sorted-join"></a>
 ## Order: a sorted side
@@ -88,4 +88,4 @@ bases", IBM Systems Journal 16(4), 1977, <https://doi.org/10.1147/sj.164.0363>.
 
 ### Measured
 
-As above: XMark q11 91.6% fewer instructions, q12 92.4% fewer (internal record plan-0651).
+As above: XMark q11 91.6% fewer instructions, q12 92.4% fewer (internal record of 2026-11-30).

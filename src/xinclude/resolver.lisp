@@ -13,11 +13,11 @@
 ;;;; This file was an STP program until 3d4a336 (2026-08-18) took cxml-stp
 ;;;; out of the default graph, then (ported 2026-08-30) an fxml program: it
 ;;;; parsed with fxml, mutated the host in place and serialised with fxml's
-;;;; sink. Plan-0541 (decision 893) moved it onto the engine's own reader
+;;;; sink. Plan-0541 (decision of 2026-11-25) moved it onto the engine's own reader
 ;;;; and documents: the facade's answer is a NEW piece document, the
 ;;;; source untouched, and every xinclude-conformance case answers the
 ;;;; verdict and the bytes it answered before (internal record docs/investigations/
-;;;; internal record plan-0541).
+;;;; internal record of 2026-11-25).
 
 (in-package #:cl-xml-vocabularies/xinclude)
 
@@ -31,7 +31,7 @@
    recursively, by the specification's processor (XINCLUDE-PROCESSOR) —
    a NEW piece document; DOCUMENT, an engine document or element, is
    untouched (XInclude 1.0 §4.5: the result is `a copy of the source
-   infoset'). It was mutated in place until internal record plan-0541.
+   infoset'). It was mutated in place until internal record of 2026-11-25.
 
    BASE-URI is the base DOCUMENT's hrefs resolve against; by default
    DOCUMENT's own (PARSE-DOCUMENT records it)."
@@ -43,7 +43,7 @@
 
 (defun serialize-to-file (document output-path)
   "Write DOCUMENT to OUTPUT-PATH as UTF-8 XML, through the engine's own
-   serialiser (fxml's octet sink until internal record plan-0541)."
+   serialiser (fxml's octet sink until internal record of 2026-11-25)."
   (with-open-file (s output-path :direction :output
                                  :if-exists :supersede
                                  :if-does-not-exist :create

@@ -4,56 +4,25 @@
 
 (defun %supported-precision (precision)
   "PRECISION moved into the range of decimal places this engine supports
-   for a $precision argument, -300 to 300: the bound fn:round and
-   fn:round-half-to-even have kept since 2026-08-23 (%ROUND-HUGE-PRECISION),
-   now named once. spec:fn-40#func-divide-decimals “fn:divide-decimals” (fn:divide-decimals): \"There may be
-   implementation-defined limits on the precision available. If the
-   requested $precision is outside this range, it should be adjusted to
-   the nearest value supported by the implementation.\" 300 places is
-   more than any numeric literal or double carries in either direction,
-   so the adjustment changes no answer an operand of ordinary size can
-   tell apart; without it, (EXPT 10 PRECISION) for
-   divide-decimals(1.1, 100_000, -100_000_000) builds a hundred-million-
-   digit bignum and the call does not return (2026-10-12, QT4
-   divide-decimals-018: the whole set timed out)."
+   for a $precision argument, -300 to 300 — the ONE place the range is
+   decided; fn:round, fn:round-half-to-even and fn:divide-decimals each
+   adjust their $precision through it. spec:fn-40#func-round “fn:round”,
+   spec:fn-40#func-round-half-to-even “fn:round-half-to-even” and
+   spec:fn-40#func-divide-decimals “fn:divide-decimals” each say: \"There
+   may be implementation-defined limits on the precision available. If
+   the requested $precision is outside this range, it should be adjusted
+   to the nearest value supported by the implementation.\" (F&O 3.1 says
+   nothing; 4.0's adjustment is taken under both.) 300 places is more
+   than any numeric literal carries; without the bound, (EXPT 10
+   PRECISION) for divide-decimals(1.1, 100_000, -100_000_000) builds a
+   hundred-million-digit bignum and the call does not return (2026-10-12,
+   QT4 divide-decimals-018). Until internal record of 2026-12-09 (decision of 2026-12-08) fn:round and
+   fn:round-half-to-even answered a precision beyond the range as if it
+   were -infinity or +infinity (%ROUND-HUGE-PRECISION): 0 for
+   round(1.7976931348623157E308, -301), whose answer at -300 is
+   1.79769313E308; the argument itself for round(4.9E-324, 301), whose
+   answer at 300 is 0."
   (max -300 (min 300 precision)))
-
-(defun %round-huge-precision (x precision was-decimal)
-  "ROUND / ROUND-HALF-TO-EVEN's shared answer once |PRECISION|
-   exceeds ~300 digits — far more than any representable numeric
-   literal has, in either direction. Computing (EXPT 10 PRECISION)
-   directly at this scale is the failure this guards against: SBCL
-   raises \"exponent too large to fit into memory\" building a
-   ~10^20-digit bignum. Caught by tools/fuzz.lisp 2026-08-23:
-   round(1, -100000000000000000000).
-
-   POSITIVE precision: X already carries fewer decimal digits than
-   PRECISION asks for, so it comes back UNCHANGED — floats and bare
-   (unboxed) integers/rationals pass through as-is, matching the
-   ordinary rational branch's own exactness a few lines below in
-   each caller; a boxed XPATH-DECIMAL is re-boxed so its type
-   survives the round trip through X. SCALE is a FIXNUM slot, so
-   PRECISION is clamped into range rather than stored raw — 300 is
-   already this guard's own threshold for \"more digits than
-   anything real\", so the clamp costs nothing X actually carries.
-
-   NEGATIVE precision: PRECISION names a rounding increment
-   (10^-PRECISION) vastly larger than any X this engine represents,
-   so the correctly-rounded answer is a ZERO — of X's own type, and
-   for a float, X's own SIGN (a value that rounds to zero keeps the
-   sign its magnitude came in with, the same rule each caller
-   already applies to its own ordinary near-zero case)."
-  (cond
-    ((minusp precision)
-     (cond
-       (was-decimal (xn:make-xpath-decimal 0 1))
-       ((typep x 'single-float) (if (minusp (float-sign x)) -0.0 0.0))
-       ((floatp x) (if (minusp (float-sign x)) -0.0d0 0.0d0))
-       (t 0)))
-    (was-decimal
-     (xn:make-xpath-decimal (if (rationalp x) x (rational x))
-                            (max (min precision 300) 1)))
-    (t x)))
 
 (defun %round-mode (mode)
   "spec:fn-40#func-round “fn:round”'s $mode as a keyword: NIL (absent, or the empty
@@ -114,10 +83,10 @@
    rounding rule (%ROUND-MODE, %ROUND-SCALED). Both reach here only under
    a 4.0 host — the 3.1 signature refuses fn:round#3 (XPST0017) and an
    empty $precision (XPTY0004) at the call door, before this runs
-   (EVAL::+FN-40-SIGNATURES-ADOPTED+). A |precision| past
-   %ROUND-HUGE-PRECISION's bound still answers its 3.1 zero for a
-   negative precision, whatever the mode."
-  (when (null precision) (setf precision 0))
+   (EVAL::+FN-40-SIGNATURES-ADOPTED+). A precision outside the supported
+   range is adjusted to the nearest value in it (%SUPPORTED-PRECISION,
+   decision of 2026-12-08), whatever the mode."
+  (setf precision (%supported-precision (or precision 0)))
   ;; Capture xpath-decimal-ness BEFORE unwrap so result preserves
   ;; the type tag per XPath F&O type-preservation rule.
   ;; an xs:decimal in EITHER representation (XN:DECIMAL-P): a bare ratio
@@ -139,12 +108,6 @@
       ;; below assumes a numeric X, which is what it always wanted.
       ;; Integer-typed input and no precision → integer result
       ((and (integerp x) (zerop precision) (not was-decimal)) x)
-      ;; |precision| beyond ~300 digits — see %ROUND-HUGE-PRECISION.
-      ;; Without this, a huge PRECISION reaches (EXPT 10 PRECISION)
-      ;; in the rational branch below and SBCL runs out of memory
-      ;; building the bignum, an uncoded crash rather than an answer.
-      ((/= precision (%supported-precision precision))
-       (%round-huge-precision x precision was-decimal))
       ;; Rational (xs:decimal) — compute exactly to avoid precision loss
       ((rationalp x)
        (let* ((factor (expt 10 precision))
@@ -163,14 +126,12 @@
            (t final))))
     ;; Float — preserve float type (single or double)
     (t
-     ;; X * 10^PRECISION can overflow the double range well inside
-     ;; the |precision| <= 300 band the guard above admits:
-     ;; round(1.0e300, 10) is 1e310. An overflow here means the
-     ;; scaling, not the rounding, failed — PRECISION is positive
-     ;; (a negative one shrinks), so X already has fewer fractional
-     ;; digits than asked for and is its own answer. The same
-     ;; handler ROUND-HALF-TO-EVEN has carried all along; FN:ROUND
-     ;; never got it (review of 839f093, 2026-08-23).
+     ;; The scaling is exact (a rational), so it cannot overflow; the
+     ;; one conversion back is EXACT-RESULT-AS-FLOAT's, straight to X's
+     ;; format, INF past the range (internal record of 2026-12-08, decision of 2026-12-08): until
+     ;; then a float went through a double first (rounding twice), and
+     ;; an overflow answered X itself through a FLOATING-POINT-OVERFLOW
+     ;; handler (round(1.7976931348623157E308, -299) was X, not INF).
      ;;
      ;; The rounding is of X's EXACT value (F&O 3.1 §4.4.4 note:
      ;; "round(35.425e0, 2) … is not 35.43 … but 35.42. This is because
@@ -180,21 +141,12 @@
      ;; round(2.675e0, 2) was 2.68 until 2026-09-24 (SaxonJ-HE 13.0 and
      ;; the note: 2.67; probe p37 r26). RATIONAL is that exact value;
      ;; the one conversion back is the only rounding the result takes.
-     (handler-case
-         (let* ((xd (coerce x 'double-float))
-                (factor (expt 10 precision))
-                (scaled (* (rational xd) factor))
-                (result (%round-scaled scaled rounding))
-                (final (coerce (/ result factor) 'double-float)))
-           (cond
-             ;; Negative zero
-             ((and (zerop final) (minusp (float-sign xd)))
-              (if (typep x 'single-float) -0.0 -0.0d0))
-             ;; Preserve single-float
-             ((typep x 'single-float) (coerce final 'single-float))
-             ;; Double
-             (t (coerce final 'double-float))))
-       (floating-point-overflow () x))))))
+     (let* ((factor (expt 10 precision))
+            (result (/ (%round-scaled (* (rational x) factor) rounding) factor)))
+       (if (and (zerop result) (minusp (float-sign x)))
+           ;; Negative zero
+           (if (typep x 'single-float) -0.0 -0.0d0)
+           (exact-result-as-float result x)))))))
 
 (defun fn:|round-half-to-even| (x &optional (precision 0))
   "fn:round-half-to-even($arg as xs:numeric?, $precision as xs:integer) => xs:numeric?
@@ -203,8 +155,10 @@
 
    spec:fn-40#func-round-half-to-even “fn:round-half-to-even” (2026-10-12): `$precision as xs:integer?
    (:default-on-empty:) := 0' — an empty $precision is 0 under a 4.0
-   host; the 3.1 signature refuses it at the call door (XPTY0004)."
-  (when (null precision) (setf precision 0))
+   host; the 3.1 signature refuses it at the call door (XPTY0004). A
+   precision outside the supported range is adjusted to the nearest value
+   in it (%SUPPORTED-PRECISION, decision of 2026-12-08)."
+  (setf precision (%supported-precision (or precision 0)))
   ;; an xs:decimal in EITHER representation (XN:DECIMAL-P): a bare ratio
   ;; rounded to a whole value came back an xs:integer until 2026-10-04
   (let ((was-decimal (xn:decimal-p x)))
@@ -218,14 +172,6 @@
       ((xn:nan-p x) xn:+nan+)
       ((xn:infinite-p x) x)
       ((and (integerp x) (zerop precision) (not was-decimal)) x)
-      ;; |precision| beyond ~300 digits — see %ROUND-HUGE-PRECISION.
-      ;; The previous guard here coerced every non-float X (a bare
-      ;; integer, a bare rational, or a boxed xs:decimal) to
-      ;; DOUBLE-FLOAT, discarding the exact type F&O SS4.5.3 says
-      ;; must survive. Caught by tools/fuzz.lisp 2026-08-23:
-      ;; round-half-to-even(2, 9223372036854775807) came back 2.0e0.
-      ((/= precision (%supported-precision precision))
-       (%round-huge-precision x precision was-decimal))
       ;; EXACT, on the value's rational: CL:ROUND of a rational rounds an
       ;; exact half to EVEN, which is the function. Until 2026-09-25 every
       ;; input went through a DOUBLE scaled in floating point — so a double
@@ -243,11 +189,11 @@
          (cond
            ;; xs:decimal stays xs:decimal (F&O type preservation)
            (was-decimal (xn:make-xpath-decimal final (max precision 1)))
-           ((typep x 'single-float)
-            (if (and (zerop final) negative) -0.0 (coerce final 'single-float)))
+           ;; a float: the engine converts the exact result back, INF past
+           ;; the range — it answered X there (internal record of 2026-12-08, decision of 2026-12-08)
            ((floatp x)
-            (handler-case
-                (if (and (zerop final) negative) -0.0d0 (coerce final 'double-float))
-              (floating-point-overflow () x)))
+            (if (and (zerop final) negative)
+                (if (typep x 'single-float) -0.0 -0.0d0)
+                (exact-result-as-float final x)))
            ;; an integer stays an integer, a bare rational a rational
            (t final)))))))

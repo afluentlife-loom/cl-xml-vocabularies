@@ -30,6 +30,33 @@
    triple at the call site."
   (list subject predicate object))
 
+(defparameter +rdf-reifies+
+  (concatenate 'string rdf:+rdf-namespace+ "reifies")
+  "rdf:reifies, the predicate a reified triple `<< s p o ~ r >>' and an
+   annotation `{| … |}' stand for: r rdf:reifies <<( s p o )>> (the
+   expectations of the sparql12 eval-triple-terms manifest, e.g.
+   pattern-01.srj, bind it as ?q).")
+
+(defun triple-term-pattern-p (form)
+  "True iff FORM is a (:triple-term S P O) pattern — a triple term with a
+   variable somewhere in it (TRIPLE-TERM-PATTERN)."
+  (and (consp form) (eq (car form) :triple-term)))
+
+(defun triple-term-pattern (subject predicate object)
+  "A SPARQL 1.2 triple term `<<( s p o )>>' in a pattern or template
+   (internal record of 2026-12-07, @grammar/triple-terms). A GROUND one — no (:var …) at any
+   depth — is the RDF term itself, an RDF:TRIPLE in term position, the
+   value the data reader gives `<<( s p o )>>'; one with a variable is the
+   pattern (:triple-term S P O), which matching resolves component-wise
+   (RESOLVE-PATTERN-SLOT, EXTEND-OR-CHECK). The authority is the W3C
+   sparql12 test manifests and the draft, tracked since internal record of 2026-12-08:
+   spec:sparql12-query#rTripleTerm “TripleTerm”."
+  (flet ((ground-p (x)
+           (not (or (variable-form-p x) (triple-term-pattern-p x)))))
+    (if (and (ground-p subject) (ground-p predicate) (ground-p object))
+        (rdf:make-triple :subject subject :predicate predicate :object object)
+        (list :triple-term subject predicate object))))
+
 ;;; ===================================================================
 ;;; Group-pattern clauses
 ;;; ===================================================================
@@ -95,7 +122,7 @@
                  dataset view (same shape as USING in updates).
      VALUES    — the trailing ValuesClause, a (:values variables rows)
                  form or NIL: joined after Group and HAVING, before ORDER
-                 BY (SPARQL 1.1 Query, section 18.2.4.3). Until internal record plan-0590
+                 BY (SPARQL 1.1 Query, section 18.2.4.3). Until internal record of 2026-11-27
                  it was appended to WHERE, joined before grouping and
                  inside WHERE's FILTERs.
    @grammar/trailing-ValuesClause — SITES at SP-PARSE-SOLUTION-MODIFIER."
@@ -124,24 +151,27 @@
     ,@(when expr (list :expr expr))
     ,@(when separator (list :separator separator))))
 
-(defun ask (&key where group-by having order-by limit offset values)
+(defun ask (&key where group-by having order-by limit offset datasets values)
   "Build an :ask query form. Returns boolean — true iff the WHERE
    group-pattern has at least one solution once its SolutionModifier is
    applied (GROUP-BY, HAVING, ORDER-BY, LIMIT, OFFSET as SELECT's: SPARQL
    1.1 Query, section 19.8, [12] AskQuery ends in [18] SolutionModifier;
    section 18.2.5 applies it before the query form).
    @grammar/SolutionModifier-every-form — SITES at SP-PARSE-SOLUTION-MODIFIER.
-   VALUES is [2] Query's trailing ValuesClause, as SELECT's (internal record plan-0590).
-   @grammar/trailing-ValuesClause — SITES at SP-PARSE-SOLUTION-MODIFIER."
+   VALUES is [2] Query's trailing ValuesClause, as SELECT's (internal record of 2026-11-27).
+   @grammar/trailing-ValuesClause — SITES at SP-PARSE-SOLUTION-MODIFIER.
+   DATASETS is [12]'s DatasetClause*, FROM / FROM NAMED, as CONSTRUCT's
+   (internal record of 2026-12-08, decision of 2026-12-08)."
   `(:ask :where ,where
     ,@(when group-by (list :group-by group-by))
     ,@(when having (list :having having))
     ,@(when order-by (list :order-by order-by))
     ,@(when limit (list :limit limit))
     ,@(when offset (list :offset offset))
+    ,@(when datasets (list :datasets datasets))
     ,@(when values (list :values values))))
 
-(defun describe-query (&key resources where group-by having order-by limit offset values)
+(defun describe-query (&key resources where group-by having order-by limit offset datasets values)
   "Build a :describe query form. Named DESCRIBE-QUERY rather than
    DESCRIBE because the CL package locks reserve DESCRIBE (the
    inspector function); using it as a constructor name violates the
@@ -158,7 +188,9 @@
                  read from them (SPARQL 1.1 Query, section 19.8, [11]
                  DescribeQuery; section 18.2.5)
    @grammar/SolutionModifier-every-form — SITES at SP-PARSE-SOLUTION-MODIFIER.
-     VALUES — [2] Query's trailing ValuesClause, as SELECT's (internal record plan-0590).
+     DATASETS — [11]'s DatasetClause*, FROM / FROM NAMED, as CONSTRUCT's
+                 (internal record of 2026-12-08, decision of 2026-12-08).
+     VALUES — [2] Query's trailing ValuesClause, as SELECT's (internal record of 2026-11-27).
    @grammar/trailing-ValuesClause — SITES at SP-PARSE-SOLUTION-MODIFIER."
   `(:describe
     :resources ,resources
@@ -168,6 +200,7 @@
     ,@(when order-by (list :order-by order-by))
     ,@(when limit (list :limit limit))
     ,@(when offset (list :offset offset))
+    ,@(when datasets (list :datasets datasets))
     ,@(when values (list :values values))))
 
 (defun construct (&key template where group-by having order-by limit offset datasets values)
@@ -191,7 +224,7 @@
    to WHERE's solutions before the template is (SPARQL 1.1 Query, section
    19.8, [10] ConstructQuery; section 18.2.5).
    @grammar/SolutionModifier-every-form — SITES at SP-PARSE-SOLUTION-MODIFIER.
-   VALUES: [2] Query's trailing ValuesClause, as SELECT's (internal record plan-0590).
+   VALUES: [2] Query's trailing ValuesClause, as SELECT's (internal record of 2026-11-27).
    @grammar/trailing-ValuesClause — SITES at SP-PARSE-SOLUTION-MODIFIER."
   `(:construct
     :template ,template
@@ -446,13 +479,15 @@
                (cond
                  ((stringp val) (format s "<~A>" val))
                  ;; RDF's term accessors, called directly: this system
-                 ;; requires /rdf, which loads first (internal record plan-0747, decision
+                 ;; requires /rdf, which loads first (internal record of 2026-12-04, decision
                  ;; 1276; until then each was looked up by name)
                  ((cl-xml-vocabularies/rdf:literal-p val)
-                  (format s "\"~A\"^^~A@~A"
+                  ;; the base direction too (internal record of 2026-12-08)
+                  (format s "\"~A\"^^~A@~A~@[--~A~]"
                           (cl-xml-vocabularies/rdf:literal-lexical-form val)
                           (or (cl-xml-vocabularies/rdf:literal-datatype val) "")
-                          (or (cl-xml-vocabularies/rdf:literal-language val) "")))
+                          (or (cl-xml-vocabularies/rdf:literal-language val) "")
+                          (cl-xml-vocabularies/rdf:literal-direction val)))
                  ((cl-xml-vocabularies/rdf:blank-node-p val)
                   (format s "_:~A" (cl-xml-vocabularies/rdf:blank-node-label val)))
                  (t (format s "~S" val)))

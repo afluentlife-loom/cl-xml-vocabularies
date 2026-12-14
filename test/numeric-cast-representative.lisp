@@ -11,7 +11,7 @@
 ;;;; 1e30.
 ;;;;
 ;;;; WE TAKE THE EXACT VALUE: SV is the double's value, a dyadic rational,
-;;;; and its integer part is one integer. David, 2026-10-28 (internal record plan-0023):
+;;;; and its integer part is one integer. David, 2026-10-28 (internal record of 2026-10-28):
 ;;;; "go ahead with the exact expansion".
 ;;;;
 ;;;; THE HISTORY, kept because it was a considered decision and its
@@ -25,7 +25,7 @@
 ;;;; now does: xs-double-006/-007 and xs-float-005/-006 (Michael Kay,
 ;;;; 2026-05-01, "Saxon bug 7070") expect the exact expansion, and XSLT
 ;;;; 4.0's number-0807 was modified on 2026-05-05 to expect it for
-;;;; xsl:number's 1e100 (internal record plan-0017 S6 and R3).
+;;;; xsl:number's 1e100 (internal record of 2026-10-27 S6 and R3).
 ;;;;
 ;;;; AND THE DECIMAL TARGET, which now AGREES. F&O 18.1.2.3: "TV is the
 ;;;; xs:decimal value, within the set of xs:decimal values that the
@@ -33,7 +33,7 @@
 ;;;; CLOSEST TO SV." With an unbounded decimal the closest value to SV is
 ;;;; SV, so the decimal cast was always exact; now the integer cast
 ;;;; truncates the same rational, and xs:integer(D) is
-;;;; xs:integer(xs:decimal(D)) for every finite D (internal record plan-0023 H3).
+;;;; xs:integer(xs:decimal(D)) for every finite D (internal record of 2026-10-28 H3).
 ;;;;
 ;;;; That half of this file began as a PINNED DIVERGENCE — "a decision
 ;;;; nobody has taken" — and taking it found a defect underneath rather
@@ -75,7 +75,7 @@
     ("xs:negativeInteger(xs:double('-1e30'))"         "-1000000000000000019884624838656")
     ("xs:nonNegativeInteger(xs:double('1e30'))"       "1000000000000000019884624838656"))
   "Cells above 2^63, where the choice of representative is visible: the
-   EXACT value of the double or float (internal record plan-0023, 2026-10-28; each the
+   EXACT value of the double or float (internal record of 2026-10-28, 2026-10-28; each the
    CL truncation of the IEEE value, and QT4 xs-double-006/-007 and
    xs-float-005/-006 agree on the values they share in kind). Until then
    these were SaxonC's shortest names, arbitrated 2026-08-28.
@@ -105,7 +105,7 @@
     ("xs:integer(xs:double('-9.223372036854776E18'))" "-9223372036854775808")
     ("xs:integer(xs:double('-9.223372036854777E18'))" "-9223372036854777856")
     ("xs:integer(xs:float('9.223372036854776E18'))"   "9223372036854775808"))
-  "2^63, both signs, and one double either side: since internal record plan-0023
+  "2^63, both signs, and one double either side: since internal record of 2026-10-28
    (2026-10-28) there is NO switch here, and the three-cell run
    9223372036854774784 / 9223372036854775808 / 9223372036854777856 is
    exact, exact, exact. Until then the third was the shortest name
@@ -176,7 +176,7 @@
    that set and the closest value to SV is SV. That clause exists for
    implementations whose decimal has limited precision; for one that
    does not, it means exactness. Saxon reads it the same way
-   (`new BigDecimal(in)`, retaining more precision). Since internal record plan-0023
+   (`new BigDecimal(in)`, retaining more precision). Since internal record of 2026-10-28
    (2026-10-28) the integer cast truncates the same exact value, so
    `xs:decimal(xs:double('1e30'))' and `xs:integer(xs:double('1e30'))'
    are the same number.
@@ -219,12 +219,12 @@
   "Which integer a float or double casts to, when more than one decimal
    names the same value.
 
-   Four legs: the REPRESENTATIVE above 2^63 (exact, internal record plan-0023), the
+   Four legs: the REPRESENTATIVE above 2^63 (exact, internal record of 2026-10-28), the
    BOUNDARY at 2^63 including the cell where we differ from Saxon, the
    UNCHANGED cells below it, and the DECIMAL cast, exact too.
 
    WHICH LEG INDICTS THE OLD CODE: only the first two. UNCHANGED and
-   DECIMAL were green before internal record plan-0023's change (as before the
+   DECIMAL were green before internal record of 2026-10-28's change (as before the
    2026-08-28 one) and are green after — they catch a regression the
    change could introduce, not the rule it changed, and reporting them
    as evidence for it would be reading a constant as a measurement."

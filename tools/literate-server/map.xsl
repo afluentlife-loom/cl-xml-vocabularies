@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- tools/literate-server/map.xsl — the code's navigation as a DITA map
-     (internal record plan-0674; warp catalogue dita-map-navigation): data/reltable.xml's
+     (internal record of 2026-11-30; warp catalogue dita-map-navigation): data/reltable.xml's
      systems become topicheads, their source directories (modules) nested
      topicheads, their files topicrefs to the file view, and each file's
      forms topicrefs to the form pages — systems → modules → files → forms,

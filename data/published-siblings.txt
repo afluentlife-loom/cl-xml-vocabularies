@@ -5,7 +5,7 @@
 # development repositories, whose history is not published; a published commit
 # holds the same source files under its own commit id. The gate's
 # dependency-pins suite holds the names here to the siblings pinned there.
-heddle ac55038d4ea4bf0cb95c044ac26fb3ba13592916
+heddle 9c418852343d0419f0a73faa0b997734c376bac4
 cl-xml-xmlns 3578ccc19961a12f32fe1d6a0c68f3fda5b2d4c7
 cl-xmlns-svg d6a5d066f8fce99e40aa34cfa9942f5e614cd237
 cl-xmlns-mathml 5a3ec20bc088974c4b6d1e58a1e12c2bb7dceee1

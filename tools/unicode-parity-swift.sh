@@ -9,7 +9,7 @@
 #
 #   CL_DIR=DIR tools/unicode-parity-swift.sh  answer DIR/cl-<version>.tsv instead
 #
-# Needs swiftc (5.7 on the Intel MBP) and the mirror at
+# Needs swiftc (5.7 on the x86-64 Intel Mac MBP) and the mirror at
 # ~/git/swift-xml-vocabularies.git. The CL file the Swift side answers is
 # written by tools/unicode-parity.lisp (WRITE-CL-FILE): passed in as CL_DIR,
 # or, without CL_DIR, written here first by sbcl into the scratch directory

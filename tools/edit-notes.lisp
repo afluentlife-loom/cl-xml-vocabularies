@@ -1,9 +1,9 @@
 ;;;; tools/edit-notes.lisp — edit records as git notes on the commits that
-;;;; hold the edits (internal record plan-0001 step S6a, 2026-10-25).
+;;;; hold the edits (internal record of 2026-10-24 step S6a, 2026-10-25).
 ;;;;
 ;;;;   (load "tools/edit-notes.lisp")
 ;;;;   (edit-notes:record-edit :op "add-guard" :file "src/x.lisp" :form "defun f"
-;;;;                           :reason "plan-step internal record plan-0001#S6a")
+;;;;                           :reason "plan-step internal record of 2026-10-24#S6a")
 ;;;;   (edit-notes:edits-of "HEAD")     ; => the note's text, or NIL
 ;;;;   (edit-notes:check)               ; => (values PASS FAIL SKIP), the gate suite
 ;;;;
@@ -26,7 +26,7 @@
 ;;;;   git fetch WORKER play/Q:refs/replay/Q refs/notes/edits:refs/notes/edits-Q
 ;;;;   git notes --ref=edits merge -s cat_sort_uniq edits-Q
 ;;;; Merging and fast-forwarding keep every commit, so a note stays on its
-;;;; commit (internal record plan-0001 H3; the self-test's cross-repository cell).
+;;;; commit (internal record of 2026-10-24 H3; the self-test's cross-repository cell).
 ;;;;
 ;;;; THE INSTRUMENT PROVES ITSELF FIRST in throwaway repositories, driving
 ;;;; the real post-commit hook: an edit is attached to the commit holding its
@@ -36,7 +36,7 @@
 
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a
-  ;; system loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+  ;; system loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 
@@ -59,7 +59,7 @@
   "The tree this file was loaded from (its tools/ directory's parent).")
 
 (defun root ()
-  "The repository to check: the one this checker was loaded from (internal record plan-0257;
+  "The repository to check: the one this checker was loaded from (internal record of 2026-11-15;
    investigation-check's ROOT says why), with a warning when ASDF resolves
    another."
   (let ((asdf (asdf:system-source-directory :cl-xml-vocabularies)))
@@ -100,7 +100,7 @@
    and ARGUMENTS (an alist of NAME . VALUE). Without REASON the edit is
    marked unattributed. RESOLUTION, (:RESOLVED WHY) or (:UNRESOLVED WHY) as
    tools/reason-resolver.lisp answers, marks the reason resolved=\"true\" or
-   unresolved=\"WHY\" (internal record plan-0013); none adds nothing. Returns the line
+   unresolved=\"WHY\" (internal record of 2026-10-26); none adds nothing. Returns the line
    written."
   (let ((line (format nil "<edit op=\"~a\" file=\"~a\"~@[ form=\"~a\"~]~@[ path=\"~a\"~]~@[ start=\"~d\"~]~@[ end=\"~d\"~] at=\"~a\" ~a~a>~{~a~}</edit>"
                       (xml-escape op) (xml-escape file)

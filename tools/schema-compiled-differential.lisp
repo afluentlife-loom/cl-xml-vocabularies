@@ -1,6 +1,6 @@
 ;;;; schema-compiled-differential.lisp — the schema-compiled pass held to the frames over every corpus pair
 ;;;;
-;;;; internal record plan-0672's differential (its instruments/diff.lisp), made a gate check by internal record plan-0682 (decision 1166)
+;;;; internal record of 2026-11-30's differential (its instruments/diff.lisp), made a gate check by internal record of 2026-12-01 (decision of 2026-11-30)
 ;;;; when the pass became the default validation of a scaffold document. Every schema-bearing pair on
 ;;;; this host, from the corpus cache (data/corpora.sexp; nothing downloaded):
 ;;;;   :QT3TESTS :QT4TESTS :XSLT30-TEST  every <environment> holding a <source> validated strict or lax,
@@ -19,7 +19,7 @@
 ;;;; CHECK's cells: the CONTROL — every automaton state made accepting, over inline documents that end a
 ;;;; model early, must disagree (a differential that cannot see a broken pass proves nothing); ZERO
 ;;;; disagreements over every pair; and FLOORS, per corpus, on the pairs judged and the pairs the pass
-;;;; answered (internal record plan-0672 S2's counts), so a pass that silently fell back for everything is red too.
+;;;; answered (internal record of 2026-11-30 S2's counts), so a pass that silently fell back for everything is red too.
 
 (defpackage #:schema-compiled-differential
   (:use #:cl)
@@ -263,13 +263,13 @@
 
 (defun judge-pair (pair)
   "PAIR validated by the frames alone and by the default, its instance as parsed and copied into a piece
-   document (the constructed result's backend, internal record plan-0682 step 4): (values KIND PROBLEMS ANSWERED-P
+   document (the constructed result's backend, internal record of 2026-12-01 step 4): (values KIND PROBLEMS ANSWERED-P
    PIECE-ANSWERED-P), KIND :UNREAD (its schemas or instance unreadable) or :JUDGED, PROBLEMS the
    disagreements of both legs (NIL when they agree). The piece leg is judged where the pass answered
    the parsed document or refused it as invalid (:VIOLATION — where a broken piece pass shows, by
    accepting it): for any other fallback both sides of the piece leg would be the frames (every cause
    but :EDITED-PIECE is the document's, not its backend's) — and the frames over a large piece document
-   are slow (internal record plan-0682: a 9.4 MB xsdtests instance, falling back for its identity constraints, 1 s as
+   are slow (internal record of 2026-12-01: a 9.4 MB xsdtests instance, falling back for its identity constraints, 1 s as
    parsed, about 300 s as a piece copy, in NAV::%WALK-DOCUMENT-ORDER's table)."
   (let ((vt (%pair-vocabularies pair))
         (octets (ignore-errors (%octets (fourth pair))))
@@ -348,10 +348,10 @@
   '((:large 3 2 2) (:qt3tests 30 17 17) (:qt4tests 37 21 21) (:xslt30-test 94 45 45)
     (:xsdtests 26284 12439 12439))
   "(CORPUS JUDGED ANSWERED PIECE-ANSWERED): at least JUDGED pairs judged, ANSWERED answered by the pass as
-   parsed and PIECE-ANSWERED as a piece-document copy, per corpus — the counts internal record plan-0682 measured when it
-   made this a gate check, internal record plan-0672 S2's answered counts (xsdtests judged: its 26,302 pairs less 13
+   parsed and PIECE-ANSWERED as a piece-document copy, per corpus — the counts internal record of 2026-12-01 measured when it
+   made this a gate check, internal record of 2026-11-30 S2's answered counts (xsdtests judged: its 26,302 pairs less 13
    whose schemas and 5 whose instances do not read). A corpus that shrank, or a pass that stopped
-   answering, is red. xsdtests answered was 12,445 until internal record plan-0753: six pairs whose type takes an
+   answering, is red. xsdtests answered was 12,445 until internal record of 2026-12-04: six pairs whose type takes an
    attribute by reference to a declaration with a fixed value, which nothing judged until then, go to the
    frames as a use's own fixed value does (:ATTRIBUTE-VALUE-CONSTRAINT); two of them are the suite's own
    invalid cases (addB109.i, addB196d.i), which the pass had answered valid.")

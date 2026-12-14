@@ -1,5 +1,7 @@
 # XSpec Harness — Specification
 
+<!-- audience: contributor -->
+
 Session A of the protocol, 2026-08-21; rescoped same day for both
 engines on David's correction (the first cut was Swift-only and
 lived in the Swift repo). Fronted by `docs/xspec-harness-brief.md`

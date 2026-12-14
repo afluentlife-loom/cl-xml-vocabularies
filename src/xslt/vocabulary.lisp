@@ -26,10 +26,10 @@
    names are symbols, and asking it that way is one pointer compare
    against a string compare over a 36-character URI.")
 
-(defvar *xslt-declared-element-memo* (make-hash-table :test 'eq :synchronized t)
+(defvar *xslt-declared-element-memo* (host:make-hash-table* :test 'eq :synchronized t)
   "A symbol of the xsl vocabulary package -> which declared tables list its
    name, as XSLT-ELEMENT-TABLES-MASK answers: read off the tables the first
-   time the symbol is asked about (internal record plan-0676 R9). The tables are fixed, so
+   time the symbol is asked about (internal record of 2026-11-30 R9). The tables are fixed, so
    the answer is; the package's symbols live as long as it does.")
 
 (defun xslt-element-tables-mask (symbol)
@@ -39,7 +39,7 @@
    *XSLT-DECLARED-ELEMENT-MEMO* — the tables are fixed — so XSL-ELEMENT-
    SYMBOL and XSL-ELEMENT-IN-FORCE-P confirm a name already read rather than
    searching about ninety names again at every element a compile meets
-   (internal record plan-0676 R9)."
+   (internal record of 2026-11-30 R9)."
   (multiple-value-bind (mask known) (gethash symbol *xslt-declared-element-memo*)
     (if known
         mask
@@ -80,11 +80,11 @@
    whatever the image had read (2026-10-16, afl-el EL2). The package only
    supplies the symbol, the identity NAV:NAME carries.
 
-   The tables are ASKED ONCE A SYMBOL (internal record plan-0676 R9): the symbol is found
+   The tables are ASKED ONCE A SYMBOL (internal record of 2026-11-30 R9): the symbol is found
    first and its membership read off XSLT-ELEMENT-TABLES-MASK. Searching
    both tables by STRING= at every ask — about 6,000 instructions an ask,
    150 to 1,900 asks a compile — was most of what EL2 added to compile
-   (+24.8%, internal record plan-0669's bisection)."
+   (+24.8%, internal record of 2026-11-30's bisection)."
   (and *xsl-vocabulary-package*
        (let ((sym (find-symbol local-name *xsl-vocabulary-package*)))
          (and sym (plusp (xslt-element-tables-mask sym)) sym))))

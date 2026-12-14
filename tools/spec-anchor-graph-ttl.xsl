@@ -169,7 +169,7 @@
         '    :emittedBy &quot;tools/spec-anchor-graph-ttl.xsl&quot; ;', $nl,
         '    rdfs:comment &quot;An addressable point in a spec document that is not a numbered section — a definition, a grammar production, a function anchor.&quot; .', $nl, $nl,
         ':anchorId a rdf:Property ;', $nl,
-        '    rdfs:domain :SpecAnchor ; rdfs:range xsd:string ;', $nl,
+        '    rdfs:domain :SpecTarget ; rdfs:range xsd:string ;', $nl,
         '    :emittedBy &quot;tools/spec-anchor-graph-ttl.xsl&quot; ;', $nl,
         '    rdfs:comment &quot;The @id as written in the document, i.e. the URL fragment.&quot; .', $nl, $nl,
         ':inSpec a rdf:Property ;', $nl,

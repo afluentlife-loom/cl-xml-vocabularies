@@ -187,12 +187,12 @@
    BUILTIN-RESULT-DOOR coerces fn:schema-type's own result.
    spec:xpath-40#id-labeled-record-types “Labeled Record Types”: `An item
    matches a labeled record type T only if it is a record that is
-   explicitly labeled as being an instance of T'. Until internal record plan-0337
-   (decision 543) the records base-type, primitive-type, members and
+   explicitly labeled as being an instance of T'. Until internal record of 2026-11-16
+   (decision of 2026-11-16) the records base-type, primitive-type, members and
    simple-content-type returned were unlabelled maps, so
    `schema-type(xs:QName(\"xs:integer\"))?base-type() instance of
    fn:schema-type-record' was false while every field held its declared
-   type (internal record plan-0328 R2)."
+   type (internal record of 2026-11-16 R2)."
   (let ((ck:*language-version* :4.0))
     (convert-fn-value records (fn-seq-type-ir "fn:schema-type-record*") nil nil)))
 
@@ -226,7 +226,7 @@
       (and (%st-generalized-atomic-p type)
            (list (cons "matches"
                        ;; $v converted to the field's type first, at every
-                       ;; *SAFETY* (CONVERT-RECORD-FIELD-ARGUMENTS, internal record plan-0112)
+                       ;; *SAFETY* (CONVERT-RECORD-FIELD-ARGUMENTS, internal record of 2026-11-08)
                        (%st-function 1 (lambda (value)
                                          (let ((value (first (convert-record-field-arguments
                                                               "schema-type-record" "matches" (list value)))))

@@ -116,7 +116,7 @@
 (defun %c14n-put (h string)
   "Append STRING as UTF-8."
   (let ((out (c14n-out h)))
-    (loop for b across (sb-ext:string-to-octets string :external-format :utf-8)
+    (loop for b across (cl-xml-vocabularies/text:encode-string string)
           do (vector-push-extend b out))))
 
 (defun %c14n-escape (h string attributep)

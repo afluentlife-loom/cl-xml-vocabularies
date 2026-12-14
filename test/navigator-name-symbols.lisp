@@ -1,7 +1,7 @@
 ;;;; test/navigator-name-symbols.lisp — David's invariant as a gate check,
-;;;; label navigator-name-symbols (internal record plan-0370 H1, decision 629, 2026-11-18).
+;;;; label navigator-name-symbols (internal record of 2026-11-18 H1, decision of 2026-11-18, 2026-11-18).
 ;;;;
-;;;; THE INVARIANT (decision 635, internal record plan-0381, restating internal record plan-0370's). NAV:NAME
+;;;; THE INVARIANT (decision of 2026-11-19, internal record of 2026-11-19, restating internal record of 2026-11-18's). NAV:NAME
 ;;;; is always a SYMBOL homed in the package REGISTERED for its namespace
 ;;;; (EQNAME:NAMESPACE-HOME-P, src/vocab/eqname.lisp; the URI read back by
 ;;;; EQNAME:NAME-URI, never from the package's name), and kept, not interned
@@ -46,7 +46,7 @@
 (in-package #:navigator-name-symbols)
 
 (defparameter *fixture*
-  "<?xml version='1.0'?><?top data?><r xmlns='urn:internal record plan-0370:d' xmlns:p='urn:internal record plan-0370:p' a='1' p:b='2' xml:lang='en'><p:c d='3'/><e/><?inner x?><!--c-->t</r>"
+  "<?xml version='1.0'?><?top data?><r xmlns='urn:internal record of 2026-11-18:d' xmlns:p='urn:internal record of 2026-11-18:p' a='1' p:b='2' xml:lang='en'><p:c d='3'/><e/><?inner x?><!--c-->t</r>"
   "The one document every XML row parses: an element in a default namespace
    (r, e), a prefixed one (p:c), an unprefixed attribute (a, d), a prefixed
    one (p:b), xml:lang, two processing instructions (one outside the
@@ -71,7 +71,7 @@
 
 (defun admitted (document)
   "DOCUMENT, a foreign tree, as the evaluator holds it: NAV:ADMIT-NODE's
-   piece copy (internal record plan-0390)."
+   piece copy (internal record of 2026-11-19)."
   (call "CL-XML-VOCABULARIES/DOM" "ADMIT-NODE" document))
 
 (defparameter *backends*
@@ -91,11 +91,11 @@
                                   (call "FXML" "PARSE" (octets *fixture*)
                                         (call "FXML.RUNE-DOM" "MAKE-DOM-BUILDER"))))))
     ;; (a hand-built s-xml row — a keyword car, a car homed in a package no
-    ;; namespace is registered for — stood here until internal record plan-0382: such a
+    ;; namespace is registered for — stood here until internal record of 2026-11-19: such a
     ;; tree is refused at WRAP-SXML-TREE, its pin test-sxml-refused-names
     ;; in test/xsd/s-xml-emit-tests.lisp)
-    ;; THE FOREIGN ROWS, read as the evaluator holds them (internal record plan-0390,
-    ;; decision 648): since internal record plan-0390 every door by which a foreign tree
+    ;; THE FOREIGN ROWS, read as the evaluator holds them (internal record of 2026-11-19,
+    ;; decision of 2026-11-19): since internal record of 2026-11-19 every door by which a foreign tree
     ;; reaches the evaluator — the resolver, the scheme handler's document
     ;; and collection, the API's context item and variables, XSLT's source
     ;; and stylesheet, XQuery's, the archive package, an extension's answer —
@@ -213,7 +213,7 @@
   (verdict (nav:name node)))
 
 (defun local-name-class (node)
-  "LOCAL-NAME's class for NODE, as derived from NAME (decision 635):
+  "LOCAL-NAME's class for NODE, as derived from NAME (decision of 2026-11-19):
    :DERIVED when NAV:LOCAL-NAME is the string (SYMBOL-NAME NAME);
    :UNNAMED when NODE has no name and LOCAL-NAME is NIL or empty;
    :NOT-DERIVED otherwise, a violation."
@@ -224,7 +224,7 @@
           (t :not-derived))))
 
 (defun namespace-uri-class (node)
-  "NAMESPACE-URI's class for NODE, as derived from NAME (decision 635):
+  "NAMESPACE-URI's class for NODE, as derived from NAME (decision of 2026-11-19):
    :DERIVED when NAV:NAMESPACE-URI is the string (EQNAME:NAME-URI NAME) —
    \"\" for a name in no namespace, and for the unnamed node; :NOT-DERIVED
    otherwise, a violation."
@@ -234,7 +234,7 @@
         :not-derived)))
 
 (defun qualified-name-class (node)
-  "QUALIFIED-NAME's class for NODE (decision 635): EXEMPT from derivation,
+  "QUALIFIED-NAME's class for NODE (decision of 2026-11-19): EXEMPT from derivation,
    since it carries the prefix no expanded name has, and asked only that
    it be a string whose part after the prefix is (SYMBOL-NAME NAME) — \"\"
    for the unnamed node: :EXEMPT then, :NOT-DERIVED otherwise."
@@ -254,7 +254,7 @@
     ("NAME-STORED" . name-stored))
   "(LABEL . FUNCTION): the protocol's four name accessors, and NAME-STORED,
    each a function of a node answering its class: NAME by VERDICT, the
-   string accessors as derived from NAME (decision 635).")
+   string accessors as derived from NAME (decision of 2026-11-19).")
 
 (defun named-nodes (root walk)
   "The nodes of ROOT's document the name accessors are asked of: every node
@@ -325,37 +325,37 @@
   (subsetp classes '(:ok :unnamed :stored :derived :exempt)))
 
 (defparameter *booked*
-  '(;; struck by decision 637 (internal record plan-0381 S2), the engine's own nodes
+  '(;; struck by decision of 2026-11-19 (internal record of 2026-11-19 S2), the engine's own nodes
     ;; storing the symbol where they are made: the namespace axis on every
     ;; row and the namespace-node row (11), the stream's attributes and
     ;; PIs (2), the default attribute (1), the code DOM's elements and
-    ;; attributes (2) — 16 of internal record plan-0370's 29 NAME-STORED bookings
+    ;; attributes (2) — 16 of internal record of 2026-11-18's 29 NAME-STORED bookings
     ;;
-    ;; struck by internal record plan-0390 (decision 648): no evaluator path meets a
+    ;; struck by internal record of 2026-11-19 (decision of 2026-11-19): no evaluator path meets a
     ;; foreign node unconverted, so the cxml-stp, FXML, cxml and HTML5 rows
     ;; read the admitted copy, which stores NAME — their eleven NAME-STORED
-    ;; bookings; struck by internal record plan-0389 R-PI: cxml-stp's processing-instruction
+    ;; bookings; struck by internal record of 2026-11-19 R-PI: cxml-stp's processing-instruction
     ;; QUALIFIED-NAME is its target
     ;;
     ;; s-xml: the attributes EMIT-SEXP writes as strings (the hand-built
-    ;; row's two are struck with the row, internal record plan-0382: refused at the door)
+    ;; row's two are struck with the row, internal record of 2026-11-19: refused at the door)
     (("sxml" "NAME-STORED" :attribute) :interned-per-call :stored))
   "The violations as measured: ((BACKEND ACCESSOR KIND) . CLASSES), one
-   booking a cell. internal record plan-0370 S1 booked 144; decision 635 (internal record plan-0381 S1)
+   booking a cell. internal record of 2026-11-18 S1 booked 144; decision of 2026-11-19 (internal record of 2026-11-19 S1)
    checks LOCAL-NAME and NAMESPACE-URI as derived from NAME and
    QUALIFIED-NAME as exempt, which made 113 of their 114 bookings
    conforming cells and left one, cxml-stp's processing-instruction
-   QUALIFIED-NAME, not what NAME gives; decision 637 (internal record plan-0381 S2) struck
-   the 16 NAME-STORED bookings of the nodes the engine makes; internal record plan-0382
+   QUALIFIED-NAME, not what NAME gives; decision of 2026-11-19 (internal record of 2026-11-19 S2) struck
+   the 16 NAME-STORED bookings of the nodes the engine makes; internal record of 2026-11-19
    refused the hand-built s-xml tree at WRAP-SXML-TREE and struck its row
-   with its last two; internal record plan-0390 struck the foreign DOMs' eleven NAME-STORED
-   bookings (their rows read the admitted copy) and internal record plan-0389 R-PI the
+   with its last two; internal record of 2026-11-19 struck the foreign DOMs' eleven NAME-STORED
+   bookings (their rows read the admitted copy) and internal record of 2026-11-19 R-PI the
    processing-instruction QUALIFIED-NAME. 1: NAME-STORED interned per call
    on the s-xml attributes EMIT-SEXP writes as strings. Two-sided (RUN): a
    cell gone conforming or unobserved, or answering other classes, fails
    as surely as a new violation.")
 
-;;; THE MATCHERS (internal record plan-0385, decision 638): every name test decides by NAME.
+;;; THE MATCHERS (internal record of 2026-11-19, decision of 2026-11-19): every name test decides by NAME.
 ;;; A LIAR — NAV:LOCAL-NAME and NAV:NAMESPACE-URI encapsulated to answer a
 ;;; wrong string for every element and attribute while NAV:NAME tells the
 ;;; truth — and each matcher asked to match a node of the s-xml row (neither
@@ -426,7 +426,7 @@
         (nav:node-test-matches-p d (list :kind-test :attribute (list "d")) :attribute)))
     ("kind test (eval) element()" .
      ,(lambda (r c d) (declare (ignore r d))
-        (plusp (xpath-count "if (. instance of element(Q{urn:internal record plan-0370:p}c)) then 1 else ()" c))))
+        (plusp (xpath-count "if (. instance of element(Q{urn:internal record of 2026-11-18:p}c)) then 1 else ()" c))))
     ("kind test (eval) attribute()" .
      ,(lambda (r c d) (declare (ignore r c))
         (plusp (xpath-count "if (. instance of attribute(d)) then 1 else ()" d))))
@@ -441,7 +441,7 @@
 
 (defun defaulted-attribute-matched-p ()
   "SLICE-MATCHING-ATTRIBUTES' defaulted arm, on the scaffold: a materializer
-   bound to answer one DEFAULT-ATTRIBUTE-NODE Q{urn:internal record plan-0370:p}dflt for an
+   bound to answer one DEFAULT-ATTRIBUTE-NODE Q{urn:internal record of 2026-11-18:p}dflt for an
    element that writes none; true when the walker found it by its name."
   (let* ((root (call "CL-XML-VOCABULARIES/DOM" "DOCUMENT-ELEMENT"
                      (call "CL-XML-VOCABULARIES/DOM" "PARSE-XML" *fixture*)))
@@ -507,9 +507,9 @@
    OBSERVE finds against *BOOKED*: conforming and unbooked passes; violating
    and booked with exactly its classes is BOOKED; anything else fails, a
    booking OBSERVE no longer finds included. Last the matchers
-   (MATCHER-VERDICTS, internal record plan-0385): each must decide by NAME, none booked."
+   (MATCHER-VERDICTS, internal record of 2026-11-19): each must decide by NAME, none booked."
   (let ((pass 0) (fail 0) (booked 0))
-    (format t "~&--- internal record plan-0370 H1: navigator names are namespace-homed symbols ---~%")
+    (format t "~&--- internal record of 2026-11-18 H1: navigator names are namespace-homed symbols ---~%")
     (let* ((protocol (protocol-classes))
            (rows (sort (remove-duplicates (loop for row in *backends* append (getf (rest row) :classes))
                                           :test #'string=)
@@ -541,7 +541,7 @@
         (unless (assoc (first booking) cells :test #'equal)
           (incf fail)
           (format t "  x  ~{~a~^ ~} booked ~s and no longer observed~%" (first booking) (rest booking)))))
-    ;; the matchers decide by NAME (internal record plan-0385): none booked
+    ;; the matchers decide by NAME (internal record of 2026-11-19): none booked
     (dolist (cell (matcher-verdicts))
       (destructuring-bind (label . verdict) cell
         (cond ((member verdict '(:by-name (:symbol)) :test #'equal)

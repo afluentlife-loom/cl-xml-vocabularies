@@ -16,7 +16,7 @@
   (asdf:load-system "cl-xml-vocabularies/dom"))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -187,11 +187,11 @@
       (list (doc "1.0" crlf) (doc "1.0" cr) (doc "1.1" crlf) (doc "1.1" cr)
             ;; NEL and LS in content and an attribute only: in a 1.0
             ;; prolog they are not S, and both parsers refuse — no c14n
-            ;; compared (what internal record plan-0199 S3's falsification found)
+            ;; compared (what internal record of 2026-11-14 S3's falsification found)
             (format nil "<r a='x~ay'>x~ay</r>" nel nel)
             (format nil "<r a='x~ay'>x~ay</r>" ls ls)
             (format nil "<r>x~a~ay</r>" cr crlf))))
-  "internal record plan-0199: XML 1.0 §2.11 line ends — CR LF and a lone CR, in text, in an
+  "internal record of 2026-11-14: XML 1.0 §2.11 line ends — CR LF and a lone CR, in text, in an
    attribute value and as prolog / epilog white space, under 1.0 and 1.1 —
    and a 1.0 NEL and LS, which are no line ends in 1.0. Run by
    CHECK-WELL-FORMEDNESS, CHECK-ENTITY-EXPANSION and CHECK-ENTITY-TREES,
@@ -199,7 +199,7 @@
    the CR, so these probes are what would fail if the oracle read strings
    again. NOT HERE: 1.1's NEL, CR NEL and LS line ends — cxml applies 1.0's
    §2.11 only, so it would be the one in the wrong; the scaffold's 1.1
-   line ends are pinned by xqueryx-tests (X11, internal record plan-0199).")
+   line ends are pinned by xqueryx-tests (X11, internal record of 2026-11-14).")
 
 ;;; ---------------------------------------------------------------
 ;;; DTD internal-subset general entities (§4), against the same
@@ -305,14 +305,14 @@
         (progn (nav:scaffold-emit-events
                 (sb-ext:string-to-octets source :external-format :utf-8) h)
                ;; the c14n is UTF-8 octets: decoded, not one char an octet
-               ;; (internal record plan-0199: a NEL compared as "Â" plus U+0085)
+               ;; (internal record of 2026-11-14: a NEL compared as "Â" plus U+0085)
                (values :accepted (sb-ext:octets-to-string
                                   (coerce (nav:c14n-result h) '(vector (unsigned-byte 8)))
                                   :external-format :utf-8)))
       (error () (values :refused nil)))))
 
 (defun oracle-octets (source)
-  "SOURCE as the UTF-8 octets the cxml oracle reads (internal record plan-0199). cxml's
+  "SOURCE as the UTF-8 octets the cxml oracle reads (internal record of 2026-11-14). cxml's
    parse of a Lisp STRING applies no end-of-line handling (XML 1.0 §2.11):
    a CR LF stays CR LF, so against the scaffold, which reads a string as
    its octets, every line end would be a false difference. Its octet path
@@ -434,7 +434,7 @@
     ;; With an external subset the diagnosis is different, and saying
     ;; which one it is IS the fix — so it is asserted, not assumed. The
     ;; subset one this reader never fetches (http:): a RELATIVE literal with
-    ;; no base is refused by name since internal record plan-0460 (decision 737).
+    ;; no base is refused by name since internal record of 2026-11-22 (decision of 2026-11-22).
     (let ((report (handler-case
                       (progn (nav:scaffold-parse
                               "<!DOCTYPE r SYSTEM \"http://example.invalid/nope.dtd\"><r>&nbsp;</r>")

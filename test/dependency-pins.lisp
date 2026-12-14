@@ -1,10 +1,10 @@
 ;;;; test/dependency-pins.lisp — the gate suite dependency-pins: the loaded
 ;;;; unpublished dependencies are at the commits data/dependency-pins.sexp
-;;;; names (internal record plan-0451, decision 724; internal record plan-0438 R5).
+;;;; names (internal record of 2026-11-22, decision of 2026-11-21; internal record of 2026-11-21 R5).
 ;;;;
 ;;;; WHY. cl-xml-xmlns and heddle are private sibling repositories; nothing
 ;;;; in this tree said which of their commits it is green against, so a gate
-;;;; on another commit said so only by what broke downstream (internal record plan-0438 F5:
+;;;; on another commit said so only by what broke downstream (internal record of 2026-11-21 F5:
 ;;;; qt4-gate's fn-matches-71 and matches-40-010 red on a host whose heddle
 ;;;; predates 97c6e217, with no name of heddle beside them).
 ;;;;
@@ -14,7 +14,7 @@
 ;;;; that repository's commit. Where git reads no commit (the remote gates'
 ;;;; mirror: tools/remote-gate.sh syncs without .git), the commit `sync'
 ;;;; recorded beside the directory, .dependency-head, one 40-hex line
-;;;; (internal record plan-0464, decision 742; internal record plan-0451 R2), is judged instead, the
+;;;; (internal record of 2026-11-22, decision of 2026-11-22; internal record of 2026-11-22 R2), is judged instead, the
 ;;;; message naming the file; such a file that is not one 40-hex line is
 ;;;; refused by name. A directory with neither (a mirror synced before
 ;;;; heads were written; a tarball) is one named SKIP per system, never a
@@ -27,7 +27,7 @@
 ;;;; pin (pass), a stale commit (refused, both named), none (a skip naming
 ;;;; the file), a malformed one (refused by name).
 ;;;;
-;;;; THE QUICKLISP PIN (internal record plan-0661, decision 1125): data/quicklisp-pin.sexp,
+;;;; THE QUICKLISP PIN (internal record of 2026-11-30, decision of 2026-11-29): data/quicklisp-pin.sexp,
 ;;;; the Quicklisp dist and release of every third-party project the gate
 ;;;; needs, read and held against the tree's direct dependencies; the loaded
 ;;;; third-party systems judged by where they came from — a pass when every
@@ -36,16 +36,16 @@
 ;;;; CXV_QUICKLISP_PIN is set), else one named skip; and the judge and
 ;;;; tools/quicklisp-pin.pl remap proving themselves on planted cells.
 ;;;;
-;;;; THE SIBLINGS AND THE GPL BOUNDARY (internal record plan-0660, decision 1150): the pin
+;;;; THE SIBLINGS AND THE GPL BOUNDARY (internal record of 2026-11-30, decision of 2026-11-30): the pin
 ;;;; file names the commit of every unpublished dependency the gate loads —
 ;;;; cl-xmlns-xlink, cl-xmlns-xhtml5, cl-xmlns-mathml, cl-xmlns-svg (renamed
-;;;; from cl-xlink, cl-xhtml5, cl-mathml, cl-svg: decision 1154) and the third-party lwcells
+;;;; from cl-xlink, cl-xhtml5, cl-mathml, cl-svg: decision of 2026-11-30) and the third-party lwcells
 ;;;; beside the engine's two — and each is judged where ASDF finds it (a
 ;;;; named skip where it does not); and no system outside
 ;;;; cl-xml-vocabularies-contrib.asd reaches lwcells (GPLv3+, its author's),
 ;;;; by a walk of the .asd definitions proved first on a planted graph.
 ;;;;
-;;;; SBCL ITSELF (internal record plan-0706, decision 1205): the census of every SBCL name
+;;;; SBCL ITSELF (internal record of 2026-12-02, decision of 2026-12-02): the census of every SBCL name
 ;;;; the trees use (data/sbcl-dependence.sexp, tools/sbcl-dependence.lisp,
 ;;;; docs/sbcl-dependence.md) — the running SBCL's version against its pin,
 ;;;; reported, never failed; every census name resolving in this image, a
@@ -53,7 +53,7 @@
 ;;;; the trees and the document against its rendering
 ;;;; (SBCL-DEPENDENCE-CELLS).
 ;;;;
-;;;; THE BOOTSTRAP (internal record plan-0713, decision 1216): tools/bootstrap.sh run over
+;;;; THE BOOTSTRAP (internal record of 2026-12-02, decision of 2026-12-02): tools/bootstrap.sh run over
 ;;;; planted repositories, and its table, data/published-siblings.txt, held
 ;;;; to the siblings pinned here (BOOTSTRAP-CELLS).
 ;;;;
@@ -69,14 +69,14 @@
 
 (defun required-systems ()
   "The unpublished dependencies the pin file must name: every one the
-   engine's closure reaches (internal record plan-0438 F4, F5)."
+   engine's closure reaches (internal record of 2026-11-21 F4, F5)."
   '("cl-xml-xmlns" "heddle"))
 
 (defun sibling-systems ()
   "The other unpublished dependencies the gate loads, each pinned too
-   (internal record plan-0660 S2): cl-xmlns-xlink, cl-xmlns-xhtml5, cl-xmlns-mathml and
+   (internal record of 2026-11-30 S2): cl-xmlns-xlink, cl-xmlns-xhtml5, cl-xmlns-mathml and
    cl-xmlns-svg (the vocabulary family, renamed together from cl-xlink,
-   cl-xhtml5, cl-mathml and cl-svg: decision 1154, internal record plan-0673) for
+   cl-xhtml5, cl-mathml and cl-svg: decision of 2026-11-30, internal record of 2026-12-01) for
    cl-xml-vocabularies/all, and the third-party lwcells for the contrib
    systems cl-xml-vocabularies-contrib/clos-navigator and /transforms.
    LIVE-VERDICTS judges each as it
@@ -165,7 +165,7 @@
 
 (defun head-file (dir)
   "Where tools/remote-gate.sh `sync' records, beside the mirror of DIR, the
-   commit of the checkout it was shipped from (internal record plan-0464, decision 742)."
+   commit of the checkout it was shipped from (internal record of 2026-11-22, decision of 2026-11-22)."
   (merge-pathnames ".dependency-head" (uiop:ensure-directory-pathname dir)))
 
 (defun recorded-head (dir)
@@ -318,7 +318,7 @@
    JUDGE-DIRECTORY, the path LIVE-VERDICTS takes; (LABEL OK DETAIL) per
    cell. The pin recorded passes, naming the file; a stale commit recorded
    is refused naming heddle and both commits; none is a skip naming the
-   file; a malformed one is refused by name (internal record plan-0464, decision 742)."
+   file; a malformed one is refused by name (internal record of 2026-11-22, decision of 2026-11-22)."
   (let ((dir (merge-pathnames "mirror/heddle/" scratch))
         (pin "97c6e217d6a6d0db0083328d8db89faf89b35f43")
         (stale "4110c1d3f407d9dbbc042fa18132739591c78db8"))
@@ -351,7 +351,7 @@
   "Each system of REQUIRED-SYSTEMS and SIBLING-SYSTEMS as ASDF resolves it
    in this image, judged against PINS: (SYSTEM VERDICT MESSAGE) per system.
    A required system ASDF cannot find is refused by name; a sibling ASDF
-   cannot find is a SKIP by name (internal record plan-0660 S2)."
+   cannot find is a SKIP by name (internal record of 2026-11-30 S2)."
   (loop for system in (append (required-systems) (sibling-systems))
         collect (let* ((found (asdf:find-system system nil))
                        (dir (and found (asdf:system-source-directory found)))
@@ -363,7 +363,7 @@
                         (t (multiple-value-bind (v msg) (judge-directory system pinned dir)
                              (list system v msg)))))))
 
-;;; THE QUICKLISP PIN (internal record plan-0661, decision 1125). README says the
+;;; THE QUICKLISP PIN (internal record of 2026-11-30, decision of 2026-11-29). README says the
 ;;; third-party libraries come from Quicklisp; data/quicklisp-pin.sexp names
 ;;; the dist, its version and the release of every third-party project the
 ;;; gate needs (tools/quicklisp-pin.pl make), and tools/remote-gate.sh's
@@ -476,7 +476,7 @@
    ENVIRONMENT (CXV_QUICKLISP_PIN) non-empty, or a gate mirror holding one of
    LOADED's directories (…/deps/home/… or …/deps/abs/…) with the pin it was
    remapped by beside it, …/deps/quicklisp-pin.sexp (tools/remote-gate.sh
-   sync writes it, internal record plan-0661)."
+   sync writes it, internal record of 2026-11-30)."
   (or (and environment (plusp (length environment)))
       (loop for (nil . dir) in loaded
             for at = (or (search "/deps/home/" dir) (search "/deps/abs/" dir))
@@ -563,7 +563,7 @@
             (put "dist/software/foo-1/foo.asd" "(defsystem \"foo\")")
             (put "dist/software/bar-1/sub/bar.asd" "(defsystem \"bar\")")
             ;; a copy of another project that bar bundles and the dist does not
-            ;; index, as iterate's ext/trivial-backtrace/ (internal record plan-0741 S4)
+            ;; index, as iterate's ext/trivial-backtrace/ (internal record of 2026-12-04 S4)
             (put "dist/software/bar-1/ext/foo/foo.asd" "(defsystem \"foo\")")
             (let* ((fa (put "dist/archives/foo-1.tgz" "foo archive"))
                    (ba (put "dist/archives/bar-1.tgz" "bar archive"))
@@ -604,12 +604,12 @@
                       (and (eql code 1) (search "REFUSING" err) (search "2098-01-01" err)) (list code err))))))))
     (nreverse cells)))
 
-;;; THE GPL BOUNDARY (internal record plan-0660, decision 1150). lwcells is GPLv3+ and its
+;;; THE GPL BOUNDARY (internal record of 2026-11-30, decision of 2026-11-30). lwcells is GPLv3+ and its
 ;;; author's, not this project's; only the contrib systems of
 ;;; cl-xml-vocabularies-contrib.asd may need it, so that the engine and every
 ;;; other system stay free of it. The walk reads the .asd definitions only
 ;;; (FIND-SYSTEM, nothing loaded); the contrib systems are the ones whose
-;;; DEFSYSTEM is in that file's text (until internal record plan-0723 ASDF named
+;;; DEFSYSTEM is in that file's text (until internal record of 2026-12-03 ASDF named
 ;;; cl-xml-vocabularies.asd, which loaded it, as their source file; named
 ;;; cl-xml-vocabularies-contrib/X now, they are that file's own).
 
@@ -676,10 +676,15 @@
    begins cl-xml-vocabularies, after the .asd files at the tree's top and
    one directory down are loaded; CONTRIB are the roots defined in the text
    of the file CONTRIB, CORE all the others. The boundary holds when CORE
-   is empty."
+   is empty. An .asd whose every system is already defined in this image is
+   NOT loaded again: LOAD-ASD redefines a defined system, and ASDF 3.3 then
+   forgets that it was loaded (COMPONENT-LOADED-P answers NIL for the gate's
+   own cl-xml-vocabularies/impl), which misled the suites after this one."
   (let ((top (asdf:system-source-directory :cl-xml-vocabularies)) (roots '()))
     (dolist (a (append (directory (merge-pathnames "*.asd" top)) (directory (merge-pathnames "*/*.asd" top))))
-      (ignore-errors (asdf:load-asd a)))
+      (let ((names (ignore-errors (with-open-file (in a) (defsystem-names-in in)))))
+        (unless (and names (every #'asdf:registered-system names))
+          (ignore-errors (asdf:load-asd a)))))
     (asdf:map-systems (lambda (s) (let ((n (asdf:component-name s)))
                                     (when (eql 0 (search "cl-xml-vocabularies" n)) (push n roots)))))
     (let ((contrib-names (with-open-file (in contrib) (defsystem-names-in in)))
@@ -715,7 +720,7 @@
 
 (defun readme-lwcells-problems (text commit)
   "What README TEXT fails to tell a reader of contrib's lwcells (decision
-   1155, internal record plan-0673): its licence (GPLv3+), where it comes from (its
+   1155, internal record of 2026-12-01): its licence (GPLv3+), where it comes from (its
    author's repository, an https URL ending /lwcells in backquotes) and
    the commit the gate runs against, COMMIT in full. A list of strings, one
    per missing item; NIL when README says all of them."
@@ -731,7 +736,7 @@
     (nreverse problems)))
 
 (defun readme-contrib-cells (pins)
-  "The contrib statement (decision 1155): README.md tells a reader what
+  "The contrib statement (decision of 2026-11-30): README.md tells a reader what
    the contrib systems need — lwcells, GPLv3+, from its author's
    repository, at the commit PINS gives it — proved first on planted
    texts. (LABEL OK DETAIL) per cell."
@@ -752,7 +757,7 @@
 
 (defun readme-first-run-problems (text dist version)
   "What README TEXT fails to tell a stranger's first run about Quicklisp
-   (internal record plan-0684 S1, s1-readme.txt D1-D3): the installer's URL; the install
+   (internal record of 2026-12-01 S1, s1-readme.txt D1-D3): the installer's URL; the install
    naming the pinned dist's distinfo.txt — DIST at VERSION, as
    data/quicklisp-pin.sexp gives them — by :dist-url (a plain install takes
    the newest dist, and the installer's :dist-version forms another URL);
@@ -775,12 +780,12 @@
 (defun third-party-systems ()
   "The pinned systems that are another author's, cloned from their own
    repository and not from this repository's home: lwcells (README's
-   contrib statement, decision 1155). Every other pinned system is a
-   sibling README's first run clones from the home (internal record plan-0691)."
+   contrib statement, decision of 2026-11-30). Every other pinned system is a
+   sibling README's first run clones from the home (internal record of 2026-12-01)."
   '("lwcells"))
 
 (defun readme-clone-names (text)
-  "The system names README TEXT's first run clones (internal record plan-0691, decision
+  "The system names README TEXT's first run clones (internal record of 2026-12-01, decision
    1183): the words of the `for s in ...; do' line after the line that
    reads the home from cl-xml-vocabularies.asd's :homepage. NIL when TEXT
    has no such loop."
@@ -793,7 +798,7 @@
 
 (defun readme-sibling-problems (text expected)
   "What README TEXT's first run fails to say of the unpublished siblings
-   EXPECTED (system names) — decision 1183: each is cloned from the home,
+   EXPECTED (system names) — decision of 2026-12-01: each is cloned from the home,
    by its system's name. The block must read the home from
    cl-xml-vocabularies.asd's :homepage (written there only:
    tools/home-url-scan.sh), clone \"$home/$s\", and its loop name each of
@@ -821,7 +826,7 @@
   "Whether cl-xml-vocabularies.asd says the home README's first run reads:
    its :homepage HOME/cl-xml-vocabularies and its :source-control (:git
    HOME/cl-xml-vocabularies.git), so HOME/NAME is each sibling's repository
-   by decision 1183's naming (internal record plan-0691). A list of strings; NIL when it
+   by decision of 2026-12-01's naming (internal record of 2026-12-01). A list of strings; NIL when it
    does."
   (let* ((system (asdf:find-system :cl-xml-vocabularies))
          (homepage (asdf:system-homepage system))
@@ -837,7 +842,7 @@
     (nreverse problems)))
 
 (defun readme-sibling-cells (pins text)
-  "README's first run clones each sibling (internal record plan-0691, decision 1183): the
+  "README's first run clones each sibling (internal record of 2026-12-01, decision of 2026-12-01): the
    names README TEXT's clone loop gives are the systems PINS
    (data/dependency-pins.sexp) pins less THIRD-PARTY-SYSTEMS, and the .asd
    says the home the loop reads — proved first on planted texts (a wrong
@@ -870,7 +875,7 @@
 
 (defun published-sibling-problems (text expected)
   "What TEXT, data/published-siblings.txt, fails of the form
-   tools/bootstrap.sh reads (internal record plan-0713): a line NAME COMMIT for each of
+   tools/bootstrap.sh reads (internal record of 2026-12-02): a line NAME COMMIT for each of
    EXPECTED (system names) and for nothing else, COMMIT 40 hex digits, every
    other line a comment from column 0. A list of strings; NIL when it
    holds. Whether the commit is published is read by cloning it: the gate
@@ -890,7 +895,7 @@
         (push (format nil "~s is not a sibling data/dependency-pins.sexp pins" n) problems)))))
 
 (defun bootstrap-cells (scratch pins)
-  "tools/bootstrap.sh (internal record plan-0713, decision 1216): its table
+  "tools/bootstrap.sh (internal record of 2026-12-02, decision of 2026-12-02): its table
    (PUBLISHED-SIBLING-PROBLEMS) proved on planted texts and then read
    against PINS' siblings, README running it, and the script itself run, a
    copy of it in the directory SCRATCH beside a planted table and .asd whose
@@ -983,11 +988,11 @@
                 nil)))))))
 
 (defun readme-first-run-cells (pin pins)
-  "README's first run (internal record plan-0684): the install it gives names the dist and
+  "README's first run (internal record of 2026-12-01): the install it gives names the dist and
    version PIN (data/quicklisp-pin.sexp) holds, so a pin moved without
    README is red — proved first on planted texts; then its clone loop names
    the siblings PINS (data/dependency-pins.sexp) pins
-   (README-SIBLING-CELLS, internal record plan-0691). (LABEL OK DETAIL) per cell."
+   (README-SIBLING-CELLS, internal record of 2026-12-01). (LABEL OK DETAIL) per cell."
   (let* ((good (concatenate 'string
                             "curl -O https://beta.quicklisp.org/quicklisp.lisp "
                             "(quicklisp-quickstart:install :dist-url \"http://beta.quicklisp.org/dist/q/1999-01-01/distinfo.txt\") "
@@ -1011,7 +1016,7 @@
           (readme-sibling-cells pins text))))
 
 (defun sbcl-dependence-cells ()
-  "SBCL itself, pinned (internal record plan-0706, decision 1205): the cells of
+  "SBCL itself, pinned (internal record of 2026-12-02, decision of 2026-12-02): the cells of
    tools/sbcl-dependence.lisp, loaded from the tree being gated — the
    running SBCL's version against data/sbcl-dependence.sexp's pin (another
    version a NOTE, never a failure), every census name against this image
@@ -1028,7 +1033,7 @@
                     (format nil "~a did not run: ~a" (namestring tool) c)))))))
 
 (defun dist-readiness-cells ()
-  "What a dist built from this repository indexes (internal record plan-0711, decision
+  "What a dist built from this repository indexes (internal record of 2026-12-02, decision
    1213): the cells of tools/dist-readiness.lisp, loaded from the tree being
    gated — the index reproduction on planted trees, then this tree read as
    Ultralisp's check reads it (each .asd attributed its own systems only,
@@ -1044,15 +1049,85 @@
         (list (list "dist-readiness" :fail
                     (format nil "~a did not run: ~a" (namestring tool) c)))))))
 
+(defun host-rule-report (&optional (stream *standard-output*))
+  "Decision of 2026-12-09's rule, REPORT-ONLY (internal record of 2026-12-09): \"src/ names no SB- package
+   outside the SBCL backend\" (docs/design/ccl-compatibility-layer.md). The
+   ledger the moves work from — per concern, the src/ sites outside
+   src/host/facade.lisp that name an SB- package, and the census names each
+   reaches (SBCL-DEPENDENCE:RULE-LEDGER) — written to STREAM. It never fails:
+   the result is one (KEY :NOTE MESSAGE), its message the totals, counted a
+   pass by RUN, or a :NOTE saying why no ledger was read. When the moves are
+   done the rule becomes a failing cell (a later plan's)."
+  (handler-case
+      (let ((ledger (funcall (find-symbol "RULE-LEDGER" "CL-XML-VOCABULARIES/SBCL-DEPENDENCE")))
+            (sites '()) (files '()) (names '()))
+        (format stream "~&  dependency-pins RULE (report-only, decision of 2026-12-09): src/ sites naming an SB- package outside the SBCL backend, by concern~%")
+        (loop for (nil title concern-sites concern-names concern-files) in ledger
+              do (setf sites (union sites (mapcar #'car concern-sites) :test #'equal)
+                       files (union files concern-files :test #'equal)
+                       names (union names concern-names :test #'equal))
+                 (format stream "~&    ~a: ~d site~:p, ~d name~:p, ~d file~:p~%"
+                         title (length concern-sites) (length concern-names) (length concern-files))
+                 (loop for (site . site-names) in concern-sites
+                       do (format stream "~&      ~a  ~{~a~^ ~}~%" site site-names)))
+        (let ((message (format nil "RULE (report-only, decision of 2026-12-09): ~d src/ site~:p in ~d file~:p name ~d SB- name~:p outside the SBCL backend, in ~d concern~:p"
+                               (length sites) (length files) (length names) (length ledger))))
+          (format stream "~&  dependency-pins ~a~%" message)
+          (list (list "host-rule" :note message))))
+    (error (c)
+      (list (list "host-rule" :note (format nil "RULE (report-only, decision of 2026-12-09): no ledger read: ~a" c))))))
+
+(defun host-alias-cells (scratch)
+  "The implementation layer's one-release alias (internal record of 2026-12-09, decision of 2026-12-09),
+   shipped in 0.1.0 and REMOVED IN 0.2.0 (internal record of 2026-12-14): these cells hold that it
+   is gone. No package is named CL-XML-VOCABULARIES/SBCL (the layer's package
+   no longer answers to it); no package that reaches the layer by the local
+   nickname HOST reaches it by SBCL as well; a file written sbcl:NAME (in an
+   engine package) does not read; ASDF finds no system
+   cl-xml-vocabularies/sbcl. (LABEL OK DETAIL) each."
+  (let* ((host (find-package "CL-XML-VOCABULARIES/HOST"))
+         (usage (and host (find-symbol "DYNAMIC-USAGE" host)))
+         (engine (remove-if-not
+                  (lambda (p)
+                    (let ((*package* p))
+                      (eq usage (ignore-errors (read-from-string "host:dynamic-usage")))))
+                  (list-all-packages)))
+         (stale (remove-if-not
+                 (lambda (p)
+                   (let ((*package* p))
+                     (eq usage (ignore-errors (read-from-string "sbcl:dynamic-usage")))))
+                 engine))
+         (file (merge-pathnames "alias.lisp" scratch))
+         (alias (asdf:find-system "cl-xml-vocabularies/sbcl" nil)))
+    (list
+     (list "host alias removed: no package is named CL-XML-VOCABULARIES/SBCL"
+           (and host (null (find-package "CL-XML-VOCABULARIES/SBCL")))
+           (list host (find-package "CL-XML-VOCABULARIES/SBCL")))
+     (list "host alias removed: no package with the local nickname HOST has SBCL too"
+           (and engine (null stale))
+           (list (length engine) (mapcar #'package-name stale)))
+     (list "host alias removed: a file written sbcl:NAME does not read"
+           (and engine
+                (progn
+                  (with-open-file (s file :direction :output :if-exists :supersede)
+                    (format s "(sbcl:dynamic-usage)~%"))
+                  (with-open-file (s file)
+                    (let ((*package* (first engine)))
+                      (null (ignore-errors (read s) t))))))
+           (list (and engine (package-name (first engine))) (namestring file)))
+     (list "host alias removed: ASDF finds no system cl-xml-vocabularies/sbcl"
+           (null alias)
+           alias))))
+
 (defun run (&key (file (pins-file)) (quicklisp-file (quicklisp-pin-file)) (stream *standard-output*))
   "The gate suite dependency-pins: the judge's own cells (planted verdicts,
    planted pin files, a scratch git repository, planted head files, the
    Quicklisp pin's planted cells, the GPL boundary's planted cells and its
-   walk over this tree: internal record plan-0660), then the pin file FILE read and each
+   walk over this tree: internal record of 2026-11-30), then the pin file FILE read and each
    pinned system's loaded commit judged; then the Quicklisp pin
    QUICKLISP-FILE read (one cell), every in-tree system's direct
    third-party dependency found in it, and the loaded third-party systems
-   judged by PIN-LOAD-VERDICTS (internal record plan-0661). Every problem reading either
+   judged by PIN-LOAD-VERDICTS (internal record of 2026-11-30). Every problem reading either
    file fails by name. Returns (values PASS FAIL SKIP)."
   (let ((pass 0) (fail 0) (skip 0)
         (scratch (uiop:ensure-directory-pathname
@@ -1063,7 +1138,8 @@
          (dolist (c (append (planted-verdict-cells) (planted-file-cells scratch)
                             (scratch-repository-cells scratch) (head-file-cells scratch)
                             (quicklisp-pin-cells scratch) (gpl-boundary-cells)
-                            (bootstrap-cells scratch (read-pins file))))
+                            (bootstrap-cells scratch (read-pins file))
+                            (host-alias-cells scratch)))
            (destructuring-bind (label ok detail) c
              (if ok
                  (incf pass)
@@ -1080,13 +1156,13 @@
                  (:skip (incf skip) (format stream "~&  dependency-pins SKIP ~a~%" message))
                  (:fail (incf fail) (format stream "~&  dependency-pins FAIL ~a~%" message))))
       ;; the contrib statement: README says what lwcells is, where it
-      ;; comes from and at which pinned commit (decision 1155, internal record plan-0673)
+      ;; comes from and at which pinned commit (decision of 2026-11-30, internal record of 2026-12-01)
       (loop for (label ok detail) in (readme-contrib-cells pins)
             do (if ok
                    (incf pass)
                    (progn (incf fail)
                           (format stream "~&  dependency-pins FAIL ~a~%    ~s~%" label detail))))
-      ;; a pin nothing judges is a pin in name only (internal record plan-0660 S2)
+      ;; a pin nothing judges is a pin in name only (internal record of 2026-11-30 S2)
       (loop for (system . nil) in pins
             unless (member system (append (required-systems) (sibling-systems)) :test #'string-equal)
               do (incf fail)
@@ -1098,7 +1174,7 @@
         (format stream "~&  dependency-pins FAIL ~a~%" p))
       (when pin
         (incf pass)
-        ;; README's first run installs Quicklisp at this pin's dist (internal record plan-0684)
+        ;; README's first run installs Quicklisp at this pin's dist (internal record of 2026-12-01)
         (loop for (label ok detail) in (readme-first-run-cells pin (read-pins file))
               do (if ok
                      (incf pass)
@@ -1110,7 +1186,7 @@
                    (:pass (incf pass) (format stream "~&  ~a~%" message))
                    (:skip (incf skip) (format stream "~&  dependency-pins SKIP ~a~%" message))
                    (:fail (incf fail) (format stream "~&  dependency-pins FAIL ~a~%" message))))))
-    ;; SBCL itself (internal record plan-0706): the version line always printed, a NOTE
+    ;; SBCL itself (internal record of 2026-12-02): the version line always printed, a NOTE
     ;; counted a pass, a failure naming the files that read the name
     (loop for (key verdict message) in (sbcl-dependence-cells)
           do (ecase verdict
@@ -1119,7 +1195,10 @@
                (:note (incf pass) (format stream "~&  dependency-pins NOTE ~a~%" message))
                (:skip (incf skip) (format stream "~&  dependency-pins SKIP ~a~%" message))
                (:fail (incf fail) (format stream "~&  dependency-pins FAIL ~a~%" message))))
-    ;; what a dist indexes (internal record plan-0711): the index line always printed
+    ;; decision of 2026-12-09's rule, report-only (internal record of 2026-12-09): the ledger printed,
+    ;; one NOTE counted a pass, never a failure
+    (incf pass (length (host-rule-report stream)))
+    ;; what a dist indexes (internal record of 2026-12-02): the index line always printed
     (loop for (key verdict message) in (dist-readiness-cells)
           do (ecase verdict
                (:pass (incf pass)

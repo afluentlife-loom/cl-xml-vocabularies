@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0982">
+  <description>internal record of 2026-12-09's text-derived cells (4 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0982-feg-adjacent-RDF" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group">
+    <description>internal record of 2026-12-09 pins, for-each-group group-adjacent RDF: 14.1, an item joins its preceding item's group when its key is the same as that item's: D eq R joins; F ne D (its preceding item) starts a group, though F eq R, the initial item; cl=meets</description>
+    <created by="plan-0982" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0982-feg-adjacent-RDF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[2][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0982-feg-adjacent-RFD" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group">
+    <description>internal record of 2026-12-09 pins, for-each-group group-adjacent RFD: 14.1, an item joins its preceding item's group when its key is the same as that item's: F eq R joins; D ne F (its preceding item) starts a group, though D eq R, the initial item; cl=meets</description>
+    <created by="plan-0982" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0982-feg-adjacent-RFD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[2][1]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0982-feg-adjacent-DRF" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group">
+    <description>internal record of 2026-12-09 pins, for-each-group group-adjacent DRF: 14.1, an item joins its preceding item's group when its key is the same as that item's: R eq D joins; F eq R (its preceding item) joins, though F ne D, the initial item; cl=meets</description>
+    <created by="plan-0982" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0982-feg-adjacent-DRF.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[3]</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-0982-feg-adjacent-FRD" ccx:spec-anchor="spec:xslt-30#xsl-for-each-group">
+    <description>internal record of 2026-12-09 pins, for-each-group group-adjacent FRD: 14.1, an item joins its preceding item's group when its key is the same as that item's: R eq F joins; D eq R (its preceding item) joins, though D ne F, the initial item; cl=meets</description>
+    <created by="plan-0982" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0982-feg-adjacent-FRD.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>[3]</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

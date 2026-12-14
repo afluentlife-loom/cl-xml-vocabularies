@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The engine's frames as a hierarchy of control LEVELS, fastest to slowest (decision of 2026-12-12).
+     Written by hand by a design round, from the code and its instruments: a REFERENCE, set from
+     the design level, that place-levels.xsl stamps onto a map found from evidence. Grammar:
+     tools/perception/map.rnc (levels).
+
+     CYCLE is how often the level compares what it perceives with its reference. WINDOW, where it
+     differs, is how much history one comparison reads. EVIDENCE says where the cycle came from:
+     measured (internal record of 2026-12-12's cadence.lisp over three XSLT workloads, a cold image on an M5), read (a
+     ledger, the landing reports, the register) or estimated (from the code). SET-BY names the
+     level that sets this level's references. A frame's REFERENCE is READ when the level below
+     reads it at every cycle, FOLDED when it is consumed into the code or the structure below, so
+     that changing it means rebuilding that level. ROLE lists the specials census's roles
+     (tools/specials-census.lisp) whose variables are set at this level; ALSO marks a role the
+     census itself says moves to another level with the circumstance.
+
+     CADENCE ONLY (decision of 2026-12-12, a later design round): finality was on this ladder as a
+     reference the trajectory set for itself. It is a promise to others, which is a matter of
+     orientation (autic or alloic: map.rnc), not of cadence. The trajectory keeps only the window
+     over which reliance is seen to hold, as evidence; the promise is made from the design level. -->
+<levels xmlns="urn:cl-xml-vocabularies:subsystem-map" version="0.3">
+  <level n="0" name="step" cycle="one evaluation step, about 165 ns; one ledger ask every 8 to 30 microseconds"
+         evidence="measured" set-by="evaluation">
+    <frame name="step budget" where="src/dom/engine-scope.lisp:645 meter-step; :627 %meter-check" reference="read" set-by="evaluation">The quota's steps, counted down exactly.</frame>
+    <frame name="quota ledger" where="src/dom/engine-scope.lisp:677 %meter-ask" reference="read" set-by="evaluation">A verdict on the text: the bytes the text asks for against the quota's ceiling, whatever the headroom (decision of 2026-11-22). A bound, not a loop.</frame>
+    <frame name="stack ceiling and reserve" where="src/dom/engine-scope.lisp:635 %meter-check; :426 *recursion-stack-reserve*" reference="read" set-by="image">The quota's stack bytes, read at every step when set; the reserve below every bounded recursion.</frame>
+  </level>
+  <level n="1" name="window" cycle="every 1,024 steps (256 while the image is tight), about 160 microseconds"
+         evidence="measured" set-by="collection">
+    <frame name="deadline" where="src/dom/engine-scope.lisp:601 %meter-window-spent" reference="read" set-by="evaluation">The quota's deadline, read at a window's end. Most evaluations (median 9 to 89 microseconds) end before their first window.</frame>
+    <frame name="window size" where="src/dom/engine-scope.lisp:370 +meter-check-every+; :622 %meter-window-spent" reference="read" set-by="collection">How often the meter looks: 1,024 steps, 256 while the host guard reads the image as tight.</frame>
+    <frame name="deadline moved for a collection" where="src/dom/engine-scope.lisp:572 %meter-extend-deadline; :585 %host-guard-window" reference="read" set-by="collection">The guard moves a deadline later by the time its own collection took: the host's cost, not the evaluation's (decision of 2026-11-24). A widening, automatic, from above.</frame>
+  </level>
+  <level n="2" name="evaluation" cycle="one armed evaluation: median 9 to 89 microseconds, 90th percentile 0.15 to 1.5 ms"
+         evidence="measured" set-by="image">
+    <frame name="the host's quota" where="src/dom/engine-scope.lisp:161 with-evaluation-quota; :104 *evaluation-quota*" reference="read" set-by="image">The host binds the limits each evaluation runs under.</frame>
+    <frame name="admission" where="src/dom/engine-scope.lisp:336 %host-guard-admit" reference="read" set-by="collection">A new arming past the refuse line is refused.</frame>
+    <frame name="engine scope" where="src/dom/engine-scope.lisp:811 call-with-engine-scope" reference="read" set-by="image">Every scope special fresh per request: isolation.</frame>
+    <role name="context-field" also="compilation"/>
+    <role name="transform-state"/>
+    <role name="analysis-state" also="compilation"/>
+  </level>
+  <level n="3" name="compilation" cycle="one stylesheet compiled: median 0.14 to 1.2 ms; once per stylesheet per image, or inside an evaluation (fn:transform)"
+         evidence="measured" set-by="image">
+    <frame name="static parameters" where="src/xslt/static-exclusion.lisp:356 static-parameter-bindings" reference="read" set-by="image">Values set between compilations, by whoever compiles; read as variables while running.</frame>
+    <frame name="use-when" where="src/xslt/static-exclusion.lisp:824 apply-static-exclusions" reference="folded" set-by="image">A static value that removes instructions: consumed into the compiled stylesheet.</frame>
+    <frame name="the fold's budget" where="src/dom/engine-scope.lisp:503 compile-time-meter; :153 make-evaluation-quota (fold-steps 100,000)" reference="read" set-by="evaluation">A compilation's own step budget, from the quota in force; a nested compilation spends the outer evaluation's budget too.</frame>
+    <role name="compile-time"/>
+    <role name="compile-time-only"/>
+    <role name="analysis"/>
+  </level>
+  <level n="4" name="collection" cycle="one collection per 154 MiB allocated: every 135 to 253 ms"
+         evidence="measured" set-by="image">
+    <frame name="host guard" where="src/dom/engine-scope.lisp:292 host-guard-after-gc; :301 %host-tight-p" reference="read" set-by="image">The image's level after a collection, against the refuse and hard lines. Its perception refreshes per collection; its comparison runs at every window.</frame>
+    <frame name="refuse and hard lines" where="src/dom/engine-scope.lisp:240 *host-refuse-line*; :245 *host-hard-line*; :250 host-refuse-line" reference="read" set-by="image">Set by the host, or derived from the image's heap: 1,459 MiB of 3,072.</frame>
+  </level>
+  <level n="5" name="image" cycle="one image's life: a gate child for one suite, a 13 to 74 minute gate, a warm image for hours"
+         evidence="read" set-by="build">
+    <frame name="heap size" where="tools/play-worktree.sh (--dynamic-space-size 3072); tools/land.sh:178" reference="folded" set-by="build">Fixed when the image starts.</frame>
+    <frame name="host pool" where="src/dom/engine-scope.lisp:864 make-host-pool" reference="read" set-by="build">Admission across the image's evaluations.</frame>
+    <frame name="children under the gate" where="tools/verify-everything.lisp:1374 run-suite-in-child-retrying" reference="read" set-by="build">A suite dies in a child; the parent retries and goes on.</frame>
+    <role name="configuration" also="build"/>
+    <role name="extension-seam"/>
+    <role name="memo"/>
+    <role name="debug-hook"/>
+  </level>
+  <level n="6" name="build" cycle="one build of the system: 17 to 67 s cold, at every edit or commit"
+         evidence="read" set-by="landing">
+    <frame name="the gate's heap floor" where="tools/verify-everything.lisp:137 +minimum-qt3-heap-mb+" reference="folded" set-by="design">The gate refuses in one second under 3,072 MB.</frame>
+    <frame name="constants and declarations" where="DEFCONSTANT, DECLAIM across src/" reference="folded" set-by="design">Consumed into the callers when they compile.</frame>
+    <frame name="development and release images" where="CLAUDE.md, warm-image hazards; decisions 658, 665, 666, 685" reference="folded" set-by="design">A define-record slot change loads warm in development; a release image restarts.</frame>
+    <role name="registration"/>
+    <role name="declared-table"/>
+  </level>
+  <level n="7" name="landing" cycle="one gate and landing: landings every 3.2 hours (median of six gaps, 1.6 to 8.7 h); the landing gate 13 minutes, the full gate 73 to 74"
+         evidence="read" set-by="design">
+    <frame name="tighten-only references" where="src/compilation-report/reference.lisp:109 load-reference; :75 check-tightens" reference="read" set-by="design">A child limit looser than its parent's does not load (decision of 2026-12-11). A rule on every edge between two references, applied when a reference loads.</frame>
+    <frame name="the landing's compilation report" where="tools/land.sh:169" reference="read" set-by="design">Written per landing, beside the gate ledger.</frame>
+    <frame name="ratchets" where="tools/crap.lisp (cc-ratchet: the suite says TIGHTEN and the entry is lowered); tools/perf-ratchet.lisp (baselines lowered)" reference="read" set-by="landing">A ceiling lowered from the level's own observation: tighten only, by an act at the landing.</frame>
+    <frame name="the map's doors" where="docs/investigations/plan-1066/instruments/find-map.lisp (public, private)" reference="read" set-by="landing">Found per build from the mention graph.</frame>
+  </level>
+  <level n="8" name="trajectory" cycle="per landing" window="5 landings (about 16 hours) for stable reliance; 90 days for a record type"
+         evidence="read" set-by="design">
+    <frame name="stable reliance" where="docs/investigations/plan-1066/instruments/find-map.lisp:225 earned-final" reference="read" set-by="design">A public door is stable when its outside callers held over the last 5 commits. Evidence for a promise, recomputed every run in both directions; the window (N = 5) is set from the design level, and the promise itself is not on this ladder.</frame>
+    <frame name="type hardening" where="docs/rules.md:205; CLAUDE.md, new types start as defclass" reference="folded" set-by="design">A record type becomes a defstruct after 90 stable days and a measured need, in a plan of its own.</frame>
+  </level>
+  <level n="9" name="design" cycle="design rounds every 1 to 3 hours on this thread; 13 to 27 reference-level decisions a day; a given reference unchanged for days"
+         evidence="read" set-by="design">
+    <frame name="the maintainer's decisions" where="docs/decisions/register.xml (kind reference-level)" reference="read" set-by="design">The rules and references of every level below.</frame>
+  </level>
+  <reorganisation cycle="when an error persists, or when the maintainer explores">Changing the programme's architecture: which loops exist and how they connect (the compilation report, the visibility map, the slice, where the map lives). Made by the same person as the design level's references and at the same pace, but a different act: it rebuilds levels rather than setting their references. Powers calls this reorganisation, and keeps it outside the hierarchy.</reorganisation>
+</levels>

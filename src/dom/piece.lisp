@@ -49,7 +49,7 @@
 (defvar *pd-empty-eql-table* (make-hash-table :test 'eql))
 (defvar *pd-empty-equal-table* (make-hash-table :test 'equal))
 
-;;; Two COLUMNS take the same shape (internal record plan-0511, decision 836): CARDS,
+;;; Two COLUMNS take the same shape (internal record of 2026-11-25, decision of 2026-11-24): CARDS,
 ;;; written only by an edit, and TYPE-NAMES, written only by a validator,
 ;;; which every fresh document allocated and almost none writes (176 bytes
 ;;; of a parentless constructed node's 2.7 KB). Each starts as a shared,
@@ -82,7 +82,7 @@
   ;; What a TOP-LEVEL node (a record whose parent is record 0) answers
   ;; as its parent, other than record 0 itself, which is NIL here. ONE
   ;; slot for two states that never meet, so that PARENT-NODE pays one
-  ;; read at record 0 for a document that is neither (internal record plan-0566), as it
+  ;; read at record 0 for a document that is neither (internal record of 2026-11-26), as it
   ;; did before the mount:
   ;;   :DETACHED  record 0 is a CONTAINER, not a document node the
   ;;     top-level nodes belong to: a sequence constructor evaluated under
@@ -93,7 +93,7 @@
   ;;     itself, `..` is empty and XSLT 3.0 §5.5.3's child-or-top rule
   ;;     applies (XSLT30TS match-215/233/274/275). Set by the sink
   ;;     (PD-DETACHED-TOP-P), never by a parse. 2026-09-05.
-  ;;   a NODE  the node this document is MOUNTED at (internal record plan-0556, decision
+  ;;   a NODE  the node this document is MOUNTED at (internal record of 2026-11-26, decision
   ;;     918): a lazy assembly's part, built alone, answers as though it
   ;;     stood where its xi:include stands in the assembly's skeleton —
   ;;     PARENT-NODE of a record whose parent is the document is the
@@ -105,7 +105,7 @@
   ;; The edit operations this document has taken, counted by
   ;; PD-CHECK-EDIT, the door every one passes (mutation.lisp) — content
   ;; repoints included, which PD-EDITED-P cannot see, and exact for a
-  ;; document a builder made, whose NURSERY-START stays 0 (internal record plan-0556: a
+  ;; document a builder made, whose NURSERY-START stays 0 (internal record of 2026-11-26: a
   ;; lazy assembly writes out an edited part before evicting it).
   (edits 0 :type fixnum)
   ;; Buffer 0 is the fresh-bytes buffer; others are registered from
@@ -123,7 +123,7 @@
             (setf (aref v 0) nil)
             v))
   (qname-ids *pd-empty-equal-table*)
-  ;; PD-INTERN-NAME's DIRECT-MAPPED CACHE (internal record plan-0669, decision 1146): NIL
+  ;; PD-INTERN-NAME's DIRECT-MAPPED CACHE (internal record of 2026-11-30, decision of 2026-11-30): NIL
   ;; until the first name, then +PD-NAME-CACHE-SLOTS+ fixnum ids (0 empty),
   ;; a slot chosen by cheap features of the local name and verified against
   ;; the id's own QNAMES entry — the model %INTERN-NAME-SLICE's. A copy
@@ -157,10 +157,18 @@
   ;; (modulo late attributes, which ride a side table).
   (kinds (make-array 0 :element-type '(unsigned-byte 8)
                        :adjustable t :fill-pointer 0))
-  (parents (make-i32) :type i32vec)
-  (next-siblings (make-i32) :type i32vec)
-  (first-children (make-i32) :type i32vec)
-  (attr-counts (make-i32) :type i32vec)
+  ;; the record-index columns: RECORD-INDEX's width (internal record of 2026-12-08)
+  (parents (make-record-index-column) :type record-index-vector)
+  (next-siblings (make-record-index-column) :type record-index-vector)
+  ;; STORED here, though the parsed scaffold derives its first child
+  ;; (SD-FIRST-CHILD; internal record of 2026-12-08, decision of 2026-12-08): a piece record's first
+  ;; child is not always the record after its attributes. A late attribute
+  ;; (PB-ADD-ATTRIBUTE after children) and a nursery record arrive out of
+  ;; order, and mutation (mutation.lisp) relinks children in place, so
+  ;; i + 1 + attr-count names no child. Every PD-FIRST-CHILDREN read reads
+  ;; this column.
+  (first-children (make-record-index-column) :type record-index-vector)
+  (attr-counts (make-record-index-column) :type record-index-vector)
   (name-ids (make-i32) :type i32vec)
   (content-buffers (make-i32) :type i32vec)
   (content-offs (make-i32) :type i32vec)
@@ -175,7 +183,7 @@
   ;; walk backwards into base indices), and is what pd-run-dirty-p
   ;; needs for its own correctness. The document record (kind 0) is not
   ;; in the column: its run is always [0, record-count) — see pd-run-end.
-  (run-ends (make-i32) :type i32vec)
+  (run-ends (make-record-index-column) :type record-index-vector)
   ;; xmlns declarations, only where made: record → alist in
   ;; declaration order, updated in place (LAST wins per prefix).
   (ns-declarations *pd-empty-eql-table*)
@@ -236,7 +244,7 @@
   (tombstones 0 :type fixnum))
 
 ;;; The two states of the TOP slot under the names their readers and
-;;; writers use (internal record plan-0566): a detached top and a mount never meet — a lazy
+;;; writers use (internal record of 2026-11-26): a detached top and a mount never meet — a lazy
 ;;; assembly's part is built as a document, never by the sequence sink.
 (declaim (inline pd-detached-top-p (setf pd-detached-top-p) pd-mount))
 
@@ -327,6 +335,10 @@
 (defun pd-add-record (doc kind &key (parent -1) (name-id 0)
                                     (content-buffer 0) (content-off 0)
                                     (content-len 0))
+  ;; the record limit's door (internal record of 2026-12-07): one compare a record — LENGTH, as
+  ;; a light document's columns have no fill pointer
+  (when (>= (length (pd-kinds doc)) *in-memory-tree-record-limit*)
+    (refuse-past-in-memory-tree-limit :constructed))
   ;; a light document's columns are held at their length (PD-MAKE-LIGHT)
   (unless (array-has-fill-pointer-p (pd-parents doc))
     (%pd-release-records doc))
@@ -381,7 +393,7 @@
    of the tree its document record included, and the document itself, the
    tree's identity. NIL for a node of any other tree, or of one made at or
    before SINCE. Constant time: one predicate, one comparison, a fill
-   pointer. Asked by fn:generate's byte estimate (internal record plan-0092 S1), which
+   pointer. Asked by fn:generate's byte estimate (internal record of 2026-11-06 S1), which
    charges a tree its own $step built by its size and an existing tree as
    a reference."
   (when (piece-node-p node)
@@ -460,6 +472,8 @@
   (let ((cards (pd-ensure-cards doc))
         (pos (pd-card-position doc index)))
     (unless (and (< pos (fill-pointer cards)) (= (aref cards pos) index))
+      ;; an open edit set takes it out again on rollback (internal record of 2026-12-05)
+      (when *edit-set* (%journal-card doc cards pos))
       (vector-push-extend index cards)
       (loop for k downfrom (1- (fill-pointer cards)) above pos
             do (setf (aref cards k) (aref cards (1- k))))
@@ -521,7 +535,7 @@
    code paths would be two entries.
 
    A NAME ALREADY SEEN is answered by DOC's direct-mapped NAME-CACHE
-   (internal record plan-0669, decision 1146; %INTERN-NAME-SLICE's model): one slot, chosen
+   (internal record of 2026-11-30, decision of 2026-11-30; %INTERN-NAME-SLICE's model): one slot, chosen
    by the local name's length and end characters and the URI's length,
    holding an id checked against that id's own QNAMES entry — EQ first, so
    a literal result element or attribute, whose name strings are the
@@ -595,9 +609,9 @@
 (defun pd-make-light (doc)
   "DOC, a finished tree, made LIGHT: only what its records need, its
    columns and name table made growable again on their first write
-   (decision 836, internal record plan-0511). For the tree a constructor builds for a
+   (decision of 2026-11-24, internal record of 2026-11-25). For the tree a constructor builds for a
    parentless node (XQuery 3.1 §3.9: `C has no parent'), which a fresh
-   builder made a document of its own: measured (internal record plan-0511 S1), 2.2 to 2.9
+   builder made a document of its own: measured (internal record of 2026-11-25 S1), 2.2 to 2.9
    KB beside one node, against 67 to 148 bytes for the same node as a
    tree's child — nine record columns of an array header and eight entries
    each, a name table of one name, and their kin. Held: the record columns
@@ -622,12 +636,12 @@
    (values offset length).
 
    ONE REPLACE into the buffer's simple data vector, the buffer grown first
-   to at least twice its size when the bytes do not fit (internal record plan-0636 R2,
-   decision 1072). Until then every byte was a VECTOR-PUSH-EXTEND: the
+   to at least twice its size when the bytes do not fit (internal record of 2026-11-29 R2,
+   decision of 2026-11-29). Until then every byte was a VECTOR-PUSH-EXTEND: the
    text an fn:unparsed-text result builds went through here a byte at a
    time, 64% to 73% of XT-Speedo's regex-replace and regex-analyze
-   transforms (internal record plan-0621 F2). The same bytes at the same offset."
-  (let* ((bytes (sb-ext:string-to-octets string :external-format :utf-8))
+   transforms (internal record of 2026-11-29 F2). The same bytes at the same offset."
+  (let* ((bytes (cl-xml-vocabularies/text:encode-string string))
          (buffer (aref (pd-buffers doc) 0))
          (offset (fill-pointer buffer))
          (end (+ offset (length bytes))))
@@ -635,7 +649,7 @@
     (when (< (array-dimension buffer 0) end)
       (adjust-array buffer (max end (* 2 (array-dimension buffer 0)))))
     (setf (fill-pointer buffer) end)
-    (sb-kernel:with-array-data ((data buffer) (start) (data-end))
+    (host:with-array-data ((data buffer) (start) (data-end))
       (declare (ignore data-end) (type octets data))
       (replace data bytes :start1 (+ start offset)))
     (values offset (length bytes))))
@@ -696,9 +710,8 @@
                                         (aref (pd-content-buffers doc) i)))
                           (off (aref (pd-content-offs doc) i)))
                       (or (%utf8-slice-string buffer off (+ off len))
-                          (sb-ext:octets-to-string
-                           buffer :start off :end (+ off len)
-                           :external-format :utf-8)))))))))
+                          (cl-xml-vocabularies/text:decode-octets
+                           buffer :start off :end (+ off len))))))))))
 
 (defun pn-subtree-end (node)
   "The end of NODE's record run, O(1) from the run-ends column. Was a
@@ -725,22 +738,22 @@
 
 (defmethod name ((n piece-node)) (pn-name-symbol n))
 
-;;; THE ONE NAME MATCHER (internal record plan-0385, decision 638): NAMED-NODE-P below.
+;;; THE ONE NAME MATCHER (internal record of 2026-11-19, decision of 2026-11-19): NAMED-NODE-P below.
 (declaim (inline node-name-symbol named-node-p))
 
 (defun node-name-symbol (node)
-  "NODE's NAME, the expanded name as its symbol (decision 635): one SVREF
+  "NODE's NAME, the expanded name as its symbol (decision of 2026-11-19): one SVREF
    on a slice or a piece, the backend's NAME method otherwise. The
    accessor NAMED-NODE-P reads; the slice and piece arms are NAME's own
    methods inlined (1.37 times faster than the generic over 80,000
-   elements, internal record plan-0385 S1), not a second rule."
+   elements, internal record of 2026-11-19 S1), not a second rule."
   (cond ((slice-node-p node) (sn-name-symbol node))
         ((piece-node-p node) (pn-name-symbol node))
         (t (name node))))
 
 (defun named-node-p (node symbol principal-type)
   "Is NODE of PRINCIPAL-TYPE and named SYMBOL? THE ONE NAME MATCHER
-   (internal record plan-0385, decision 638): a name test is the node of the principal node
+   (internal record of 2026-11-19, decision of 2026-11-19): a name test is the node of the principal node
    kind whose expanded QName equals the test's (XPath 3.1 §3.3.2.2), and
    NAME is the expanded QName, so the test is EQ on NAME against the symbol
    SLICE-NAME-TEST-SYMBOL resolves once a test. APPLY-STEP,
@@ -748,12 +761,12 @@
    kind-test name rule ask it, and the stream fold compares the same symbol
    on its events.
 
-   Until internal record plan-0385 four of those carried their own slice / piece / string
+   Until internal record of 2026-11-19 four of those carried their own slice / piece / string
    dispatch, whose string arm compared LOCAL-NAME and a memoised
    NAMESPACE-URI because some backend's NAME was interned per call (phase
    C, 2026-08-23: 4 ms against the string path's 1 ms over 80,000 STP
-   elements). Every tree the evaluator holds stores NAME now (internal record plan-0381,
-   internal record plan-0390), where NAME and EQ measured under the string path (internal record plan-0385
+   elements). Every tree the evaluator holds stores NAME now (internal record of 2026-11-19,
+   internal record of 2026-11-19), where NAME and EQ measured under the string path (internal record of 2026-11-19
    S1); only a raw foreign tree, which no evaluator door passes, still pays
    an INTERN per call, and still answers the right name."
   (and (eq (node-type node) principal-type)
@@ -776,25 +789,25 @@
          (p (aref (pd-parents doc) (pn-live-index n))))
     (cond ((= p -1) nil)
           ((/= p 0) (piece-node-at doc p))
-          ;; ONE read at record 0 for both states (internal record plan-0566): NIL, the
+          ;; ONE read at record 0 for both states (internal record of 2026-11-26): NIL, the
           ;; document node is the parent.
           (t (let ((top (pd-top doc)))
                (cond ((null top) (piece-node-at doc 0))
                      ;; A detached top: record 0 is a container, not a parent.
                      ((eq top :detached) nil)
-                     ;; A MOUNTED part (internal record plan-0556): its top-level nodes stand
+                     ;; A MOUNTED part (internal record of 2026-11-26): its top-level nodes stand
                      ;; where the include stands, so their parent is the
                      ;; include's.
                      (t (parent-node top))))))))
 
 (defun mount-piece-document (document node)
   "Mount DOCUMENT (a piece node; its document is meant) at NODE, a node of
-   another tree — a lazy assembly's part at its xi:include (internal record plan-0556,
-   decision 918): from then on its top-level nodes answer NODE's parent as
+   another tree — a lazy assembly's part at its xi:include (internal record of 2026-11-26,
+   decision of 2026-11-25): from then on its top-level nodes answer NODE's parent as
    theirs and sort where NODE stands (%MOUNTED-ORDER). NIL unmounts.
    Returns DOCUMENT. A document with a detached top is refused: its
    top-level nodes have no parent to answer, and the two states share the
-   TOP slot (internal record plan-0566). *MOUNTED-DOCUMENTS* counts the mounts made and not
+   TOP slot (internal record of 2026-11-26). *MOUNTED-DOCUMENTS* counts the mounts made and not
    unmounted, the guard DOCUMENT-ORDER-INDEX consults the mount behind."
   (let* ((doc (pn-document document))
          (was (pd-mount doc)))
@@ -815,7 +828,7 @@
    answers for a piece node through this one call, compiled where the
    record's accessors are inline, so the cross-tree order reads the mount
    beside the creation order it already reads, behind the test it already
-   makes (internal record plan-0566)."
+   makes (internal record of 2026-11-26)."
   (let ((doc (pn-document node)))
     (values (pd-creation-order doc) (pd-mount doc))))
 
@@ -828,9 +841,9 @@
   "The bytes VECTOR holds: itself, and for an array with a fill pointer or
    adjustable its storage vector too."
   (if (typep vector '(simple-array * (*)))
-      (sb-ext:primitive-object-size vector)
-      (+ (sb-ext:primitive-object-size vector)
-         (sb-ext:primitive-object-size (sb-kernel:%array-data vector)))))
+      (host:primitive-object-size vector)
+      (+ (host:primitive-object-size vector)
+         (host:primitive-object-size (host:%array-data vector)))))
 
 (defun %cached-string-bytes (buffer start end)
   "The most bytes the string a record of content BUFFER[START, END) decodes
@@ -844,17 +857,17 @@
 
 (defun piece-document-bytes (document)
   "(values HELD BOUND) for DOCUMENT's piece document, from its own columns
-   and never from the heap (internal record plan-0556, decision 921): HELD the bytes its
+   and never from the heap (internal record of 2026-11-26, decision of 2026-11-25): HELD the bytes its
    record columns, names and content buffers occupy — a buffer it shares
    with the scaffold it was copied from counted whole, as it keeps it
    alive — and BOUND those plus the most that navigating it can add, which
-   internal record plan-0556 S1 measured as all of what queries leave on a document (99.8%
+   internal record of 2026-11-26 S1 measured as all of what queries leave on a document (99.8%
    of the growth): one wrapper a record (PIECE-NODE-AT) and one cached
    string a record with content. Both a function of the records alone, so
    two lives of the same records answer the same."
   (let* ((doc (pn-document document))
          (records (pd-record-count doc))
-         (held (+ (sb-ext:primitive-object-size doc)
+         (held (+ (host:primitive-object-size doc)
                   (reduce #'+ (list (pd-kinds doc) (pd-parents doc) (pd-next-siblings doc)
                                     (pd-first-children doc) (pd-attr-counts doc) (pd-name-ids doc)
                                     (pd-content-buffers doc) (pd-content-offs doc)
@@ -864,7 +877,7 @@
                           :key #'%storage-bytes)
                   (loop for buffer across (pd-buffers doc) sum (%storage-bytes buffer))
                   (if (pd-type-ids doc) (%storage-bytes (pd-type-ids doc)) 0)))
-         (wrapper (sb-ext:primitive-object-size (piece-node-at doc 0)))
+         (wrapper (host:primitive-object-size (piece-node-at doc 0)))
          (strings (loop for i below records
                         for len = (aref (pd-content-lens doc) i)
                         when (plusp len)
@@ -876,6 +889,8 @@
 (defmethod child-nodes ((n piece-node))
   (let ((doc (pn-document n))
         (out '()))
+    ;; the STORED first child: a piece document keeps its column, as the
+    ;; parsed scaffold no longer does (PIECE-DOCUMENT's FIRST-CHILDREN, internal record of 2026-12-08)
     (loop for c = (aref (pd-first-children doc) (pn-live-index n))
             then (aref (pd-next-siblings doc) c)
           while (/= c -1)
@@ -885,7 +900,7 @@
 (defun pn-attributes (n)
   "The attribute nodes the piece document records for N: its ATTRIBUTES
    method, and what the tree serializer reads of a document no schema typed
-   (%PIECE-ATTRIBUTES; internal record plan-0704 R6)."
+   (%PIECE-ATTRIBUTES; internal record of 2026-12-02 R6)."
   (let* ((doc (pn-document n)) (i (pn-live-index n))
          (count (aref (pd-attr-counts doc) i))
          (late (gethash i (pd-late-attributes doc))))
@@ -933,7 +948,7 @@
 (defun pn-text-chars (node)
   "The characters NODE's string value copies (an element's or a document's
    descendant text), counted as STRING-VALUE walks them — what it asks the
-   ledger for (internal record plan-0470)."
+   ledger for (internal record of 2026-11-22)."
   (let ((doc (pn-document node)) (i (pn-live-index node)))
     (if (pd-run-dirty-index-p doc i)
         (labels ((by-links (index)
@@ -958,7 +973,7 @@
         ;; Spec §4.3: the index scan is valid exactly while the run is
         ;; contiguous. A dirty run link-walks instead — the fast path
         ;; degrades PER SUBTREE, not per document. The copy asked for first
-        ;; (internal record plan-0470; the port's `a node's string value').
+        ;; (internal record of 2026-11-22; the port's `a node's string value').
         (with-output-to-string (out)
           (meter-ask (* 4 (pn-text-chars n)) "a node's string value")
           (if (pd-run-dirty-index-p doc i)
@@ -978,6 +993,22 @@
           while (/= c -1)
           when (= (aref (pd-kinds doc) c) 1)
             return (piece-node-at doc c))))
+
+(defun %scope-parent (doc probe)
+  "The element whose scope the element record PROBE of DOC inherits: its
+   parent, or, past a copy's boundary (a distance in PD-NON-INHERITING,
+   %PB-MARK-COPY-BOUNDARY), the element its copy landed in, that many
+   ancestors up — XQuery 3.1 §3.9.1.3: `the copied node inherits all the
+   in-scope namespaces of the constructed node'; its copied ancestors' are
+   not its. -1 past the root. IN-SCOPE-NAMESPACE-BINDINGS' step (internal record of 2026-12-05)."
+  (let* ((marks (pd-non-inheriting doc))
+         (mark (and (plusp (hash-table-count marks)) (gethash probe marks))))
+    (if (integerp mark)
+        (loop repeat mark
+              while (/= probe -1)
+              do (setf probe (aref (pd-parents doc) probe))
+              finally (return probe))
+        (aref (pd-parents doc) probe))))
 
 (defmethod in-scope-namespace-bindings ((n piece-node))
   "(namespace-reflection-2026-08 phase 2 — the actual bug, found by
@@ -1050,7 +1081,7 @@
         ;; either — XSLT 3.0 §5.7.1 Constructing Complex Content copies a
         ;; namespace node down `unless that element or an intermediate
         ;; element already has a namespace node with the same name'. Passed
-        ;; over until internal record plan-0750, so the outer one reached past it.
+        ;; over until internal record of 2026-12-04, so the outer one reached past it.
         (withheld nil))
    (flet ((%note-binding (p u)
             ;; Nearest wins. A default binding reached PAST a closer
@@ -1066,7 +1097,9 @@
           ;; element's own scope is unaffected
           (%mark (probe)
             (if (= probe own) nil (gethash probe (pd-non-inheriting doc)))))
-    (loop for probe = own then (aref (pd-parents doc) probe)
+    ;; the next element is the parent, or past a copy's boundary the
+    ;; element the copy landed in (%SCOPE-PARENT; internal record of 2026-12-05)
+    (loop for probe = own then (%scope-parent doc probe)
           while (/= probe -1)
           ;; UNTIL BEFORE DO: LOOP clauses run in the order WRITTEN,
           ;; and stepping INTO a non-inheriting ancestor must stop the
@@ -1115,7 +1148,7 @@
   "The generic's raw answer over the record's scope: the nearest
    declaration, else \"\" for the default prefix and the XML and xmlns
    namespaces for xml and xmlns (RAW-NAMESPACE-URI-FOR-PREFIX). The ASSOC
-   alone answered NIL for those three until internal record plan-0177."
+   alone answered NIL for those three until internal record of 2026-11-10."
   (raw-namespace-uri-for-prefix prefix (in-scope-namespace-bindings n)))
 
 (defmethod type-annotation ((n piece-node))
@@ -1176,7 +1209,8 @@
    the builder is still appending."
   (let* ((doc (pn-document node))
          (ids (%pd-type-ids-covering doc (fill-pointer (pd-kinds doc)))))
-    (setf (aref ids (pn-index node))
+    (journaled-setf doc
+                    (:type (aref ids (pn-index node)))
           (intern-type-name (pd-ensure-type-names doc) (pd-ensure-type-name-ids doc)
                             uri local))))
 
@@ -1186,7 +1220,7 @@
    the octets 9, 10, 13 and 32 are only ever those four characters. The buffer is
    read through its simple data vector."
   (declare (type fixnum start length))
-  (sb-kernel:with-array-data ((data octets) (from start) (to (+ start length)) :check-fill-pointer nil)
+  (host:with-array-data ((data octets) (from start) (to (+ start length)) :check-fill-pointer nil)
     (declare (type octets data))
     (loop with space = t
           for i of-type fixnum from from below to
@@ -1203,7 +1237,7 @@
    (XSD 1.1 Part 2 §4.3.6 whiteSpace)? Asked of the octets its document keeps, no
    string made: a validation asks it of each valid attribute of a tree that holds
    one to normalize (XSD::%HAND-NORMALIZED-VALUE). NIL, its string to be asked, for
-   an attribute of another backend. internal record plan-0753."
+   an attribute of another backend. internal record of 2026-12-04."
   (cond
     ((slice-node-p attribute)
      (let* ((doc (sn-document attribute)) (i (sn-index attribute)))
@@ -1222,12 +1256,12 @@
    and asks nothing of each attribute (XSD:VALIDATE-INSTANCE). One pass over the
    records, NODE's own for a scaffold and its whole document's for a piece tree,
    whose edits leave a subtree no range of its own; true, unread, of another
-   backend. internal record plan-0753."
+   backend. internal record of 2026-12-04."
   (flet ((any (kinds start end offsets lengths buffer)
            ;; BUFFER, a function of a record, answers the buffer it reads
            (declare (type fixnum start end) (type function buffer))
            (with-i32-column-data ((offsets offsets) (lengths lengths))
-             (sb-kernel:with-array-data ((kinds kinds) (from start) (to end))
+             (host:with-array-data ((kinds kinds) (from start) (to end))
                (declare (type octets kinds))
                (loop for i of-type fixnum from from below to
                      thereis (and (= (aref kinds i) +kind-attribute+)
@@ -1236,7 +1270,7 @@
     (cond
       ((slice-node-p node)
        (let* ((doc (sn-document node)) (source (sd-source doc)) (decoded (sd-decoded doc)))
-         (sb-kernel:with-array-data ((flags (sd-flagbits doc)) (from) (to))
+         (host:with-array-data ((flags (sd-flagbits doc)) (from) (to))
            (declare (ignore from to) (type octets flags))
            (any (sd-kinds doc) (sn-index node) (sn-subtree-end node) (sd-content-offs doc) (sd-content-lens doc)
                 (lambda (i)
@@ -1249,15 +1283,71 @@
                 (lambda (i) (declare (type fixnum i)) (aref buffers (aref ids i)))))))
       (t t))))
 
+(defun uncollapsed-leaf-text-p (node)
+  "May a text node in NODE's tree whose parent element has no element child hold
+   white space whiteSpace collapse would change? False only when none does: a
+   validation then has no element of simple content whose [schema normalized
+   value] is not its text, and asks nothing of each element (XSD:VALIDATE-
+   INSTANCE). The white space between elements, in element-only or mixed
+   content, is passed over by its siblings. One pass over the text records, as
+   UNCOLLAPSED-ATTRIBUTE-P's over the attributes: NODE's own for a scaffold, its
+   whole document's for a piece tree; true, unread, of another backend. internal record of 2026-12-05."
+  (flet ((any (kinds start end offsets lengths parents first-child next-sibling buffer)
+           ;; BUFFER, a function of a record, answers the buffer it reads;
+           ;; FIRST-CHILD and NEXT-SIBLING, functions of a record, its child
+           ;; links, each backend's own readers (internal record of 2026-12-08: the scaffold's
+           ;; are SD-FIRST-CHILD's and SD-NEXT-SIBLING's, the piece
+           ;; document's its stored columns). PARENTS is absolute in both.
+           (declare (type fixnum start end) (type function buffer first-child next-sibling))
+           (with-i32-column-data ((offsets offsets) (lengths lengths)
+                                  (parents parents record-index-simple))
+             (host:with-array-data ((kinds kinds) (from start) (to end))
+               (declare (type octets kinds))
+               (flet ((leaf-p (p)
+                        ;; an element none of whose children is an element
+                        (declare (type fixnum p))
+                        (and (>= p 0) (= (aref kinds p) +kind-element+)
+                             (loop for c of-type fixnum = (funcall first-child p)
+                                     then (funcall next-sibling c)
+                                   while (>= c 0)
+                                   never (= (aref kinds c) +kind-element+)))))
+                 (loop for i of-type fixnum from from below to
+                       thereis (and (= (aref kinds i) +kind-text+)
+                                    (not (%collapsed-octets-p (funcall buffer i) (aref offsets i) (aref lengths i)))
+                                    (leaf-p (rd-parent parents i)))))))))
+    (declare (dynamic-extent #'any))
+    (cond
+      ((slice-node-p node)
+       (let* ((doc (sn-document node)) (source (sd-source doc)) (decoded (sd-decoded doc)))
+         (host:with-array-data ((flags (sd-flagbits doc)) (from) (to))
+           (declare (ignore from to) (type octets flags))
+           (any (sd-kinds doc) (sn-index node) (sn-subtree-end node) (sd-content-offs doc) (sd-content-lens doc)
+                (sd-parents doc)
+                (lambda (p) (declare (type fixnum p)) (sd-first-child doc p))
+                (lambda (c) (declare (type fixnum c)) (sd-next-sibling doc c))
+                (lambda (i)
+                  (declare (type fixnum i))
+                  (if (logtest +sd-flag-decoded-content+ (aref flags i)) decoded source))))))
+      ((piece-node-p node)
+       (let* ((doc (pn-document node)) (buffers (pd-buffers doc)))
+         (with-i32-column-data ((ids (pd-content-buffers doc)))
+           (any (pd-kinds doc) 0 (length (pd-kinds doc)) (pd-content-offs doc) (pd-content-lens doc)
+                (pd-parents doc)
+                (lambda (p) (declare (type fixnum p)) (aref (pd-first-children doc) p))
+                (lambda (c) (declare (type fixnum c)) (aref (pd-next-siblings doc) c))
+                (lambda (i) (declare (type fixnum i)) (aref buffers (aref ids i)))))))
+      (t t))))
+
 (defun write-piece-attribute-value (attribute string)
   "The piece ATTRIBUTE's string is STRING, its [schema normalized value] (XDM 3.1
    §6.3.4 Construction from a PSVI): a validator's write port, as
    ANNOTATE-PIECE-NODE is, for a tree its caller has just made and no one has
    read. No edit: no borrow is asked, none counted, no one told; a tree others
-   hold is edited by APPLY-CHANGE. internal record plan-0753."
+   hold is edited by APPLY-CHANGE. internal record of 2026-12-04."
   (let ((doc (pn-document attribute)) (i (pn-live-index attribute)))
     (multiple-value-bind (off len) (pd-append-fresh doc string)
-      (setf (aref (pd-content-buffers doc) i) 0
+      (journaled-setf doc
+            (aref (pd-content-buffers doc) i) 0
             (aref (pd-content-offs doc) i) off
             (aref (pd-content-lens doc) i) len
             (aref (pd-content-strings doc) i) nil))
@@ -1298,7 +1388,9 @@
                                                :adjustable t
                                                :fill-pointer (length (pd-wrappers doc))
                                                :initial-element nil))
-          (piece-node-at copy (pn-index node))))))
+          ;; a new document node: the side tables keyed on the old one
+          ;; follow it (internal record of 2026-12-07, internal record of 2026-12-07 F3)
+          (carry-stripped-document-properties node (piece-node-at copy (pn-index node)))))))
 
 (defun mark-piece-node-id-kind (node kind)
   "Stamp NODE's record with the is-id (:ID) or is-idrefs (:IDREF)
@@ -1306,7 +1398,8 @@
    Grows the column through %PD-TYPE-IDS-COVERING."
   (let* ((doc (pn-document node))
          (ids (%pd-type-ids-covering doc (fill-pointer (pd-kinds doc)))))
-    (setf (aref ids (pn-index node))
+    (journaled-setf doc
+                    (:type (aref ids (pn-index node)))
           (ecase kind (:id +is-id-type-id+) (:idref +is-idrefs-type-id+)))))
 
 (defun mark-piece-node-untyped (node)
@@ -1315,7 +1408,7 @@
    Grows the column through %PD-TYPE-IDS-COVERING."
   (let* ((doc (pn-document node))
          (ids (%pd-type-ids-covering doc (fill-pointer (pd-kinds doc)))))
-    (setf (aref ids (pn-index node)) +untyped-element-type-id+)))
+    (journaled-setf doc (:type (aref ids (pn-index node))) +untyped-element-type-id+)))
 
 (defun mark-piece-node-unvalidated (node)
   "Write NODE's record so that it answers its kind's UNVALIDATED default
@@ -1333,7 +1426,7 @@
            (mark-piece-node-untyped node))
           ((let ((ids (pd-type-ids doc)))
              (and ids (< (pn-index node) (length ids))))
-           (setf (aref (pd-type-ids doc) (pn-index node)) 0)))))
+           (journaled-setf doc (:type (aref (pd-type-ids doc) (pn-index node))) 0)))))
 
 (defun mark-piece-node-type-removed (node)
   "XQUF 3.0 §8.2.5 upd:removeType's write to NODE itself, an element or an
@@ -1375,7 +1468,7 @@
    safely serves both writers)."
   (let* ((doc (pn-document node))
          (ids (%pd-type-ids-covering doc (fill-pointer (pd-kinds doc)))))
-    (setf (aref ids (pn-index node)) +insignificant-whitespace-type-id+)))
+    (journaled-setf doc (:type (aref ids (pn-index node))) +insignificant-whitespace-type-id+)))
 
 ;;; ------------------------------------------------------------------
 ;;; The incremental writer
@@ -1477,7 +1570,7 @@
   ;; One entry per ATTRIBUTE record of a pre-mark frame: (record name-id
   ;; buf off len str type-id) — the cells PB-ADD-ATTRIBUTE overwrites
   ;; when it replaces a same-named attribute IN PLACE (XSLT 3.0 §8.3's
-  ;; rollback covers it; internal record plan-0373 A: before, `<out a='1'><xsl:try>
+  ;; rollback covers it; internal record of 2026-11-18 A: before, `<out a='1'><xsl:try>
   ;; <xsl:attribute name='a'>2</…>…error…' kept a record pointing into
   ;; the truncated buffer, and the catch's text served as its value).
   attributes
@@ -1721,7 +1814,7 @@
    element or an intermediate element is in no namespace'. NIL is XQuery's rule,
    the opposite (XQuery 3.1 §3.9.1.3 Content): `the default namespace or absence
    of a default namespace is treated like any other namespace binding', so what
-   an element lacks it lacks in its copy. Until internal record plan-0750 every copy was
+   an element lacks it lacks in its copy. Until internal record of 2026-12-04 every copy was
    XQuery's (XSLT30TS namespace-3002, -3003, -3004).")
 
 (defun undeclaration-no-node-p (binding)
@@ -1927,7 +2020,7 @@
    document node is preserve). :XQUERY — XQuery's constructors under
    `declare construction strip' (XQuery 3.1 §3.9.1.3) — strips as T does
    and keeps no copy's is-id or is-idrefs, which XSLT's strip keeps
-   (%PB-CARRY-ANNOTATION; internal record plan-0432).")
+   (%PB-CARRY-ANNOTATION; internal record of 2026-11-21).")
 
 (defun annotate-current-element (builder type-uri type-local)
   "Stamp the OPEN element's record with the type Q{TYPE-URI}TYPE-LOCAL
@@ -2109,7 +2202,7 @@
    also STOPS an outer one of the same name, and an element in no namespace an
    outer default, which XSLT 3.0 §5.7.1 asks of `an intermediate element';
    XQuery 3.1 §3.9.1.3 has no such words, and its copies keep :LOCAL
-   (%LOCAL-NAMESPACES-MARK; internal record plan-0750).
+   (%LOCAL-NAMESPACES-MARK; internal record of 2026-12-04).
 
    xsl:copy-of copy-namespaces=\"no\" (XSLT 3.0 §11.9.1): `none of the
    namespace nodes are copied: however, namespace nodes will still be
@@ -2134,10 +2227,43 @@
    The one writer of the two root values (PB-MARK-COPY-NOT-INHERITING,
    %PB-COPY-INHERITED)."
   (let ((table (pd-ensure-non-inheriting doc)))
-    (setf (gethash index table)
-          (case (gethash index table)
-            ((nil :root) :root)
-            (t :local-root)))))
+    (journaled-setf doc
+                    (gethash index table)
+                    (case (gethash index table)
+                      ((nil :root) :root)
+                      (t :local-root)))))
+
+(defvar *copy-landing* nil
+  "Where the copy being made lands, for each copied element whose original lacks
+   a prefix its original parent has (%PB-MARK-COPY-BOUNDARY): NIL, no landing
+   it inherits from — such an element is a scope root; :INHERIT, bound by
+   XQuery's copies under copy-namespaces inherit (XQuery 3.1 §3.9.1.3 Content:
+   `the copied node inherits all the in-scope namespaces of the constructed
+   node, augmented and overridden by the in-scope namespaces of the original
+   element that were preserved', of every one of the `copied nodes', below the
+   top as at it); :PROPAGATE, bound by the Update Facility's insert under
+   inherit (XQUF 3.0 §8.2.7 upd:propagateNamespace: the target's prefixes, not
+   its default); and (MODE . DEPTH) once a copy has begun, DEPTH the builder's
+   stack depth at the element it lands in (PB-APPEND-COPY). XSLT never binds
+   it: XSLT 3.0 §5.7.1 stops a namespace node at `an intermediate element'
+   that has one of that name, which the scope root is (internal record of 2026-12-04). internal record of 2026-12-05.")
+
+(defun %pb-mark-copy-boundary (doc index depth)
+  "Make the element record INDEX of DOC, a copied element at builder stack
+   DEPTH that keeps its own bindings and not its copied parent's, the boundary
+   its copy's landing asks (*COPY-LANDING*): under a landing at stack depth L,
+   the distance DEPTH - L to it, which IN-SCOPE-NAMESPACE-BINDINGS walks past
+   to the landing's scope (%SCOPE-PARENT); with no landing (none bound, or
+   the element no deeper than it), a scope root
+   (%PB-MARK-SCOPE-ROOT), as every such copy was until internal record of 2026-12-05. The one
+   writer of the boundary, for the three ways a copy reaches it: the tree
+   copy (%PB-COPY-INHERITED), the blit of an XML 1.1 undeclaration
+   (%PB-BLIT-UNDECLARED), and an element XQuery builds in place as the copy
+   of an enclosed expression's (XQUERY::PE-EMIT-CHILDREN)."
+  (let ((landing *copy-landing*))
+    (if (and (consp landing) (> depth (cdr landing)))
+        (setf (gethash index (pd-ensure-non-inheriting doc)) (- depth (cdr landing)))
+        (%pb-mark-scope-root doc index))))
 
 (defun pb-mark-copy-not-inheriting (builder)
   "Record that the element just appended under the open element — a copy
@@ -2157,13 +2283,33 @@
     (when (and copy (eq (node-type copy) :element))
       (%pb-mark-scope-root (pb-document builder) (pn-index copy)))))
 
+(defun pb-landing (builder mode)
+  "*COPY-LANDING*'s value for a copy landing in BUILDER's open element under
+   MODE (:INHERIT or :PROPAGATE) — what a copy made outside PB-APPEND-COPY
+   binds, XQuery's element built in place as a copy (internal record of 2026-12-05)."
+  (cons mode (length (pb-stack builder))))
+
+(defun pb-mark-copy-boundary (builder)
+  "Record that the element just appended under the open element keeps its
+   own bindings and not the open element's: the boundary of a copy landing
+   where *COPY-LANDING* says (%PB-MARK-COPY-BOUNDARY), or with no landing a
+   scope root, as PB-MARK-COPY-NOT-INHERITING makes it (internal record of 2026-12-05)."
+  (let ((element (pb-last-appended-node builder)))
+    (when (and element (eq (node-type element) :element))
+      (%pb-mark-copy-boundary (pb-document builder) (pn-index element)
+                              (1+ (length (pb-stack builder)))))))
+
 ;;; ------------------------------------------------------------------
 ;;; Copying subtrees in: the blit, and the generic walk
 
 (defvar *copy-element-default-text* nil
   "NIL, or a function of a source ELEMENT answering the string a deep copy
-   gives it as a TEXT node, its last child — an element that takes a
-   schema default or fixed value. XDM 3.1 §3.3.1.1: `where a fixed or
+   gives it as a TEXT node, its last child, in place of every text child it
+   has — an element that takes a schema default or fixed value, or a valid
+   element of simple content whose schema normalized value is not its text
+   (XDM 3.1 §6.2.4 Construction from a PSVI, `plus an optional single Text
+   Node whose string value is the [schema normalized value]'; internal record of 2026-12-05).
+   XDM 3.1 §3.3.1.1: `where a fixed or
    default value for an element is defined in the schema, and the element
    takes this default value, a text node will be created to contain the
    value, even though there are no character information items
@@ -2180,7 +2326,14 @@
    is THE BLIT: its records are appended referencing the scaffold's
    own buffers, and no content byte is copied. Everything else walks
    the navigator generics, mirroring copy-element-to-stp's namespace
-   behaviour so the two sinks' bytes agree."
+   behaviour so the two sinks' bytes agree.
+
+   A landing mode a caller bound (*COPY-LANDING*) is made the open
+   element's here, where the copy lands (internal record of 2026-12-05)."
+  (when (keywordp *copy-landing*)
+    (return-from pb-append-copy
+      (let ((*copy-landing* (cons *copy-landing* (length (pb-stack builder)))))
+        (pb-append-copy builder node :copy-namespaces copy-namespaces))))
   (ecase (node-type node)
     (:document
      (dolist (child (child-nodes node))
@@ -2255,7 +2408,7 @@
            ;; XQuery 3.1 §3.9.1.3, a copied element's `nilled, is-id, and
            ;; is-idrefs properties are set to false', an attribute's
            ;; `is-idrefs property is set to false' and its is-id true only
-           ;; for xml:id, which is an ID by its name (internal record plan-0432)
+           ;; for xml:id, which is an ID by its name (internal record of 2026-11-21)
            (id-kind (and (equal want untyped)
                          (not (eq *construction-strips-annotations* :xquery))
                          (or (node-id-kind source) (annotation-id-kind ann source))))
@@ -2270,11 +2423,29 @@
         ((not (equal untyped default))
          (mark-piece-node-untyped (make-piece-node :document doc :index record)))))))
 
-(defun %pb-insert-default-text (builder node)
-  "The text node *COPY-ELEMENT-DEFAULT-TEXT* gives the copy of NODE, if
-   any, appended — out of PB-WALK-COPY for the complexity ratchet."
-  (let ((text (and *copy-element-default-text* (funcall *copy-element-default-text* node))))
-    (when text (pb-append-text builder text))))
+(defun %pb-given-text (node)
+  "The text *COPY-ELEMENT-DEFAULT-TEXT* gives the copy of the element NODE, or
+   NIL — out of PB-WALK-COPY for the complexity ratchet."
+  (and *copy-element-default-text* (funcall *copy-element-default-text* node)))
+
+(defun %pb-insert-default-text (builder given)
+  "GIVEN, the text *COPY-ELEMENT-DEFAULT-TEXT* gives the copy of an element, if
+   any and not empty, appended — out of PB-WALK-COPY for the complexity ratchet."
+  (when (plusp (length given)) (pb-append-text builder given)))
+
+(defun %pb-copy-unless-given (builder child given)
+  "CHILD, a text or comment node, copied — but not a text node of an element whose
+   text the copy is GIVEN (*COPY-ELEMENT-DEFAULT-TEXT*): that text stands in place
+   of all of them (internal record of 2026-12-05); nor, in that copy of a tree just validated, a
+   whitespace text node the validation marked insignificant
+   (EMPTIED-WHITESPACE-NODE-P): XDM 3.1 const-psvi-text empties it and
+   const-infoset-text discards an empty text node, as the blit the copy is
+   walked in place of drops it (PB-BLIT-TEXT). Out of PB-WALK-COPY for the
+   complexity ratchet."
+  (unless (and (eq (node-type child) :text)
+               (or given
+                   (and *copy-element-default-text* (emptied-whitespace-node-p child))))
+    (pb-copy-text-or-comment builder child)))
 
 (defun %pb-copy-inherited (builder in-scope inherited)
   "The scope PB-WALK-COPY may count on its open copy inheriting: INHERITED
@@ -2287,7 +2458,7 @@
    parent's prefixes back until 2026-10-08 (QT3 copynamespace-18). In a
    stylesheet's copy (*STYLESHEET-NAMESPACE-NODES*) each such prefix is
    recorded undeclared on it and no more: the element still inherits what
-   else the copy's new parent hands down (XSLT 3.0 §5.7.1; internal record plan-0750)."
+   else the copy's new parent hands down (XSLT 3.0 §5.7.1; internal record of 2026-12-04)."
   (let ((lacked (remove-if (lambda (binding)
                              (or (zerop (length (car binding)))
                                  (assoc (car binding) in-scope :test #'string=)))
@@ -2296,7 +2467,18 @@
           (*stylesheet-namespace-nodes*
            (dolist (binding lacked inherited)
              (pb-declare-namespace builder (car binding) "" :errorp nil)))
-          (t (%pb-mark-scope-root (pb-document builder) (pb-current builder))
+          ;; a scope root, or, where the copy lands under inherit, the
+          ;; boundary that still takes the landing's (internal record of 2026-12-05)
+          (t (%pb-mark-copy-boundary (pb-document builder) (pb-current builder)
+                                     (length (pb-stack builder)))
+             ;; …which takes the landing's default too, unless its source
+             ;; parent's was one it had not: that absence it keeps (internal record of 2026-12-05);
+             ;; and the Update Facility propagates no default (XQUF 3.0 §8.2.7)
+             (when (and (consp *copy-landing*)
+                        (not (assoc "" in-scope :test #'string=))
+                        (or (eq (car *copy-landing*) :propagate)
+                            (plusp (length (cdr (assoc "" inherited :test #'string=))))))
+               (pb-declare-namespace builder "" "" :errorp nil))
              nil))))
 
 (defun %pb-binding-inherited-p (binding inherited)
@@ -2373,18 +2555,21 @@
                                             (local-name attribute) (namespace-uri attribute)
                                             (string-value attribute))
                           attribute))
-  (dolist (child (child-nodes node))
-    (ecase (node-type child)
-      (:element (pb-walk-copy builder child copy-namespaces inherited))
-      ((:text :comment) (pb-copy-text-or-comment builder child))
-      (:processing-instruction
-       (pb-append-processing-instruction builder (or (local-name child) "")
-                                         (string-value child)))
-      ((:attribute :namespace :document) nil)))
-  ;; an element taking a schema default or fixed value: its text node (XDM
-  ;; 3.1 §6.2.4 Construction from a PSVI), last, where a stream, which learns
-  ;; at its end tag that it takes one, has it (internal record plan-0753)
-  (%pb-insert-default-text builder node)
+  ;; an element whose text validation gives (*COPY-ELEMENT-DEFAULT-TEXT*): a
+  ;; schema default or fixed value, or its schema normalized value (internal record of 2026-12-05)
+  (let ((given (%pb-given-text node)))
+    (dolist (child (child-nodes node))
+      (ecase (node-type child)
+        (:element (pb-walk-copy builder child copy-namespaces inherited))
+        ((:text :comment) (%pb-copy-unless-given builder child given))
+        (:processing-instruction
+         (pb-append-processing-instruction builder (or (local-name child) "")
+                                           (string-value child)))
+        ((:attribute :namespace :document) nil)))
+    ;; …its one text node (XDM 3.1 §6.2.4 Construction from a PSVI), last,
+    ;; after its comments and processing instructions, where a stream, which
+    ;; learns at its end tag that it takes one, has it (internal record of 2026-12-04)
+    (%pb-insert-default-text builder given))
   (pb-end-element builder))
 
 (defun pb-blit-text (builder slice)
@@ -2541,7 +2726,7 @@
           for record = (aref map (- i start))
           for kind = (aref (sd-kinds scaffold) i)
           do (cond
-               ((and (= kind 1) (>= (aref (sd-first-children scaffold) i) 0))
+               ((and (= kind 1) (>= (sd-first-child scaffold i) 0))
                 (setf (gethash record (pd-ensure-non-inheriting doc)) (%local-namespaces-mark)))
                ((= kind 2)
                 (destructuring-bind (prefix local uri)
@@ -2550,6 +2735,53 @@
                   (when (and prefix (plusp (length prefix)) uri (plusp (length uri)))
                     (push-ns-declaration doc (aref (pd-parents doc) record)
                                          (cons prefix uri)))))))))
+
+(defun %pb-blit-undeclared (doc scaffold start i record)
+  "Under a copy's landing (*COPY-LANDING*), the copy RECORD of the scaffold's
+   element I, an interior element of the run blitted from START, whose
+   declarations undeclare a prefix (XML 1.1's xmlns:p=\"\"; Namespaces in XML
+   1.1 §6.1), or NIL when it is no such element. Its source parent has the
+   prefix and it has not; XQuery 3.1 §3.9.1.3 has its copy inherit the
+   landing's in-scope namespaces under its own, and an undeclared prefix is
+   no namespace node of its own (XDM 3.1 §5.7), so the landing's binding of
+   it reaches the copy: the copy declares the whole of its source's scope and
+   is the copy's boundary (%PB-MARK-COPY-BOUNDARY) instead of carrying the
+   undeclaration, which would hide the landing's. internal record of 2026-12-05."
+  (let ((declared (gethash i (sd-ns-declarations scaffold))))
+    (when (and (consp *copy-landing*)
+               (some (lambda (b) (and (plusp (length (car b))) (zerop (length (cdr b))))) declared))
+      (let* ((node (scaffold-node scaffold i))
+             (scope (in-scope-namespace-bindings node)))
+        (dolist (binding scope)
+          (unless (or (string= (car binding) "xml")
+                      (equal (car binding) (or (piece-copy-prefix node) "")))
+            (push-ns-declaration doc record binding)))
+        ;; the Update Facility propagates no default (XQUF 3.0 §8.2.7)
+        (when (and (eq (car *copy-landing*) :propagate) (not (assoc "" scope :test #'string=)))
+          (push-ns-declaration doc record (cons "" "")))
+        (%pb-mark-copy-boundary doc record
+                                (+ (cdr *copy-landing*)
+                                   (loop for p = i then (sd-parent scaffold p)
+                                         until (= p start)
+                                         count t)
+                                   1))
+        t))))
+
+(defun %pb-blit-interior-declarations (doc scaffold start i record)
+  "PB-BLIT's namespace carriage for the scaffold's interior element I, blitted
+   from START as RECORD: its own declarations, minus any that merely repeat
+   what is already in scope at its parent — the tree copy's assoc check does
+   the same — or, an XML 1.1 undeclaration where the copy lands under
+   inherit, the copy's boundary (%PB-BLIT-UNDECLARED). Out of PB-BLIT for the
+   complexity ratchet (internal record of 2026-12-05)."
+  (unless (%pb-blit-undeclared doc scaffold start i record)
+    (dolist (binding (gethash i (sd-ns-declarations scaffold)))
+      (let ((parent-binding
+              (namespace-uri-for-prefix
+               (scaffold-node scaffold (sd-parent scaffold i))
+               (car binding))))
+        (unless (equal parent-binding (cdr binding))
+          (push-ns-declaration doc record binding))))))
 
 (defun pb-blit (builder slice &key (copy-namespaces t))
   "The record-run blit for an element subtree from a scaffold: append
@@ -2565,7 +2797,7 @@
          (end (sn-subtree-end slice)))
     (multiple-value-bind (source-id decoded-id)
         (pd-register-scaffold doc scaffold)
-      (let ((map (make-array (- end start) :element-type '(signed-byte 32)
+      (let ((map (make-array (- end start) :element-type 'record-index
                                            :initial-element -1)))
         ;; First pass: append records, remembering the index mapping.
         (loop for i from start below end
@@ -2599,7 +2831,7 @@
                         :content-len (aref (sd-content-lens scaffold) i))))
               do (when (= kind 1)
                    (setf (aref (pd-attr-counts doc) record)
-                         (aref (sd-attr-counts scaffold) i)))
+                         (sd-attr-count scaffold i)))
                  (setf (aref map (- i start)) record)
                  ;; The type annotation travels with the record, by the
                  ;; SAME rule the tree copy applies (%PB-CARRY-ANNOTATION:
@@ -2620,14 +2852,14 @@
                                        (aref map (- v start))
                                        -1)))
                    (setf (aref (pd-parents doc) record)
-                         (let ((p (aref (sd-parents scaffold) i)))
+                         (let ((p (sd-parent scaffold i)))
                            (if (and (>= p start) (< p end))
                                (aref map (- p start))
                                -1))
                          (aref (pd-next-siblings doc) record)
-                         (remap (aref (sd-next-siblings scaffold) i))
+                         (remap (sd-next-sibling scaffold i))
                          (aref (pd-first-children doc) record)
-                         (remap (aref (sd-first-children scaffold) i)))))
+                         (remap (sd-first-child scaffold i)))))
         ;; The blit knows every run's end because it just laid the whole
         ;; block down in pre-order (spec §4.1).
         (unless (zerop (- end start))
@@ -2648,19 +2880,8 @@
               (setf (gethash (aref map 0) (pd-ensure-ns-declarations doc)) filtered)))
           (loop for i from (1+ start) below end
                 when (= (aref (sd-kinds scaffold) i) 1)
-                  do (let ((declared (gethash i (sd-ns-declarations scaffold)))
-                           (record (aref map (- i start))))
-                       (dolist (binding declared)
-                         ;; Skip a redeclaration that repeats what is
-                         ;; already in scope at the parent — the tree
-                         ;; copy's assoc check does the same.
-                         (let ((parent-binding
-                                 (namespace-uri-for-prefix
-                                  (scaffold-node scaffold
-                                                 (aref (sd-parents scaffold) i))
-                                  (car binding))))
-                           (unless (equal parent-binding (cdr binding))
-                             (push-ns-declaration doc record binding)))))))
+                  do (%pb-blit-interior-declarations doc scaffold start i
+                                                     (aref map (- i start)))))
         ;; copy-namespaces="no": each copied element keeps what fixup
         ;; creates on it to itself — the tree copy's rule (PB-WALK-COPY,
         ;; PB-MARK-LOCAL-NAMESPACES), one mark per element with children
@@ -2675,16 +2896,21 @@
   (let ((declared (gethash record (pd-ns-declarations doc))))
     (unless (assoc (car binding) declared :test #'string=)
       ;; APPEND: DECLARED may be a scope list shared with a scaffold.
-      (setf (gethash record (pd-ensure-ns-declarations doc))
-            (append declared (list (cons (car binding) (cdr binding))))))))
+      (journaled-setf doc
+                      (gethash record (pd-ensure-ns-declarations doc))
+                      (append declared (list (cons (car binding) (cdr binding))))))))
 
 ;;; ------------------------------------------------------------------
 ;;; Materialisation — the piece document as an STP tree
 ;;;
-;;; The CL serialiser is a SAX pipeline over STP (character maps,
-;;; empty-element policy, doctype — serializer/), and the honest v1
-;;; reuses ALL of it: the finished pieces materialise into one STP
-;;; document and serialisation proceeds exactly as tree mode's does.
+;;; Historical: the CL serialiser WAS a SAX pipeline over STP (character
+;;; maps, empty-element policy, doctype — serializer/), and the honest v1
+;;; reused ALL of it: the finished pieces materialised into one STP
+;;; document and serialisation proceeded exactly as tree mode's did.
+;;; Since 2026-08-18 (3d4a336c7) a piece result is serialised by
+;;; PIECE-TO-XML-OCTETS (piece-xml.lisp), with no STP; the
+;;; materialisation is PIECE-MATERIALIZE-STP in the optional dom-stp
+;;; system, an exit for a caller that wants an STP tree.
 ;;; The pipeline benefit — a navigator-readable result with no
 ;;; serialise/reparse between stages — needs no serialiser at all;
 ;;; a native SAX driver over the records is the recorded v2.

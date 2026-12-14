@@ -1,0 +1,4447 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-0799">
+  <description>internal record of 2026-12-06's text-derived cells (307 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-0799-o-bad-allow-duplicate-names-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-allow-duplicate-names-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-allow-duplicate-names-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-allow-duplicate-names-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-allow-duplicate-names-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-allow-duplicate-names-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-allow-duplicate-names" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-allow-duplicate-names (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-allow-duplicate-names.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-allow-duplicate-names" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-allow-duplicate-names (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-allow-duplicate-names.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-allow-duplicate-names-padded" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-allow-duplicate-names-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-allow-duplicate-names-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-build-tree-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-build-tree-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-build-tree-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-build-tree-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-build-tree-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-build-tree-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-build-tree" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-build-tree (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-build-tree.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-build-tree" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-build-tree (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-build-tree.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-build-tree-padded" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-build-tree-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-build-tree-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-byte-order-mark-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-byte-order-mark-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-byte-order-mark-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-byte-order-mark-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-byte-order-mark-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-byte-order-mark-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-byte-order-mark" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-byte-order-mark (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-byte-order-mark.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-byte-order-mark" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-byte-order-mark (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-byte-order-mark.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-byte-order-mark-padded" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-byte-order-mark-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-byte-order-mark-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-cdata-section-elements-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-cdata-section-elements-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-cdata-section-elements-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-cdata-section-elements-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-cdata-section-elements-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-cdata-section-elements-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0280"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-cdata-section-elements" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-cdata-section-elements (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-cdata-section-elements.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-cdata-section-elements" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-cdata-section-elements (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-cdata-section-elements.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;e1&gt;&lt;!\[CDATA\[a\]\]&gt;&lt;/e1&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-doctype-public-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-doctype-public-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-doctype-public-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-doctype-public" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-doctype-public (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-doctype-public.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-doctype-public" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-doctype-public (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-doctype-public.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-doctype-system-quotes" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-doctype-system-quotes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-doctype-system-quotes.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-doctype-system-quotes-html" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-doctype-system-quotes-html (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-doctype-system-quotes-html.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-doctype-system-quotes-xhtml" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-doctype-system-quotes-xhtml (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-doctype-system-quotes-xhtml.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-doctype-system-quotes-text" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-doctype-system-quotes-text (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-doctype-system-quotes-text.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-doctype-system-quotes-json" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-doctype-system-quotes-json (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-doctype-system-quotes-json.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-doctype-system-quotes-adaptive" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-doctype-system-quotes-adaptive (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-doctype-system-quotes-adaptive.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-doctype-system" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-doctype-system (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-doctype-system.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-doctype-system" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-doctype-system (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-doctype-system.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;!DOCTYPE \w+ SYSTEM &quot;s.dtd&quot;&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-doctype-system-one-quote-xml" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-doctype-system-one-quote-xml (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-doctype-system-one-quote-xml.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;!DOCTYPE \w+ SYSTEM &quot;a'b&quot;&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-doctype-system-one-quote-html" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-doctype-system-one-quote-html (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-doctype-system-one-quote-html.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;!DOCTYPE \w+ SYSTEM &quot;a'b&quot;&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-doctype-system-one-quote-xhtml" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-doctype-system-one-quote-xhtml (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-doctype-system-one-quote-xhtml.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;!DOCTYPE \w+ SYSTEM &quot;a'b&quot;&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-doctype-system-one-quote-text" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-doctype-system-one-quote-text (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-doctype-system-one-quote-text.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-doctype-system-one-quote-json" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-doctype-system-one-quote-json (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-doctype-system-one-quote-json.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-doctype-system-one-quote-adaptive" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-doctype-system-one-quote-adaptive (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-doctype-system-one-quote-adaptive.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-encoding-space" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-encoding-space (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-encoding-space.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-encoding-schema-only" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-encoding-schema-only (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-encoding-schema-only.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <any-of><assert-serialization-error code="SESU0007"/><assert-serialization-error code="SEPM0016"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-encoding" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-encoding (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-encoding.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <any-of><assert-serialization-error code="SESU0007"/><assert-serialization-error code="SEPM0016"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-encoding" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-encoding (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-encoding.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-escape-uri-attributes-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-escape-uri-attributes-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-escape-uri-attributes-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-escape-uri-attributes-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-escape-uri-attributes-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-escape-uri-attributes-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-escape-uri-attributes" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-escape-uri-attributes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-escape-uri-attributes.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-escape-uri-attributes" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-escape-uri-attributes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-escape-uri-attributes.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-escape-uri-attributes-padded" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-escape-uri-attributes-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-escape-uri-attributes-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-html-version-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-html-version-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-html-version-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-html-version" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-html-version (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-html-version.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-html-version" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-html-version (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-html-version.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-include-content-type-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-include-content-type-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-include-content-type-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-include-content-type-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-include-content-type-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-include-content-type-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-include-content-type" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-include-content-type (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-include-content-type.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-include-content-type" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-include-content-type (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-include-content-type.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-include-content-type-padded" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-include-content-type-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-include-content-type-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-indent-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-indent-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-indent-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-indent-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-indent-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-indent-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-indent" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-indent (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-indent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-indent" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-indent (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-indent.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-indent-padded" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-indent-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-indent-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-item-separator" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-item-separator (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-item-separator.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-item-separator" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-item-separator (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-item-separator.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-json-node-output-method-unprefixed" ccx:spec-anchor="spec:ser-31#serparam spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-json-node-output-method-unprefixed (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-json-node-output-method-unprefixed.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <any-of><error code="XTSE0020"/><assert-serialization-error code="SEPM0016"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-json-node-output-method-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-json-node-output-method-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-json-node-output-method-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0280"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-json-node-output-method" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-json-node-output-method (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-json-node-output-method.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-json-node-output-method" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-json-node-output-method (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-json-node-output-method.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-media-type" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-media-type (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-media-type.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-media-type" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-media-type (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-media-type.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-method-unprefixed" ccx:spec-anchor="spec:xslt-30#notation spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-method-unprefixed (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-method-unprefixed.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="XTSE1570"/><error code="XTSE0020"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-method-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-method-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-method-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0280"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-method-lexical" ccx:spec-anchor="spec:xslt-30#notation spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-method-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-method-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="XTSE1570"/><error code="XTSE0020"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-method" ccx:spec-anchor="spec:xslt-30#notation spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-method (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-method.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="XTSE1570"/><error code="XTSE0020"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-method" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-method (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-method.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-method-html" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-method-html (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-method-html.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-method-xhtml" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-method-xhtml (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-method-xhtml.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-method-text" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-method-text (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-method-text.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-method-json" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-method-json (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-method-json.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-method-adaptive" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-method-adaptive (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-method-adaptive.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-normalization-form-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-normalization-form-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-normalization-form-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-normalization-form" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-normalization-form (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-normalization-form.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-normalization-form" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-normalization-form (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-normalization-form.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-omit-xml-declaration-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-omit-xml-declaration-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-omit-xml-declaration-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-omit-xml-declaration-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-omit-xml-declaration-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-omit-xml-declaration-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-omit-xml-declaration" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-omit-xml-declaration (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-omit-xml-declaration.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-omit-xml-declaration" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-omit-xml-declaration (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-omit-xml-declaration.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-omit-xml-declaration-padded" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-omit-xml-declaration-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-omit-xml-declaration-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-standalone-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-standalone-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-standalone-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-standalone" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-standalone (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-standalone.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-standalone" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-standalone (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-standalone.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-suppress-indentation-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-suppress-indentation-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-suppress-indentation-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-suppress-indentation-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-suppress-indentation-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-suppress-indentation-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0280"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-suppress-indentation" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-suppress-indentation (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-suppress-indentation.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-suppress-indentation" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-suppress-indentation (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-suppress-indentation.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-undeclare-prefixes-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-undeclare-prefixes-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-undeclare-prefixes-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-undeclare-prefixes-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-undeclare-prefixes-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-undeclare-prefixes-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-undeclare-prefixes" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-undeclare-prefixes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-undeclare-prefixes.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-undeclare-prefixes" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-undeclare-prefixes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-undeclare-prefixes.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-undeclare-prefixes-padded" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-undeclare-prefixes-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-undeclare-prefixes-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-use-character-maps-lexical" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-use-character-maps-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-use-character-maps-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="XTSE0020"/><error code="XTSE1590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-use-character-maps-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-use-character-maps-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-use-character-maps-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0280"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-use-character-maps-no-map" ccx:spec-anchor="spec:xslt-30#character-maps">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-use-character-maps-no-map (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-use-character-maps-no-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE1590"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-use-character-maps" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-use-character-maps (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-use-character-maps.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;e1&gt;a&lt;/e1&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-use-character-maps" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-use-character-maps (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-use-character-maps.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;e1&gt;A&lt;/e1&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-bad-version-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-bad-version-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-bad-version-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-empty-version" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-empty-version (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-empty-version.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-o-ok-version" ccx:spec-anchor="spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-o-ok-version (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-o-ok-version.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-allow-duplicate-names-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-allow-duplicate-names-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-allow-duplicate-names-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-allow-duplicate-names-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-allow-duplicate-names-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-allow-duplicate-names-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-allow-duplicate-names" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-allow-duplicate-names (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-allow-duplicate-names.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-allow-duplicate-names" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-allow-duplicate-names (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-allow-duplicate-names.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-allow-duplicate-names-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-allow-duplicate-names-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-allow-duplicate-names-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-build-tree-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-build-tree-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-build-tree-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-build-tree-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-build-tree-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-build-tree-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-build-tree" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-build-tree (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-build-tree.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-build-tree" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-build-tree (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-build-tree.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-build-tree-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-build-tree-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-build-tree-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-byte-order-mark-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-byte-order-mark-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-byte-order-mark-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-byte-order-mark-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-byte-order-mark-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-byte-order-mark-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-byte-order-mark" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-byte-order-mark (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-byte-order-mark.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-byte-order-mark" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-byte-order-mark (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-byte-order-mark.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-byte-order-mark-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-byte-order-mark-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-byte-order-mark-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-cdata-section-elements-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-cdata-section-elements-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-cdata-section-elements-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-cdata-section-elements-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-cdata-section-elements-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-cdata-section-elements-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0280"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-cdata-section-elements" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-cdata-section-elements (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-cdata-section-elements.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-cdata-section-elements" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-cdata-section-elements (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-cdata-section-elements.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;e1&gt;&lt;!\[CDATA\[a\]\]&gt;&lt;/e1&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-doctype-public-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-doctype-public-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-doctype-public-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-doctype-public" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-doctype-public (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-doctype-public.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-doctype-public" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-doctype-public (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-doctype-public.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-doctype-system-quotes" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-doctype-system-quotes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-doctype-system-quotes.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-doctype-system-quotes-html" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-doctype-system-quotes-html (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-doctype-system-quotes-html.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-doctype-system-quotes-xhtml" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-doctype-system-quotes-xhtml (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-doctype-system-quotes-xhtml.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-doctype-system-quotes-text" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-doctype-system-quotes-text (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-doctype-system-quotes-text.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-doctype-system-quotes-json" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-doctype-system-quotes-json (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-doctype-system-quotes-json.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-doctype-system-quotes-adaptive" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-doctype-system-quotes-adaptive (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-doctype-system-quotes-adaptive.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-doctype-system" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-doctype-system (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-doctype-system.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-doctype-system" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-doctype-system (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-doctype-system.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;!DOCTYPE \w+ SYSTEM &quot;s.dtd&quot;&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-doctype-system-one-quote-xml" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-doctype-system-one-quote-xml (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-doctype-system-one-quote-xml.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;!DOCTYPE \w+ SYSTEM &quot;a'b&quot;&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-doctype-system-one-quote-html" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-doctype-system-one-quote-html (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-doctype-system-one-quote-html.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;!DOCTYPE \w+ SYSTEM &quot;a'b&quot;&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-doctype-system-one-quote-xhtml" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-doctype-system-one-quote-xhtml (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-doctype-system-one-quote-xhtml.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;!DOCTYPE \w+ SYSTEM &quot;a'b&quot;&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-doctype-system-one-quote-text" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-doctype-system-one-quote-text (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-doctype-system-one-quote-text.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-doctype-system-one-quote-json" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-doctype-system-one-quote-json (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-doctype-system-one-quote-json.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-doctype-system-one-quote-adaptive" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-doctype-system-one-quote-adaptive (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-doctype-system-one-quote-adaptive.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-encoding-space" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-encoding-space (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-encoding-space.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-encoding-schema-only" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-encoding-schema-only (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-encoding-schema-only.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <any-of><assert-serialization-error code="SESU0007"/><assert-serialization-error code="SEPM0016"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-encoding" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-encoding (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-encoding.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <any-of><assert-serialization-error code="SESU0007"/><assert-serialization-error code="SEPM0016"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-encoding" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-encoding (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-encoding.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-escape-uri-attributes-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-escape-uri-attributes-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-escape-uri-attributes-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-escape-uri-attributes-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-escape-uri-attributes-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-escape-uri-attributes-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-escape-uri-attributes" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-escape-uri-attributes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-escape-uri-attributes.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-escape-uri-attributes" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-escape-uri-attributes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-escape-uri-attributes.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-escape-uri-attributes-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-escape-uri-attributes-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-escape-uri-attributes-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-html-version-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-html-version-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-html-version-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-html-version" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-html-version (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-html-version.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-html-version" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-html-version (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-html-version.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-include-content-type-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-include-content-type-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-include-content-type-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-include-content-type-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-include-content-type-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-include-content-type-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-include-content-type" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-include-content-type (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-include-content-type.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-include-content-type" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-include-content-type (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-include-content-type.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-include-content-type-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-include-content-type-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-include-content-type-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-indent-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-indent-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-indent-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-indent-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-indent-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-indent-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-indent" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-indent (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-indent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-indent" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-indent (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-indent.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-indent-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-indent-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-indent-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-item-separator" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-item-separator (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-item-separator.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-item-separator" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-item-separator (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-item-separator.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-json-node-output-method-unprefixed" ccx:spec-anchor="spec:ser-31#serparam spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-json-node-output-method-unprefixed (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-json-node-output-method-unprefixed.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <any-of><error code="XTSE0020"/><assert-serialization-error code="SEPM0016"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-json-node-output-method-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-json-node-output-method-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-json-node-output-method-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0280"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-json-node-output-method" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-json-node-output-method (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-json-node-output-method.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-json-node-output-method" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-json-node-output-method (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-json-node-output-method.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-media-type" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-media-type (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-media-type.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-media-type" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-media-type (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-media-type.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-method-unprefixed" ccx:spec-anchor="spec:xslt-30#notation spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-method-unprefixed (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-method-unprefixed.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="XTSE1570"/><error code="XTSE0020"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-method-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-method-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-method-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0280"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-method-lexical" ccx:spec-anchor="spec:xslt-30#notation spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-method-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-method-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="XTSE1570"/><error code="XTSE0020"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-method" ccx:spec-anchor="spec:xslt-30#notation spec:xslt-30#serialization">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-method (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-method.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="XTSE1570"/><error code="XTSE0020"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-method" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-method (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-method.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-method-html" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-method-html (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-method-html.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-method-xhtml" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-method-xhtml (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-method-xhtml.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-method-text" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-method-text (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-method-text.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-method-json" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-method-json (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-method-json.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-method-adaptive" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-method-adaptive (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-method-adaptive.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-normalization-form-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-normalization-form-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-normalization-form-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-normalization-form" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-normalization-form (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-normalization-form.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-normalization-form" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-normalization-form (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-normalization-form.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-omit-xml-declaration-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-omit-xml-declaration-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-omit-xml-declaration-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-omit-xml-declaration-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-omit-xml-declaration-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-omit-xml-declaration-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-omit-xml-declaration" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-omit-xml-declaration (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-omit-xml-declaration.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-omit-xml-declaration" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-omit-xml-declaration (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-omit-xml-declaration.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-omit-xml-declaration-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-omit-xml-declaration-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-omit-xml-declaration-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-standalone-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-standalone-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-standalone-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-standalone" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-standalone (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-standalone.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-standalone" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-standalone (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-standalone.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-suppress-indentation-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-suppress-indentation-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-suppress-indentation-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-suppress-indentation-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-suppress-indentation-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-suppress-indentation-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0280"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-suppress-indentation" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-suppress-indentation (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-suppress-indentation.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-suppress-indentation" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-suppress-indentation (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-suppress-indentation.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-undeclare-prefixes-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-undeclare-prefixes-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-undeclare-prefixes-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-undeclare-prefixes-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-undeclare-prefixes-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-undeclare-prefixes-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-undeclare-prefixes" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-undeclare-prefixes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-undeclare-prefixes.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-undeclare-prefixes" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-undeclare-prefixes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-undeclare-prefixes.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-undeclare-prefixes-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-undeclare-prefixes-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-undeclare-prefixes-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-use-character-maps-lexical" ccx:spec-anchor="spec:xslt-30#character-maps spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-use-character-maps-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-use-character-maps-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <any-of><error code="XTSE0020"/><error code="XTSE1590"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-use-character-maps-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-use-character-maps-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-use-character-maps-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0280"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-use-character-maps-no-map" ccx:spec-anchor="spec:xslt-30#character-maps">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-use-character-maps-no-map (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-use-character-maps-no-map.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE1590"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-use-character-maps" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-use-character-maps (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-use-character-maps.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;e1&gt;a&lt;/e1&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-use-character-maps" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-use-character-maps (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-use-character-maps.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;e1&gt;A&lt;/e1&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-bad-version-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-bad-version-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-bad-version-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-empty-version" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-empty-version (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-empty-version.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTSE0020"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-r-ok-version" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-r-ok-version (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-r-ok-version.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-allow-duplicate-names-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-allow-duplicate-names-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-allow-duplicate-names-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-allow-duplicate-names-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-allow-duplicate-names-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-allow-duplicate-names-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-allow-duplicate-names" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-allow-duplicate-names (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-allow-duplicate-names.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-allow-duplicate-names" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-allow-duplicate-names (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-allow-duplicate-names.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-allow-duplicate-names-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-allow-duplicate-names-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-allow-duplicate-names-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-build-tree-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-build-tree-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-build-tree-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-build-tree-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-build-tree-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-build-tree-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-build-tree" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-build-tree (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-build-tree.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-build-tree" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-build-tree (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-build-tree.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-build-tree-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-build-tree-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-build-tree-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-byte-order-mark-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-byte-order-mark-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-byte-order-mark-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-byte-order-mark-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-byte-order-mark-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-byte-order-mark-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-byte-order-mark" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-byte-order-mark (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-byte-order-mark.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-byte-order-mark" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-byte-order-mark (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-byte-order-mark.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-byte-order-mark-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-byte-order-mark-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-byte-order-mark-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-cdata-section-elements-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-cdata-section-elements-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-cdata-section-elements-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-cdata-section-elements-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-cdata-section-elements-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-cdata-section-elements-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0290"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-cdata-section-elements" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-cdata-section-elements (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-cdata-section-elements.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-cdata-section-elements" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-cdata-section-elements (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-cdata-section-elements.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;e1&gt;&lt;!\[CDATA\[a\]\]&gt;&lt;/e1&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-doctype-public-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-doctype-public-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-doctype-public-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-doctype-public" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-doctype-public (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-doctype-public.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-doctype-public" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-doctype-public (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-doctype-public.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-doctype-system-quotes" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-doctype-system-quotes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-doctype-system-quotes.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-doctype-system-quotes-html" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-doctype-system-quotes-html (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-doctype-system-quotes-html.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-doctype-system-quotes-xhtml" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-doctype-system-quotes-xhtml (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-doctype-system-quotes-xhtml.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-doctype-system-quotes-text" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-doctype-system-quotes-text (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-doctype-system-quotes-text.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-doctype-system-quotes-json" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-doctype-system-quotes-json (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-doctype-system-quotes-json.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-doctype-system-quotes-adaptive" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-doctype-system-quotes-adaptive (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-doctype-system-quotes-adaptive.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-doctype-system" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-doctype-system (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-doctype-system.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-doctype-system" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-doctype-system (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-doctype-system.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;!DOCTYPE \w+ SYSTEM &quot;s.dtd&quot;&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-doctype-system-one-quote-xml" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-doctype-system-one-quote-xml (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-doctype-system-one-quote-xml.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;!DOCTYPE \w+ SYSTEM &quot;a'b&quot;&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-doctype-system-one-quote-html" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-doctype-system-one-quote-html (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-doctype-system-one-quote-html.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;!DOCTYPE \w+ SYSTEM &quot;a'b&quot;&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-doctype-system-one-quote-xhtml" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-doctype-system-one-quote-xhtml (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-doctype-system-one-quote-xhtml.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&lt;!DOCTYPE \w+ SYSTEM &quot;a'b&quot;&gt;</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-doctype-system-one-quote-text" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-doctype-system-one-quote-text (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-doctype-system-one-quote-text.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-doctype-system-one-quote-json" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-doctype-system-one-quote-json (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-doctype-system-one-quote-json.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-doctype-system-one-quote-adaptive" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-doctype-system-one-quote-adaptive (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-doctype-system-one-quote-adaptive.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-encoding-space" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-encoding-space (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-encoding-space.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <assert-serialization-error code="SEPM0016"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-encoding-schema-only" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-encoding-schema-only (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-encoding-schema-only.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <any-of><assert-serialization-error code="SESU0007"/><assert-serialization-error code="SEPM0016"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-encoding" ccx:spec-anchor="spec:ser-31#serparam">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-encoding (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-encoding.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <any-of><assert-serialization-error code="SESU0007"/><assert-serialization-error code="SEPM0016"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-encoding" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-encoding (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-encoding.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-escape-uri-attributes-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-escape-uri-attributes-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-escape-uri-attributes-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-escape-uri-attributes-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-escape-uri-attributes-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-escape-uri-attributes-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-escape-uri-attributes" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-escape-uri-attributes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-escape-uri-attributes.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-escape-uri-attributes" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-escape-uri-attributes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-escape-uri-attributes.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-escape-uri-attributes-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-escape-uri-attributes-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-escape-uri-attributes-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-html-version-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-html-version-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-html-version-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-html-version" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-html-version (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-html-version.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-html-version" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-html-version (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-html-version.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-include-content-type-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-include-content-type-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-include-content-type-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-include-content-type-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-include-content-type-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-include-content-type-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-include-content-type" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-include-content-type (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-include-content-type.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-include-content-type" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-include-content-type (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-include-content-type.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-include-content-type-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-include-content-type-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-include-content-type-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-indent-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-indent-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-indent-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-indent-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-indent-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-indent-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-indent" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-indent (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-indent.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-indent" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-indent (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-indent.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-indent-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-indent-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-indent-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-item-separator" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-item-separator (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-item-separator.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-item-separator" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-item-separator (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-item-separator.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-json-node-output-method-unprefixed" ccx:spec-anchor="spec:ser-31#serparam spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-json-node-output-method-unprefixed (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-json-node-output-method-unprefixed.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <any-of><error code="XTDE0030"/><assert-serialization-error code="SEPM0016"/></any-of>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-json-node-output-method-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-json-node-output-method-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-json-node-output-method-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0290"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-json-node-output-method" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-json-node-output-method (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-json-node-output-method.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-json-node-output-method" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-json-node-output-method (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-json-node-output-method.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-media-type" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-media-type (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-media-type.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-media-type" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-media-type (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-media-type.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-method-unprefixed" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-method-unprefixed (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-method-unprefixed.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-method-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-method-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-method-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0290"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-method-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-method-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-method-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-method" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-method (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-method.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-method" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-method (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-method.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-method-html" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-method-html (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-method-html.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-method-xhtml" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-method-xhtml (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-method-xhtml.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-method-text" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-method-text (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-method-text.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-method-json" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-method-json (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-method-json.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-method-adaptive" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-method-adaptive (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-method-adaptive.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <not><error code="*"/></not>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-normalization-form-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-normalization-form-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-normalization-form-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-normalization-form" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-normalization-form (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-normalization-form.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-normalization-form" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-normalization-form (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-normalization-form.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-omit-xml-declaration-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-omit-xml-declaration-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-omit-xml-declaration-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-omit-xml-declaration-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-omit-xml-declaration-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-omit-xml-declaration-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-omit-xml-declaration" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-omit-xml-declaration (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-omit-xml-declaration.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-omit-xml-declaration" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-omit-xml-declaration (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-omit-xml-declaration.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-omit-xml-declaration-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-omit-xml-declaration-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-omit-xml-declaration-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-standalone-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-standalone-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-standalone-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-standalone" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-standalone (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-standalone.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-standalone" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-standalone (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-standalone.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-suppress-indentation-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-suppress-indentation-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-suppress-indentation-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-suppress-indentation-unbound" ccx:spec-anchor="spec:xslt-30#qname">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-suppress-indentation-unbound (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-suppress-indentation-unbound.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0290"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-suppress-indentation" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-suppress-indentation (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-suppress-indentation.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-suppress-indentation" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-suppress-indentation (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-suppress-indentation.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-undeclare-prefixes-maybe" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-undeclare-prefixes-maybe (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-undeclare-prefixes-maybe.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-undeclare-prefixes-upper" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-undeclare-prefixes-upper (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-undeclare-prefixes-upper.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-undeclare-prefixes" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-undeclare-prefixes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-undeclare-prefixes.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-undeclare-prefixes" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-undeclare-prefixes (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-undeclare-prefixes.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-undeclare-prefixes-padded" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-undeclare-prefixes-padded (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-undeclare-prefixes-padded.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-bad-version-lexical" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-bad-version-lexical (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-bad-version-lexical.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-empty-version" ccx:spec-anchor="spec:xslt-30#notation">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-empty-version (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-empty-version.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <error code="XTDE0030"/>
+    </result>
+  </test-case>
+  <test-case name="plan-0799-a-ok-version" ccx:spec-anchor="spec:xslt-30#creating-result-trees">
+    <description>internal record of 2026-12-06's catalogue candidate plan-0799-a-ok-version (internal record of 2026-12-06)</description>
+    <created by="plan-0799" on="2026-12-06"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-0799-a-ok-version.xsl"/>
+      <initial-template name="main"/>
+      <output serialize="yes"/>
+    </test>
+    <result>
+      <serialization-matches>&gt;a&lt;|CDATA\[a</serialization-matches>
+    </result>
+  </test-case>
+</test-set>

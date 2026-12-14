@@ -240,7 +240,7 @@
    VALUE arrives atomized (the :anyatomic* convention), so an array is the
    sequence of its atomized members: `is-NaN([number('NaN')])' is true, as
    its one item is NaN (spec:xpath-40#id-item-coercion-rules “Item Coercion Rules”: `J is atomized'), and more than
-   one item is the coercion's XPTY0004 for `xs:anyAtomicType' (internal record plan-0003
+   one item is the coercion's XPTY0004 for `xs:anyAtomicType' (internal record of 2026-10-26
    S13, 2026-10-08)."
   (let* ((items (if (listp value) value (list value)))
          (v (if (= (length items) 1)
@@ -382,7 +382,7 @@
    includes the case where $value is an integer that is zero or negative'
    (spec:fn-40#func-char “fn:char”). Under the draft of 13 October it was
    xs:positiveInteger and so XPTY0004, which QT4 char-305/306 still expect
-   (booked; internal record plan-0080 S3)."
+   (booked; internal record of 2026-11-04 S3)."
   (let ((v (xt:unwrap value)))
     (cond ((integerp v)
            (if (permitted-codepoint-p v)
@@ -404,7 +404,7 @@
    F is the empty sequence. Every such parameter that is optional is
    declared `(:default-on-empty:)', so an omitted argument and an explicit
    () are one case: fn:every's and fn:some's fn:boolean#1 (and the
-   retired fn:subsequence-where's true#0 / false#0, internal record plan-0182)."
+   retired fn:subsequence-where's true#0 / false#0, internal record of 2026-11-11)."
   (if (null f) default (coerce-to-xpath-callback f arity :boolean?)))
 
 (defun fn:|index-where| (input predicate)
@@ -508,8 +508,8 @@
   "How many bytes the items one fn:generate delivers may hold, by
    %GENERATE-ITEM-BYTES's estimate, before the call is err:XPDY0130 — the
    same `Implementation-defined limit exceeded' as +GENERATE-ITEM-LIMIT+,
-   which stays (internal record plan-0084 S7; David, 2026-11-05, internal record plan-0080 Q4). The item
-   limit does not bound memory when the states grow: internal record plan-0080 S7's
+   which stays (internal record of 2026-11-05 S7; David, 2026-11-05, internal record of 2026-11-04 Q4). The item
+   limit does not bound memory when the states grow: internal record of 2026-11-04 S7's
    Fibonacci cell, read whole, exhausted the 3 GB heap well short of a
    million items, and the image died with it.
 
@@ -522,7 +522,7 @@
    temporaries, which the collector reclaims. The estimate follows SBCL's
    own layout (an integer's words, a string's 32-bit characters, a
    vector's slots, a map's table, a cons per item), measured against the
-   heap after a full GC (internal record plan-0084 S7, retained/estimated): 900,000
+   heap after a full GC (internal record of 2026-11-05 S7, retained/estimated): 900,000
    integers 1.01, 10,000 growing strings 1.00, 200,000 maps 1.07, and
    50,000 Fibonacci states 0.50 — an over-estimate where states share
    structure (consecutive arrays share an integer, each charged in full),
@@ -533,16 +533,16 @@
    before the call, is charged as a reference, since its tree exists anyway
    (fn:generate(., fn{..}) walks a document's ancestors); a tree $step
    builds afresh is charged once by its node count ×
-   +GENERATE-BYTES-PER-NODE+ (internal record plan-0092 S1, 2026-11-06; until then it was a
+   +GENERATE-BYTES-PER-NODE+ (internal record of 2026-11-06 S1, 2026-11-06; until then it was a
    reference too, bounded by the item limit only, and a growing one
-   exhausted the heap: internal record plan-0088 S6). A parameter, rebindable around a
+   exhausted the heap: internal record of 2026-11-05 S6). A parameter, rebindable around a
    call.")
 
 (defparameter +generate-bytes-per-node+ 136
   "The bytes %GENERATE-ITEM-BYTES charges each node of a tree fn:generate's
    own $step built (DOM:CONSTRUCTED-TREE-SINCE), against
-   +GENERATE-BYTE-LIMIT+ (internal record plan-0092 S1, David's choice A of internal record plan-0088 Q2,
-   2026-11-06). MEASURED on the M5, SBCL 2.6.9, as the heap retained after a
+   +GENERATE-BYTE-LIMIT+ (internal record of 2026-11-06 S1, David's choice A of internal record of 2026-11-05 Q2,
+   2026-11-06). MEASURED on the Apple M5 Max machine, SBCL 2.6.9, as the heap retained after a
    full GC over the trees' record count: the chain generate(<a/>, fn($x) {
    <a>{$x}</a> }) cut at 250, 500, 1,000 and 1,414 items, 31,625 to
    1,001,819 records, 133.7, 112.3, 107.9 and 114.6 bytes a record; flat
@@ -557,10 +557,10 @@
    +GENERATE-BYTES-PER-NODE+ the first time the tree is met, recorded in
    the EQ table CHARGED, and a reference's 32 after that; NIL for a node of
    a tree that existed before the call, which is charged as a reference.
-   internal record plan-0092 S1 (internal record plan-0088 Q2, option A): a growing tree $step builds
+   internal record of 2026-11-06 S1 (internal record of 2026-11-05 Q2, option A): a growing tree $step builds
    afresh was charged 32 bytes an item and bounded by the item limit alone,
    so count(generate(<a/>, fn($x) { <a>{$x}</a> })) exhausted a 1 GB heap
-   at about 2,900 items with its estimate at 0.13 MB (internal record plan-0088 S6)."
+   at about 2,900 items with its estimate at 0.13 MB (internal record of 2026-11-05 S6)."
   (multiple-value-bind (records tree) (cl-xml-vocabularies/dom:constructed-tree-since node since)
     (when records
       (if (gethash tree charged)
@@ -581,7 +581,7 @@
    atomic value), a reference and a small object. The walk visits only the
    item's own structure, at most 32 levels deep, so its cost is
    proportional to the bytes it charges, and over one call bounded by the
-   limit itself: cheap per item, as internal record plan-0084 S7 asks."
+   limit itself: cheap per item, as internal record of 2026-11-05 S7 asks."
   (labels ((seq (value depth)
              (if (listp value)
                  (loop for x in value sum (+ 16 (one x depth)))
@@ -593,7 +593,7 @@
                    ((stringp x) (+ 16 (* 4 (length x))))
                    ((floatp x) 16)
                    ((xm:xdm-map-p x)
-                    ;; a map's header and table: 128, measured (internal record plan-0084
+                    ;; a map's header and table: 128, measured (internal record of 2026-11-05
                     ;; S7: a one-entry map retained 209 bytes, charged 100
                     ;; at 32)
                     (let ((bytes 128))
@@ -607,7 +607,7 @@
 (defun fn:|generate| (init step)
   "fn:generate($init as item(), $step as function(item(), xs:integer) as item()?)
    => item()*  (spec:fn-40#func-generate “fn:generate”, new in the draft of 28 October 2026:
-   Issue 708 PR 2350; internal record plan-0080 S3)
+   Issue 708 PR 2350; internal record of 2026-11-04 S3)
 
    `The first item in the returned sequence is $init; the second item is
    the result of $init => $step(1); the third item is the result of $init
@@ -622,7 +622,7 @@
    items when a consumer that reads no further has said how many, else
    until $step returns () — or +GENERATE-ITEM-LIMIT+ items, or items holding
    more than +GENERATE-BYTE-LIMIT+ bytes by %GENERATE-ITEM-BYTES's estimate
-   (internal record plan-0084 S7), each XPDY0130. $step returning more than one item is its
+   (internal record of 2026-11-05 S7), each XPDY0130. $step returning more than one item is its
    declared type's XPTY0004, and so is an $init that is not one item."
   (let ((wanted *generate-prefix*)
         (*generate-prefix* nil)
@@ -634,7 +634,7 @@
           (out (list (car start)))
           (count 1)
           (bytes (%generate-item-bytes (car start)))
-          ;; a tree made after this was made by $step (internal record plan-0092 S1)
+          ;; a tree made after this was made by $step (internal record of 2026-11-06 S1)
           (since cl-xml-vocabularies/dom:*document-creation-counter*)
           (charged (make-hash-table :test 'eq)))
       (loop
@@ -807,7 +807,7 @@
    members are made, so `starts-with-subsequence(1 to 1000000000, 1 to
    10)' needs no billion-item list and no XPDY0130 (QT4
    starts-with-subsequence-012/-013, ends-with-subsequence-012/-013;
-   2026-10-27, internal record plan-0017 S4)."
+   2026-10-27, internal record of 2026-10-27 S4)."
   (if (seq:range-carrier-p input)
       (let ((length (seq:count input)))
         (values (and (>= length n)
@@ -903,9 +903,9 @@
    is not a child of G\", spec:xpath-40#axes “Axes”), which is asked as the
    formal equivalent asks it — `if ($node intersect
    $node/parent::node()/child::node()) then … else $node' — so siblings(J)
-   is J (JAxes-395; until internal record plan-0229 it was G's children). Only the door
+   is J (JAxes-395; until internal record of 2026-11-15 it was G's children). Only the door
    widens, to NAV:GNODE-P. The question is NAV:PARENT-IF-CHILD's, the one
-   asker (internal record plan-0307, decision 470)."
+   asker (internal record of 2026-11-15, decision of 2026-11-14)."
   (cond ((null node) nil)
         ((not (cl-xml-vocabularies/dom:gnode-p node))
          (coded-error "err:XPTY0004 — fn:siblings: $node is node()?, got ~S" node))
@@ -943,7 +943,7 @@
                           (cl-xml-vocabularies/collation:effective-collation-strength
                            (xm:map-lookup r "collation"))
                           (equal order "descending")
-                          ;; a key the record's coercion wrapped (internal record plan-0159 S2)
+                          ;; a key the record's coercion wrapped (internal record of 2026-11-09 S2)
                           (and key (converted-key-p key)))))
                 records))))
 
@@ -967,7 +967,7 @@
    COERCE-TO-XPATH-CALLBACK; its answer must be one xs:integer
    (XPTY0004 otherwise), and none at all is XPTY0004 (the `+')."
   ;; each comparator with whether the call door's wrapper converts its
-  ;; answer to one xs:integer already (internal record plan-0159 S2, %CONVERTED-RESULT-P):
+  ;; answer to one xs:integer already (internal record of 2026-11-09 S2, %CONVERTED-RESULT-P):
   ;; then the answer is only read, else it is checked here
   (let ((cs (mapcar (lambda (c) (cons (coerce-to-xpath-callback c 2)
                                       (%converted-result-p c "integer" '(nil))))
@@ -1007,11 +1007,13 @@
    in $arguments whose keys are less than one, or greater than the arity of
    $function, are ignored'; an empty map returns $function unchanged;
    binding every argument gives an arity-0 function. Each call of the result
-   is fn:apply of $function to the full argument list, so the bound
-   arguments meet $function's own coercion when it runs. A key that is not
+   is fn:apply of $function to the full argument list; the bound arguments
+   are coerced to $function's parameter types when it is partially applied
+   (*PARTIAL-ARGUMENT-HOOK*, internal record of 2026-12-04), so a mismatch is the type error
+   there and not at a call. A key that is not
    an integer, or a $function or $arguments of the wrong kind, is XPTY0004
    (the declared types). The key type was xs:positiveInteger until the
-   draft of 28 October 2026, and a key below one was then XPTY0004 (internal record plan-0080
+   draft of 28 October 2026, and a key below one was then XPTY0004 (internal record of 2026-11-04
    S3)."
   (unless (or (xpath-function-item-p function) (functionp function)
               (xm:xdm-map-p function) (and (vectorp function) (not (stringp function))))
@@ -1026,7 +1028,15 @@
           (let ((i (xt:unwrap k)))
             (unless (integerp i)
               (coded-error "err:XPTY0004 — fn:partial-apply: a key of $arguments is xs:integer, got ~S" k))
-            (when (<= 1 i arity) (push (cons i v) bound))))
+            ;; `The coercion rules are applied to the supplied arguments in
+            ;; the usual way', when the function is partially applied: `A
+            ;; type error is raised if any of the supplied arguments, after
+            ;; applying the coercion rules, does not match' (internal record of 2026-12-04)
+            (when (<= 1 i arity)
+              (push (cons i (if *partial-argument-hook*
+                                (funcall *partial-argument-hook* function i v)
+                                v))
+                    bound))))
         (make-xpath-function-item
          :name nil
          :arity (- arity (length bound))
@@ -1034,7 +1044,7 @@
          ;; (EVAL::PARTIAL-APPLICATION-EQUIVALENCE's :DYNAMIC shape): a hole
          ;; at each position no key binds, $function and the bound values
          ;; captured. EVAL::FUNCTION-ITEM-SIGNATURE reads $function's types
-         ;; at the holes from it (internal record plan-0085 S3: until then the result
+         ;; at the holes from it (internal record of 2026-11-05 S3: until then the result
          ;; matched every typed test of its arity)
          :equivalence (list (list :partial :dynamic
                                   (loop for i from 1 to arity collect (null (assoc i bound)))
@@ -1089,6 +1099,39 @@
                                              (first values)
                                              values))))))))
 
+(defun record-reference-p (item-type)
+  "Is ITEM-TYPE a reference to a recursive named record type, (:record-ref
+   NAMED)? spec:xpath-40@2026-09-15#id-itemtype-subtype-aliases “Subtyping of Named Item Types”: `Recursive
+   record types are considered to be, in the terminology of the computer
+   science literature, iso-recursive (rather than equi-recursive). This
+   means that a recursive type name is not treated as being equivalent to
+   its expansion (at any depth).' Added 2026-10-19 (issue #20 call 2); here,
+   below the evaluator that imports it, since i414 (RECORD-ANNOTATION).
+   MOVED-FROM rev:cl-xml-vocabularies@ce4c776cf03fd00c9b5e08d0de05046601c0e65f/src/eval/eval.lisp#function(cl-xml-vocabularies/eval::record-reference-p)"
+  (and (consp item-type) (eq (car item-type) :record-ref)))
+
+(defun record-annotation (item)
+  "The labeled record type ITEM is an instance of — its label, a reference
+   to the labeled record type (RECORD-REFERENCE-P) — or NIL when ITEM is no
+   record (an ordinary map among them, and a map that matches or was
+   coerced to a simple record type). WHAT A RECORD IS, asked here alone:
+   spec:xpath-40#id-simple-record-types “Simple Record Types”, `The syntax
+   record(*) matches any record: that is, any map with a type annotation
+   identifying it as an instance of a labeled record type'; a simple record
+   type gives none (spec:xpath-40#id-item-coercion-rules “Item Coercion
+   Rules”, `If R is a simple record type, and J is a map, then J is
+   converted to a map N'). A record is made by EVAL::COERCE-MAP-TO-RECORD,
+   EVAL::CAST-TO-RECORD-TYPE or EVAL::BUILTIN-RESULT-DOOR, and the map
+   protocol keeps the label (XM:MAP-RECORD-TYPE). Added 2026-10-14 (R1); a
+   label of a labeled record type only since 2026-11-06 (internal record of 2026-11-06 S2: the 13
+   October draft's record(*) matched `any map with a type annotation
+   identifying it as a record', a map coerced to a simple record type
+   among them). Here since i414: fn:type-of, which names the label
+   (internal record of 2026-12-04), is below the evaluator and had read it by itself.
+   MOVED-FROM rev:cl-xml-vocabularies@ce4c776cf03fd00c9b5e08d0de05046601c0e65f/src/eval/eval.lisp#function(cl-xml-vocabularies/eval::record-annotation)"
+  (let ((label (and (xm:xdm-map-p item) (xm:map-record-type item))))
+    (and (record-reference-p label) label)))
+
 (defun %item-type-string (item)
   "spec:fn-40#func-type-of “fn:type-of”'s string for ONE item: a node's kind test
    (`element()', `text()' …); an atomic item's type — `xs:local' for a
@@ -1096,8 +1139,9 @@
    XT:XPATH-TYPE-NAME, the owner of that spelling, and for a value of a
    USER-DEFINED type (XT:TV-SCHEMA-TYPE) its `Q{uri}local', which is the
    schema layer's own label (XT:SCHEMA-TYPE-PRINT-LABEL), an XMLSchema-
-   namespace name written `xs:local' as the draft asks; `array(*)',
-   `map(*)', or `fn(*)' for any other function."
+   namespace name written `xs:local' as the draft asks; `array(*)'; a
+   record's `record(Q{uri}local)', its label's name, and `map(*)' for any
+   other map; or `fn(*)' for any other function."
   (let ((schema-type (and (xt:typed-value-p item) (xt:tv-schema-type item)))
         (xsd "Q{http://www.w3.org/2001/XMLSchema}"))
     (cond ((cl-xml-vocabularies/dom:node-p item)
@@ -1110,10 +1154,16 @@
           ;; \"jnode()\"" (the J1 queue, 2026-10-14: its draft example
           ;; became answerable when fn:jtree did)
           ((cl-xml-vocabularies/dom:gnode-p item t) "jnode()")
+          ;; spec:fn-40#func-type-of “fn:type-of”: "If J is a record, return
+          ;; \"record(T)\" where T is the name of its label (a labeled record
+          ;; type) in the form of a URIQualifiedName"; a record's label is
+          ;; (:RECORD-REF NAMED), RECORD-ANNOTATION's answer (internal record of 2026-12-04)
           ((xm:xdm-map-p item)
-           (when (typep item 'xm::xdm-record)
-             (cl-xml-vocabularies/dom:note-conformance :type-of-record))
-           "map(*)")
+           (let ((label (record-annotation item)))
+             (if label
+                 (let ((name (cl-xml-vocabularies/parser:named-record-type-name (second label))))
+                   (format nil "record(Q{~a}~a)" (or (car name) "") (cdr name)))
+                 "map(*)")))
           ((and (vectorp item) (not (stringp item))) "array(*)")
           ((or (xpath-function-item-p item) (functionp item)) "fn(*)")
           (schema-type
@@ -1213,10 +1263,12 @@
   (let* ((s (if value (to-xpath-string value) ""))
          (n (- (or (%slice-integer length) 0) (length s)))
          (opts (if (xm:xdm-map-p options) options nil))
-         (padding (let ((p (and opts (xm:map-lookup opts "padding"))))
-                    (if p (to-xpath-string p) " ")))
-         (side (let ((p (and opts (xm:map-lookup opts "side"))))
-                 (if p (to-xpath-string p) "end"))))
+         ;; each converted to its declared type, xs:string and enum('start', 'end',
+         ;; 'both') (spec:fn-40#func-pad-string “5.3.8 fn:pad-string”), by the converter
+         ;; every option shares (%OPTION-STRING); until 2026-12-06 TO-XPATH-STRING took
+         ;; any value, an integer or a boolean as padding, a node as garbage (internal record of 2026-12-06)
+         (padding (or (%option-string opts "padding" "fn:pad-string") " "))
+         (side (or (%option-string opts "side" "fn:pad-string" '("start" "end" "both")) "end")))
     (when (zerop (length padding))
       (error "err:FORG0001 — fn:pad-string: the padding option is a zero-length string"))
     (unless (member side '("start" "end" "both") :test #'string=)
@@ -1257,10 +1309,12 @@
    function does not change whitespace between other characters.' With
    $value omitted, a map, array or function item as the context value is
    FOTY0014 (the tracked Error Conditions; FOCUS-ATOMIZABLE-DEFAULT,
-   internal record plan-0429; XPTY0004 under the draft before, internal record plan-0192)."
+   internal record of 2026-11-23; XPTY0004 under the draft before, internal record of 2026-11-11)."
   (let* ((opts (%options-map-40 options "trim-space" "fn:trim-space"))
-         (side (let ((p (%option-value opts "side")))
-                 (if p (to-xpath-string p) "both")))
+         ;; enum('start', 'end', 'both') (spec:fn-40#func-trim-space “5.3.13
+         ;; fn:trim-space”), converted by the shared converter (%OPTION-STRING); until
+         ;; 2026-12-06 an array was FOTY0013 and () the default (internal record of 2026-12-06)
+         (side (or (%option-string opts "side" "fn:trim-space" '("start" "end" "both")) "both"))
          (s (to-xpath-string value))
          (white '(#\Space #\Tab #\Return #\Newline)))
     (cond ((string= side "both") (string-trim white s))
@@ -1319,7 +1373,7 @@
 
    \"it returns a root JNode whose ·jvalue· property is $input, and whose
    ·jparent· and ·jkey· properties are absent.\" (the 15 September draft
-   named a ·jposition· too; internal record plan-0180). Any value, not
+   named a ·jposition· too; internal record of 2026-11-11). Any value, not
    only a map or array: the draft generalised the signature after the
    QT4 corpus this engine runs was cut, so fn-jtree-003/-004/-005 are
    booked against it (tools/fn40-check.lisp). A FRESH root on every call

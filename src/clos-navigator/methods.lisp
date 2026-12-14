@@ -288,7 +288,7 @@
   "COLLECT-TEXT-INTO's CLOS-object branch: a simple-content object yields
    its slot value as text; an object with a content slot recurses over
    its children."
-  ;; the slots by the XSD package's symbols (internal record plan-0383), never by the
+  ;; the slots by the XSD package's symbols (internal record of 2026-11-19), never by the
   ;; class name's package, which holds the vocabulary's names
   (let* ((cls (class-of node))
          (sc-sym 'xsd:simple-content)
@@ -311,7 +311,7 @@
 (defun %sxml-children (node)
   "The children of the s-xml form NODE (head attrs children...): the
    attrs cell is what ATTRIBUTE-LIST-P says it is (an alist, or NIL the
-   empty one), as the dom's s-xml readers decide it; until internal record plan-0181 a
+   empty one), as the dom's s-xml readers decide it; until internal record of 2026-11-11 a
    LISTP test read a first child ELEMENT as the attrs cell and dropped
    its text."
   (if (and (consp (cdr node))
@@ -326,7 +326,7 @@
    a foreign s-xml form (head attrs children...) recurses over its
    children (%SXML-CHILDREN). A form is what the dom's s-xml reader
    NAV:SXML-ELEMENT-FORM-P says is one: a symbol, string or (URI . LOCAL)
-   name and a list after it. Until internal record plan-0190 a symbol or any cons name,
+   name and a list after it. Until internal record of 2026-11-11 a symbol or any cons name,
    so a string-named child (an unqualified or unregistered name, as
    EMIT-SEXP writes it) lost its text, and a dotted (name . value) pair
    standing as a child signalled a type error. The CLOS-object branch is

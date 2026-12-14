@@ -32,7 +32,7 @@
   (asdf:load-system "cl-xml-vocabularies/impl"))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
@@ -1553,7 +1553,7 @@
 (deflaw identity-across-operations
     ;; Audit 2026-08-16: PD-APPEND-CHILD was declared and never called;
     ;; it is now (the attribute-shadowing block). PD-SET-ATTRIBUTE and
-    ;; PD-REMOVE-ATTRIBUTE added for the two blocks §4.8 and Decision 3
+    ;; PD-REMOVE-ATTRIBUTE added for the two blocks §4.8 and Decision of 2026-11-18
     ;; require.
     (:requires ("PD-FROM-SCAFFOLD" "PD-REBUILD" "PD-DELETE-NODE" "PD-INSERT-AFTER"
                 "PD-APPEND-CHILD" "PD-SET-ATTRIBUTE" "PD-REMOVE-ATTRIBUTE"))
@@ -1572,7 +1572,7 @@
    of the same name REVIVES that record, EQ to the original handle,
    which is the only observable difference between a revive and a fresh
    append; and a handle to a record removed and NEVER re-set signals on
-   kind dispatch (Decision 3b: `node-type`'s ecase has no 6 arm, and
+   kind dispatch (Decision of 2026-11-18: `node-type`'s ecase has no 6 arm, and
    that is §4.8's stale-handle behaviour, not a defect)."
   (let* ((root (funcall (api "PD-FROM-SCAFFOLD") (nav:scaffold-parse (document-xml "deep"))))
          (g (nav-locate root '(2 0)))
@@ -1674,7 +1674,7 @@
           "…in its original position (got ~S)" (mapcar #'nav:local-name (nav:attributes a)))
       (ok (= 2 (length (nav:attributes a)))
           "…still exactly two attributes (got ~D)" (length (nav:attributes a))))
-    ;; Decision 3(b): kind dispatch on a tombstone SIGNALS. This must
+    ;; Decision of 2026-11-18(b): kind dispatch on a tombstone SIGNALS. This must
     ;; use an attribute that is NEVER re-set — a revived one is live
     ;; again and would pass for the wrong reason. `j` is that one.
     (funcall (api "PD-REMOVE-ATTRIBUTE") a j)
@@ -1686,7 +1686,7 @@
                             (cons "local-name" #'nav:local-name)
                             (cons "string-value" #'nav:string-value)))
       (ok (handler-case (progn (funcall (cdr accessor) j) nil) (error () t))
-          "a handle to the TOMBSTONED record signals on ~A (Decision 3b: the kind ecase has no 6 arm)"
+          "a handle to the TOMBSTONED record signals on ~A (Decision of 2026-11-18: the kind ecase has no 6 arm)"
           (car accessor)))))
 
 (deflaw edits-refused-inside-read-extent

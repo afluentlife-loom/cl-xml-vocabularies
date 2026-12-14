@@ -242,7 +242,11 @@
       (if name
           (decimal-format-name-key
            (to-xpath-string name)
-           (lambda (prefix) (cl-xml-vocabularies/dom:resolve-name-test-prefix prefix nil)))
+           ;; the calling expression's in-scope namespaces only, in a
+           ;; stylesheet: F&O 3.1 §4.7.2's FODF1280 for `a prefix that is not
+           ;; found in the statically known namespaces' (internal record of 2026-12-13)
+           (lambda (prefix)
+             (values (cl-xml-vocabularies/dom:resolve-lexical-qname-prefix prefix))))
           (values nil nil))
     (when reason
       (error "fn:format-number FODF1280: decimal-format name ~A" reason))
@@ -295,16 +299,13 @@
    4.0 spec:fn-40#options “Options”, the value `is converted to the required type using the coercion
    rules', xs:string here, so a node gives its string value
    (%OPTION-ATOMIZED) and a one-member array its member (coercion atomizes an
-   array: QT4 numberformat-510's `'decimal-separator': [',']'); any other
-   value is err:XPTY0004."
-  (let* ((v (%option-atomized map name))
-         (v (if (and (vectorp v) (not (stringp v)) (= 1 (length v)))
-                (let ((m (aref v 0))) (if (and (consp m) (null (cdr m))) (car m) m))
-                v))
-         (s (and v (xt:unwrap v))))
-    (cond ((null v) nil)
-          ((stringp s) s)
-          (t (coded-error "err:XPTY0004 — fn:format-number: the option ~s must be a string, not ~s" name v)))))
+   array: QT4 numberformat-510's `'decimal-separator': [',']'), by the
+   converter every option shares (%OPTION-STRING over %OPTION-COERCED): a
+   nested array its members, () XPTY0004, a map or a function FOTY0013, any
+   other value XPTY0004. Until 2026-12-06 it was read by hand: [[',']] and
+   a map or a function XPTY0004, () the option absent (internal record of 2026-12-06, decision
+   1411)."
+  (%option-string map name "fn:format-number"))
 
 (defun %format-number-property-valid-p (name value)
   "Is VALUE in the type spec:fn-40#func-format-number “fn:format-number”'s table gives the property NAME?
@@ -320,7 +321,7 @@
          (or (= (length value) 1)
              (and (>= (length value) 2) (char= (char value 1) #\:))))
         ((string= name "zero-digit")
-         (and (= (length value) 1) (eql (sb-unicode:decimal-value (char value 0)) 0)))
+         (and (= (length value) 1) (eql (text:decimal-digit-value (char-code (char value 0))) 0)))
         (t (= (length value) 1))))
 
 (defun %format-name-eqname (value)
@@ -355,7 +356,14 @@
    empty map is the base itself. Added 2026-10-18 (afl-q5 Q5D): until then a
    map was atomized, FOTY0013."
   (let* ((map (%options-map-40 options "format-number" "fn:format-number"))
-         (base (resolve-decimal-format (%format-name-eqname (%option-value map "format-name"))))
+         ;; format-name, `Type: (xs:NCName | xs:QName)?', converted first (internal record of 2026-12-06): a
+         ;; string or a node's value relabeled or cast to xs:NCName, an array its members,
+         ;; an xs:anyURI or a non-NCName string XPTY0004, a map FOTY0013
+         (base (resolve-decimal-format
+                (%format-name-eqname
+                 (let ((v (%option-coerced map "format-name" "(xs:NCName | xs:QName)?"
+                                           "fn:format-number")))
+                   (if (consp v) (car v) v)))))
          (props (loop for p in '("decimal-separator" "grouping-separator" "exponent-separator"
                                  "infinity" "minus-sign" "NaN" "percent" "per-mille"
                                  "zero-digit" "digit" "pattern-separator")
@@ -363,7 +371,7 @@
                       when v collect (cons p v))))
     (if (null props)
         base
-        (let ((cache (load-time-value (make-hash-table :test 'equal :synchronized t)))
+        (let ((cache (load-time-value (host:make-hash-table* :test 'equal :synchronized t)))
               (key (cons base props)))
           (or (gethash key cache)
               (let ((df (copy-decimal-format base)))
@@ -590,7 +598,7 @@
                                picture))))))))
 
 (defvar *sub-picture-cache*
-  (make-hash-table :test 'equal :synchronized t)
+  (host:make-hash-table* :test 'equal :synchronized t)
   "Parsed sub-pictures, keyed on (PICTURE-STRING . DECIMAL-FORMAT) —
    the decimal-format struct by identity, which is stable: it is a
    registry entry or *DEFAULT-DECIMAL-FORMAT*, never built per call.
@@ -870,12 +878,33 @@
     ;; picture's mandatory integer digits, which may be ZERO (`.#e0' puts
     ;; 0.99999999 at 0.99999999e0, rounded to 1.0e0). Until 2026-10-03 N
     ;; was max(1, min-int), so `.2e0' printed 2.0e-1. Zero is 0e0.
+    ;;
+    ;; A float's mantissa M is of the float's own type, and MD, the
+    ;; decimal rounded, is M's fewest digits that convert back to M
+    ;; (spec:fn-31#formatting-the-number; spec:fn-40#formatting-the-number:
+    ;; `The primitive type of M is the same as the primitive type of the
+    ;; adjusted number'). E is found on the float's EXACT value, and M is
+    ;; the float nearest exact / 10^E (internal record of 2026-12-08, decisions of 2026-12-08 and 2026-12-08):
+    ;; 4.9E-324 with `0.0e0' is M = 4.940656458412465, so 4.9e-324 on any
+    ;; SBCL. Until internal record of 2026-12-08 the input's own shortest digits were scaled,
+    ;; and they are `5' for that subnormal. Should M round up to 10^N
+    ;; (1e23 is 9.999999999999999161e22, whose nearest M at E = 22 is
+    ;; 10.0), E is one more and M is 10^(N-1): M x 10^E is then the input
+    ;; itself, in the input's type, and M is in range, as the text asks.
     (when (sub-pic-exp-char sp)
       (let ((n (sub-pic-scale sp))
             (e 0))
         (unless (zerop r)
-          (loop while (>= (abs r) (expt 10 n)) do (incf e) (setf r (/ r 10)))
-          (loop while (< (abs r) (expt 10 (1- n))) do (decf e) (setf r (* r 10))))
+          (let ((x (if (floatp value) (rational value) r)))
+            (loop while (>= x (expt 10 n)) do (incf e) (setf x (/ x 10)))
+            (loop while (< x (expt 10 (1- n))) do (decf e) (setf x (* x 10)))
+            (setf r (if (floatp value)
+                        (let ((m (float x value)))
+                          (when (>= m (expt 10 n))
+                            (incf e)
+                            (setf m (float (expt 10 (1- n)) value)))
+                          (%exact-rational m))
+                        x))))
         (setf exp-out e)))
     (let* ((scale (sub-pic-max-frac sp))
            (scaled (%round-half-even-scaled r (expt 10 scale)))
@@ -938,8 +967,9 @@
    a per-mille double equals format-number of the double times 1000 digit
    for digit (cbcl-035). Until 2026-10-03 the multiplier was applied to the
    exact rational, which never overflows and is not the double's product."
-  (cond ((= multiplier 1) v)
-        ((floatp v) (sb-int:with-float-traps-masked (:overflow :inexact) (* v multiplier)))
+  (cond ((= multiplier 1) (xn:host-float-xnum v))
+        ;; an overflow is :+INF / :-INF by XN:WITH-HOST-FLOAT (internal record of 2026-12-09)
+        ((floatp v) (xn:with-host-float (* v multiplier)))
         ((xn:xpath-decimal-p v) (* (xn:xpath-decimal-value v) multiplier))
         ((realp v) (* v multiplier))
         (t v)))
@@ -996,9 +1026,7 @@
          (implicit-sign (and negative-p (null (second parts)))))
     (cond
       ((or (eq v :nan) (xn:nan-p v)) (decimal-format-nan df))
-      ((let ((adjusted (%adjusted-number v (sub-pic-multiplier sub))))
-         (or (xn:infinite-p adjusted)
-             (and (floatp adjusted) (sb-ext:float-infinity-p adjusted))))
+      ((xn:infinite-p (%adjusted-number v (sub-pic-multiplier sub)))
        (concatenate 'string
                     (if implicit-sign
                         (%rendition df "minus-sign" (decimal-format-minus-sign df)) "")

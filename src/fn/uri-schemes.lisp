@@ -73,8 +73,9 @@
 
 (defgeneric handle-doc (handler uri)
   (:documentation
-   "Resolve URI as an XML document. Return a CXML-STP:DOCUMENT, or
-    NIL if this handler doesn't claim the URI.")
+   "Resolve URI as an XML document. Return a document node the
+    navigator protocol reads (the built-in handlers parse with the
+    scaffold reader), or NIL if this handler doesn't claim the URI.")
   (:method ((h uri-scheme-handler) uri) (declare (ignore uri)) nil))
 
 (defgeneric handle-doc-available (handler uri)
@@ -87,16 +88,17 @@
 (defgeneric handle-collection (handler uri)
   (:documentation
    "Resolve URI as a sequence of items. The shape of each item is
-    handler-specific: typically STP documents, but may be URI
-    strings (which the caller then doc()s individually) or other
+    handler-specific: typically document nodes (as HANDLE-DOC
+    returns), but may be URI strings (which the caller then doc()s
+    individually) or other
     nodes. Return a sequence (list) or NIL, and a second value FOUND,
     true when URI names a collection the handler has — so an EMPTY one
     (a directory with no matching file) is told from NO collection. A
     handler answering NIL without FOUND maps no collection to URI, and
     fn:collection raises FODC0002 (F&O 3.1 §14.6.3, fn:collection), as
     it does for a URI no handler claims; a non-empty answer is found by
-    itself (internal record plan-0597 R6: a NIL read as the empty collection, internal record plan-0591
-    F5 and internal record plan-0597 F1).
+    itself (internal record of 2026-11-27 R6: a NIL read as the empty collection, internal record of 2026-11-27
+    F5 and internal record of 2026-11-27 F1).
 
     Laziness/greediness is the handler's call. The default file://
     handler returns an eager list of pathname URIs; for huge
@@ -208,7 +210,7 @@
 (defun dispatch-uri-doc (uri)
   "Look up the scheme handler for URI and ask for an XML document.
    Returns NIL when no handler claims the URI. A foreign document the
-   handler answers is admitted (NAV:ADMIT-VALUE, internal record plan-0390): the caller
+   handler answers is admitted (NAV:ADMIT-VALUE, internal record of 2026-11-19): the caller
    gets its own nodes back at the exits (NAV:ORIGIN-VALUE)."
   (multiple-value-bind (scheme rest) (parse-uri-scheme uri)
     (declare (ignore rest))
@@ -228,10 +230,10 @@
 
 (defun dispatch-uri-collection (uri)
   "The handler's collection for URI, its foreign documents admitted
-   (NAV:ADMIT-VALUE, internal record plan-0390), or NIL when no handler claims the URI;
+   (NAV:ADMIT-VALUE, internal record of 2026-11-19), or NIL when no handler claims the URI;
    and a second value FOUND, true when the handler maps a collection to URI
    — its answer is non-empty, or it said so (HANDLE-COLLECTION's second
-   value, internal record plan-0597 R6)."
+   value, internal record of 2026-11-27 R6)."
   (multiple-value-bind (scheme rest) (parse-uri-scheme uri)
     (declare (ignore rest))
     (let ((handler (find-uri-scheme-handler scheme)))
@@ -315,7 +317,7 @@
    DOM:*TRUST-LOCAL-FILES* admits it — else err:FODC0016 naming FUNCTION
    (DOM:REFUSE-UNTRUSTED-PATH), before the file is touched. The read cell's
    one door on the fn: side; every fall-through to the file system calls it
-   (internal record plan-0147, review decision 35). Under T, the default, it is one test."
+   (internal record of 2026-11-09, review decision of 2026-11-09). Under T, the default, it is one test."
   (cl-xml-vocabularies/dom:refuse-untrusted-path cl-xml-vocabularies/dom:*trust-local-files*
                                                  path function
                                                  'cl-xml-vocabularies/dom:*trust-local-files*))
@@ -339,7 +341,7 @@
 (defmethod handle-doc-available ((h file-scheme-handler) uri)
   (let ((path (parse-file-uri uri)))
     ;; a path the read cell refuses is not available — fn:doc would raise
-    ;; FODC0016 — and is not probed (internal record plan-0147)
+    ;; FODC0016 — and is not probed (internal record of 2026-11-09)
     (and (cl-xml-vocabularies/dom:trust-admits-path-p cl-xml-vocabularies/dom:*trust-local-files* path)
          (probe-file path) t)))
 
@@ -397,7 +399,7 @@
              (matched (remove-if #'uiop:directory-pathname-p (directory full-pattern))))
         ;; Return list of file:// URIs — the caller doc()s each — and
         ;; FOUND: the directory exists, so an empty list is an empty
-        ;; collection; a missing one answers NIL alone (internal record plan-0597 F1)
+        ;; collection; a missing one answers NIL alone (internal record of 2026-11-27 F1)
         (values (mapcar (lambda (p) (format nil "file://~A" (namestring p)))
                         matched)
                 t)))))
@@ -503,7 +505,7 @@
         doc))))
 
 (defmethod handle-doc-available ((h zip-scheme-handler) uri)
-  ;; an archive the read cell refuses holds no available part (internal record plan-0147)
+  ;; an archive the read cell refuses holds no available part (internal record of 2026-11-09)
   (let ((archive (parse-archive-part-uri uri)))
     (and archive
          (cl-xml-vocabularies/dom:trust-admits-path-p cl-xml-vocabularies/dom:*trust-local-files* archive)
@@ -522,16 +524,17 @@
 
 (defmethod handle-collection ((h zip-scheme-handler) uri)
   "Every entry of the archive as a part URI in the same spelling —
-   for `zip:file:/a.zip!/' and for `zip:file:/a.zip' alike."
+   for `zip:file:/a.zip!/' and for `zip:file:/a.zip' alike — in archive
+   order (ZIP-ORDER:DO-ZIP-ENTRIES), on every host (internal record of 2026-12-14)."
   (multiple-value-bind (archive part scheme) (parse-archive-part-uri uri)
     (declare (ignore part))
     (when (and archive (probe-file (refuse-untrusted-file archive "fn:collection")))
       (let (names)
         (zip:with-zipfile (zf archive)
-          (zip:do-zipfile-entries (name entry zf)
+          (cl-xml-vocabularies/zip-order:do-zip-entries (name entry zf)
             (declare (ignore entry))
             (push name names)))
-        ;; …and FOUND: the archive exists (internal record plan-0597 R6)
+        ;; …and FOUND: the archive exists (internal record of 2026-11-27 R6)
         (values (mapcar (lambda (name) (make-archive-part-uri scheme archive name))
                         (nreverse names))
                 t)))))
@@ -664,7 +667,7 @@
   (when (and *documents-by-uri* doc (cl-xml-vocabularies/dom:node-p doc)
              (eq (cl-xml-vocabularies/dom:node-type doc) :document))
     (let ((u (fn:|document-uri| doc)))
-      (when u (setf (gethash (documents-by-uri-key (%doc-cache-key (xt:tv-value u)))
+      (when u (setf (gethash (documents-by-uri-key (%doc-identity-key (%doc-cache-key (xt:tv-value u))))
                                  *documents-by-uri*) doc)))))
 
 (defun %doc-cache-key (uri)
@@ -679,6 +682,31 @@
                    (char/= (char uri 0) #\/)
                    (static-base-local-path))))
     (if base (namestring (merge-pathnames uri base)) uri)))
+
+(defun %doc-identity-key (absolute)
+  "The name fn:doc files the document of ABSOLUTE (%DOC-CACHE-KEY's answer) under
+   in the execution-scope cache (*DOCUMENTS-BY-URI*): the file's TRUENAME when
+   ABSOLUTE, a path or a file: URI, names a local file, else ABSOLUTE as it stands.
+   F&O 3.1 §14.6.1 fn:doc: `Two calls on this function return the same document
+   node if the same URI Reference (after resolution to an absolute URI Reference)
+   is supplied to both calls' — and `v.xml' resolved against the static base and
+   `file:///…/v.xml' are that one reference spelled two ways; and `the same document
+   node may be returned if the implementation can determine that the two arguments
+   refer to the same resource', which the truename determines. Keyed as spelled until
+   internal record of 2026-12-06, doc('v.xml') is doc('file:///…/v.xml') was false; and fn:document,
+   which keyed by the truename on a path of its own, answered a third node for the
+   file: spelling (XSLT 3.0 §20.1 fn:document passes the URI to fn:doc). The file
+   system is asked only for a path or a file: URI, and only while every local file
+   is trusted (DOM:*TRUST-LOCAL-FILES* T, the default): under a narrower trust the
+   spelling stands, and the read that follows meets the trust check itself
+   (%DOCUMENT-PATH). UIOP:PROBE-FILE* answers NIL for what names no file."
+  (let ((scheme (parse-uri-scheme absolute)))
+    (or (and (plusp (length absolute))
+             (or (null scheme) (equal scheme "file"))
+             (eq cl-xml-vocabularies/dom:*trust-local-files* t)
+             (let ((path (uiop:probe-file* (%document-path absolute))))
+               (and path (namestring path))))
+        absolute)))
 
 (defun resource-identity (uri)
   "URI — an absolute URI, a path, or a relative reference with nothing to
@@ -807,10 +835,13 @@
   ;; 2026-10-06, so doc('a.xml')/document-uri() was "a.xml", and an
   ;; xsl:result-document writing back to it was not seen to name the
   ;; resource read (XSLT30TS error-1500a, XTDE1500).
+  ;; KEY is the file's truename when ABSOLUTE names a local file
+  ;; (%DOC-IDENTITY-KEY): one file, one document, however it is spelled
+  ;; — and fn:document's read is this one (internal record of 2026-12-06).
   (let* ((absolute (%doc-cache-key uri))
-         (key (documents-by-uri-key absolute)))
+         (key (documents-by-uri-key (%doc-identity-key absolute))))
   ;; a URI this transformation has written is XTDE1500 (XSLT 3.0 §25.2),
-  ;; ahead of the cache: internal record plan-0665
+  ;; ahead of the cache: internal record of 2026-11-30
   (refuse-read-of-written-resource uri "fn:doc")
   (or (and *documents-by-uri* (gethash key *documents-by-uri*))
       (let ((doc (preprocess-source-document
@@ -822,7 +853,19 @@
                   (handler-case
                       (or (doc-from-override uri)
                           (record-document-uri
-                           (or (dispatch-uri-doc uri)
+                           ;; A file: URI's file is read before any resolver
+                           ;; (internal record of 2026-12-01, decision of 2026-11-29) — but the host's
+                           ;; :DOCUMENT-RESOLVER is the caller's allow-list,
+                           ;; which the read cell (DOM:*TRUST-LOCAL-FILES*)
+                           ;; does not close (internal record of 2026-11-09, review decision of 2026-11-09):
+                           ;; a path the cell refuses is the resolver's to
+                           ;; answer, and FODC0016 only when it declines.
+                           ;; fn:document asked the resolver first until
+                           ;; internal record of 2026-12-06 routed it through this read
+                           ;; (internal record of 2026-12-06).
+                           (or (handler-case (dispatch-uri-doc uri)
+                                 (cl-xml-vocabularies/dom:path-untrusted (c)
+                                   (or (%resolver-document uri) (error c))))
                                ;; Fall through to legacy resolution for non-schemed
                                ;; URIs or when no handler claimed the scheme.
                                (resolve-and-parse-document uri))
@@ -888,7 +931,7 @@
    validation (*XSD-VALIDATION-HOOK*, %DOCUMENT-WITH-OPTIONS) where that
    layer is installed; not a schema chosen by role. Until 2026-10-29 the
    xsi: request was refused here even with the hook installed (XSLT 4.0
-   document-4065; internal record plan-0047 S5)."
+   document-4065; internal record of 2026-10-29 S5)."
   (declare (ignore map function))
   (cond ((and xslt-document xsd (string/= xsd "skip") xsi (null *xsd-validation-hook*))
          "XSD validation with use-xsi-schema-location was requested; this processor validates against the static context's schemas only")
@@ -954,7 +997,7 @@
                                  (t :conditional))
               :xinclude (%option-boolean map "xinclude" function nil)
               :dtd-validation (%option-boolean map "dtd-validation" function nil)
-              :base-uri (and (not document-p) (%option-string map "base-uri" function))
+              :base-uri (and (not document-p) (%option-string map "base-uri" function nil "xs:anyURI"))
               :xsd-validation (and xsd (string/= xsd "skip") xsd)
               :use-xsi-schema-location xsi
               :trust-external (%option-boolean map "trust-external" function :absent)
@@ -969,10 +1012,10 @@
 (defun external-refusal-code (condition &optional code-30)
   "The code a door raises CONDITION, a refused fetch
    (DOM:EXTERNAL-RESOURCE-UNTRUSTED), under — the level in force
-   (CK:*LANGUAGE-VERSION*) deciding (decision 1175, internal record plan-0687):
+   (CK:*LANGUAGE-VERSION*) deciding (decision of 2026-12-01, internal record of 2026-12-01):
 
    - the condition's own code when it is not FODC0016: an unbased
-     identifier's FODC0002 (internal record plan-0460), at every level;
+     identifier's FODC0002 (internal record of 2026-11-22), at every level;
    - FODC0016 under 4.0, F&O 4.0's code, spec:fn-40#func-doc “fn:doc”:
      `A dynamic error is raised [err:FODC0016] if external resources are
      required (for example, external entities) that are not available
@@ -988,7 +1031,7 @@
    A door whose 3.0 specification defines no code for a refused fetch
    names no CODE-30 and keeps FODC0016: fn:parse-xml (F&O 3.1's FODC0006
    is for a string that is not well-formed), XLink, the principal source.
-   Until internal record plan-0687 every door raised FODC0016 at every level."
+   Until internal record of 2026-12-01 every door raised FODC0016 at every level."
   (let ((own (cl-xml-vocabularies/dom:external-resource-refusal-code condition)))
     (cond ((string/= own "FODC0016") own)
           ((eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0) own)
@@ -1011,12 +1054,18 @@
    (DOM:EXTERNAL-RESOURCE-UNTRUSTED) is err:FODC0016 naming FUNCTION — or,
    given REFUSED, that value (fn:doc-available's false). Under 3.1 a door
    that gives CODE-30 raises that instead (EXTERNAL-REFUSAL-CODE: fn:doc's
-   and fn:document's FODC0002; internal record plan-0687). Its extent is an
+   and fn:document's FODC0002; internal record of 2026-12-01). Its extent is an
    ENGINE door (DOM:*ENGINE-REFUSAL-DOOR*): a host door inside it —
-   DOM:PARSE-XML — lets the refusal reach this one as itself (internal record plan-0453)."
-  (let ((requested (getf opts :trust-external :absent)))
+   DOM:PARSE-XML — lets the refusal reach this one as itself (internal record of 2026-11-22).
+
+   And under the validation policy OPTS give the read (%WITH-OPTIONS-READ-POLICY):
+   this is the one function fn:doc, fn:document, fn:doc-available and fn:parse-xml
+   all call with their options, and every read a call makes runs inside it
+   (internal record of 2026-12-07, decision of 2026-12-07)."
+  (let ((requested (getf opts :trust-external :absent))
+        (read (lambda () (%with-options-read-policy opts fetch))))
     (if (and (eq requested :absent) *external-trust-door*)
-        (funcall fetch)
+        (funcall read)
         (handler-case
             (let ((*external-trust-door* t)
                   (cl-xml-vocabularies/dom:*engine-refusal-door* t)
@@ -1025,12 +1074,12 @@
                          (if (eq requested :absent)
                              (not (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0))
                              requested))))
-              (funcall fetch))
+              (funcall read))
           (cl-xml-vocabularies/dom:external-resource-untrusted (c)
             (if refused-p
                 refused
-                ;; FODC0016, CODE-30 under 3.1 (internal record plan-0687), or an unbased
-                ;; identifier's FODC0002 (internal record plan-0460)
+                ;; FODC0016, CODE-30 under 3.1 (internal record of 2026-12-01), or an unbased
+                ;; identifier's FODC0002 (internal record of 2026-11-22)
                 (error "err:~a — ~a: ~a" (external-refusal-code c code-30) function c)))))))
 
 (defun nested-code-trusted-p (options function)
@@ -1042,12 +1091,12 @@
    false()' — under 4.0 an ABSENT option is false; under 3.1, whose option
    tables have no such key, the option is not read and the nested code keeps
    the caller's trust, the reading the trust-external option has (David,
-   2026-10-20, issue #30; internal record plan-0147, review decision 36)."
+   2026-10-20, issue #30; internal record of 2026-11-09, review decision of 2026-11-09)."
   (if (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
       (let* ((options (if (and (consp options) (null (cdr options))) (car options) options))
              (requested (if options (%option-boolean options "trusted" function :absent) :absent)))
         ;; xs:boolean admits no empty sequence: present and empty is the
-        ;; coercion's XPTY0004, not absence (internal record plan-0316: QT4
+        ;; coercion's XPTY0004, not absence (internal record of 2026-11-15: QT4
         ;; fn-load-xquery-module-523)
         (when (and (eq requested :absent)
                    (xm:xdm-map-p options)
@@ -1072,7 +1121,7 @@
    runs at the trust of the caller that passed it
    (MARK-CALLER-FUNCTION-ITEMS), and one in the RESULT — an inline
    function, doc(?), function-lookup(#fn:doc, 1) the untrusted code made —
-   is marked as the item itself is (internal record plan-0316: QT4 fn-load-xquery-module-518,
+   is marked as the item itself is (internal record of 2026-11-15: QT4 fn-load-xquery-module-518,
    -522, -533, -534, -574)."
   (let ((marked (copy-xpath-function-item fi)))
     (setf (xpath-function-item-body marked)
@@ -1093,7 +1142,7 @@
    array, at any depth. Anything else is VALUE's own, and a sequence, map or
    array holding no function item comes back as itself. The one walk both
    edges of the trust door take (MARK-UNTRUSTED-FUNCTION-ITEMS,
-   MARK-CALLER-FUNCTION-ITEMS; internal record plan-0316)."
+   MARK-CALLER-FUNCTION-ITEMS; internal record of 2026-11-15)."
   (labels ((walk (v)
              (cond ((xpath-function-item-p v) (values (funcall wrap v) t))
                    ((xm:xdm-map-p v) (walk-map v))
@@ -1123,8 +1172,8 @@
    is VALUE's own, and a map or array holding no function item comes back
    as itself. F&O 4.0's `trusted' option bounds what the nested code may
    reach; a function it returns is the nested code, so the caller invoking
-   it later cannot run it at the caller's own trust (decision 77b,
-   internal record plan-0161; fn:load-xquery-module's functions are marked the same way by
+   it later cannot run it at the caller's own trust (decision of 2026-11-09,
+   internal record of 2026-11-09; fn:load-xquery-module's functions are marked the same way by
    MODULE-FUNCTION-ITEM)."
   (%map-function-items value #'%untrusted-function-item))
 
@@ -1136,7 +1185,7 @@
    callback or a doc#1 keeps the trust of the code that made it.
    spec:xquery-40#id-security-resources “External Resources and Security”:
    untrusted code is `unable to access external resources unless these have
-   been made explicitly available by a trusted caller' (internal record plan-0316: QT4
+   been made explicitly available by a trusted caller' (internal record of 2026-11-15: QT4
    fn-load-xquery-module-518, -532, -574, -605). The copy is equivalent only
    to itself, as %UNTRUSTED-FUNCTION-ITEM's is.
 
@@ -1189,7 +1238,7 @@
    xinclude option turns on: `If there are xi:include elements and no
    XInclude processor is available then a dynamic error is raised'
    (%REFUSE-UNEXPANDED-XINCLUDE, afl-fl C4, 2026-10-12); and whether
-   there is anything for %EXPAND-XINCLUDE to expand (internal record plan-0542)."
+   there is anything for %EXPAND-XINCLUDE to expand (internal record of 2026-11-26)."
   (block found
     (walk-all-nodes doc
                     (lambda (node)
@@ -1206,7 +1255,7 @@
    processor is installed (*XINCLUDE-HOOK* NIL: an image without the
    XInclude system; %EXPAND-XINCLUDE). A document with no xi:include is
    unaffected by the option. DOC is returned (afl-fl C4, 2026-10-12;
-   every image refused so until internal record plan-0542)."
+   every image refused so until internal record of 2026-11-26)."
   (when (%xinclude-element-p doc)
     (error "err:FODC0013 — ~a: the document has an xi:include element and this processor has no XInclude processor"
            function))
@@ -1225,7 +1274,7 @@
    each included resource only as trust-external and the read cell admit
    (F&O 4.0's trust-external covers `documents referenced using …
    XInclude elements'), so a refused fetch is err:FODC0016 at the door
-   (internal record plan-0542, decision 894)."
+   (internal record of 2026-11-26, decision of 2026-11-25)."
   (cond ((not (%xinclude-element-p doc)) doc)
         (*xinclude-hook* (funcall *xinclude-hook* doc base-uri function))
         (t (%refuse-unexpanded-xinclude doc function))))
@@ -1238,7 +1287,7 @@
   (when why
     (error "err:FODC0007 — ~a: the document is not valid against its DTD: ~a" function why)))
 
-(defvar *document-variants* (make-hash-table :test #'eq :weakness :key)
+(defvar *document-variants* (host:make-hash-table* :test #'eq :weakness :key)
   "A document fn:doc returned -> plist of the variants its options ask for
    (:ALL its strip-space \"all\" copy, :NONE its unstripped twin where a host
    strips by default). spec:fn-40#func-doc “fn:doc”: with stable true `two calls on this
@@ -1248,7 +1297,7 @@
    weakly on the document, it lives as long as the execution scope's own
    cache keeps that document (afl-fl C4, 2026-10-12).")
 
-(defvar *dtd-valid-documents* (make-hash-table :test #'eq :weakness :key :synchronized t)
+(defvar *dtd-valid-documents* (host:make-hash-table* :test #'eq :weakness :key :synchronized t)
   "The documents a validating fetch (%WITH-DTD-VALIDATION) read and judged
    valid. A later call with dtd-validation that finds one in the execution
    scope's cache needs no second reading: fn:doc-available(U, V) then
@@ -1258,7 +1307,7 @@
 (defun %dtd-resource-how (uri &optional (route :doc))
   "(values HOW PATH) for the resource URI names, under the dtd-validation
    option, asked of the sources the fetch asks IN THE FETCH'S ORDER, so the
-   document judged is the document returned (internal record plan-0642, decision 1076):
+   document judged is the document returned (internal record of 2026-12-01, decision of 2026-11-29):
    HOW :READ when a file this processor reads answers (PATH), the one kind
    it validates; :RESOLVER when the runtime's document resolver answers a
    document for URI; :MISSING otherwise — a resolver that declines (NIL)
@@ -1271,12 +1320,12 @@
    fn:doc-available's (%DOC-STRING), asks two sources ahead of those: an
    override's fixture (DOC-FROM-OVERRIDE), then a file: URI's file (the
    file: scheme handler). Another scheme's handler (zip:, jar:, archive:,
-   rev:) is not asked: :MISSING, its document fetched unjudged (internal record plan-0642
-   F1). Until internal record plan-0642 the file came first for both routes, so a URI a
+   rev:) is not asked: :MISSING, its document fetched unjudged (internal record of 2026-12-01
+   F1). Until internal record of 2026-12-01 the file came first for both routes, so a URI a
    resolver and a file both answered was judged as the file and returned
    from the resolver, and an override's fixture was fetched unjudged; until
-   internal record plan-0612 the resolver's presence was read and its answer never asked
-   (internal record plan-0597 F2, decision 1032)."
+   internal record of 2026-11-29 the resolver's presence was read and its answer never asked
+   (internal record of 2026-11-27 F2, decision of 2026-11-28)."
   (let* ((key (and (eq route :doc) (%override-key uri)))
          (fixture (and key (uri-override key)))
          (scheme (parse-uri-scheme uri)))
@@ -1317,7 +1366,7 @@
    err:FODC0013; a missing file a resolver declines is the fetch's
    err:FODC0002 (%DTD-RESOURCE-HOW). FUNCTION names the caller, ROUTE its
    fetch — :DOC for fn:doc's, :DOCUMENT for fn:document's — whose sources
-   %DTD-RESOURCE-HOW asks in that fetch's order (internal record plan-0642)."
+   %DTD-RESOURCE-HOW asks in that fetch's order (internal record of 2026-12-01)."
   (multiple-value-bind (how path) (%dtd-resource-how uri route)
     (case how
       (:resolver
@@ -1372,7 +1421,7 @@
    every whitespace-only text node stripped (%STRIP-ALL-WHITESPACE); and
    with xinclude true its xi:include elements expanded (%EXPAND-XINCLUDE,
    against the document's own base URI) BEFORE \"all\" strips it, so the
-   included content is stripped too (internal record plan-0542; err:FODC0013 until then).
+   included content is stripped too (internal record of 2026-11-26; err:FODC0013 until then).
    Variants are made once per document (*DOCUMENT-VARIANTS*), so `doc($u,
    $o) is doc($u, $o)' holds and different strip-space or xinclude values
    give different nodes (QT4 fn-doc-40-043, fn-doc-40-044). Shared by
@@ -1416,7 +1465,7 @@
    use-xsi-schema-location, `XSD validation uses the schema components
    referenced using xsi:schemaLocation or xsi:noNamespaceSchemaLocation
    attributes in addition to the schema components present in the static
-   context', has its one owner there, which assembles them (internal record plan-0047 S5,
+   context', has its one owner there, which assembles them (internal record of 2026-10-29 S5,
    2026-10-29)."
   (let ((doc (%apply-doc-options doc uri opts "fn:document"))
         (xsd (getf opts :xsd-validation)))
@@ -1478,7 +1527,7 @@
    The read is made under trust-external (%WITH-EXTERNAL-TRUST: absent is
    false under 4.0, and a needed external resource is err:FODC0016;
    2026-10-20) — under 3.1 F&O 3.1's err:FODC0002, the resource that
-   cannot be retrieved (EXTERNAL-REFUSAL-CODE; internal record plan-0687)."
+   cannot be retrieved (EXTERNAL-REFUSAL-CODE; internal record of 2026-12-01)."
   (let ((opts (and options (%xml-parse-options options "fn:doc" :document-p t))))
     (%with-external-trust opts "fn:doc"
                           (lambda ()
@@ -1554,12 +1603,37 @@
    signature's xs:string? refuses one at the call door, XPTY0004 (afl-fl
    C4, 2026-10-12)."
   (if (or (xt:hex-binary-p arg) (xt:base64-binary-p arg))
-      (sb-ext:octets-to-string
-       (coerce (cl-xml-vocabularies/dom::%to-utf8
-                (coerce (xt:binary-octets arg) '(simple-array (unsigned-byte 8) (*))))
-               '(simple-array (unsigned-byte 8) (*)))
-       :external-format :utf-8)
+      (text:decode-octets
+       (cl-xml-vocabularies/dom::%to-utf8
+        (coerce (xt:binary-octets arg) '(simple-array (unsigned-byte 8) (*)))))
       (to-xpath-string arg)))
+
+(defun %call-relabelling-ill-formed-input (thunk relabel)
+  "THUNK's value; an ERROR it signals that refuses the INPUT goes to RELABEL
+   (a function of the condition that signals err:FODC0006), and an engine
+   refusal keeps its own code. fn:parse-xml's and fn:parse-xml-fragment's one
+   reading of `not well-formed' (internal record of 2026-12-07, internal record of 2026-12-07 F2).
+
+   F&O 3.1 FODC0006 (spec:fn-31#ERRFODC0006): `Raised by fn:parse-xml if the
+   supplied string is not a well-formed and namespace-well-formed XML
+   document; or if DTD validation is requested and the document is not valid
+   against its DTD.' XPath 3.1 XPDY0130: `An implementation-dependent limit
+   has been exceeded.' The record limit's refusal (IN-MEMORY-TREE-LIMIT-
+   EXCEEDED, internal record of 2026-12-07) is an ERROR so that try/catch and xsl:try catch it as
+   err:XPDY0130 (decision of 2026-12-07); a well-formed document past the limit is not
+   malformed, so it is DECLINED here and reaches the catch with its own code.
+   The engine's other refusals (QUOTA-EXCEEDED, HOST-REFUSED,
+   EXTERNAL-RESOURCE-UNTRUSTED) are SERIOUS-CONDITIONs that no ERROR handler
+   sees. Everything else the reader raises refuses the input — a
+   SCAFFOLD-ERROR, and a SIMPLE-ERROR for an external DTD subset it cannot
+   read — and is re-labelled as before. Until 2026-12-07 a HANDLER-CASE on
+   ERROR re-labelled the limit too: `try { parse-xml(…) } catch
+   err:XPDY0130' did not catch, and the user was told the input was
+   malformed. HANDLER-BIND, so a declined condition keeps its frames."
+  (handler-bind ((error (lambda (c)
+                          (unless (typep c 'cl-xml-vocabularies/dom:in-memory-tree-limit-exceeded)
+                            (funcall relabel c)))))
+    (funcall thunk)))
 
 (defun %parse-xml-under-options (arg opts)
   "fn:parse-xml's document for ARG under OPTS, %XML-PARSE-OPTIONS' plist,
@@ -1578,12 +1652,13 @@
             (doc (let ((cl-xml-vocabularies/dom:*dtd-validation-sink*
                          (and (getf opts :dtd-validation)
                               (lambda (f) (setf findings f)))))
-                   (handler-case (%parse-xml-text s)
-                     (error (c)
-                       (error "err:FODC0006 — fn:parse-xml: not a well-formed XML document: ~a"
-                              c))))))
+                   (%call-relabelling-ill-formed-input
+                    (lambda () (%parse-xml-text s))
+                    (lambda (c)
+                      (error "err:FODC0006 — fn:parse-xml: not a well-formed XML document: ~a"
+                             c))))))
        ;; xinclude: expanded against the base the returned document takes,
-       ;; the base-uri option or the static base (internal record plan-0542)
+       ;; the base-uri option or the static base (internal record of 2026-11-26)
        (when (getf opts :xinclude)
          (setf doc (%expand-xinclude doc (or (getf opts :base-uri) (static-base-local-file))
                                      "fn:parse-xml")))
@@ -1627,12 +1702,12 @@
 (defun %fragment-mark-end (s)
   "The index in S, fn:parse-xml-fragment's string, past a leading U+FEFF —
    1 when S begins with one, else 0. A leading U+FEFF is the byte-order
-   mark, as fn:parse-xml's reader takes it (internal record plan-0318, decision 507): XML
+   mark, as fn:parse-xml's reader takes it (internal record of 2026-11-16, decision of 2026-11-15): XML
    1.0 §4.3.3, `an encoding signature, not part of either the markup or the
    character data'. The one place the fragment reader says where its text
    declaration may begin: %FRAGMENT-PROLOG-END checks the declaration there
-   and %PARSE-XML-FRAGMENT-DOCUMENT reads its version there (internal record plan-0326,
-   decision 536)."
+   and %PARSE-XML-FRAGMENT-DOCUMENT reads its version there (internal record of 2026-11-16,
+   decision of 2026-11-16)."
   (if (and (plusp (length s)) (char= (char s 0) (code-char #xFEFF))) 1 0))
 
 (defun %fragment-prolog-end (s)
@@ -1667,11 +1742,11 @@
    condition signalled here would otherwise escape untranslated."
   (let* ((n (length s))
          ;; A leading U+FEFF is the byte-order mark, as fn:parse-xml's
-         ;; reader takes it (internal record plan-0318, decision 507): XML 1.0 §4.3.3, `an
+         ;; reader takes it (internal record of 2026-11-16, decision of 2026-11-15): XML 1.0 §4.3.3, `an
          ;; encoding signature, not part of either the markup or the
          ;; character data'. The text declaration is looked for after it and
          ;; the content begins after it; a second U+FEFF is character data.
-         ;; %FRAGMENT-MARK-END says where (internal record plan-0326).
+         ;; %FRAGMENT-MARK-END says where (internal record of 2026-11-16).
          (i (%fragment-mark-end s)))
     ;; TextDecl, if present (XML 1.0 §4.3.1 [77]), checked by the XML
     ;; reader's own text-declaration rules (DOM:CHECK-TEXT-DECLARATION, X46):
@@ -1681,7 +1756,7 @@
     ;; declaration is ASCII, so the octet offset past it is its character
     ;; offset.
     (let ((next (cl-xml-vocabularies/dom:check-text-declaration
-                 (sb-ext:string-to-octets s :start i :external-format :utf-8)
+                 (text:encode-string s :start i)
                  (lambda (m) (error "err:FODC0006 — fn:parse-xml-fragment: ~a" m)))))
       (when next (incf i next)))
     ;; doctypedecl: never legal in an external general parsed entity.
@@ -1707,8 +1782,8 @@
    2026-10-12 (afl-fl C4) so the 4.0 options apply to the document it
    returns; a binary $value is read as %PARSE-XML-INPUT-STRING reads it.
 
-   THE BODY IS READ UNDER ITS TEXT DECLARATION'S VERSION (internal record plan-0237,
-   decision 392). XML 1.1 §4.3.4: \"Each entity, including the document
+   THE BODY IS READ UNDER ITS TEXT DECLARATION'S VERSION (internal record of 2026-11-14,
+   decision of 2026-11-13). XML 1.1 §4.3.4: \"Each entity, including the document
    entity, can be separately declared as XML 1.0 or XML 1.1. The version
    declaration appearing in the document entity determines the version of
    the document as a whole.\" The wrapper stands for the document entity, so
@@ -1716,12 +1791,12 @@
    `<?xml version=\"1.1\"?>' and 1.1's rules — the NEL, LS and CR NEL of
    XML 1.1 §2.11 among them — hold on the body, as fn:parse-xml applies them to a 1.1
    document. Until then the declaration was cut off and the body read as
-   1.0 (internal record plan-0199 Q1). The version is read by DOM:XML-DECLARATION-VALUE,
+   1.0 (internal record of 2026-11-14 Q1). The version is read by DOM:XML-DECLARATION-VALUE,
    the engine's one reader of a pseudo-attribute, after
    %FRAGMENT-PROLOG-END has checked the declaration — from where that check
-   began, past a leading U+FEFF (%FRAGMENT-MARK-END; internal record plan-0326, decision
+   began, past a leading U+FEFF (%FRAGMENT-MARK-END; internal record of 2026-11-16, decision
    536). Read from octet 0 until then, a 1.1 declaration behind the mark
-   was not seen and the body was read as 1.0 (its NEL kept, internal record plan-0318's
+   was not seen and the body was read as 1.0 (its NEL kept, internal record of 2026-11-16's
    residual) where fn:parse-xml reads 1.1."
   (cond
     ((null arg) nil)
@@ -1730,25 +1805,27 @@
             (body (subseq s (%fragment-prolog-end s)))
             (version (cl-xml-vocabularies/dom:xml-declaration-value
                       (let ((from (%fragment-mark-end s)))
-                        (sb-ext:string-to-octets s :start from :end (min (+ from 200) (length s))
-                                                   :external-format :utf-8))
+                        (text:encode-string s :start from :end (min (+ from 200) (length s))))
                       "version"))
             (wrapped (concatenate 'string
                                   (if (equal version "1.1") "<?xml version=\"1.1\"?>" "")
                                   "<parse-xml-fragment-wrapper>"
                                   body "</parse-xml-fragment-wrapper>")))
-       (handler-case
-           (let* ((scaffold (%parse-xml-text wrapped))
-                  (wrapper (first (cl-xml-vocabularies/dom:child-nodes scaffold)))
-                  (builder (cl-xml-vocabularies/dom:make-piece-builder)))
-             (let ((cl-xml-vocabularies/dom:*sink* builder))
-               (dolist (child (cl-xml-vocabularies/dom:child-nodes wrapper))
-                 (cl-xml-vocabularies/dom:sink-copy child)))
-             (cl-xml-vocabularies/dom:piece-builder-root builder))
-         (error (c)
-           (error "err:FODC0006 — fn:parse-xml-fragment: not a well-formed ~
-                   external general parsed entity: ~a"
-                  c)))))))
+       ;; the record limit's refusal, of the scaffold or of the piece
+       ;; build's SINK-COPY (:CONSTRUCTED), keeps XPDY0130 (internal record of 2026-12-07)
+       (%call-relabelling-ill-formed-input
+        (lambda ()
+          (let* ((scaffold (%parse-xml-text wrapped))
+                 (wrapper (first (cl-xml-vocabularies/dom:child-nodes scaffold)))
+                 (builder (cl-xml-vocabularies/dom:make-piece-builder)))
+            (let ((cl-xml-vocabularies/dom:*sink* builder))
+              (dolist (child (cl-xml-vocabularies/dom:child-nodes wrapper))
+                (cl-xml-vocabularies/dom:sink-copy child)))
+            (cl-xml-vocabularies/dom:piece-builder-root builder)))
+        (lambda (c)
+          (error "err:FODC0006 — fn:parse-xml-fragment: not a well-formed ~
+                  external general parsed entity: ~a"
+                 c)))))))
 
 (defun fn:|parse-xml-fragment| (&optional (arg nil) options)
   ;; node-safe: the parameter is a STRING; the node protocol appears
@@ -1826,7 +1903,7 @@
       ;; spec:fn-40#func-parse-xml-fragment “fn:parse-xml-fragment”:
       ;; `XInclude processing is not invoked' — so an xinclude true over an
       ;; xi:include asks for what this function does not do: err:FODC0013,
-      ;; with an XInclude processor installed or not (internal record plan-0542)
+      ;; with an XInclude processor installed or not (internal record of 2026-11-26)
       (when (and doc (getf opts :xinclude) (%xinclude-element-p doc))
         (error "err:FODC0013 — fn:parse-xml-fragment: the fragment has an xi:include element, and XInclude processing is not invoked by fn:parse-xml-fragment"))
       (and doc
@@ -1851,7 +1928,7 @@
    would return a document node': false for an unsupported option, a
    document not available at all, one dtd-validation judges invalid or
    cannot judge, or xi:include elements whose expansion fails or is
-   refused (internal record plan-0542; until then any xi:include at all). Split out of
+   refused (internal record of 2026-11-26; until then any xi:include at all). Split out of
    FN:|DOC-AVAILABLE| by the CC ratchet (DTD validation V4, 2026-10-18).
    Under dtd-validation it asks fn:doc's own question, the fetch
    %WITH-DTD-VALIDATION makes — one parse, a validating one — and reads any
@@ -1865,7 +1942,7 @@
            (eq (fn:|doc-available| uri) :true))
        ;; xinclude: fn:doc's own expansion (%APPLY-DOC-OPTIONS), any error
        ;; read as false; a refused fetch reaches FN:|DOC-AVAILABLE|'s
-       ;; trust door, which answers false (internal record plan-0542)
+       ;; trust door, which answers false (internal record of 2026-11-26)
        (or (not (getf opts :xinclude))
            (%fetch-succeeds-p (lambda () (%apply-doc-options (fn:|doc| uri) uri opts "fn:doc-available"))))
        ;; xsd-validation: fn:doc's own validation (%XSD-VALIDATED), any
@@ -1891,7 +1968,16 @@
            ((eq avail t)
             (or cl-xml-vocabularies/dom:*trust-external*
                 (%fetch-succeeds-p (lambda () (fn:|doc| uri)))))
-           ((null avail) nil)
+           ;; a file: or zip: `not there' under a host :DOCUMENT-RESOLVER is
+           ;; not `fn:doc would fail': a path the read cell refuses is the
+           ;; resolver's to answer (%DOC-STRING, internal record of 2026-12-06), and doc-available
+           ;; is true iff fn:doc would return a document node (F&O 3.1 §14.6.2
+           ;; fn:doc-available), so the read is asked; any other scheme's NIL
+           ;; (a network mock's refusal) stands
+           ((null avail)
+            (and (member (parse-uri-scheme uri) '("file" "zip") :test #'equal)
+                 *xpath-runtime* (xpath-runtime-document-resolver *xpath-runtime*)
+                 (%fetch-succeeds-p (lambda () (fn:|doc| uri)))))
            ;; :unknown — try the actual fetch
            (t (%fetch-succeeds-p (lambda () (fn:|doc| uri)))))))
       ((cl-xml-vocabularies/dom:node-p uri)
@@ -1919,7 +2005,7 @@
    if and only if a call on fn:doc($source, $options) would return a
    document node': so false where fn:doc would raise FODC0013 for an
    unsupported option, or where an xi:include it is asked to expand fails
-   (internal record plan-0542; until then any xi:include) —
+   (internal record of 2026-11-26; until then any xi:include) —
    and, since 2026-10-20, false where fn:doc would raise FODC0016: under
    trust-external (%WITH-EXTERNAL-TRUST) a refused fetch answers false."
   (let ((opts (and options (%xml-parse-options options "fn:doc-available" :document-p t))))
@@ -1962,14 +2048,14 @@
    (*EXTERNAL-TRUST-DOOR*): fn:collection has no trust-external option,
    so fn:doc's 4.0 default is not its own. XML-OPTIONS, fn:collection's
    `xml-options' (`options as defined for the fn:doc function'), is given
-   to fn:doc when present (internal record plan-0080 S3).
+   to fn:doc when present (internal record of 2026-11-04 S3).
 
-   The member's read is an ENGINE door of its own (decision 738): a fetch
+   The member's read is an ENGINE door of its own (decision of 2026-11-22): a fetch
    the trust refuses (DOM:EXTERNAL-RESOURCE-UNTRUSTED) is fn:collection's
    `err:FODC0016 — fn:collection: member \"URI\": REPORT' — under its own
    code, an unbased identifier's FODC0002 — bound as
    DOM:*ENGINE-REFUSAL-DOOR*, so DOM:PARSE-XML's host door lets it reach
-   this one as itself. Until internal record plan-0460 the refusal was raised there, named
+   this one as itself. Until internal record of 2026-11-22 the refusal was raised there, named
    `dom:parse-xml' and the member unnamed. spec:fn-40#func-collection
    “fn:collection”'s xml-options are `options as defined for the fn:doc
    function', and spec:fn-40#func-doc “fn:doc” raises err:FODC0016 `if
@@ -1985,7 +2071,7 @@
                 (first (fn:|id| (subseq member (1+ hash)) (doc (subseq member 0 hash))))
                 (doc member)))
         (cl-xml-vocabularies/dom:external-resource-untrusted (c)
-          ;; under 3.1 F&O 3.1's FODC0002 (EXTERNAL-REFUSAL-CODE; internal record plan-0687)
+          ;; under 3.1 F&O 3.1's FODC0002 (EXTERNAL-REFUSAL-CODE; internal record of 2026-12-01)
           (error "err:~a — fn:collection: member ~s: ~a"
                  (external-refusal-code c "FODC0002") member c))))))
 
@@ -2015,7 +2101,7 @@
   "Each member URI of MEMBERS retrieved as a document (%COLLECTION-MEMBER-
    NODE, with OPTS' :XML-OPTIONS). Under :IGNORE-ERRORS, `resources that
    cannot be processed without error are skipped, rather than causing the
-   function call to fail' (spec:fn-40#func-collection “fn:collection”, internal record plan-0080 S3); without it
+   function call to fail' (spec:fn-40#func-collection “fn:collection”, internal record of 2026-11-04 S3); without it
    the first error is the call's."
   (let ((xml (getf opts :xml-options)))
     (if (getf opts :ignore-errors)
@@ -2139,7 +2225,7 @@
 
    Each handler decides the shape of its return — typically a
    list of URI strings (which the caller then doc()s individually)
-   or a list of pre-parsed STP documents. The XPath engine treats
+   or a list of pre-parsed document nodes. The XPath engine treats
    strings as atomic items in sequences, which is what XPath query
    authors usually want when iterating collections.
 
@@ -2156,10 +2242,10 @@
    answer, empty or not, still stands, the handler being what knows
    whether its collection exists — and it says so: a NIL without
    HANDLE-COLLECTION's second value FOUND maps no collection, FODC0002
-   (internal record plan-0597 R6; a NIL was the empty sequence until then).
+   (internal record of 2026-11-27 R6; a NIL was the empty sequence until then).
 
    THE OPTIONS, the draft of 28 October 2026 (`An options parameter has
-   been added to the function', Issues 285 2600 PR 2918; internal record plan-0080 S3),
+   been added to the function', Issues 285 2600 PR 2918; internal record of 2026-11-04 S3),
    read by %COLLECTION-OPTIONS. `recursive': `whether resources contained
    in sub-collections are to be included' — a directory is listed
    recursively (the file handler's recursive=true). `match' and
@@ -2190,7 +2276,7 @@
                ;; …unless it maps no collection to the URI: a NIL without
                ;; FOUND (DISPATCH-URI-COLLECTION) is FODC0002, as for a URI
                ;; no handler claims — an http handler's protocol-default NIL
-               ;; read as the empty sequence until internal record plan-0597 R6
+               ;; read as the empty sequence until internal record of 2026-11-27 R6
                ;; (K2-SeqCollectionFunc-1 under any such handler)
                ((find-uri-scheme-handler (parse-uri-scheme source))
                 (multiple-value-bind (members found) (dispatch-uri-collection listed)
@@ -2235,7 +2321,7 @@
    cases demonstrated the defect; it raises FODC0002 now too.
 
    THE OPTIONS, the draft of 28 October 2026 (`An options parameter has
-   been added', Issues 285 2600; internal record plan-0080 S3), %COLLECTION-OPTIONS' five:
+   been added', Issues 285 2600; internal record of 2026-11-04 S3), %COLLECTION-OPTIONS' five:
    `recursive' lists a directory recursively, `match' and `match-flags'
    keep the URIs that match `as defined by the rules of fn:matches', and
    `stable' and `form' are accepted without changing the answer."
@@ -2266,21 +2352,21 @@
       (t (coded-error "err:XPTY0004 — fn:uri-collection: ~S is not a URI" source)))))
 
 (defun xml-char-code-p (code)
-  "Is CODE a permitted XML character (XML 1.0 §2.2's Char production)?
-   The one test behind fn:unparsed-text's FOUT1190 and fn:json-doc's
-   replacement of what it refuses (JSON-READ-STRING); extracted from
-   UNPARSED-TEXT-XML-CHARS on 2026-10-08.
+  "Is CODE a permitted XML character — the Char production of the RUN's XML
+   version (*XML-CHARACTER-VERSION*), as PERMITTED-CODEPOINT-P answers: XML
+   1.0 §2.2's ranges, and the C0 controls #x1-#x1F too in a 1.1 run
+   (decision of 2026-12-08, internal record of 2026-12-08; XML 1.0 always until then). The one test
+   behind fn:unparsed-text's FOUT1190 and fn:json-doc's replacement of what
+   it refuses (JSON-READ-STRING); extracted from UNPARSED-TEXT-XML-CHARS on
+   2026-10-08.
 
-   Under 4.0 the C0 controls XML 1.1 admits are permitted too
-   (PERMITTED-UNDER-40-P, internal record plan-0227):
+   Under 4.0 the C0 controls XML 1.1 admits are permitted too, whatever the
+   version (PERMITTED-UNDER-40-P, internal record of 2026-11-14):
    spec:fn-40#func-unparsed-text “fn:unparsed-text” (implements)
    `It is no longer automatically an error
    if the resource (after decoding) contains a codepoint that is not valid
    in XML. Instead, the codepoint must be a permitted character.'"
-  (or (= code #x9) (= code #xA) (= code #xD)
-      (<= #x20 code #xD7FF) (<= #xE000 code #xFFFD)
-      (<= #x10000 code #x10FFFF)
-      (permitted-under-40-p code)))
+  (permitted-codepoint-p code))
 
 (defun unparsed-text-xml-chars (s where)
   "S, the decoded text of an unparsed-text resource named WHERE — or
@@ -2290,12 +2376,12 @@
    unparsed-text-lines-004/006 asked (2026-09-27). Every retrieval path
    (UNPARSED-TEXT-READ-FILE, the file: scheme handler) goes through it.
 
-   A TYPED SCAN (internal record plan-0636 R2, decision 1072): over a simple character
+   A TYPED SCAN (internal record of 2026-11-29 R2, decision of 2026-11-29): over a simple character
    string — what the decoder returns — a character in XML 1.0 §2.2's Char
    ranges is accepted inline and only any other is asked of
    XML-CHAR-CODE-P, which adds what 4.0 permits besides; a full call per
    character through POSITION-IF-NOT was most of what fn:unparsed-text
-   cost XT-Speedo's regex cases besides the buffer (internal record plan-0621 F2). The
+   cost XT-Speedo's regex cases besides the buffer (internal record of 2026-11-29 F2). The
    same refusal at the same offset."
   (let ((bad (if (typep s '(simple-array character (*)))
                  (locally (declare (type (simple-array character (*)) s))
@@ -2479,7 +2565,7 @@
    encoding' — a property of the option, not of the candidate chosen. Until
    2026-10-28 an unsupported name went unread when a charset decided, which
    no test could reach while the QT3 driver dropped the catalogue's
-   resource encodings (internal record plan-0029 S12: QT3/QT4 fn-unparsed-text-036 and
+   resource encodings (internal record of 2026-10-28 S12: QT3/QT4 fn-unparsed-text-036 and
    their -lines/-available twins, -40-013)."
   (when declared (%unparsed-text-babel-encoding declared where))
   (multiple-value-bind (bom bom-length) (%unparsed-text-bom octets)
@@ -2602,7 +2688,7 @@
        ;; speaks only the older string protocol (cl-archive-xpath's
        ;; archive:) is still asked through it.
        ;; a URI this transformation has written is XTDE1500 (XSLT 3.0
-       ;; §25.2): internal record plan-0665
+       ;; §25.2): internal record of 2026-11-30
        (refuse-read-of-written-resource uri "fn:unparsed-text")
        (let ((r (retrieve-resource uri)))
          (cond (r (unparsed-text-decode (resource-octets r) uri enc
@@ -2637,7 +2723,7 @@
   (let ((o (if (and (consp options) (null (cdr options))) (car options) options)))
     (if (xm:xdm-map-p o)
         (let ((m (%options-map o described function)))
-          (values (%option-string m "encoding" function)
+          (values (%option-string m "encoding" function nil "xs:string?")
                   (%option-boolean m "normalize-newlines" function nil)
                   (%option-boolean m "fallback" function nil)))
         (let ((s (if (xt:typed-value-p o) (xt:unwrap o) o)))
@@ -2801,7 +2887,7 @@
    still retrieve it: RETRIEVE-RESOURCE, http(s) when that optional system
    is loaded); READABLE false when there is a PATH the read cell refuses
    (DOM:*TRUST-LOCAL-FILES*, unprobed; an override's path is the host's own
-   and admitted; internal record plan-0147) or that does not exist. Split from
+   and admitted; internal record of 2026-11-09) or that does not exist. Split from
    FN:|STREAM-AVAILABLE| when the trust check took it into the CC band."
   (let ((path (or (uri-override uri)
                   (and (string= (or (parse-uri-scheme uri) "") "file")
@@ -3006,7 +3092,7 @@
    spec:fn-40#func-resolve-uri “fn:resolve-uri”, `In XPath 4.0, attempting to resolve against an
    absolute URI that includes a fragment identifier is no longer an error,
    the fragment identifier is simply ignored' (PR 426; QT4
-   fn-resolve-uri-26a/-26b were FORG0002 until 2026-10-28, internal record plan-0029 S10).
+   fn-resolve-uri-26a/-26b were FORG0002 until 2026-10-28, internal record of 2026-10-28 S10).
    NIL stays NIL."
   (let ((hash (and base-s (position #\# base-s))))
     (cond ((null hash) base-s)
@@ -3017,7 +3103,7 @@
 
 (defun %note-opaque-base (rel base)
   "Note a relative reference REL resolved against BASE, a base URI that is not
-   hierarchical (`urn:doi:1'), against which nothing resolves (internal record plan-0727)."
+   hierarchical (`urn:doi:1'), against which nothing resolves (internal record of 2026-12-03)."
   (let ((scheme (and base (plusp (length rel)) (not (parse-uri-scheme rel))
                      (parse-uri-scheme base))))
     (when (and scheme (< (1+ (length scheme)) (length base))

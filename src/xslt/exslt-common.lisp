@@ -1,12 +1,12 @@
 ;;;; exslt-common.lisp — exsl:node-set, the one function of EXSLT common
-;;;; this engine provides (David's decision 1064, internal record plan-0632; internal record plan-0626 F4),
-;;;; and exsl:document, its one extension element (decision 1084,
-;;;; internal record plan-0643; internal record plan-0632 R1).
+;;;; this engine provides (David's decision of 2026-10-06, internal record of 2026-11-29; internal record of 2026-11-29 F4),
+;;;; and exsl:document, its one extension element (decision of 2026-11-29,
+;;;; internal record of 2026-11-29; internal record of 2026-11-29 R1).
 ;;;;
 ;;;; THE DECLINE STANDS FOR THE REST. EXSLT is not implemented (David,
-;;;; 2026-10-06): of the 84 EXSLT and libxslt extension names internal record plan-0619
-;;;; probed, decision 1064 takes exsl:node-set out of that decline,
-;;;; decision 1084 exsl:document, and the other 82 stay declined —
+;;;; 2026-10-06): of the 84 EXSLT and libxslt extension names internal record of 2026-11-28
+;;;; probed, decision of 2026-10-06 takes exsl:node-set out of that decline,
+;;;; decision of 2026-11-29 exsl:document, and the other 82 stay declined —
 ;;;; exsl:object-type; the math, sets, strings, dates-and-times, dynamic,
 ;;;; functions, regular-expressions and crypto modules; the saxon:,
 ;;;; libxslt: and xt: names. Each is still unknown: XTDE1425 when called
@@ -42,7 +42,7 @@
 
 (defparameter +exslt-common-namespace+ "http://exslt.org/common"
   "EXSLT common's namespace, whose one function here is node-set (decision
-   1064) and whose one element document (decision 1084); its other
+   1064) and whose one element document (decision of 2026-11-29); its other
    function, object-type, stays declined.")
 
 (defun exsl-node-set (value)

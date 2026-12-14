@@ -1,9 +1,9 @@
 ;;;; test/xmlconf-ceilings.lisp — the W3C XML Conformance Test Suite held by
 ;;;; the gate: the failing cases per edition, booked by NAME, judged both
-;;;; ways (internal record plan-0145, review H10, David's decision 29, 2026-11-09).
+;;;; ways (internal record of 2026-11-09, review H10, David's decision of 2026-11-09, 2026-11-09).
 ;;;;
 ;;;; WHY. The README's compliance rows — XML 1.0 + Namespaces 1,977 pass of
-;;;; 1,992, XML 1.1 262 of 266 — were measured (tools/xmlconf.lisp, WSL X11
+;;;; 1,992, XML 1.1 262 of 266 — were measured (tools/xmlconf.lisp, the x86-64 Linux machine X11
 ;;;; X0, 2026-10-15) and held by nothing: `xmlconf' did not occur in a gate
 ;;;; log. This suite runs tools/xmlconf.lisp's RUN (every applicable case
 ;;;; through the reader's three routes, about a second) and judges each
@@ -45,7 +45,7 @@
   "Per edition column (tools/xmlconf.lisp VERSION-COLUMN), the cases booked
    to FAIL: 15 of XML 1.0's 1,992 run, 4 of XML 1.1's 266, the README's
    figures (re-measured 2026-11-09). A case fails when its verdict is
-   neither :PASS nor :NOT-RUN. ARBITRATED by internal record plan-0748: 18 are the data
+   neither :PASS nor :NOT-RUN. ARBITRATED by internal record of 2026-12-04: 18 are the data
    model's answer and no defect — XDM 3.1 §6.7.3 (Construction from an
    Infoset) makes character items whose [element content whitespace] is true
    no text node, the reader's %WHITESPACE-IGNORABLE-P — where the suite asks

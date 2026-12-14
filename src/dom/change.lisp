@@ -1,5 +1,5 @@
 ;;;; change.lisp — one edit of a piece document, applied now, and the record
-;;;; of what it changed (internal record plan-0733, decision 1258).
+;;;; of what it changed (internal record of 2026-12-03, decision of 2026-12-03).
 ;;;;
 ;;;; THE SHARED LAYER over mutation.lisp's PD- edits. Two editors stand on it:
 ;;;; the XQuery Update Facility, which collects primitives, checks them and
@@ -24,7 +24,7 @@
 ;;;; Everything else is above: types, untyping and revalidation marks,
 ;;;; namespace isolation, compatibility, order, atomicity; readonly nodes,
 ;;;; locations, flags and events. The census that placed each is
-;;;; internal record plan-0733 (s1-census.txt).
+;;;; internal record of 2026-12-03.
 
 (in-package #:cl-xml-vocabularies/dom)
 
@@ -143,7 +143,7 @@
     (make-instance 'change :kind kind :target target :parent parent :old-value old :new-value name)))
 
 ;;; ------------------------------------------------------------------
-;;; Who is told (internal record plan-0741, decision 1267)
+;;; Who is told (internal record of 2026-12-04, decision of 2026-12-04)
 ;;;
 ;;; An edit's address is good until the edit: a removed child's position, a
 ;;; removed attribute's name and the tree every later address counts in are gone
@@ -248,7 +248,8 @@
    mutation.lisp's, which refuses it inside a read extent
    (EDIT-INSIDE-READ-EXTENT) and on a retired handle (STALE-NODE). The
    constraints on what may be whose content are the caller's. A
-   *CHANGE-RECORDER* in force is asked before the edit and told after it."
+   *CHANGE-RECORDER* in force is asked before the edit and told after it. An
+   open edit set (WITH-EDIT-SET) keeps the CHANGE among its records."
   (flet ((edit ()
            (ecase kind
              ((:insert-before :insert-after) (%insert-beside kind target content parent merge))
@@ -259,16 +260,20 @@
              (:replace-value (%replace-value kind target value parent merge))
              (:replace-element-content (%replace-content kind target content merge))
              (:rename (%rename-change kind target value parent)))))
-    (if *change-recorder*
-        (tell-change #'edit kind target :content content :value value :merge merge)
-        (edit))))
+    (let ((change (if *change-recorder*
+                      (tell-change #'edit kind target :content content :value value :merge merge)
+                      (edit))))
+      ;; one of the open edit set's change records (WITH-EDIT-SET, internal record of 2026-12-05)
+      (when (and change *edit-set*)
+        (push change (edit-set-changes *edit-set*)))
+      change)))
 
 (defun merge-changed-text (changes)
   "The merge each of CHANGES put off (APPLY-CHANGE's MERGE NIL), made once the
    last of the set is done: adjacent text under each parent they changed is
    one node, and an empty text node is dropped (MERGE-TEXT-UNDER). Each
    change's inserted nodes are then those that hold their text, as a merge at
-   the edit itself leaves them (internal record plan-0739). NILs among CHANGES, edits of nodes
+   the edit itself leaves them (internal record of 2026-12-04). NILs among CHANGES, edits of nodes
    in no tree, are passed over."
   (let ((changes (remove-if-not (lambda (change) (and change (change-parent change))) changes)))
     (dolist (parent (remove-duplicates (mapcar #'change-parent changes)))

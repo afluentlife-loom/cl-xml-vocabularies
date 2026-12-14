@@ -99,6 +99,12 @@
            (string= mapped (rdf:blank-node-label b))
            ;; Unmapped — match by label (caller didn't supply mapping)
            (string= (rdf:blank-node-label a) (rdf:blank-node-label b)))))
+    ;; RDF 1.2 triple term: component by component, under the same map
+    ;; (internal record of 2026-12-07)
+    ((and (rdf:triple-p a) (rdf:triple-p b))
+     (and (terms-equal-under-map (rdf:triple-subject a) (rdf:triple-subject b) bnode-map)
+          (string= (rdf:triple-predicate a) (rdf:triple-predicate b))
+          (terms-equal-under-map (rdf:triple-object a) (rdf:triple-object b) bnode-map)))
     (t (result-term= a b))))
 
 ;;; ===================================================================
@@ -135,7 +141,7 @@
    A's blank-node labels onto B's (tried as SOLUTIONS= tries them). For an
    expected result whose order is relevant — the result-set vocabulary's
    rs:index, which READ-SPARQL-RESULTS reports as its ORDERED value — where
-   SOLUTIONS= would pair rows in any order (internal record plan-0611, decision 1030)."
+   SOLUTIONS= would pair rows in any order (internal record of 2026-11-28, decision of 2026-11-28)."
   (flet ((paired (map)
            (every (lambda (x y) (solution= x y :bnode-map map)) a b)))
     (cond
@@ -152,13 +158,18 @@
 
 (defun collect-bnode-labels (solutions)
   "Distinct blank-node labels appearing as bound values anywhere in
-   SOLUTIONS, in encounter order."
+   SOLUTIONS — inside an RDF 1.2 triple term too (internal record of 2026-12-07) — in
+   encounter order."
   (let ((seen nil))
-    (dolist (sol solutions)
-      (dolist (binding sol)
-        (let ((v (cdr binding)))
-          (when (rdf:blank-node-p v)
-            (pushnew (rdf:blank-node-label v) seen :test #'string=)))))
+    (labels ((walk (v)
+               (cond ((rdf:blank-node-p v)
+                      (pushnew (rdf:blank-node-label v) seen :test #'string=))
+                     ((rdf:triple-p v)
+                      (walk (rdf:triple-subject v))
+                      (walk (rdf:triple-object v))))))
+      (dolist (sol solutions)
+        (dolist (binding sol)
+          (walk (cdr binding)))))
     (nreverse seen)))
 
 (defun multiset-pair (a b bnode-map)

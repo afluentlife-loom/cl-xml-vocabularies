@@ -3,9 +3,9 @@
 ;;;;
 ;;;; WHY A JAVA ARM. tools/saxon-differential.lisp arbitrates through
 ;;;; SaxonC-HE, a native library only one host has; Saxon-HE for Java is on
-;;;; both (decision 663, internal record plan-0402): MacPorts on the Intel
+;;;; both (decision of 2026-11-20, internal record of 2026-11-20): MacPorts on the x86-64 Intel Mac
 ;;;; (/opt/local/share/java/saxon-he.jar beside xmlresolver-6.1.1.jar, which
-;;;; the port omits and David installed), Homebrew on the M5 (the formula's
+;;;; the port omits and David installed), Homebrew on the Apple M5 Max machine (the formula's
 ;;;; libexec: saxon-he-13.0.jar, whose manifest's Class-Path names its lib/
 ;;;; jars). This file finds it and runs it — transform and query, file and
 ;;;; string — so a host without SaxonC can arbitrate against Saxon itself.
@@ -16,7 +16,7 @@
 ;;;; it. The java is SAXON_HE_JAVA when set, else the first of
 ;;;; $JAVA_HOME/bin/java and *JAVA-CANDIDATES* that answers `-version' — the
 ;;;; macOS /usr/bin/java stub on a host with no runtime does not (measured on
-;;;; the M5, 2026-11-20: "Unable to locate a Java Runtime").
+;;;; the Apple M5 Max machine, 2026-11-20: "Unable to locate a Java Runtime").
 ;;;;
 ;;;; OPTIONAL, saxon-ee-oracle's convention: nothing found, or a probe that
 ;;;; does not answer product-version "HE …", is JAVA-AVAILABLE-P NIL with
@@ -27,7 +27,7 @@
 ;;;; back from `-o:'), TRANSFORM-OPTIONS and QUERY-OPTIONS (the arguments, in
 ;;;; the order the oracle has always passed them) and READ-OUTPUT. The
 ;;;; oracle passes its own java, classpath and `-t'; what it answers is
-;;;; unchanged (internal record plan-0402 S2, its argument vectors and values compared).
+;;;; unchanged (internal record of 2026-11-20 S2, its argument vectors and values compared).
 
 (defpackage #:saxon-java
   (:use #:cl)
@@ -59,7 +59,7 @@
    Returns (values RESULT-STRING NIL STDERR) on exit status 0, RESULT read
    back from OUT by READ-OUTPUT, or (values NIL STDERR STDERR) otherwise —
    Saxon's own stderr, where its error codes are. saxon-ee-oracle's
-   invocation since 2026-08-21, shared (internal record plan-0402): it passes its own
+   invocation since 2026-08-21, shared (internal record of 2026-11-20): it passes its own
    java, classpath and `-t'."
   (multiple-value-bind (output error-output status)
       (uiop:run-program (list* (namestring java) "-cp" classpath main-class options)
@@ -126,17 +126,17 @@
     (:homebrew #P"/opt/homebrew/opt/saxon/libexec/")
     (:homebrew #P"/usr/local/opt/saxon/libexec/"))
   "Where a package manager puts Saxon-HE for Java, tried in order: (NAME
-   DIRECTORY). MacPorts (the Intel, decision 663) installs saxon-he.jar,
-   and the xmlresolver jar the port omits sits beside it; Homebrew (the M5,
+   DIRECTORY). MacPorts (the x86-64 Intel Mac, decision of 2026-11-20) installs saxon-he.jar,
+   and the xmlresolver jar the port omits sits beside it; Homebrew (the Apple M5 Max machine,
    or /usr/local on an Intel) installs saxon-he-VERSION.jar, whose
    manifest's Class-Path names its lib/ jars. Rebound to a fixture
-   directory to test a layout on a host that lacks it (internal record plan-0402).")
+   directory to test a layout on a host that lacks it (internal record of 2026-11-20).")
 
 (defparameter *java-candidates*
   '("/opt/homebrew/opt/openjdk/bin/java" "/usr/local/opt/openjdk/bin/java" "/usr/bin/java")
   "Java binaries tried in order after $JAVA_HOME/bin/java: Homebrew's
    OpenJDK (arm64, then Intel), then /usr/bin/java — MacPorts' OpenJDK 21 on
-   the Intel (decision 663), a stub naming no runtime on the M5.")
+   the x86-64 Intel Mac (decision of 2026-11-20), a stub naming no runtime on the Apple M5 Max machine.")
 
 (defun %env (name)
   "The environment variable NAME's value, or NIL when unset or empty."
@@ -408,7 +408,7 @@
                                  :message (or diagnostic "")))))
 
 (defun self-test ()
-  "The arm's host-independent cells, internal record plan-0402's pins: no java and no Saxon
+  "The arm's host-independent cells, internal record of 2026-11-20's pins: no java and no Saxon
    needed, so they run on every host and with every backend. Layouts built
    as empty files in a scratch directory — MacPorts' (saxon-he.jar beside
    xmlresolver-6.1.1.jar, a saxon-he-xqj jar and a stranger ignored),

@@ -14,7 +14,7 @@
   <body>
     <h1>A scene target for the XForms compiler: SVG presentation, scene deltas to thin native players, live to lean</h1>
 
-    <p>Opened 2026-11-14 as internal record plan-0235 (P0 of the scene work). David's
+    <p>Opened 2026-11-14 as internal record of 2026-11-14 (P0 of the scene work). David's
     direction: UI that runs headless for AI users and reaches a human's
     hands as early as possible, on Apple, Android, Linux and Windows,
     ending in lean, low-energy native renderers; XForms kept compatible
@@ -22,7 +22,7 @@
     "a superset of XForms" — in the precise term, a <strong>conservative
     extension</strong>: every conforming XForms document keeps its meaning,
     and what is added lives in a namespace of its own. The extension rule
-    comes from internal record plan-0008: what changes truth is an XForms action, so a
+    comes from internal record of 2026-10-26: what changes truth is an XForms action, so a
     session replays against the FormModel.</p>
 
     <p>The five existing targets map controls onto a platform's widget
@@ -202,7 +202,7 @@
     (callback below). Layout beyond SVG's absolute coordinates is the
     substrate's, so a form never carries pixel positions as truth unless an
     instance holds them (the node graph's layout instance).</p>
-    <p><strong>The style element (internal record plan-0254 H2).</strong> Presentation by
+    <p><strong>The style element (internal record of 2026-11-15 H2).</strong> Presentation by
     class needs one addition: an SVG <code>style</code> element whose text is
     a CSS subset. The author writes it in the form, the compiler copies it
     into the default substrate, and the authored scene carries it into the
@@ -291,7 +291,7 @@
       UIA, AT-SPI). This is required, not a later polish: the
       FluentManuals personas need it.</li>
     </ul>
-    <p><strong>The headless player (internal record plan-0254 H7).</strong>
+    <p><strong>The headless player (internal record of 2026-11-15 H7).</strong>
     <code>xforms/src/scene-player.lisp</code> is the engine's own player and
     the scene target for AI users.</p>
     <ul>
@@ -336,7 +336,7 @@
     points: positions as truth in a layout instance; the namespace URI;
     accessibility required in players from P2.</p>
 
-    <h2>4. The canonical frame form (internal record plan-0250)</h2>
+    <h2>4. The canonical frame form (internal record of 2026-11-14)</h2>
 
     <p>Rust stage 1 is accepted when the same form scripts give byte-identical
     frames in CL and Rust. So everything below is a rule of the form.
@@ -372,7 +372,7 @@
           <li>a control or group with a label: <code>s:label</code> on its
           <code>svg:g</code>, the label's string value, whether bound,
           computed or inline text (XForms 1.1 §8.2.1). A label that changes
-          is a <code>set</code> of <code>s:label</code> (internal record plan-0254 H8; David,
+          is a <code>set</code> of <code>s:label</code> (internal record of 2026-11-15 H8; David,
           2026-11-15, "Yes, add s:label");</li>
           <li>a control with a value (not a trigger or a submit): an
           <code>svg:text</code> child holding it, where an unbound output
@@ -381,10 +381,10 @@
       Every item but the root and the texts carries <code>s:key</code>, its
       positional feed key.</li>
       <li>Hints and geometry are not in the generic scene. Geometry comes
-      with an authored scene (internal record plan-0251), or with a default layout for
-      generic forms (internal record plan-0254 R4). Labels came with accessibility in P2
-      (H8): internal record plan-0250's golden frames were regenerated with them, and
-      without them they are internal record plan-0250's bytes.</li>
+      with an authored scene (internal record of 2026-11-14), or with a default layout for
+      generic forms (internal record of 2026-11-15 R4). Labels came with accessibility in P2
+      (H8): internal record of 2026-11-14's golden frames were regenerated with them, and
+      without them they are internal record of 2026-11-14's bytes.</li>
     </ul>
 
     <h3>4.2 The diff: op order</h3>
@@ -431,7 +431,7 @@
           <code>&amp;#133;</code> and <code>&amp;#8232;</code> (decision
           422, David, 2026-11-14). Serialization 3.1 §5 writes them as
           character references, because an XML 1.1 parser normalizes them
-          to a newline. The Swift port already does this (internal record plan-0238).</li>
+          to a newline. The Swift port already does this (internal record of 2026-11-14).</li>
         </ul>
       </li>
       <li>Ids are opaque tokens without white space (the grammar's
@@ -442,7 +442,7 @@
     energy goal, must reproduce these bytes; that is a later plan, and the
     XSC1 pins are its oracle.</p>
 
-    <h2>5. SVG-hosted forms: the split and the authored scene (internal record plan-0251)</h2>
+    <h2>5. SVG-hosted forms: the split and the authored scene (internal record of 2026-11-14)</h2>
 
     <p>David, 2026-11-14: "compiler splits it". An author writes one form,
     SVG with XForms inside, and AVTs on SVG attributes where geometry or
@@ -494,7 +494,7 @@
       <li><strong>An integrator</strong> restyles by supplying another
       substrate document. The IR does not move.</li>
     </ul>
-    <p><strong>Substrates that extend (internal record plan-0252).</strong> An integrator's
+    <p><strong>Substrates that extend (internal record of 2026-11-14).</strong> An integrator's
     scene substrate names its base with <code>extends</code>. The base is
     another file, typically the compiler's default written out by
     <code>scene-substrate-to-string</code>: the default is a document like
@@ -512,7 +512,7 @@
       <li>No merged document is built: the producer takes the chain. Rust
       implements the same rule over the same files.</li>
     </ul>
-    <p><strong>Gesture endings (internal record plan-0253).</strong> A gesture in progress
+    <p><strong>Gesture endings (internal record of 2026-11-14).</strong> A gesture in progress
     is the player's alone. When it ends, the player sends
     <code>&lt;gesture ending="NAME" target="ID"&gt;</code>, each
     <code>&lt;with name="s:x" value="…"/&gt;</code> or
@@ -529,7 +529,7 @@
       anything is applied, because an absent property would fail a binding,
       and XForms 1.1 makes that fatal to the whole form.</li>
       <li>It runs each action as an outermost handler, so a session of
-      gestures replays against the FormModel byte for byte (internal record plan-0008's
+      gestures replays against the FormModel byte for byte (internal record of 2026-10-26's
       directive).</li>
     </ul>
     <p>Not yet: AVTs whose expressions contain braces inside string literals

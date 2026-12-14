@@ -14,7 +14,7 @@ packages; it does **not** include the engine.
 | `cl-xml-vocabularies/impl` | the full engine: XPath + XSLT + XQuery + XPointer + XInclude + XLink + OOXML + RDF/SPARQL + the code DOM |
 | `cl-xml-vocabularies/all` | the root's vocabulary packages with the SVG, XHTML5 and MathML ones (`cl-xmlns-*`); not the engine |
 | `cl-xml-vocabularies/xpath` | XPath 2.0–4.0 (facade over `/xpath-syntax`, `/xpath-fn`, `/xpath-eval`) |
-| `cl-xml-vocabularies/xslt` | the XSLT 3.0/4.0 processor (`/xslt-stp` adds the cxml-stp result sink) |
+| `cl-xml-vocabularies/xslt` | the XSLT 3.0/4.0 processor (results are piece documents; `/dom-stp`'s `piece-materialize-stp` copies one out to cxml-stp — the `/xslt-stp` result sink was retired by internal record of 2026-12-06) |
 | `cl-xml-vocabularies/xquery` | XQuery 3.1/4.0 and the XQueryX translator |
 | `cl-xml-vocabularies/dom` | the navigator protocol and the native trees (slice scaffold, piece table); `/dom-stp`, `/dom-fxml`, `/dom-cxml`, `/dom-html5` are optional backends |
 | `cl-xml-vocabularies/xsd` | XML Schema 1.1 type model and built-in types |

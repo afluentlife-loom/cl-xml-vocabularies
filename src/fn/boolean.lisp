@@ -62,7 +62,7 @@
       ;; "If its operand is a sequence whose first item is a GNode,
       ;; fn:boolean returns true" — an XNode or a JNode. NAV:GNODE-P asks
       ;; NODE-P first; a 3.1 run holds no JNode (src/dom/jnode.lisp).
-      #'cl-xml-vocabularies/dom:gnode-p)
+      'cl-xml-vocabularies/dom:gnode-p)
 
 (defun ebv-sequence-view (x)
   "(values SEQUENCE-P FIRST MULTI-P) for the sequence carriers that are
@@ -84,7 +84,7 @@
          (values t (seq:head x) (not (seq:empty (seq:tail x))))))
     (t (values nil nil nil))))
 
-(setf xt:*ebv-sequence-view* #'ebv-sequence-view)
+(setf xt:*ebv-sequence-view* 'ebv-sequence-view)
 
 (defun fn:|true| ()
   "fn:true() => xs:boolean"

@@ -1,12 +1,12 @@
 ;;;; test/live-includes-editors.lisp — another editor's edits of a live document,
-;;;; told by the change log and replayed (internal record plan-0741, decision 1267).
+;;;; told by the change log and replayed (internal record of 2026-12-04, decision of 2026-12-04).
 ;;;;
 ;;;; REPLAY is the one judge: a document is edited inside one set of the log by
 ;;;; whatever FUNCTION calls — an XQuery Update list, a form's action, the
 ;;;; layer itself — and a receiver that knows only the stream, and the fragment
 ;;;; endpoint where an event brings no edits, must then hold what the SERVER'S
 ;;;; DOCUMENT is, read back from its text. That the file was written is asked
-;;;; apart: at internal record plan-0741's base the document was edited and neither the file nor
+;;;; apart: at internal record of 2026-12-04's base the document was edited and neither the file nor
 ;;;; the stream knew. Loaded after live-includes-corpus.lisp and
 ;;;; live-includes-tests.lisp, whose receiver and stream readers it uses.
 
@@ -189,6 +189,25 @@
    VERDICT: by the edits whenever each fragment is the same nodes still and an
    address can name them; fetched when a pointer names other nodes or none, when
    two attributes of one name stood, and when a namespace in scope changed.")
+
+(defparameter +root-sibling-source+ "<!--c--><r><one>x</one><two/></r><?p d?>"
+  "A comment before the root element and a processing instruction after it.")
+
+(defparameter +root-sibling-lists+
+  '(("insert a comment after the root element" "insert node <!--n--> after /r" (:fetch 3))
+    ("insert a processing instruction before it" "insert node <?q e?> before /r" (:fetch 3))
+    ("delete the comment before it" "delete node /comment()" (:fetch 3))
+    ("delete the processing instruction after it" "delete node /processing-instruction()" (:fetch 3))
+    ("replace the comment with a processing instruction" "replace node /comment() with <?q e?>" (:fetch 3))
+    ("replace the value of the comment" "replace value of node /comment() with 'c2'" (:fetch 3))
+    ("rename the processing instruction" "rename node /processing-instruction() as 'q'" (:fetch 3))
+    ;; the include with no pointer holds nodes that are no elements: fetched
+    ("control: a text inside the root element" "replace value of node /r/one/text() with 'X'" (:fetch 1)))
+  "(LABEL QUERY (VERDICT FETCHED)): an XQuery Update list over
+   +ROOT-SIBLING-SOURCE+ that puts, takes or changes a node beside the root
+   element is a :DOCUMENT change (decision of 2026-12-05, internal record of 2026-12-06): the include with no
+   pointer, the root element's and one in it each fetched again, and each then
+   the server's.")
 
 (defun evaluate-list (query document)
   "QUERY, an updating one, evaluated with DOCUMENT its context item: its list

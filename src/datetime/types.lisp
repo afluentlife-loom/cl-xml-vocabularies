@@ -635,21 +635,51 @@
          (total-seconds (+ (* 86400 (dur-days dur))
                            (* 3600 (dur-hours dur))
                            (* 60 (dur-minutes dur))
-                           ;; RATIONALIZE, not RATIONAL: the carry
-                           ;; below is exact rational arithmetic, and
-                           ;; RATIONAL would drag the binary
-                           ;; representation error of a float seconds
-                           ;; slot through it, so PT1M1231.432S came
-                           ;; back out as ...31.432000000000002S.
-                           (if (floatp (dur-seconds dur))
-                               (rationalize (dur-seconds dur))
-                               (rational (dur-seconds dur)))))
+                           ;; The seconds are an xs:decimal, never a
+                           ;; float: the scaling operators take a float
+                           ;; factor exactly and round the product
+                           ;; (internal record of 2026-12-08, decision of 2026-12-08), so the
+                           ;; RATIONALIZE that read a float slot here
+                           ;; went, and a float is refused.
+                           (let ((s (dur-seconds dur)))
+                             (unless (rationalp s)
+                               (error "internal: a duration's seconds ~S are not an xs:decimal value" s))
+                             s)))
          (zero-p (and (zerop total-months) (zerop total-seconds))))
     (multiple-value-bind (y mo) (floor total-months 12)
       (multiple-value-bind (d rem) (floor total-seconds 86400)
         (multiple-value-bind (h rem) (floor rem 3600)
           (multiple-value-bind (mi sec) (floor rem 60)
             (%write-canonical-duration dur y mo d h mi sec zero-p)))))))
+
+(defun %canonical-seconds (sec)
+  "The nonnegative seconds SEC of a duration (an exact rational below 60,
+   after DURATION-TO-STRING's carry) as XSD 1.1 Part 2's canonical numeral,
+   without its 'S' — duSecondCanonicalFragmentMap:
+   unsignedNoDecimalPtCanonicalMap(s) when s is an integer, else
+   unsignedDecimalPtCanonicalMap(s): the integer part, '.', and
+   fractionDigitsCanonicalFragmentMap(s mod 1), the fraction's digits up
+   to its LAST SIGNIFICANT one — no trailing zero. EXACT: the digits are
+   the rational's own, never a double's through the host's ~F (internal record of 2026-12-08,
+   decision of 2026-12-08). A decimal's denominator is 2^a x 5^b, and its fraction
+   has max(a, b) places.
+   A value that is NOT a finite decimal — a rational with another prime in
+   its denominator, or anything not a rational — is REFUSED, an internal
+   error: the seconds are an xs:decimal, and the operators that compute
+   them round there (internal record of 2026-12-08, decision of 2026-12-08: PT1S div 3 printed through
+   a double as PT0.3333333333333333S until then)."
+  (unless (rationalp sec)
+    (error "internal: a duration's seconds ~S are not an xs:decimal value" sec))
+  (multiple-value-bind (int frac) (floor sec)
+    (if (zerop frac)
+        (format nil "~D" int)
+        (let ((d (denominator frac)) (twos 0) (fives 0))
+          (loop while (evenp d) do (setf d (ash d -1)) (incf twos))
+          (loop while (zerop (mod d 5)) do (setf d (floor d 5)) (incf fives))
+          (unless (= d 1)
+            (error "internal: a duration's seconds ~S are not a finite decimal" sec))
+          (let ((places (max twos fives)))
+            (format nil "~D.~v,'0D" int places (* frac (expt 10 places))))))))
 
 (defun %write-canonical-duration (dur y mo d h mi sec zero-p)
   (with-output-to-string (s)
@@ -669,21 +699,9 @@
         (write-char #\T s)
         (when (plusp h) (format s "~DH" h))
         (when (plusp mi) (format s "~DM" mi))
+        ;; exactly, XSD's canonical seconds (internal record of 2026-12-08, decision of 2026-12-08)
         (when (plusp sec)
-          (if (integerp sec)
-              (format s "~DS" sec)
-              ;; Fractional seconds
-              (let ((str (format nil "~F" (coerce sec 'double-float))))
-                ;; Trim trailing zeros
-                (let ((dot (position #\. str)))
-                  (when dot
-                    (let ((end (length str)))
-                      (loop while (and (> end (1+ dot))
-                                       (char= (char str (1- end)) #\0))
-                            do (decf end))
-                      (when (= end (1+ dot)) (decf end))
-                      (setf str (subseq str 0 end)))))
-                (format s "~AS" str)))))
+          (format s "~AS" (%canonical-seconds sec))))
       ;; If nothing was written after P, write zero form based on subtype
       (when (and (zerop y) (zerop mo) (zerop d)
                  (zerop h) (zerop mi) (zerop sec))
@@ -1143,64 +1161,78 @@
    first; rounding away from zero does the reverse."
   (floor (+ x 1/2)))
 
-(defun duration-divide-by-number (dur n)
-  "Divide a duration by a number. The result keeps DUR's subtype."
-  (cond
-    ((eq (duration-kind-of dur) :year-month)
-     (make-duration-from-months
-      (round-months-half-toward-positive-infinity
-       (/ (duration-total-months dur) n))))
-    ((eq (duration-kind-of dur) :day-time)
-     (make-duration-from-seconds (/ (duration-total-seconds dur) n)))
-    ;; yearMonth duration
-    ((zerop (duration-total-seconds dur))
-     (make-duration-from-months
-      (round-months-half-toward-positive-infinity (/ (duration-total-months dur) n))))
-    ;; dayTime duration
-    ((zerop (duration-total-months dur))
-     (make-duration-from-seconds (/ (duration-total-seconds dur) n)))
-    ;; Mixed
-    (t
-     (let ((months (round-months-half-toward-positive-infinity
-                     (/ (duration-total-months dur) n)))
-           (seconds (/ (duration-total-seconds dur) n)))
-       (let ((neg (or (minusp months) (minusp seconds))))
-         (make-duration
-          :negative-p neg
-          :years (truncate (abs months) 12)
-          :months (mod (abs months) 12)
-          :days (truncate (abs seconds) 86400)
-          :hours (mod (truncate (abs seconds) 3600) 24)
-          :minutes (mod (truncate (abs seconds) 60) 60)
-          :seconds (mod (abs seconds) 60)))))))
+(defun duration-divide-by-number (dur n round-seconds)
+  "Divide a duration by a number. The result keeps DUR's subtype.
+   ROUND-SECONDS, a function of (QUOTIENT DIVIDEND), makes the exact
+   seconds quotient the xs:decimal the duration stores: the engine's
+   decimal division rounding (TM:ROUND-TO-DECIMAL-DIVISION), which this
+   system, below typed-math, is handed rather than calls (internal record of 2026-12-08,
+   decision of 2026-12-08: PT1S div 3 stored 1/3, no decimal)."
+  (flet ((seconds ()
+           (funcall round-seconds (/ (duration-total-seconds dur) n)
+                    (duration-total-seconds dur))))
+    (cond
+      ((eq (duration-kind-of dur) :year-month)
+       (make-duration-from-months
+        (round-months-half-toward-positive-infinity
+         (/ (duration-total-months dur) n))))
+      ((eq (duration-kind-of dur) :day-time)
+       (make-duration-from-seconds (seconds)))
+      ;; yearMonth duration
+      ((zerop (duration-total-seconds dur))
+       (make-duration-from-months
+        (round-months-half-toward-positive-infinity (/ (duration-total-months dur) n))))
+      ;; dayTime duration
+      ((zerop (duration-total-months dur))
+       (make-duration-from-seconds (seconds)))
+      ;; Mixed
+      (t
+       (let ((months (round-months-half-toward-positive-infinity
+                       (/ (duration-total-months dur) n)))
+             (seconds (seconds)))
+         (let ((neg (or (minusp months) (minusp seconds))))
+           (make-duration
+            :negative-p neg
+            :years (truncate (abs months) 12)
+            :months (mod (abs months) 12)
+            :days (truncate (abs seconds) 86400)
+            :hours (mod (truncate (abs seconds) 3600) 24)
+            :minutes (mod (truncate (abs seconds) 60) 60)
+            :seconds (mod (abs seconds) 60))))))))
 
-(defun duration-multiply (dur n)
-  "Multiply a duration by a number. The result keeps DUR's subtype."
-  (cond
-    ((eq (duration-kind-of dur) :year-month)
-     (make-duration-from-months
-      (round-months-half-toward-positive-infinity
-       (* (duration-total-months dur) n))))
-    ((eq (duration-kind-of dur) :day-time)
-     (make-duration-from-seconds (* (duration-total-seconds dur) n)))
-    ((zerop (duration-total-seconds dur))
-     (make-duration-from-months
-      (round-months-half-toward-positive-infinity (* (duration-total-months dur) n))))
-    ((zerop (duration-total-months dur))
-     (make-duration-from-seconds (* (duration-total-seconds dur) n)))
-    (t
-     (let ((months (round-months-half-toward-positive-infinity
-                     (* (duration-total-months dur) n)))
-           (seconds (* (duration-total-seconds dur) n)))
-       (let ((neg (or (minusp months) (minusp seconds))))
-         (make-duration
-          :negative-p neg
-          :years (truncate (abs months) 12)
-          :months (mod (abs months) 12)
-          :days (truncate (abs seconds) 86400)
-          :hours (mod (truncate (abs seconds) 3600) 24)
-          :minutes (mod (truncate (abs seconds) 60) 60)
-          :seconds (mod (abs seconds) 60)))))))
+(defun duration-multiply (dur n round-seconds)
+  "Multiply a duration by a number. The result keeps DUR's subtype.
+   ROUND-SECONDS, a function of (PRODUCT DIVIDEND), makes the exact
+   seconds product the xs:decimal the duration stores, as
+   DURATION-DIVIDE-BY-NUMBER's (internal record of 2026-12-08, decision of 2026-12-08)."
+  (flet ((seconds ()
+           (funcall round-seconds (* (duration-total-seconds dur) n)
+                    (duration-total-seconds dur))))
+    (cond
+      ((eq (duration-kind-of dur) :year-month)
+       (make-duration-from-months
+        (round-months-half-toward-positive-infinity
+         (* (duration-total-months dur) n))))
+      ((eq (duration-kind-of dur) :day-time)
+       (make-duration-from-seconds (seconds)))
+      ((zerop (duration-total-seconds dur))
+       (make-duration-from-months
+        (round-months-half-toward-positive-infinity (* (duration-total-months dur) n))))
+      ((zerop (duration-total-months dur))
+       (make-duration-from-seconds (seconds)))
+      (t
+       (let ((months (round-months-half-toward-positive-infinity
+                       (* (duration-total-months dur) n)))
+             (seconds (seconds)))
+         (let ((neg (or (minusp months) (minusp seconds))))
+           (make-duration
+            :negative-p neg
+            :years (truncate (abs months) 12)
+            :months (mod (abs months) 12)
+            :days (truncate (abs seconds) 86400)
+            :hours (mod (truncate (abs seconds) 3600) 24)
+            :minutes (mod (truncate (abs seconds) 60) 60)
+            :seconds (mod (abs seconds) 60))))))))
 
 (defun duration-negate (dur)
   "Negate a duration, preserving subtype."

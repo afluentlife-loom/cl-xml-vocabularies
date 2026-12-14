@@ -41,20 +41,23 @@
 ;;;; the Windows forms of 2.2 are not read.
 ;;;;
 ;;;; Citations name the module and its section number in words, as
-;;;; src/expath/binary.lisp does and for the same reason.
+;;;; src/expath/binary.lisp does and for the same reason; since internal record of 2026-12-10
+;;;; both versions are tracked (specs/expath-file-10.xml, -40.xml), and the
+;;;; error-code lists are anchored by fragment citations, as there.
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (cl-xml-vocabularies/eqname:scaffold-namespace-package "http://expath.org/ns/file"))
 
 (defpackage #:cl-xml-vocabularies/expath-file
   (:use #:cl)
-  ;; the coded raise (src/vocab/error-kind.lisp, internal record plan-0640)
+  ;; the coded raise (src/vocab/error-kind.lisp, internal record of 2026-12-01)
   (:import-from #:cl-xml-vocabularies/error-kind #:coded-error)
   (:local-nicknames (#:xt #:cl-xml-vocabularies/types)
                     (#:fno #:cl-xml-vocabularies/fn)
                     (#:eval #:cl-xml-vocabularies/eval)
                     (#:dom #:cl-xml-vocabularies/dom)
-                    (#:xm #:cl-xml-vocabularies/xdm-map))
+                    (#:xm #:cl-xml-vocabularies/xdm-map)
+                    (#:host #:cl-xml-vocabularies/host))
   (:export #:+file-namespace+ #:+file-error-codes+ #:+file-signatures+
            #:+file-40-error-codes+ #:+file-40-signatures+ #:+file-versions+
            #:registered-version
@@ -69,7 +72,8 @@
   '("not-found" "invalid-path" "exists" "no-dir" "is-dir" "unknown-encoding"
     "out-of-range" "io-error")
   "EXPath File 1.0, Appendix B, Summary of Error Conditions: the eight codes,
-   verbatim. FILE-ERROR* raises nothing else.")
+   verbatim. FILE-ERROR* raises nothing else.
+   spec:expath-file-10#errors “Summary of Error Conditions”")
 
 (defparameter +file-40-error-codes+
   '("cyclic" "exists" "invalid-path" "io-error" "is-dir" "is-relative" "no-dir"
@@ -77,7 +81,8 @@
   "EXPath File 4.0 (editor's draft of 22 October 2026), Appendix B, Error
    summary: the ten codes, verbatim — 1.0's eight, file:cyclic (a copy or
    move into its own source directory, PR 2606) and file:is-relative
-   (file:resolve-path's relative $base).")
+   (file:resolve-path's relative $base).
+   spec:expath-file-40#error-summary “Error summary”")
 
 (defparameter +file-versions+ '("4.0" "1.0")
   "The versions of the module REGISTER can put in the static context, the
@@ -128,7 +133,7 @@
    else NIL. It judges the CELL (NIL refused, a directory that does not
    exist refused); whether a PATH lies within the root is RESOLVE's, by
    DOM:TRUST-ADMITS-PATH-P — the reading fn:put, the read cell and XLink
-   share (decision 76, internal record plan-0161)."
+   share (decision of 2026-11-10, internal record of 2026-11-09)."
   (let ((trust dom:*trust-expath-file*))
     (unless trust
       (error "err:FODC0016 — file:~a: the EXPath File module is not trusted ~
@@ -262,7 +267,7 @@
    unless it lies within it, by the engine's ONE reading of a NIL / T /
    directory cell, DOM:TRUST-ADMITS-PATH-P on DOM:*TRUST-EXPATH-FILE*
    (`..' and links resolved along the longest existing prefix — what this
-   module's CANONICAL did; decision 76, internal record plan-0161)."
+   module's CANONICAL did; decision of 2026-11-10, internal record of 2026-11-09)."
   (let ((abs (absolute-path value)))
     (when (and root (not (dom:trust-admits-path-p dom:*trust-expath-file* abs)))
       (error "err:FODC0016 — file:~a: ~a is outside the sandbox root ~a" function abs root))
@@ -626,17 +631,17 @@
       (file-error (e) (file-error* "io-error" "~a" e)))))
 
 (defvar *temp-name-random-states*
-  (make-hash-table :test 'eq :weakness :key :synchronized t)
+  (host:make-hash-table* :test 'eq :weakness :key :synchronized t)
   "Thread -> the random state TEMP-NAME draws from on that thread. RANDOM
    mutates its state with no lock, and threads drawing from one state draw
-   repeated values and scramble it (internal record plan-0523, decision 855: one
+   repeated values and scramble it (internal record of 2026-11-24, decision of 2026-11-24: one
    LOAD-TIME-VALUE state did). Weak on the thread, so a finished thread's
    state goes with it; each key is written only by its own thread.")
 
 (defun temp-name-random-state ()
   "This thread's random state for TEMP-NAME, made (MAKE-RANDOM-STATE T) on
    its first call (*TEMP-NAME-RANDOM-STATES*)."
-  (let ((thread sb-thread:*current-thread*))
+  (let ((thread (host:current-thread)))
     (or (gethash thread *temp-name-random-states*)
         (setf (gethash thread *temp-name-random-states*) (make-random-state t)))))
 
@@ -666,12 +671,12 @@
    :IF-EXISTS NIL, an O_EXCL create; mkdir, EEXIST), so a name another
    caller or process takes between a test and a create is never overwritten
    or handed out twice, as KIND then WRITE-OCTETS or ENSURE-DIRECTORIES-EXIST
-   did (internal record plan-0528, decision 864)."
+   did (internal record of 2026-11-25, decision of 2026-11-24)."
   (if directory
-      (multiple-value-bind (made errno) (sb-unix:unix-mkdir abs #o777)
+      (multiple-value-bind (made errno) (host:unix-mkdir abs #o777)
         (cond (made t)
-              ((eql errno sb-unix:eexist) nil)
-              (t (file-error* "io-error" "~a: ~a" abs (sb-int:strerror errno)))))
+              ((eql errno host:eexist) nil)
+              (t (file-error* "io-error" "~a: ~a" abs (host:strerror errno)))))
       (handler-case
           (with-open-file (out (file-pathname abs) :element-type '(unsigned-byte 8)
                                                    :direction :output
@@ -687,7 +692,7 @@
   (let* ((root (file-door "create-temp-dir"))
          (base (temp-base "create-temp-dir" dir root)))
     (loop for abs = (concatenate 'string (string-right-trim "/" base) "/" (temp-name prefix suffix))
-          ;; made exclusively, or drawn again (internal record plan-0528)
+          ;; made exclusively, or drawn again (internal record of 2026-11-25)
           when (create-exclusively abs t)
             return (dir-string abs))))
 
@@ -698,7 +703,7 @@
   (let* ((root (file-door "create-temp-file"))
          (base (temp-base "create-temp-file" dir root)))
     (loop for abs = (concatenate 'string (string-right-trim "/" base) "/" (temp-name prefix suffix))
-          ;; made exclusively, or drawn again (internal record plan-0528)
+          ;; made exclusively, or drawn again (internal record of 2026-11-25)
           when (create-exclusively abs nil)
             return abs)))
 
@@ -1239,8 +1244,8 @@
   (unless (member version +file-versions+ :test #'equal)
     (error "register: EXPath File ~s is not one of ~{~a~^, ~}" version +file-versions+))
   ;; The home is the namespace's REGISTERED package, never the package a
-  ;; URI's spelling names (internal record plan-0095: the registration is the only way a
-  ;; URI finds a package; internal record plan-0097 S3)
+  ;; URI's spelling names (internal record of 2026-11-06: the registration is the only way a
+  ;; URI finds a package; internal record of 2026-11-06 S3)
   (let ((home (or (cl-xml-xmlns:find-namespace-package +file-namespace+)
                   (error "register: no namespace home is registered for ~a" +file-namespace+)))
         (rows (if (string= version "4.0") +file-40-signatures+ +file-signatures+)))

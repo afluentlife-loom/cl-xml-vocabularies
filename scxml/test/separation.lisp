@@ -1,5 +1,5 @@
 ;;;; scxml/test/separation.lisp — the separation rule, as a guard
-;;;; (internal record plan-0545's design: "a system of its own … as xforms/ is").
+;;;; (internal record of 2026-11-25's design: "a system of its own … as xforms/ is").
 ;;;;
 ;;;; SCXML lives in scxml/ so that it can leave, as XForms can. Three rules,
 ;;;; each checked against the tree's source with the structural instruments
@@ -18,7 +18,7 @@
 ;;;;      "scxml"; data/gate-roster.sexp lists that one suite.
 ;;;;
 ;;;; Each rule is a function of its inputs, so the guard is falsified by
-;;;; handing it a violating input (internal record plan-0560 H3 F6).
+;;;; handing it a violating input (internal record of 2026-11-26 H3 F6).
 
 (in-package #:cl-xml-vocabularies-scxml/test)
 
@@ -141,9 +141,9 @@
 
 (defun scxml-rule-3-if-arg-violations (gate-file roster-file)
   "Rule 3 over a copy of GATE-FILE whose XForms entry's IF is given a fourth
-   argument loading the SCXML system: internal record plan-0560 F6's planted-if-arg, which
+   argument loading the SCXML system: internal record of 2026-11-26 F6's planted-if-arg, which
    the guard read GREEN while the code DOM did not project an IF's
-   arguments past its third (internal record plan-0560 F9; internal record plan-0581 projects them). NIL
+   arguments past its third (internal record of 2026-11-26 F9; internal record of 2026-11-27 projects them). NIL
    when the planting cannot be made (the entry's text not found once)."
   (let* ((text (uiop:read-file-string gate-file))
          (end "(push (list \"xforms\" 0 1 nil) results))")
@@ -177,7 +177,7 @@
     (check "separation rule 3: the gate reaches SCXML through one entry" nil
            (scxml-rule-3-violations (merge-pathnames "tools/verify-everything.lisp" root)
                                     (merge-pathnames "data/gate-roster.sexp" root)))
-    ;; nor blind past an IF's third argument (internal record plan-0581; internal record plan-0560 F6, F9)
+    ;; nor blind past an IF's third argument (internal record of 2026-11-27; internal record of 2026-11-26 F6, F9)
     (check "separation rule 3 sees SCXML loaded as the XForms entry's IF's fourth argument"
            '("outside keyword CL-XML-VOCABULARIES-SCXML")
            (scxml-rule-3-if-arg-violations (merge-pathnames "tools/verify-everything.lisp" root)

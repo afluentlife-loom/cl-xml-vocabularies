@@ -74,7 +74,7 @@
   </xsl:function>
 
   <!-- DEFECTS IN THE SOURCE, verified against the retrieved file
-       (2026-10-17, WSL X41a): XSLT Streaming 4.0's entries for array:foot
+       (2026-10-17, the x86-64 Linux machine X41a): XSLT Streaming 4.0's entries for array:foot
        and array:trunk read `– See ' with NO link. Sections 12.9.12 and
        12.9.22 exist, but they are fn:foot's and fn:trunk's, and choosing
        them for the array functions would be this stylesheet interpreting.

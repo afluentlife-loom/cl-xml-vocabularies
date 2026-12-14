@@ -2,16 +2,14 @@
 ;;;; fn:csv-to-xml. The 15 September draft's third, fn:csv-to-arrays, the
 ;;;; draft of 13 October 2026 dropped (`Absorbed the rules of the dropped
 ;;;; fn:csv-to-arrays function', Issue 2961); its definition went in
-;;;; internal record plan-0182 (decision 229), and EVAL::+FN-RETIRED-BY-DRAFT+ refuses the
+;;;; internal record of 2026-11-11 (decision of 2026-11-11), and EVAL::+FN-RETIRED-BY-DRAFT+ refuses the
 ;;;; name as XPST0017.
 ;;;;
 ;;;; WHICH DRAFT. specs/functions-and-operators-40.xml, the QT4 CG Editor's
-;;;; Draft of 15 September 2026. Its sections: 17.5 Functions on CSV Data
-;;;; (17.5.1 CSV separator and quoting, 17.5.2 Field quoting, 17.5.3
-;;;; Comments, 17.5.4 Basic parsing of CSV to arrays), 17.5.5
-;;;; fn:csv-to-arrays, 17.5.7 Record fn:parsed-csv-structure-record, 17.5.8
-;;;; fn:parse-csv, 17.5.10 Representing CSV data as XML, 17.5.11
-;;;; fn:csv-to-xml, and D.3 Schema for the result of fn:csv-to-xml.
+;;;; Draft of 11 November 2026: spec:fn-40#csv-functions “Functions on CSV Data”
+;;;; and the sections under it. Written from the draft of 15 September 2026;
+;;;; its later rules, a quote character in an unquoted field and a
+;;;; select-columns index below one, are internal record of 2026-12-04's.
 ;;;;
 ;;;; ONE SCANNER, TWO SHAPES. The 15 September draft defined the functions
 ;;;; on one another: fn:parse-csv `first parses the input using
@@ -46,13 +44,39 @@
   "The options spec:fn-40#func-parse-csv “fn:parse-csv” describes for fn:parse-csv, which
    fn:csv-to-xml takes too (`The arguments have the same meaning').")
 
+(defparameter +csv-option-types+
+  '(("separator" . "xs:string")
+    ("quote-character" . "xs:string")
+    ("comment-marker" . "xs:string?")
+    ("trim-whitespace" . "xs:boolean")
+    ("header" . "(xs:boolean | xs:string)*")
+    ("select-columns" . "xs:integer*")
+    ("trim-rows" . "xs:boolean"))
+  "Each option's required type, the `Type:' of its row in spec:fn-40#func-parse-csv
+   “fn:parse-csv”'s table, to which its value `is converted … using the coercion rules'
+   (spec:fn-40#options “Options”; internal record of 2026-12-05).")
+
+(defvar *csv-function* nil
+  "The CSV function whose options are being read — \"fn:parse-csv\", \"fn:csv-doc\" or
+   \"fn:csv-to-xml\", bound by each door — which %CSV-OPTION hands to %OPTION-COERCED so a
+   refusal names it, as every other function's option refusal does (internal record of 2026-12-07, decision
+   1513; internal record of 2026-12-06's F3: until then the CSV options' refusals kept the bare conversion's
+   message, their helpers not knowing which of the three called them). NIL outside a door.")
+
 (defun %csv-option (options name)
-  "The value of option NAME in the $options map, a one-item value as the
-   item, NIL when the map is absent or silent on it (and :PRESENT-EMPTY
-   never: an option given as the empty sequence is the option absent)."
+  "The value of option NAME in the $options map converted to its type in
+   +CSV-OPTION-TYPES+ by the coercion rules (%OPTION-COERCED): a node atomized, an array
+   its members, an xs:untypedAtomic cast, the occurrence judged — the empty sequence too,
+   XPTY0004 where the type has no occurrence indicator. A one-item value as the item, NIL
+   when the map is absent, silent on NAME, or gives it a value that converts to the empty
+   sequence. Every option of the three functions is read here. Until internal record of 2026-12-05 the value
+   was taken as given, and the empty sequence was the option absent. A refusal names the
+   door (*CSV-FUNCTION*), the option, its type and the value (internal record of 2026-12-07)."
   (let ((options (if (and (consp options) (null (cdr options))) (car options) options)))
     (and (xm:xdm-map-p options)
-         (let ((v (xm:map-lookup options name)))
+         (let ((v (%option-coerced options name
+                                   (cdr (assoc name +csv-option-types+ :test #'string=))
+                                   *csv-function*)))
            (if (and (consp v) (null (cdr v))) (car v) v)))))
 
 (defun %csv-character-option (options name default)
@@ -60,8 +84,9 @@
    `An instance of xs:string whose length is exactly one', and `A dynamic
    error [err:FOCV0002] occurs if the value of any of the options
    separator, quote-character, or comment-marker is U+000A (NEWLINE), or
-   is not a single character'. A value that is not a string at all is the
-   option conventions' type error."
+   is not a single character'. The value is converted to xs:string first —
+   xs:string? for comment-marker, whose empty sequence is `comments are not
+   recognized' — so a value that is not one is the conversion's error."
   (let ((v (%csv-option options name)))
     (cond ((null v) default)
           ((not (stringp (xt:unwrap v)))
@@ -73,8 +98,9 @@
                (char s 0))))))
 
 (defun %csv-boolean-option (options name)
-  "The boolean option NAME, false when absent; a value that is not an
-   xs:boolean is the option conventions' type error."
+  "The boolean option NAME, false when absent; its value converted to
+   xs:boolean first, so `1' in an element is true and a value that does not
+   convert is the conversion's error."
   (let ((v (%csv-option options name)))
     (cond ((null v) nil)
           ((not (member v (list (xt:xpath-bool t) (xt:xpath-bool nil))))
@@ -122,17 +148,15 @@
                          (t (write-char #\Newline out)
                             (incf i (if (and (< (1+ i) n) (char= (char text (1+ i)) #\Newline)) 2 1)))))))))
 
-(defun %csv-whitespace-p (c)
-  (member c '(#\Space #\Tab #\Newline #\Return)))
-
 (defun %csv-quoted-field (text start syntax)
   "The quoted field whose opening quote is at START: (values CONTENT
    NEXT), NEXT the index after its closing quote. A doubled quote is one
-   quote character: `If a field is to contain the quote character, the
-   character must be escaped by doubling it'. An unclosed field, or
-   anything but a separator, a newline or the end after the closing quote,
-   is FOCV0001: `An error is raised [err:FOCV0001] if whitespace or other
-   characters occur between a quote character and the nearest separator.'"
+   quote character: `If a quoted field is to contain the quote character,
+   the character must be escaped by doubling it'. `An error is raised
+   [err:FOCV0001] if the closing quote character of a quoted field is
+   missing, or if it is followed by a character other than the separator
+   or a newline' — white space too, trimmed or not
+   (spec:fn-40#csv-field-quoting “Field quoting”)."
   (let ((quote (csv-syntax-quote syntax))
         (n (length text))
         (i (1+ start)))
@@ -156,51 +180,41 @@
 
 (defun %csv-unquoted-field (text start syntax)
   "The unquoted field that begins at START: (values CONTENT NEXT), NEXT
-   the index of the separator or newline that ends it, or the length. A
-   quote character inside it is FOCV0001: `An error is raised
-   [err:FOCV0001] if a quote character appears within a field incorrectly
-   escaped'. Trimmed of leading and trailing whitespace under
-   trim-whitespace, `all other whitespace preserved'."
+   the index of the separator or newline that ends it, or the length. `In
+   an unquoted field, the quote character has no special meaning and is
+   returned as it appears' (spec:fn-40#csv-field-quoting “Field quoting”; the
+   15 September draft had it FOCV0001, and so had this until internal record of 2026-12-04).
+   Under trim-whitespace `returned with leading or trailing whitespace
+   removed, and all other whitespace preserved' (spec:fn-40#func-parse-csv “fn:parse-csv”)."
   (let* ((separator (csv-syntax-separator syntax))
-         (quote (csv-syntax-quote syntax))
          (end (or (position-if (lambda (c) (or (char= c separator) (char= c #\Newline)))
                                text :start start)
                   (length text)))
-         (bad (position quote text :start start :end end)))
-    (when bad
-      (error "err:FOCV0001 — CSV: a quote character at character ~d is inside an unquoted field" (1+ bad)))
+         (content (subseq text start end)))
     (values (if (csv-syntax-trim syntax)
-                (string-trim '(#\Space #\Tab #\Return) (subseq text start end))
-                (subseq text start end))
+                (string-trim '(#\Space #\Tab #\Return) content)
+                content)
             end)))
-
-(defun %csv-field-start (text start syntax)
-  "Where the field that begins at START really begins: START itself, or,
-   under trim-whitespace, the quote character that only spaces and tabs
-   precede — so that a quoted field may be padded when the caller asked
-   for whitespace to be trimmed."
-  (if (csv-syntax-trim syntax)
-      (let ((first (position-if-not (lambda (c) (or (char= c #\Space) (char= c #\Tab))) text :start start)))
-        (if (and first (char= (char text first) (csv-syntax-quote syntax))) first start))
-      start))
 
 (defun %csv-row (text start syntax)
   "The row that begins at START: (values FIELDS NEXT TERMINATED-P), NEXT
    the index after its newline (or the length) and TERMINATED-P whether a
-   newline ended it. FIELDS is the list of field strings — the EMPTY list
+   newline ended it. A field's first character alone says whether it is
+   quoted, under trim-whitespace too: `A quote character that is preceded
+   by whitespace does not start a quoted field' (spec:fn-40#csv-field-quoting “Field quoting”), and it
+   is the content of unquoted fields that is trimmed. FIELDS is the list of field strings — the EMPTY list
    for a blank row: `A blank row is represented as the empty array (not as
    an array containing a single empty field)', one unquoted field that is
    zero-length, `after trimming of whitespace if the trim-whitespace
    option is true'."
   (let ((fields '()) (i start) (n (length text)) (quoted nil))
     (loop
-      (let ((at (%csv-field-start text i syntax)))
-        (multiple-value-bind (content next)
-            (if (and (< at n) (char= (char text at) (csv-syntax-quote syntax)))
-                (progn (setf quoted t) (%csv-quoted-field text at syntax))
-                (%csv-unquoted-field text i syntax))
-          (push content fields)
-          (setf i next)))
+      (multiple-value-bind (content next)
+          (if (and (< i n) (char= (char text i) (csv-syntax-quote syntax)))
+              (progn (setf quoted t) (%csv-quoted-field text i syntax))
+              (%csv-unquoted-field text i syntax))
+        (push content fields)
+        (setf i next))
       (cond ((>= i n) (return))
             ((char= (char text i) #\Newline) (incf i) (return))
             (t (incf i))))                ; the separator: another field follows
@@ -238,7 +252,7 @@
 ;;; ------------------------------------------------------------------
 ;;; 17.5.4 Basic parsing of CSV to arrays — a row as an array, for
 ;;; fn:parse-csv's rows (17.5.5 fn:csv-to-arrays, its own function in the
-;;; 15 September draft, is retired: internal record plan-0182, decision 229)
+;;; 15 September draft, is retired: internal record of 2026-11-11, decision of 2026-11-11)
 ;;; ------------------------------------------------------------------
 
 (defun %csv-array (fields)
@@ -253,10 +267,11 @@
   "(values KIND NAMES) for the header option: :NONE for false or absent,
    :FIRST-ROW for true, :SUPPLIED with the caller's names.
    spec:fn-40#func-parse-csv “fn:parse-csv”: `The value must either be a single boolean, or a sequence of
-   zero or more strings.' Anything else is the option conventions' type
-   error."
-  (let* ((options (if (and (consp options) (null (cdr options))) (car options) options))
-         (v (and (xm:xdm-map-p options) (xm:map-lookup options "header")))
+   zero or more strings.' The value is converted to (xs:boolean | xs:string)* first
+   (%CSV-OPTION), so an untyped `true' is the boolean and an untyped `x' the string; a
+   value that is then neither is the option conventions' type error (the text gives no
+   code of its own)."
+  (let* ((v (%csv-option options "header"))
          (items (if (listp v) v (list v))))
     (cond ((null items) (values :none nil))
           ((and (null (rest items)) (member (first items) (list (xt:xpath-bool t) (xt:xpath-bool nil))))
@@ -266,23 +281,29 @@
           (t (coded-error "err:XPTY0004 — the header option must be one xs:boolean or a sequence of xs:string, not ~s" v)))))
 
 (defun %csv-select-columns-option (options)
-  "The select-columns option as a list of positive integers, NIL when
-   absent or empty: `A sequence of integers indicating which columns to
-   include and in which order', each `the 1-based index of the column to
-   include'."
-  (let* ((options (if (and (consp options) (null (cdr options))) (car options) options))
-         (v (and (xm:xdm-map-p options) (xm:map-lookup options "select-columns")))
+  "The select-columns option as a list of integers, NIL when absent or
+   empty: `A sequence of integers indicating which columns to include and
+   in which order', each `the 1-based index of the column to include'. Its
+   type is xs:integer*, and an index below one names no column (%CSV-PICK);
+   xs:positiveInteger* until the draft of 28 October 2026, and XPTY0004
+   here until internal record of 2026-12-04. The value is converted to xs:integer* first (%CSV-OPTION):
+   an untyped `2' and 2.0 are the integer 2, an array its members."
+  (let* ((v (%csv-option options "select-columns"))
          (items (mapcar #'xt:unwrap (as-xpath-sequence v))))
     (dolist (item items items)
-      (unless (and (integerp item) (plusp item))
-        (coded-error "err:XPTY0004 — the select-columns option must be a sequence of xs:positiveInteger, not ~s" v)))))
+      (unless (integerp item)
+        (coded-error "err:XPTY0004 — the select-columns option must be a sequence of xs:integer, not ~s" v)))))
 
 (defun %csv-pick (fields positions)
-  "FIELDS rearranged by POSITIONS: `If a particular row includes no field
-   at the specified index, the empty field is included at the relevant
-   position in the result. If an integer appears more than once then the
-   result will include duplicated columns.'"
-  (mapcar (lambda (p) (or (nth (1- p) fields) "")) positions))
+  "FIELDS rearranged by POSITIONS: `If the index is less than one, or if a
+   particular row includes no field at that index, the empty field is
+   included at the relevant position in the result. If an integer appears
+   more than once then the result will include duplicated columns'
+   (spec:fn-40#func-parse-csv “fn:parse-csv”). The index is held against the row's
+   width, not given to NTH, which counts on past a list's end: 3 seconds
+   at 4294967298 (QT4 parse-csv-923), for ever at 10^18."
+  (let ((width (length fields)))
+    (mapcar (lambda (p) (if (<= 1 p width) (nth (1- p) fields) "")) positions)))
 
 (defun %csv-to-width (fields width)
   "FIELDS made WIDTH long (trim-rows): `excess fields are removed, or
@@ -299,7 +320,8 @@
    - header: true takes the names from the first row, `leading and
      trailing whitespace trimmed, regardless of the value of the
      trim-whitespace option and of whether the field is quoted', and
-     omits that row; a sequence of strings supplies them (spec:fn-40#parsed-csv-structure-record “Record fn:parsed-csv-structure-record”);
+     omits that row — a text of no rows has no names, whatever
+     select-columns asks for; a sequence of strings supplies them (spec:fn-40#parsed-csv-structure-record “Record fn:parsed-csv-structure-record”);
    - select-columns rearranges every row, and the names taken from a
      header row with them — not names the caller supplied, which `refer
      to columns in the result, not to columns in the input';
@@ -319,9 +341,10 @@
       (values (ecase header
                 (:none '())
                 (:supplied supplied)
-                (:first-row
-                 (mapcar (lambda (name) (string-trim '(#\Space #\Tab #\Newline #\Return) name))
-                         (funcall adjust (first all)))))
+                (:first-row             ; no names where there is no first row
+                 (and all
+                      (mapcar (lambda (name) (string-trim '(#\Space #\Tab #\Newline #\Return) name))
+                              (funcall adjust (first all))))))
               rows))))
 
 (defun %csv-column-index (columns)
@@ -336,9 +359,10 @@
     (xm:map-from-pairs (nreverse pairs))))
 
 (defun %csv-get (rows column-index r c)
-  "The record's get function: the field at row R, column C. `If the value
-   is out of range for the number of rows returned, the get function
-   returns a zero-length string', and the same of a column position. A
+  "The record's get function: the field at row R, column C, of ROWS, a
+   vector of the rows' arrays. `If the value is less than one, or greater
+   than the number of rows returned, the get function returns a zero-length
+   string', and the same of a column position. A
    column NAME is mapped through the column-index: `If the string is not
    present in this map, then an error is raised [err:FOCV0004].'"
   (let* ((r (xt:unwrap r))
@@ -352,11 +376,12 @@
     ;; (spec:fn-40#parsed-csv-structure-record “Record fn:parsed-csv-structure-record”), and `If the value is less than one, or greater than the number
     ;; of rows returned, the get function returns a zero-length string';
     ;; xs:positiveInteger, and a row or column below one XPTY0004, until
-    ;; then (QT4 parse-csv-914..917 booked; internal record plan-0080 S3)
+    ;; then (QT4 parse-csv-914..917 booked; internal record of 2026-11-04 S3)
     (unless (and (integerp r) (integerp column))
       (coded-error "err:XPTY0004 — the get function of a parsed CSV takes an integer row number and an integer column number or a column name, not (~s, ~s)"
              r c))
-    (or (and (plusp r) (plusp column) (nth (1- column) (nth (1- r) rows))) "")))
+    (let ((row (if (<= 1 r (length rows)) (svref rows (1- r)) #())))
+      (if (<= 1 column (length row)) (svref row (1- column)) ""))))
 
 (defparameter +csv-get-return-type+
   '(:seq-type (:atomic-type (:uri "http://www.w3.org/2001/XMLSchema") "string"))
@@ -366,20 +391,22 @@
   "The parsed-csv-structure-record of TEXT (spec:fn-40#parsed-csv-structure-record “Record fn:parsed-csv-structure-record”): columns,
    column-index, rows and get."
   (multiple-value-bind (columns rows) (%csv-table text options)
-    (let ((column-index (%csv-column-index columns)))
+    (let* ((column-index (%csv-column-index columns))
+           (arrays (mapcar #'%csv-array rows))
+           (by-number (coerce arrays 'simple-vector)))
       (xm:map-from-pairs
        (list (cons "columns" columns)
              (cons "column-index" column-index)
-             (cons "rows" (mapcar #'%csv-array rows))
+             (cons "rows" arrays)
              (cons "get"
                    (make-xpath-function-item
                     :arity 2 :param-types nil :return-type +csv-get-return-type+
                     ;; $r and $c converted to the field's types first, at
-                    ;; every *SAFETY* (internal record plan-0112): an untyped row is cast
+                    ;; every *SAFETY* (internal record of 2026-11-08): an untyped row is cast
                     :body (lambda (r c)
                             (destructuring-bind (r c)
                                 (record-field-arguments "parsed-csv-structure-record" "get" (list r c))
-                              (%csv-get rows column-index r c))))))))))
+                              (%csv-get by-number column-index r c))))))))))
 
 (defun fn:|parse-csv| (value &optional options)
   "fn:parse-csv($value as xs:string?, $options as map(*)? := {})
@@ -389,8 +416,12 @@
    sequence.' Otherwise the record of spec:fn-40#parsed-csv-structure-record “Record fn:parsed-csv-structure-record”: columns, column-index,
    rows (`This entry is a sequence of arrays of strings, holding the
    parsed rows of the CSV data; each array represents one row. The first
-   row is omitted in the case where the header option is true.') and get."
-  (let ((options (%options-map options +csv-table-options+ "fn:parse-csv")))
+   row is omitted in the case where the header option is true.') and get.
+
+   A refusal of an option names fn:parse-csv, or fn:csv-doc when that door delegates here
+   having bound *CSV-FUNCTION* (internal record of 2026-12-07)."
+  (let* ((*csv-function* (or *csv-function* "fn:parse-csv"))
+         (options (%options-map options +csv-table-options+ *csv-function*)))
     (if (null value)
         (progn (%csv-table "" options) nil)   ; the options are still checked
         (%parsed-csv-record (to-xpath-string value) options))))
@@ -402,7 +433,7 @@
 (defun %csv-write-escaped (text out attribute-p)
   "TEXT written to OUT as XML character data (or an attribute value); a
    C0 control the 4.0 rule permits, and the characters a 1.1 reading would
-   change, as references (WRITE-REPARSED-REFERENCE, internal record plan-0227)."
+   change, as references (WRITE-REPARSED-REFERENCE, internal record of 2026-11-14)."
   (loop for c across text
         unless (write-reparsed-reference c out)
           do (case c
@@ -460,7 +491,8 @@
    is implementation-defined whether the result is typed or untyped'),
    and such that `validation against this schema would succeed' — D.3's
    schema, which the engine ships (XSD:CSV-SCHEMA-PATHNAME)."
-  (let ((options (%options-map options +csv-table-options+ "fn:csv-to-xml")))
+  (let* ((*csv-function* "fn:csv-to-xml")   ; an option's refusal names it (internal record of 2026-12-07)
+         (options (%options-map options +csv-table-options+ *csv-function*)))
     (if (null value)
         (progn (%csv-table "" options) nil)
         (multiple-value-bind (columns rows) (%csv-table (to-xpath-string value) options)

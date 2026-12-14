@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-set xmlns="http://www.w3.org/2012/10/xslt-test-catalog" xmlns:ccx="urn:cl-xml-vocabularies:conformance-catalogue" name="plan-1001">
+  <description>internal record plan-1001's text-derived cells (18 cases), from its census by internal record of 2026-12-06's candidates format; each case names the section that decides it in ccx:spec-anchor</description>
+  <test-case name="plan-1001-strm.builtin-doc.strict.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance spec:xslt-30#source-document-validation">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell strm.builtin-doc.strict.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the source's validation strict, the shallow-copy rule applied to the document node; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); a STREAMED row held to its unstreamed twin unstrm.builtin-doc.strict.rule; cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-strm.builtin-doc.strict.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-strm.builtin-elem.strict.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance spec:xslt-30#source-document-validation">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell strm.builtin-elem.strict.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the source's validation strict, the shallow-copy rule applied to r; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); a STREAMED row held to its unstreamed twin unstrm.builtin-elem.strict.rule; cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-strm.builtin-elem.strict.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-strm.builtin-doc.lax.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance spec:xslt-30#source-document-validation">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell strm.builtin-doc.lax.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the source's validation lax, the shallow-copy rule applied to the document node; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); a STREAMED row held to its unstreamed twin unstrm.builtin-doc.lax.rule; cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-strm.builtin-doc.lax.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-strm.builtin-elem.lax.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance spec:xslt-30#source-document-validation">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell strm.builtin-elem.lax.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the source's validation lax, the shallow-copy rule applied to r; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); a STREAMED row held to its unstreamed twin unstrm.builtin-elem.lax.rule; cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-strm.builtin-elem.lax.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-strm.builtin-doc.none.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell strm.builtin-doc.none.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the source's validation none, the shallow-copy rule applied to the document node; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); a STREAMED row held to its unstreamed twin unstrm.builtin-doc.none.rule; cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-strm.builtin-doc.none.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-strm.builtin-elem.none.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell strm.builtin-elem.none.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the source's validation none, the shallow-copy rule applied to r; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); a STREAMED row held to its unstreamed twin unstrm.builtin-elem.none.rule; cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-strm.builtin-elem.none.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-strm.initmode-shallow-copy.strict.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance spec:xslt-30#streamed-validation">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell strm.initmode-shallow-copy.strict.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the principal source validated strict; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); a STREAMED row held to its unstreamed twin unstrm.initmode-shallow-copy.strict.rule; cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <environment>
+      <source role="." file="v.xml" streaming="true" validation="strict"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-strm.initmode-shallow-copy.strict.rule.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-strm.initmode-shallow-copy.lax.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance spec:xslt-30#streamed-validation">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell strm.initmode-shallow-copy.lax.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the principal source validated lax; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); a STREAMED row held to its unstreamed twin unstrm.initmode-shallow-copy.lax.rule; cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <environment>
+      <source role="." file="v.xml" streaming="true" validation="lax"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-strm.initmode-shallow-copy.lax.rule.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-strm.initmode-shallow-copy.none.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell strm.initmode-shallow-copy.none.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the principal source unvalidated; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); a STREAMED row held to its unstreamed twin unstrm.initmode-shallow-copy.none.rule; cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <environment>
+      <source role="." file="v.xml" streaming="true"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+      <feature value="streaming"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-strm.initmode-shallow-copy.none.rule.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-unstrm.builtin-doc.strict.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance spec:xslt-30#source-document-validation">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell unstrm.builtin-doc.strict.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the source's validation strict, the shallow-copy rule applied to the document node; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-unstrm.builtin-doc.strict.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-unstrm.builtin-elem.strict.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance spec:xslt-30#source-document-validation">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell unstrm.builtin-elem.strict.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the source's validation strict, the shallow-copy rule applied to r; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-unstrm.builtin-elem.strict.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-unstrm.builtin-doc.lax.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance spec:xslt-30#source-document-validation">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell unstrm.builtin-doc.lax.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the source's validation lax, the shallow-copy rule applied to the document node; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-unstrm.builtin-doc.lax.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-unstrm.builtin-elem.lax.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance spec:xslt-30#source-document-validation">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell unstrm.builtin-elem.lax.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the source's validation lax, the shallow-copy rule applied to r; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-unstrm.builtin-elem.lax.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-unstrm.builtin-doc.none.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell unstrm.builtin-doc.none.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the source's validation none, the shallow-copy rule applied to the document node; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-unstrm.builtin-doc.none.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-unstrm.builtin-elem.none.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell unstrm.builtin-elem.none.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the source's validation none, the shallow-copy rule applied to r; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-unstrm.builtin-elem.none.rule.xsl"/>
+      <initial-template name="main"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-unstrm.initmode-shallow-copy.strict.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance spec:xslt-30#validation">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell unstrm.initmode-shallow-copy.strict.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the principal source validated strict; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <environment>
+      <schema role="source-reference" file="id.xsd"/>
+      <source role="." file="v.xml" validation="strict"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-unstrm.initmode-shallow-copy.strict.rule.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-unstrm.initmode-shallow-copy.lax.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance spec:xslt-30#validation">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell unstrm.initmode-shallow-copy.lax.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the principal source validated lax; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <environment>
+      <schema role="source-reference" file="id.xsd"/>
+      <source role="." file="v.xml" validation="lax"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-unstrm.initmode-shallow-copy.lax.rule.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+  <test-case name="plan-1001-unstrm.initmode-shallow-copy.none.rule" ccx:spec-anchor="spec:xslt-30#built-in-templates-shallow-copy spec:xslt-30#validating-using-validation-attribute spec:xslt-30#schema-aware-conformance">
+    <description>internal record plan-1001: internal record of 2026-12-09's cell unstrm.initmode-shallow-copy.none.rule (internal record of 2026-12-09; s1/table.md, DEPART at its base); r (rT), e e (eT), k k (xs:ID) by id.xsd, the principal source unvalidated; for each of r, e, k: count of element(*, xs:anyType), element(*, xs:untyped), element(*, its declared type), then D = count($t//k[data(.) instance of xs:ID]), over the grounded copy $t; 6.7.3: the shallow-copy rule is xsl:copy validation=&quot;preserve&quot;; 25.4.1.1: preserve, `nodes whose content is newly constructed will be annotated as xs:anyType in the case of elements'; a schema-aware processor (decision of 2026-12-09); cl=meets (internal record plan-1001 step repair; cl=departs before it, xs:untyped)</description>
+    <created by="plan-1001" on="2026-12-09"/>
+    <environment>
+      <source role="." file="v.xml"/>
+    </environment>
+    <dependencies>
+      <spec value="XSLT30+"/>
+      <feature value="schema_aware"/>
+    </dependencies>
+    <test>
+      <stylesheet file="plan-1001-unstrm.initmode-shallow-copy.none.rule.xsl"/>
+      <initial-mode name="#unnamed"/>
+    </test>
+    <result>
+      <assert-string-value>r: 1 0 0 e: 2 0 0 k: 2 0 0 D: 0</assert-string-value>
+    </result>
+  </test-case>
+</test-set>

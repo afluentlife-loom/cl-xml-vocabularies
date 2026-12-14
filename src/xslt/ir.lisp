@@ -66,7 +66,7 @@
     (:iterate                 :instruction "xsl:iterate (§14.1).")
     (:break                   :instruction "xsl:break.")
     (:next-iteration          :instruction "xsl:next-iteration.")
-    (:try                     :instruction "xsl:try / xsl:catch (§6.4).")
+    (:try                     :instruction "xsl:try / xsl:catch (XSLT 3.0 §8.3 Try/Catch).")
     (:where-populated         :instruction "xsl:where-populated.")
     (:conditional-content     :instruction "xsl:on-empty / xsl:on-non-empty host (§10.3.1); its arms are the two heads below.")
     (:on-empty                :conditional-content-arm "xsl:on-empty, held inside :conditional-content; never dispatched at top level.")
@@ -243,6 +243,18 @@
   ;; run-time lookups see what the compile saw, whatever other
   ;; stylesheets were compiled in between (2026-09-06).
   (schema-scope nil)
+  ;; THE TRANSFORMATION'S SCHEMA REGISTRY as this package sees it (internal record of 2026-12-05
+  ;; C2): every schema component set imported into this package or into a
+  ;; package it uses, transitively, as (VOCABULARY . DOCUMENTS) — DOCUMENTS
+  ;; the identities of the schema documents walked into it
+  ;; (SCHEMA-DOCUMENT-IDENTITY). One name in one XSD symbol space is one
+  ;; component across the packages of a stylesheet (XSLT 3.0 §3.15
+  ;; Importing Schema Components), so a using package merges this list
+  ;; (PROCESS-USE-PACKAGE), takes the vocabulary a used package walked from
+  ;; the same document rather than walking it again, and refuses a
+  ;; same-named component from a different document (XTSE0220). Validation
+  ;; reads the principal's (VALIDATION-SCHEMAS).
+  (schema-registry nil :type list)
   ;; xsl:accumulator declarations (XSLT 3.0 §18.2): "uri|local" →
   ;; xslt-accumulator. Values are computed lazily per document by
   ;; src/xslt/accumulators.lisp.
@@ -276,6 +288,13 @@
   ;; an explicit use="required" (was the default until 2026-09-10, which
   ;; would have made every library package look as if it required one).
   (global-context-item-use :optional)
+  ;; …and its as= as written (canonical, trimmed), or NIL: what the global
+  ;; context item is converted to by the function conversion rules
+  ;; (COERCE-SUPPLIED-PARAM-FOR-AS reads an as= string), XSLT 3.0 §3.5.6
+  ;; Declaring the Global Context Item: `it must conform to the required
+  ;; type, after conversion (if necessary) using the function conversion
+  ;; rules' (internal record of 2026-12-05 C4).
+  (global-context-item-as nil)
   ;; Every prefix→URI declaration found anywhere in the stylesheet
   ;; document, for resolving name-test prefixes in XPath expressions
   ;; and match patterns. Distinct from RESULT-NAMESPACES above, which
@@ -338,7 +357,12 @@
   ;; took the SOURCE document's base instead, or the working directory
   ;; (XT-Speedo xquery-lexer-test: unparsed-text('xqdoc-display1.xqy')
   ;; beside the stylesheet, FOUT1170).
-  (module-base nil))
+  (module-base nil)
+  ;; The DOM:READING-PROFILE the stylesheet was compiled under (COMPILE-STYLESHEET's
+  ;; :readings, or the one in force), or NIL: none asked for. A prepared run keeps it and
+  ;; refuses another (DOM:READINGS-FOR-DOOR; internal record of 2026-12-09, decision of 2026-12-06): the readings are
+  ;; decided when the stylesheet is compiled.
+  (reading-profile nil))
 
 (defmethod cl-xml-vocabularies/fn::decimal-formats-of ((stylesheet xslt-stylesheet))
   "A package's own decimal formats — see the generic in
@@ -349,12 +373,12 @@
 
 (defun %copy-ir-instance (instance)
   "A fresh instance of INSTANCE's class sharing every bound slot's value —
-   COPY-STRUCTURE for the IR types that are classes (internal record plan-0415: their
+   COPY-STRUCTURE for the IR types that are classes (internal record of 2026-11-21: their
    COPY- functions keep the defstructs' copiers' surface)."
   (let* ((class (class-of instance))
          (copy (allocate-instance class)))
-    (dolist (slot (sb-mop:class-slots class) copy)
-      (let ((name (sb-mop:slot-definition-name slot)))
+    (dolist (slot (host:class-slots class) copy)
+      (let ((name (host:slot-definition-name slot)))
         (when (slot-boundp instance name)
           (setf (slot-value copy name) (slot-value instance name)))))))
 
@@ -407,7 +431,7 @@
    result type (spec:xslt-40#mode-result-type “Declaring the Result Type of a Mode”), a
    canonical as= string, NIL for an absent attribute (item()*).
 
-   A class, not a structure (internal record plan-0415, decision 680): its slot list
+   A class, not a structure (internal record of 2026-11-21, decision of 2026-11-20): its slot list
    still churns, and a slot added to a class reloads into a warm image.
    MAKE-XSLT-MODE-POLICY, COPY-XSLT-MODE-POLICY and XSLT-MODE-POLICY-P
    keep the defstruct's surface."))
@@ -555,7 +579,7 @@
 
    Defaults match XSLT 2.0 §20 @xml-method-defaults for method=xml.
 
-   A class, not a structure (internal record plan-0415, decision 680): its slot list
+   A class, not a structure (internal record of 2026-11-21, decision of 2026-11-20): its slot list
    still churns, and a slot added to a class reloads into a warm image.
    MAKE-XSLT-OUTPUT-SPEC, COPY-XSLT-OUTPUT-SPEC and XSLT-OUTPUT-SPEC-P
    keep the defstruct's surface."))
@@ -564,7 +588,7 @@
   "The defstruct's keyword constructor: a slot's keyword is its initarg,
    an absent one the slot's initform. The keywords are the class's own, not
    a second list here, so a slot added to the class is a keyword at once
-   (internal record plan-0415: one place to edit, in a warm image); MAKE-INSTANCE refuses
+   (internal record of 2026-11-21: one place to edit, in a warm image); MAKE-INSTANCE refuses
    an unknown one."
   (apply #'make-instance 'xslt-output-spec initargs))
 
@@ -714,11 +738,11 @@
   ;; parameter (src/xslt/streamability.lisp).
   (streamability nil)
   (body nil :type list)
-  ;; spec:xslt-40#multiple-schemas “Multiple Schemas”: as XSLT-TEMPLATE's (internal record plan-0048 S4)
+  ;; spec:xslt-40#multiple-schemas “Multiple Schemas”: as XSLT-TEMPLATE's (internal record of 2026-10-29 S4)
   (schema-role-scope nil)
   ;; The argument lists of the calls BODY makes in tail position, its
   ;; result's only items (FUNCTION-TAIL-SITES, set with BODY): the calls
-  ;; APPLY-USER-XSL-FUNCTION runs in this one's place (internal record plan-0729 H1)
+  ;; APPLY-USER-XSL-FUNCTION runs in this one's place (internal record of 2026-12-03 H1)
   (tail-sites nil :type list))
 
 (defstruct xslt-key
@@ -791,7 +815,7 @@
   ;; spec:xslt-40#multiple-schemas “Multiple Schemas”: the SCHEMA-ROLE-SCOPE its body runs in — set only in
   ;; a package with a named schema role (NIL otherwise: today's path), so a
   ;; template of the unnamed role called from inside a named region gets
-  ;; the unnamed role's schemas back (internal record plan-0048 S4)
+  ;; the unnamed role's schemas back (internal record of 2026-10-29 S4)
   (schema-role-scope nil))
 
 (defstruct (schema-role-scope
@@ -818,7 +842,7 @@
   (unnamed nil)
   (vocabulary-scope nil))
 
-(defvar *component-originals* (make-hash-table :test 'eq :weakness :key)
+(defvar *component-originals* (host:make-hash-table* :test 'eq :weakness :key)
   "Overriding component → the component it overrides: §3.5.3.3's
    hidden component CPQ, \"whose body is the same as the body of CQ
    and whose visibility is hidden\", which §3.5.3.4 binds the symbolic
@@ -848,7 +872,7 @@
   "The component COMPONENT overrides, or NIL — xsl:original's target."
   (and component (gethash component *component-originals*)))
 
-(defvar *component-declaring-packages* (make-hash-table :test 'eq :weakness :key)
+(defvar *component-declaring-packages* (host:make-hash-table* :test 'eq :weakness :key)
   "Component → the package whose CODE it is, where that is not its HOME.
    One kind today: a NAMED xsl:override template, homed in the library
    CLONE so the library's internal calls reach it (OVERRIDE-TEMPLATE),

@@ -330,7 +330,7 @@
 
 (defun test-w3c-src-resolve-clause-4-1 ()
   "XSD 1.1 Part 1 §3.17.6.2 QName resolution (Schema Document), clause
-   4.1, gated by two W3C schemas (internal record plan-0302, decision 454): a QName whose
+   4.1, gated by two W3C schemas (internal record of 2026-11-15, decision of 2026-11-14): a QName whose
    namespace name is absent resolves only in a document with no
    targetNamespace (4.1.1) or with an xs:import with no namespace (4.1.2).
    idC017a (msData/identityConstraint, the xsdtests corpus) has
@@ -339,7 +339,7 @@
    keyName itself, and the W3C suite expects it invalid (bug 4057). Each
    is walked in a fresh scope: lenient, its keyref left out with clause
    4.1's words; under *STRICT-READINGS*, refused CXSR0002. Before
-   internal record plan-0242 (decision 413) idC017a said `names no key or unique', and
+   internal record of 2026-11-14 (decision of 2026-11-14) idC017a said `names no key or unique', and
    idC019 read idC017a's refer against its own key and walked strict."
   (format t "~%=== src-resolve clause 4.1: W3C idC017a and idC019 ===~%")
   (flet ((walked (name)

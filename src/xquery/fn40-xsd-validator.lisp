@@ -47,9 +47,16 @@
    err:FODC0015 `if it is not possible to assemble a valid and consistent
    schema'."
   (assembled-schema-roots
-   (append (sequence-of (option-value options "schema"))
+   ;; each option converted to its declared type by the converter every option shares
+   ;; (FN::%OPTION-COERCED): schema `element(xs:schema)*' (an array, a string, a document
+   ;; or another element XPTY0004), schema-location `xs:anyURI*' (a string cast, an array its
+   ;; members, a number XPTY0004). Until 2026-12-06 both were read as they came, and a value
+   ;; of the wrong type was FODC0015, FODC0002 or XTDE0000 (internal record of 2026-12-06, decision of 2026-12-06)
+   (append (sequence-of (fn::%option-coerced options "schema" "element(xs:schema)*"
+                                              "fn:xsd-validator"))
            (mapcar #'xsd-validator-located-schema
-                   (sequence-of (option-value options "schema-location"))))
+                   (sequence-of (fn::%option-coerced options "schema-location" "xs:anyURI*"
+                                                     "fn:xsd-validator"))))
    :FODC0015 "fn:xsd-validator"))
 
 (defun assembled-schema-roots (roots code function)
@@ -59,7 +66,7 @@
    in-scope schema imports, and adds nothing to it. A schema that cannot be
    assembled is the error CODE, naming FUNCTION. The roots are ONE schema
    walk (XSD:CALL-WITH-ONE-SCHEMA-WALK), judged when the last is in: until
-   internal record plan-0515 (decision 845) each root was judged alone, and one naming what
+   internal record of 2026-11-24 (decision of 2026-11-24) each root was judged alone, and one naming what
    a later root declares refused the whole assembly."
   (let ((outer cl-xml-vocabularies/xsd:*vocabulary-scope*))
     (when roots
@@ -102,8 +109,10 @@
   "The validation mode: the `validation-mode' option, else `strict … is the
    default when the type option is absent' and `by-type … the default when
    the type option is present'."
-  (let* ((value (option-value options "validation-mode"))
-         (mode (and value (cdr (assoc (coerce-to-text-string value) +xsd-validator-modes+
+  ;; `Type: xs:string', converted (FN::%OPTION-STRING): () XPTY0004, ['lax'] lax, a map
+  ;; FOTY0013; until 2026-12-06 () was the default (internal record of 2026-12-06)
+  (let* ((value (fn::%option-string options "validation-mode" "fn:xsd-validator"))
+         (mode (and value (cdr (assoc value +xsd-validator-modes+
                                       :test #'string=)))))
     (cond ((and value (null mode))
            (eval::eval-error :XPTY0004 "fn:xsd-validator: validation-mode is strict, lax or by-type, not ~S" value))
@@ -174,7 +183,7 @@
       (xsd-validator-attribute-type attribute vocabularies mode type)
     (let* ((violation (or violation (and type (xsd-validator-attribute-violation attribute type))))
            ;; its [schema normalized value], when it is valid: XDM 3.1 §6.3.4
-           ;; Construction from a PSVI (internal record plan-0753)
+           ;; Construction from a PSVI (internal record of 2026-12-04)
            (value (if (and type (null violation))
                       (cl-xml-vocabularies/xsd:schema-normalized-value (dom:string-value attribute) type)
                       (dom:string-value attribute)))
@@ -210,14 +219,25 @@
    here saying it again was inert).
    The document-level list is the validator's for a document operand
    alone: `If the operand node is an element node, the validation rules
-   named \"Validation Root Valid (ID/IDREF)\" are not applied.'"
+   named \"Validation Root Valid (ID/IDREF)\" are not applied.'
+   An element lax descent reaches with no declaration is annotated
+   xs:anyType (XSD:*ANNOTATE-NOT-KNOWN-ELEMENTS*, bound here):
+   spec:fn-40#xsd-validation “XSD validation”, `any element information
+   items whose validity property is notKnown are converted into element
+   nodes with type annotation xs:anyType'; its attribute, `xs:untypedAtomic'
+   in the same sentence, is what the validator leaves. fn:doc's and
+   fn:parse-xml's xsd-validation option assess here too
+   (PARSED-DOCUMENT-XSD-VALIDATED), and so annotate the same (internal record of 2026-12-07)."
   (if (eq (dom:node-type node) :attribute)
       (xsd-validator-assess-attribute node vocabularies mode type)
       (multiple-value-bind (result element-violations root-found-p document-violations)
-          (xslt::validate-document-applying-defaults
-           (xslt::deep-copy-item node) vocabularies
-           :mode (if (eq mode :lax) :lax :strict)
-           :type type)
+          ;; a notKnown element is xs:anyType, as at the validate expression
+          ;; (EVAL-VALIDATE; internal record of 2026-12-07)
+          (let ((cl-xml-vocabularies/xsd:*annotate-not-known-elements* t))
+            (xslt::validate-document-applying-defaults
+             (xslt::deep-copy-item node) vocabularies
+             :mode (if (eq mode :lax) :lax :strict)
+             :type type))
         (declare (ignore root-found-p))
         (values result (validation-root-violations element-violations document-violations)))))
 
@@ -250,7 +270,14 @@
    available in the static context of the function call'
    (EVAL:*IN-SCOPE-SCHEMA-VOCABULARIES*, unless use-imported-schema is
    false) and the documents of the schema and schema-location options."
-  (let* ((options (fn::%options-map options +xsd-validator-options+ "fn:xsd-validator"))
+  (let* ((options (let ((map (fn::%options-map options +xsd-validator-options+ "fn:xsd-validator")))
+                    ;; target-namespace (`xs:anyURI*') and xsd-version (`xs:decimal') change
+                    ;; nothing here, but the value given is converted all the same, so one the
+                    ;; conversion refuses is its error, never a silent accept (internal record of 2026-12-06, as
+                    ;; internal record of 2026-12-06 did for fn:transform's cache; until 2026-12-06 neither was read)
+                    (fn::%option-coerced map "target-namespace" "xs:anyURI*" "fn:xsd-validator")
+                    (fn::%option-coerced map "xsd-version" "xs:decimal" "fn:xsd-validator")
+                    map))
          (imported (and (fn::%option-boolean options "use-imported-schema" "fn:xsd-validator" t)
                         eval:*in-scope-schema-vocabularies*))
          (typed-node-p (fn::%option-boolean options "return-typed-node" "fn:xsd-validator" t))
@@ -259,15 +286,19 @@
       (let* ((scope (or scope cl-xml-vocabularies/xsd:*vocabulary-scope*))
              ;; handed over HERE, where the schema is assembled: a keyref
              ;; still pending is judged now, a refusal err:FODC0015 as one
-             ;; met walking the schema option's roots is (internal record plan-0226,
-             ;; decision 358)
+             ;; met walking the schema option's roots is (internal record of 2026-11-14,
+             ;; decision of 2026-11-09)
              (vocabularies (let ((cl-xml-vocabularies/xsd:*vocabulary-scope* scope))
                              (handler-case
                                  (cl-xml-vocabularies/xsd:judge-handed-over-keyrefs
                                   (schema-import-closure (append imported supplied)))
                                (dom:skipped-rec-feature-refused (c)
                                  (eval::eval-error :FODC0015 "fn:xsd-validator: the schema cannot be assembled: ~A" c)))))
-             (type-name (fn::%option-value options "type"))
+             ;; `Type: xs:QName?', converted (FN::%OPTION-COERCED): [q] is q, an
+             ;; xs:untypedAtomic XPTY0117, a string XPTY0004; until 2026-12-06 any value
+             ;; reached XSD-VALIDATOR-TYPE, a Lisp error for all but a QName (internal record of 2026-12-06)
+             (type-name (let ((v (fn::%option-coerced options "type" "xs:QName?" "fn:xsd-validator")))
+                          (xt:unwrap (if (consp v) (car v) v))))
              (type (and type-name (xsd-validator-type type-name vocabularies)))
              (mode (xsd-validator-mode options type)))
         (fn:make-xpath-function-item
@@ -342,7 +373,7 @@
                           locations :test #'string=))))))))
     (nreverse locations)))
 
-(defvar *xsd-validated-documents* (make-hash-table :test #'eq :weakness :key :synchronized t)
+(defvar *xsd-validated-documents* (host:make-hash-table* :test #'eq :weakness :key :synchronized t)
   "A parsed document -> ((KEY . COPY) …), the validated copies
    PARSED-DOCUMENT-XSD-VALIDATED made of it, KEY the option values and the
    in-scope schemas they were made under. fn:doc's stable: `two calls on

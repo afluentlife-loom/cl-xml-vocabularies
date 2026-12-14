@@ -19,7 +19,7 @@
    that name test, GENERIC holds every other template of the mode
    (wildcards, kind tests, unions with a generic branch, variables,
    anchors), and BY-KIND maps each node kind to the generic ones that can
-   match a node of it (internal record plan-0656 R4) — every list of (TEMPLATE . MATCHER)
+   match a node of it (internal record of 2026-11-30 R4) — every list of (TEMPLATE . MATCHER)
    records. See TEMPLATE-CANDIDATES. The technique, its prior art and its
    measurement: spec:doc-template-rules#rule-index (implements) “Rules are filed by what they can match”."
   (templates nil :type list)
@@ -123,7 +123,7 @@
 
 (defun %dispatch-node-kinds ()
   "The node kinds the template dispatch files its generic rules under
-   (internal record plan-0656 R4), in the order of the per-mode simple-vector
+   (internal record of 2026-11-30 R4), in the order of the per-mode simple-vector
    BUILD-TEMPLATE-TABLE writes and TEMPLATE-CANDIDATES indexes."
   '(:document :element :attribute :text :comment :processing-instruction :namespace))
 
@@ -132,7 +132,7 @@
    order) whose pattern can match a node of KIND: MATCHER T when the kind
    settles the match (KIND-SETTLES-MATCH-P), a function of the node when
    the pattern is a plain path under named parents (`breath-mark/text()',
-   %NAME-PATH-MATCHER, internal record plan-0700 R2), else NIL (PATTERN-MATCHES-P
+   %NAME-PATH-MATCHER, internal record of 2026-12-02 R2), else NIL (PATTERN-MATCHES-P
    decides)."
   (loop for tm in generic
         for p = (xslt-template-pattern tm)
@@ -155,7 +155,7 @@
    name test: its bindings (*MATCHING-ITEM*, the current output URI, the
    pattern's static context, the regex groups) serve XPath a predicate or a
    forward step evaluates, and a name test's namespace was resolved when
-   the step was compiled (COMPILE-NODE-TEST). internal record plan-0700 R2: internal record plan-0695 F2 —
+   the step was compiled (COMPILE-NODE-TEST). internal record of 2026-12-02 R2: internal record of 2026-12-01 F2 —
    15,956 of XT-Speedo musicxml-tests-003's 16,705 pattern asks a
    transform were branches of two such unions (`notehead-text |
    tied/@dash-length | …', XSLT 3.0 §6.5 having made each branch a rule of
@@ -239,7 +239,7 @@
                  (dolist (k keys) (push tmpl (gethash k by-name))))))
          ;; Every list holds (TEMPLATE . MATCHER) records (TEMPLATE-CANDIDATES);
          ;; a named rule's MATCHER is its plain name path's own tests where
-         ;; it is one (%NAME-PATH-MATCHER, internal record plan-0700 R2), else NIL.
+         ;; it is one (%NAME-PATH-MATCHER, internal record of 2026-12-02 R2), else NIL.
          (maphash (lambda (k v)
                     (setf (gethash k by-name)
                           (mapcar (lambda (tm)
@@ -247,7 +247,7 @@
                                   (nreverse v))))
                   by-name)
          (setf generic (nreverse generic))
-         ;; …and the generic rules by NODE KIND (internal record plan-0656 R4): a rule
+         ;; …and the generic rules by NODE KIND (internal record of 2026-11-30 R4): a rule
          ;; tried for every node was tried for nodes its pattern cannot
          ;; match — text() at every element of XT-Speedo xsltmark-dbonerow,
          ;; six generic rules at every node of the musicxml timepart and
@@ -265,7 +265,7 @@
                           (lambda (kind) (%kind-candidate-records generic kind))
                           (%dispatch-node-kinds))
                      ;; …and a named node's records by its name SYMBOL
-                     ;; (%NAMED-CANDIDATES, internal record plan-0685 R8): 64 entries for
+                     ;; (%NAMED-CANDIDATES, internal record of 2026-12-01 R8): 64 entries for
                      ;; elements, 64 for attributes
                      (make-array 128 :initial-element nil)))))
      by-mode)
@@ -276,7 +276,7 @@
    element or attribute (KIND): those filed under its (kind . local-name),
    then GENERIC, its kind's generic ones.
 
-   Read from the entry's FRONT by the node's name SYMBOL (internal record plan-0685 R8):
+   Read from the entry's FRONT by the node's name SYMBOL (internal record of 2026-12-01 R8):
    one of 64 entries for each kind, chosen by the symbol's hash, holds
    #(SYMBOL RECORDS) for the last name that chose it. Asked at every
    template dispatch, the index's own road — an EQUAL hash of a fresh
@@ -307,9 +307,9 @@
    MATCHER) records in dispatch order: those filed under NODE's (kind .
    local-name), then the generic ones — for a node of a kind the index
    knows, only those whose pattern can match that kind (PATTERN-NODE-KINDS,
-   internal record plan-0656 R4). MATCHER is T when the kind settles the match, a function
+   internal record of 2026-11-30 R4). MATCHER is T when the kind settles the match, a function
    of the node for a named rule whose pattern is a plain name path
-   (%NAME-PATH-MATCHER, internal record plan-0700 R2), NIL when
+   (%NAME-PATH-MATCHER, internal record of 2026-12-02 R2), NIL when
    PATTERN-MATCHES-P decides. Every template not returned cannot match NODE."
   (let ((entry (or (gethash mode (template-table-dispatch table))
                    ;; No rules of this mode's own: `mode="#all"` rules
@@ -353,17 +353,12 @@
         (format *error-output* "~&Warning: ~A~%" text))
     nil))
 
-(defun select-template (table node &key (mode :default) env on-multiple-match
+(defun select-template (table node &key (mode :default) on-multiple-match
                                          warn-on-multiple-match)
   "Return the best-matching XSLT-TEMPLATE for NODE in MODE, or NIL.
 
-   ENV is the surrounding XPath environment (variables in scope at
-   the dispatch site) used by `match=` predicates per XSLT 3.0 §5.5.3.
-   Callers from instruction execution should pass
-   (xpath-env-from-context ctx); legacy callers may omit it, in
-   which case predicates with `$var` references won't resolve. ENV may be
-   a function of no arguments that makes it, called only if a candidate's
-   pattern reads it (TEMPLATE-MATCHES, internal record plan-0702 R1).
+   A candidate's `match=' predicates see the global variables only, never
+   the dispatch site's locals (TEMPLATE-MATCHES, internal record of 2026-12-05).
 
    ON-MULTIPLE-MATCH is the mode's xsl:mode policy (:use-last or
    :fail). XSLT 3.0 §6.4, verbatim: \"If this leaves more than one
@@ -372,9 +367,9 @@
    raised [ERR XTDE0540]\" — two candidates tied on import precedence
    AND priority after every earlier rule. Until 2026-09-05 the policy
    was parsed and never consulted (XSLT30TS match-082b/082c/260)."
-  (let ((candidates (template-matches table node mode env)))
+  (let ((candidates (template-matches table node mode)))
     ;; One match is the winner, and no two are in conflict: the ranking
-    ;; and the policy below have nothing to decide (internal record plan-0656 R4 — a copy,
+    ;; and the policy below have nothing to decide (internal record of 2026-11-30 R4 — a copy,
     ;; a sort and a dedupe at every node of a built-in-rule walk).
     (when (and candidates (null (cdr candidates)))
       (return-from select-template (first candidates)))
@@ -412,28 +407,31 @@
                 (pattern-source-of (xslt-template-pattern (second distinct))))))
         (first ranked)))))
 
-(defun template-matches (table node mode &optional env)
+(defun template-matches (table node mode)
   "The templates of MODE whose pattern matches NODE, in dispatch order: a
    candidate's MATCHER (TEMPLATE-CANDIDATES) answers when it is T or a
    function of the node (a plain name path's, %NAME-PATH-MATCHER), else
    PATTERN-MATCHES-P.
 
-   ENV is the XPath environment PATTERN-MATCHES-P reads, or a FUNCTION of no
-   arguments that makes it, called at the first candidate that goes to
-   PATTERN-MATCHES-P and not at all when every candidate's matcher answers
-   (internal record plan-0702 R1): a template dispatch (APPLY-TEMPLATE-TO-NODE) passes
-   XPATH-ENV-FROM-CONTEXT so, and xsltmark-dbonerow built it at each of
-   239,981 dispatches for the 10,000 asks of `row[id='0432']'. Nothing
-   between the dispatch's start and that ask changes the transform
-   context's variables or its node, the environment's only inputs, so the
-   value is the same."
-  (loop for (tmpl . matcher) in (template-candidates table node mode)
-        when (cond ((eq matcher t) t)
-                   (matcher (funcall (the function matcher) node))
-                   (t (when (functionp env)
-                        (setf env (funcall (the function env))))
-                      (pattern-matches-p (xslt-template-pattern tmpl) node env)))
-          collect tmpl))
+   PATTERN-MATCHES-P reads DECLARATION-ENVIRONMENT's scope, the global
+   variables alone: a rule's match is a declaration's attribute, which no
+   local binding reaches (XSLT 3.0 §9.9 Scope of Variables), so the
+   dispatching template's locals are not in it (internal record of 2026-12-05: until then every
+   caller passed XPATH-ENV-FROM-CONTEXT's, and a rule's `*[name()=$v]' read
+   the applying template's local $v over the global). The environment is
+   made at the first candidate that goes to PATTERN-MATCHES-P and not at
+   all when every candidate's matcher answers (internal record of 2026-12-02 R1:
+   xsltmark-dbonerow built one at each of 239,981 dispatches for the
+   10,000 asks of `row[id='0432']'). A candidate homed in another package
+   than the one dispatching is matched in its home's scope instead
+   (RULE-PATTERN-MATCHES-P, internal record of 2026-12-06)."
+  (let ((env nil))
+    (loop for (tmpl . matcher) in (template-candidates table node mode)
+          when (cond ((eq matcher t) t)
+                     (matcher (funcall (the function matcher) node))
+                     (t (rule-pattern-matches-p tmpl node
+                                                (or env (setf env (declaration-environment node))))))
+            collect tmpl)))
 
 (defun template-better-p (a b)
   (cond
@@ -470,7 +468,7 @@
 ;;; remains after the filter (spec §6.7 — same behaviour as
 ;;; apply-templates when no user template matches).
 
-(defun select-next-match (table node mode after-tmpl env)
+(defun select-next-match (table node mode after-tmpl)
   "Return the best template that matches NODE in MODE and ranks
    STRICTLY LOWER than AFTER-TMPL by template-better-p. NIL if no
    such template exists (caller falls back to built-in)."
@@ -478,7 +476,7 @@
           (remove-if (lambda (cand)
                        (or (eq cand after-tmpl)
                            (template-better-or-equal-p cand after-tmpl)))
-                     (template-matches table node mode env))))
+                     (template-matches table node mode))))
     (when candidates
       (first (stable-sort (copy-list candidates) #'template-better-p)))))
 
@@ -493,7 +491,7 @@
       (1- precedence)
       (- precedence (/ 1 (denominator precedence)))))
 
-(defun select-apply-imports (table node mode after-tmpl env)
+(defun select-apply-imports (table node mode after-tmpl)
   "Return the best template that matches NODE in MODE among those
    IMPORTED INTO THE MODULE of AFTER-TMPL — XSLT 3.0 §6.7: xsl:apply-
    imports \"considers only those template rules that were imported
@@ -510,7 +508,7 @@
             (remove-if-not
               (lambda (cand)
                 (< floor (xslt-template-import-precedence cand) threshold))
-              (template-matches table node mode env))))
+              (template-matches table node mode))))
       (when candidates
         (first (stable-sort (copy-list candidates) #'template-better-p))))))
 

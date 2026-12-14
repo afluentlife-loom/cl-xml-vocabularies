@@ -1,6 +1,6 @@
 ;;;; tools/authority-classes-check.lisp — the gate's (land-time) check that
 ;;;; the authority controller's GATED CLASSES, the repository's statement of
-;;;; them and the rule that points at it agree (internal record plan-0376, decision 627).
+;;;; them and the rule that points at it agree (internal record of 2026-11-18, decision of 2026-11-18).
 ;;;;
 ;;;;   (load "tools/authority-classes-check.lisp")
 ;;;;   (authority-classes:check)   ; => (values PASS FAIL SKIP)
@@ -66,7 +66,7 @@
            (subseq text start end)))))
 
 ;; LOAD-WITHOUT-RELOAD, the harness's helper, for this file's loads: a system
-;; loaded, no loaded one reloaded (internal record plan-0606, decision 1023)
+;; loaded, no loaded one reloaded (internal record of 2026-11-28, decision of 2026-11-28)
 (cl:eval-when (:compile-toplevel :load-toplevel :execute)
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))

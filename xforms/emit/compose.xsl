@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- xforms/emit/compose.xsl — THE JETPACK COMPOSE EMITTER, first slice
-     (internal record plan-0008 C2, 2026-10-26; the design note is
+     (internal record of 2026-10-26 C2, 2026-10-26; the design note is
      docs/backlog/xforms-compose.xhtml): Android, beside the UIKit
      storyboard emitter, rendering the same constructs.
 
