@@ -240,6 +240,162 @@
                ((<= 97 code 102) (- code 87))     ; a-f
                ((<= 65 code 70)  (- code 55))))))  ; A-F
 
+;;; ===================================================================
+;;; The numeric digit cap
+;;; ===================================================================
+;;;
+;;; xs:integer is a bignum here and xs:decimal a rational, and the
+;;; arithmetic that builds them is not linear: a numeral of N digits is
+;;; read in time N², and a product of two N-digit numbers costs N² too.
+;;; So a document or query that supplies, or computes, a number of a few
+;;; million digits holds a core for minutes. The cap is the
+;;; implementation-defined limit the specifications leave room for.
+;;; Each door refuses with the code its own specification gives:
+;;;
+;;;   spec:fn-31#ERRFOAR0002 “This error is raised whenever numeric
+;;;   operations result in an overflow or underflow.” — arithmetic, and
+;;;   (spec:xpath-31#id-literals) a numeric literal: “a dynamic error
+;;;   [err:FOAR0002] will generally be raised if the literal is outside
+;;;   the range of values supported by the implementation”.
+;;;   spec:fn-31#ERRFOCA0003 “Raised when casting to xs:integer if the
+;;;   supplied value exceeds the implementation-defined limits for the
+;;;   datatype.” spec:fn-31#ERRFOCA0001 likewise for xs:decimal.
+;;;   spec:fn-31#ERRFOCA0006 “Raised when casting a string to xs:decimal
+;;;   if the string has more digits of precision than the implementation
+;;;   can represent (the implementation also has the option of
+;;;   rounding).”
+;;;   spec:xpath-31#id-kinds-of-errors “limitations may exist on the
+;;;   maximum numbers or sizes of various objects. An error must be
+;;;   raised if such a limitation is exceeded [err:XPDY0130].” — a door
+;;;   no more particular code names (a numeral read as xs:double).
+
+(defvar *numeric-digit-limit* 100000
+  "The most decimal digits an xs:integer or xs:decimal may have, in its
+   integer part and in its fraction alike: 100,000 by default, a cell the
+   host may raise (or bind to NIL for no limit). A value is within it when
+   its integer part is below 10^limit and, as a fraction in lowest terms,
+   its denominator is at most 10^limit — so every decimal with at most
+   `limit' fraction digits is within it. The W3C suites' largest number
+   is under 20,000 digits.")
+
+(define-condition numeric-digit-limit-exceeded (error)
+  ((code :initarg :code :reader numeric-digit-limit-code)
+   (what :initarg :what :reader numeric-digit-limit-what)
+   (digits :initarg :digits :initform nil :reader numeric-digit-limit-digits)
+   (limit :initarg :limit :reader numeric-digit-limit-limit))
+  (:report
+   (lambda (c stream)
+     (format stream "err:~a — ~a ~@[of ~:d digits ~]exceeds this processor's ~
+                     limit of ~:d decimal digits (*NUMERIC-DIGIT-LIMIT*)"
+             (numeric-digit-limit-code c) (numeric-digit-limit-what c)
+             (numeric-digit-limit-digits c) (numeric-digit-limit-limit c))))
+  (:documentation
+   "A number refused by *NUMERIC-DIGIT-LIMIT*, carrying the code of the
+    door that refused it. Its own condition type, so that a door which
+    turns every other error into its own lexical code (the cast door's
+    FORG0001) can let this one through by type."))
+
+(defun refuse-digits (code what &optional digits)
+  "Signal NUMERIC-DIGIT-LIMIT-EXCEEDED with CODE for WHAT."
+  (error 'numeric-digit-limit-exceeded
+         :code code :what what :digits digits :limit *numeric-digit-limit*))
+
+(defvar *ten-to-limit* (cons nil nil)
+  "(LIMIT . 10^LIMIT), recomputed when *NUMERIC-DIGIT-LIMIT* changes.")
+
+(defun %ten-to-limit (limit)
+  "10^LIMIT, built once per limit."
+  (let ((cache *ten-to-limit*))
+    (if (eql (car cache) limit)
+        (cdr cache)
+        (let ((power (expt 10 limit)))
+          (setf *ten-to-limit* (cons limit power))
+          power))))
+
+(defun %integer-below-power-p (m limit inclusive)
+  "True when the non-negative integer M is below 10^LIMIT (at most it,
+   when INCLUSIVE). Bit lengths settle all but a narrow band without
+   building the power: 2^(3L) < 10^L <= 2^(4L-1)."
+  (let ((len (integer-length m)))
+    (cond ((<= len (* 3 limit)) t)
+          ((> len (* 4 limit)) nil)
+          (inclusive (<= m (%ten-to-limit limit)))
+          (t (< m (%ten-to-limit limit))))))
+
+(defun within-digit-limit-p (value)
+  "True when VALUE — an integer, a ratio, an xpath-decimal, or anything
+   else (no number this cap governs) — is within *NUMERIC-DIGIT-LIMIT*."
+  (let ((limit *numeric-digit-limit*)
+        (v (if (xpath-decimal-p value) (xpath-decimal-value value) value)))
+    (cond ((or (null limit) (typep v 'fixnum)) t)
+          ((integerp v) (%integer-below-power-p (abs v) limit nil))
+          ((typep v 'ratio)
+           ;; 2^(3L) < 10^L: a numerator and denominator of at most 3L
+           ;; bits are within, with no TRUNCATE built (every decimal the
+           ;; arithmetic makes in practice)
+           (or (and (<= (integer-length (numerator v)) (* 3 limit))
+                    (<= (integer-length (denominator v)) (* 3 limit)))
+               (and (%integer-below-power-p (abs (truncate v)) limit nil)
+                    (%integer-below-power-p (denominator v) limit t))))
+          (t t))))
+
+(declaim (inline within-digit-limit))
+
+(defun within-digit-limit (value &optional (code "FOAR0002") (what "a numeric result"))
+  "VALUE, when it is within *NUMERIC-DIGIT-LIMIT*; else refused with CODE.
+   The arithmetic doors' check, on a result. Inline: a fixnum or a float
+   (no number this cap governs) costs one type test at the call site, and
+   only a bignum, a ratio or a decimal calls out (the perf ratchet's
+   per-item rows measured the out-of-line call at 1.5-3.5%)."
+  (if (or (typep value '(or fixnum float)) (within-digit-limit-p value))
+      value
+      (refuse-digits code what)))
+
+(defun numeral-digit-counts (s &key (start 0) (end (length s)))
+  "The digits the numeral in S between START and END spells, counted in
+   one linear pass and before anything is built from them: (values
+   INTEGER-DIGITS FRACTION-DIGITS), the integer part's digits after its
+   leading zeros and the fraction's digits, stopping at an exponent
+   marker. Other characters are passed over; the caller's grammar judges
+   them."
+  (let ((integer-digits 0) (fraction-digits 0) (leading t) (fraction nil))
+    (loop for i from start below end
+          for c = (char s i)
+          do (cond ((char= c #\.) (setf fraction t))
+                   ((or (char= c #\e) (char= c #\E)) (loop-finish))
+                   ((not (ascii-digit-p c)))
+                   (fraction (incf fraction-digits))
+                   ((and leading (char= c #\0)))
+                   (t (setf leading nil) (incf integer-digits))))
+    (values integer-digits fraction-digits)))
+
+(defun check-numeral-digits (s integer-code fraction-code what
+                             &key (start 0) (end (length s)))
+  "Refuse the numeral in S (between START and END) before it is read, when
+   its integer part has more than *NUMERIC-DIGIT-LIMIT* digits (with
+   INTEGER-CODE) or its fraction does (with FRACTION-CODE). Returns S. A
+   numeral no longer than the limit is passed without a scan."
+  (let ((limit *numeric-digit-limit*))
+    (when (and limit (> (- end start) limit))
+      (multiple-value-bind (i f) (numeral-digit-counts s :start start :end end)
+        (when (> i limit) (refuse-digits integer-code what i))
+        (when (> f limit) (refuse-digits fraction-code what f))))
+    s))
+
+(defmacro with-digit-limit-code ((code) &body body)
+  "Run BODY with any NUMERIC-DIGIT-LIMIT-EXCEEDED it signals re-signalled
+   under CODE: the door's own code, for a reader shared by doors whose
+   specifications name different ones (a cast to xs:decimal's FOCA0001
+   and a literal's FOAR0002 both read through PARSE-DECIMAL-STRING)."
+  (let ((c (gensym "C")) (door (gensym "CODE")))
+    `(let ((,door ,code))
+       (handler-bind ((numeric-digit-limit-exceeded
+                        (lambda (,c)
+                          (unless (equal (numeric-digit-limit-code ,c) ,door)
+                            (refuse-digits ,door (numeric-digit-limit-what ,c)
+                                           (numeric-digit-limit-digits ,c))))))
+         ,@body))))
+
 (defun parse-integer-string (s)
   "Parse S as an xs:integer lexical form. Returns (values integer t)
    on success, (values nil nil) on failure — the same contract as
@@ -262,7 +418,12 @@
    ONE HOME because there were three call sites in two systems
    (/xsd's *XS-BUILTIN-PARSERS* table, /sparql's cast, /sparql's
    numeric coercion) and the near-copies could not have been kept in
-   step: /xnum is the common ancestor of both."
+   step: /xnum is the common ancestor of both.
+
+   Refused before it is read when it has more digits than
+   *NUMERIC-DIGIT-LIMIT* (FOCA0003, the cast door's code; a door with
+   another binds its own, WITH-DIGIT-LIMIT-CODE)."
+  (check-numeral-digits s "FOCA0003" "FOCA0003" "an xs:integer numeral")
   (let* ((n (length s))
          (start (if (and (plusp n) (member (char s 0) '(#\+ #\-))) 1 0)))
     (if (and (> n start)
@@ -282,7 +443,13 @@
   "Parse a decimal string to xpath-decimal with exact precision.
    Returns (values xpath-decimal t) on success, (values nil nil) on failure.
    Uses pure integer arithmetic — never touches float.
-   Rejects exponent notation (those are xs:double, not xs:decimal)."
+   Rejects exponent notation (those are xs:double, not xs:decimal).
+
+   Refused before it is read when its integer part has more digits than
+   *NUMERIC-DIGIT-LIMIT* (FOCA0001) or its fraction does (FOCA0006): the
+   cast door's codes, which a door with others rebinds
+   (WITH-DIGIT-LIMIT-CODE)."
+  (check-numeral-digits s "FOCA0001" "FOCA0006" "an xs:decimal numeral")
   (let ((len (length s))
         (pos 0)
         (negative nil))
@@ -845,7 +1012,12 @@
    put it back: NO DOOR IN THIS JUDGMENT REACHES IT. Falsifiable — a
    consumer that enters WITH-LEGACY-PARSE-XNUM and then makes an XSD
    lexical judgment would turn this verdict from INDIFFERENT into a
-   finding, and there is none today."
+   finding, and there is none today.
+
+   Refused before it is read when either part has more digits than
+   *NUMERIC-DIGIT-LIMIT*: XPDY0130, as no more particular code names
+   this door (it reads xs:double's lexical space)."
+  (check-numeral-digits s "XPDY0130" "XPDY0130" "a numeral")
   (let ((len (length s))
         (pos 0)
         (negative nil))

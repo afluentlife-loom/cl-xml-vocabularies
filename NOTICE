@@ -19,8 +19,8 @@ specs/ — specifications, copied so the engine's spec tooling can query them
   * specs/xqueryx-31.xsd, specs/xqueryx-31.xsl: W3C Software and Document
     License, notice in each file's leading comment.
   * RELAX NG specifications (relaxng-*.xml): OASIS, notice in each file.
-  * specs/rfc3986.xml: IETF Trust, BCP 78, full copyright statement in the
-    file.
+  * specs/rfc3986.xml, specs/rfc8089.xml: IETF Trust, BCP 78, full
+    copyright statement in each file.
   * EXPath Binary 1.0 and File 1.0 (specs/expath-binary-10.xml,
     specs/expath-file-10.xml): the EXPath Community Group, under the W3C
     Community Final Specification Agreement and the W3C Community

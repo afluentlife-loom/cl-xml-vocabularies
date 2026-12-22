@@ -59,7 +59,11 @@
                  (:file "scene-sensors")
                  ;; every control x every target, generated from the
                  ;; emitters' own reports (intel-xsw X3)
-                 (:file "conformance")))))
+                 (:file "conformance")
+                 ;; the pre-flight layout estimate and the pager: a form
+                 ;; that will not fit its device is caught before it reaches
+                 ;; one (emit/preflight.xsl, emit/pager.xsl, data/layout-metrics.xml)
+                 (:file "layout")))))
 
 (asdf:defsystem #:cl-xml-vocabularies-xforms/test
   :description "The XForms suites: the separation guard and the XForms pins, run as the gate's one xforms suite."
@@ -79,6 +83,8 @@
                (:require #:cl-xml-vocabularies/schematron)
                ;; the engine's HTML5 parser, the HTML emitter's round trip (intel-xsw X2)
                (:require #:cl-xml-vocabularies/dom-html5)
+               ;; programs found on PATH in Lisp, not by which(1) (FE1; internal record of 2026-12-15)
+               (:require #:cl-xml-vocabularies/harness-os)
                #:cl-ppcre
                ;; not named by these suites: cl-xml-vocabularies/test needs
                ;; it, and a dist's client, which that (:require ...) keeps
@@ -153,6 +159,12 @@
                  (:file "xf15-root-sibling-change-set")
                  ;; the feed a view of the edit set it writes in (XF16, internal record of 2026-12-06)
                  (:file "xf16-feed-edit-sets")
+                 ;; a change inside an element is a change to it; the per-node
+                 ;; calculate order; the recalculation differential (XF17, internal record of 2026-12-15)
+                 (:file "xf17-recalculation-repairs")
+                 ;; the repeat index when rows appear or leave without an
+                 ;; insert: XForms 2.0's rule at refresh (XF18)
+                 (:file "xf18-repeat-index-refresh")
                  ;; the design note records the IB oracle's Q1 (QJ1)
                  (:file "qj1-ib-oracle")
                  ;; the design note compares decision of 2026-11-18's options (QJ2)
@@ -179,6 +191,7 @@
                  (:file "xsw3-conformance-table")
                  ;; the UIKit storyboard emitter, for selvedge-remote (XUK1)
                  (:file "xuk1-uikit-emitter")
+                 (:file "xpl1-preflight-layout")
                  ;; the Jetpack Compose emitter, Android (internal record of 2026-10-26 C2)
                  (:file "xco1-compose-emitter")
                  ;; a host-facility cell is a named skip, never an absence (intel-gh H1)

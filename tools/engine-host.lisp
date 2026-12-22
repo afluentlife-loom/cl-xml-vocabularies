@@ -210,7 +210,11 @@
   (let* ((bang (position #\! target))
          (path (subseq target 0 bang))
          (absolute (namestring (merge-pathnames path (asdf:system-source-directory "cl-xml-vocabularies")))))
-    (cond ((null bang) (format nil "file://~a" absolute))
+    ;; a file's URI as the engine writes it (internal record of 2026-12-16): `file://' + the
+    ;; namestring put a Windows drive in the authority, refused, and every
+    ;; engine-host-isolation cell then waited out its 20 s for a write that
+    ;; never came (both passes on Windows, read as a hang)
+    (cond ((null bang) (funcall (find-symbol "PATH-TO-FILE-URI" "CL-XML-VOCABULARIES/FN") absolute))
           ((eq *archive-door* :zip) (format nil "zip:file:~a!/~a" absolute (subseq target (1+ bang))))
           (t (format nil "archive://~a!~a" absolute (subseq target (1+ bang)))))))
 

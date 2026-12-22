@@ -154,6 +154,21 @@
                                          satisfies xfc:overlap($p, $r)]">
               <edge from="{@key}" to="{$to}" aspect="{$mip/@aspect}"/>
             </xsl:for-each>
+            <!-- A CHANGE INSIDE AN ELEMENT (via="ancestor"): the mip atomizes
+                 a node (a value read) that may be a proper ancestor of A's
+                 nodes, whose string value A's values are part of. Not an
+                 edge under XForms 1.1's literal reference (§7.3: the
+                 ancestor is selected, its descendant is not); the engine
+                 follows it under its default change marking and leaves it
+                 out under the literal reading (form-model.lisp). An
+                 attribute is not part of its element's string value. -->
+            <xsl:for-each select="$binds[not(some $p in path/@p, $r in $mip/read[not(@self = 'true')]/@p
+                                             satisfies xfc:overlap($p, $r))]
+                                        [some $p in path/@p[not(starts-with(xfc:path-steps(.)[last()], '@'))],
+                                              $r in $mip/read[not(@self = 'true')][@value = 'true']/@p
+                                         satisfies xfc:overlap-ancestor($r, $p)]">
+              <edge from="{@key}" to="{$to}" aspect="{$mip/@aspect}" via="ancestor"/>
+            </xsl:for-each>
           </xsl:otherwise>
         </xsl:choose>
       </xsl:for-each>

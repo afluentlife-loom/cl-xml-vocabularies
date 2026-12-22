@@ -108,16 +108,22 @@ dynamic = element dynamic { attribute why { text }, empty }
 
 ## a node path the expression references; self: the bind's own node, by `.'
 ## or current() (XForms 1.1 Appendix C.1 excludes it from the depList)
-read = element read { attribute p { text }, attribute self { "true" }?, empty }
+## value: the expression atomizes it (depend.xsl's value read), so a change
+## inside it is a change to it under the engine's default change marking
+read = element read { attribute p { text }, attribute self { "true" }?, attribute value { "true" }?, empty }
 
 ## index('REPEAT'): the repeat-index node (XForms 1.1 §7.3)
 index = element index { attribute repeat { text }, empty }
 
-## (bind TO, aspect) depends on bind FROM's nodes; FROM "*": on everything
+## (bind TO, aspect) depends on bind FROM's nodes; FROM "*": on everything;
+## via "ancestor": only because TO's expression atomizes an ancestor of FROM's
+## nodes (a change inside an element is a change to it; not an edge under
+## XForms 1.1's literal reference)
 edge = element edge {
   attribute from { xsd:NCName | "*" },
   attribute to { xsd:NCName },
   attribute aspect { "calculate" | "relevant" | "readonly" | "required" | "constraint" },
+  attribute via { "ancestor" }?,
   empty
 }
 

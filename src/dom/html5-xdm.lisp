@@ -73,7 +73,17 @@
    removed from the token'. The library reports the error and keeps both;
    its own removal (NORMALIZE-TOKEN) tests a key its tokens never carry,
    so the element took the LAST. The first is kept here, in every phase,
-   before any handler reads the token."
+   before any handler reads the token.
+
+   And, whatever the corrections, a start tag that would open an element
+   past *DOCUMENT-DEPTH-LIMIT* open elements is refused
+   (REFUSE-PAST-DOCUMENT-DEPTH, err:XPDY0130): the copy into the engine's
+   tree recurses once a level, and its stack ran out at 20,000 nested divs,
+   fatally when it ran out while allocating (internal record of 2026-12-15, internal record of 2026-12-15). The
+   library's open elements are a list, so counting them is as dear as the
+   library's own append to it."
+  (refuse-past-document-depth
+   (1+ (length (slot-value html5-parser::*parser* 'html5-parser::open-elements))))
   (when *html5-whatwg-corrections*
     (setf (getf token :data)
           (remove-duplicates (getf token :data) :key #'car :test #'equal :from-end t)))
@@ -236,12 +246,16 @@
         ((html5-parser::find-encoding encoding) (values input (html5-parser::find-encoding encoding)))
         (t (error "err:FODC0011 — fn:parse-html: ~s is not an encoding this parser knows" encoding))))
 
-(defmethod html-parser-parse ((parser cl-html5-parser-backend) input
-                              &key encoding fail-on-error base-uri)
+(defun %html-parser-parse-1 (input encoding fail-on-error base-uri)
+  "HTML-PARSER-PARSE's body for the cl-html5-parser backend: parse INPUT and
+   copy the result into an XDM document."
   (multiple-value-bind (source override) (%html5-xdm-input input encoding)
     (multiple-value-bind (dom errors)
         (handler-case (let ((*html5-whatwg-corrections* t))
                         (html5-parser:parse-html5 source :encoding override))
+          ;; the depth limit is the engine's, not the input's malformation:
+          ;; it keeps its own code, XPDY0130 (internal record of 2026-12-15)
+          (implementation-limit-exceeded (e) (error e))
           (error (e)
             (error "err:FODC0011 — fn:parse-html: the input cannot be read as HTML: ~a" e)))
       ;; `fail-on-error' true: `A parsing error should result in the function
@@ -252,6 +266,13 @@
         (error "err:FODC0011 — fn:parse-html: the input is not a well-formed HTML document (~(~a~)~@[ and ~d more~])"
                (first (first errors)) (and (rest errors) (length (rest errors)))))
       (%html5-xdm-document dom base-uri))))
+
+(defmethod html-parser-parse ((parser cl-html5-parser-backend) input
+                              &key encoding fail-on-error base-uri)
+  ;; the parse and the copy recurse on depth; a host that raised the depth
+  ;; limit past what the stack holds gets XPDY0130, an ERROR (internal record of 2026-12-15)
+  (call-converting-stack-exhaustion
+   (lambda () (%html-parser-parse-1 input encoding fail-on-error base-uri))))
 
 (defun %html5-xdm-document (dom base-uri)
   "The XDM document node of the parser's document DOM, built through the

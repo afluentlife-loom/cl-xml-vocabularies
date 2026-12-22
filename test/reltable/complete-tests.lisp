@@ -263,7 +263,7 @@
   (let* ((x "urn:cl-xml-vocabularies:reltable")
          (rows (format nil "<t xmlns=\"~a\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><capability xlink:type=\"extended\" spec=\"p1\" assessed=\"2026-10-04\"><evidence xlink:type=\"locator\" xlink:href=\"src/eval/eval.lisp#variable(cl-xml-vocabularies/eval::*placeholder-hole*)\" xlink:label=\"evidence\" xlink:role=\"r\" kind=\"expected-failures\"/><evidence xlink:type=\"locator\" xlink:href=\"test/relaxng/driver.lisp\" xlink:label=\"evidence\" xlink:role=\"r\" kind=\"clean-suite\"/></capability><capability xlink:type=\"extended\" spec=\"p2\" assessed=\"2026-10-04\"><evidence xlink:type=\"locator\" xlink:href=\"test/relaxng/driver.lisp\" xlink:label=\"evidence\" xlink:role=\"r\" kind=\"clean-suite\"/></capability></t>" x))
          (xsl (format nil "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:r=\"~a\"><xsl:import href=\"~a\"/><xsl:template match=\"/\"><out><xsl:apply-templates select=\"/r:t/r:capability\" mode=\"derive\"><xsl:with-param name=\"base\" select=\"'rev:cl-xml-vocabularies@WORKTREE/'\" tunnel=\"yes\"/></xsl:apply-templates></out></xsl:template></xsl:stylesheet>"
-                      x (namestring reltable-complete::*stylesheet*)))
+                      x (cl-xml-vocabularies/fn::path-to-file-uri (namestring reltable-complete::*stylesheet*))))
          (out (handler-case (parse (funcall (find-symbol "TRANSFORM-STRING" "CL-XML-VOCABULARIES/XSLT") xsl rows))
                 (error (e) (check "derive probe: the stylesheet runs" nil (princ-to-string e)) nil))))
     (when out
@@ -469,8 +469,8 @@
     ;; and a few beyond (— U+FFFD 𝄞), one per string
     (let* ((cps (append '(9 10 13) (loop for c from 32 below 384 collect c) '(#x2014 #xFFFD #x1D11E)))
            (xsl (format nil "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:r=\"urn:cl-xml-vocabularies:reltable\"><xsl:import href=\"~a\"/><xsl:template match=\"/\"><out><xsl:for-each select=\"~{~a~^, ~}\"><x><xsl:value-of select=\"r:href(concat('a', codepoints-to-string(.), 'b'))\"/></x></xsl:for-each></out></xsl:template></xsl:stylesheet>"
-                        ;; the stylesheet COMPLETE runs, not a path beside it
-                        (namestring reltable-complete::*stylesheet*) cps))
+(cl-xml-vocabularies/fn::path-to-file-uri                         ;; the stylesheet COMPLETE runs, not a path beside it
+                        (namestring reltable-complete::*stylesheet*)) cps))
            (out (handler-case (parse (funcall (find-symbol "TRANSFORM-STRING" "CL-XML-VOCABULARIES/XSLT") xsl "<in/>"))
                   (error (e) (check "r:href parity: the probe stylesheet runs" nil (princ-to-string e)) nil)))
            (got (and out (strings (xpath "/out/x ! string(.)" out))))

@@ -13,6 +13,11 @@
 ;;;;             where every package is present), the top-level forms it
 ;;;;             reads end where ours end.
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "../tools/load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:cl-xml-vocabularies/source-parse-tests
   (:use #:cl)
   (:local-nicknames (#:sp #:cl-xml-vocabularies/source-parse))
@@ -173,18 +178,20 @@ names when it refuses the commit; none, and the commit is made.")
 read check it runs, committed, the hook enabled — and on the (values OUTPUT
 COMMITTED-P) function of a list of git arguments. The hook's other jobs load
 the engine and are not under test: SBCL names a script that runs the read
-check and answers 0 for anything else."
-  (let* ((dir (uiop:ensure-directory-pathname
-               (string-trim '(#\Newline) (uiop:run-program '("mktemp" "-d") :output :string))))
+check and answers 0 for anything else. The scratch, the script's mode, the
+copies and git's environment are made in Lisp (HARNESS-OS, internal record of 2026-12-15): git is
+the one program started here, and the hook it runs the script under test."
+  (let* ((dir (harness-os:make-temporary-directory))
          (sbcl (merge-pathnames "sbcl.sh" dir))
-         (repository (merge-pathnames "repository/" dir)))
+         (repository (merge-pathnames "repository/" dir))
+         (environment (harness-os:environment-with (list (format nil "SBCL=~A" (namestring sbcl))))))
     (flet ((git (&rest args)
              (multiple-value-bind (out err code)
                  (uiop:run-program
-                  (list* "env" (format nil "SBCL=~A" (namestring sbcl))
-                         "git" "-C" (namestring repository)
+                  (list* "git" "-C" (namestring repository)
                          "-c" "user.name=source-parse-tests" "-c" "user.email=test@example.invalid"
                          "-c" "commit.gpgsign=false" "-c" "core.hooksPath=tools/githooks" args)
+                  :environment environment
                   :output :string :error-output :output :ignore-error-status t)
                (declare (ignore err))
                (values out (eql code 0)))))
@@ -193,19 +200,18 @@ check and answers 0 for anything else."
              (with-open-file (o sbcl :direction :output)
                (format o "#!/bin/sh~%case \"$*\" in~%  *read-check*) exec '~A' \"$@\" ;;~%esac~%exit 0~%"
                        sb-ext:*runtime-pathname*))
-             (uiop:run-program (list "chmod" "+x" (namestring sbcl)))
+             (harness-os:set-executable sbcl)
              (dolist (rel '("tools/githooks/pre-commit" "tools/read-check.lisp"
                             "src/source-parse/package.lisp" "src/source-parse/parse.lisp"))
                (let ((to (merge-pathnames rel repository)))
                  (ensure-directories-exist to)
                  (when (probe-file (merge-pathnames rel root)) ; a base without the check
-                   (uiop:run-program (list "cp" "-p" (namestring (merge-pathnames rel root))
-                                           (namestring to))))))
+                   (harness-os:copy-file (merge-pathnames rel root) to))))
              (git "init" "-q" "-b" "main")
              (git "add" "-A")
              (git "commit" "-q" "--no-verify" "-m" "planted")
              (funcall function repository #'git))
-        (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore)))))
+        (harness-os:delete-tree dir)))))
 
 (defun run-hook-cells (root)
   "Each of *HOOK-CELLS* staged alone in a planted repository and committed

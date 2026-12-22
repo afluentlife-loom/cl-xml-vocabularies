@@ -176,7 +176,9 @@
     ((and env (string-equal env "off"))
      (values nil nil "SAXON_HE_CLASSPATH=off"))
     (env
-     (let* ((jars (remove "" (uiop:split-string env :separator ":") :test #'string=))
+     ;; the host's search-path separator (`;' on Windows, where `:' is a drive's)
+     (let* ((jars (remove "" (uiop:split-string env :separator (string (uiop:inter-directory-separator)))
+                          :test #'string=))
             (missing (remove-if #'probe-file jars)))
        (if (or missing (null jars))
            (values nil nil (format nil "SAXON_HE_CLASSPATH names ~:[nothing~;~:*~{~a~^, ~}, which does not exist~]"
@@ -223,7 +225,7 @@
           (if (null java)
               (values nil why)
               (values (list :layout layout :java java :jars jars
-                            :classpath (format nil "~{~a~^:~}" jars))
+                            :classpath (format nil (format nil "~~{~~a~~^~a~~}" (uiop:inter-directory-separator)) jars))
                       nil))))))
 
 (defparameter *probe-stylesheet*

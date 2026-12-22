@@ -236,7 +236,7 @@
           (close out)
           (list (xf:compile-form-to-string form)
                 (xf3-without-xfc
-                 (lambda () (xf:compile-form-to-string form :sidecar (format nil "file://~a" (namestring path))))))))
+                 (lambda () (xf:compile-form-to-string form :sidecar (cl-xml-vocabularies/fn::path-to-file-uri path)))))))
     (error (e) (list :error (princ-to-string e)))))
 
 (defun test-xquery-reader-xl4-compiler-passes ()

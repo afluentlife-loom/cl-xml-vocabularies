@@ -86,10 +86,16 @@
    2026-10-09 (d1e78807: FOXT0002, no stylesheet at <cwd>/render.xsl)."
   (or (let ((key (cl-xml-vocabularies/fn::%override-key href)))
         (and key (cl-xml-vocabularies/fn::uri-override key)))
-      (let ((h (if (and (> (length href) 7) (string-equal "file://" href :end2 7))
-                   (subseq href 7)
-                   href)))
-        (merge-pathnames h (%fn-transform-static-base)))))
+      ;; a file: URI or a network-path reference (//host/p) is read only when
+      ;; its authority names this machine (FN::LOCAL-FILE-URI-PATH; FOXT0002,
+      ;; this door's `no stylesheet', otherwise) — until then file://host/p
+      ;; merged as the relative host/p under the static base
+      (if (or (and (> (length href) 5) (string-equal "file:" href :end2 5))
+              (cl-xml-vocabularies/fn::network-path-reference-p href))
+          (cl-xml-vocabularies/fn::local-file-uri-path href "FOXT0002" "fn:transform")
+          (cl-xml-vocabularies/fn::refuse-network-path
+           (merge-pathnames href (%fn-transform-static-base))
+           "FOXT0002" "fn:transform"))))
 
 (defun %fn-transform-uri-base (href)
   "HREF itself when it is an absolute URI in a scheme other than file —

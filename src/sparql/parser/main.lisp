@@ -1688,7 +1688,14 @@
      (values nil (cons (apply #'bgp (nreverse current-bgp)) clauses)))
     (t (values nil clauses))))
 
-(defun sp-parse-group-pattern (p)
+(defvar *sparql-group-nesting* 0
+  "How many group graph patterns enclose the one being read: the reader
+   descends once a group, so the nesting is held to the parse doors' depth
+   limit (CL-XML-VOCABULARIES/DOM:*DOCUMENT-DEPTH-LIMIT*, err:XPDY0130,
+   internal record of 2026-12-15) before the descent can run out of stack.")
+
+(defun %sp-parse-group-pattern-1 (p)
+  "SP-PARSE-GROUP-PATTERN's reading of one group, its nesting counted there."
   (sp-expect p :lbrace)
   ;; @grammar/SubSelect-at-group-top @rationale — v0.18.15 (sq12)
   ;;
@@ -1709,7 +1716,7 @@
   (when (sp-keyword-p (sp-peek p) "SELECT")
     (let ((inner (sp-parse-select p)))
       (sp-expect p :rbrace)
-      (return-from sp-parse-group-pattern (list (list :subquery inner)))))
+      (return-from %sp-parse-group-pattern-1 (list (list :subquery inner)))))
   (let ((clauses nil)
         (current-bgp nil))
     (loop
@@ -1807,6 +1814,14 @@
     (when current-bgp
       (push (apply #'bgp (nreverse current-bgp)) clauses))
     (nreverse clauses)))
+
+(defun sp-parse-group-pattern (p)
+  "GroupGraphPattern ::= '{' ( SubSelect | GroupGraphPatternSub ) '}', read
+   by %SP-PARSE-GROUP-PATTERN-1 one level deeper in *SPARQL-GROUP-NESTING*,
+   refused past the parse doors' depth limit (internal record of 2026-12-15)."
+  (let ((*sparql-group-nesting* (1+ *sparql-group-nesting*)))
+    (cl-xml-vocabularies/dom:refuse-past-document-depth *sparql-group-nesting* "a group graph pattern")
+    (%sp-parse-group-pattern-1 p)))
 
 (defun sp-skip-from-clauses (p)
   "Consume any FROM / FROM NAMED <iri> clauses between SELECT and
@@ -3375,7 +3390,9 @@ was found calling the two halves by hand."
    it had read and the rest was lost with no error."
   (let* ((parser (make-sparql-parser :tokens (tokenize-sparql source)
                                      :base base-iri))
-         (form (sp-parse-query parser)))
+         ;; a descent that runs out of stack is an ERROR, XPDY0130 (internal record of 2026-12-15)
+         (form (cl-xml-vocabularies/dom:call-converting-stack-exhaustion
+                (lambda () (sp-parse-query parser)))))
     (when (sp-tokens parser)
       (sp-error parser "~D token~:P left unread after the query, from ~S"
                 (length (sp-tokens parser)) (first (sp-tokens parser))))

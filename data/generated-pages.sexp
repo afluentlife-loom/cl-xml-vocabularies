@@ -9,6 +9,8 @@
 ;;;; Each page ends with a provenance footer naming its writer; an entry may
 ;;;; say :FOOTER-MISSING REASON for a page whose writer does not emit one yet
 ;;;; (a mark that only falls: the label fails once the page has its footer).
+;;;; GENERATED from data/gate-model.ttl by tools/gate-model.lisp (internal record of 2026-12-16):
+;;;; "Add a generated page here" now means there, then (gate-model:write-views).
 (
  (:page "docs/decisions/register.md"
   :writer "tools/decisions-register.lisp" :package "DECISIONS-REGISTER"

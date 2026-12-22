@@ -387,6 +387,12 @@
                                             if (ancestor::switch) then xfc:ak-unemitted((ancestor::switch)[1]) else ())[1]"/>
           <xsl:variable name="limits" select="xfc:ak-limitations(.)"/>
           <xsl:attribute name="status" select="if (exists($why)) then 'not-emitted' else if (exists($limits)) then 'limited' else 'emitted'"/>
+          <!-- the row style it draws: every field and pop-up already
+               beside its label (150 points at the left, the Mac's form
+               convention), whatever form-layout.xsl would choose -->
+          <xsl:attribute name="row" select="if (xfc:ak-shape(.) = ('field', 'popup')) then 'beside'
+                                            else if (xfc:ak-shape(.) eq 'button') then 'button'
+                                            else if (self::group) then 'section' else (@kind, local-name())[1]"/>
           <xsl:for-each select="($why, $limits)"><reason text="{.}"/></xsl:for-each>
         </element>
       </xsl:for-each>

@@ -108,8 +108,16 @@
      :dataset  — a full rdf:dataset for queries that use named graphs
 
    Returns: list of solution-mappings (SELECT), boolean (ASK),
-   rdf:graph (CONSTRUCT / DESCRIBE)."
-  (declare (ignore environment))
+   rdf:graph (CONSTRUCT / DESCRIBE).
+
+   An engine door (internal record of 2026-12-17): outside every engine scope it enters one, so
+   the host's quota arms its meter here — its deadline and its ledger, which
+   a join asks before it builds (HASH-JOIN, EVAL-VALUES) — and a control
+   stack exhausted inside is raised again as an ERROR carrying XPDY0130
+   (DOM:CALL-CONVERTING-STACK-EXHAUSTION)."
+  (declare (ignorable environment))
+  (cl-xml-vocabularies/dom:enter-engine-scope
+   eval-s-sparql (eval-s-sparql form :graph graph :dataset dataset :environment environment))
   (let ((ds (cond
               (dataset dataset)
               (graph (rdf:make-dataset :default-graph graph))
@@ -1437,6 +1445,16 @@
         (setf vars (remove-if-not (lambda (v) (solution-bound-p s v)) vars))
         (unless vars (return nil))))))
 
+(defun %ask-join-rows (left-count right)
+  "Ask the host's ledger (DOM:METER-ASK) for the rows LEFT-COUNT solutions
+   joined with each of RIGHT may build, before they are built (internal record of 2026-12-17): a
+   row's list cell, 16 bytes, and each binding merged into it, an alist entry
+   of two cells, 32 — RIGHT's first solution taken as the measure of each.
+   With no ledger, one test. HASH-JOIN and EVAL-VALUES ask it."
+  (cl-xml-vocabularies/dom:meter-ask
+   (* left-count (length right) (+ 16 (* 32 (length (first right)))))
+   "a SPARQL join"))
+
 (defun hash-join (left right merge)
   "Join(LEFT, RIGHT) — SPARQL 1.1 Query §18.5: `Join(Ω1, Ω2) = { merge(μ1,
    μ2) | μ1 in Ω1 and μ2 in Ω2, and μ1 and μ2 are compatible }' — with
@@ -1450,21 +1468,29 @@
    such variable it is the nested loop. Added 2026-10-22 (afl-tog T3):
    the test-outcome graph's latest-outcome subquery (58,579 rows) joined a
    2,043-row pattern by nested loop, 120 M pairs, 15 s; classes-by-corpus,
-   91 s."
+   91 s.
+
+   The merges it may build are asked of the host's ledger first
+   (%ASK-JOIN-ROWS, internal record of 2026-12-17): the nested loop's whole product before it
+   starts, the keyed join's per left solution."
   (let ((keys (intersection (%always-bound-vars left) (%always-bound-vars right)
                             :test #'equal)))
     (flet ((key (solution)
              (mapcar (lambda (v) (rdf::term-key (solution-lookup solution v))) keys)))
       (if (null keys)
-          (loop for la in left
-                nconc (loop for rb in right
-                            for merged = (funcall merge la rb)
-                            when merged collect merged))
+          (progn
+            (%ask-join-rows (length left) right)
+            (loop for la in left
+                  nconc (loop for rb in right
+                              for merged = (funcall merge la rb)
+                              when merged collect merged)))
           (let ((table (make-hash-table :test 'equal)))
             (dolist (rb (reverse right))
               (push rb (gethash (key rb) table)))
             (loop for la in left
-                  nconc (loop for rb in (gethash (key la) table)
+                  for candidates = (gethash (key la) table)
+                  do (%ask-join-rows 1 candidates)
+                  nconc (loop for rb in candidates
                               for merged = (funcall merge la rb)
                               when merged collect merged)))))))
 
@@ -2753,10 +2779,16 @@
    resolved iris as bare paths (the `file://' prefix is stripped), and FROM
    clauses resolved against the test base produce the same shape; these
    load identically. Nothing is probed here: the trust door comes first
-   (LOAD-IRI-AS-TRIPLES)."
+   (LOAD-IRI-AS-TRIPLES). Both tests are the engine's one rule for a local
+   path (internal record of 2026-12-16, E4): a file: IRI's path read by
+   DOM:FILE-URI-LOCAL-PATH-STRING (on Windows file:///C:/… is C:/…), and a
+   bare path absolute when DOM:NATIVE-ABSOLUTE-PATH-STRING-P says so (on
+   Windows C:/… too, which the leading-`/' test called an unsupported
+   scheme)."
   (cond ((not (stringp iri)) nil)
-        ((and (>= (length iri) 5) (string-equal "file:" iri :end2 5)) (parse-file-iri iri))
-        ((and (plusp (length iri)) (char= (char iri 0) #\/)) iri)
+        ((and (>= (length iri) 5) (string-equal "file:" iri :end2 5))
+         (cl-xml-vocabularies/dom:file-uri-local-path-string (parse-file-iri iri)))
+        ((cl-xml-vocabularies/dom:native-absolute-path-string-p iri) iri)
         (t nil)))
 
 (defun load-iri-as-triples (iri)
@@ -2968,7 +3000,9 @@
    each row a list of terms (or NIL for UNDEF) in VAR-NAMES order.
    Per SPARQL: VALUES is treated as an inline-data block; the
    resulting bindings are joined with the surrounding scope.
-   Compatible bindings extend; incompatible bindings drop."
+   Compatible bindings extend; incompatible bindings drop. The rows it may
+   build are asked of the host's ledger first (%ASK-JOIN-ROWS, internal record of 2026-12-17)."
+  (%ask-join-rows (length solutions) rows)
   (let ((out nil))
     (dolist (sol solutions)
       (dolist (row rows)

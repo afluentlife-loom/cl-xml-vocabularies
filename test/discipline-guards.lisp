@@ -3552,7 +3552,25 @@
                       (let ((starved (loop for op in '(:eq :ne :lt :gt :le :ge)
                                            sum (length (funcall starvef op)))))
                         (check "guard29 no composed operator starves a declared pair"
-                               0 starved)))))))))))
+                               0 starved))))
+                  ;; B2-DEFINED-P reads a matrix built once from the
+                  ;; tables (2026-12-15: the list search per comparison
+                  ;; was 6.8% of a QT3 slice's CPU). The matrix must give
+                  ;; its definition's answer on every cell, a family
+                  ;; outside the set and NIL included.
+                  (let ((fast (find-symbol "B2-DEFINED-P" "CL-XML-VOCABULARIES/TYPES"))
+                        (slow (find-symbol "%B2-DEFINED-P-BY-SEARCH" "CL-XML-VOCABULARIES/TYPES"))
+                        (fams (find-symbol "+B2-FAMILIES+" "CL-XML-VOCABULARIES/TYPES")))
+                    (when (and slow (fboundp slow))
+                      (let ((families (list* nil :no-such-family (symbol-value fams))))
+                        (check "guard29 the B.2 matrix gives the table search's answer"
+                               0
+                               (loop for c in '(:eq :ord)
+                                     sum (loop for v in '(nil :4.0)
+                                               sum (loop for a in families
+                                                         sum (loop for b in families
+                                                                   count (not (eq (funcall fast c a b v)
+                                                                                  (funcall slow c a b v))))))))))))))))))
 
 (defun test-guard-cast-matrix ()
   "Guard 30 -- the casting operators' truth table (cast-matrix,
@@ -4966,6 +4984,10 @@
     ("CL-XML-VOCABULARIES/XDM-MAP" "*MAP-KEY-TEST*"
      "src/map/functions.lisp" "src/xdm-map/hamt.lisp")
     ("CL-XML-VOCABULARIES/XDM-MAP" "*MAP-KEY-HASH*"
+     "src/map/functions.lisp" "src/xdm-map/hamt.lisp")
+    ;; a key's canonical form under op:same-key, for a caller below the map
+    ;; package with its own EQUAL table: XSLT 4.0's fn:key (2026-12-15)
+    ("CL-XML-VOCABULARIES/XDM-MAP" "*MAP-KEY-CANONICAL*"
      "src/map/functions.lisp" "src/xdm-map/hamt.lisp")
     ("CL-XML-VOCABULARIES/FN"    "*FUNCTION-INVOKE-HOOK*"
      "src/eval/eval.lisp" "src/fn/runtime.lisp")
@@ -7041,6 +7063,53 @@
                   (not (find #\Newline (string-trim '(#\Newline) line)))
                   t))))
 
+(defun test-guard-suite-serious-condition-is-a-failure ()
+  "Guard — RUN-SUITE-FN reports a runner that ends in a SERIOUS-CONDITION
+   that is not an ERROR as that suite's failure, named, and returns, so the
+   next suite runs (internal record of 2026-12-16 H4, internal record of 2026-12-15 R3). DOM:SYSTEM-IDENTIFIER-UNBASED
+   is such a condition by design, and on Windows one ended the whole gate
+   image twice, every later suite of its block unrun.
+
+   The planted runner signals that condition itself, unhandled, through
+   RUN-SUITE-FN with the gate's state bound inert, as
+   TEST-GUARD-SUITE-FAILURE-LINE-WHOLE binds it; a second planted suite after
+   it must run. Falsify it by narrowing RUN-SUITE-FN's clause back to ERROR:
+   the condition then escapes this cell (and the cell reports the escape)."
+  (format t "~%--- Guard: RUN-SUITE-FN fails a suite that ends in a non-ERROR serious condition ---~%")
+  (unless (find-package "CL-XML-VOCABULARIES/VERIFY")
+    (let ((*standard-output* (make-broadcast-stream)))
+      (load (asdf:system-relative-pathname :cl-xml-vocabularies "tools/verify-everything.lisp"))))
+  (let* ((verify "CL-XML-VOCABULARIES/VERIFY")
+         (after nil)
+         (escaped nil)
+         (results nil)
+         (line (with-output-to-string (*standard-output*)
+                 (progv (list (find-symbol "*SHARD-LABELS*" verify)
+                              (find-symbol "*RESULTS-SUITE-DEPTH*" verify)
+                              (find-symbol "*SUITE-TIMES*" verify)
+                              (find-symbol "*PEAK-SAMPLER*" verify))
+                     (list nil 1 nil nil)
+                   (handler-case
+                       (setf results
+                             (list (uiop:symbol-call verify "RUN-SUITE-FN" "guard-p1134-planted"
+                                                     (lambda ()
+                                                       (error 'cl-xml-vocabularies/dom:system-identifier-unbased
+                                                              :path "planted.dtd")))
+                                   (uiop:symbol-call verify "RUN-SUITE-FN" "guard-p1134-after"
+                                                     (lambda () (setf after t) (values 1 0)))))
+                     (serious-condition (c) (setf escaped (type-of c))))))))
+    (check "the planted condition is serious and not an error (the shape the clause is for)"
+           '(t nil) (let ((c (make-condition 'cl-xml-vocabularies/dom:system-identifier-unbased :path "p")))
+                      (list (typep c 'serious-condition) (typep c 'error)))
+           :test #'equal)
+    (check "RUN-SUITE-FN does not let it escape the suite" nil escaped)
+    (check "the planted suite is one failure, named, its condition on its line"
+           '(("guard-p1134-planted" 0 1 nil) t)
+           (list (first results) (and (search "guard-p1134-planted: runner errored mid-run" line)
+                                      (search "planted.dtd" line) t))
+           :test #'equal)
+    (check "the suite after it runs" t after)))
+
 ;;; ===================================================================
 ;;; Guard — every IR pin binds the update facility's state (internal record of 2026-11-26)
 ;;; ===================================================================
@@ -7620,6 +7689,46 @@
     (check "no direct ASDF / Quicklisp load in test/, tools/ or xforms/tools/ outside the census's justified classes"
            '() (getf r :unjustified)
            :test #'equal)))
+
+(defun test-guard-fixture-uri-sites ()
+  "Guard — no new fixture-URI site outside the one rule (internal record of 2026-12-17, internal record of 2026-12-17
+   Q5): every row of tools/fixture-uri-sites.lisp's GUARDED classes
+   (uri-concat, native-href, uri-strip, tmp, name-compare — a file URI or a
+   temporary directory built the POSIX way in test/, tools/ or xforms/test/,
+   found by code-query) is named in data/fixture-uri-sites.sexp with why, and
+   every named entry is still a row; href-slot rows are counted, advisory.
+   The guard first sees a PLANTED tree: a (concatenate 'string \"file://\" p)
+   with an empty list is one unnamed row, and an entry for a site that is not
+   there is one stale entry."
+  (format t "~%--- Guard: fixture-URI sites outside the one rule (internal record of 2026-12-17) ---~%")
+  (load-without-reload "cl-xml-vocabularies/code-dom")
+  (unless (find-package "FIXTURE-URI-SITES")
+    (load (asdf:system-relative-pathname :cl-xml-vocabularies "tools/fixture-uri-sites.lisp")))
+  (let ((check (find-symbol "CHECK" "FIXTURE-URI-SITES"))
+        (plant (merge-pathnames (format nil "cxv-1161-plant-~d/" (random 1000000)) (uiop:temporary-directory))))
+    (unwind-protect
+         (progn
+           (ensure-directories-exist (merge-pathnames "test/" plant))
+           (ensure-directories-exist (merge-pathnames "data/" plant))
+           (with-open-file (o (merge-pathnames "test/planted.lisp" plant) :direction :output :if-exists :supersede)
+             (write-string "(defun planted-uri (p) (concatenate 'string \"file://\" p))" o))
+           (with-open-file (o (merge-pathnames "data/fixture-uri-sites.sexp" plant) :direction :output :if-exists :supersede)
+             (write-string "(:kept ((:tmp \"test/gone.lisp\" \"GONE\" \"\\\"/tmp\\\"\" \"planted: no such site\")))" o))
+           (multiple-value-bind (unnamed stale) (funcall check plant)
+             (check "fixture-URI guard sees a planted `file://' + a path (one unnamed row) and a planted entry with no site (one stale)"
+                    '(1 1 :uri-concat) (list (length unnamed) (length stale) (first (first unnamed))))))
+      (uiop:delete-directory-tree plant :validate t :if-does-not-exist :ignore))
+    (multiple-value-bind (unnamed stale advisory rows)
+        (funcall check (asdf:system-source-directory :cl-xml-vocabularies))
+      (format t "~&  fixture-uri-sites: ~d rows, ~d guarded and named, ~d href-slot (advisory)~%"
+              (length rows) (- (length rows) advisory (length unnamed)) advisory)
+      (dolist (r unnamed)
+        (format t "~&    UNNAMED ~(~a~) ~a:~d ~a ~a~%" (first r) (second r) (third r) (fourth r) (sixth r)))
+      (dolist (e stale)
+        (format t "~&    STALE ~s~%" e))
+      (check "every guarded fixture-URI site in test/, tools/ and xforms/test/ is named in data/fixture-uri-sites.sexp (FN::PATH-TO-FILE-URI / FN::PARSE-FILE-URI otherwise)"
+             nil (mapcar (lambda (r) (list (first r) (second r) (third r))) unnamed))
+      (check "every entry of data/fixture-uri-sites.sexp is still a site" nil stale))))
 
 ;;; ---- every child suite with the harness carries registered records or is listed (internal record of 2026-12-07) ----
 
@@ -8562,9 +8671,11 @@
     (test-guard-driver-door)
     (test-guard-no-duplicate-function-definitions)
     (test-guard-suite-failure-line-whole)
+    (test-guard-suite-serious-condition-is-a-failure)
     (test-guard-facility-binding)
     (test-guard-gate-image-extension-pins)
     (test-guard-direct-loads)
+    (test-guard-fixture-uri-sites)
     (test-guard-child-suite-case-records)
     (test-guard-compile-heap-hook-engaged)
     (test-guard-encapsulated-names-defined)
@@ -9059,7 +9170,7 @@
                                do (incf total)
                                   (setf from (1+ hit))))))))))))
 
-(defparameter *declared-discharge-handler-count* 72 ; 73 -> 72 (2026-12-11, internal record of 2026-12-11 route, decision of 2026-12-11): XSLT::NUMERIC-VALUE*'s IGNORE-ERRORS around SB-UNICODE:NUMERIC-VALUE is gone — it asks TEXT:NUMERIC-VALUE, a table lookup that never signals, so there is no refusal left to discharge; 75 -> 73 (2026-12-07, internal record of 2026-12-07 S2, internal record of 2026-12-07 F2): fn:parse-xml's and fn:parse-xml-fragment's two HANDLER-CASE translations to FODC0006 are now ONE HANDLER-BIND in FN::%CALL-RELABELLING-ILL-FORMED-INPUT, which declines IN-MEMORY-TREE-LIMIT-EXCEEDED so the engine's refusal keeps XPDY0130 (decision of 2026-12-07) — not a translation removed, two spellings become one the syntactic scan does not see; the registry row \"fn:parse-xml-fragment well-formedness translation\" names it; 76 -> 75 (2026-12-07, internal record of 2026-12-07, decision of 2026-12-07): XSLT::BRIEF-VALUE's catch is gone with the function, uncalled since internal record of 2026-12-07 retired the focus report; the registry row \"focus rendering fallback\" narrows to BRIEF-NODE's, the invocation trail's, as \"invocation trail node rendering fallback\"; 78 -> 76 (2026-12-05, internal record of 2026-12-05 S2a-S2b): EXEC-TRY's, %COLLECT-TRY-ITEMS's and %ASSERTION-TEST-HOLDS-P's catches are now ONE, in XSLT::CALL-IN-TRY-SCOPE, which each asks with its own recovery — not a handler removed, three spellings become one; the registry rows \"xsl:try in a sequence-valued body\" and \"xsl:assert test\" name it; 77 -> 78 (2026-12-05, internal record of 2026-12-05 S2): XSLT::%ASSERTION-TEST-HOLDS-P's catch around an xsl:assert's test, registered as \"xsl:assert test\" — XSLT 3.0 §23.2 Assertions makes an error in the test the answer false; 74 -> 77 (2026-11-30, internal record of 2026-11-30 R1, R4, R4b): %HOISTED-OPERAND-ATOMS', %JOIN-BUILD's and %RANGE-JOIN-BUILD's catches, registered as \"lifted comparison operand atomization\", \"hash join index build\" and \"sort-merge join index build\" — each a decline: no value is made of the error, the scan meets it again where it always did; 73 -> 74 (2026-11-25, internal record of 2026-11-25 S2): XSLT:ERROR-CODE-NAME's IGNORE-ERRORS around ERROR-CODE-XPATH-QNAME, MOVED into src/ from test/qt3-driver.lisp's QT3-RAISED-CODE token for token (decision of 2026-11-25) — not a new handler, one the scan now sees — registered as \"error code rendering probe\": a refusal is the answer `no QName', and the code is then the string ERROR-CODE-QNAME gave; 72 -> 73 (2026-11-24, internal record of 2026-11-24 S2): EVAL::%ASSERTION-HOLDS-P's catch around an XSD 1.1 assertion's test and its $value, registered as \"XSD 1.1 assertion evaluation\" — XSD 1.1 Part 1 §3.13.4.1 makes an error in the test the answer false, a validity failure, never a value; 71 -> 72 (2026-11-16, internal record of 2026-11-16 S2): EVAL::LABEL-RECORD's catch around a labeled record type's integrity constraint, registered as \"integrity constraint predicate\" — spec:xquery-40#id-integrity-constraints makes a predicate whose evaluation fails a constraint not satisfied, and the answer is XPTY0004, never a value; 70 -> 71 (2026-11-05, internal record of 2026-11-05 S3): %OVERLAP-ATOMIC-DESIGNATOR's IGNORE-ERRORS around resolving an atomic name for substantive disjointness, registered as \"substantive disjointness atomic probe\" — a refusal is the answer `may overlap', which can only leave a coercion unrefused; 69 -> 70 (2026-11-04, internal record of 2026-11-04 S3): %COLLECTION-MEMBER-NODES's catch around a member's retrieval, under fn:collection's ignore-errors option only, registered as \"fn:collection's ignore-errors option\" — the draft requires the skip; 67 -> 69 (2026-10-29, internal record of 2026-10-29 S2): %XS-ERROR-CATEGORY's IGNORE-ERRORS around resolving the item type's name and %PARTIAL-APPLICATION-NAME's around the reference one argument longer, registered as \"xs:error category probe\" and \"partial application arity probe\" — each a refusal read as the answer `no', which can only leave the name absent or the type not xs:error; 65 -> 67 (2026-10-26, i21 integration): internal record of 2026-10-26 S8 (eff5bbea) relabels to a schema's atomic types — %RELABEL-TO-SCHEMA-TYPE's catch around XSD:VALIDATE-AGAINST-TYPE and %RELABEL-TARGET's IGNORE-ERRORS around resolving the name, registered as \"schema relabeling facet probe\" and \"relabel target resolution fallback\" — a refusal is the answer `not relabeled', which can only make the conversion door stricter; 66 -> 65 (2026-10-15, XForms Q2): COERCE-FN-ARG-BC's catch around the strict conversion of a typed-atomic argument is gone, and its registry row "backwards-compatible argument coercion" with it — XPath 3.1 §3.1.5.2 raises XPTY0004 when the value still does not match after the compatibility conversions, so the refusal is now the answer rather than the raw item passed on to die in a Lisp ETYPECASE; 67 -> 66 (2026-10-10, XO): ANALYZE-STRING-RESULT-VOCABULARY's catch around its one build is gone with the function — the engine's schemas are walked by XSD:ENGINE-SCHEMA-VOCABULARY from shipped files, and a file that will not walk is an error said at the call, not a result left untyped; 65 -> 67 (2026-10-10, W4 at integration): ATOMIC-ITEM-TYPE-SUBTYPE-P's two IGNORE-ERRORS around resolving each atomic name, registered as "function-test atomic subtyping fallback" — an unresolved name falls back to the keyword judgment, and the SequenceType's own door refuses it; W2 MOVED the union member-selection catch to CAST-TO-UNION-TYPE (count unchanged); 63 -> 65 (2026-10-10, T2 at integration): SEQ-TYPE-UNRESOLVED-NAME's and SCHEMA-TYPE-NAME-IN-SCOPE-P's probes for the static walk, registered as "static phase atomic item type probe" and "static phase kind-test TypeName probe" — a refusal is the answer `unresolved', which the walk refuses with XPST0051 / XPST0008; 62 -> 63 (2026-10-09, Q1): XQuery's constructor-name probe MOVED to EVAL's REQUIRE-RESOLVABLE-NAMES with the static analysis walk, registered as "static phase constructor-name probe" — a failure is the answer `unresolved', which the walk refuses with the name's own code; 61 -> 62 (2026-10-07, qt3-frontier): %ABSOLUTIZED-AGAINST-STATIC-BASE's catch around fn:resolve-uri, registered as "static-base absolutization" — a pair resolve-uri refuses keys no mapping, and the caller raises its own FODC0002 / FOUT1170; 60 -> 61 (2026-10-06, xslt30-residue): %RECOVERED-MESSAGE-CONTENT's catch around xsl:message's content, registered as "xsl:message content" — XSLT 3.0 §23.1 says such an error "does not cause the transformation to fail"; 59 -> 60 (2026-09-27, missing-functions): FN:STREAM-AVAILABLE's catch around reading and parsing the resource's prefix, registered as "stream availability probe" — a failure IS the answer false (XSLT 3.0 §18.1.3); 58 -> 59 (2026-09-26, packages-consolidation): EVALUATE-GLOBALS's catch around a global's value, which under *DEFER-GLOBAL-ERRORS* (a USED package's globals, evaluated on another package's behalf) binds a DYNAMIC error as XEVAL::DEFERRED-VARIABLE-ERROR and re-signals it on reference — the condition is KEPT, not discharged to a value, and a static error or any error outside that binding is re-signalled at once (XSLT 3.0 §2.14; accept-042); 57 -> 58 (2026-09-21, fn40-arity): %RELABELS-TO-DERIVED-P's probe of the xs: facet validators, registered as "4.0 relabeling value-space probe" — a validator that signals on an unexpected datum means "not in the value space", which can only make the conversion door stricter; 59 -> 57 (2026-09-18, xsl-number-attributes): XSL-NUMBER-TOKEN-START-P / -CHAR-P lost their IGNORE-ERRORS around SB-UNICODE:NUMERIC-VALUE — a token is now §12.4's alphanumeric run, read off GENERAL-CATEGORY, which never signals; 58 -> 59 (2026-09-16, hof-maps-drain): %COLLECT-TRY-ITEMS's catch for xsl:try in a sequence-valued body, registered as "xsl:try in a sequence-valued body"; 57 -> 58 (2026-09-07, evaluate): %EVALUATE-TARGET's XPST→XTDE3160 translation, registered as "xsl:evaluate target"; 55 -> 57 (2026-09-06, import-schema-residue): the typed-value parser hook's two list arms, registered as "annotation typed-value parser, list arms"; 54 -> 55 (2026-09-06, match-residue): CHECK-FUNCTION-REFERENCES's named-function-reference probe, registered as "XSLT static function check"; 52 -> 54 (2026-09-05, pattern-algebra): MATCH-PATTERN-FORWARD's and EVAL-PREDICATE-ON-NODE's catch-alls, registered as "XSLT forward-pattern match" and "XSLT pattern predicate"
+(defparameter *declared-discharge-handler-count* 71 ; 72 -> 71 (2026-12-17, internal record of 2026-12-17): XSLT::EVALUATE-RESULT-ITEMS' XTDE3160 translation around xsl:evaluate's parse now names (AND ERROR (NOT NAV:QUOTA-EXCEEDED)), no catch-all — the quota's refusal, an ERROR since internal record of 2026-12-17, is not a parse error to translate; the syntactic scan no longer counts it; 73 -> 72 (2026-12-11, internal record of 2026-12-11 route, decision of 2026-12-11): XSLT::NUMERIC-VALUE*'s IGNORE-ERRORS around SB-UNICODE:NUMERIC-VALUE is gone — it asks TEXT:NUMERIC-VALUE, a table lookup that never signals, so there is no refusal left to discharge; 75 -> 73 (2026-12-07, internal record of 2026-12-07 S2, internal record of 2026-12-07 F2): fn:parse-xml's and fn:parse-xml-fragment's two HANDLER-CASE translations to FODC0006 are now ONE HANDLER-BIND in FN::%CALL-RELABELLING-ILL-FORMED-INPUT, which declines IN-MEMORY-TREE-LIMIT-EXCEEDED so the engine's refusal keeps XPDY0130 (decision of 2026-12-07) — not a translation removed, two spellings become one the syntactic scan does not see; the registry row \"fn:parse-xml-fragment well-formedness translation\" names it; 76 -> 75 (2026-12-07, internal record of 2026-12-07, decision of 2026-12-07): XSLT::BRIEF-VALUE's catch is gone with the function, uncalled since internal record of 2026-12-07 retired the focus report; the registry row \"focus rendering fallback\" narrows to BRIEF-NODE's, the invocation trail's, as \"invocation trail node rendering fallback\"; 78 -> 76 (2026-12-05, internal record of 2026-12-05 S2a-S2b): EXEC-TRY's, %COLLECT-TRY-ITEMS's and %ASSERTION-TEST-HOLDS-P's catches are now ONE, in XSLT::CALL-IN-TRY-SCOPE, which each asks with its own recovery — not a handler removed, three spellings become one; the registry rows \"xsl:try in a sequence-valued body\" and \"xsl:assert test\" name it; 77 -> 78 (2026-12-05, internal record of 2026-12-05 S2): XSLT::%ASSERTION-TEST-HOLDS-P's catch around an xsl:assert's test, registered as \"xsl:assert test\" — XSLT 3.0 §23.2 Assertions makes an error in the test the answer false; 74 -> 77 (2026-11-30, internal record of 2026-11-30 R1, R4, R4b): %HOISTED-OPERAND-ATOMS', %JOIN-BUILD's and %RANGE-JOIN-BUILD's catches, registered as \"lifted comparison operand atomization\", \"hash join index build\" and \"sort-merge join index build\" — each a decline: no value is made of the error, the scan meets it again where it always did; 73 -> 74 (2026-11-25, internal record of 2026-11-25 S2): XSLT:ERROR-CODE-NAME's IGNORE-ERRORS around ERROR-CODE-XPATH-QNAME, MOVED into src/ from test/qt3-driver.lisp's QT3-RAISED-CODE token for token (decision of 2026-11-25) — not a new handler, one the scan now sees — registered as \"error code rendering probe\": a refusal is the answer `no QName', and the code is then the string ERROR-CODE-QNAME gave; 72 -> 73 (2026-11-24, internal record of 2026-11-24 S2): EVAL::%ASSERTION-HOLDS-P's catch around an XSD 1.1 assertion's test and its $value, registered as \"XSD 1.1 assertion evaluation\" — XSD 1.1 Part 1 §3.13.4.1 makes an error in the test the answer false, a validity failure, never a value; 71 -> 72 (2026-11-16, internal record of 2026-11-16 S2): EVAL::LABEL-RECORD's catch around a labeled record type's integrity constraint, registered as \"integrity constraint predicate\" — spec:xquery-40#id-integrity-constraints makes a predicate whose evaluation fails a constraint not satisfied, and the answer is XPTY0004, never a value; 70 -> 71 (2026-11-05, internal record of 2026-11-05 S3): %OVERLAP-ATOMIC-DESIGNATOR's IGNORE-ERRORS around resolving an atomic name for substantive disjointness, registered as \"substantive disjointness atomic probe\" — a refusal is the answer `may overlap', which can only leave a coercion unrefused; 69 -> 70 (2026-11-04, internal record of 2026-11-04 S3): %COLLECTION-MEMBER-NODES's catch around a member's retrieval, under fn:collection's ignore-errors option only, registered as \"fn:collection's ignore-errors option\" — the draft requires the skip; 67 -> 69 (2026-10-29, internal record of 2026-10-29 S2): %XS-ERROR-CATEGORY's IGNORE-ERRORS around resolving the item type's name and %PARTIAL-APPLICATION-NAME's around the reference one argument longer, registered as \"xs:error category probe\" and \"partial application arity probe\" — each a refusal read as the answer `no', which can only leave the name absent or the type not xs:error; 65 -> 67 (2026-10-26, i21 integration): internal record of 2026-10-26 S8 (eff5bbea) relabels to a schema's atomic types — %RELABEL-TO-SCHEMA-TYPE's catch around XSD:VALIDATE-AGAINST-TYPE and %RELABEL-TARGET's IGNORE-ERRORS around resolving the name, registered as \"schema relabeling facet probe\" and \"relabel target resolution fallback\" — a refusal is the answer `not relabeled', which can only make the conversion door stricter; 66 -> 65 (2026-10-15, XForms Q2): COERCE-FN-ARG-BC's catch around the strict conversion of a typed-atomic argument is gone, and its registry row "backwards-compatible argument coercion" with it — XPath 3.1 §3.1.5.2 raises XPTY0004 when the value still does not match after the compatibility conversions, so the refusal is now the answer rather than the raw item passed on to die in a Lisp ETYPECASE; 67 -> 66 (2026-10-10, XO): ANALYZE-STRING-RESULT-VOCABULARY's catch around its one build is gone with the function — the engine's schemas are walked by XSD:ENGINE-SCHEMA-VOCABULARY from shipped files, and a file that will not walk is an error said at the call, not a result left untyped; 65 -> 67 (2026-10-10, W4 at integration): ATOMIC-ITEM-TYPE-SUBTYPE-P's two IGNORE-ERRORS around resolving each atomic name, registered as "function-test atomic subtyping fallback" — an unresolved name falls back to the keyword judgment, and the SequenceType's own door refuses it; W2 MOVED the union member-selection catch to CAST-TO-UNION-TYPE (count unchanged); 63 -> 65 (2026-10-10, T2 at integration): SEQ-TYPE-UNRESOLVED-NAME's and SCHEMA-TYPE-NAME-IN-SCOPE-P's probes for the static walk, registered as "static phase atomic item type probe" and "static phase kind-test TypeName probe" — a refusal is the answer `unresolved', which the walk refuses with XPST0051 / XPST0008; 62 -> 63 (2026-10-09, Q1): XQuery's constructor-name probe MOVED to EVAL's REQUIRE-RESOLVABLE-NAMES with the static analysis walk, registered as "static phase constructor-name probe" — a failure is the answer `unresolved', which the walk refuses with the name's own code; 61 -> 62 (2026-10-07, qt3-frontier): %ABSOLUTIZED-AGAINST-STATIC-BASE's catch around fn:resolve-uri, registered as "static-base absolutization" — a pair resolve-uri refuses keys no mapping, and the caller raises its own FODC0002 / FOUT1170; 60 -> 61 (2026-10-06, xslt30-residue): %RECOVERED-MESSAGE-CONTENT's catch around xsl:message's content, registered as "xsl:message content" — XSLT 3.0 §23.1 says such an error "does not cause the transformation to fail"; 59 -> 60 (2026-09-27, missing-functions): FN:STREAM-AVAILABLE's catch around reading and parsing the resource's prefix, registered as "stream availability probe" — a failure IS the answer false (XSLT 3.0 §18.1.3); 58 -> 59 (2026-09-26, packages-consolidation): EVALUATE-GLOBALS's catch around a global's value, which under *DEFER-GLOBAL-ERRORS* (a USED package's globals, evaluated on another package's behalf) binds a DYNAMIC error as XEVAL::DEFERRED-VARIABLE-ERROR and re-signals it on reference — the condition is KEPT, not discharged to a value, and a static error or any error outside that binding is re-signalled at once (XSLT 3.0 §2.14; accept-042); 57 -> 58 (2026-09-21, fn40-arity): %RELABELS-TO-DERIVED-P's probe of the xs: facet validators, registered as "4.0 relabeling value-space probe" — a validator that signals on an unexpected datum means "not in the value space", which can only make the conversion door stricter; 59 -> 57 (2026-09-18, xsl-number-attributes): XSL-NUMBER-TOKEN-START-P / -CHAR-P lost their IGNORE-ERRORS around SB-UNICODE:NUMERIC-VALUE — a token is now §12.4's alphanumeric run, read off GENERAL-CATEGORY, which never signals; 58 -> 59 (2026-09-16, hof-maps-drain): %COLLECT-TRY-ITEMS's catch for xsl:try in a sequence-valued body, registered as "xsl:try in a sequence-valued body"; 57 -> 58 (2026-09-07, evaluate): %EVALUATE-TARGET's XPST→XTDE3160 translation, registered as "xsl:evaluate target"; 55 -> 57 (2026-09-06, import-schema-residue): the typed-value parser hook's two list arms, registered as "annotation typed-value parser, list arms"; 54 -> 55 (2026-09-06, match-residue): CHECK-FUNCTION-REFERENCES's named-function-reference probe, registered as "XSLT static function check"; 52 -> 54 (2026-09-05, pattern-algebra): MATCH-PATTERN-FORWARD's and EVAL-PREDICATE-ON-NODE's catch-alls, registered as "XSLT forward-pattern match" and "XSLT pattern predicate"
   "Handlers the registry accounts for, measured 2026-08-13 (18),
    re-measured 2026-08-23 (28) when the scan learned to see the
    end-of-line spelling, re-measured 2026-08-24 (54) for item 17,

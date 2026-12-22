@@ -1454,51 +1454,62 @@
         (let ((sym (gate-symbol "fn:civil-timezone")))
           (when sym (pushnew sym *exercised*)))))))
 
+(defun file-uri (path)
+  "PATH (a pathname or an absolute native path) as the file: URI the engine
+   itself writes for it (FN::PATH-TO-FILE-URI, internal record of 2026-12-16's one rule): on
+   Windows file:///C:/…. Until internal record of 2026-12-16 these cells wrote `file://' + the
+   namestring, which on Windows put the drive in the URI's authority, and
+   internal record of 2026-12-15's authority rule rightly refused it — 15 of fn40's checks."
+  (funcall (find-symbol "PATH-TO-FILE-URI" "CL-XML-VOCABULARIES/FN") path))
+
 (defun check-resource-readers ()
   "fn:unparsed-binary and fn:csv-doc on files this check writes
    (2026-10-12): a cell needs a resource, and *CELLS* has only
    expressions. Three octets no text encoding would leave alone — 0, 255
    and a line feed — come back as their base64 (spec:fn-40#func-unparsed-binary “fn:unparsed-binary”: `the
    binary representation of the resource'), and a CSV file is read as
-   fn:unparsed-text => fn:parse-csv reads it (spec:fn-40#func-csv-doc “fn:csv-doc”)."
+   fn:unparsed-text => fn:parse-csv reads it (spec:fn-40#func-csv-doc “fn:csv-doc”).
+   Each file named by its URI as the engine writes it (FILE-URI, internal record of 2026-12-16)."
   (let* ((directory (uiop:temporary-directory))
          (binary (merge-pathnames "cl-xml-vocabularies-fn40-octets.bin" directory))
-         (csv (merge-pathnames "cl-xml-vocabularies-fn40-table.csv" directory)))
+         (csv (merge-pathnames "cl-xml-vocabularies-fn40-table.csv" directory))
+         (binary-uri (file-uri binary))
+         (csv-uri (file-uri csv)))
     (with-open-file (out binary :direction :output :if-exists :supersede
                                 :element-type '(unsigned-byte 8))
       (write-sequence #(0 255 10) out))
     (with-open-file (out csv :direction :output :if-exists :supersede :external-format :utf-8)
       (format out "name,city~%Bob,Berlin~%"))
     (dolist (cell `((("fn:unparsed-binary")
-                     ,(format nil "string(unparsed-binary('file://~a'))" (namestring binary))
+                     ,(format nil "string(unparsed-binary('~a'))" binary-uri)
                      "AP8K" "the octets, undecoded")
                     (("fn:unparsed-binary")
-                     ,(format nil "unparsed-binary('file://~a') instance of xs:base64Binary" (namestring binary))
+                     ,(format nil "unparsed-binary('~a') instance of xs:base64Binary" binary-uri)
                      "TRUE" "the result is xs:base64Binary")
                     (("fn:unparsed-binary")
-                     ,(format nil "unparsed-binary('file://~a#frag')" (namestring binary))
+                     ,(format nil "unparsed-binary('~a#frag')" binary-uri)
                      "FOUT1170" "a fragment identifier is refused")
                     (("fn:unparsed-binary")
-                     ,(format nil "unparsed-binary('file://~a.absent')" (namestring binary))
+                     ,(format nil "unparsed-binary('~a.absent')" binary-uri)
                      "FOUT1170" "a resource that cannot be retrieved")
                     (("fn:csv-doc")
-                     ,(format nil "csv-doc('file://~a', map{'header': true()})?get(1, 'city')" (namestring csv))
+                     ,(format nil "csv-doc('~a', map{'header': true()})?get(1, 'city')" csv-uri)
                      "Berlin" "fn:unparsed-text => fn:parse-csv, with its options")
                     (("fn:csv-doc")
-                     ,(format nil "array:size(csv-doc('file://~a')?rows[1])" (namestring csv))
+                     ,(format nil "array:size(csv-doc('~a')?rows[1])" csv-uri)
                      "2" "and without them, the header is a row")
                     (("fn:csv-doc")
-                     ,(format nil "csv-doc('file://~a.absent')" (namestring csv))
+                     ,(format nil "csv-doc('~a.absent')" csv-uri)
                      "FOUT1170" "fn:unparsed-text's error for a missing resource")
                     (("fn:csv-doc")
-                     ,(format nil "csv-doc('file://~a', map{'separator': ';;'})" (namestring csv))
+                     ,(format nil "csv-doc('~a', map{'separator': ';;'})" csv-uri)
                      "FOCV0002" "fn:parse-csv's error for its options")
                     ;; the S queue (2026-10-14): the octet 255 decodes as no UTF-8
                     (("fn:csv-doc")
-                     ,(format nil "csv-doc('file://~a')" (namestring binary))
+                     ,(format nil "csv-doc('~a')" binary-uri)
                      "FOUT1200" "spec:fn-40#id-element-layouts “Element Layouts”: no encoding candidate, and the octets do not decode")
                     (("fn:parse-csv")
-                     ,(format nil "parse-csv(unparsed-text('file://~a', 'utf-8'))" (namestring binary))
+                     ,(format nil "parse-csv(unparsed-text('~a', 'utf-8'))" binary-uri)
                      "FOUT1190" "… with an encoding given, fn:unparsed-text's octets that do not decode are FOUT1190")))
       (destructuring-bind (names expression want label) cell
         (incf *checks*)
@@ -1529,7 +1540,9 @@
    “fn:parse-xml-fragment” invokes no XInclude processing, err:FODC0013."
   (let* ((dir (namestring (asdf:system-relative-pathname :cl-xml-vocabularies "test/xinclude/")))
          (sub (asdf:system-relative-pathname :cl-xml-vocabularies "test/xinclude/sub/"))
-         (host (format nil "file://~ahost-simple.xml" dir))
+         ;; the fixtures' URIs as the engine writes them (FILE-URI, internal record of 2026-12-16)
+         (dir-uri (file-uri dir))
+         (host (format nil "~ahost-simple.xml" dir-uri))
          (o "map{'xinclude': true(), 'trust-external': true()}")
          (xi "http://www.w3.org/2001/XInclude")
          (trust (find-symbol "*TRUST-EXTERNAL*" "CL-XML-VOCABULARIES/DOM"))
@@ -1547,14 +1560,14 @@
                      "fn:doc-available: fn:doc would raise FODC0016")
                     (,(format nil "doc-available('~a', ~a)" host o) "TRUE"
                      "fn:doc-available: fn:doc would expand it")
-                    (,(format nil "doc('file://~ahost-nofallback.xml', ~a)" dir o) "FODC0002"
+                    (,(format nil "doc('~ahost-nofallback.xml', ~a)" dir-uri o) "FODC0002"
                      "a missing include with no xi:fallback")
-                    (,(format nil "string(doc('file://~ahost-fallback.xml', ~a)//oops)" dir o) "fell back"
+                    (,(format nil "string(doc('~ahost-fallback.xml', ~a)//oops)" dir-uri o) "fell back"
                      "a missing include falls back")
                     (,(format nil "parse-xml('<h xmlns:xi=\"~a\"><xi:include href=\"~afrag.xml\"/></h>', ~a)" xi dir o) "FODC0016"
                      "a host confining the read cell to sub/: an include outside it" :confined)
                     (,(format nil "string(count(parse-xml('<h xmlns:xi=\"~a\"><xi:include href=\"~aleaf.xml\"/></h>', ~a)/h/*))"
-                              xi (namestring sub) o) "1"
+                              xi (cl-xml-vocabularies/fn::path-to-file-uri (namestring sub)) o) "1"
                      "… and one inside it" :confined)
                     (,(format nil "parse-xml('<h xmlns:xi=\"~a\"><xi:include href=\"~afrag.xml\"/></h>', ~a)" xi dir o) "FODC0016"
                      "untrusted nested code reads no file an xi:include names" :untrusted)
@@ -2433,8 +2446,8 @@
     (let ((file (merge-pathnames "cl-xml-vocabularies-fn40-page.html" (uiop:temporary-directory))))
       (with-open-file (out file :direction :output :if-exists :supersede :external-format :utf-8)
         (format out "<title>T</title><p>Hello</p>"))
-      (dolist (cell `((,(format nil "html-doc('file://~a')//*:p/string()" (namestring file)) "(Hello)")
-                      (,(format nil "html-doc('file://~a')//*:title/string()" (namestring file)) "(T)")
+      (dolist (cell `((,(format nil "html-doc('~a')//*:p/string()" (file-uri file)) "(Hello)")
+                      (,(format nil "html-doc('~a')//*:title/string()" (file-uri file)) "(T)")
                       ("count(html-doc(()))" "0")))
         (incf *checks*)
         (let ((got (ans (first cell) :4.0)))

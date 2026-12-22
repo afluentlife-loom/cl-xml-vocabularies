@@ -22,7 +22,9 @@
 ;;;; and the dependency-pins label holds it (CELLS): the running SBCL's
 ;;;; version against the pin (another version is a NOTE, not a failure),
 ;;;; every name against the image (a missing name, a lost kind, or a
-;;;; one-colon name no longer external FAILS, naming its sites), the census
+;;;; one-colon name no longer external FAILS, naming its sites — unless the
+;;;; census's :PLATFORM-ABSENT lists it for this platform, a name SBCL does
+;;;; not build there, which is then a NOTE, internal record of 2026-12-19), the census
 ;;;; against a fresh scan of the trees, and the document against its
 ;;;; rendering. RUN-ALL asks PREFLIGHT before it loads anything, so a
 ;;;; missing name is named ahead of the load failures it causes.
@@ -238,15 +240,48 @@
    the facade's package, HOST:NAME: a reach into SBCL through
    src/host/facade.lisp, internal record of 2026-12-07). :HEAD and :FORM are the enclosing top-level
    form's operator and name, the site the census records (lines move with
-   every edit; a form's name does not)."
+   every edit; a form's name does not).
+   A use read under reader conditionals carries :CONDITIONS, each (SIGN
+   FEATURE-EXPRESSION), SIGN :+ or :- — every #+ / #- whose form encloses it,
+   innermost first — and one found in a string of code for another image
+   carries :IN-STRING T (internal record of 2026-12-19 S2: what PLATFORM-ABSENT-READ-VERDICTS
+   reads). A use under none has neither key, so the census's uses are as
+   before."
   (let ((uses '()) (i 0) (n (length text)) (line 1) (depth 0)
-        (head nil) (form nil) (want 0) (recent '()))
+        (head nil) (form nil) (want 0) (recent '())
+        ;; reader conditionals: PENDING, those read and waiting for their
+        ;; form; GUARDS, (CONDITION . DEPTH) for each open list one governs;
+        ;; ATOM-GUARD, those governing the token or string being read
+        (pending '()) (guards '()) (atom-guard '()) (in-string nil))
     (labels ((peek (k) (and (< (+ i k) n) (char text (+ i k))))
              (advance () (when (char= (char text i) #\Newline) (incf line)) (incf i))
              (emit (kind package name)
-               (push (list :kind kind :package package :name name :line line
-                           :head head :form form)
-                     uses))
+               (let ((conditions (append atom-guard (mapcar #'car guards))))
+                 (push (append (list :kind kind :package package :name name :line line
+                                     :head head :form form)
+                               (and conditions (list :conditions conditions))
+                               (and in-string (list :in-string t)))
+                       uses)))
+             (feature-expression ()
+               ;; at I, after #+ or #-: the feature expression, as #+ reads
+               ;; it (in the keyword package); I left after it
+               (loop while (and (< i n) (member (char text i) '(#\Space #\Tab #\Newline #\Return)))
+                     do (advance))
+               (let ((start i))
+                 (if (and (< i n) (char= (char text i) #\())
+                     (loop with level = 0
+                           do (case (char text i) (#\( (incf level)) (#\) (decf level)))
+                              (advance)
+                           until (or (zerop level) (>= i n)))
+                     (loop while (and (< i n) (not (%delimiter-p (char text i)))) do (advance)))
+                 (or (ignore-errors
+                      (with-standard-io-syntax
+                        (let ((*package* (find-package :keyword)) (*read-eval* nil))
+                          (read-from-string (subseq text start i)))))
+                     :unreadable-feature)))
+             (take-pending ()
+               ;; the conditions waiting for a form, given to the one starting
+               (prog1 pending (setf pending '())))
              (note-token (kind text)
                ;; the top-level form's head and name
                (when (plusp want)
@@ -306,6 +341,7 @@
                                     (incf level) (advance) (advance))
                                    (t (advance)))))
                    ((and (char= c #\#) (eql (peek 1) #\\))
+                    (take-pending)
                     (advance) (advance)
                     (when (< i n) (advance))
                     (loop while (and (< i n) (not (%delimiter-p (char text i)))) do (advance)))
@@ -317,24 +353,37 @@
                                (when (< i n) (write-char (char text i) out) (advance)))
                       (when (< i n) (advance))
                       (let ((string (get-output-stream-string out)))
+                        (setf atom-guard (take-pending))
                         ;; a string of code for another image (a child
                         ;; SBCL's --eval): its names are read there
                         (when (and code-strings (or (search "(sb-" string) (search "#'sb-" string)))
+                          (setf in-string t)
                           (dolist (u (scan-text string :code-strings nil))
                             (when (member (getf u :kind) '(:internal :external))
-                              (emit (getf u :kind) (getf u :package) (getf u :name)))))
-                        (note-token :string string))))
+                              (emit (getf u :kind) (getf u :package) (getf u :name))))
+                          (setf in-string nil))
+                        (note-token :string string)
+                        (setf atom-guard '()))))
                    ((or (char= c #\() (and (char= c #\#) (eql (peek 1) #\()))
                     (when (char= c #\#) (advance))
                     (advance)
                     (note-token :open "(")
                     (when (zerop depth) (setf head nil form nil want 2))
+                    (dolist (condition (reverse (take-pending)))
+                      (push (cons condition depth) guards))
                     (incf depth))
                    ((char= c #\))
                     (advance)
                     (setf depth (max 0 (1- depth)))
+                    (setf guards (remove-if (lambda (g) (>= (cdr g) depth)) guards))
                     (note-token :close ")"))
-                   ((and (char= c #\#) (member (peek 1) '(#\' #\+ #\- #\. #\p #\P)))
+                   ((and (char= c #\#) (member (peek 1) '(#\+ #\-)))
+                    ;; a reader conditional: its feature expression read, and
+                    ;; kept for the form after it (internal record of 2026-12-19 S2)
+                    (let ((sign (if (char= (peek 1) #\+) :+ :-)))
+                      (advance) (advance)
+                      (setf pending (append pending (list (list sign (feature-expression)))))))
+                   ((and (char= c #\#) (member (peek 1) '(#\' #\. #\p #\P)))
                     (advance) (advance))
                    ((or (%delimiter-p c) (char= c #\@))
                     (advance))
@@ -346,7 +395,9 @@
                                           (loop while (and (< i n) (char/= (char text i) #\|)) do (advance))
                                           (when (< i n) (advance)))
                                    (advance)))
-                      (note-token :symbol (subseq text start i)))))))
+                      (setf atom-guard (take-pending))
+                      (note-token :symbol (subseq text start i))
+                      (setf atom-guard '()))))))
       (nreverse uses))))
 
 (defun %linked-p (directory parent)
@@ -613,10 +664,12 @@
         (format s ";;;; :facade (the one src/ file that may name an internal package, internal record of 2026-12-06); the rest~%")
         (format s ";;;; is read off the trees and the image (an entry's :through, the sites that reach it~%")
         (format s ";;;; through a facade wrapper, internal record of 2026-12-07). :checked is the version history, a record per SBCL~%")
-        (format s ";;;; version and platform CHECK ran on (RECORD-CHECK). docs/sbcl-dependence.md is its rendering.~%")
-        (format s "(:sbcl-version ~s~% :platforms ~s~% :platform-notes~% (~{~s~^~%  ~})~% :moves~% (~{~s~^~%  ~})~% :facade ~s~% :checked~% ("
+        (format s ";;;; version and platform CHECK ran on (RECORD-CHECK). :platform-absent, kept like :moves,~%")
+        (format s ";;;; is each (PLATFORM KEY REASON): a name SBCL does not build on PLATFORM, which CHECK~%")
+        (format s ";;;; there notes instead of failing (internal record of 2026-12-19). docs/sbcl-dependence.md is its rendering.~%")
+        (format s "(:sbcl-version ~s~% :platforms ~s~% :platform-notes~% (~{~s~^~%  ~})~% :moves~% (~{~s~^~%  ~})~% :facade ~s~% :platform-absent~% (~{~s~^~%  ~})~% :checked~% ("
                 (getf census :sbcl-version) (getf census :platforms) (getf census :platform-notes)
-                (getf census :moves) (getf census :facade))
+                (getf census :moves) (getf census :facade) (getf census :platform-absent))
         (loop for (r . more) on (getf census :checked)
               do (format s "(~{~s ~s~^~%   ~})" r)
                  (when more (format s "~%  ")))
@@ -628,8 +681,9 @@
 
 ;;; ---------------------------------------------------------------- judge
 
-(defun image-verdicts (census)
-  "Each census entry against this image: (KEY VERDICT MESSAGE STATE), VERDICT
+(defun %image-verdicts (census)
+  "Each census entry against this image, whatever the platform (IMAGE-VERDICTS
+   then reads the census's :PLATFORM-ABSENT): (KEY VERDICT MESSAGE STATE), VERDICT
    :PASS, :FAIL (the package or the name missing; a kind the name had at
    the pin lost, unless the entry's :USED-AS names the kinds its uses
    need and none of those is lost; a name the trees write with one colon no longer external
@@ -702,18 +756,114 @@
                       :moved))
                (t (list key :pass key :resolves))))))))
 
-(defparameter +states+ '(:resolves :moved :missing :kind-changed :skipped)
+(defun image-verdicts (census &key (platform (%platform)))
+  "Each census entry against this image on PLATFORM (%PLATFORM's name for
+   it): %IMAGE-VERDICTS', read against the census's :PLATFORM-ABSENT
+   (internal record of 2026-12-19, internal record of 2026-12-18 R1) — a list of (PLATFORM KEY REASON), each a name
+   SBCL does not build on PLATFORM, kept in data, never in code. A listed
+   name that FAILS here is a :NOTE in state :PLATFORM-ABSENT, naming the
+   reason and what failed; a listed name that does not fail here (it
+   resolves, or reads with a note) FAILS — the list stays exactly what is
+   absent; a skip stays a skip. A name listed for another platform is
+   judged as any name: absent here, it fails."
+  (let ((absent (remove platform (getf census :platform-absent) :key #'first :test-not #'string=)))
+    (mapcar (lambda (v)
+              (destructuring-bind (key verdict message state) v
+                (let ((listed (find key absent :key #'second :test #'string=)))
+                  (cond ((or (null listed) (eq verdict :skip)) v)
+                        ((eq verdict :fail)
+                         (list key :note
+                               (format nil "~a is absent on ~a (the census's :platform-absent: ~a); here: ~a"
+                                       key platform (third listed) message)
+                               :platform-absent))
+                        (t
+                         (list key :fail
+                               (format nil "~a is listed absent on ~a (the census's :platform-absent: ~a), but here ~a: remove it from the list"
+                                       key platform (third listed)
+                                       (if (eq verdict :pass) "it resolves" message))
+                               state))))))
+            (%image-verdicts census))))
+
+(defparameter +states+ '(:resolves :moved :missing :kind-changed :skipped :platform-absent)
   "What a version-history record holds of each census name (IMAGE-VERDICTS'
-   fourth element), each a list of keys in the record (internal record of 2026-12-07).")
+   fourth element), each a list of keys in the record (internal record of 2026-12-07);
+   :PLATFORM-ABSENT a name the census's :PLATFORM-ABSENT lists for the
+   record's platform, which failed there as listed (internal record of 2026-12-19).")
 
 (defun %platform ()
   "This image's platform as the census names platforms: arm64 macOS,
-   x86-64 Linux, …"
+   x86-64 Linux, x86-64 Windows, … (SBCL for Windows's SOFTWARE-TYPE is
+   \"Win32\" on x86-64 too, so Windows is named by :WIN32, internal record of 2026-12-18)."
   (format nil "~a ~a"
           (cond ((member :arm64 *features*) "arm64") ((member :x86-64 *features*) "x86-64")
                 (t (string-downcase (machine-type))))
           (cond ((member :darwin *features*) "macOS") ((member :linux *features*) "Linux")
+                ((member :win32 *features*) "Windows")
                 (t (software-type)))))
+
+(defparameter +os-features+
+  '(("Windows" :win32)
+    ("Linux" :unix :linux :elf)
+    ("macOS" :unix :darwin :bsd :mach-o))
+  "The operating system's own features in an SBCL built for it, by the second
+   word of a census platform name: what a reader conditional asks to tell the
+   systems apart (SBCL for Windows has :WIN32 and none of the POSIX ones,
+   internal record of 2026-12-18). PLATFORM-FEATURES puts them in place of this image's.")
+
+(defun platform-features (platform &optional (features *features*))
+  "*FEATURES* as an SBCL on PLATFORM (a census name, \"x86-64 Windows\") has
+   them, as far as reader conditionals tell systems apart: FEATURES without
+   any system's or architecture's own, with PLATFORM's (+OS-FEATURES+ and
+   :X86-64 or :ARM64). The project's own features stay as they are here."
+  (destructuring-bind (&optional arch os) (uiop:split-string platform :separator " ")
+    (append (cdr (assoc os +os-features+ :test #'string=))
+            (cond ((string= arch "x86-64") '(:x86-64 :64-bit))
+                  ((string= arch "arm64") '(:arm64 :64-bit)))
+            (set-difference features
+                            (list* :x86-64 :x86 :arm64 :arm :ppc64 :ppc :riscv
+                                   (loop for (nil . fs) in +os-features+ append fs))))))
+
+(defun read-on-p (use features)
+  "True when the reader, with FEATURES, reads USE: every one of its
+   :CONDITIONS — (:+ E) read when E holds, (:- E) when it does not — admits
+   it."
+  (every (lambda (c)
+           (destructuring-bind (sign expression) c
+             (let ((holds (let ((*features* features)) (feature-holds-p expression))))
+               (if (eq sign :+) holds (not holds)))))
+         (getf use :conditions)))
+
+(defun platform-absent-read-verdicts (census uses)
+  "No file READS a name the census lists :PLATFORM-ABSENT on the platform it
+   is absent on (internal record of 2026-12-19 S2, internal record of 2026-12-19 R2 and F4): a name SBCL does not build
+   there, written PKG:NAME or PKG::NAME, is a reader error there and the whole
+   file does not load — test/hostile-input-corpus.lisp's SB-UNIX:UNIX-GETRUSAGE
+   and tools/event-store.lisp's SB-POSIX:TRUNCATE did that on SBCL for Windows,
+   seen only when the Windows parity stage ran. Judged here, on any platform,
+   from the scan: each use in USES (a SCAN's) of a listed key, written (not
+   looked up), is read on the listed platform unless its reader conditionals
+   exclude it there (READ-ON-P with PLATFORM-FEATURES). (KEY VERDICT MESSAGE),
+   one per listed (PLATFORM KEY): :FAIL naming every site that reads it bare,
+   else :PASS counting its guarded reads. A use in a string of code for another
+   image (:IN-STRING) is that image's read, not this file's: counted, not
+   judged."
+  (loop for (platform key) in (getf census :platform-absent)
+        for features = (platform-features platform)
+        for written = (remove-if-not (lambda (u)
+                                       (and (member (getf u :kind) '(:external :internal))
+                                            (string= (%key (getf u :package) (getf u :name)) key)))
+                                     uses)
+        for in-strings = (count-if (lambda (u) (getf u :in-string)) written)
+        for bare = (remove-if (lambda (u) (or (getf u :in-string) (not (read-on-p u features)))) written)
+        collect (list (format nil "platform-absent read ~a on ~a" key platform)
+                      (if bare :fail :pass)
+                      (if bare
+                          (format nil "~a is absent on ~a (the census's :platform-absent), but ~{~a~^, ~} read~:[s~;~] it bare: the file does not READ there — put each read under a reader conditional that excludes ~a (#-win32), or look it up (FIND-SYMBOL)"
+                                  key platform
+                                  (mapcar (lambda (u) (format nil "~a line ~d" (%site u) (getf u :line))) bare)
+                                  (cdr bare) platform)
+                          (format nil "~a, absent on ~a: ~d read~:p, each excluded there by a reader conditional~@[; ~d in strings of code for another image, read there~]"
+                                  key platform (- (length written) in-strings) (and (plusp in-strings) in-strings))))))
 
 (defun %today ()
   "Today's date, YYYY-MM-DD."
@@ -727,7 +877,7 @@
    +STATES+ that any name is in, the sorted keys in it) — the running
    SBCL's version, PLATFORM, DATE, SOURCE (how the record was made) and the
    number of names judged."
-  (let ((verdicts (image-verdicts census)))
+  (let ((verdicts (image-verdicts census :platform platform)))
     (append (list :sbcl (lisp-implementation-version) :platform platform :date date
                   :source source :entries (length verdicts))
             (loop for state in +states+
@@ -1104,17 +1254,20 @@ written `host:NAME`. Ask the census the same questions in an image:
 (defun matrix-cell (record entries)
   "The matrix's cell for RECORD over ENTRIES (one concern's): `ok' when
    none of them is missing, moved or changed in kind, else the count of
-   each; then, in brackets, the names the record skipped (another
+   each; then, in brackets, the names absent on the record's platform as
+   the census lists them (internal record of 2026-12-19), the names the record skipped (another
    platform's) and those it does not judge (added since)."
   (let* ((states (mapcar (lambda (e) (record-state record (entry-key e))) entries))
          (bad (loop for (state label) in '((:missing "missing") (:moved "moved") (:kind-changed "kind changed"))
                     for n = (count state states)
                     when (plusp n) collect (format nil "**~d ~a**" n label)))
+         (absent (count :platform-absent states))
          (skipped (count :skipped states))
          (unchecked (count nil states)))
     (format nil "~:[ok~;~:*~{~a~^, ~}~]~:[~; (~:*~{~a~^, ~})~]"
             bad
-            (append (and (plusp skipped) (list (format nil "~d skipped" skipped)))
+            (append (and (plusp absent) (list (format nil "~d absent on the platform" absent)))
+                    (and (plusp skipped) (list (format nil "~d skipped" skipped)))
                     (and (plusp unchecked) (list (format nil "~d not checked" unchecked)))))))
 
 (defun matrix-text (census)
@@ -1134,9 +1287,17 @@ replaces the record of the same version and platform — and re-renders this
 document. A cell is `ok` when every name of that concern resolved as it did
 at the pin; otherwise it counts the names **missing**, **moved** (status or
 home changed, or no longer external) or **changed in kind**, then, in
-brackets, the names skipped (read only on another platform) and those not
-checked (added to the census since).
+brackets, the names absent on the platform (listed below: SBCL does not
+build them there, so `CHECK` notes them instead of failing), the names
+skipped (read only on another platform) and those not checked (added to
+the census since).
 " +matrix-heading+)
+      (when (getf census :platform-absent)
+        (format s "~%Names SBCL does not build on a platform, the census's `:platform-absent` (internal record of 2026-12-19): on that platform `CHECK` notes each instead of failing it, and fails it if it resolves; on every other platform it is judged as any name.~%~%| Platform | Name | Why |~%|---|---|---|~%")
+        (loop for (platform key reason) in (getf census :platform-absent)
+              for e = (find key (getf census :entries) :key #'entry-key :test #'string=)
+              do (format s "| ~a | ~a | ~a |~%" platform
+                         (%code (if e (%written-name e) (string-downcase key))) (%md reason))))
       (if (null checked)
           (format s "~%No version has been checked yet: run step 1 of the upgrade below.~%")
           (progn
@@ -1335,6 +1496,7 @@ external symbol, written through this one) or *internal*.
                          :platform-notes (or platform-notes (getf old :platform-notes))
                          :moves (remove-duplicates (append (getf old :moves) moves) :test #'equal :from-end t)
                          :facade facade
+                         :platform-absent (getf old :platform-absent)
                          :checked (getf old :checked)
                          :entries (build-census uses old :hand hand :facade-uses facade-uses
                                                          :facade-file (getf facade :file))))))
@@ -1617,7 +1779,8 @@ external symbol, written through this one) or *internal*.
                           (mapcar (lambda (u) (list* :file "tools/planted.lisp" u)) (scan-text text))
                           (mapcar (lambda (u) (list* :file "src/planted.lisp" u)) (scan-text quiet)))))
     (flet ((verdict (entry) (second (first (image-verdicts (append pin (list :entries (list entry))))))))
-      (list
+      ;; LIST*: the last element, internal record of 2026-12-19's, is itself a list of cells
+      (list*
        (list "a census name SBCL does not have fails, naming its site"
              (let ((v (first (image-verdicts (append pin (list :entries (list missing)))))))
                (and (eq (second v) :fail) (search "src/planted.lisp" (third v)) t))
@@ -1716,15 +1879,72 @@ external symbol, written through this one) or *internal*.
                     (search "SB-KERNEL:DYNAMIC-USAGE is filed under :text" (third (first bad)) :test #'char-equal)
                     t)
                (list good bad)))
-       ;; internal record of 2026-12-08: the list SBCL 2.5.11-2.6.2 take for a definition
-       ;; (lp#2143114), both ways — written dotted it is found, by line;
-       ;; CONSed, with an atom after the dot, or in a comment, it is not
-       (let* ((dotted (format nil "(defparameter +planted+~%  `((:default-x . ,(lambda (ir) ir))))"))
-              (consed (format nil "(defparameter +planted+~%  `(,(cons :default-x (lambda (ir) ir)) (:default-y . 3)))~%; `((:default-z . ,(lambda (ir) ir)))"))
-              (found (list (%dotted-definition-lines dotted) (%dotted-definition-lines consed))))
-         (list "a list headed by a DEF... symbol with a form after its dot is found, by line; CONSed, with an atom after the dot, or in a comment, it is not (lp#2143114)"
-               (equal found '((2) nil))
-               found))))))
+       ;; internal record of 2026-12-19: the census's :PLATFORM-ABSENT is not a waiver — it
+       ;; notes a listed name only where it is listed, only while absent
+       (let* ((listed (lambda (key) (list :platform-absent (list (list "x86-64 Windows" key "planted")))))
+              (v (lambda (census platform)
+                   (first (image-verdicts (append pin census) :platform platform))))
+              (absent-here (funcall v (append (funcall listed "SB-IMPL::NO-SUCH-NAME-P706") (list :entries (list missing)))
+                                    "x86-64 Windows"))
+              (absent-linux (funcall v (append (funcall listed "SB-IMPL::NO-SUCH-NAME-P706") (list :entries (list missing)))
+                                     "x86-64 Linux"))
+              (absent-macos (funcall v (append (funcall listed "SB-IMPL::NO-SUCH-NAME-P706") (list :entries (list missing)))
+                                     "arm64 macOS"))
+              (unlisted (funcall v (append (funcall listed "SB-IMPL::ANOTHER-NAME-P1170") (list :entries (list missing)))
+                                 "x86-64 Windows"))
+              (resolves (funcall v (append (funcall listed "SB-EXT::GC") (list :entries (list gc)))
+                                 "x86-64 Windows"))
+              (record (check-record (append pin (funcall listed "SB-IMPL::NO-SUCH-NAME-P706") (list :entries (list gc missing)))
+                                    :platform "x86-64 Windows")))
+         (list
+          (list "a name the census lists absent on a platform is a note there, in state :platform-absent, naming its reason"
+                (and (eq (second absent-here) :note) (eq (fourth absent-here) :platform-absent)
+                     (search "planted" (third absent-here)) t)
+                absent-here)
+          (list "the same listed name, absent on another platform (Linux, macOS), fails there"
+                (and (eq (second absent-linux) :fail) (eq (second absent-macos) :fail))
+                (list absent-linux absent-macos))
+          (list "an absent name the list does not name fails on the listed platform"
+                (eq (second unlisted) :fail)
+                unlisted)
+          (list "a listed name that resolves on its platform fails: the list stays exactly what is absent"
+                (and (eq (second resolves) :fail) (search "remove it from the list" (third resolves)) t)
+                resolves)
+          (list "a check records a listed absent name as :platform-absent, not :missing"
+                (and (equal (getf record :platform-absent) '("SB-IMPL::NO-SUCH-NAME-P706"))
+                     (null (getf record :missing))
+                     (equal (getf record :resolves) '("SB-EXT::GC")))
+                record)
+          ;; internal record of 2026-12-19 S2: a listed name READ where it is absent is refused,
+          ;; each reader conditional that excludes it there admitted; the
+          ;; texts' package prefix by ~a, so this file holds no such read
+          (let* ((census (funcall listed "SB-UNIX::UNIX-GETRUSAGE"))
+                 (verdict (lambda (template)
+                            (let ((uses (mapcar (lambda (u) (list* :file "test/planted.lisp" u))
+                                                (scan-text (format nil template "sb-unix")))))
+                              (second (first (platform-absent-read-verdicts census uses))))))
+                 (found (mapcar verdict
+                                '("(defun p () (~a:unix-getrusage 0))"
+                                  "(defun p () #+sbcl (~a:unix-getrusage 0))"
+                                  "(defun p () #-darwin (~a:unix-getrusage 0))"
+                                  "#-win32 (defun p () (~a:unix-getrusage 0))"
+                                  "(defun p () #+win32 -1 #-win32 (multiple-value-bind (a) (~a:unix-getrusage 0) a))"
+                                  "(defun p () #+(or linux darwin) (~a:unix-getrusage 0))"
+                                  "(defun p () #+unix ~a::unix-getrusage)"
+                                  "(defun p () (run \"(~a:unix-getrusage 0)\"))"
+                                  "(defun p () (find-symbol \"UNIX-GETRUSAGE\" \"SB-UNIX\"))"))))
+            (list "a name the census lists absent on a platform, READ there bare, is refused — a reader conditional that excludes the platform admits it (internal record of 2026-12-19)"
+                  (equal found '(:fail :fail :fail :pass :pass :pass :pass :pass :pass))
+                  found))
+          ;; internal record of 2026-12-08: the list SBCL 2.5.11-2.6.2 take for a definition
+          ;; (lp#2143114), both ways — written dotted it is found, by line;
+          ;; CONSed, with an atom after the dot, or in a comment, it is not
+          (let* ((dotted (format nil "(defparameter +planted+~%  `((:default-x . ,(lambda (ir) ir))))"))
+                 (consed (format nil "(defparameter +planted+~%  `(,(cons :default-x (lambda (ir) ir)) (:default-y . 3)))~%; `((:default-z . ,(lambda (ir) ir)))"))
+                 (found (list (%dotted-definition-lines dotted) (%dotted-definition-lines consed))))
+            (list "a list headed by a DEF... symbol with a form after its dot is found, by line; CONSed, with an atom after the dot, or in a comment, it is not (lp#2143114)"
+                  (equal found '((2) nil))
+                  found))))))))
 
 (defun rule-ledger (&optional (census (read-census)))
   "The ledger of decision of 2026-12-09's rule, \"src/ names no SB- package outside
@@ -1779,6 +1999,7 @@ external symbol, written through this one) or *internal*.
        (multiple-value-bind (uses facade-uses) (scan-with-facade root)
          (append (list (version-verdict census))
                  (image-verdicts census)
+                 (platform-absent-read-verdicts census uses)
                  (freshness-verdicts census uses facade-uses)
                  (move-verdicts census uses)
                  (facade-verdicts census uses)

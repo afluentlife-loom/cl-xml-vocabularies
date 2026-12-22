@@ -38,7 +38,7 @@
    #:event-origintype #:event-invokeid #:event-data #:event-matches-p
    #:clock #:clock-now #:virtual-clock #:real-clock #:advance-clock-to
    #:statechart-host #:make-statechart-host #:host-clock #:host-sessions
-   #:host-macrostep-limit #:host-next-number #:host-schedule #:host-cancel
+   #:host-macrostep-limit #:host-trace-limit #:session-trace-count #:host-next-number #:host-schedule #:host-cancel
    #:host-timers #:find-session #:run-until-idle #:run-due-by #:step-host
    #:session #:session-id #:session-host #:session-chart #:session-datamodel
    #:session-configuration #:session-running-p #:session-status #:session-outcome

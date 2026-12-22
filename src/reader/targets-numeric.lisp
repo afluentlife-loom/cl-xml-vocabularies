@@ -84,7 +84,11 @@
            ((and (consp (car rest))
                  (eq (numeric-token-kind (car rest)) :int)
                  (null (cdr rest)))
-            (values (* sign (parse-integer (numeric-token-text (car rest))))
+            ;; the digit cap first: PARSE-INTEGER is quadratic in the digits
+            (values (* sign (parse-integer
+                             (cl-xml-vocabularies/xnum:check-numeral-digits
+                              (numeric-token-text (car rest))
+                              "FOCA0003" "FOCA0003" "an xs:integer numeral")))
                     nil))
            (t (values nil
                       (make-read-type-error
@@ -178,6 +182,10 @@
                                (make-read-type-error
                                  :target :xs-decimal :input string
                                  :reason "xnum could not construct decimal")))))
+              ;; the digit cap's refusal is not a lexical failure: it
+              ;; carries its door's code (FOCA0001 / FOCA0006) out
+              (cl-xml-vocabularies/xnum:numeric-digit-limit-exceeded (c)
+                (error c))
               (error (c)
                 (values nil
                         (make-read-type-error

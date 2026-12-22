@@ -254,12 +254,15 @@
      (CK:COMPARE-OPERANDS), so 0.1 meets xs:double 0.1 at the double and
      meets xs:float 0.1 at the single, while the two floats meet nowhere:
      no one rounding is coarse enough for all three pairs. A magnitude past
-     a rounding's range keys :BIG there.
+     a rounding's range keys :BIG there — unless its rounding there IS an
+     infinity, when it keys :+INF / :-INF, as the infinity itself does at
+     both: B.1 casts a decimal to the infinity's type, so 10^39 is equal
+     to xs:float('INF') and must meet it (internal record of 2026-12-15).
    - A string (xs:untypedAtomic and xs:anyURI unwrap to one: `compared as
      if they were of type xs:string'): its COLLATION-KEY-STRING, whose
      equality is the collation's (F&O 3.1 §5.3.8's contract).
-   - A dateTime, date or time: its type and its seconds as DATETIME-EQUAL-P
-     reads them; a Gregorian value its type and its starting instant under
+   - A dateTime, date or time: its type and its instant as INSTANT-EQUAL-P
+     reads it, under the implicit timezone; a Gregorian value its type and its starting instant under
      the implicit timezone (XPATH-SPECIAL-EQ's); a duration its months and
      seconds whatever its subtype (DURATION-EQUAL-P: equal across them); a
      QName its expanded name; a binary its octets (one key space, the
@@ -276,19 +279,32 @@
    2026-11-23 (internal record of 2026-11-23, decision of 2026-11-22: 20,000 dateTimes took 22 s)."
   (let ((v (xt:unwrap item)))
     (flet ((rounded (x type limit)
-             (cond ((and (floatp x) (host:float-nan-p x)) :nan)
-                   ((and (floatp x) (host:float-infinity-p x)) (if (plusp x) :+inf :-inf))
-                   ((>= (abs x) limit) :big)
-                   ;; the rounding's exact value, -0 being 0 — a rational
-                   ;; rounded by the engine (XN:PROMOTE-TO-FLOAT, decision
-                   ;; 2041), never the host's COERCE: SBCL before 2.6.2
-                   ;; rounds a ratio wrongly (#2139007), so the decimal
-                   ;; 1.00000005960464477539062500001 keyed 1.0 at single
-                   ;; precision there and left xs:float('1.0000001') it is eq
-                   ;; to (internal record of 2026-12-13)
-                   (t (rational (xn:promote-to-float x type))))))
+             ;; P: a rational as B.1 casts it to TYPE — rounded by the engine
+             ;; (XN:PROMOTE-TO-FLOAT, decision of 2026-12-08), never the host's COERCE:
+             ;; SBCL before 2.6.2 rounds a ratio wrongly (#2139007), so the
+             ;; decimal 1.00000005960464477539062500001 keyed 1.0 at single
+             ;; precision there and left xs:float('1.0000001') it is eq to
+             ;; (internal record of 2026-12-13). Anything else, a float or an infinity keyword, as
+             ;; it is. So past this point P is a keyword or a float, never a
+             ;; rational, and the float tests need no FLOATP guard.
+             (let ((p (if (rationalp x) (xn:promote-to-float x type) x)))
+               (cond
+                 ;; :+INF / :-INF — an infinity item, or a rational whose
+                 ;; promotion to TYPE IS that infinity: it meets one of TYPE
+                 ;; (B.1 casts it), so it keys as the infinity does, never
+                 ;; :BIG (internal record of 2026-12-15: 10^39 keyed :BIG and xs:float('INF')
+                 ;; :+INF, keys finer than the equality)
+                 ((keywordp p) p)
+                 ((host:float-nan-p p) :nan)
+                 ((host:float-infinity-p p) (if (plusp p) :+inf :-inf))
+                 ((>= (abs x) limit) :big)
+                 ;; the rounding's exact value, -0 being 0
+                 ((rationalp x) (rational p))
+                 (t (rational (xn:promote-to-float x type)))))))
       (cond ((xn:nan-p v) '(:nan))
-            ((numberp v)
+            ;; an infinity is a number here, keyed under :NUMBER as the
+            ;; rationals that promote to it are (internal record of 2026-12-15)
+            ((cl-xml-vocabularies/coercion-kernel:numeric-value-p v)
              (remove-duplicates
               (list (%distinct-key-mix :number (rounded v 'double-float most-positive-double-float))
                     (%distinct-key-mix :number (rounded v 'single-float most-positive-single-float)))))
@@ -300,7 +316,7 @@
                            cl-xml-vocabularies/datetime:xpath-date
                            cl-xml-vocabularies/datetime:xpath-time))
              (list (%distinct-key-mix (type-of v)
-                                      (rational (cl-xml-vocabularies/datetime:any-datetime-to-seconds v)))))
+                                      (rational (datetime-to-seconds-with-implicit-tz v)))))
             ((typep v 'cl-xml-vocabularies/datetime:xpath-duration)
              (list (%distinct-key-mix :duration
                                       (cl-xml-vocabularies/datetime:duration-total-months v)
@@ -402,10 +418,19 @@
                                     (as-xpath-sequence seq))
         (nreverse out)))))
 
+(defun instant-pair-p (a b)
+  "Are A and B (unwrapped) two xs:dateTime, two xs:date or two xs:time
+   values: a pair INSTANT-EQUAL-P and INSTANT-LESS-P compare?"
+  (flet ((both (type) (and (typep a type) (typep b type))))
+    (or (both 'cl-xml-vocabularies/datetime:xpath-datetime)
+        (both 'cl-xml-vocabularies/datetime:xpath-date)
+        (both 'cl-xml-vocabularies/datetime:xpath-time))))
+
 (defun xpath-values-equal (a b)
   "XPath value equality for index-of, distinct-values, etc.
    NaN never equals anything including itself."
-  (let ((a (xt:unwrap a)) (b (xt:unwrap b)))
+  (let ((a (xt:unwrap a)) (b (xt:unwrap b))
+        (a-item a) (b-item b))
     (multiple-value-bind (special matched) (xpath-special-eq a b)
       (cond
         (matched special)
@@ -417,27 +442,21 @@
         ;; found a match and distinct-values counted the pair once,
         ;; while `xs:float(0.1) eq xs:double(0.1)` beside them answered
         ;; false — B.1 promotes the float UP to double, and at double
-        ;; precision the two values differ.
-        ((and (numberp a) (numberp b))
-         (multiple-value-bind (x y)
-             (cl-xml-vocabularies/coercion-kernel:compare-operands a b)
-           ;; promotion past the range is INF (internal record of 2026-12-08)
-           (if (or (keywordp x) (keywordp y)) (eq x y) (= x y))))
+        ;; precision the two values differ. An infinity is a number here
+        ;; and the ITEMS go to the kernel, so a decimal past the range
+        ;; equals the infinity of the type it meets (CK:NUMERIC-EQUAL-P;
+        ;; internal record of 2026-12-15: NUMBERP sent :+INF to EQUAL, and unwrapping read a
+        ;; float INF as a double one).
+        ((cl-xml-vocabularies/coercion-kernel:numeric-pair-p a b)
+         (cl-xml-vocabularies/coercion-kernel:numeric-equal-p a-item b-item))
           ;; Strings: under the collation in force (XPath 3.1 §2.1.1's
           ;; default, or the explicit $collation CALL-WITH-COLLATION
           ;; bound). Codepoint is STRING=, unchanged.
           ((and (stringp a) (stringp b))
            (cl-xml-vocabularies/collation:collation-equal-p a b))
-          ;; DateTime/Date/Time — use datetime-equal-p
-          ((and (typep a 'cl-xml-vocabularies/datetime:xpath-datetime)
-                (typep b 'cl-xml-vocabularies/datetime:xpath-datetime))
-           (cl-xml-vocabularies/datetime:datetime-equal-p a b))
-          ((and (typep a 'cl-xml-vocabularies/datetime:xpath-date)
-                (typep b 'cl-xml-vocabularies/datetime:xpath-date))
-           (cl-xml-vocabularies/datetime:datetime-equal-p a b))
-          ((and (typep a 'cl-xml-vocabularies/datetime:xpath-time)
-                (typep b 'cl-xml-vocabularies/datetime:xpath-time))
-           (cl-xml-vocabularies/datetime:datetime-equal-p a b))
+          ;; dateTime, date, time: eq's instant, the implicit timezone
+          ;; placing a value without one (INSTANT-EQUAL-P)
+          ((instant-pair-p a b) (instant-equal-p a b))
           ;; Duration
           ((and (typep a 'cl-xml-vocabularies/datetime:xpath-duration)
                 (typep b 'cl-xml-vocabularies/datetime:xpath-duration))
@@ -682,7 +701,8 @@
   (if (or (and (rationalp a) (rationalp b))
           (and (typep a 'double-float) (typep b 'double-float))
           (and (typep a 'single-float) (typep b 'single-float)))
-      (+ a b)
+      ;; a sum past XN:*NUMERIC-DIGIT-LIMIT* is FOAR0002, as TM:+'s
+      (xn:within-digit-limit (+ a b))
       (multiple-value-bind (x y) (cl-xml-vocabularies/coercion-kernel:promote-operands a b)
         ;; a rational promoted past the range is INF: TM:+'s arms (internal record of 2026-12-08)
         (if (or (keywordp x) (keywordp y)) (tm:+ x y) (+ x y)))))
@@ -785,7 +805,8 @@
            (xn:infinite-p a) (xn:infinite-p b))
        (tm:+ a b))
       ;; Plain numbers — an overflow is ±INF (XN:WITH-HOST-FLOAT; internal record of 2026-12-09)
-      (t (xn:with-host-float (+ a b))))))
+      ;; and past XN:*NUMERIC-DIGIT-LIMIT* FOAR0002, as TM:+'s
+      (t (xn:within-digit-limit (xn:with-host-float (+ a b)))))))
 
 ;; Added 2026-10-04 (numeric-result-types census).
 (defun %decimal-sum (decimal result)
@@ -818,7 +839,8 @@
       ;; typed-math:/ would wrap as xpath-decimal per XPath F&O
       ;; op:numeric-divide(xs:integer, xs:integer) → xs:decimal,
       ;; but fn:sum of integers is spec'd as xs:integer.
-      (return-from fn:|sum| (cl:/ (* n (+ a b)) 2))))
+      ;; A sum past XN:*NUMERIC-DIGIT-LIMIT* is FOAR0002, as TM:+'s.
+      (return-from fn:|sum| (xn:within-digit-limit (cl:/ (* n (+ a b)) 2)))))
   (let ((s (atomize-to-sequence seq)))
     (cond
       ((null s) zero)
@@ -839,7 +861,9 @@
       ;; takes the fold.
       ((every #'integerp s)
        (let ((total 0))
-         (dolist (v s total)
+         ;; judged once, at the end: a running total passes the
+         ;; operands' digits by at most the count's own
+         (dolist (v s (xn:within-digit-limit total))
            (setf total (+ total (the integer v))))))
       ;; Multiple: promote and fold. %REQUIRE-SUM-INPUT rides the
       ;; promotion pass rather than adding a traversal of its own —
@@ -1080,6 +1104,22 @@
           winner
           original))))
 
+(defun %min-max-nan (originals kinds)
+  "fn:min/fn:max's answer when ORIGINALS (the sequence, untypedAtomic
+   already cast) holds a NaN, KINDS their numeric kinds in order: `the
+   value NaN is returned (as an xs:float or xs:double as appropriate)'.
+   The kernel's B.2 fold (CK:COMMON-PROMOTED-TYPE*) says which; when it
+   promoted nothing the NaN is the sequence's own, its type intact (an
+   m:myFloat NaN stays one; 2026-12-16, until when a fresh NaN was built
+   whatever the input's type)."
+  (multiple-value-bind (common promoted-p)
+      (cl-xml-vocabularies/coercion-kernel:common-promoted-type* kinds)
+    (cond ((not promoted-p)
+           (find-if (lambda (x) (xn:nan-p (xt:unwrap x))) originals))
+          ((eq common :float)
+           (xt:make-typed-value :type :float :value :nan))
+          (t xn:+nan+))))
+
 (defun xpath-min-max-impl (seq comparison-fn)
   "Common implementation for min/max with XPath type promotion rules.
    Returns the min or max value with correct result type."
@@ -1184,23 +1224,16 @@
           ;; appropriate)" — the kernel's B.2 fold over every numeric
           ;; kind says which (CK:COMMON-PROMOTED-TYPE*, 2026-09-10; this
           ;; used to be a rank integer kept beside the table).
-          (if (eq (cl-xml-vocabularies/coercion-kernel:common-promoted-type*
-                   (reverse numeric-kinds))
-                  :float)
-              (xt:make-typed-value :type :float :value :nan)
-              xn:+nan+)))
-      ;; Duration comparison — use total-months + total-seconds for proper ordering
+          ;; With nothing promoted, the sequence's own NaN (%MIN-MAX-NAN).
+          (%min-max-nan s (reverse numeric-kinds))))
+      ;; Durations: the one order of durations, lt's (DT:DURATION-ORDER).
+      ;; Until 2026-12-15 this arm weighed a month as 2629800 seconds, which
+      ;; agrees with lt only because 3.1 admits one subtype at a time.
       (when has-duration
         (return-from xpath-min-max-impl
           (reduce (lambda (a b)
-                    (let ((ma (cl-xml-vocabularies/datetime:duration-total-months a))
-                          (mb (cl-xml-vocabularies/datetime:duration-total-months b))
-                          (sa (cl-xml-vocabularies/datetime:duration-total-seconds a))
-                          (sb (cl-xml-vocabularies/datetime:duration-total-seconds b)))
-                      (if (funcall comparison-fn
-                                   (+ (* ma 2629800) sa)   ; ~months in seconds
-                                   (+ (* mb 2629800) sb))
-                          a b)))
+                    (if (funcall comparison-fn (cl-xml-vocabularies/datetime:duration-order a b) 0)
+                        a b))
                   promoted)))
       ;; Binary (hexBinary / base64Binary) comparison — F&O
       ;; octet-sequence order (gap-31's ordering half). The cross-kind
@@ -1216,31 +1249,14 @@
                           (if a-lt-b a b)
                           (if a-lt-b b a))))
                   promoted)))
-      ;; DateTime comparison
-      (when has-datetime
+      ;; dateTime, date, time (one type: the check above refuses a mix): lt's
+      ;; instant, the implicit timezone placing a value without one
+      ;; (INSTANT-LESS-P). Until 2026-12-15 three arms read an absent
+      ;; timezone as Z (DT:DATETIME-TOTAL-SECONDS and its siblings).
+      (when (or has-datetime has-date has-time)
         (return-from xpath-min-max-impl
           (reduce (lambda (a b)
-                    (if (funcall comparison-fn
-                                 (cl-xml-vocabularies/datetime:datetime-total-seconds a)
-                                 (cl-xml-vocabularies/datetime:datetime-total-seconds b))
-                        a b))
-                  promoted)))
-      ;; Date comparison
-      (when has-date
-        (return-from xpath-min-max-impl
-          (reduce (lambda (a b)
-                    (if (funcall comparison-fn
-                                 (cl-xml-vocabularies/datetime:date-total-seconds a)
-                                 (cl-xml-vocabularies/datetime:date-total-seconds b))
-                        a b))
-                  promoted)))
-      ;; Time comparison
-      (when has-time
-        (return-from xpath-min-max-impl
-          (reduce (lambda (a b)
-                    (if (funcall comparison-fn
-                                 (cl-xml-vocabularies/datetime:time-total-seconds a)
-                                 (cl-xml-vocabularies/datetime:time-total-seconds b))
+                    (if (if (eq comparison-fn #'<) (instant-less-p a b) (instant-less-p b a))
                         a b))
                   promoted)))
       ;; Boolean comparison — op:boolean-less-than orders false < true
@@ -1276,9 +1292,14 @@
             ;; F&O 3.1 §14.4.3 @converted-winner's CONVERTED sequence: the winner converted to
             ;; the type every item reaches — B.2 by the kernel's fold —
             ;; and returned as it is inside one subtype chain.
-            (let ((common (cl-xml-vocabularies/coercion-kernel:common-promoted-type*
-                           (reverse numeric-kinds))))
-              (if (member common '(:float :double))
+            ;; Converted only when the fold took a rung (PROMOTED-P): a
+            ;; value of a schema type derived from xs:float has the kind
+            ;; :FLOAT, and the type alone made it plain xs:float here
+            ;; until 2026-12-16.
+            (multiple-value-bind (common promoted-p)
+                (cl-xml-vocabularies/coercion-kernel:common-promoted-type*
+                 (reverse numeric-kinds))
+              (if (and promoted-p (member common '(:float :double)))
                   (cl-xml-vocabularies/coercion-kernel:promote-to result common)
                   ;; No promotion: "an item from the converted sequence"
                   ;; is the ORIGINAL item, annotation intact (an xs:long
@@ -1371,9 +1392,9 @@
   ;; with double at double precision. One method for every numeric
   ;; pair since 2026-09-10; the six representation-specific methods it
   ;; replaced each spelled one cell of the same table.
-  (multiple-value-bind (x y) (cl-xml-vocabularies/coercion-kernel:compare-operands a b)
-    ;; promotion past the range is INF (internal record of 2026-12-08)
-    (if (or (keywordp x) (keywordp y)) (eq x y) (= x y))))
+  ;; The body is the kernel's one owner since internal record of 2026-12-15; the entries that
+  ;; can see an infinity's wrapper ask it before they reach this method.
+  (cl-xml-vocabularies/coercion-kernel:numeric-equal-p a b))
 
 ;; Strings — case-sensitive
 (defmethod xpath-deep-equal-dispatch ((a string) (b string)) (string= a b))
@@ -1399,26 +1420,44 @@
         ;; No timezone: apply implicit timezone (minutes east of UTC)
         (- secs (* (get-implicit-timezone-minutes) 60)))))
 
-(defun deep-equal-datetime-p (a b)
-  "Compare two datetime values for deep-equal.
-   When one has a timezone and the other doesn't, apply implicit timezone."
+(defun instant-equal-p (a b)
+  "Are the xs:dateTime, xs:date or xs:time values A and B (one type) the same
+   instant? THE ONE SAMENESS of the timeline, a value without a timezone placed
+   by the implicit timezone (DATETIME-TO-SECONDS-WITH-IMPLICIT-TZ). Asked by
+   eq and ne (EVAL's XPATH-EQUAL-P methods), fn:index-of and
+   fn:distinct-values (XPATH-VALUES-EQUAL), fn:deep-equal and SPARQL's `='.
+   Until 2026-12-15 every door but deep-equal read an absent timezone as Z
+   (DT:DATETIME-EQUAL-P), so at an implicit timezone of -05:00
+   xs:dateTime('2000-01-01T05:00:00Z') eq xs:dateTime('2000-01-01T00:00:00')
+   was false while subtraction answered PT0S."
   (= (datetime-to-seconds-with-implicit-tz a)
+     (datetime-to-seconds-with-implicit-tz b)))
+
+(defun instant-less-p (a b)
+  "Is the xs:dateTime, xs:date or xs:time value A before B (one type) on the
+   timeline? THE ONE ORDER of instants, by the reader INSTANT-EQUAL-P uses.
+   Asked by lt, le, gt and ge (EVAL's XPATH-LESS-P methods, so xsl:sort too),
+   fn:min and fn:max, and SPARQL's ordering; fn:compare and the sort family
+   reach the same reader through %COMPARE-ATOMIC-40. Until 2026-12-15 lt read
+   an absent timezone as Z (DT:DATETIME-LESS-P) and fn:min/max had a third
+   reading of their own (DT:DATETIME-TOTAL-SECONDS and its siblings)."
+  (< (datetime-to-seconds-with-implicit-tz a)
      (datetime-to-seconds-with-implicit-tz b)))
 
 (defmethod xpath-deep-equal-dispatch
     ((a cl-xml-vocabularies/datetime:xpath-datetime)
      (b cl-xml-vocabularies/datetime:xpath-datetime))
-  (deep-equal-datetime-p a b))
+  (instant-equal-p a b))
 
 (defmethod xpath-deep-equal-dispatch
     ((a cl-xml-vocabularies/datetime:xpath-date)
      (b cl-xml-vocabularies/datetime:xpath-date))
-  (deep-equal-datetime-p a b))
+  (instant-equal-p a b))
 
 (defmethod xpath-deep-equal-dispatch
     ((a cl-xml-vocabularies/datetime:xpath-time)
      (b cl-xml-vocabularies/datetime:xpath-time))
-  (deep-equal-datetime-p a b))
+  (instant-equal-p a b))
 
 ;; Duration. DATETIME-EQUAL-P was here until the review that built
 ;; this comment (2026-08-24, declared-domain-tables item 4) — it
@@ -1635,7 +1674,11 @@
            (if (and (stringp ux) (stringp uy))
                (deep-equal-strings-p ux uy)
                (ignore-errors
-                (if (and (xn:nan-p ux) (xn:nan-p uy)) t (xpath-deep-equal-dispatch ux uy))))
+                (cond ((and (xn:nan-p ux) (xn:nan-p uy)) t)
+                      ;; two numbers, the ITEMS to the one owner (internal record of 2026-12-15)
+                      ((cl-xml-vocabularies/coercion-kernel:numeric-pair-p ux uy)
+                       (cl-xml-vocabularies/coercion-kernel:numeric-equal-p x y))
+                      (t (xpath-deep-equal-dispatch ux uy)))))
            (or (not (deo-namespace-prefixes o))
                (not (and (xpath-qname-p ux) (xpath-qname-p uy)))
                (string= (xpath-qname-prefix ux) (xpath-qname-prefix uy)))
@@ -1663,61 +1706,30 @@
 ;; compare equal per the xs:anyAtomicType equality rules — so
 ;; map{1:x} and map{1.0e0:x} share the same key, even though CL
 ;; hash-tables keyed on #'equal would treat 1 ≠ 1.0d0.
+
 (defun same-map-key-p (a b)
-  "fn:deep-equal's map-key comparison. Consults XPATH-SPECIAL-EQ first
-   (Opus review of item 4, 2026-08-24): this was a FOURTH independent
-   hand-rolled equality dispatch, inside the very generic function
-   (XPATH-DEEP-EQUAL-DISPATCH's hash-table method, below) this
-   commit's other three fixes already touched. Before this,
-   `deep-equal(map{xs:QName('a'):1}, map{xs:QName('a'):1})` answered
-   FALSE while `map:contains` on the identical pair (routed through
-   CANONICAL-KEY, src/map/functions.lisp) answered TRUE -- the same
-   value giving two different answers to whether this is the same key,
-   depending which entry point asked. NOT a full fix: CANONICAL-KEY
-   itself still misses gYear/gDay/hexBinary/base64Binary (map:contains
-   is wrong for those too), scoped separately."
-  (let ((a (xt:unwrap a)) (b (xt:unwrap b)))
-    (multiple-value-bind (special matched) (xpath-special-eq a b)
-      (cond
-        (matched special)
-        ((and (numberp a) (numberp b)) (= a b))
-        ((and (stringp a) (stringp b)) (string= a b))
-        ;; date/time/dateTime by LEXICAL FORM, not the general
-        ;; dispatch. QT3's fn-deep-equal-maps-16 caught the difference
-        ;; the first cut of this fix missed: map-KEY identity for the
-        ;; timezone-bearing types is explicitly NOT the same rule as
-        ;; ordinary value equality (F&O op:same-key vs. eq) -- eq
-        ;; substitutes the IMPLICIT timezone when one side is absent,
-        ;; so `xs:dateTime('2014-...T11:31:12')` eq its own
-        ;; adjust-dateTime-to-timezone(., implicit-timezone()) is
-        ;; TRUE, but as map keys the spec requires them DISTINCT (a
-        ;; processor's implicit timezone must not change which map
-        ;; entries collide). Routing through XPATH-DEEP-EQUAL-DISPATCH
-        ;; -- correct for values -- silently applied the value rule to
-        ;; keys and answered TRUE where the QT3 corpus requires FALSE.
-        ;; Comparing canonical LEXICAL FORM (DATETIME-TO-STRING and
-        ;; friends, which print an absent timezone as absent) gets
-        ;; both halves right: two independently-built dates with the
-        ;; SAME lexical form now match (the original bug this whole
-        ;; fix exists for), and a dateTime differing only by implicit-
-        ;; timezone substitution does not (this test). Matches
-        ;; CANONICAL-KEY's same reasoning in src/map/functions.lisp,
-        ;; independently — item 28 already scopes unifying the two.
-        ((and (typep a 'cl-xml-vocabularies/datetime:xpath-datetime)
-              (typep b 'cl-xml-vocabularies/datetime:xpath-datetime))
-         (string= (cl-xml-vocabularies/datetime:datetime-to-string a)
-                  (cl-xml-vocabularies/datetime:datetime-to-string b)))
-        ((and (typep a 'cl-xml-vocabularies/datetime:xpath-date)
-              (typep b 'cl-xml-vocabularies/datetime:xpath-date))
-         (string= (cl-xml-vocabularies/datetime:date-to-string a)
-                  (cl-xml-vocabularies/datetime:date-to-string b)))
-        ((and (typep a 'cl-xml-vocabularies/datetime:xpath-time)
-              (typep b 'cl-xml-vocabularies/datetime:xpath-time))
-         (string= (cl-xml-vocabularies/datetime:time-to-string a)
-                  (cl-xml-vocabularies/datetime:time-to-string b)))
-        ;; Durations have no timezone, so the general dispatch's
-        ;; DURATION-EQUAL-P is exactly the map-key rule too.
-        (t (xpath-deep-equal-dispatch a b))))))
+  "fn:deep-equal's map-key comparison: the map layer's own same-key test
+   (XM:*MAP-KEY-TEST*, MAP:SAME-KEY-P over CANONICAL-KEY), the one
+   map:contains, map:get and fn:atomic-equal ask — op:same-key under 3.1,
+   fn:atomic-equal under 4.0 (spec:fn-31#func-same-key “op:same-key”:
+   `Unlike the eq operator, this comparison has no dependency on the
+   implicit timezone'; spec:fn-40#func-atomic-equal “fn:atomic-equal”).
+   The hook, not a call: this package loads below the map layer, which
+   installs it.
+
+   Until internal record of 2026-12-18 this was its own dispatch, the `FOURTH independent
+   hand-rolled equality dispatch' its docstring of 2026-08-24 named, and
+   the census found it apart from map:contains on 8 of 138 cells: a
+   dateTime, date or time compared by LEXICAL FORM, so 12:00:00Z and
+   13:00:00+01:00 — one instant, both with a timezone, the same key by
+   op:same-key's `Both $k1 and $k2 have a timezone' and fn:deep-equal —
+   were two keys; and a Gregorian value fell to the value dispatch, which
+   places a timezone-less one under the implicit timezone, so
+   xs:gYear('2008') and xs:gYear('2008Z') were one key where `Neither has a
+   timezone / Both have' makes them two. CANONICAL-KEY answered all of
+   them as op:same-key does (QT3 fn-deep-equal-maps-16's case among them:
+   a value and its implicit-timezone adjustment are two keys)."
+  (funcall xm:*map-key-test* a b))
 
 (defun find-map-entry (map key)
   "Return (values val present-p) for any key in MAP that is same-key as KEY."
@@ -2191,6 +2203,7 @@
       (when (and (atomic-p (xt:unwrap x)) (atomic-p (xt:unwrap y)))
         (return-from deep-equal-item-step (deep-equal-atomics-40-p x y)))))
   (let ((strength *deep-equal-collation-strength*)
+        (x-item x) (y-item y)
         ;; unwrapped FIRST, as XPATH-DEEP-EQUAL-ITEM does: a boolean of a
         ;; user type or of a complex type's simple content arrives
         ;; wrapped, and normalizing before unwrapping left it :TRUE
@@ -2200,6 +2213,9 @@
     (cond
       ;; NaN = NaN in deep-equal
       ((and (xn:nan-p x) (xn:nan-p y)) t)
+      ;; two numbers, the ITEMS to the one owner (internal record of 2026-12-15)
+      ((cl-xml-vocabularies/coercion-kernel:numeric-pair-p x y)
+       (cl-xml-vocabularies/coercion-kernel:numeric-equal-p x-item y-item))
       ;; Nodes — F&O 3.1 §14.2.3's structural rules (DEEP-EQUAL-NODES-P);
       ;; a node against a non-node is false by the same section.
       ((and (cl-xml-vocabularies/dom:node-p x) (cl-xml-vocabularies/dom:node-p y)) (deep-equal-nodes-p x y))
@@ -2211,13 +2227,18 @@
       (t (xpath-deep-equal-dispatch x y)))))
 
 (defun xpath-deep-equal-item (a b)
-  "Deep-equal comparison for single items. Case-sensitive for strings."
-  (let* ((a (normalize-xpath-boolean (xt:unwrap a)))
+  "Deep-equal comparison for single items. Case-sensitive for strings.
+   Two numbers go to CK:NUMERIC-EQUAL-P AS SUPPLIED, before unwrapping
+   (internal record of 2026-12-15: an xs:float infinity is typed only by its wrapper)."
+  (let* ((a-item a) (b-item b)
+         (a (normalize-xpath-boolean (xt:unwrap a)))
          (b (normalize-xpath-boolean (xt:unwrap b))))
-    ;; NaN = NaN under deep-equal (but NaN ≠ NaN under =)
-    (if (and (xn:nan-p a) (xn:nan-p b))
-        t
-        (xpath-deep-equal-dispatch a b))))
+    (cond
+      ;; NaN = NaN under deep-equal (but NaN ≠ NaN under =)
+      ((and (xn:nan-p a) (xn:nan-p b)) t)
+      ((cl-xml-vocabularies/coercion-kernel:numeric-pair-p a b)
+       (cl-xml-vocabularies/coercion-kernel:numeric-equal-p a-item b-item))
+      (t (xpath-deep-equal-dispatch a b)))))
 
 (defun as-deep-equal-sequence (x)
   "Coerce X to an item list for fn:deep-equal.
@@ -2402,11 +2423,13 @@
        (grouping-key-buckets (cl-xml-vocabularies/xnum:xpath-decimal-value k)))
       ;; NaN is equal to itself under deep-equal, whatever its type
       ((cl-xml-vocabularies/xnum:nan-p k) (one :nan))
-      ((member k '(:+inf :-inf)) (one k))
-      ;; Numbers: the double and the float rounding — B.2 decides any pair
-      ;; at one of them, so every eq pair shares a bucket; deep-equal then
-      ;; separates what the buckets cannot.
-      ((realp k) (values (grouping-number-buckets k) nil))
+      ;; Numbers, an infinity among them: the double and the float rounding
+      ;; — B.2 decides any pair at one of them, so every eq pair shares a
+      ;; bucket; deep-equal then separates what the buckets cannot. An
+      ;; infinity had a bucket of its own until internal record of 2026-12-15, which no
+      ;; decimal past the range could share although B.1 makes it equal.
+      ((cl-xml-vocabularies/coercion-kernel:numeric-value-p k)
+       (values (grouping-number-buckets k) nil))
       ((member k '(:true :false)) (one (cons :bool k)))
       ((xpath-qname-p k)
        (one (list :qname (xpath-qname-namespace k) (xpath-qname-local-name k))))
@@ -2429,8 +2452,16 @@
        (one (list :duration
                   (cl-xml-vocabularies/datetime:duration-total-months k)
                   (cl-xml-vocabularies/datetime:duration-total-seconds k))))
+      ;; The binary type stays in the bucket under 3.1, where a hexBinary and
+      ;; a base64Binary are never deep-equal; under 4.0 they are, by octets
+      ;; (%BINARY-PAIR-P). Until 2026-12-15 one bucket for both put
+      ;; xs:hexBinary('00') and xs:base64Binary('AA==') in one 3.1 group.
       ((or (xt:hex-binary-p k) (xt:base64-binary-p k))
-       (one (cons :octets (coerce (xt:binary-octets k) 'list))))
+       (one (list* :octets
+                   (cond ((eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0) :binary)
+                         ((xt:hex-binary-p k) :hex)
+                         (t :b64))
+                   (coerce (xt:binary-octets k) 'list))))
       (t (one k)))))
 
 (defun grouping-keys-equivalent-p (a b)
@@ -3130,8 +3161,10 @@
    otherwise position-wise via sort-key-item-less-p."
   (cond ((null as) (not (null bs)))
         ((null bs) nil)
-        (t (let ((a (xt:unwrap (car as)))
-                 (b (xt:unwrap (car bs))))
+        ;; the keys as supplied: an xs:float infinity is a float only by
+        ;; its wrapper (CK:NUMERIC-LESS-P)
+        (t (let ((a (car as))
+                 (b (car bs)))
              (cond ((sort-key-item-less-p a b strength) t)
                    ((sort-key-item-less-p b a strength) nil)
                    (t (sort-key-less-p (cdr as) (cdr bs) strength)))))))
@@ -3190,109 +3223,74 @@
                               ;; types against each other (afl-fl C5)
                               cl-xml-vocabularies/coercion-kernel:*language-version*)))))
 
-(defun temporal-instant-less-p (a b)
-  "(values A-BEFORE-B T) when the atomic values A and B are both
-   xs:dateTime, both xs:date or both xs:time — the temporal families XPath
-   3.1 appendix B.2 orders (op:dateTime-less-than, op:date-less-than,
-   op:time-less-than) — compared by their instants with the implicit
-   timezone (DATETIME-TO-SECONDS-WITH-IMPLICIT-TZ, what `lt' asks); else
-   (values NIL NIL). F&O 3.1 §9.4.8 op:time-less-than compares the times
-   as dateTimes on the reference date 1972-12-31, so 02:00:00+13:00 is
-   before 12:00:00 — the previous day's 13:00:00Z.
+(defun atomic-key-less-p (a b)
+  "Is the atomic sort key A before B? THE ONE ORDER of two keys that are not
+   both numbers nor both strings — those two keep their own arm in every door
+   (B.2 promotion; the collation in force) — asked by fn:sort, array:sort,
+   fn:sort-by, fn:highest and fn:lowest (SORT-KEY-ITEM-LESS-P) and by XQuery's
+   order by (XQUERY::ORDER-LESS-P).
 
-   The one reading for the two orderings that had none: a FLWOR's order by
-   (XQUERY::ORDER-LESS-P) and fn:sort / array:sort's keys
-   (SORT-KEY-ITEM-LESS-P). Until 2026-10-08 both fell back to comparing the
-   values' strings, so `order by' put 12:00:00 before 02:00:00+13:00 and
-   2000-01-01T12:00:00 before 2000-01-01T02:00:00+13:00 (internal record of 2026-10-26 S12, QT4
-   cbcl-duplicate-values-007)."
-  (let ((fa (sort-key-b2-family a))
-        (fb (sort-key-b2-family b)))
-    (if (and fa (eq fa fb) (member fa '(:datetime :date :time)))
-        (values (< (datetime-to-seconds-with-implicit-tz (xt:unwrap a))
-                   (datetime-to-seconds-with-implicit-tz (xt:unwrap b)))
-                t)
-        (values nil nil))))
+   Two keys of ONE family fn:compare orders (%COMPARE-FAMILY: boolean,
+   binary, duration, each date/time type, QName) are ordered by fn:compare's
+   own engine, %COMPARE-ATOMIC-40, which the 4.0 `lt' operator asks too
+   (EVAL::%SPECIAL-ORDER), and whose duration arm is the 3.1 `lt''s
+   (DT:DURATION-ORDER) — when the pair is ordered at all: under 3.1 only if
+   B.2 orders it (SORT-KEYS-COMPARABLE-P), as spec:fn-31#func-sort “fn:sort”
+   requires (`If the set of computed sort keys contains values that are not
+   comparable using the lt operator then the sort operation will fail with a
+   type error'); under 4.0 every pair of one family (spec:xpath-40#id-value-comparisons “Value Comparisons”:
+   `An ordering is now defined for all data types'). A date, time or
+   dateTime is placed by DATETIME-TO-SECONDS-WITH-IMPLICIT-TZ there, the
+   instant reader this function does not own.
 
-(defun %sort-key-order-40 (a b)
-  "(values A-BEFORE-B T) when, under a 4.0 host, the atomic sort keys A and
-   B are of one family fn:compare orders (%COMPARE-FAMILY) — answered by
-   fn:compare's own engine, %COMPARE-ATOMIC-40, as the 4.0 `lt' operator
-   answers it (EVAL::%SPECIAL-ORDER); else (values NIL NIL).
-   spec:fn-40#func-sort-by “fn:sort-by” compares two keys by op:simple-compare, `if ($k1 eq
-   $k2) then 0 else if ($k2 lt $k2) then -1 else +1' for any pair that is
-   not two strings or two numbers, and spec:xpath-40#id-value-comparisons “Value Comparisons”
-   says `An ordering is now defined for all data types' (Issue 2216 PR
-   2256): so two xs:gYear keys are ordered by their starting instants, two
-   xs:QName keys by namespace URI then local name. Until 2026-10-28 the
-   sort read only XPath 3.1's B.2 table, so fn:sort, fn:highest and
-   fn:lowest refused a pair the 4.0 `lt' ordered (QT4 highest-120,
-   lowest-120; internal record of 2026-10-28 S7). Two keys of different families stay
-   XPTY0004."
-  (let ((family (and (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
-                     (%compare-family a))))
-    (if (and family (eq family (%compare-family b)))
-        (values (minusp (%compare-atomic-40 a b family)) t)
-        (values nil nil))))
+   A pair B.2 orders whose family cannot be named (SORT-KEY-B2-FAMILY's
+   NIL) keeps the string order it always had. Any other pair is XPTY0004.
+
+   Until 2026-12-15 the sort family ordered two durations by their canonical
+   strings (PT10H before PT9H, P1Y before P2M) and order by ordered every type
+   without an arm by its PRINTED form — durations, the 4.0 Gregorian types
+   and, silently, the 3.1 QName and Gregorian keys `gt' refuses. This
+   replaced TEMPORAL-INSTANT-LESS-P (dates and times, both doors) and
+   %SORT-KEY-ORDER-40 (4.0, the sort family)."
+  (let ((family (%compare-family a)))
+    (cond ((and family
+                (not (member family '(:string :numeric)))
+                (eq family (%compare-family b))
+                (or (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
+                    (sort-keys-comparable-p a b)))
+           (minusp (%compare-atomic-40 a b family)))
+          ((sort-keys-comparable-p a b)
+           (string< (to-xpath-string a) (to-xpath-string b)))
+          (t (coded-error "err:XPTY0004 — sort keys ~A and ~A are not comparable ~
+                     using the lt operator (F&O §14.1.2)"
+                    (xt:xpath-type-of a) (xt:xpath-type-of b))))))
 
 (defun sort-key-item-less-p (a b strength)
-  "Less-than on two atomic sort-key items. NaN treated as least element
-   per XPath spec. String comparison honors STRENGTH if given."
-  (cond
-    ;; NaN sorts as least element (distinct from other NaNs of same type)
-    ((xn:nan-p a) (not (xn:nan-p b)))
-    ((xn:nan-p b) nil)
-    ;; `lt` on a mixed numeric pair is B.2 by the kernel's table, the
-    ;; same promotion the eq-family and the operators use (2026-09-10).
-    ((and (numberp a) (numberp b))
-     (multiple-value-bind (x y) (cl-xml-vocabularies/coercion-kernel:compare-operands a b)
-       ;; promotion past the range is INF, which XNUM< orders (internal record of 2026-12-08)
-       (if (or (keywordp x) (keywordp y)) (xn:xnum< x y) (< x y))))
-    ((and (stringp a) (stringp b))
-     (if strength
-         (minusp (cl-xml-vocabularies/collation:collation-compare
-                   a b :strength strength))
-         (string< a b)))
-    ;; xs:hexBinary / xs:base64Binary order by OCTET SEQUENCE, and the
-    ;; TO-XPATH-STRING fallback below is NOT equivalent to that.
-    ;;
-    ;; For hexBinary it happens to agree, which is why this went unseen:
-    ;; the canonical lexical form is fixed-width uppercase hex, and its
-    ;; digits ascend by codepoint (0-9 at 48-57, then A-F at 65-70), so
-    ;; lexicographic string order coincides with octet order.
-    ;;
-    ;; For base64Binary it does NOT agree, because the base64 alphabet
-    ;; is not order-preserving: '/' encodes the value 63 but sits at
-    ;; codepoint 47, BELOW 'A' which encodes 0 at codepoint 65. Measured
-    ;; 2026-08-26: sort((xs:base64Binary('/A=='), xs:base64Binary('AA==')))
-    ;; returned ("/A==" "AA==") -- the octet-252 value ordered before the
-    ;; octet-0 one. Same defect shape as the operator half this arc fixed,
-    ;; in a function that derives its order from a different place.
-    ((and (xt:hex-binary-p a) (xt:hex-binary-p b))
-     (binary-octets-less-p (xt:binary-octets a) (xt:binary-octets b)))
-    ((and (xt:base64-binary-p a) (xt:base64-binary-p b))
-     (binary-octets-less-p (xt:binary-octets a) (xt:binary-octets b)))
-    ;; two dateTimes, dates or times: by instant, not by string
-    ((nth-value 1 (temporal-instant-less-p a b)) (values (temporal-instant-less-p a b)))
-    ;; THE FALLBACK IS GUARDED BY B.2 NOW, and until 2026-08-31 it was
-    ;; not: an unguarded `compare by string representation' silently
-    ;; ORDERED pairs the specification leaves unordered, so
-    ;; `fn:sort((1, \"a\"))' answered (1 \"a\") and
-    ;; `array:sort([\"one\",\"two\",\"three\",(0),(2,3)])' answered
-    ;; #(0 (2 3) \"one\" \"three\" \"two\"). F&O §14.1.2 makes that a type
-    ;; error, and Saxon HE 12.9 agrees on all six QT3 cases.
-    ;;
-    ;; The string comparison is KEPT for pairs B.2 does order, so no
-    ;; existing ordering moves — this arm only adds a refusal. (Those
-    ;; pairs are the same-family ones the explicit arms above do not
-    ;; already claim: two dates, two durations of a kind, two anyURIs.)
-    ((sort-keys-comparable-p a b)
-     (string< (to-xpath-string a) (to-xpath-string b)))
-    ;; a pair B.2 leaves unordered that the 4.0 `lt' orders (2026-10-28)
-    ((nth-value 1 (%sort-key-order-40 a b)) (values (%sort-key-order-40 a b)))
-    (t (coded-error "err:XPTY0004 — sort keys ~A and ~A are not comparable ~
-               using the lt operator (F&O §14.1.2)"
-              (xt:xpath-type-of a) (xt:xpath-type-of b)))))
+  "Less-than on two atomic sort-key items A and B, as supplied (wrapped or
+   bare). NaN treated as least element per XPath spec. String comparison
+   honors STRENGTH if given."
+  (let ((ua (xt:unwrap a)) (ub (xt:unwrap b)))
+    (cond
+      ;; NaN sorts as least element (distinct from other NaNs of same type)
+      ((xn:nan-p ua) (not (xn:nan-p ub)))
+      ((xn:nan-p ub) nil)
+      ;; `lt' on a numeric pair, infinities included: the kernel's, with
+      ;; the ITEMS, so xs:float('INF') meets 10^39 as a float (B.2)
+      ((cl-xml-vocabularies/coercion-kernel:numeric-pair-p a b)
+       (cl-xml-vocabularies/coercion-kernel:numeric-less-p a b))
+      ((and (stringp ua) (stringp ub))
+       (if strength
+           (minusp (cl-xml-vocabularies/collation:collation-compare
+                     ua ub :strength strength))
+           (string< ua ub)))
+      ;; Every other pair: the one order (ATOMIC-KEY-LESS-P), order by's too —
+      ;; binaries by octets (base64's alphabet is not order-preserving, so its
+      ;; string order put the octet-252 value first, 2026-08-26), instants by
+      ;; instant, durations by months then seconds (their strings put PT10H
+      ;; first until 2026-12-15), and XPTY0004 for a pair `lt' refuses (an
+      ;; unguarded string fallback ordered `fn:sort((1, \"a\"))' until
+      ;; 2026-08-31; Saxon HE 12.9 agrees on all six QT3 cases).
+      (t (atomic-key-less-p ua ub)))))
 
 (defun fn:|unordered| (seq)
   "fn:unordered($sourceSeq as item()*) => item()*  The identity

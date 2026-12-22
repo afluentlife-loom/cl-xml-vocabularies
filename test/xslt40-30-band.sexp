@@ -13,8 +13,8 @@
    :reason "clean")
   ("import" :fail nil :skip 0
    :reason "clean")
-  ("include" :fail ("include-0904a" "include-0905a") :skip 0
-   :reason "2 failing when booked (2026-12-01, the x86-64 Intel Mac, play/intel-fwc: base 92b92ab4 + internal record of 2026-12-01 S2): 2 an error the case expects is not raised; at XSLT 3.0 (internal record of 2026-11-29, internal record of 2026-12-01): include-0904a expected error XTSE0630, transform succeeded [gap diamond-include-40-rule-at-30]; include-0905a expected error XTSE0630, transform succeeded [gap diamond-include-40-rule-at-30]")
+  ("include" :fail nil :skip 0
+   :reason "clean")
   ("variable" :fail ("variable-4901a") :skip 0
    :reason "1 failing when booked (2026-12-01, the x86-64 Intel Mac, play/intel-fwc: base 92b92ab4 + internal record of 2026-12-01 S2): 1 another error raised; at XSLT 3.0 (internal record of 2026-11-29, internal record of 2026-12-01): variable-4901a expected error XTDE0640, got: XPST0008 — $v is not in scope within its own declaration (XSLT 3.0 §9.9)  [greedy: none of expected in {XPST00 [spec-correct global-self-reference-xpst0008]")
   ("higher-order-functions" :fail nil :skip 0

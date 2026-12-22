@@ -1,0 +1,106 @@
+# data/landing-events.rnc — a batch's LANDING EVENT LOG (internal record of 2026-12-16 S2).
+#
+# One document per batch, the batch the orchestrator's gate name (iNNN):
+# LEDGER-DIR/landing-events/BATCH.xml, beside the gate ledger and
+# gate-measures.tsv, outside git (a measured file in the tree would itself be
+# a merge conflict, internal record of 2026-12-16). tools/landing-machine.lisp writes it, one
+# <event> per transition data/landing-machine.scxml took, in order; it
+# refuses to write an event the machine does not enable, and replays the log
+# through the machine before each step, so FROM and TO are the machine's.
+#
+# Every event says WHEN (at, UTC), WHO sent it (by), WHERE the batch was and
+# went (from, to: the chart's state ids), and WHAT it was taken on: the
+# commits, the gate's ledger row, the land-time shard's result, the ref
+# moved, a refusal's words and the red suites. Which evidence each event
+# carries is this grammar's, by the event's name.
+default namespace = "urn:cl-xml-vocabularies:landing-events"
+
+start = landing
+
+landing =
+  element landing {
+    ## the batch: the orchestrator's gate name
+    attribute batch { text },
+    ## the chart that took the transitions, from the repository root
+    attribute chart { text },
+    event*
+  }
+
+state = "building" | "merged" | "gated" | "sharded" | "waiting" | "refused" | "landed"
+
+common =
+  ## 1, 2, ... in the order taken
+  attribute n { xsd:positiveInteger },
+  attribute at { xsd:dateTime },
+  ## tools/land.sh, a worker's name, a person
+  attribute by { text },
+  attribute from { state },
+  attribute to { state }
+
+event =
+  element event { common, attribute name { "merge" }, commit-x, commit-main, branch }
+  | element event { common, attribute name { "gate.green" }, commit-x, gate }
+  | element event { common, attribute name { "shard.green" }, commit-x, shard }
+  | element event { common, attribute name { "lease.held" }, commit-x, reason }
+  | element event { common, attribute name { "land" }, commit-x, ref }
+  | element event {
+      common,
+      attribute name { xsd:string { pattern = "refuse\.[a-z][a-z0-9-]*" } },
+      commit-x?, reason, gate?, shard?, ref?
+    }
+  | element event { common, attribute name { "worker.red" }, commit-x?, red+, reason? }
+  | element event { common, attribute name { "repair" }, commit-x?, reason }
+
+sha = xsd:string { pattern = "[0-9a-f]{7,40}" }
+
+commit-x = element commit { attribute role { "x" }, attribute sha { sha } }
+commit-main = element commit { attribute role { "main" }, attribute sha { sha } }
+branch = element branch { attribute name { text } }
+
+## the ledger row the gate decision was taken on: the gate's name, the
+## commit the row is for (X, or G for a gate-inert acceptance), its status
+## and qt3 columns, the ledger file; HOW it covers X (row: a row for X;
+## inert: G's row, every change gate-inert; targeted: G's row and the
+## targeted re-gate's LABELS GREEN on X)
+gate =
+  element gate {
+    attribute name { text },
+    attribute sha { sha },
+    attribute result { "GREEN" | "RED" | "INCOMPLETE" | "UNSTATED" | "MOVED" | "DIRTY" | text },
+    attribute qt3 { text }?,
+    attribute ledger { text },
+    attribute covers { "row" | "inert" | "targeted" }?,
+    attribute labels { text }?
+  }
+
+## the land-time shard: its verdict, the commit it named (X, or X' when it
+## fixed formatting), the results stream it kept, and the red suites
+shard =
+  element shard {
+    attribute result { "GREEN" | "RED" },
+    attribute sha { sha }?,
+    attribute fixed { xsd:boolean }?,
+    attribute results { text }?,
+    red*
+  }
+
+## the ref moved (or found moved): its name, the commit expected, the commit
+## it holds after, the seconds the lease was held
+ref =
+  element ref {
+    attribute name { text },
+    attribute expected { sha },
+    attribute now { sha }?,
+    attribute lease-seconds { xsd:nonNegativeInteger }?
+  }
+
+## a red suite (a gate label) or cell; its class (internal record of 2026-12-16's D R C P W F H)
+## when the sender knows it, else the measure's by label
+red =
+  element red {
+    attribute suite { text },
+    attribute class { "D" | "R" | "C" | "P" | "W" | "F" | "H" }?
+  }
+
+## a refusal's or a repair's words, verbatim
+reason = element reason { text }

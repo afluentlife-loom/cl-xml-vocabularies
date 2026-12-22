@@ -130,6 +130,8 @@
 
 (setf xm:*map-key-hash* 'same-key-hash)
 
+(setf xm:*map-key-canonical* 'canonical-key)
+
 (defun make-xpath-map ()
   "A fresh, empty map BUILDER under the same-key test (the XDM map
    protocol's MAKE-MAP-BUILDER, kept under this name for its callers):

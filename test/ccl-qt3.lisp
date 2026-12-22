@@ -29,6 +29,11 @@
 ;;;; the gate's), and a bounded list of booked differences (*BOOKINGS*, each with its cause).
 ;;;; QT3's labels use none of the three.
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "../tools/load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:ccl-qt3-tests
   (:use #:cl)
   (:export #:run #:run-full #:compare-sets #:run-label #:*suite* #:*bookings*))
@@ -87,18 +92,20 @@
          (base (namestring (symbol-value (find-symbol "*QT3-BASE-PATH*" "CL-XML-VOCABULARIES/TEST"))))
          (started (get-internal-real-time))
          (process (uiop:launch-program
-                   (list* "/usr/bin/env"
-                         (format nil "CL_SOURCE_REGISTRY=~a" registry)
-                         (format nil "ASDF_OUTPUT_TRANSLATIONS=~a" translations)
-                         (format nil "CCL_QT3_ROOT=~a" root)
-                         (format nil "CCL_QT3_DIRECTORIES=~{~a~^~%~}" dirs)
-                         (format nil "CCL_QT3_BASE=~a" base)
-                         (format nil "CCL_QT3_SETS=~{~a~^~%~}" sets)
-                         (format nil "CCL_QT3_SETS_FILE=~a" (getf *suite* :file))
-                         (format nil "CCL_QT3_SETS_PACKAGE=~a" (getf *suite* :package))
-                         (format nil "CCL_XSLT30_ROOT=~a" (xslt30-root))
-                         (append (or launch (list ccl "-Z" *thread-stack* "-n" "-b" "-l"))
-                                 (list (namestring (merge-pathnames "test/ccl-qt3-child.lisp" root)))))
+                   (append (or launch (list ccl "-Z" *thread-stack* "-n" "-b" "-l"))
+                           (list (namestring (merge-pathnames "test/ccl-qt3-child.lisp" root))))
+                   ;; the child's variables put in its environment here, not
+                   ;; by env(1) (internal record of 2026-12-15)
+                   :environment (harness-os:environment-with
+                                 (list (format nil "CL_SOURCE_REGISTRY=~a" registry)
+                                       (format nil "ASDF_OUTPUT_TRANSLATIONS=~a" translations)
+                                       (format nil "CCL_QT3_ROOT=~a" root)
+                                       (format nil "CCL_QT3_DIRECTORIES=~{~a~^~%~}" dirs)
+                                       (format nil "CCL_QT3_BASE=~a" base)
+                                       (format nil "CCL_QT3_SETS=~{~a~^~%~}" sets)
+                                       (format nil "CCL_QT3_SETS_FILE=~a" (getf *suite* :file))
+                                       (format nil "CCL_QT3_SETS_PACKAGE=~a" (getf *suite* :package))
+                                       (format nil "CCL_XSLT30_ROOT=~a" (xslt30-root))))
                    :input nil :output log :error-output :output :if-output-exists :supersede)))
     (loop while (and (uiop:process-alive-p process)
                      (< (- (get-internal-real-time) started) (* *child-seconds* internal-time-units-per-second)))

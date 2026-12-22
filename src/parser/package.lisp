@@ -124,6 +124,9 @@
    ;; The XSLT pattern reading of an abbreviated document-node() step
    ;; (XSLT 3.0 §5.5.3) — bound by the pattern compiler.
    #:*abbreviated-document-node-axis*
+   ;; …and the steps a union node test wrote, for a pattern's default
+   ;; priority — bound by the pattern compiler.
+   #:*union-node-test-steps*
    ;; Source views — the token stream with character extents, for a
    ;; code-view over the XPath inside match=/select=.
    #:xpath-tokens

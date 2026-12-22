@@ -1,0 +1,601 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Every RFC section the source of cl-xml-vocabularies/net-http3 cites, as a link to its text: written by
+     Q1's CHECK-CITATIONS (quic/test/q1.lisp), which follows every href. Do not edit. -->
+<citations xmlns:xlink="http://www.w3.org/1999/xlink">
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-3.1'])" xlink:title="RFC 9114 §3.1 Discovering an HTTP/3 Endpoint"
+            file="src/client.lisp" line="2" rfc="9114" section="3.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-3.1'])" xlink:title="RFC 9114 §3.1 Discovering an HTTP/3 Endpoint"
+            file="src/client.lisp" line="15" rfc="9114" section="3.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4.2'])" xlink:title="RFC 9114 §7.2.4.2 Initialization"
+            file="src/client.lisp" line="16" rfc="9114" section="7.2.4.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9114 §4.1 HTTP Message Framing"
+            file="src/client.lisp" line="36" rfc="9114" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9000.xml#xpointer(//section[@pn='section-4.6'])" xlink:title="RFC 9000 §4.6 Controlling Concurrency"
+            file="src/client.lisp" line="37" rfc="9000" section="4.6" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/client.lisp" line="38" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.2.2'])" xlink:title="RFC 9114 §4.2.2 Header Size Constraints"
+            file="src/client.lisp" line="40" rfc="9114" section="4.2.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/client.lisp" line="47" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.2.2'])" xlink:title="RFC 9114 §4.2.2 Header Size Constraints"
+            file="src/client.lisp" line="50" rfc="9114" section="4.2.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1.1'])" xlink:title="RFC 9114 §4.1.1 Request Cancellation and Rejection"
+            file="src/client.lisp" line="72" rfc="9114" section="4.1.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9218 §7.2 HTTP/3 PRIORITY_UPDATE Frame"
+            file="src/client.lisp" line="128" rfc="9218" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9218 §5 The Priority HTTP Header Field"
+            file="src/client.lisp" line="128" rfc="9218" section="5" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7'])" xlink:title="RFC 9218 §7 The PRIORITY_UPDATE Frame"
+            file="src/client.lisp" line="129" rfc="9218" section="7" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/client.lisp" line="140" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.3'])" xlink:title="RFC 9114 §5.3 Immediate Application Closure"
+            file="src/client.lisp" line="141" rfc="9114" section="5.3" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9114 §4.2 HTTP Fields"
+            file="src/fields.lisp" line="2" rfc="9114" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.3'])" xlink:title="RFC 9114 §4.3 HTTP Control Data"
+            file="src/fields.lisp" line="2" rfc="9114" section="4.3" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.3'])" xlink:title="RFC 9114 §4.3 HTTP Control Data"
+            file="src/fields.lisp" line="8" rfc="9114" section="4.3" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9114 §4.1.2 Malformed Requests and Responses"
+            file="src/fields.lisp" line="14" rfc="9114" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9114 §4.2 HTTP Fields"
+            file="src/fields.lisp" line="14" rfc="9114" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.3'])" xlink:title="RFC 9114 §4.3 HTTP Control Data"
+            file="src/fields.lisp" line="15" rfc="9114" section="4.3" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.3.1'])" xlink:title="RFC 9114 §4.3.1 Request Pseudo-Header Fields"
+            file="src/fields.lisp" line="17" rfc="9114" section="4.3.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.3.2'])" xlink:title="RFC 9114 §4.3.2 Response Pseudo-Header Fields"
+            file="src/fields.lisp" line="19" rfc="9114" section="4.3.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.3.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9114 §4.2 HTTP Fields"
+            file="src/fields.lisp" line="63" rfc="9114" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9114 §4.2 HTTP Fields"
+            file="src/fields.lisp" line="65" rfc="9114" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.3.1'])" xlink:title="RFC 9114 §4.3.1 Request Pseudo-Header Fields"
+            file="src/fields.lisp" line="65" rfc="9114" section="4.3.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.3.1'])" xlink:title="RFC 9114 §4.3.1 Request Pseudo-Header Fields"
+            file="src/fields.lisp" line="74" rfc="9114" section="4.3.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.3.2'])" xlink:title="RFC 9114 §4.3.2 Response Pseudo-Header Fields"
+            file="src/fields.lisp" line="82" rfc="9114" section="4.3.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.3.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.2.1'])" xlink:title="RFC 9114 §4.2.1 Field Compression"
+            file="src/fields.lisp" line="89" rfc="9114" section="4.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.3.1'])" xlink:title="RFC 9114 §4.3.1 Request Pseudo-Header Fields"
+            file="src/fields.lisp" line="100" rfc="9114" section="4.3.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.3.2'])" xlink:title="RFC 9114 §4.3.2 Response Pseudo-Header Fields"
+            file="src/fields.lisp" line="110" rfc="9114" section="4.3.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.3.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.2.2'])" xlink:title="RFC 9114 §4.2.2 Header Size Constraints"
+            file="src/fields.lisp" line="118" rfc="9114" section="4.2.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7'])" xlink:title="RFC 9114 §7 HTTP Framing Layer"
+            file="src/frames.lisp" line="1" rfc="9114" section="7" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2'])" xlink:title="RFC 9114 §6.2 Unidirectional Streams"
+            file="src/frames.lisp" line="2" rfc="9114" section="6.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4.1'])" xlink:title="RFC 9114 §7.2.4.1 Defined SETTINGS Parameters"
+            file="src/frames.lisp" line="2" rfc="9114" section="7.2.4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9114 §8.1 HTTP/3 Error Codes"
+            file="src/frames.lisp" line="3" rfc="9114" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9218 §7.2 HTTP/3 PRIORITY_UPDATE Frame"
+            file="src/frames.lisp" line="3" rfc="9218" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9000.xml#xpointer(//section[@pn='section-16'])" xlink:title="RFC 9000 §16 Variable-Length Integer Encoding"
+            file="src/frames.lisp" line="5" rfc="9000" section="16" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-16"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.1'])" xlink:title="RFC 9114 §7.1 Frame Layout"
+            file="src/frames.lisp" line="5" rfc="9114" section="7.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-11.2.1'])" xlink:title="RFC 9114 §11.2.1 Frame Types"
+            file="src/frames.lisp" line="13" rfc="9114" section="11.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-11.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9218 §7.2 HTTP/3 PRIORITY_UPDATE Frame"
+            file="src/frames.lisp" line="13" rfc="9218" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.8'])" xlink:title="RFC 9114 §7.2.8 Reserved Frame Types"
+            file="src/frames.lisp" line="17" rfc="9114" section="7.2.8" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.8"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-11.2.1'])" xlink:title="RFC 9114 §11.2.1 Frame Types"
+            file="src/frames.lisp" line="17" rfc="9114" section="11.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-11.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-11.2.4'])" xlink:title="RFC 9114 §11.2.4 Stream Types"
+            file="src/frames.lisp" line="23" rfc="9114" section="11.2.4" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-11.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9204 §4.2 Encoder and Decoder Streams"
+            file="src/frames.lisp" line="24" rfc="9204" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-11.2.2'])" xlink:title="RFC 9114 §11.2.2 Settings Parameters"
+            file="src/frames.lisp" line="28" rfc="9114" section="11.2.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-11.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9204 §5 Configuration"
+            file="src/frames.lisp" line="28" rfc="9204" section="5" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4.1'])" xlink:title="RFC 9114 §7.2.4.1 Defined SETTINGS Parameters"
+            file="src/frames.lisp" line="31" rfc="9114" section="7.2.4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4.1'])" xlink:title="RFC 9114 §7.2.4.1 Defined SETTINGS Parameters"
+            file="src/frames.lisp" line="34" rfc="9114" section="7.2.4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-11.2.2'])" xlink:title="RFC 9114 §11.2.2 Settings Parameters"
+            file="src/frames.lisp" line="34" rfc="9114" section="11.2.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-11.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9114 §8.1 HTTP/3 Error Codes"
+            file="src/frames.lisp" line="44" rfc="9114" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-11.2.3'])" xlink:title="RFC 9114 §11.2.3 Error Codes"
+            file="src/frames.lisp" line="44" rfc="9114" section="11.2.3" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-11.2.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9114 §8.1 HTTP/3 Error Codes"
+            file="src/frames.lisp" line="47" rfc="9114" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9204 §6 Error Handling"
+            file="src/frames.lisp" line="48" rfc="9204" section="6" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-8'])" xlink:title="RFC 9114 §8 Error Handling"
+            file="src/frames.lisp" line="60" rfc="9114" section="8" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-8"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-8'])" xlink:title="RFC 9114 §8 Error Handling"
+            file="src/frames.lisp" line="62" rfc="9114" section="8" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-8"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.8'])" xlink:title="RFC 9114 §7.2.8 Reserved Frame Types"
+            file="src/frames.lisp" line="71" rfc="9114" section="7.2.8" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.8"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.3'])" xlink:title="RFC 9114 §6.2.3 Reserved Stream Types"
+            file="src/frames.lisp" line="71" rfc="9114" section="6.2.3" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4.1'])" xlink:title="RFC 9114 §7.2.4.1 Defined SETTINGS Parameters"
+            file="src/frames.lisp" line="72" rfc="9114" section="7.2.4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9114 §8.1 HTTP/3 Error Codes"
+            file="src/frames.lisp" line="72" rfc="9114" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9000.xml#xpointer(//section[@pn='section-16'])" xlink:title="RFC 9000 §16 Variable-Length Integer Encoding"
+            file="src/frames.lisp" line="76" rfc="9000" section="16" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-16"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.1'])" xlink:title="RFC 9114 §7.1 Frame Layout"
+            file="src/frames.lisp" line="84" rfc="9114" section="7.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.1'])" xlink:title="RFC 9114 §7.1 Frame Layout"
+            file="src/frames.lisp" line="90" rfc="9114" section="7.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.1'])" xlink:title="RFC 9114 §7.1 Frame Layout"
+            file="src/frames.lisp" line="100" rfc="9114" section="7.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.1'])" xlink:title="RFC 9114 §7.1 Frame Layout"
+            file="src/frames.lisp" line="105" rfc="9114" section="7.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.1'])" xlink:title="RFC 9114 §7.1 Frame Layout"
+            file="src/frames.lisp" line="109" rfc="9114" section="7.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4'])" xlink:title="RFC 9114 §7.2.4 SETTINGS"
+            file="src/frames.lisp" line="114" rfc="9114" section="7.2.4" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4'])" xlink:title="RFC 9114 §7.2.4 SETTINGS"
+            file="src/frames.lisp" line="123" rfc="9114" section="7.2.4" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4'])" xlink:title="RFC 9114 §7.2.4 SETTINGS"
+            file="src/frames.lisp" line="124" rfc="9114" section="7.2.4" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4.1'])" xlink:title="RFC 9114 §7.2.4.1 Defined SETTINGS Parameters"
+            file="src/frames.lisp" line="125" rfc="9114" section="7.2.4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.1'])" xlink:title="RFC 9114 §7.1 Frame Layout"
+            file="src/frames.lisp" line="126" rfc="9114" section="7.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4'])" xlink:title="RFC 9114 §7.2.4 SETTINGS"
+            file="src/frames.lisp" line="127" rfc="9114" section="7.2.4" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.1'])" xlink:title="RFC 9114 §7.1 Frame Layout"
+            file="src/frames.lisp" line="133" rfc="9114" section="7.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4.1'])" xlink:title="RFC 9114 §7.2.4.1 Defined SETTINGS Parameters"
+            file="src/frames.lisp" line="135" rfc="9114" section="7.2.4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4'])" xlink:title="RFC 9114 §7.2.4 SETTINGS"
+            file="src/frames.lisp" line="137" rfc="9114" section="7.2.4" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4.1'])" xlink:title="RFC 9114 §7.2.4.1 Defined SETTINGS Parameters"
+            file="src/frames.lisp" line="145" rfc="9114" section="7.2.4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9204 §5 Configuration"
+            file="src/frames.lisp" line="146" rfc="9204" section="5" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9218 §7.2 HTTP/3 PRIORITY_UPDATE Frame"
+            file="src/frames.lisp" line="153" rfc="9218" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.1'])" xlink:title="RFC 9114 §7.1 Frame Layout"
+            file="src/frames.lisp" line="156" rfc="9114" section="7.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9218 §7.2 HTTP/3 PRIORITY_UPDATE Frame"
+            file="src/frames.lisp" line="159" rfc="9218" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.1'])" xlink:title="RFC 9204 §3.1 Static Table"
+            file="src/qpack.lisp" line="2" rfc="9204" section="3.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.2'])" xlink:title="RFC 9204 §3.2 Dynamic Table"
+            file="src/qpack.lisp" line="3" rfc="9204" section="3.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.3'])" xlink:title="RFC 9204 §4.3 Encoder Instructions"
+            file="src/qpack.lisp" line="4" rfc="9204" section="4.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.4'])" xlink:title="RFC 9204 §4.4 Decoder Instructions"
+            file="src/qpack.lisp" line="5" rfc="9204" section="4.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5'])" xlink:title="RFC 9204 §4.5 Field Line Representations"
+            file="src/qpack.lisp" line="6" rfc="9204" section="4.5" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.1.1'])" xlink:title="RFC 9204 §4.1.1 Prefixed Integers"
+            file="src/qpack.lisp" line="8" rfc="9204" section="4.1.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9204 §4.1.2 String Literals"
+            file="src/qpack.lisp" line="8" rfc="9204" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.2.3'])" xlink:title="RFC 9204 §3.2.3 Maximum Dynamic Table Capacity"
+            file="src/qpack.lisp" line="15" rfc="9204" section="3.2.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.2.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9204 §6 Error Handling"
+            file="src/qpack.lisp" line="23" rfc="9204" section="6" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-8.3'])" xlink:title="RFC 9204 §8.3 Error Code Registration"
+            file="src/qpack.lisp" line="23" rfc="9204" section="8.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-8.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9204 §6 Error Handling"
+            file="src/qpack.lisp" line="29" rfc="9204" section="6" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9204 §6 Error Handling"
+            file="src/qpack.lisp" line="31" rfc="9204" section="6" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.1'])" xlink:title="RFC 9204 §3.1 Static Table"
+            file="src/qpack.lisp" line="142" rfc="9204" section="3.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.1.1'])" xlink:title="RFC 9204 §4.1.1 Prefixed Integers"
+            file="src/qpack.lisp" line="146" rfc="9204" section="4.1.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.1.1'])" xlink:title="RFC 9204 §4.1.1 Prefixed Integers"
+            file="src/qpack.lisp" line="156" rfc="9204" section="4.1.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9204 §4.1.2 String Literals"
+            file="src/qpack.lisp" line="166" rfc="9204" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc7541.html#xpointer(//*:a[@id='section-5.2'])" xlink:title="RFC 7541 §5.2 String Literal Representation"
+            file="src/qpack.lisp" line="168" rfc="7541" section="5.2" web="https://www.rfc-editor.org/rfc/rfc7541.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9204 §4.1.2 String Literals"
+            file="src/qpack.lisp" line="180" rfc="9204" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc7541.html#xpointer(//*:a[@id='section-5.2'])" xlink:title="RFC 7541 §5.2 String Literal Representation"
+            file="src/qpack.lisp" line="182" rfc="7541" section="5.2" web="https://www.rfc-editor.org/rfc/rfc7541.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.1'])" xlink:title="RFC 9204 §3.1 Static Table"
+            file="src/qpack.lisp" line="197" rfc="9204" section="3.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.1'])" xlink:title="RFC 9204 §3.1 Static Table"
+            file="src/qpack.lisp" line="198" rfc="9204" section="3.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.2'])" xlink:title="RFC 9204 §3.2 Dynamic Table"
+            file="src/qpack.lisp" line="205" rfc="9204" section="3.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.2.4'])" xlink:title="RFC 9204 §3.2.4 Absolute Indexing"
+            file="src/qpack.lisp" line="207" rfc="9204" section="3.2.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.2.4'])" xlink:title="RFC 9204 §3.2.4 Absolute Indexing"
+            file="src/qpack.lisp" line="214" rfc="9204" section="3.2.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.2.4'])" xlink:title="RFC 9204 §3.2.4 Absolute Indexing"
+            file="src/qpack.lisp" line="218" rfc="9204" section="3.2.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.2.2'])" xlink:title="RFC 9204 §3.2.2 Dynamic Table Capacity and Eviction"
+            file="src/qpack.lisp" line="225" rfc="9204" section="3.2.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.1.1'])" xlink:title="RFC 9204 §2.1.1 Limits on Dynamic Table Insertions"
+            file="src/qpack.lisp" line="227" rfc="9204" section="2.1.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.2.2'])" xlink:title="RFC 9204 §3.2.2 Dynamic Table Capacity and Eviction"
+            file="src/qpack.lisp" line="254" rfc="9204" section="3.2.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.3.1'])" xlink:title="RFC 9204 §4.3.1 Set Dynamic Table Capacity"
+            file="src/qpack.lisp" line="265" rfc="9204" section="4.3.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.2.3'])" xlink:title="RFC 9204 §3.2.3 Maximum Dynamic Table Capacity"
+            file="src/qpack.lisp" line="266" rfc="9204" section="3.2.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.2.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.1.1'])" xlink:title="RFC 9204 §4.5.1.1 Required Insert Count"
+            file="src/qpack.lisp" line="274" rfc="9204" section="4.5.1.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.1.1'])" xlink:title="RFC 9204 §4.5.1.1 Required Insert Count"
+            file="src/qpack.lisp" line="278" rfc="9204" section="4.5.1.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.1.1'])" xlink:title="RFC 9204 §4.5.1.1 Required Insert Count"
+            file="src/qpack.lisp" line="285" rfc="9204" section="4.5.1.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.2'])" xlink:title="RFC 9204 §2.2 Decoder"
+            file="src/qpack.lisp" line="305" rfc="9204" section="2.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9204 §5 Configuration"
+            file="src/qpack.lisp" line="307" rfc="9204" section="5" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.1.4'])" xlink:title="RFC 9204 §2.1.4 Known Received Count"
+            file="src/qpack.lisp" line="309" rfc="9204" section="2.1.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.1.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.2.1'])" xlink:title="RFC 9204 §2.2.1 Blocked Decoding"
+            file="src/qpack.lisp" line="310" rfc="9204" section="2.2.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.2'])" xlink:title="RFC 9204 §4.5.2 Indexed Field Line"
+            file="src/qpack.lisp" line="324" rfc="9204" section="4.5.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.6'])" xlink:title="RFC 9204 §4.5.6 Literal Field Line with Literal Name"
+            file="src/qpack.lisp" line="324" rfc="9204" section="4.5.6" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.2.3'])" xlink:title="RFC 9204 §2.2.3 Invalid References"
+            file="src/qpack.lisp" line="327" rfc="9204" section="2.2.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.2.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.2'])" xlink:title="RFC 9204 §4.5.2 Indexed Field Line"
+            file="src/qpack.lisp" line="352" rfc="9204" section="4.5.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.4'])" xlink:title="RFC 9204 §4.5.4 Literal Field Line with Name Reference"
+            file="src/qpack.lisp" line="356" rfc="9204" section="4.5.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.6'])" xlink:title="RFC 9204 §4.5.6 Literal Field Line with Literal Name"
+            file="src/qpack.lisp" line="360" rfc="9204" section="4.5.6" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.3'])" xlink:title="RFC 9204 §4.5.3 Indexed Field Line with Post-Base Index"
+            file="src/qpack.lisp" line="364" rfc="9204" section="4.5.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.5'])" xlink:title="RFC 9204 §4.5.5 Literal Field Line with Post-Base Name Reference"
+            file="src/qpack.lisp" line="367" rfc="9204" section="4.5.5" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.2.3'])" xlink:title="RFC 9204 §2.2.3 Invalid References"
+            file="src/qpack.lisp" line="374" rfc="9204" section="2.2.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.2.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5'])" xlink:title="RFC 9204 §4.5 Field Line Representations"
+            file="src/qpack.lisp" line="381" rfc="9204" section="4.5" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.1'])" xlink:title="RFC 9204 §4.5.1 Encoded Field Section Prefix"
+            file="src/qpack.lisp" line="382" rfc="9204" section="4.5.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.2.1'])" xlink:title="RFC 9204 §2.2.1 Blocked Decoding"
+            file="src/qpack.lisp" line="384" rfc="9204" section="2.2.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.4.1'])" xlink:title="RFC 9204 §4.4.1 Section Acknowledgment"
+            file="src/qpack.lisp" line="387" rfc="9204" section="4.4.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.1.2'])" xlink:title="RFC 9204 §4.5.1.2 Base"
+            file="src/qpack.lisp" line="397" rfc="9204" section="4.5.1.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.3'])" xlink:title="RFC 9204 §4.3 Encoder Instructions"
+            file="src/qpack.lisp" line="418" rfc="9204" section="4.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.3'])" xlink:title="RFC 9204 §4.3 Encoder Instructions"
+            file="src/qpack.lisp" line="421" rfc="9204" section="4.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9204 §6 Error Handling"
+            file="src/qpack.lisp" line="421" rfc="9204" section="6" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.3.2'])" xlink:title="RFC 9204 §4.3.2 Insert with Name Reference"
+            file="src/qpack.lisp" line="431" rfc="9204" section="4.3.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.3.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.3.3'])" xlink:title="RFC 9204 §4.3.3 Insert with Literal Name"
+            file="src/qpack.lisp" line="437" rfc="9204" section="4.3.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.3.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.3.1'])" xlink:title="RFC 9204 §4.3.1 Set Dynamic Table Capacity"
+            file="src/qpack.lisp" line="443" rfc="9204" section="4.3.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.3.4'])" xlink:title="RFC 9204 §4.3.4 Duplicate"
+            file="src/qpack.lisp" line="448" rfc="9204" section="4.3.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.3.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9204 §4.2 Encoder and Decoder Streams"
+            file="src/qpack.lisp" line="457" rfc="9204" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.2.1'])" xlink:title="RFC 9204 §2.2.1 Blocked Decoding"
+            file="src/qpack.lisp" line="459" rfc="9204" section="2.2.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.2.2.2'])" xlink:title="RFC 9204 §2.2.2.2 Abandonment of a Stream"
+            file="src/qpack.lisp" line="476" rfc="9204" section="2.2.2.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.2.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.4.2'])" xlink:title="RFC 9204 §4.4.2 Stream Cancellation"
+            file="src/qpack.lisp" line="478" rfc="9204" section="4.4.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.4'])" xlink:title="RFC 9204 §4.4 Decoder Instructions"
+            file="src/qpack.lisp" line="486" rfc="9204" section="4.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.4.3'])" xlink:title="RFC 9204 §4.4.3 Insert Count Increment"
+            file="src/qpack.lisp" line="489" rfc="9204" section="4.4.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.4.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.2.2.3'])" xlink:title="RFC 9204 §2.2.2.3 New Table Entries"
+            file="src/qpack.lisp" line="489" rfc="9204" section="2.2.2.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.2.2.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.1'])" xlink:title="RFC 9204 §2.1 Encoder"
+            file="src/qpack.lisp" line="499" rfc="9204" section="2.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9204 §5 Configuration"
+            file="src/qpack.lisp" line="501" rfc="9204" section="5" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.1.4'])" xlink:title="RFC 9204 §2.1.4 Known Received Count"
+            file="src/qpack.lisp" line="502" rfc="9204" section="2.1.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.1.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.1.1'])" xlink:title="RFC 9204 §2.1.1 Limits on Dynamic Table Insertions"
+            file="src/qpack.lisp" line="515" rfc="9204" section="2.1.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.1.1'])" xlink:title="RFC 9204 §2.1.1 Limits on Dynamic Table Insertions"
+            file="src/qpack.lisp" line="520" rfc="9204" section="2.1.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.3.1'])" xlink:title="RFC 9204 §4.3.1 Set Dynamic Table Capacity"
+            file="src/qpack.lisp" line="527" rfc="9204" section="4.3.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.3.2'])" xlink:title="RFC 9204 §4.3.2 Insert with Name Reference"
+            file="src/qpack.lisp" line="556" rfc="9204" section="4.3.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.3.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.3.3'])" xlink:title="RFC 9204 §4.3.3 Insert with Literal Name"
+            file="src/qpack.lisp" line="556" rfc="9204" section="4.3.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.3.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.1.1'])" xlink:title="RFC 9204 §2.1.1 Limits on Dynamic Table Insertions"
+            file="src/qpack.lisp" line="560" rfc="9204" section="2.1.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.3.4'])" xlink:title="RFC 9204 §4.3.4 Duplicate"
+            file="src/qpack.lisp" line="573" rfc="9204" section="4.3.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.3.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.1.2'])" xlink:title="RFC 9204 §2.1.2 Blocked Streams"
+            file="src/qpack.lisp" line="582" rfc="9204" section="2.1.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5'])" xlink:title="RFC 9204 §4.5 Field Line Representations"
+            file="src/qpack.lisp" line="589" rfc="9204" section="4.5" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.2'])" xlink:title="RFC 9204 §4.5.2 Indexed Field Line"
+            file="src/qpack.lisp" line="593" rfc="9204" section="4.5.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.6'])" xlink:title="RFC 9204 §4.5.6 Literal Field Line with Literal Name"
+            file="src/qpack.lisp" line="593" rfc="9204" section="4.5.6" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.1.2'])" xlink:title="RFC 9204 §2.1.2 Blocked Streams"
+            file="src/qpack.lisp" line="594" rfc="9204" section="2.1.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.1.2'])" xlink:title="RFC 9204 §4.5.1.2 Base"
+            file="src/qpack.lisp" line="595" rfc="9204" section="4.5.1.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.2.6'])" xlink:title="RFC 9204 §3.2.6 Post-Base Indexing"
+            file="src/qpack.lisp" line="596" rfc="9204" section="3.2.6" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.2.6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.5.1'])" xlink:title="RFC 9204 §4.5.1 Encoded Field Section Prefix"
+            file="src/qpack.lisp" line="620" rfc="9204" section="4.5.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.5.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.4'])" xlink:title="RFC 9204 §4.4 Decoder Instructions"
+            file="src/qpack.lisp" line="641" rfc="9204" section="4.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.4'])" xlink:title="RFC 9204 §4.4 Decoder Instructions"
+            file="src/qpack.lisp" line="644" rfc="9204" section="4.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9204 §6 Error Handling"
+            file="src/qpack.lisp" line="644" rfc="9204" section="6" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.4.1'])" xlink:title="RFC 9204 §4.4.1 Section Acknowledgment"
+            file="src/qpack.lisp" line="648" rfc="9204" section="4.4.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.4.2'])" xlink:title="RFC 9204 §4.4.2 Stream Cancellation"
+            file="src/qpack.lisp" line="656" rfc="9204" section="4.4.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.4.3'])" xlink:title="RFC 9204 §4.4.3 Insert Count Increment"
+            file="src/qpack.lisp" line="661" rfc="9204" section="4.4.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.4.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9204 §4.2 Encoder and Decoder Streams"
+            file="src/qpack.lisp" line="673" rfc="9204" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-3.1'])" xlink:title="RFC 9114 §3.1 Discovering an HTTP/3 Endpoint"
+            file="src/server.lisp" line="2" rfc="9114" section="3.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-3.1'])" xlink:title="RFC 9114 §3.1 Discovering an HTTP/3 Endpoint"
+            file="src/server.lisp" line="16" rfc="9114" section="3.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-3.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9114 §6.1 Bidirectional Streams"
+            file="src/server.lisp" line="18" rfc="9114" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/server.lisp" line="37" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/server.lisp" line="46" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.3'])" xlink:title="RFC 9114 §5.3 Immediate Application Closure"
+            file="src/server.lisp" line="48" rfc="9114" section="5.3" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="3" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4'])" xlink:title="RFC 9114 §7.2.4 SETTINGS"
+            file="src/session.lisp" line="3" rfc="9114" section="7.2.4" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9204 §4.2 Encoder and Decoder Streams"
+            file="src/session.lisp" line="4" rfc="9204" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2'])" xlink:title="RFC 9114 §6.2 Unidirectional Streams"
+            file="src/session.lisp" line="5" rfc="9114" section="6.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9114 §4.1 HTTP Message Framing"
+            file="src/session.lisp" line="6" rfc="9114" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/session.lisp" line="6" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-8'])" xlink:title="RFC 9114 §8 Error Handling"
+            file="src/session.lisp" line="6" rfc="9114" section="8" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-8"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9218 §7.2 HTTP/3 PRIORITY_UPDATE Frame"
+            file="src/session.lisp" line="7" rfc="9218" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-10'])" xlink:title="RFC 9218 §10 Server Scheduling"
+            file="src/session.lisp" line="7" rfc="9218" section="10" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-10"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9204 §5 Configuration"
+            file="src/session.lisp" line="14" rfc="9204" section="5" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.1'])" xlink:title="RFC 9204 §2.1 Encoder"
+            file="src/session.lisp" line="15" rfc="9204" section="2.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9204 §5 Configuration"
+            file="src/session.lisp" line="19" rfc="9204" section="5" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9114 §4.1 HTTP Message Framing"
+            file="src/session.lisp" line="22" rfc="9114" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.2.1'])" xlink:title="RFC 9204 §2.2.1 Blocked Decoding"
+            file="src/session.lisp" line="26" rfc="9204" section="2.2.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-4'])" xlink:title="RFC 9218 §4 Priority Parameters"
+            file="src/session.lisp" line="29" rfc="9218" section="4" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="38" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9204 §4.2 Encoder and Decoder Streams"
+            file="src/session.lisp" line="38" rfc="9204" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4'])" xlink:title="RFC 9114 §7.2.4 SETTINGS"
+            file="src/session.lisp" line="41" rfc="9114" section="7.2.4" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/session.lisp" line="43" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7'])" xlink:title="RFC 9218 §7 The PRIORITY_UPDATE Frame"
+            file="src/session.lisp" line="45" rfc="9218" section="7" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.7'])" xlink:title="RFC 9114 §7.2.7 MAX_PUSH_ID"
+            file="src/session.lisp" line="45" rfc="9114" section="7.2.7" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.7"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-3.2.3'])" xlink:title="RFC 9204 §3.2.3 Maximum Dynamic Table Capacity"
+            file="src/session.lisp" line="47" rfc="9204" section="3.2.3" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-3.2.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9114 §8.1 HTTP/3 Error Codes"
+            file="src/session.lisp" line="60" rfc="9114" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9204 §6 Error Handling"
+            file="src/session.lisp" line="60" rfc="9204" section="6" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9114 §8.1 HTTP/3 Error Codes"
+            file="src/session.lisp" line="61" rfc="9114" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4'])" xlink:title="RFC 9114 §7.2.4 SETTINGS"
+            file="src/session.lisp" line="67" rfc="9114" section="7.2.4" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9204 §5 Configuration"
+            file="src/session.lisp" line="67" rfc="9204" section="5" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4.1'])" xlink:title="RFC 9114 §7.2.4.1 Defined SETTINGS Parameters"
+            file="src/session.lisp" line="68" rfc="9114" section="7.2.4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4.2'])" xlink:title="RFC 9114 §7.2.4.2 Initialization"
+            file="src/session.lisp" line="77" rfc="9114" section="7.2.4.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="78" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9204 §4.2 Encoder and Decoder Streams"
+            file="src/session.lisp" line="79" rfc="9204" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2'])" xlink:title="RFC 9114 §6.2 Unidirectional Streams"
+            file="src/session.lisp" line="80" rfc="9114" section="6.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2'])" xlink:title="RFC 9114 §6.2 Unidirectional Streams"
+            file="src/session.lisp" line="86" rfc="9114" section="6.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2'])" xlink:title="RFC 9114 §6.2 Unidirectional Streams"
+            file="src/session.lisp" line="90" rfc="9114" section="6.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="104" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-10'])" xlink:title="RFC 9218 §10 Server Scheduling"
+            file="src/session.lisp" line="106" rfc="9218" section="10" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-10"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1.1'])" xlink:title="RFC 9114 §4.1.1 Request Cancellation and Rejection"
+            file="src/session.lisp" line="116" rfc="9114" section="4.1.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-8'])" xlink:title="RFC 9114 §8 Error Handling"
+            file="src/session.lisp" line="116" rfc="9114" section="8" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-8"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9000.xml#xpointer(//section[@pn='section-3.5'])" xlink:title="RFC 9000 §3.5 Solicited State Transitions"
+            file="src/session.lisp" line="117" rfc="9000" section="3.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-3.5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.2.2.2'])" xlink:title="RFC 9204 §2.2.2.2 Abandonment of a Stream"
+            file="src/session.lisp" line="118" rfc="9204" section="2.2.2.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.2.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-8'])" xlink:title="RFC 9114 §8 Error Handling"
+            file="src/session.lisp" line="133" rfc="9114" section="8" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-8"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.3'])" xlink:title="RFC 9114 §5.3 Immediate Application Closure"
+            file="src/session.lisp" line="135" rfc="9114" section="5.3" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9000.xml#xpointer(//section[@pn='section-10.2.3'])" xlink:title="RFC 9000 §10.2.3 Immediate Close during the Handshake"
+            file="src/session.lisp" line="135" rfc="9000" section="10.2.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9204 §6 Error Handling"
+            file="src/session.lisp" line="146" rfc="9204" section="6" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.4'])" xlink:title="RFC 9204 §4.4 Decoder Instructions"
+            file="src/session.lisp" line="147" rfc="9204" section="4.4" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2'])" xlink:title="RFC 9114 §6.2 Unidirectional Streams"
+            file="src/session.lisp" line="161" rfc="9114" section="6.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="162" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9204 §4.2 Encoder and Decoder Streams"
+            file="src/session.lisp" line="162" rfc="9204" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.2'])" xlink:title="RFC 9114 §6.2.2 Push Streams"
+            file="src/session.lisp" line="163" rfc="9114" section="6.2.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.6'])" xlink:title="RFC 9114 §4.6 Server Push"
+            file="src/session.lisp" line="164" rfc="9114" section="4.6" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2'])" xlink:title="RFC 9114 §6.2 Unidirectional Streams"
+            file="src/session.lisp" line="166" rfc="9114" section="6.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-9'])" xlink:title="RFC 9114 §9 Extensions to HTTP/3"
+            file="src/session.lisp" line="166" rfc="9114" section="9" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-9"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="171" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.2'])" xlink:title="RFC 9114 §6.2.2 Push Streams"
+            file="src/session.lisp" line="176" rfc="9114" section="6.2.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.6'])" xlink:title="RFC 9114 §4.6 Server Push"
+            file="src/session.lisp" line="177" rfc="9114" section="4.6" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.6"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="183" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="190" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="191" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4'])" xlink:title="RFC 9114 §7.2.4 SETTINGS"
+            file="src/session.lisp" line="195" rfc="9114" section="7.2.4" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.1'])" xlink:title="RFC 9114 §7.2.1 DATA"
+            file="src/session.lisp" line="199" rfc="9114" section="7.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.2'])" xlink:title="RFC 9114 §7.2.2 HEADERS"
+            file="src/session.lisp" line="199" rfc="9114" section="7.2.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.5'])" xlink:title="RFC 9114 §7.2.5 PUSH_PROMISE"
+            file="src/session.lisp" line="199" rfc="9114" section="7.2.5" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/session.lisp" line="202" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/session.lisp" line="204" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/session.lisp" line="206" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/session.lisp" line="208" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.7'])" xlink:title="RFC 9114 §7.2.7 MAX_PUSH_ID"
+            file="src/session.lisp" line="215" rfc="9114" section="7.2.7" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.7"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.7'])" xlink:title="RFC 9114 §7.2.7 MAX_PUSH_ID"
+            file="src/session.lisp" line="218" rfc="9114" section="7.2.7" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.7"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.3'])" xlink:title="RFC 9114 §7.2.3 CANCEL_PUSH"
+            file="src/session.lisp" line="222" rfc="9114" section="7.2.3" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.3'])" xlink:title="RFC 9114 §7.2.3 CANCEL_PUSH"
+            file="src/session.lisp" line="223" rfc="9114" section="7.2.3" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.3"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9218 §7.2 HTTP/3 PRIORITY_UPDATE Frame"
+            file="src/session.lisp" line="226" rfc="9218" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9218 §7.2 HTTP/3 PRIORITY_UPDATE Frame"
+            file="src/session.lisp" line="229" rfc="9218" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9218 §7.2 HTTP/3 PRIORITY_UPDATE Frame"
+            file="src/session.lisp" line="231" rfc="9218" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7'])" xlink:title="RFC 9218 §7 The PRIORITY_UPDATE Frame"
+            file="src/session.lisp" line="232" rfc="9218" section="7" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.8'])" xlink:title="RFC 9114 §7.2.8 Reserved Frame Types"
+            file="src/session.lisp" line="240" rfc="9114" section="7.2.8" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.8"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-9'])" xlink:title="RFC 9114 §9 Extensions to HTTP/3"
+            file="src/session.lisp" line="241" rfc="9114" section="9" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-9"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.8'])" xlink:title="RFC 9114 §7.2.8 Reserved Frame Types"
+            file="src/session.lisp" line="243" rfc="9114" section="7.2.8" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.8"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2'])" xlink:title="RFC 9114 §6.2 Unidirectional Streams"
+            file="src/session.lisp" line="247" rfc="9114" section="6.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9204 §4.2 Encoder and Decoder Streams"
+            file="src/session.lisp" line="248" rfc="9204" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="250" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9204 §4.2 Encoder and Decoder Streams"
+            file="src/session.lisp" line="250" rfc="9204" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="286" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9114 §4.1 HTTP Message Framing"
+            file="src/session.lisp" line="291" rfc="9114" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9114 §4.1 HTTP Message Framing"
+            file="src/session.lisp" line="292" rfc="9114" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9114 §4.1.2 Malformed Requests and Responses"
+            file="src/session.lisp" line="293" rfc="9114" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9114 §4.1.2 Malformed Requests and Responses"
+            file="src/session.lisp" line="300" rfc="9114" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9114 §4.1 HTTP Message Framing"
+            file="src/session.lisp" line="313" rfc="9114" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.2.1'])" xlink:title="RFC 9204 §2.2.1 Blocked Decoding"
+            file="src/session.lisp" line="314" rfc="9204" section="2.2.1" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9114 §4.1 HTTP Message Framing"
+            file="src/session.lisp" line="316" rfc="9114" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9114 §7.2 Frame Definitions"
+            file="src/session.lisp" line="316" rfc="9114" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-9'])" xlink:title="RFC 9114 §9 Extensions to HTTP/3"
+            file="src/session.lisp" line="317" rfc="9114" section="9" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-9"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9114 §4.1 HTTP Message Framing"
+            file="src/session.lisp" line="327" rfc="9114" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9114 §4.1 HTTP Message Framing"
+            file="src/session.lisp" line="328" rfc="9114" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9114 §4.1 HTTP Message Framing"
+            file="src/session.lisp" line="332" rfc="9114" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.5'])" xlink:title="RFC 9114 §7.2.5 PUSH_PROMISE"
+            file="src/session.lisp" line="339" rfc="9114" section="7.2.5" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.5'])" xlink:title="RFC 9114 §7.2.5 PUSH_PROMISE"
+            file="src/session.lisp" line="340" rfc="9114" section="7.2.5" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.5"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9114 §7.2 Frame Definitions"
+            file="src/session.lisp" line="342" rfc="9114" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9218 §7.2 HTTP/3 PRIORITY_UPDATE Frame"
+            file="src/session.lisp" line="342" rfc="9218" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.8'])" xlink:title="RFC 9114 §7.2.8 Reserved Frame Types"
+            file="src/session.lisp" line="345" rfc="9114" section="7.2.8" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.8"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9114 §4.1 HTTP Message Framing"
+            file="src/session.lisp" line="353" rfc="9114" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-8'])" xlink:title="RFC 9218 §8 Merging Client- and Server-Driven Priority Parameters"
+            file="src/session.lisp" line="354" rfc="9218" section="8" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-8"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9114 §4.1.2 Malformed Requests and Responses"
+            file="src/session.lisp" line="372" rfc="9114" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9114 §4.1.2 Malformed Requests and Responses"
+            file="src/session.lisp" line="377" rfc="9114" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.3.2'])" xlink:title="RFC 9114 §4.3.2 Response Pseudo-Header Fields"
+            file="src/session.lisp" line="388" rfc="9114" section="4.3.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.3.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9114 §4.1.2 Malformed Requests and Responses"
+            file="src/session.lisp" line="398" rfc="9114" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.1'])" xlink:title="RFC 9114 §7.1 Frame Layout"
+            file="src/session.lisp" line="400" rfc="9114" section="7.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-7.1'])" xlink:title="RFC 9114 §7.1 Frame Layout"
+            file="src/session.lisp" line="409" rfc="9114" section="7.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9114 §4.1.2 Malformed Requests and Responses"
+            file="src/session.lisp" line="413" rfc="9114" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9114 §4.1.2 Malformed Requests and Responses"
+            file="src/session.lisp" line="415" rfc="9114" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9114 §6.1 Bidirectional Streams"
+            file="src/session.lisp" line="423" rfc="9114" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/session.lisp" line="425" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9218.xml#xpointer(//section[@pn='section-7'])" xlink:title="RFC 9218 §7 The PRIORITY_UPDATE Frame"
+            file="src/session.lisp" line="426" rfc="9218" section="7" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-7"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9114 §6.1 Bidirectional Streams"
+            file="src/session.lisp" line="430" rfc="9114" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9000.xml#xpointer(//section[@pn='section-19.4'])" xlink:title="RFC 9000 §19.4 RESET_STREAM Frames"
+            file="src/session.lisp" line="450" rfc="9000" section="19.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.4"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="451" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9204.xml#xpointer(//section[@pn='section-2.2.2.2'])" xlink:title="RFC 9204 §2.2.2.2 Abandonment of a Stream"
+            file="src/session.lisp" line="453" rfc="9204" section="2.2.2.2" web="https://www.rfc-editor.org/rfc/rfc9204.html#section-2.2.2.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1.1'])" xlink:title="RFC 9114 §4.1.1 Request Cancellation and Rejection"
+            file="src/session.lisp" line="454" rfc="9114" section="4.1.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-4.1.1'])" xlink:title="RFC 9114 §4.1.1 Request Cancellation and Rejection"
+            file="src/session.lisp" line="455" rfc="9114" section="4.1.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-4.1.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9114 §6.2.1 Control Streams"
+            file="src/session.lisp" line="457" rfc="9114" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9114 §8.1 HTTP/3 Error Codes"
+            file="src/session.lisp" line="476" rfc="9114" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/session.lisp" line="503" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="../quic/specs/rfc9114.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9114 §5.2 Connection Shutdown"
+            file="src/session.lisp" line="506" rfc="9114" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2"/>
+</citations>

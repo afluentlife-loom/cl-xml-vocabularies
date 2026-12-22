@@ -38,12 +38,13 @@
    #:duration-total-months #:duration-total-seconds
    #:duration-over-limit-p
    ;; Calendar kernel — one exact conversion, everything else on top.
-   #:days-from-civil #:civil-from-days #:civil-days #:astronomical-year
+   #:days-from-civil #:civil-from-days #:civil-days
    #:make-duration-from-seconds #:make-duration-from-months
    ;; DateTime/Date/Time total-seconds (for subtraction)
-   #:datetime-total-seconds #:date-total-seconds #:time-total-seconds
-   ;; Comparison
-   #:duration-equal-p #:duration-less-p
-   #:datetime-equal-p #:datetime-less-p
+   #:datetime-total-seconds #:date-total-seconds
+   ;; Comparison. Instants are compared above this package, where the
+   ;; implicit timezone is (CL-XML-VOCABULARIES/FN:INSTANT-EQUAL-P,
+   ;; INSTANT-LESS-P); ANY-DATETIME-TO-SECONDS reads an absent one as Z.
+   #:duration-equal-p #:duration-less-p #:duration-order
    #:gregorian-starting-seconds
    #:any-datetime-to-seconds))

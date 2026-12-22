@@ -78,6 +78,13 @@
   (cl:load (cl:merge-pathnames "load-without-reload.lisp"
                                #.(cl:or cl:*compile-file-truename* cl:*load-truename*))))
 
+;; HARNESS-OS (internal record of 2026-12-15): what the harness asks of its operating system,
+;; answered in Lisp (tools/harness-os.lisp) — no rm, cp, env or sh started for
+;; it — so this file and the suites it runs read and run where those programs
+;; are absent. Loaded at read time: the forms below name its package.
+(cl:eval-when (:compile-toplevel :load-toplevel :execute)
+  (load-without-reload:load-without-reload "cl-xml-vocabularies/harness-os"))
+
 (defun load-suite (system-name)
   "Load SYSTEM-NAME, returning T on success, NIL on failure (with
    the error printed). Doesn't propagate the error so a missing /
@@ -904,7 +911,13 @@
                             (multiple-value-list (funcall fn)))))
             (record result)
             (cons label result))
-        (error (c)
+        ;; Any SERIOUS-CONDITION, not only an ERROR (internal record of 2026-12-16, internal record of 2026-12-15 R3):
+        ;; DOM:SYSTEM-IDENTIFIER-UNBASED is serious and not an error BY
+        ;; DESIGN (it passes the parse's error-to-fallback handlers), and
+        ;; unhandled it ended the whole gate image on Windows — every later
+        ;; suite of the block unrun. It is this suite's failure, named, on
+        ;; every system. An interactive interrupt still stops the run.
+        ((and serious-condition (not sb-sys:interactive-interrupt)) (c)
           (record '(0 1) c)
           ;; The condition WHOLE, its lines folded into this one (internal record of 2026-11-15,
           ;; decision of 2026-11-14). It was cut to 80 characters, and on this
@@ -940,7 +953,13 @@
    against: Darwin's is 16, glibc's on x86-64 152 (its 128-byte sa_mask).
    It was 64 until 2026-12-01, so on Linux sigaction(2) wrote 88 bytes
    past it and every the x86-64 Linux machine image faulted at its first suite boundary
-   (internal record of 2026-12-01 R1, decision of 2026-12-01)."
+   (internal record of 2026-12-01 R1, decision of 2026-12-01).
+
+   On Windows, which has no SIGCHLD (a process's exit is no signal there),
+   NIL: the form below is not read there (internal record of 2026-12-15), so this file reads on
+   SBCL for Windows, whose SB-UNIX has no SIGCHLD."
+  #+win32 nil
+  #-win32
   (sb-alien:with-alien ((action (array (sb-alien:unsigned 8) 256)))
     (sb-alien:alien-funcall
      (sb-alien:extern-alien "sigaction" (function sb-alien:int sb-alien:int
@@ -952,7 +971,11 @@
 (defun restore-sigchld-handler ()
   "Install SBCL's own SIGCHLD handler (SB-UNIX::SIGCHLD-HANDLER, as SBCL
    does at start), whatever replaced it. Returns the disposition it replaced
-   (%SIGCHLD-DISPOSITION's number) when that was not SBCL's, else NIL."
+   (%SIGCHLD-DISPOSITION's number) when that was not SBCL's, else NIL.
+   On Windows NIL, touching nothing: there is no SIGCHLD to restore, and a
+   child's exit is waited for by HARNESS-OS:WAIT-FOR-PROCESS (internal record of 2026-12-15)."
+  #+win32 nil
+  #-win32
   (let ((before (%sigchld-disposition)))
     (sb-sys:enable-interrupt sb-unix:sigchld #'sb-unix::sigchld-handler)
     (and (/= before (%sigchld-disposition)) before)))
@@ -984,8 +1007,15 @@
 
 (defun %child-fasl-path (scratch directory)
   "Where a child whose translation is (\"/\" SCRATCH) puts the FASLs of the
-   absolute DIRECTORY: SCRATCH followed by DIRECTORY's path, as a string."
-  (concatenate 'string (namestring scratch) (string-left-trim "/" (namestring directory))))
+   absolute DIRECTORY: SCRATCH followed by DIRECTORY's path, as a string. A
+   drive's colon is left out (internal record of 2026-12-15): C:/x/ is SCRATCH's C/x/, as the
+   child's drive translation (CHILD-FASL-ENVIRONMENT) sends it — a directory
+   named \"C:\" is refused on Windows."
+  (let ((relative (string-left-trim "/" (namestring directory))))
+    (concatenate 'string (namestring scratch)
+                 (if (and (> (length relative) 1) (char= (char relative 1) #\:) (alpha-char-p (char relative 0)))
+                     (concatenate 'string (subseq relative 0 1) (subseq relative 2))
+                     relative))))
 
 (defun %clone-tree (from to)
   "Clone the directory tree FROM to TO (which must not exist yet) in THIS
@@ -1017,7 +1047,9 @@
    for them all (cp -c, a plain copy where the file system has none), so a
    child costs at most one launch to seed, not one per root (decision of 2026-11-15,
    internal record of 2026-11-16) — write dates kept, so the child judges each FASL as this
-   image does and starts warm. A directory ASDF does not
+   image does and starts warm. Since internal record of 2026-12-15 no launch at all: what no
+   clone seeded is copied in Lisp (HARNESS-OS:COPY-TREE, cp -R -p's
+   behaviour, dates and modes kept). A directory ASDF does not
    translate (compiled in place) is not copied. COLD names directories whose
    FASLs are left out: the child compiles them cold, into the scratch
    (guard 49's heddle, cold-compile-guard's tree). A system the parent never
@@ -1046,13 +1078,13 @@
             (unless (%clone-tree from to)
               (push to uncloned)
               (push from uncloned)))))
-      ;; what no clone seeded, copied by ONE launch for them all (decision
-      ;; 491): a clone where cp can make one, a plain copy where not
-      (when uncloned
-        (uiop:run-program (list* "/bin/sh" "-c"
-                                 "while [ $# -gt 1 ]; do cp -c -R -p \"$1\" \"$2\" 2>/dev/null || { rm -rf \"$2\"; cp -R -p \"$1\" \"$2\"; }; shift 2; done"
-                                 "sh" uncloned)
-                          :ignore-error-status t)))
+      ;; what no clone seeded, copied here, in Lisp (internal record of 2026-12-15: it was ONE
+      ;; launch of sh running cp -R -p for them all, decision of 2026-11-15), write
+      ;; dates and modes kept; a root that cannot be copied is left out, as
+      ;; the shell loop's failures were
+      (loop for (from to) on uncloned by #'cddr
+            do (handler-case (harness-os:copy-tree from to)
+                 (error () (ignore-errors (harness-os:delete-tree to))))))
     ;; a cold directory inside a copied root: its FASLs go again
     (dolist (c cold)
       (let ((there (uiop:ensure-directory-pathname (%child-fasl-path scratch c))))
@@ -1068,10 +1100,20 @@
    included — and the child's own children inherit it. A child that sets
    CL_XML_VOCABULARIES_DEV_RECORDS gets the dev-records cache instead, by
    cl-xml-vocabularies.asd's own rule, which a release gate never loads
-   from."
+   from. On Windows, where a path begins with its drive, one translation per
+   drive of this image's systems and the scratch's own, C:/ to SCRATCH's C/
+   (%CHILD-FASL-PATH's layout; internal record of 2026-12-15)."
   (cons (let ((*print-pretty* nil))
-          (format nil "ASDF_OUTPUT_TRANSLATIONS=(:output-translations (~s ~s) :ignore-inherited-configuration)"
-                  "/" (namestring scratch)))
+          (format nil "ASDF_OUTPUT_TRANSLATIONS=(:output-translations ~{(~s ~s) ~}:ignore-inherited-configuration)"
+                  (if (member :win32 *features*)
+                      (loop for drive in (remove-duplicates
+                                          (remove nil (mapcar (lambda (p) (pathname-device (pathname p)))
+                                                              (cons (namestring scratch) (%child-fasl-roots))))
+                                          :test #'string-equal)
+                            append (list (format nil "~a:/" drive)
+                                         (namestring (uiop:ensure-directory-pathname
+                                                      (merge-pathnames (format nil "~a/" drive) scratch)))))
+                      (list "/" (namestring scratch)))))
         (remove-if (lambda (v) (eql 0 (search "ASDF_OUTPUT_TRANSLATIONS=" v))) environment)))
 
 (defun call-with-child-fasl-scratch (function &key cold)
@@ -1331,7 +1373,7 @@
                          collect l)))
     (values fatal (subseq frames 0 (min 15 (length frames))))))
 
-(defun run-suite-in-child (test-file package systems)
+(defun run-suite-in-child (test-file package systems &key args)
   "(values PASS FAIL) of the suite in TEST-FILE (relative to this checkout),
    whose package PACKAGE exports RUN, run in a CHILD SBCL — a FRESH heap,
    the parent's dynamic-space size, Quicklisp, this checkout's source
@@ -1348,13 +1390,18 @@
    EVERY VALUE OF RUN is relayed (2026-10-17, afl-pg PG3), read back with
    *READ-EVAL* off: the reltable suites' two are unchanged, and the perf
    ratchet's five (PASS FAIL REASON RAW-PASS RAW-FAIL) arrive whole, so
-   %PERF-RATCHET-SUITE can judge a child's run exactly as an in-process one."
+   %PERF-RATCHET-SUITE can judge a child's run exactly as an in-process one.
+
+   ARGS, literal (keywords, strings, lists of them), are RUN's arguments in
+   the child (%CHILD-COMMAND's ARGS): the perf ratchet's :ONLY rows
+   (internal record of 2026-12-17)."
   (multiple-value-bind (out err code)
       ;; its FASLs in a scratch of its own (decision of 2026-11-09, internal record of 2026-11-14)
       (call-with-child-fasl-scratch
        (lambda (environment scratch)
          (declare (ignore scratch))
          (uiop:run-program (%child-command test-file package systems
+                                           :args args
                                            :case-sets (%parent-case-observer-p))
                            :output :string :error-output :output :ignore-error-status t
                            :environment environment)))
@@ -1412,9 +1459,14 @@
                     (process (call-with-child-fasl-scratch
                               (lambda (environment scratch)
                                 (declare (ignore scratch))
-                                (sb-ext:run-program (first argv) (rest argv) :search nil :wait t :input nil
-                                                    :output log :if-output-exists :supersede
-                                                    :error :output :environment environment))))
+                                ;; the portable wait (internal record of 2026-12-15): the status
+                                ;; polled, so no SIGCHLD handler is needed, and
+                                ;; Windows waits the same way
+                                (let ((p (sb-ext:run-program (first argv) (rest argv) :search nil :wait nil :input nil
+                                                             :output log :if-output-exists :supersede
+                                                             :error :output :environment environment)))
+                                  (harness-os:wait-for-process p)
+                                  p))))
                     (status (list (sb-ext:process-status process) (sb-ext:process-exit-code process)))
                     (lines (uiop:split-string (uiop:read-file-string log) :separator (string #\Newline)))
                     (raw (ignore-errors (%child-result lines)))
@@ -1507,26 +1559,39 @@
                (incf fail (or f 0))))
     (values pass fail)))
 
-(defparameter *perf-ratchet-in-child* nil
-  "Where the gate's perf-ratchet suite takes its readings: NIL (the gate's own
-   image, as always), or true (a FRESH CHILD SBCL with impl and xslt loaded,
-   through RUN-SUITE-IN-CHILD). Read by %PERF-RATCHET-SUITE and nothing else.
+(defparameter *perf-ratchet-in-child* '("as-items")
+  "Where the gate's perf-ratchet suite takes its readings, row by row: NIL
+   (every row in the gate's own image), T (every row in a FRESH CHILD SBCL
+   with impl and xslt loaded, through RUN-SUITE-IN-CHILD), or a LIST OF ROW
+   NAMES (those rows in the child, the rest here). Read by
+   %PERF-RATCHET-SUITE and nothing else.
 
-   SWITCHED OFF, and stays off until David decides (2026-10-17, afl-pg PG3).
-   Why it exists: under :INSTRUCTIONS a row repeats to 0.03-0.39% across
-   fresh images, but WHICH SUITES RAN BEFORE it moves the call-heavy rows by
-   up to 1.8% (afl-sw S1, *RATIO-METHOD*), and *HEADROOM* (3%) is sized
-   against that band. A child's heap state does not depend on gate order, so
-   on it the floor would be the fresh-image spread, at the cost of a child's
-   load. The measured table — spread per row over five gate orders, OFF and
-   ON — is in the afl-pg PG3 report. Turning it on would also make the
-   readings comparable with +STANDALONE+ (fresh, impl + xslt) rather than
-   +WORST-IN-GATE+, which is a re-recording decision of its own.")
+   '(\"as-items\") since internal record of 2026-12-17 (David's #45, \"as recommended\": internal record of 2026-12-16
+   Q2 option (a), the per-item rows in a fresh child). The seam was built
+   2026-10-17 (afl-pg PG3) for the whole suite and left off. Why: under
+   :INSTRUCTIONS a row repeats to 0.03-0.39% across fresh images, but WHICH
+   SUITES RAN BEFORE it moves some rows, and *HEADROOM* (3%) is sized
+   against that band. as-items' band is the widest: 3.40% on the Apple M4 Max machine at
+   aa8301a2f (fresh 0.4012-0.4016, the afl-shard image 0.4148). On the Apple M5 Max machine
+   five of six full gates read it over its ceiling, on code that did not
+   touch it. A child's heap does not depend on gate order, so for the rows
+   named here the band is the fresh-image spread, at the cost of one child's
+   load. The other rows stay in the gate image: their bands fit the headroom
+   (internal record of 2026-12-17 S1), and moving them would change what their baselines
+   describe, which is a re-recording of its own.
+
+   A row named here is read the way +STANDALONE+ was measured (fresh, impl +
+   xslt). Its +WORST-IN-GATE+ entry and its baseline (decision of 2026-12-01's top
+   over twenty readings, the afl-shard image among them) were taken in the
+   gate image and still clear its ceiling. They are loose, not wrong; the
+   M4 re-derivation is internal record of 2026-12-17's question.")
 
 (defun %perf-ratchet-suite (runner)
   "The perf-ratchet suite's gate-facing (values PASS FAIL SKIP): RUNNER
-   (PERF-RATCHET:RUN) called here, or the same RUN in a fresh child when
-   *PERF-RATCHET-IN-CHILD* is true — THE ONE PLACE that choice is made.
+   (PERF-RATCHET:RUN) called here, the same RUN in a fresh child, or both,
+   split by row as *PERF-RATCHET-IN-CHILD* says — THE ONE PLACE that choice
+   is made. A list of rows: RUNNER here with :EXCEPT those rows, then the
+   child with :ONLY them (internal record of 2026-12-17), and the two parts' triples summed.
 
    RUN reports (values PASS FAIL REASON RAW-PASS RAW-FAIL), where REASON is
    :MEASURED or why it declined. A declined run reports the cases it would
@@ -1536,15 +1601,26 @@
    for nothing (measured 2026-09-01 on the primary, 97% foreign sbcl CPU).
    MAX 1: :EVALUATOR-ABSENT declines before any case is counted, so a plain
    sum would report `skip 0'; 1 stands for \"this suite, entire\". A child
-   that died reports (0 1) and no REASON, which stays a failure."
-  (multiple-value-bind (p f reason raw-pass raw-fail)
-      (if *perf-ratchet-in-child*
-          (run-suite-in-child "tools/perf-ratchet.lisp" "PERF-RATCHET"
-                              '("cl-xml-vocabularies/impl" "cl-xml-vocabularies/xslt"))
-          (funcall runner))
-    (if (eq reason :measured)
-        (values p f 0)
-        (values p f (max 1 (+ (or raw-pass 0) (or raw-fail 0)))))))
+   that died reports (0 1) and no REASON, which stays a failure.
+
+   EACH PART IS JUDGED ALONE, then summed: a child that declines (a
+   concurrent gate seen from it) makes its rows skips and leaves the gate
+   image's verdict on the others standing, and the reverse."
+  (flet ((judged (p f &optional reason raw-pass raw-fail)
+           (if (eq reason :measured)
+               (list p f 0)
+               (list p f (max 1 (+ (or raw-pass 0) (or raw-fail 0))))))
+         (child (&rest args)
+           (run-suite-in-child "tools/perf-ratchet.lisp" "PERF-RATCHET"
+                               '("cl-xml-vocabularies/impl" "cl-xml-vocabularies/xslt")
+                               :args args)))
+    (let ((rows *perf-ratchet-in-child*))
+      (values-list
+       (cond ((null rows) (multiple-value-call #'judged (funcall runner)))
+             ((eq rows t) (multiple-value-call #'judged (child)))
+             (t (mapcar #'+
+                        (multiple-value-call #'judged (funcall runner :except rows))
+                        (multiple-value-call #'judged (child :only rows)))))))))
 
 (defun %booked (thunk)
   "THUNK — a suite whose runner returns (values PASS FAIL SKIP BOOKED) —
@@ -1555,6 +1631,32 @@
    counted in PASS)."
   (multiple-value-bind (pass fail skip booked) (funcall thunk)
     (values pass fail skip (list :booked (or booked 0)))))
+
+(defun %net-suite (label system package runners)
+  "The network stack's suite LABEL (internal record of 2026-12-17): SYSTEM loaded, then each of
+   RUNNERS (symbol names in PACKAGE) run in turn, each returning (values
+   PASSED FAILED) as selvedge wrote them; (values PASS FAIL SKIP (:booked N))
+   summed. A runner's skips and booked failures are the :SKIP and :BOOKED
+   marks it left in the results its cells share
+   (CL-XML-VOCABULARIES/NET-QUIC-TEST::*RESULTS*, which each runner resets):
+   a skip is a cell whose program or host is absent, said by name, counted,
+   never passed; a booked failure is one an open finding of the record names
+   (its *BOOKING*), in the booked column as %BOOKED puts it. A load failure
+   is a FAILURE, never an absent suite. Inside the suite's thunk, so a shard
+   that does not run LABEL loads nothing."
+  (run-suite-fn label
+    (lambda ()
+      (if (not (load-suite system))
+          (progn (format t "~&  FAIL ~a did not load~%" system)
+                 (values 0 1 0))
+          (let ((pass 0) (fail 0) (skip 0) (booked 0)
+                (results (find-symbol "*RESULTS*" "CL-XML-VOCABULARIES/NET-QUIC-TEST")))
+            (dolist (name runners (values pass fail skip (list :booked booked)))
+              (multiple-value-bind (p f) (funcall (find-symbol name package))
+                (incf pass (or p 0))
+                (incf fail (or f 0))
+                (incf skip (count :skip (symbol-value results)))
+                (incf booked (count :booked (symbol-value results))))))))))
 
 (defun summarise-suite (entry)
   "ENTRY is (LABEL pass fail [skip [(:booked N)]]). Print a one-line
@@ -2210,8 +2312,11 @@
     (if (not (probe-file scan))
         (values :failed (format nil "~a is missing" scan) nil)
         (multiple-value-bind (out err code)
-            (uiop:run-program (append (and git (list "env" (format nil "HOME_URL_GIT=~a" git)))
-                                      (list "sh" (namestring scan) (namestring root)))
+            ;; HOME_URL_GIT put in the scan's environment here, not by env(1)
+            ;; (internal record of 2026-12-15); the scan itself is the shell script under test
+            (uiop:run-program (list "sh" (namestring scan) (namestring root))
+                              :environment (harness-os:environment-with
+                                            (and git (list (format nil "HOME_URL_GIT=~a" git))))
                               :output :string :error-output :output :ignore-error-status t)
           (declare (ignore err))
           (let* ((lines (uiop:split-string out :separator '(#\Newline)))
@@ -2273,7 +2378,7 @@ echo 'fatal: unable to read index file' >&2; exit 128
                  do (let ((stub (merge-pathnames name stubs)))
                       (with-open-file (s stub :direction :output :if-exists :supersede)
                         (write-string script s))
-                      (uiop:run-program (list "chmod" "+x" (namestring stub)))
+                      (harness-os:set-executable stub)
                       (let ((got (%home-url-scan root (namestring stub))))
                         (if (eq got expected)
                             (incf passed)
@@ -2342,8 +2447,10 @@ echo 'fatal: unable to read index file' >&2; exit 128
                    (progn (incf failed) (format t "~&  home-url: snapshot pin FAILED — ~?~%" fmt args))))
              (run (env &rest argv)
                (multiple-value-bind (out err code)
-                   (uiop:run-program (append (list "env") env argv)
-                                     :output :string :error-output :output :ignore-error-status t)
+                   ;; ENV put in the program's environment here, not by
+                   ;; env(1) (internal record of 2026-12-15)
+                   (uiop:run-program argv :environment (harness-os:environment-with env)
+                                          :output :string :error-output :output :ignore-error-status t)
                  (declare (ignore err))
                  (values out code)))
              (put (rel text)
@@ -4075,8 +4182,8 @@ exec git \"$@\"
     ;; DEFVAR placed after its first reader. Only a cold compile sees
     ;; either, so this runs a child SBCL over the SAME source tree into
     ;; a scratch FASL cache, then compiles each system alone, then LOADs
-    ;; every tools/ file this gate LOADs, each in a fork of the cold child
-    ;; (internal record of 2026-11-09). Not ~10 s, as this said when it was nine systems: 238 s
+    ;; every tools/ file this gate LOADs, each in a fresh child of a core
+    ;; saved from the cold child's FASLs (internal record of 2026-11-09; forks until internal record of 2026-12-17). Not ~10 s, as this said when it was nine systems: 238 s
     ;; of a 3,938 s gate measured (review, 2026-11-09), the tools/ half
     ;; ~45 s more (internal record of 2026-11-09 S2). Found by verifying a staged state in
     ;; a local clone (31bd40e); sixteen instances were waiting.
@@ -4709,6 +4816,29 @@ exec git \"$@\"
                   (load lf)
                   (funcall (find-symbol "CHECK" "LAND-FIX"))))
               results)))
+    ;; ---- a worker's lifecycle and the landings rebuilt (internal record of 2026-12-17 S6-S8) ----
+    ;; tools/worker-machine.lisp CHECK: data/worker-machine.scxml run by the
+    ;; engine over a scratch event store — every state reachable, events out
+    ;; of order refused with nothing written, a retried step a no-op, the
+    ;; full-gate guard on report (a scratch git repository). tools/landing-
+    ;; baseline.lisp CHECK: a planted landing rebuilt from planted ledger rows,
+    ;; taken by the landing chart, written once. Process tools: land-time.
+    (let ((wm (merge-pathnames "tools/worker-machine.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file wm)
+        (push (run-suite-fn "worker-machine"
+                (lambda ()
+                  (load wm)
+                  (funcall (find-symbol "CHECK" "WORKER-MACHINE") :stream *standard-output*)))
+              results)))
+    (let ((lb (merge-pathnames "tools/landing-baseline.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file lb)
+        (push (run-suite-fn "landing-baseline"
+                (lambda ()
+                  (load lb)
+                  (funcall (find-symbol "CHECK" "LANDING-BASELINE") :stream *standard-output*)))
+              results)))
     ;; ---- the name grammar: new names REPORTED, never failed ----
     ;;
     ;; Added 2026-11-21 (internal record of 2026-11-21, decisions of 2026-11-20 and 2026-11-20): data/name-grammar.sexp
@@ -4775,7 +4905,8 @@ exec git \"$@\"
     ;; ---- the audience lint: the published pages' internal identifiers ----
     ;;
     ;; Added 2026-12-08 (internal record of 2026-12-08, decision of 2026-12-06; internal record of 2026-12-06 design b):
-    ;; tools/audience-lint.pl counts, per published page, the internal
+    ;; tools/audience-lint-scan.lisp (a Perl script until internal record of 2026-12-16) counts,
+    ;; per published page, the internal
     ;; identifiers in prose (record ids, decision numbers, host, worker,
     ;; agent and branch names, unpublished paths, the maintainer's name);
     ;; red when a page's count grows past data/audience-ledger.tsv, which only
@@ -4851,6 +4982,28 @@ exec git \"$@\"
     ;; under its former organisation, appended to README.md, failed it,
     ;; naming README.md and its line.
     (push (run-suite-fn "home-url" #'home-url-suite) results)
+    ;; ---- external programs: every one the Lisp starts, declared ----
+    ;;
+    ;; internal record of 2026-12-15: the harness runs from Lisp — tools/harness-os.lisp does
+    ;; what rm, cp, ln, chmod, env, mktemp, shasum, patch and sh -c did. The
+    ;; census (tools/external-programs.lisp, code-query over every tracked
+    ;; .lisp file) finds each call that starts a program, and each must be
+    ;; declared in data/harness-platform.sexp with its class (git, an SBCL
+    ;; child, an oracle, a script that is the suite's subject, outside the
+    ;; gate) and why: an undeclared one, or a declaration whose site is gone,
+    ;; is one failure each. Then the POSIX-only list: each a gate label.
+    (let ((ep (merge-pathnames "tools/external-programs.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (push (run-suite-fn "external-programs"
+              (lambda ()
+                (load ep)
+                ;; the guard's self-test cells, then one check for the tree
+                (multiple-value-bind (ok problems cells) (uiop:symbol-call "EXTERNAL-PROGRAMS" "CHECK")
+                  (let ((sites (length (uiop:symbol-call "EXTERNAL-PROGRAMS" "DECLARED-SITES"))))
+                    (format t "~&  external-programs: ~d self-test cell~:p passed; ~d declared site~:p, ~:[~d problem~:p~;none undeclared~]~%"
+                            cells sites ok (length problems))
+                    (values (+ cells (if ok 1 0)) (length problems))))))
+            results))
     ;; ---- RELAX NG: James Clark's spectest ----
     ;;
     ;; Added 2026-09-30 (narrative schematron-relaxng-2026-09). 385 test
@@ -6348,6 +6501,114 @@ exec git \"$@\"
                       (multiple-value-bind (p f) (funcall runner)
                         (values p f))))
                   results)))))
+    ;; ---- Years before 1 on the timeline (XSD 1.1 numbering) ----
+    ;; The calendar kernel above checks the day count; this checks every
+    ;; door that places a date or time on the timeline (comparison,
+    ;; subtraction, map keys, distinct-values, grouping, sort, XSLT keys,
+    ;; a schema facet, SPARQL) against XSD 1.1's own timeOnTimeline,
+    ;; transcribed in the suite. The engine once read negative years the
+    ;; XSD 1.0 way there and the XSD 1.1 way everywhere else. A load
+    ;; failure is a FAILURE here, not a silent skip.
+    (let ((yz (merge-pathnames "test/year-zero-timeline.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file yz)
+        (let ((loaded (handler-case (progn (load yz) t) (error () nil))))
+          (push (run-suite-fn "year-zero-timeline"
+                  (lambda ()
+                    (let ((runner (and loaded (find-package "YEAR-ZERO-TIMELINE")
+                                       (find-symbol "CHECK" "YEAR-ZERO-TIMELINE"))))
+                      (if (and runner (fboundp runner))
+                          (multiple-value-bind (p f) (funcall runner)
+                            (values p f))
+                          (progn (format t "~&  FAIL test/year-zero-timeline.lisp did not load~%")
+                                 (values 0 1))))))
+                results))))
+    ;; ---- One instant under every implicit timezone ----
+    ;; Every door that places a date or time on the timeline, across implicit
+    ;; timezones from -14:00 to +14:00 and across year zero, against
+    ;; expectations the investigation's generator computed outside the engine;
+    ;; and every host (XPath, XQuery, XSLT, SPARQL) reading the one setting,
+    ;; FN:*DEFAULT-IMPLICIT-TIMEZONE-MINUTES*. eq and lt once read an absent
+    ;; timezone as Z where subtraction and grouping applied the implicit one,
+    ;; which no W3C case at timezone zero shows. A load failure is a FAILURE.
+    (let ((it (merge-pathnames "test/implicit-timezone-doors.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file it)
+        (let ((loaded (handler-case (progn (load it) t) (error () nil))))
+          (push (run-suite-fn "implicit-timezone-doors"
+                  (lambda ()
+                    (let ((runner (and loaded (find-package "IMPLICIT-TIMEZONE-DOORS")
+                                       (find-symbol "CHECK" "IMPLICIT-TIMEZONE-DOORS"))))
+                      (if (and runner (fboundp runner))
+                          (multiple-value-bind (p f) (funcall runner)
+                            (values p f))
+                          (progn (format t "~&  FAIL test/implicit-timezone-doors.lisp did not load~%")
+                                 (values 0 1))))))
+                results))))
+    ;; ---- Hostile input at every door (internal record of 2026-12-16) ----
+    ;; Every door where outside text enters, one hostile input per cell, each in
+    ;; its own child image under the profile it names: the outcome is a value,
+    ;; a spec error or the engine's own refusal within the cell's bound — never
+    ;; a dead image, a stack exhaustion that is not an ERROR, or a read the
+    ;; profile does not allow. The booked cells, when their file is present,
+    ;; count booked; one that passes is red until its booking is removed. A
+    ;; load failure is a FAILURE.
+    (let ((it (merge-pathnames "test/hostile-input-corpus.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file it)
+        (let ((loaded (handler-case (progn (load it) t) (error () nil))))
+          (push (run-suite-fn "hostile-input-corpus"
+                  (lambda ()
+                    (%booked
+                     (lambda ()
+                       (let ((runner (and loaded (find-package "HOSTILE-INPUT-CORPUS")
+                                          (find-symbol "CHECK" "HOSTILE-INPUT-CORPUS"))))
+                         (if (and runner (fboundp runner))
+                             (funcall runner)
+                             (progn (format t "~&  FAIL test/hostile-input-corpus.lisp did not load~%")
+                                    (values 0 1 0 0))))))))
+                results))))
+    ;; ---- the append-only XML event store (internal record of 2026-12-17 S1-S5) ----
+    ;; tools/event-store.lisp CHECK, in scratch directories: a torn tail at
+    ;; every byte, expected-version conflicts and idempotent retries, writers
+    ;; in several child SBCLs at once, upcasting, checkpoints, follow across
+    ;; rotation, the events: URI views at a cut (doc() and XInclude), and the
+    ;; lifecycle fold streamed by xsl:accumulator equal to the Lisp fold with
+    ;; no degrade. A load failure is a FAILURE.
+    (let ((es (merge-pathnames "tools/event-store.lisp"
+                               (asdf:system-source-directory :cl-xml-vocabularies))))
+      (when (probe-file es)
+        (push (run-suite-fn "event-store"
+                (lambda ()
+                  (load es)
+                  (funcall (find-symbol "CHECK" "EVENT-STORE") :stream *standard-output*)))
+              results)))
+    ;; ---- The network stack (internal record of 2026-12-17) ----
+    ;; QUIC, TLS 1.3, X.509 and PKI; HTTP's semantics; HTTP/2 and HPACK;
+    ;; HTTP/3 and QPACK — from selvedge, each against its RFCs' own text and
+    ;; Wycheproof's vectors, then its live cells on loopback. A cell whose
+    ;; program is absent (swiftc on a Mac; curl, OpenSSL 3, nghttp2's tools,
+    ;; caddy; a POSIX shell) is a counted, named skip; the cells that reach
+    ;; Apple's servers run only with CXV_NET_LIVE set, which no gate sets.
+    (push (%net-suite "net-quic" "cl-xml-vocabularies/net-quic-test" "CL-XML-VOCABULARIES/NET-QUIC-TEST"
+                      '("RUN" "RUN-Q2" "RUN-Q3" "RUN-Q4" "RUN-Q5" "RUN-Q6" "RUN-Q7" "RUN-Q8"))
+          results)
+    (push (%net-suite "net-http" "cl-xml-vocabularies/net-http-test" "CL-XML-VOCABULARIES/NET-HTTP-TEST"
+                      '("RUN-M1" "RUN-M2"))
+          results)
+    (push (%net-suite "net-http2" "cl-xml-vocabularies/net-http2-test" "CL-XML-VOCABULARIES/NET-HTTP2-TEST"
+                      '("RUN-H1" "RUN-H2" "RUN-H3" "RUN-H4" "RUN-H5" "RUN-H6" "RUN-H7" "RUN-H8"))
+          results)
+    (push (%net-suite "net-http3" "cl-xml-vocabularies/net-http3-test" "CL-XML-VOCABULARIES/NET-HTTP3-TEST"
+                      '("RUN-T1" "RUN-T2" "RUN-T3" "RUN-NAMES"))
+          results)
+    ;; internal record of 2026-12-19: the outside judges, h2spec 2.6.0 against the HTTP/2
+    ;; server in the clear and h3spec 0.1.15 against the HTTP/3 server, on
+    ;; ports of their own (4490, 4492); each case a cell, the failures
+    ;; booked to internal record of 2026-12-19's findings; a judge absent a counted, named skip
+    (push (%net-suite "net-h2spec" "cl-xml-vocabularies/net-http3-test" "CL-XML-VOCABULARIES/NET-HTTP3-TEST"
+                      '("RUN-JUDGES"))
+          results)
     ;; ---- Attributes legal but unread (drift-guard) ----
     ;; Three times in one day an attribute was RECOGNISED by the
     ;; schema-derived models and IGNORED by the compiler — the

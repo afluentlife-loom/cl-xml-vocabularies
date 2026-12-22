@@ -11,6 +11,12 @@
 ;;;;            STAGED, not the working tree; the known-bad cells — a file
 ;;;;            named but not staged, a package defined twice — are found.
 
+;; HARNESS-OS (internal record of 2026-12-15): rm -rf of a scratch repository, read-only git
+;; objects too, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "../../tools/load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:reltable-tests
   (:use #:cl)
   (:local-nicknames (#:rng #:cl-xml-vocabularies/relaxng)
@@ -200,7 +206,7 @@
                    (second (reltable:write-reltable (namestring dir) :reader (reltable:index-reader (namestring dir)) :asd "demo.asd")))
                (check "write-reltable writes once, then finds nothing to change (deterministic bytes)"
                       (and first (not second))))))
-      (uiop:delete-directory-tree dir :validate t))))
+      (harness-os:delete-tree dir))))
 
 (defun scope-checks ()
   "rev-uri reads a file's prefixes in the SCOPE the table gives it. Two
@@ -251,7 +257,7 @@
                  (check "scope-files: the components of the systems naming a file and their dependencies"
                         (equal (rev-uri::scope-files (rev-uri::reltable-systems "scope" (rev-uri::canonical-commit "scope" c2)) "c/code.lisp")
                                '("a/code.lisp" "a/pkg.lisp" "c/code.lisp")))))))
-      (uiop:delete-directory-tree dir :validate t)))
+      (harness-os:delete-tree dir)))
   ;; the reported case, on this tree, where the table exists: SCOPED, not
   ;; the fallback (rev-uri's suite checks it at d6374bff, before the table)
   (let ((root (root)))
@@ -527,7 +533,7 @@
            (let ((table (build)))
              (check "no capability source staged: no rows, no findings"
                     (and (null (reltable::table-capabilities table)) (null (reltable:findings table))))))
-      (uiop:delete-directory-tree dir :validate t))))
+      (harness-os:delete-tree dir))))
 
 (defun run ()
   "(values PASS FAIL), and SKIP third when a cell's spec copy was absent

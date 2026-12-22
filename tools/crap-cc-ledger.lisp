@@ -1,10 +1,10 @@
 ;;;; GENERATED — rows are emitted; do not edit numbers upward by hand.
 ;;;; Comments BESIDE a row are preserved across regeneration (HARVEST-LEDGER-ANNOTATIONS) — write the reason for a raise here.
-;;;; measured 2026-12-09 15:03 UTC, commit 865624d6f, files-read 381, files-total 398, threshold 20
+;;;; measured 2026-12-18 00:20 UTC, commit 80d7c4a86, files-read 424, files-total 482, threshold 20
 
 (setf *cc-ledger-provenance*
-      '(:MEASURED "2026-12-09 15:03 UTC" :COMMIT "865624d6f" :FILES-READ 381
-        :FILES-TOTAL 398 :THRESHOLD 20))
+      '(:MEASURED "2026-12-18 00:20 UTC" :COMMIT "80d7c4a86" :FILES-READ 424
+        :FILES-TOTAL 482 :THRESHOLD 20))
 
 (setf *cc-ceilings*
       '(        ;; scan left the closure for SCAN-DOCTYPE-DECLARATION and the
@@ -23,7 +23,7 @@
         ("src/xsd/instance-validator-reference.lisp VALIDATE-INSTANCE-REFERENCE" . 160)
         ;; 102 -> 103 (internal record of 2026-12-07): the RDF 1.2 triple-term row, one call
         ;; arm; its branches are %TRIPLE-TERM-COMPARE's
-        ("src/sparql/dispatch/equality.lisp %RDF-COMPARE" . 103)
+        ("src/sparql/dispatch/equality.lisp %RDF-COMPARE" . 92)
         ;; 110 -> 96 (2026-10-01, narrative/clause-churn-2026-10): the
         ;; validation door — nine sites' type=/validation= reading and
         ;; XTSE1505 check moved into VALIDATION-ATTRIBUTES and its readers.
@@ -187,7 +187,10 @@
         ("src/sparql/parser/main.lisp SL-NEXT-TOKEN" . 44)
         ;; 48 -> 44 (2026-09-10): the rank integer and its three
         ;; branches became the kernel's B.2 fold (the B.2 arc).
-        ("src/fn/sequences.lisp XPATH-MIN-MAX-IMPL" . 44)
+        ("src/fn/sequences.lisp XPATH-MIN-MAX-IMPL" . 43)
+        ;; NEW 2026-12-18: imported from selvedge, internal record of 2026-12-17 (David, #59: accepted
+        ;; as imported; splitting it is the engine network plan's work).
+        ("src/net/quic/src/connection.lisp SPACE-FRAMES" . 42)
         ("src/dom/piece-xml.lisp %EMIT-RECORD" . 42)
         ("src/eval/eval.lisp XPATH-VALUE-COMPARE" . 40)
         ("src/xslt/compiler.lisp PROCESS-USE-PACKAGE" . 39)
@@ -260,9 +263,18 @@
         ;; xslt-typed-variable-sequence-2026-08. Bring this back DOWN
         ;; when that lands; do not let it drift up again first.
         ("src/xslt/instructions.lisp COLLECT-CONSTRUCTOR-ITEMS" . 32)
+        ;; NEW 2026-12-18: imported from selvedge, internal record of 2026-12-17 (David, #59: accepted
+        ;; as imported; splitting it is the engine network plan's work).
+        ("src/net/quic/src/client.lisp CLIENT-TLS-RECEIVE" . 32)
         ("src/code-dom/serializer.lisp FIND-TOP-LEVEL-FORM-BOUNDS" . 31)
         ("src/xslt/validate.lisp CONTENT-MODEL-VIOLATION" . 29)
         ("src/sparql/eval/eval.lisp ATOMIZE-FOR-XPATH" . 28)
+        ;; NEW 2026-12-18: imported from selvedge, internal record of 2026-12-17 (David, #59: accepted
+        ;; as imported; splitting it is the engine network plan's work).
+        ("src/net/quic/src/layout.lisp DECODE-LAYOUT" . 28)
+        ;; NEW 2026-12-18: imported from selvedge, internal record of 2026-12-17 (David, #59: accepted
+        ;; as imported; splitting it is the engine network plan's work).
+        ("src/net/quic/src/connection.lisp RECEIVE-PACKET-FRAMES" . 28)
         ("src/fn/json.lisp JSON-READ-STRING" . 28)
         ("src/eval/eval.lisp POSITION-RANGE" . 28)
         ;; 48 -> 46 (2026-10-10, afl-ps PS2): the predicate hoisting and
@@ -308,6 +320,9 @@
         ;; bounds under `=' only — left for %STREAM-COUNTED-RANGE (CC 14).
         ("src/xslt/streamed.lisp %STREAM-POSITION-PREDICATE-VALUE" . 26)
         ("src/reader/targets-numeric.lisp FAST-PARSE-XNUM" . 26)
+        ;; NEW 2026-12-18: imported from selvedge, internal record of 2026-12-17 (David, #59: accepted
+        ;; as imported; splitting it is the engine network plan's work).
+        ("src/net/quic/src/layout.lisp ENCODE-LAYOUT" . 26)
         ;; 25 -> 26 on 2026-09-13 (narrative/cl-no-string-value-2026-09):
         ;; ONE new arm. The `(t (format nil "~A" x))' floor rendered a
         ;; map or function item with the CL PRINTER straight into the
@@ -321,6 +336,9 @@
         ("src/xsd/lexical-classifier.lisp LEXICAL-TYPE-REFERENCE" . 25)
         ("src/xpath-stream/xpath-stream.lisp COMPILE-STREAM-QUERY" . 25)
         ("src/sparql/parser/main.lisp SPARQL-TOKEN->XPATH" . 25)
+        ;; NEW 2026-12-18: imported from selvedge, internal record of 2026-12-17 (David, #59: accepted
+        ;; as imported; splitting it is the engine network plan's work).
+        ("src/net/quic/src/connection.lisp OUTGOING-DATAGRAMS" . 25)
         ;; %COPY-SELECTED-ITEM left the band 2026-09-09 (streamed-execution):
         ;; its blit predicate is %COPY-BLIT-P now.
         ;; GATHER-NAMESPACES left the band 2026-11-09 (internal record of 2026-11-09 rewrote
@@ -333,6 +351,9 @@
         ;; 26 -> 24 (2026-11-27, internal record of 2026-11-27): the cast arm and the IRI call's
         ;; left for REWRITE-SPARQL-IRI-NAMED-CALL
         ("src/sparql/parser/main.lisp REWRITE-XPATH-IR-FOR-SPARQL/STRUCTURAL" . 24)
+        ;; NEW 2026-12-18: imported from selvedge, internal record of 2026-12-17 (David, #59: accepted
+        ;; as imported; splitting it is the engine network plan's work).
+        ("src/net/quic/src/pki.lisp VERIFY-CHAIN" . 24)
         ;; SCAFFOLD-INTERN-NAMES left the band 2026-10-10 (afl-pf PF3): its
         ;; per-occurrence lookups are %INTERN-NAME-SLICE and %NAME-PAIR-SYMBOL-ID.
         ("src/code-dom/edit.lisp BALANCED-PARENS-P" . 24)
@@ -374,6 +395,10 @@
         ;; 22 -> 23 (internal record of 2026-12-07): GRAPH ?g in a template, its solution's graph
         ;; name or no target when it binds none
         ("src/sparql/eval/update.lisp OP-MODIFY" . 23)
+        ;; NEW 2026-12-18: imported from selvedge, internal record of 2026-12-17 (David, #59: accepted
+        ;; as imported; splitting it is the engine network plan's work). The
+        ;; test's evaluator of RFC 9002 Appendix A's pseudocode expressions.
+        ("src/net/quic/test/recovery.lisp EVALUATE-EXPRESSION" . 23)
         ("src/eval/eval.lisp CAST-SOURCE-KIND" . 23)
         ("src/dom/piece.lisp PB-BLIT" . 23)
         ("src/dom/canonical.lisp XML-START-ELEMENT (c14n-handler t t t t t)" . 23)
@@ -398,6 +423,9 @@
         ("src/rdf/turtle.lisp TL-READ-STRING-WITH-DELIMITER" . 22)
         ("src/rdf/rdfxml.lisp EMIT-LITERAL-ELEMENT-INTO" . 22)
         ("src/rdf/ntriples.lisp PARSE-IRI" . 22)
+        ;; NEW 2026-12-18: imported from selvedge, internal record of 2026-12-17 (David, #59: accepted
+        ;; as imported; splitting it is the engine network plan's work).
+        ("src/net/quic/src/pki.lisp READ-CERTIFICATE-EXTENSIONS" . 22)
         ("src/eval/eval.lisp DESCRIBE-XDM-VALUE" . 22)
         ;; NEW entry (2026-08-30): entered the band at 24 in the same
         ;; change, and for the same reason — the as= result path now
@@ -416,7 +444,11 @@
         ;; %APPLY-USER-XSL-FUNCTION-BODY left the band 2026-12-03 (internal record of 2026-12-03
         ;; H5: its result conversion is COERCE-FUNCTION-RESULT-FOR-AS, which
         ;; the streamed walk's conversion calls too; the ratchet's STALE).
-        ("src/sparql/parser/main.lisp SP-PARSE-GROUP-PATTERN" . 21)
+        ;; MOVED, not raised (internal record of 2026-12-15): the body renamed
+        ;; %SP-PARSE-GROUP-PATTERN-1 when SP-PARSE-GROUP-PATTERN became the
+        ;; wrapper that counts the group nesting against the parse doors'
+        ;; depth limit.
+        ("src/sparql/parser/main.lisp %SP-PARSE-GROUP-PATTERN-1" . 21)
         ("src/sparql/parser/main.lisp REWRITE-PROJECTION-EXPR-AGGREGATES" . 21)
         ("src/sparql/eval/eval.lisp NUMERIC-COERCE-ONE" . 21)
         ("src/rdf/ntriples.lisp PARSE-LITERAL" . 21)

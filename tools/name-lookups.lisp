@@ -526,7 +526,9 @@
                      (typecase c
                        (asdf:cl-source-file
                         (let ((rel (relative (asdf:component-pathname c))))
-                          (unless (or (char= (char rel 0) #\/)
+                          ;; outside the project: RELATIVE left it absolute — `/…', or on
+                          ;; Windows `C:/…' (internal record of 2026-12-16's rule, DOM:NATIVE-ABSOLUTE-PATH-STRING-P)
+                          (unless (or (uiop:symbol-call "CL-XML-VOCABULARIES/DOM" "NATIVE-ABSOLUTE-PATH-STRING-P" rel)
                                       (some (lambda (d) (and (>= (length rel) (length d))
                                                              (string= d rel :end2 (length d))))
                                             '("src/" "test/" "tools/"))
@@ -665,6 +667,8 @@
      "An encoding's name, upper-cased, looked up as a keyword to ask babel whether it names one of its encodings, interning nothing; absent, the name is UNKNOWN-ENCODING (the octets meet, internal record of 2026-12-10).")
     ("src/docrecord/index.lisp" "resolve-definition" :name-to-symbol
      "A definition a document cites, looked up by its name in its package to say whether it is defined.")
+    ("src/dom/scaffold.lisp" "%refuse-past-new-name-limits" :name-to-symbol
+     "A parsed document's local name looked up in its namespace's home, interning nothing, to count the names the parse would add to the image before any is made (internal record of 2026-12-17).")
     ;; --- declared name tables, each entry resolved here ---------------
     ("src/dom/engine-scope.lisp" "engine-scope-symbols" :name-to-symbol
      "Each (PACKAGE NAME) of *ENGINE-SCOPE-SPECIALS*, the specials WITH-ENGINE-SCOPE binds fresh; ENGINE-SCOPE-SYMBOLS drops one that does not resolve, so each is resolved here, as a variable."

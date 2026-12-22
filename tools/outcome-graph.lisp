@@ -107,7 +107,7 @@
        (stylesheet "catalogue-to-ntriples.xsl")
        (dom:parse-xml (merge-pathnames "catalog.xml" root))
        :parameters (list (cons "corpus" (string-downcase corpus))
-                         (cons "root" (format nil "file://~a" (namestring (truename root))))
+                         (cons "root" (cl-xml-vocabularies/fn::path-to-file-uri (namestring (truename root))))
                          (cons "bnode" bnode))))))
 
 (defun project-reltable ()

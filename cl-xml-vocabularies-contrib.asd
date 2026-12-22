@@ -45,13 +45,13 @@
   :description "The name of the contrib file, cl-xml-vocabularies-contrib.asd, which Quicklisp's client asks of each .asd a release lists; it loads nothing. The contrib systems are cl-xml-vocabularies-contrib/clos-navigator, /transforms, /form-schema and /web. It does not depend on lwcells (Qiantan Hong's, GPLv3+), which /clos-navigator and /transforms do."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0")
+  :version "0.3.0")
 
 (asdf:defsystem #:cl-xml-vocabularies-contrib/clos-navigator
   :description "Cursor-based navigator over schema-derived CLOS instances; lwcells-driven map projections. It depends on lwcells (Qiantan Hong's, GPLv3+; in Ultralisp, in no Quicklisp dist), which this repository's MIT licence does not cover: what you distribute with it is under GPLv3+."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies
                #:cl-xml-vocabularies/dom
@@ -87,7 +87,7 @@
   :description "Domain-readable document-transformation DSL atop the CLOS navigator. Through cl-xml-vocabularies-contrib/clos-navigator it depends on lwcells (Qiantan Hong's, GPLv3+; in Ultralisp, in no Quicklisp dist), which this repository's MIT licence does not cover: what you distribute with it is under GPLv3+."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies-contrib/clos-navigator
                #:cl-ppcre)
@@ -112,7 +112,7 @@
   :description "Form schema: typed, validated field definitions with multi-target emission awareness. It does not depend on lwcells (Qiantan Hong's, GPLv3+), which this file's /clos-navigator and /transforms do."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/impl
                #:cl-ppcre

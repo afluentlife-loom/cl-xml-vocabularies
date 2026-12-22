@@ -1,0 +1,102 @@
+;;;; formal/acl2/differential/gen-corpus.lisp — the differential corpus.
+;;;;
+;;;;   CORPUS_OUT=corpus.lsp [CORPUS_SEED=1105] [CORPUS_RANDOM=100000] \
+;;;;     sbcl --script formal/acl2/differential/gen-corpus.lisp
+;;;;
+;;;; Writes (defconst *corpus* '(r1 r2 ...)) — rationals in Common Lisp
+;;;; syntax, read by both ACL2 (model-vectors.lsp) and SBCL
+;;;; (engine-driver.lisp), so the two sides see the same numbers.
+;;;; Plain Common Lisp, no engine. The random part uses its own splitmix64,
+;;;; not RANDOM, so the corpus is the same on every host and SBCL version.
+;;;;
+;;;; The edge part, for both binary64 and binary32 (W = 53/24, EMIN =
+;;;; -1074/-149, EMAX = 971/104):
+;;;;  - zero, small integers, and every power of two from below half the
+;;;;    least denormal to past the overflow threshold, each with its two
+;;;;    neighbours at the format's precision and the halfway points between
+;;;;    (exact ties), and each tie nudged by +-2^-(W+40) relative;
+;;;;  - the least denormal, half of it (a tie that goes to 0), 3/2 of it (a
+;;;;    tie that goes to 2), the least normal and the value just below it;
+;;;;  - the largest finite value, the overflow tie above it (goes to INF),
+;;;;    that tie less a little (stays finite), 2^(W+EMAX);
+;;;;  - the decimals recorded as rounding wrongly on SBCL before 2.6.2:
+;;;;    1.00000005960464477539062500001 and 4.9E-324, and their neighbours;
+;;;;  - each of the above negated.
+;;;; The random part: CORPUS_RANDOM rationals, half p/q with p, q of random
+;;;; bit lengths up to 1200, half decimals n x 10^k with k in [-345, 315].
+
+(defvar *state* 0)
+
+(defun splitmix64 ()
+  (setf *state* (ldb (byte 64 0) (+ *state* #x9E3779B97F4A7C15)))
+  (let ((z *state*))
+    (setf z (ldb (byte 64 0) (* (logxor z (ash z -30)) #xBF58476D1CE4E5B9)))
+    (setf z (ldb (byte 64 0) (* (logxor z (ash z -27)) #x94D049BB133111EB)))
+    (logxor z (ash z -31))))
+
+(defun rand-below (n) (mod (splitmix64) n))
+
+(defun rand-bits (k)
+  "A random natural of exactly K bits (K >= 1)."
+  (let ((v 0))
+    (loop repeat (ceiling k 64) do (setf v (logior (ash v 64) (splitmix64))))
+    (logior (ldb (byte (1- k) 0) v) (ash 1 (1- k)))))
+
+(defun edge-cases (w emin emax)
+  (let ((out '())
+        (spd (expt 2 emin))
+        (maxf (* (- (expt 2 w) 1) (expt 2 emax))))
+    (flet ((add (x) (push x out)))
+      (dolist (x '(0 1 2 3 10 1/2 1/3 2/3 1/10 9007199254740993 16777217)) (add x))
+      (loop for k from (- emin 3) to (+ w emax 2)
+            for p = (expt 2 k)
+            for ulp = (expt 2 (- (max (- k (1- w)) emin) 0))     ; spacing above 2^k
+            for ulp- = (expt 2 (max (- k w) emin))              ; spacing below 2^k
+            do (dolist (x (list p (+ p ulp) (- p ulp-)
+                                (+ p (/ ulp 2)) (- p (/ ulp- 2))
+                                (+ p (* 3 (/ ulp 2)))
+                                (+ p (/ ulp 2) (* p (expt 2 (- (+ w 40)))))
+                                (- (+ p (/ ulp 2)) (* p (expt 2 (- (+ w 40)))))
+                                (- p (/ ulp- 2) (* p (expt 2 (- (+ w 40)))))))
+                 (when (plusp x) (add x))))
+      (dolist (x (list spd (/ spd 2) (* 3 (/ spd 2)) (+ (/ spd 2) (expt 2 (- emin 60)))
+                       (- (/ spd 2) (expt 2 (- emin 60)))
+                       (expt 2 (+ emin w -1)) (- (expt 2 (+ emin w -1)) spd)
+                       (- (expt 2 (+ emin w -1)) (/ spd 2))
+                       maxf (+ maxf (expt 2 (1- emax))) (- (+ maxf (expt 2 (1- emax))) 1)
+                       (+ maxf (expt 2 (- emax 2))) (expt 2 (+ w emax))))
+        (add x)))
+    out))
+
+(defun recorded-cases ()
+  (list 100000005960464477539062500001/100000000000000000000000000000
+        (/ 49 (expt 10 325))
+        (expt 10 39) (expt 10 309)
+        1000000059604644775390625/1000000000000000000000000
+        1000000059604644775390626/1000000000000000000000000
+        1000000059604644775390624/1000000000000000000000000))
+
+(defun random-cases (n)
+  (loop for i below n
+        collect (let ((x (if (evenp i)
+                             (/ (rand-bits (1+ (rand-below 1200))) (rand-bits (1+ (rand-below 1200))))
+                             (let ((m (rand-bits (1+ (rand-below 60))))
+                                   (k (- (rand-below 661) 345)))
+                               (* m (expt 10 k))))))
+                  (if (zerop (rand-below 2)) x (- x)))))
+
+(let* ((seed (parse-integer (or (sb-ext:posix-getenv "CORPUS_SEED") "1105")))
+       (n (parse-integer (or (sb-ext:posix-getenv "CORPUS_RANDOM") "100000")))
+       (out (or (sb-ext:posix-getenv "CORPUS_OUT") "corpus.lsp")))
+  (setf *state* seed)
+  (let* ((edges (append (edge-cases 53 -1074 971) (edge-cases 24 -149 104) (recorded-cases)))
+         (edges (remove-duplicates (append edges (mapcar #'- edges))))
+         (all (append edges (random-cases n))))
+    (with-open-file (s out :direction :output :if-exists :supersede)
+      (with-standard-io-syntax
+        (let ((*print-readably* nil))
+          (format s "; generated by gen-corpus.lisp, seed ~d, ~d edge + ~d random~%" seed (length edges) n)
+          (format s "(defconst *corpus* '(~%")
+          (dolist (x all) (format s "~d~%" x))
+          (format s "))~%"))))
+    (format t "corpus: ~d edge cases, ~d random (seed ~d) -> ~a~%" (length edges) n seed out)))

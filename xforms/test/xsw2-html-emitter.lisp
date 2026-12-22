@@ -28,23 +28,24 @@
 (in-package #:cl-xml-vocabularies-xforms/test)
 
 (defparameter +xsw2-cells+
-  '(("input" "<div data-xf-key=\"name\" class=\"xforms-control xforms-input\"><label for=\"name\">Name</label><input id=\"name\" name=\"name\" type=\"text\" /></div>")
-    ("secret" "<div data-xf-key=\"pw\" class=\"xforms-control xforms-secret\"><label for=\"pw\">Password</label><input id=\"pw\" name=\"pw\" type=\"password\" /></div>")
-    ("textarea" "<div data-xf-key=\"note\" class=\"xforms-control xforms-textarea\"><label for=\"note\">Note</label><textarea id=\"note\" name=\"note\"></textarea></div>")
-    ("output" "<div data-xf-key=\"name\" class=\"xforms-control xforms-output\"><label for=\"name\">Echo</label><output id=\"name\"></output></div>")
-    ("range" "<div data-xf-key=\"n\" class=\"xforms-control xforms-range\"><label for=\"n\">N</label><input id=\"n\" name=\"n\" type=\"range\" min=\"0\" max=\"10\" step=\"1\" /></div>")
-    ("select1" "<div data-xf-key=\"c\" class=\"xforms-control xforms-select1\" data-xf-incremental=\"true\"><label for=\"c\">C</label><select id=\"c\" name=\"c\"><option value=\"x\">X</option><option value=\"y\">Y</option></select></div>")
-    ("select" "<!-- limitation: select: an itemset's options arrive from the feed (its choices entry); the page as rendered has its static items only (cs) --><div data-xf-key=\"cs\" class=\"xforms-control xforms-select\" data-xf-incremental=\"true\"><label for=\"cs\">Cs</label><select id=\"cs\" name=\"cs\" multiple=\"multiple\"></select></div>")
-    ("upload" "<!-- limitation: upload: the browser keeps the file; its name is written, not its content, URI, filename or mediatype (f) --><div data-xf-key=\"f\" class=\"xforms-control xforms-upload\"><label for=\"f\">File</label><input id=\"f\" name=\"f\" type=\"file\" /></div>")
+  '(("input" "<div data-xf-key=\"name\" class=\"xforms-control xforms-input\" data-xf-row=\"beside\"><label for=\"name\">Name</label><input id=\"name\" name=\"name\" type=\"text\" /></div>")
+    ("secret" "<div data-xf-key=\"pw\" class=\"xforms-control xforms-secret\" data-xf-row=\"beside\"><label for=\"pw\">Password</label><input id=\"pw\" name=\"pw\" type=\"password\" /></div>")
+    ("textarea" "<div data-xf-key=\"note\" class=\"xforms-control xforms-textarea\" data-xf-row=\"above\"><label for=\"note\">Note</label><textarea id=\"note\" name=\"note\"></textarea></div>")
+    ("output" "<div data-xf-key=\"name\" class=\"xforms-control xforms-output\" data-xf-row=\"beside\"><label for=\"name\">Echo</label><output id=\"name\"></output></div>")
+    ("range" "<div data-xf-key=\"n\" class=\"xforms-control xforms-range\" data-xf-row=\"above\"><label for=\"n\">N</label><input id=\"n\" name=\"n\" type=\"range\" min=\"0\" max=\"10\" step=\"1\" /></div>")
+    ("select1" "<div data-xf-key=\"c\" class=\"xforms-control xforms-select1\" data-xf-row=\"beside\" data-xf-incremental=\"true\"><label for=\"c\">C</label><select id=\"c\" name=\"c\"><option value=\"x\">X</option><option value=\"y\">Y</option></select></div>")
+    ("select" "<!-- limitation: select: an itemset's options arrive from the feed (its choices entry); the page as rendered has its static items only (cs) --><div data-xf-key=\"cs\" class=\"xforms-control xforms-select\" data-xf-row=\"above\" data-xf-incremental=\"true\"><label for=\"cs\">Cs</label><select id=\"cs\" name=\"cs\" multiple=\"multiple\"></select></div>")
+    ("upload" "<!-- limitation: upload: the browser keeps the file; its name is written, not its content, URI, filename or mediatype (f) --><div data-xf-key=\"f\" class=\"xforms-control xforms-upload\" data-xf-row=\"above\"><label for=\"f\">File</label><input id=\"f\" name=\"f\" type=\"file\" /></div>")
     ("trigger" "<button type=\"button\" data-xf-key=\"go\" class=\"xforms-trigger\">Go</button>")
     ("submit" "<button type=\"submit\" data-xf-key=\"send\" class=\"xforms-submit\">Send</button>")
-    ("group" "<fieldset data-xf-key=\"g\"><legend>G</legend><div data-xf-key=\"name\" class=\"xforms-control xforms-input\"><label for=\"name\">Name</label><input id=\"name\" name=\"name\" type=\"text\" /></div></fieldset>")
-    ("repeat" "<div class=\"xforms-repeat\" data-xf-key=\"r\"><template><div class=\"xforms-repeat-item\"><div data-xf-key=\"v\" class=\"xforms-control xforms-input\"><label for=\"v\">V</label><input id=\"v\" name=\"v\" type=\"text\" /></div></div></template></div>")
-    ("repeat in a repeat" "<div class=\"xforms-repeat\" data-xf-key=\"r\"><template><div class=\"xforms-repeat-item\"><div class=\"xforms-repeat\" data-xf-key=\"r2\"><template><div class=\"xforms-repeat-item\"><div data-xf-key=\"output\" class=\"xforms-control xforms-output\"><label for=\"output\">output</label><output id=\"output\"></output></div></div></template></div></div></template></div>")
-    ("switch" "<div class=\"xforms-switch\" data-xf-key=\"sw\"><section class=\"xforms-case xforms-case-selected\" data-xf-case=\"a\"><div data-xf-key=\"name\" class=\"xforms-control xforms-input\"><label for=\"name\">Name</label><input id=\"name\" name=\"name\" type=\"text\" /></div></section><section class=\"xforms-case\" data-xf-case=\"b\" hidden=\"hidden\"><div data-xf-key=\"name-2\" class=\"xforms-control xforms-output\"><label for=\"name-2\">Echo</label><output id=\"name-2\"></output></div></section></div>"))
+    ("group" "<fieldset data-xf-key=\"g\"><legend>G</legend><div data-xf-key=\"name\" class=\"xforms-control xforms-input\" data-xf-row=\"beside\"><label for=\"name\">Name</label><input id=\"name\" name=\"name\" type=\"text\" /></div></fieldset>")
+    ("repeat" "<div class=\"xforms-repeat\" data-xf-key=\"r\"><template><div class=\"xforms-repeat-item\"><div data-xf-key=\"v\" class=\"xforms-control xforms-input\" data-xf-row=\"beside\"><label for=\"v\">V</label><input id=\"v\" name=\"v\" type=\"text\" /></div></div></template></div>")
+    ("repeat in a repeat" "<div class=\"xforms-repeat\" data-xf-key=\"r\"><template><div class=\"xforms-repeat-item\"><div class=\"xforms-repeat\" data-xf-key=\"r2\"><template><div class=\"xforms-repeat-item\"><div data-xf-key=\"output\" class=\"xforms-control xforms-output\" data-xf-row=\"value\"><label for=\"output\">output</label><output id=\"output\"></output></div></div></template></div></div></template></div>")
+    ("switch" "<div class=\"xforms-switch\" data-xf-key=\"sw\"><section class=\"xforms-case xforms-case-selected\" data-xf-case=\"a\"><div data-xf-key=\"name\" class=\"xforms-control xforms-input\" data-xf-row=\"beside\"><label for=\"name\">Name</label><input id=\"name\" name=\"name\" type=\"text\" /></div></section><section class=\"xforms-case\" data-xf-case=\"b\" hidden=\"hidden\"><div data-xf-key=\"name-2\" class=\"xforms-control xforms-output\" data-xf-row=\"beside\"><label for=\"name-2\">Echo</label><output id=\"name-2\"></output></div></section></div>"))
   "(KIND MARKUP): each control's form content, written by hand from the
    shape html.xsl's header gives it — what the form element holds before
-   its feed client's script.")
+   its feed client's script; each control's div saying its row style
+   (data-xf-row, form-layout.xsl).")
 
 (defun xsw2-body (kind)
   (second (find kind +xsw1-cells+ :key #'first :test #'string=)))

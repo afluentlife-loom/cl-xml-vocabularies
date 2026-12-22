@@ -1,0 +1,11 @@
+# ACL2 certification products: rebuilt by certify.sh, never committed
+*.cert
+*.cert.out
+*.cert.time
+*.fasl
+*.port
+*.lx64fsl
+*.dx64fsl
+Makefile-tmp*
+workxxx*
+certify.log

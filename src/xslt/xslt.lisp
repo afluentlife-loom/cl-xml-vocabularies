@@ -2544,7 +2544,10 @@
       ;; catch (%NOTE-GLOBAL-EVALUATION-ERROR); a try inside the
       ;; initializer catches first, being the inner handler.
       (handler-bind ((error #'%note-global-evaluation-error))
-      (destructuring-bind (tag kind name source &optional as-type home abstract) g
+      ;; AS-PLAN, the global's as= plan (internal record of 2026-12-16), is what its doors
+      ;; convert by; AS-TYPE still decides whether there is a type at all
+      (destructuring-bind (tag kind name source &optional as-type home abstract as-plan
+                           &aux (as (or as-plan as-type))) g
         (declare (ignore tag))
         (let* ((override-cell (%global-override-cell kind name source static parameters))
                (override (cdr override-cell))
@@ -2568,7 +2571,7 @@
                         ;; cells).
                         (override-cell
                          (if as-type
-                             (coerce-supplied-param-for-as override as-type)
+                             (coerce-supplied-param-for-as override as)
                              override))
                         ;; No source and nothing supplied. For a
                         ;; PARAMETER that is XTDE0700 when the declared
@@ -2667,7 +2670,7 @@
                                          "XTTE0590"
                                          "XTTE0570")))
                                (evaluate-binding-source source sub-ctx
-                                                        as-type))))))
+                                                        as))))))
                         ;; §2.14: a USED package's global evaluated on another
                         ;; package's behalf reports a DYNAMIC error only when
                         ;; it is referenced (*DEFER-GLOBAL-ERRORS*)

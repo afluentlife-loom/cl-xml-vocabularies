@@ -20,7 +20,7 @@
   ("fixed-namespaces" :fail nil :skip 0
    :reason "clean")
   ("match" :fail ("match-286") :skip 9
-   :reason "1 failing when booked (2026-12-11, M5, play/m5-rdd: internal record of 2026-12-11 (decision of 2026-12-11)): 1 syntax refused; Hand (internal record of 2026-12-11, decision of 2026-12-11): match-286: six of its invalid patterns compile under reading D, each an XSLT 4.0 pattern (spec:xslt-40#node-patterns “XNode Patterns”: `ArgumentP ::= VarRefXP | ConstantXP', and a second function call needs no parentheses); booked spec-correct")
+   :reason "1 failing when booked (2026-12-15: the union pattern's greatest priority): 1 syntax refused; Hand (internal record of 2026-12-11, decision of 2026-12-11): match-286: six of its invalid patterns compile under reading D, each an XSLT 4.0 pattern (spec:xslt-40#node-patterns “XNode Patterns”: `ArgumentP ::= VarRefXP | ConstantXP', and a second function call needs no parentheses); booked spec-correct")
   ("mode" :fail ("mode-4007" "mode-4013" "mode-4014") :skip 4
    :reason "3 failing when booked (2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b): 2 another error raised; 1 an error the case expects is not raised; 2 of them +MODE-RESULT-TYPE-CODE-BOOKINGS+ (corpus vs draft: a result the mode's as= refuses expects XPTY0004, where spec:xslt-40#mode-result-type “Declaring the Result Type of a Mode” says `a type error [see ERR XTTE0505] is raised if the result of the template rule cannot be coerced to a value of type T', day5 item 01); 1 of them +MODE-RESULT-TYPE-ATOMIZED-BOOKINGS+ (corpus vs draft: the built-in deep-copy's element is atomized and its untypedAtomic cast to the mode's xs:integer by spec:xpath-40#id-item-coercion-rules “Item Coercion Rules” (`J is atomized to produce a sequence of atomic items'), so the coercion the corpus expects to fail succeeds, day5 item 01)")
   ("package-version" :fail nil :skip 2
@@ -68,12 +68,12 @@
    :reason "3 failing when booked (2026-12-11, M5, play/m5-rdd: internal record of 2026-12-11 (decision of 2026-12-11)): 2 another error raised; 1 a wrong answer")
   ("global-context-item" :fail nil :skip 0
    :reason "clean")
-  ("import" :fail ("import-2202a") :skip 5
-   :reason "1 failing when booked (2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b): 1 a wrong answer; 1 of them +INTEL-X6-VERSION-BOOKINGS+ (the corpus assumes a processor-level 4.0; this engine honours the stylesheet's version, David 2026-10-14)")
+  ("import" :fail nil :skip 5
+   :reason "clean")
   ("import-schema" :fail ("import-schema-077" "import-schema-167") :skip 1
    :reason "2 failing when booked (2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b): 2 other; 2 of them +XSLT40-MISSING-SCHEMA-FILE-BOOKINGS+ (corpus: the environment names a schema document the corpus does not ship (schema087.xsd, schema171a.xsd: in neither the XSLT 4.0 nor the XSLT 3.0 suite), so no processor can load it, internal record of 2026-10-26 S2)")
-  ("include" :fail ("include-0901b" "include-0902b" "include-0907a") :skip 9
-   :reason "3 failing when booked (2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b): 2 a static error raised; 1 a wrong answer; 2 of them +INTEL-X6-VERSION-BOOKINGS+ (the corpus assumes a processor-level 4.0; this engine honours the stylesheet's version, David 2026-10-14)")
+  ("include" :fail nil :skip 9
+   :reason "clean")
   ("mode.enclosing" :fail nil :skip 0
    :reason "clean")
   ("namespace-alias" :fail nil :skip 0
@@ -111,9 +111,8 @@
   ("for" :fail nil :skip 0
    :reason "clean")
   ("higher-order-functions" :fail ("higher-order-functions-066a"
-                                   "higher-order-functions-077"
                                    "higher-order-functions-078") :skip 4
-   :reason "3 failing when booked (2026-12-11, M5, play/m5-rdd: internal record of 2026-12-11 (decision of 2026-12-11)): 2 a dynamic error raised; 1 a function does not resolve; 1 of them +INTEL-X6-VERSION-BOOKINGS+ (booked when this engine honoured the stylesheet's version (David 2026-10-14); still failing under reading D, the default since decision of 2026-12-11, its cause there not yet classified)")
+   :reason "2 failing when booked (2026-12-15: union patterns, the include loader, fn:function-lookup): 1 a function does not resolve; 1 a dynamic error raised; 1 of them +INTEL-X6-VERSION-BOOKINGS+ (booked when this engine honoured the stylesheet's version (David 2026-10-14); still failing under reading D, the default since decision of 2026-12-11, its cause there not yet classified)")
   ("math" :fail nil :skip 1
    :reason "clean")
   ("nodetest" :fail nil :skip 0
@@ -171,8 +170,8 @@
    :reason "clean")
   ("json-to-xml" :fail nil :skip 1
    :reason "clean")
-  ("key" :fail ("key-103b") :skip 1
-   :reason "1 failing when booked (2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b): 1 a wrong answer; 1 of them +INTEL-X6-VERSION-BOOKINGS+ (the corpus assumes a processor-level 4.0; this engine honours the stylesheet's version, David 2026-10-14)")
+  ("key" :fail ("key-004" "key-070") :skip 1
+   :reason "2 failing when booked (2026-12-15, M5, play/m5-or2: XSLT 4.0 key() by atomic-equal): 2 a wrong answer; 2 of them +KEY-ATOMIC-EQUAL-BOOKINGS+ (corpus vs draft: key() is expected to compare keys by eq (a decimal finding the double nearest it, NaN finding nothing), where spec:xslt-40#func-key “fn:key” compares them by atomic-equal (`when comparing an xs:double value to an xs:decimal, they must now be exactly numerically equal'; NaN is equal to NaN); David 2026-12-15: follow the draft)")
   ("load-xquery-module" :fail ("load-xquery-module-001") :skip 0
    :reason "1 failing when booked (2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b): 1 another error raised")
   ("map-for-key" :fail nil :skip 0
@@ -210,8 +209,8 @@
    :reason "4 failing when booked (2026-12-11, M5, play/m5-rdd: internal record of 2026-12-11 (decision of 2026-12-11)): 2 a function does not resolve; 1 a wrong answer; 1 another error raised; 3 of them +INTEL-X6-VERSION-BOOKINGS+ (booked when this engine honoured the stylesheet's version (David 2026-10-14); still failing under reading D, the default since decision of 2026-12-11, its cause there not yet classified); Hand (internal record of 2026-12-11, decision of 2026-12-11): analyze-string-085 expects XPTY0020; spec:xpath-40#id-axis-steps “Axis Steps”: `Error code XPTY0020 is replaced by XPTY0004.'; booked spec-correct")
   ("apply-imports" :fail nil :skip 0
    :reason "clean")
-  ("apply-templates" :fail ("conflict-resolution-1901a") :skip 13
-   :reason "1 failing when booked (2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b): 1 an error the case expects is not raised; 1 of them +INTEL-X6-VERSION-BOOKINGS+ (the corpus assumes a processor-level 4.0; this engine honours the stylesheet's version, David 2026-10-14)")
+  ("apply-templates" :fail nil :skip 13
+   :reason "clean")
   ("array" :fail ("array-013" "array-015" "array-017" "array-020" "array-022"
                   "array-025") :skip 6
    :reason "6 failing when re-booked on 2026-12-11, stably: array-024 and array-026 pass now that a lower-version stylesheet takes the processor's own version by default, and array-025 still fails under it, its cause there not yet classified. Until then 8 failing when re-booked (2026-11-09, M4 Max, play/m4-gh internal record of 2026-11-09 S2), stably — none an engine gap: corpus vs draft (David 2026-10-17: follow the draft), array-013, -015, -020 and -022 read ?value on array:members' results, an earlier draft's map shape where the current one returns JNodes (F&O 4.0 §15.2.18, `Delivers the contents of an array as a sequence of JNodes'; X40 item 8; -022 is version=\"3.0\" and resolves array:members only because the XSLT 4.0 corpus switches the processor to 4.0, XEVAL::*XSLT-PROCESSOR-VERSION*), and array-017 expects XTDE4060 where the draft defines only XTTE4060 (X40 item 3); array-024 is an XSLT 4.0 type pattern (~array(…)), not implemented (the family X42c lists); array-025/-026 are version=\"3.0\" stylesheets naming xsl:array / xsl:array-member, XTSE0010 under David's 2026-10-14 version decision — the processor switch admits F&O 4.0's functions, not 4.0's instructions. array-021 passes since X42 item 0, and array-023, which this reason booked until internal record of 2026-11-09 (it said 9), passes, measured 2026-11-09.")
@@ -248,9 +247,8 @@
    :reason "11 failing when booked (2026-12-11, M5, play/m5-rdd: internal record of 2026-12-11 (decision of 2026-12-11)): 5 a dynamic error raised; 4 another error raised; 2 a function does not resolve; 10 of them +INTEL-X6-VERSION-BOOKINGS+ (booked when this engine honoured the stylesheet's version (David 2026-10-14); still failing under reading D, the default since decision of 2026-12-11, its cause there not yet classified)")
   ("message" :fail ("message-0502") :skip 0
    :reason "1 failing when booked (2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b): 1 another error raised")
-  ("next-match" :fail ("next-match-021a" "next-match-023a" "next-match-025a"
-                       "next-match-039a" "next-match-404") :skip 5
-   :reason "5 failing when booked (2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b): 4 a wrong answer; 1 another error raised; 4 of them +INTEL-X6-VERSION-BOOKINGS+ (the corpus assumes a processor-level 4.0; this engine honours the stylesheet's version, David 2026-10-14)")
+  ("next-match" :fail ("next-match-404") :skip 5
+   :reason "1 failing when booked (2026-12-15: the union pattern's greatest priority): 1 another error raised")
   ("number" :fail ("number-4801") :skip 0
    :reason "1 failing when booked (2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b): 1 a wrong answer")
   ("on-empty" :fail nil :skip 0

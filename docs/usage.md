@@ -243,3 +243,40 @@ drop it with `muffle-warning`. With `:strict t` a notice is an error in place of
 the values: `nonconforming-result`, which prints the code
 `Q{urn:cl-xml-vocabularies:conformance}NONCONFORMING`. XPath and XQuery calls
 can be collected in the same way.
+
+## Choosing a reading
+
+Where the specification's text, the W3C test suites and other processors
+part, the engine takes one reading by default and lets you choose another.
+A choice is a **reading profile**: a bundle, `:default`, `:strict-text`
+(the text's reading at every switch) or `:suite-compatible`, and any
+switches you name over it. Give it as `:readings` to `transform`,
+`compile-stylesheet`, `transform-prepared` or `evaluate-xquery`, or wrap any
+call in `cl-xml-vocabularies/dom:with-readings`. A stylesheet keeps the
+readings it was compiled under: running it under others is refused.
+
+One switch, `:lower-arity-coercion`, decides XPath 4.0's function coercion
+when a function of **lower** arity than the expected function type is
+supplied. By default (`:expected-signature`) the coerced function takes the
+expected signature, so it is accepted, as the specification's example
+does. `:letter`, the strict reading (and the `:strict-text` bundle's),
+compares the supplied function's own parameter and result types with the
+expected ones, and refuses it when they are disjoint:
+
+```lisp
+(cl-xml-vocabularies/xquery:evaluate-xquery
+ "xquery version '4.0'; replace('abc', 'b', upper-case#1)")
+;; => "aBc"
+
+(handler-case
+    (cl-xml-vocabularies/xquery:evaluate-xquery
+     "xquery version '4.0'; replace('abc', 'b', upper-case#1)"
+     :readings '(:lower-arity-coercion :letter))
+  (error () :refused))
+;; => :REFUSED
+```
+
+The same profile as a block:
+`(cl-xml-vocabularies/dom:with-readings ('(:lower-arity-coercion :letter)) …)`.
+The switch applies at XPath, XQuery and XSLT 4.0 only; a function of the
+same arity whose types are disjoint is refused under every reading.

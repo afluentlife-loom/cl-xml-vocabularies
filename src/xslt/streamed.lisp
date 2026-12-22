@@ -6848,8 +6848,12 @@
                ;; base resolution), so an absolute file: href streamed from
                ;; the directory and failed — found 2026-09-28 by a cell
                ;; that, unlike the suite, wrote its href absolute.
+               ;; …on this machine (FN::%FILE-HANDLER-PATH); a file: URI on
+               ;; another host, or a network-path reference //host/p, is
+               ;; not streamed, and the tree path's fn:doc refuses it
                (path (cond ((and (> (length href) 5) (string-equal "file:" href :end2 5))
-                            (cl-xml-vocabularies/fn::parse-file-uri href))
+                            (cl-xml-vocabularies/fn::%file-handler-path href))
+                           ((cl-xml-vocabularies/fn::network-path-reference-p href) nil)
                            ((search ":" href) nil)
                            ((and base (plusp (length href)) (not (char= (char href 0) #\/)))
                             (merge-pathnames href base))

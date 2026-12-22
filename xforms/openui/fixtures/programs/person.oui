@@ -1,0 +1,6 @@
+root = Card([CardHeader("Person"), person])
+person = Form("person", sendBtn, [nameField, ageField])
+nameField = FormControl("Name", Input("name", null, "text", {required: true}, $name))
+ageField = FormControl("Age", Input("age", null, "text", null, $age))
+send = Mutation("submit_person", {name: $name, age: $age})
+sendBtn = Button("Send", @Run(send), "primary")

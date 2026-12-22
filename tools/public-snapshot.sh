@@ -66,7 +66,7 @@
 # link is mapped: the rewrite has written each as its row's date.
 #
 # THE HYGIENE SCAN (internal record of 2026-11-30, decision of 2026-11-29), beside the host-URL scan:
-# tools/snapshot-hygiene.pl over the published tree — home paths, LAN host
+# tools/snapshot-hygiene.lisp over the published tree — home paths, LAN host
 # names, credential shapes, and every kind the PRIVATE list names (its host,
 # client and person patterns), a private finding counted, never shown. A
 # generic hit is allowed only by tools/snapshot-hygiene-allow.txt
@@ -140,7 +140,7 @@
 #                              R1). The working documents a reader may still
 #                              want are published apart: the dated reports in
 #                              docs/history/, the scope and design documents
-#                              declared contributor pages (tools/audience-lint.pl)
+#                              declared contributor pages (tools/audience-lint-scan.lisp)
 #   specs/*                    the converted copies of the specifications
 #                              (W3C, QT4 CG, IETF and others): publishing any
 #                              copy is David's decision, per its licence
@@ -167,7 +167,7 @@
 # (the whole of docs/decisions/: register.xml, register.rnc, README.md and
 # anything added there) joins NOT_PUBLISHED for this run. NOT_PUBLISHED
 # itself keeps decision of 2026-12-08's list, so the lints that read it
-# (tools/audience-lint.pl, tools/spec-licence-check.lisp) still hold the
+# (tools/audience-lint-scan.lisp, tools/spec-licence-check.lisp) still hold the
 # register's front page to the published standard. While the register is
 # held, a decision number linked to its row ([decision N](rev:...register.xml
 # #...) in prose; LINKED DECISION NUMBERS above) is written as its row's
@@ -310,8 +310,13 @@ if [ -s "$L/rewritten" ]; then
     < "$L/expected" > "$L/expected.rw" && mv "$L/expected.rw" "$L/expected"
 fi
 
-# The hygiene scan, over the tree as it will be published.
-rc=0; "$PERL" "$HERE/snapshot-hygiene.pl" "$W" "$PRIVATE" "${SNAPSHOT_HYGIENE_ALLOW:-$HERE/snapshot-hygiene-allow.txt}" || rc=$?
+# The hygiene scan, over the tree as it will be published: tools/snapshot-hygiene.lisp
+# in an SBCL of its own (SNAPSHOT_SBCL names it, default sbcl). A load that fails
+# exits 3, never 1: a scan that did not run is not a finding.
+rc=0; "${SNAPSHOT_SBCL:-sbcl}" --noinform --non-interactive \
+  --eval "(handler-case (load \"$HERE/snapshot-hygiene.lisp\") (error (e) (format *error-output* \"snapshot-hygiene: not loaded: ~a~%\" e) (sb-ext:exit :code 3 :abort t)))" \
+  --eval '(snapshot-hygiene:main)' --end-toplevel-options \
+  "$W" "$PRIVATE" "${SNAPSHOT_HYGIENE_ALLOW:-$HERE/snapshot-hygiene-allow.txt}" || rc=$?
 case $rc in
   0) ;;
   1) echo "HYGIENE FINDING $NAME: not built"; exit 6 ;;

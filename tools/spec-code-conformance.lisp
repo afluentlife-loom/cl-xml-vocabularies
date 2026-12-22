@@ -53,7 +53,12 @@
   (merge-pathnames "src/" (asdf:system-source-directory "cl-xml-vocabularies")))
 
 (defun source-files ()
-  (directory (merge-pathnames "**/*.lisp" (source-root))))
+  "src/'s Lisp files but src/net/'s (internal record of 2026-12-17): the network stack raises no
+   W3C error code — its four-letters-four-digits names are a cipher's
+   (\"POLY1305\", q1.lisp, read here as a raise site) and its errors QUIC's,
+   TLS's and HTTP's, which +spec-error-codes+ does not hold."
+  (remove-if (lambda (path) (search "/src/net/" (namestring path)))
+             (directory (merge-pathnames "**/*.lisp" (source-root)))))
 
 (defun code-shaped-at-p (line i)
   "T when LINE has a W3C code (4 letters then 4 digits) at index I."

@@ -43,7 +43,9 @@
     (:apply-imports   1 2 ())
     (:next-match      1 2 ())
     (:call-template   2 2 ())
-    (:template-param  5 5 ())
+    ;; (:template-param name source required as-type tunnel-p [as-plan]):
+    ;; the sixth, the as= plan the binding door reads (internal record of 2026-12-16)
+    (:template-param  5 6 ())
     ;; --- Copying and construction ------------------------------------
     (:copy                   3 :rest ((3 :optional)))
     (:copy-of                1 :rest (1))
@@ -146,8 +148,10 @@
    whose slots still churn is a class, internal record docs/rules.md `New types start as
    defclass'), an unbound slot skipped. Other instances (navigator nodes,
    documents, hash tables' contents) are not descended: the IR lives in
-   the compiled stylesheet's own structures."
-  (when (%ir-instance-p object)
+   the compiled stylesheet's own structures. Nor is an AS-PLAN, which a
+   declaration holds since internal record of 2026-12-16: it carries a SequenceType's parse,
+   not instructions or XPath IR."
+  (when (and (%ir-instance-p object) (not (typep object 'as-plan)))
     (let* ((class (class-of object))
            (pkg (symbol-package (class-name class))))
       (when (and pkg (member (package-name pkg)

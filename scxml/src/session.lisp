@@ -114,16 +114,22 @@
            :documentation "(TIME SEQUENCE SESSION SENDID FUNCTION), unordered")
    (counter :initform 0 :accessor host-counter)
    (macrostep-limit :initarg :macrostep-limit :accessor host-macrostep-limit
-                    :documentation "microsteps one macrostep may take; the host's, never the core's"))
-  (:documentation "Runs sessions: their clock, their delayed events, the loop cap."))
+                    :documentation "microsteps one macrostep may take; the host's, never the core's")
+   (trace-limit :initarg :trace-limit :initform nil :accessor host-trace-limit
+                :documentation "the trace entries a session keeps, its latest; NIL keeps all (internal record of 2026-12-17 S0)"))
+  (:documentation "Runs sessions: their clock, their delayed events, the loop cap, the trace's bound."))
 
-(defun make-statechart-host (&key (clock (make-instance 'virtual-clock)) (macrostep-limit 2000))
+(defun make-statechart-host (&key (clock (make-instance 'virtual-clock)) (macrostep-limit 2000) (trace-limit nil))
   "A host with CLOCK (a virtual one by default) and MACROSTEP-LIMIT, the
    number of microsteps a macrostep may take before MACROSTEP-LIMIT-EXCEEDED
    is signalled (2,000 by default; a host whose charts take longer
-   terminating macrosteps raises it)."
+   terminating macrosteps raises it). TRACE-LIMIT, when an integer, is the
+   number of trace entries each session keeps — its latest, numbered as an
+   unbounded trace numbers them — so a session that runs for ever holds a
+   bounded trace (internal record of 2026-12-17 S0); NIL, the default, keeps every entry."
   (check-type macrostep-limit (integer 1))
-  (make-instance 'statechart-host :clock clock :macrostep-limit macrostep-limit))
+  (check-type trace-limit (or null (integer 1)))
+  (make-instance 'statechart-host :clock clock :macrostep-limit macrostep-limit :trace-limit trace-limit))
 
 (defun host-next-number (host)
   "The host's next serial number: session ids, send ids, invoke ids."
@@ -184,6 +190,10 @@
                :documentation "microsteps taken in the current macrostep")
    (logs :initform '() :accessor session-logs-reversed)
    (trace :initform '() :accessor session-trace-reversed)
+   (trace-count :initform 0 :accessor session-trace-count
+                :documentation "trace entries closed so far: the next is numbered one more (internal record of 2026-12-17 S0)")
+   (trace-kept :initform 0 :accessor session-trace-kept
+               :documentation "the length of the trace list, kept so a bound never measures it")
    (open-entry :initform nil :accessor session-open-entry)
    (last-snapshot :initform nil :accessor session-last-snapshot)
    (properties :initform '() :accessor session-properties))
@@ -209,8 +219,13 @@
   (trace-note session :log :label label :text text))
 
 (defun session-trace (session)
-  "The session's TRACE-ENTRYs, in order."
-  (reverse (session-trace-reversed session)))
+  "The session's TRACE-ENTRYs, in order: every one, or under the host's
+   TRACE-LIMIT N the latest N (internal record of 2026-12-17 S0)."
+  (let ((limit (and (session-host session) (host-trace-limit (session-host session))))
+        (entries (session-trace-reversed session)))
+    (reverse (if (and limit (> (session-trace-kept session) limit))
+                 (subseq entries 0 limit)
+                 entries))))
 
 (defun session-in-state-p (session id)
   (and (find id (session-configuration session) :key #'state-id :test #'string=) t))
@@ -289,19 +304,31 @@
   (reverse (trace-entry-notes-reversed entry)))
 
 (defun open-trace-entry (session kind event)
-  (let ((entry (make-instance 'trace-entry :number (1+ (length (session-trace-reversed session)))
+  "A new entry of SESSION's trace, numbered one past the entries closed so
+   far — a counter, never the trace's length: counting the list made every
+   step O(n) in the session's age (plan-1156 Q5; internal record of 2026-12-17 S0)."
+  (let ((entry (make-instance 'trace-entry :number (1+ (session-trace-count session))
                                            :kind kind :event event)))
     (setf (session-open-entry session) entry)
     entry))
 
 (defun close-trace-entry (session)
+  "Close SESSION's open entry into its trace. Under the host's TRACE-LIMIT
+   N the list is cut back to its latest N entries each time it reaches 2N,
+   so the bound costs O(1) per entry amortized and SESSION-TRACE answers
+   the latest N (internal record of 2026-12-17 S0)."
   (let ((entry (session-open-entry session))
-        (snapshot (dm-snapshot (session-datamodel session))))
+        (snapshot (dm-snapshot (session-datamodel session)))
+        (limit (and (session-host session) (host-trace-limit (session-host session)))))
     (unless (equal snapshot (session-last-snapshot session))
       (setf (trace-entry-datamodel entry) snapshot
             (session-last-snapshot session) snapshot))
     (setf (session-open-entry session) nil)
     (push entry (session-trace-reversed session))
+    (incf (session-trace-count session))
+    (when (and limit (>= (incf (session-trace-kept session)) (* 2 limit)))
+      (setf (cdr (nthcdr (1- limit) (session-trace-reversed session))) nil
+            (session-trace-kept session) limit))
     entry))
 
 (defmacro with-trace-entry ((session kind &optional event) &body body)

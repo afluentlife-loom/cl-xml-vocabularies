@@ -4155,8 +4155,15 @@
         (files (loop for s in (qt3-children collection "source")
                      for f = (qt3-attr s "file")
                      when f
-                       collect (concatenate 'string "file://"
-                                            (namestring (merge-pathnames f base-dir))))))
+                       ;; the engine's rendering (internal record of 2026-12-16): on Windows
+                       ;; file:///C:/…, where `file://' + the namestring
+                       ;; made the drive an authority, refused
+                       ;; …the path rendered, a catalogue fragment kept as written
+                       collect (let ((hash (position #\# f)))
+                                 (concatenate 'string
+                                              (cl-xml-vocabularies/fn::path-to-file-uri
+                                               (merge-pathnames (subseq f 0 hash) base-dir))
+                                              (if hash (subseq f hash) ""))))))
     (if (null (qt3-children collection "query"))
         (cons uri files)
         (list* uri :items

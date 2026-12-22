@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The person form's business logic (the compiler-targets suite's form,
+     xforms/test/fe1-compiler-targets.lisp): an inline schema typing the age
+     xs:integer, the instance with the age empty, a required name, a
+     submission. -->
+<xf:model xmlns:xf="http://www.w3.org/2002/xforms" xmlns:p="urn:intel-fe-person"><xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:intel-fe-person' elementFormDefault='qualified'>
+     <xs:element name='person'><xs:complexType><xs:sequence>
+       <xs:element name='name' type='xs:string'/>
+       <xs:element name='age' type='xs:integer'/>
+     </xs:sequence></xs:complexType></xs:element>
+   </xs:schema><xf:instance><p:person><p:name>Ann</p:name><p:age></p:age></p:person></xf:instance><xf:bind id='name' nodeset='p:name' required='true()'/><xf:bind id='age' nodeset='p:age'/><xf:submission id='s'/></xf:model>

@@ -82,7 +82,7 @@
 
 (let* ((tag (or (uiop:getenv "DIFF_TAG") "run"))
        (out (format nil "~a/differential-~a.txt"
-                    (or (uiop:getenv "SCRATCH") "/tmp") tag)))
+                    (or (uiop:getenv "SCRATCH") (string-right-trim "/" (namestring (uiop:temporary-directory)))) tag)))
   (with-open-file (s out :direction :output :if-exists :supersede)
     (let ((r (run-detailed-differential :stream s)))
       (format t "~&~a~%~s~%" out r))))

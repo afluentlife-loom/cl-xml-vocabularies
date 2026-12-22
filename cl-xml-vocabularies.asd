@@ -57,7 +57,7 @@
   :description "The implementation layer: one interface package, CL-XML-VOCABULARIES/HOST, and a backend per implementation (SBCL, Clozure CL)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :depends-on (;; the SBCL facade's system calls and lambda lists (internal record of 2026-12-06)
                #+sbcl (:require #:sb-posix)
                #+sbcl (:require #:sb-introspect)
@@ -88,7 +88,7 @@
   :description "Clozure CL only, loaded only when asked for (the engine does not need it): a guarded load-time patch of CCL's compiler for the nested specialised-array store, applied only on the CCL revisions it was tested on (ARM64 and x86-64)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :components ((:module "src/host"
                 :components
                 ((:file "ccl-store-patch" :if-feature :ccl)))))
@@ -132,7 +132,7 @@ SPARQL 1.1. XML namespaces map to Lisp packages and schema types to CLOS
 classes."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   ;; The repository's HOME: the one place in this repository that names a
   ;; hosting service or organisation (David, 2026-10-22: "make sure urls are
   ;; system agnostic"). The sibling repositories (cl-xml-xmlns, heddle,
@@ -200,7 +200,7 @@ classes."
   :description "Lean shared XDM atomic-type spine — type identity (name/base/primitive/keyword). Zero deps; /types and /xsd build on it (option B2)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :components ((:module "src/atomic-types"
                 :components
@@ -218,7 +218,7 @@ classes."
   :description "XML-free typing kernel — forest lattices, occurrence intervals, sequence types over a pluggable item order, total rule tables. Zero deps."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :components ((:module "src/typing-kernel"
                 ;; :SERIAL, as src/eval (2026-10-20): the system's :serial
@@ -238,8 +238,11 @@ classes."
   :description "XPath date/time/duration value types — parsers, arithmetic, comparison, string conversion."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
+  ;; the numeric digit cap's cell and checks (XNUM:*NUMERIC-DIGIT-LIMIT*),
+  ;; which bound a year's, a duration field's and a fraction's digits
+  :depends-on (#:cl-xml-vocabularies/xnum)
   :components ((:module "src/datetime"
                 ;; :SERIAL, as src/eval (2026-10-20): the system's :serial
                 ;; orders its one module, not these files. The one edge is
@@ -253,7 +256,7 @@ classes."
   :description "Unicode Collation Algorithm (UCA) for XPath string compare / contains / starts-with / substring-before."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-ppcre                ; collation-URI parsing
                #:puri                    ; F&O §5.3.5 arm 3: relative collation URIs
@@ -276,7 +279,7 @@ classes."
   :description "The XDM map protocol — the one owner of what an XDM map is: recognising, reading, iterating, building and persistent update. No dependencies but the implementation layer: coercion-kernel and src/fn use it, below the map package that supplies op:same-key."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   ;; the implementation layer: the weak certificate table (internal record of 2026-12-09)
   :depends-on ((:require #:cl-xml-vocabularies/host))
@@ -295,7 +298,7 @@ classes."
   :description "XPath 3.1 sequence protocol — head/tail/empty/count/fold/…, xpath-range, xpath-lazy-seq."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/xnum) ; xn: nickname (range/lazy-seq numerics)
   :components ((:module "src/protocol"
@@ -311,7 +314,7 @@ classes."
   :description "XPath type system — typed-value wrapper, xpath-type-of inference, subtype hierarchy, boolean abstraction / EBV, xpath-read-value (#$)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/atomic-types ; atype: identity spine
                #:cl-xml-vocabularies/typing-kernel ; the item-kind table is a kernel lattice
@@ -361,7 +364,7 @@ classes."
   :description "Aggregator facade over the XDM value substrate (namespaces + xnum + typed-math + reader + text + atomic-types + datetime + collation + sequences)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :depends-on (#:cl-xml-vocabularies         ; base namespaces / vocab packages
                (:require #:cl-xml-vocabularies/xnum)
                (:require #:cl-xml-vocabularies/typed-math)
@@ -388,7 +391,7 @@ classes."
   :description "XPath numeric type — IEEE 754 semantics, NaN / ±∞ / xs:decimal."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies)
   :components ((:module "src/xnum"
@@ -411,7 +414,7 @@ classes."
   :description "XPath/XSD-typed arithmetic via shadowed CL operators."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/xnum
                (:require #:cl-xml-vocabularies/coercion-kernel)) ; ck:promote-operands — B.2 promotion by the B.1 table
@@ -440,7 +443,7 @@ classes."
   :description "The Unicode protocol alone: the package, the conditions every backend signals and the operations' names. A backend system (the owned one, cl-xml-vocabularies/unicode, or an adapter loaded in its place) defines the operations."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :components ((:module "src/unicode"
                 :serial t
@@ -452,7 +455,7 @@ classes."
   :description "The engine's own Unicode library with its OWNED backend (working name): versioned Unicode databases read from ucd-packs, general category, blocks, combining class, decomposition, UAX #15 normalisation, simple and full case mapping and folding, digit and numeric values; the protocol's handle, remembered per version, and refuse-by-default. Depends on nothing in the engine."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/unicode-protocol)
   :components ((:module "src/unicode"
@@ -475,7 +478,7 @@ classes."
   :description "Text-layer abstraction: Unicode case mapping with expansion (v0.1); grows to normalisation, grapheme clusters, collation."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies
                ;; octets.lisp's encodings past its own (internal record of 2026-12-10): the
@@ -509,7 +512,7 @@ classes."
   :description "Single string→typed-value entry point with per-sink failure policy."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies
                (:require #:cl-xml-vocabularies/xnum))
@@ -542,7 +545,7 @@ classes."
   :description "define-record: DEFSTRUCT in release, a layout-stable record in development (feature :cl-xml-vocabularies-dev-records); equality OWNED by RECORD= / RECORD-HASH / MAKE-RECORD-TABLE, the same in both modes. docs/backlog/development-records.xhtml."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   ;; No dependencies but the implementation layer (RECORD='s hash-table
   ;; test, internal record of 2026-12-09): anything that defines a record can load this first.
   :depends-on ((:require #:cl-xml-vocabularies/host))
@@ -554,7 +557,7 @@ classes."
   :description "The navigator protocol and our own tree representations (scaffold, piece, mutation, sink) — depends on NO XML library. Backends over cxml-stp / fxml / cxml are the dom-stp / dom-fxml / dom-cxml systems."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   ;; ▶ No cxml-stp, no fxml. This line is the point of the 2026-08-19
   ;; split: until then the core depended on both for its navigator
@@ -746,7 +749,7 @@ classes."
   :description "XSD type model, registry, and built-in XSD 1.1 types."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                #:cl-xml-vocabularies/issues ; ic:with-issue-collector — collect-type-violations harvests all facet failures
@@ -907,7 +910,7 @@ classes."
                 changes (docs/regex-engine-scope.md D′)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :depends-on (#:heddle #:heddle/xpath #:heddle/ppcre
                ;; heddle's \p, \d and \w answered from the engine's Unicode
                ;; version seam (U1, 2026-10-22): heddle has no provider seam,
@@ -928,7 +931,7 @@ classes."
   :description "XPath 2.0/3.1 front-end — lexer, yacc grammar, parse → list AST. Loadable alone as a grammar/parsing playground."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies         ; base QName / vocabulary packages
                (:require #:cl-xml-vocabularies/xnum)    ; xn: numeric literals
@@ -964,7 +967,7 @@ classes."
   :description "XPath 2.0/3.1 function & operator standard library (fn: / math: / map: / array:). Higher-order re-entry via *function-invoke-hook* — no static dep on the evaluator."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)         ; base vocabulary namespaces
                ;; PARSE-DECLARED-TYPE (src/fn/signatures.lisp:189) calls
@@ -1112,7 +1115,7 @@ classes."
   :description "XPath 2.0/3.1 evaluator — environment + tree-walking eval over the list AST. Depends on the syntax stage (AST/parse) and the fn stage (function library + invoke-hook)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                (:require #:cl-xml-vocabularies/xnum)
@@ -1218,7 +1221,7 @@ classes."
   :description "XPath 2.0/3.1 engine facade — aggregates xpath-syntax + xpath-fn + xpath-eval."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :depends-on ((:require #:cl-xml-vocabularies/xpath-syntax)
                (:require #:cl-xml-vocabularies/xpath-fn)
                (:require #:cl-xml-vocabularies/xpath-eval)
@@ -1240,7 +1243,7 @@ classes."
   :description "Streaming XPath over an event log — fragment classifier (spec-status communicated), stack-automaton fold, hybrid composition with the tree evaluator."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/xpath   ; parser IR + static side of the hybrid
                (:require #:cl-xml-vocabularies/dom)     ; tree adapter + island materialization
@@ -1285,7 +1288,7 @@ classes."
   :description "XML-free coercion kernel — the function conversion rules and type promotion over a pluggable host."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies/types)  ; xt: the atomic type spine, itself XML-free
                #:cl-xml-vocabularies/xnum   ; xn: the decimal struct PROMOTE-TO unwraps
@@ -1305,7 +1308,7 @@ classes."
   :description "XSLT 3.0 processor — pattern matcher, IR, template/instruction compiler, result serializer. Compiles onto the xpath evaluator."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)         ; xsl: instruction vocabulary
                #:cl-xml-vocabularies/xpath   ; eval + fn + parser + substrate
@@ -1371,7 +1374,7 @@ classes."
   :description "OPTIONAL: the XSLT compilation report (internal record of 2026-12-11; decisions of 2026-12-11, 2026-12-11, 2026-12-11) — what the compiler decided about each component of a package (visibility, declared and resolved; the globals each body reads; every template rule's posture and sweep, declared or hypothetical) as a canonical XML document in urn:cl-xml-vocabularies:compilation-report (compilation-report.rnc), an architect's reference of tighten-only limits, and the check that observes the one against the other. OUTSIDE the compiler: it binds cl-xml-vocabularies/xslt:*compilation-observer*. Loaded by nothing in the default graph."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/xslt
                #:cl-xml-vocabularies/relaxng
@@ -1422,7 +1425,7 @@ classes."
   :description "XQuery 1.0/3.1 — orient-stage compose language over XML trees; s-xquery AST, evaluated via the xpath core and xslt constructor primitives."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                #:cl-xml-vocabularies/xpath   ; eval + fn + substrate
@@ -1516,7 +1519,7 @@ classes."
   :description "XQuery Update Facility 3.0 — an OPTIONAL extension of cl-xml-vocabularies/xquery: loading it turns it on. Off, the reader refuses update syntax XPST0003 naming this system (docs/backlog/xquery-update.xhtml)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   ;; Depends on the system it extends and nothing the core needs; the core
   ;; owns the seams (the reader's grammar extensions and prolog readers,
@@ -1544,7 +1547,7 @@ classes."
   :description "XPointer — URL-fragment locator language (framework + element() + xmlns() + xpointer() scheme hosted on XPath 3.1)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                #:cl-xml-vocabularies/xpath   ; xpointer() scheme on the eval core
@@ -1564,7 +1567,7 @@ classes."
   :description "XInclude 1.0 (Second Edition) — XML composition via <xi:include>, fragments resolved through xpointer; xi:fallback + htmx rewrite."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                #:cl-xml-vocabularies/xpointer
@@ -1615,7 +1618,7 @@ classes."
   :description "XLink 1.1 — element-type classification (simple/extended/locator/arc/resource/title/none), attribute accessors, and the six statically-checkable constraints."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                (:require #:cl-xml-vocabularies/dom)
@@ -1635,7 +1638,7 @@ classes."
   :description "A zip archive's entries in archive order (local-header offset), never the zip library's hash-table order, which is the host's: insertion order on SBCL, not on Clozure CL (internal record of 2026-12-14). The one walk the archive layer, the zip: URI scheme, xsl:result-document's archive delivery and the editor share."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :depends-on (#:zip)
   :components ((:module "src/zip-order"
                 :components ((:file "zip-order")))))
@@ -1651,7 +1654,7 @@ classes."
   :description "OOXML / docx — WordprocessingML editing + archive package layer (zip parts, relationships, placeholder substitution). Engine-independent."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies
                (:require #:cl-xml-vocabularies/dom)     ; nav: navigator-delegation
@@ -1690,7 +1693,7 @@ classes."
   :description "CL Code DOM — CL source as a navigable s-xml-shaped tree; code-query (XPath over code) + structural edit/refactor operations."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)
                (:require #:cl-xml-vocabularies/dom)     ; nav:
@@ -1722,7 +1725,7 @@ classes."
   :description "RDF 1.1 — graph data model + syntaxes (N-Triples, Turtle, RDF/XML) + RDFS + OWL 2 RL entailment. The graph-branch base; independent of the XML vocabulary packages."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   ;; NO cxml-stp. The RDF/XML reader walks a DOM, and since 2026-08-18
   ;; that DOM is OURS — `nav:parse-xml` over the scaffold reader, read
@@ -1755,7 +1758,7 @@ classes."
   :description "SPARQL 1.1 query + update over the RDF data model. FILTER/BIND expressions reuse the XPath value engine (parse-xpath / eval-xpath-ir) — the shared value layer, not XML structure (§9)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on ((:require #:cl-xml-vocabularies)         ; com.afluentlife.fn namespace pkg
                (:require #:cl-xml-vocabularies/rdf)
@@ -1804,7 +1807,7 @@ classes."
   :description "Umbrella — the full XML engine (xpath + xslt/xquery/xpointer/xinclude + ooxml + code-dom + rdf/sparql). The load-everything handle for existing consumers."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#+sbcl (:require "sb-introspect") ; src/fn/sequences: function-lambda-list (compile+load); SBCL's alone (internal record of 2026-12-12)
                #:cl-xml-vocabularies/xpath ; XPath engine facade (syntax + fn + eval); transitively brings xdm-core substrate
@@ -1949,6 +1952,144 @@ classes."
                #:cl-xml-vocabularies/dom-html5)
   :components ((:module "src/fn"
                 :components ((:file "fn40-html")))))
+
+;;; THE NETWORK STACK (internal record of 2026-12-17, David #54: "Selvedge uses xml-vocabularies
+;;; so the network stack could (live here) | (managed from here) and selvedge
+;;; still has all it needs"). Grown inside selvedge as cl-selvedge-quic,
+;;; -http, -http2 and -http3, imported with their history under src/net/.
+;;; Each knows nothing of the engine: QUIC (RFC 9000-9002, 9221), TLS 1.3
+;;; (RFC 8446), X.509, RSA and PKI (RFC 5280, 8017, 9525) on ironclad alone;
+;;; HTTP's semantics (RFC 9110) on nothing; HTTP/2 (RFC 9113, HPACK RFC 7541)
+;;; and HTTP/3 (RFC 9114, QPACK RFC 9204) on those. Every rule is cited to its
+;;; RFC section, and the RFCs are in src/net/quic/specs/. The sockets are
+;;; kept apart (net-quic-endpoint, net-http2-server) so the protocols depend
+;;; on ironclad alone. Loaded by nothing in the default graph. The old names
+;;; (cl-selvedge-*, selvedge-*) are transition systems beside each directory's
+;;; sources, each loading only its new one. Tests: cl-xml-vocabularies-tools.asd.
+(asdf:defsystem #:cl-xml-vocabularies/net-quic
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :description "QUIC (RFC 9000, 9001, 9002, 9221), TLS 1.3 (RFC 8446), X.509, RSA and PKI (RFC 5280, 8017, 9525) in Lisp, on ironclad alone."
+  :pathname "src/net/quic"
+  :depends-on (#:ironclad)
+  :components ((:module "src"
+                :serial t
+                :components
+                ((:file "package")
+                 (:file "octets")
+                 ;; RFC 9000 §16
+                 (:file "varint")
+                 ;; RFC 9000 §17.1, Appendix A.2, A.3
+                 (:file "packet-number")
+                 ;; RFC 5869, RFC 8446 §7.1, RFC 8439
+                 (:file "crypto")
+                 ;; RFC 9001 §5
+                 (:file "protection")
+                 ;; RFC 9000 §1.3's notation, interpreted
+                 (:file "layout")
+                 ;; RFC 9000 §12.4, §19; RFC 9221 §4
+                 (:file "frames")
+                 ;; RFC 9000 §17, §12.2
+                 (:file "packets")
+                 ;; RFC 9000 §18
+                 (:file "params")
+                 ;; RFC 8446, the subset a QUIC server needs
+                 (:file "tls")
+                 ;; a certificate's key read, a self-signed one written
+                 (:file "x509")
+                 ;; RFC 8017: RSA signatures verified
+                 (:file "rsa")
+                 ;; RFC 5280, RFC 9525: a server's certificates trusted
+                 (:file "pki")
+                 ;; RFC 9000 §2, §3: streams
+                 (:file "streams")
+                 ;; RFC 9001: a server's side of a connection, its handshake
+                 (:file "connection")
+                 ;; RFC 9002: loss detection
+                 (:file "recovery")
+                 ;; RFC 9001: a client's side, its handshake
+                 (:file "client")))))
+
+(asdf:defsystem #:cl-xml-vocabularies/net-quic-endpoint
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :description "A UDP socket serving QUIC connections: SBCL's sockets, kept apart so the protocol depends on ironclad alone."
+  :pathname "src/net/quic"
+  :depends-on (#:cl-xml-vocabularies/net-quic (:require #:sb-bsd-sockets))
+  :components ((:module "src" :components ((:file "endpoint")))))
+
+(asdf:defsystem #:cl-xml-vocabularies/net-http
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :description "HTTP semantics (RFC 9110): requests, responses, fields, methods and status codes, shared by HTTP/2 and HTTP/3; Structured Fields (RFC 9651) and priorities (RFC 9218)."
+  :pathname "src/net/http"
+  :components ((:module "src"
+                :serial t
+                :components
+                ((:file "package")
+                 ;; RFC 9110 §5-§9, §15: messages and what they hold
+                 (:file "messages")
+                 ;; RFC 9651: Structured Fields, a Dictionary's part
+                 (:file "structured")
+                 ;; RFC 9218: priorities, and the order responses are sent in
+                 (:file "priority")))))
+
+(asdf:defsystem #:cl-xml-vocabularies/net-http2
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :description "HTTP/2 (RFC 9113) and HPACK (RFC 7541), TLS 1.3's record layer over TCP, and APNs' provider token (RFC 7515, 7518, 7519), on net-quic and net-http."
+  :pathname "src/net/http2"
+  ;; net-quic the trunk (ironclad); net-http reaches nothing beyond (the trunk rule)
+  :depends-on (#:cl-xml-vocabularies/net-quic (:require #:cl-xml-vocabularies/net-http))
+  :components ((:module "src"
+                :serial t
+                :components
+                ((:file "package")
+                 ;; RFC 7541
+                 (:file "hpack")
+                 ;; RFC 9113 §4, §6, §7
+                 (:file "frames")
+                 ;; RFC 9113 §3-8: a server's side of a connection
+                 (:file "connection")
+                 ;; RFC 8446 over TCP: the record layer
+                 (:file "tls")
+                 ;; RFC 9113: a client's side of a connection
+                 (:file "client")
+                 ;; RFC 7515, 7518, 7519: APNs' provider token and fields
+                 (:file "apns")))))
+
+(asdf:defsystem #:cl-xml-vocabularies/net-http2-server
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :description "HTTP/2 connections over TCP, a server's and a client's link over TLS: SBCL's sockets, kept apart so the protocol depends on net-quic alone."
+  :pathname "src/net/http2"
+  :depends-on (#:cl-xml-vocabularies/net-http2 (:require #:sb-bsd-sockets))
+  :components ((:module "src" :serial t :components ((:file "server")
+                                                     ;; a client's connection over TLS
+                                                     (:file "link")))))
+
+(asdf:defsystem #:cl-xml-vocabularies/net-http3
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :description "HTTP/3 (RFC 9114) and QPACK (RFC 9204) over net-quic, carrying net-http's requests and responses."
+  :pathname "src/net/http3"
+  ;; net-quic-endpoint the trunk (net-quic's ironclad, and the sockets); the
+  ;; rest reach nothing beyond it (the trunk rule)
+  :depends-on ((:require #:cl-xml-vocabularies/net-quic) #:cl-xml-vocabularies/net-quic-endpoint
+               (:require #:cl-xml-vocabularies/net-http) (:require #:cl-xml-vocabularies/net-http2))
+  :components ((:module "src"
+                :serial t
+                :components
+                ((:file "package")
+                 ;; RFC 9204
+                 (:file "qpack")
+                 ;; RFC 9114: frames, fields, a connection's session, the
+                 ;; server and the client
+                 (:file "frames")
+                 (:file "fields")
+                 (:file "session")
+                 (:file "server")
+                 (:file "client")))))
 
 ;;; Umbrella system — loads all known XML vocabularies
 (asdf:defsystem #:cl-xml-vocabularies/all

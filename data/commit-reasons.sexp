@@ -75,4 +75,20 @@
   ("bcab10bbd360ab238aa17f99f3d17dff32fb1cd3"
    . "housekeeping orchestrator — register caught up from the queue (rows 2125-2127, 2094, 2096)")
   ("cb6814852632e9b9b472ff1db2b5a22ee5855d44"
-   . "housekeeping orchestrator — generated page regenerated (spec-links, specials census, conformance page after plans 0970, 0967)")))
+   . "housekeeping orchestrator — generated page regenerated (spec-links, specials census, conformance page after plans 0970, 0967)")
+  ;; i466 (2026-12-18): wp-fix named the land-time Windows parity run
+  ;; (tools/land.sh LAND_WINDOWS_PARITY_HOST), not a gate suite, as its
+  ;; test-failure; the run is internal record of 2026-12-15's measurement
+  ("a8d838c735e1b47e90d08184e5f060ecebcee4db"
+   . "plan-step internal record of 2026-12-15 — the remote Windows parity run read RED on every case because a non-interactive ssh read no login profile (sbcl not on PATH on the the x86-64 Linux machine host); the trailer named windows-parity, which is not a gate suite")
+  ;; i468 (2026-12-19): two orchestrator commits wrote Reason and
+  ;; Co-Authored-By as two paragraphs, so the trailer block read no reason
+  ("e36ca02eea21c58164963a7c082eb593c0b6d32a"
+   . "plan-step internal record of 2026-12-18#S4 — README's Not-supported Windows bullet reworded to what internal record of 2026-12-18 measured (decision #71); its Reason line sat outside the trailer block")
+  ("83ef823dbaa1f6735fcad199927d7150cb1716af"
+   . "plan-step internal record of 2026-12-15 — land.sh read the targeted re-gate's last line, not its verdict line; its Reason line sat outside the trailer block")
+  ;; internal record of 2026-12-19 (2026-12-19): the trailer named crap-cc, the land shard's
+  ;; label for the refusal, not the roster's suite; the ratchet that
+  ;; refused SERVE-ENDPOINT's cc 21 is crap-cc-ratchet
+  ("de8e3a2d74479e1da4ff0e6ef66f6ba49eaa7741"
+   . "test-failure crap-cc-ratchet — SERVE-ENDPOINT entered the band at cc 21; the empty datagram and the failed receive made one arm, cc 20 (internal record of 2026-12-19 S4)")))

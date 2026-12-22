@@ -71,6 +71,12 @@
               include-content-type="no"/>
 
   <xsl:param name="states" as="document-node()?" select="()"/>
+
+  <!-- the row style (form-layout.xsl, one owner for every emitter): each
+       control's div says it as data-xf-row (beside, above, value), a
+       declared effect for the substrate to style; the browser's own
+       stylesheet already sets a label and its field side by side -->
+  <xsl:include href="form-layout.xsl"/>
   <!-- form | page | conformance -->
   <xsl:param name="part" as="xs:string" select="'form'"/>
 
@@ -175,6 +181,7 @@
             <xsl:variable name="why" select="xfc:ht-unemitted(.)"/>
             <xsl:variable name="limits" select="xfc:ht-limitations(.)"/>
             <xsl:attribute name="status" select="if (exists($why)) then 'not-emitted' else if (exists($limits)) then 'limited' else 'emitted'"/>
+            <xsl:attribute name="row" select="xfc:fl-row(.)"/>
             <xsl:for-each select="($why, $limits)"><reason text="{.}"/></xsl:for-each>
           </element>
         </xsl:for-each>
@@ -240,6 +247,7 @@
     <div data-xf-key="{@key}">
       <xsl:attribute name="class" select="string-join(('xforms-control', concat('xforms-', @kind),
                                                        $state/@validity ! xfc:ht-validity-class(.)), ' ')"/>
+      <xsl:attribute name="data-xf-row" select="xfc:fl-row(.)"/>
       <xsl:if test="@incremental eq 'true'"><xsl:attribute name="data-xf-incremental" select="'true'"/></xsl:if>
       <label for="{@key}"><xsl:value-of select="(label/@text, @key)[1]"/></label>
       <xsl:element name="{if ($shape = ('text', 'password', 'range', 'file')) then 'input'

@@ -166,7 +166,8 @@
   "Is PATH one %READ-EXTERNAL-TEXT reads without guessing — absolute, or
    with a scheme it will refuse by name? A relative one would be read
    against the process's directory, which is no document's."
-  (or (%uri-scheme-p path) (and (plusp (length path)) (char= (char path 0) #\/))))
+  ;; absolute by the one rule: on Windows C:/… too (internal record of 2026-12-16, E2)
+  (or (%uri-scheme-p path) (native-absolute-path-string-p path)))
 
 (defun %normalize-line-ends (s)
   "S with every CR LF and lone CR made LF (XML 1.0 §2.11) — done once on
@@ -191,7 +192,11 @@
         ((not (stringp source)) nil)
         ((and (> (length source) 5) (string-equal "file:" source :end2 5))
          (let ((rest (subseq source 5)))
-           (pathname (if (and (> (length rest) 2) (string= "//" rest :end2 2)) (subseq rest 2) rest))))
+           ;; the path by the one rule: on Windows file:///C:/d is C:/d
+           ;; (internal record of 2026-12-16, E2; a drive path, no longer a scheme, falls to
+           ;; the last clause)
+           (pathname (file-uri-local-path-string
+                      (if (and (> (length rest) 2) (string= "//" rest :end2 2)) (subseq rest 2) rest)))))
         ((%uri-scheme-p source) nil)
         (t (pathname source))))
 

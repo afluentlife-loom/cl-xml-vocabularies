@@ -48,9 +48,13 @@
     (:environment
      "the outcome depends on the host, not the engine: the network, the Unicode tables' version, the clock's resolution")
     (:spec-correct
-     "the engine gives the spec's answer, arbitrated by a spec sentence the case contradicts, or by an implementation-defined choice the case assumes otherwise"))
-  "The five classes, each (KEYWORD DEFINITION). Closed: CAUSE-CLASS-FINDINGS
-   refuses a table row naming any other.")
+     "the engine gives the spec's answer, arbitrated by a spec sentence the case contradicts, or by an implementation-defined choice the case assumes otherwise")
+    (:in-dispute
+     "text and corpus in dispute: the case PASSES because the engine follows the corpus where the tracked text says otherwise, by a decision resting on public evidence that the corpus is the agreed intent; its table quotes both texts and links the evidence"))
+  "The six classes, each (KEYWORD DEFINITION). Closed: CAUSE-CLASS-FINDINGS
+   refuses a table row naming any other. :IN-DISPUTE alone classes passes,
+   not failures: its tables' cases must be booked failing nowhere, and no
+   failure is classed by one (CAUSE-TABLES).")
 
 (defparameter +named-booking-causes+
   '(("+INTEL-X6-VERSION-BOOKINGS+" :decided-scope "processor-version-decision")
@@ -87,7 +91,11 @@
     ("+SELECT-WITH-CONTENT-CODE-BOOKINGS+" :spec-correct "select-with-content-xtse3185")
     ("+MODE-RESULT-TYPE-CODE-BOOKINGS+" :spec-correct "mode-result-type-xtte0505")
     ("+MODE-RESULT-TYPE-ATOMIZED-BOOKINGS+" :spec-correct "mode-result-type-atomized")
+    ;; internal record of 2026-12-15 (2026-12-15): passing cases, the union pattern's greatest
+    ;; priority followed over the tracked text's least (David's decision)
+    ("+UNION-PRIORITY-IN-DISPUTE-BOOKINGS+" :in-dispute "union-priority-maximum")
     ("+ARRAY-MEMBERS-VALUE-MAP-BOOKINGS+" :corpus "array-members-value-map")
+    ("+KEY-ATOMIC-EQUAL-BOOKINGS+" :spec-correct "key-atomic-equal")
     ("+BUILT-IN-RECORD-CONSTRUCTOR-BOOKINGS+" :corpus "built-in-record-constructor")
     ;; internal record of 2026-10-26 S2 (2026-10-26): an environment naming a schema file the
     ;; corpus does not ship; reclassified from the set's generated gap
@@ -275,8 +283,8 @@
      "Hand (internal record of 2026-11-15): format-date's week numbering (the year -0055, 56 BC, passes since internal record of 2026-12-04)")
     ;; fn/format-dateTime.xml's format-dateTime-en141 passes since internal record of 2026-12-04:
     ;; -0055 is 56 BC
-    (:qt4 "fn/function-lookup.xml" ("fn-function-lookup-902") :gap "deep-equal-function-items"
-     "Hand (internal record of 2026-11-15): fn:function-lookup's captured absent focus (PR2941)")
+    ;; fn/function-lookup.xml's fn-function-lookup-902 passes since internal record of 2026-12-15:
+    ;; the looked-up item captures the caller's focus
     (:qt4 "fn/invisible-xml.xml" ("invisible-xml-008" "invisible-xml-009" "invisible-xml-010" "invisible-xml-011") :gap "fn-location-invisible-xml-not-built"
      "Hand (internal record of 2026-11-15): fn:invisible-xml is not built")
     ;; ---- internal record of 2026-11-15 (decision of 2026-11-10): internal record of 2026-11-15's 27, 15 un-booked (the
@@ -336,8 +344,8 @@
     ;; prod/DefaultNamespaceDecl.xml's default-namespace-40-16 and -18 pass
     ;; since internal record of 2026-12-04: under ##any a constructed element is in no namespace,
     ;; and element(N) is element(*:N)
-    (:qt4 "prod/NamedRecordTypeDecl.xml" ("recordTypeDecl-029" "recordTypeDecl-032" "recordTypeDecl-110" "recordTypeDecl-129") :gap "record-declaration-errors"
-     "Hand (internal record of 2026-11-15): a named record declaration's errors (XQST0146, XQST0106, XQST0045, XPDY0002) and subtyping; recordTypeDecl-120 (labeled record types in different modules are different types) passes since internal record of 2026-11-15 (decision of 2026-11-15)")
+    (:qt4 "prod/NamedRecordTypeDecl.xml" ("recordTypeDecl-029" "recordTypeDecl-129") :gap "record-declaration-errors"
+     "Hand (internal record of 2026-11-15): a named record declaration's errors (XQST0146, XPDY0002) and subtyping; recordTypeDecl-120 (labeled record types in different modules are different types) passes since internal record of 2026-11-15 (decision of 2026-11-15); recordTypeDecl-032 (XQST0106) and -110 (XQST0045) pass since internal record of 2026-12-15 (a record declaration's annotations are judged as a declared item type's)")
     (:qt4 "prod/PathExpr.xml" ("PathExpr-30") :gap "path-expr-xpty0004"
      "Hand (internal record of 2026-11-15): a path whose step yields a non-node, XPTY0004")
     (:qt4 "prod/PathExpr.J.xml" ("PathExpr-J-422") :gap "jnode-paths"
@@ -638,10 +646,13 @@
      "internal record of 2026-12-01: processed forwards compatibly at XSLT 3.0, xsl:item-type is an unknown declaration, ignored (XSLT 3.0 §3.10, Forwards Compatible Processing), so as=\"cx:complex\" names no type: XPath 3.1 §2.5.4 (SequenceType Syntax), `It is a static error if the expanded QName for an AtomicOrUnionType in a SequenceType is not defined in the in-scope schema types as a generalized atomic type', XPST0051, which this engine raises; the case expects XPST0003, and the stylesheet holds no XPath 3.1 syntax error")
     (:xslt40 "variable" ("variable-4901a") :spec-correct "global-self-reference-xpst0008"
      "internal record of 2026-12-01: processed forwards compatibly at XSLT 3.0, $v is referenced within its own declaration, where XSLT 3.0 §9.9 (Scope of Variables) makes it invisible — `A global variable binding element is visible everywhere in the containing package (including other stylesheet modules) except within the xsl:variable or xsl:param element itself' — so the reference is to an undeclared variable, XPST0008, which this engine raises and the XSLT 3.0 suite's variable-0118 expects; the case expects the circularity XTDE0640")
-    ;; …and two run a version="2.0" stylesheet: the 4.0 relaxation applied
-    ;; whatever the stylesheet's and the processor's version
-    (:xslt40 "include" ("include-0904a" "include-0905a") :gap "diamond-include-40-rule-at-30"
-     "internal record of 2026-11-29: a version=\"2.0\" stylesheet including one module twice, by two paths (XSLT 3.0 §3.11.2, Stylesheet Inclusion): two bindings of one global name at one import precedence, XTSE0630 (XSLT 3.0 §9.5), which XSLT 4.0 relaxes (PR1454); this engine applies the relaxation at a 3.0 processor level"))
+    ;; internal record of 2026-11-29's include-0904a and -0905a (a diamond include at XSLT 3.0)
+    ;; pass since internal record of 2026-12-15: XTSE0630 compares bindings across documents
+    ;; internal record of 2026-12-15's next-match-025a, -026a, conflict-resolution-1901a and
+    ;; match-247 (classed here spec-correct under the union pattern's least
+    ;; priority) pass since internal record of 2026-12-15 under the greatest, David's decision of
+    ;; 2026-12-15: text and corpus in dispute, +UNION-PRIORITY-IN-DISPUTE-BOOKINGS+
+    )
   "Cases classed BY HAND from their own written reasons: (CORPUS SET CASES
    CLASS CAUSE WHY). CASES is a list of case names; :ALL, every booked case
    of the set; :REST, every booked case of the set no other row or named
@@ -1002,7 +1013,9 @@
         (cdr *cause-tables-cache*)
         (let ((named (make-hash-table :test 'equal))
               (rows (make-hash-table :test 'equal)))
+          ;; an :in-dispute table's cases pass; a failure of one is a gap
           (loop for (name class cause) in +named-booking-causes+
+                unless (eq class :in-dispute)
                 do (dolist (row (%table-value name))
                      (when (and (consp row) (stringp (first row)) (stringp (second row)))
                        (setf (gethash (cons (first row) (second row)) named)
@@ -1159,6 +1172,24 @@
                          findings)))))))
     (values findings checked)))
 
+(defun %in-dispute-findings ()
+  "Each case of a table classed :IN-DISPUTE that a 4.0 booking file books
+   failing or unstable — a case in dispute PASSES, the engine following the
+   corpus — as a list of strings; second value the cases checked."
+  (let ((findings '()) (checked 0))
+    (loop for (name class) in +named-booking-causes+
+          when (eq class :in-dispute)
+            do (loop for (set case) in (%table-value name)
+                     do (incf checked)
+                        (dolist (corpus '(:qt4 :xslt40))
+                          (dolist (row (gate-40-rows corpus))
+                            (when (and (string= (first row) set)
+                                       (member case (%row-booked-cases row) :test #'string=))
+                              (push (format nil "~a: ~(~a~) ~a ~a is in dispute, so passes, but is booked failing"
+                                            name corpus set case)
+                                    findings))))))
+    (values (nreverse findings) checked)))
+
 (defun cause-class-findings ()
   "Every entry the gate knows that has no class, or a class outside
    +CAUSE-CLASSES+, as a list of strings; second value the entries checked.
@@ -1191,6 +1222,9 @@
         (unless (%table-value (first row))
           (unless (find-symbol (first row) :cl-xml-vocabularies/test)
             (bad "~a: classed, but no such table" (first row)))))
+      ;; text and corpus in dispute: each case passes, so is booked failing nowhere
+      (multiple-value-bind (f n) (%in-dispute-findings)
+        (setf findings (append (reverse f) findings)) (incf checked n))
       ;; another processor's cases, each named one in its category (internal record of 2026-11-23)
       (multiple-value-bind (f n) (another-processors-findings)
         (setf findings (append (reverse f) findings)) (incf checked n))
@@ -1272,7 +1306,7 @@
                 r))
           rows))
 
-(defparameter +symptom-only-booked-ceiling+ 35
+(defparameter +symptom-only-booked-ceiling+ 32
   "How many booked 4.0 failures have only a symptom for a reason
    (SYMPTOM-ONLY-BOOKED-CASES), a RATCHET THAT ONLY FALLS (internal record of 2026-11-09, review
    H9, David's decision of 2026-11-09): more is red, naming the cases; fewer is red too
@@ -1295,7 +1329,10 @@
    Serialization-xhtml-72, booked with only their symptom, pass.
    36 -> 35 at internal record of 2026-12-10 (2026-12-10): its smalls step gave a 4.0 booking a
    cause (xml-to-json-065's QT4 row, :spec-correct, the one row it added);
-   measured by the labels in internal record of 2026-12-10/evidence/labels-smalls/.")
+   measured by the labels in internal record of 2026-12-10/evidence/labels-smalls/.
+   35 -> 32 at internal record of 2026-12-15 (2026-12-15): include-0907a, xs-hexBinary-403 and
+   higher-order-functions-077, booked with only their symptom, pass; the two
+   failures it adds (next-match-026a, match-247) are booked with a cause.")
 
 (defun symptom-only-booked-cases ()
   "The booked 4.0 failures whose only reason is a measured SYMPTOM, as
@@ -1352,7 +1389,7 @@
    (DOM::*CONFORMANCE-CAUSES*), measured over the bands by internal record of 2026-12-03's
    instruments/noticed.lisp.")
 
-(defparameter +unannounced-wrong-answer-ceiling+ 39
+(defparameter +unannounced-wrong-answer-ceiling+ 34
   "The known wrong answers that come with neither an error nor a conformance
    notice, a record a suite and case: a ceiling that only falls (decision of 2026-12-03).
    Lower it when a case is answered rightly or announced. 63 -> 62 at internal record of 2026-12-04
@@ -1362,7 +1399,13 @@
    654a, 653b, 654b; fn-partial-apply-13, xqhof48, MapType-058a; three of
    fn:system-properties; default-namespace-40-18; four of the HTML5 defaults). 41 -> 40 at the i414 integration: internal record of 2026-12-04's
    parse-csv-115 passes with them. 40 -> 39 at the i417 integration: internal record of 2026-12-05's
-   C6 (XTSE0770) answers type-functions-0503.")
+   C6 (XTSE0770) answers type-functions-0503. 39 -> 38 at internal record of 2026-12-15:
+   recordTypeDecl-110 (`declare %constructor record', which answered 1) is
+   XQST0045. 39 -> 35, on its own branch, at internal record of 2026-12-15: the wrong answers among
+   its cases that now pass outnumber next-match-026a and match-247, the two it
+   adds (the union pattern's least priority, classed spec-correct); internal record of 2026-12-15
+   kept it at 35. 38 -> 34 where internal record of 2026-12-15's branch merges onto internal record of 2026-12-15's:
+   the two lowerings are of different cases.")
 
 (defun known-wrong-answers ()
   "(SUITE . CASE) for each record of the case register (test/case-register.sexp)

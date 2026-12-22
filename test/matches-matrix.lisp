@@ -246,7 +246,7 @@
                            (handler-case
                                (funcall xquery
                                         (format nil "import schema default element namespace '' at '~a'; ~a"
-                                                (namestring path) query))
+                                                (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)) query))
                              (error () :error))
                            :no-xquery-layer)))
               (if (equal got expected)

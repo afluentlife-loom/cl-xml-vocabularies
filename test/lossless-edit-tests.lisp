@@ -77,7 +77,7 @@
    TEXT-AFTER)."
   (let* ((dir (uiop:ensure-directory-pathname
                (format nil "~a/afl-cd-nesting-~d/"
-                       (string-right-trim "/" (or (uiop:getenv "TMPDIR") "/tmp")) (random 1000000))))
+                       (string-right-trim "/" (namestring (uiop:temporary-directory))) (random 1000000))))
          (file (merge-pathnames "n.lisp" dir)))
     (ensure-directories-exist dir)
     (unwind-protect
@@ -152,7 +152,7 @@
    lisp-edit-form: (values SUMMARY-OR-ERROR TEXT-AFTER)."
   (let* ((dir (uiop:ensure-directory-pathname
                (format nil "~a/afl-cd-owned-~d/"
-                       (string-right-trim "/" (or (uiop:getenv "TMPDIR") "/tmp")) (random 1000000))))
+                       (string-right-trim "/" (namestring (uiop:temporary-directory))) (random 1000000))))
          (file (merge-pathnames "o.lisp" dir)))
     (ensure-directories-exist dir)
     (unwind-protect
@@ -431,7 +431,7 @@
    DOM's file node; the file is removed after."
   (let* ((dir (uiop:ensure-directory-pathname
                (format nil "~a/afl-cd-splice-~d/"
-                       (string-right-trim "/" (or (uiop:getenv "TMPDIR") "/tmp")) (random 1000000))))
+                       (string-right-trim "/" (namestring (uiop:temporary-directory))) (random 1000000))))
          (file (merge-pathnames "t.lisp" dir)))
     (ensure-directories-exist dir)
     (unwind-protect

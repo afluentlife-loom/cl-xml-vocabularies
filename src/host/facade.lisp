@@ -121,6 +121,15 @@
    generic functions concerned, changes what every caller of them sees."
   'sb-pcl::no-applicable-method-error)
 
+(deftype control-stack-exhausted ()
+  "The STORAGE-CONDITION a thread meets at its control stack's guard page
+   (SB-KERNEL::CONTROL-STACK-EXHAUSTED, a class SB-KERNEL does not export):
+   the engine's outermost scope turns one it catches into an ERROR
+   (DOM::CALL-WITH-ENGINE-SCOPE). KEPT INTERNAL: no portable condition names
+   stack exhaustion, and a handler on every STORAGE-CONDITION would take heap
+   exhaustion too, which is the image's state, not the text's."
+  'sb-kernel::control-stack-exhausted)
+
 ;;; -------------------------------------------------------------- SB-INT
 ;;; "private: miscellaneous unsupported extensions to the ANSI spec", in
 ;;; SB-INT's own words. Each name KEPT INTERNAL: none has an extension, a
@@ -849,7 +858,22 @@
 
 (re-exported unsetenv sb-posix:unsetenv)
 
+#-win32
 (re-exported symlink sb-posix:symlink)
+
+(unless (fboundp 'symlink)
+  ;; internal record of 2026-12-16 (internal record of 2026-12-15 E6): SBCL for Windows's sb-posix has no SYMLINK,
+  ;; and interface.lisp's import of it stopped the engine loading there at
+  ;; all. The engine never makes a link; tests do, to build a sandbox escape.
+  ;; Where sb-posix lacks it, HOST:SYMLINK is this refusal, named: a test that
+  ;; needs a link asks the harness first (tools/harness-os.lisp,
+  ;; SYMBOLIC-LINKS-SUPPORTED-P). A form read on every system — a #+win32
+  ;; definition is a form the structure editors cannot reach from a POSIX
+  ;; image; elsewhere SYMLINK is SB-POSIX's, bound, and this does nothing.
+  (setf (fdefinition 'symlink)
+        (lambda (old new)
+          (error "host:symlink ~a ~a: symbolic links are not available in this SBCL (no sb-posix:symlink)"
+                 old new))))
 
 (re-exported unlink sb-posix:unlink)
 

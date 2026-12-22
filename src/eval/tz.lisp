@@ -17,6 +17,11 @@
 ;;;;      else the environment variable CL_XML_VOCABULARIES_TZDIR — a
 ;;;;      directory of TZif files or of tz text source;
 ;;;;   2. the system zoneinfo: $TZDIR, else /usr/share/zoneinfo;
+;;;;   2a. the installed compiled pack of the pinned release (internal record of 2026-12-16, David
+;;;;      2026-12-16, "a pinned compiled tz pack": Windows has no zoneinfo):
+;;;;      *TIMEZONE-PACK-DIRECTORY*'s tzdata-RELEASE/, TZif files that
+;;;;      tools/tz-pack.lisp compiles from 3.'s source, pinned by
+;;;;      data/tz-pack.sexp;
 ;;;;   3. the pinned tzdata: data/corpora.sexp's :TZDATA entry (IANA release
 ;;;;      2026e at a recorded commit and digest), read as TEXT SOURCE from
 ;;;;      the corpus cache once tools/corpus.sh has filled it.
@@ -646,6 +651,32 @@
       (values dir (getf (find :tzdata (corpus-cache:manifest) :key (lambda (e) (getf e :name)))
                         :release)))))
 
+(defvar *timezone-pack-directory*
+  (let ((env (uiop:getenv "CL_XML_VOCABULARIES_TZ_PACKS")))
+    (if (plusp (length env))
+        (uiop:ensure-directory-pathname env)
+        (merge-pathnames "cl-xml-vocabularies/tz/" (uiop:xdg-data-home))))
+  "Where installed time-zone packs live: tzdata-RELEASE/, a directory of
+   TZif files tools/tz-pack.lisp compiles from the pinned tzdata
+   (data/corpora.sexp's :TZDATA, its RELEASE the directory's name and its
+   +VERSION), with the manifest PACK naming the source commit, its digest,
+   the compiler and the tree's own digest (data/tz-pack.sexp pins it); the
+   pinned compiled pack David asked for on 2026-12-16 (internal record of 2026-12-16). Data, not cache, as a
+   Unicode pack is: set at load from CL_XML_VOCABULARIES_TZ_PACKS, else
+   $XDG_DATA_HOME/cl-xml-vocabularies/tz/ — on Windows, which has no
+   zoneinfo, %LOCALAPPDATA%\\cl-xml-vocabularies\\tz\\.")
+
+(defun %tz-pack-directory ()
+  "The installed pack of the pinned release — *TIMEZONE-PACK-DIRECTORY*'s
+   tzdata-RELEASE/, RELEASE data/corpora.sexp's :TZDATA :RELEASE — when it
+   exists, else NIL. One release: the pack the manifest pins, never an older
+   one left beside it."
+  (let ((release (ignore-errors
+                  (getf (find :tzdata (corpus-cache:manifest) :key (lambda (e) (getf e :name)))
+                        :release))))
+    (and release
+         (probe-file (merge-pathnames (format nil "tzdata-~a/" release) *timezone-pack-directory*)))))
+
 (defun %tz-directory-form (dir)
   "How DIR is read: :TZIF when its UTC zone is a TZif file, :TEXT when it
    holds tz text source, NIL when it is neither (or absent)."
@@ -684,6 +715,14 @@
                                :version (%tz-directory-version dir))))
                   (list :name :system :directory system :form (%tz-directory-form system)
                         :version (%tz-directory-version system))
+                  ;; internal record of 2026-12-16: the installed compiled pack of the pinned
+                  ;; release, after the system's (Linux and macOS answer from
+                  ;; their own zoneinfo, as before) and before the text
+                  ;; source (on Windows, which has none, the pack answers)
+                  (let ((pack (%tz-pack-directory)))
+                    (and pack
+                         (list :name :pack :directory pack :form (%tz-directory-form pack)
+                               :version (%tz-directory-version pack))))
                   (list :name :pinned :directory pinned :form (and pinned (%tz-directory-form pinned))
                         :version release)))))
 
@@ -695,7 +734,7 @@
 
 (defun timezone-sources ()
   "The time-zone sources, in the order they are consulted: a plist each,
-   :NAME (:override, :system or :pinned), :DIRECTORY, :FORM (:tzif, :text,
+   :NAME (:override, :system, :pack — when installed — or :pinned), :DIRECTORY, :FORM (:tzif, :text,
    or NIL when it cannot be read) and :VERSION (the tzdata release it
    records, or NIL). TZ3: this is the provenance report.
 
@@ -704,7 +743,8 @@
   (let* ((tzdir (uiop:getenv "TZDIR"))
          (env-override (uiop:getenv "CL_XML_VOCABULARIES_TZDIR"))
          (key (list (and *timezone-database-override* (namestring *timezone-database-override*))
-                    tzdir (uiop:getenv "XDG_CACHE_HOME") env-override)))
+                    tzdir (uiop:getenv "XDG_CACHE_HOME") env-override
+                    (namestring *timezone-pack-directory*))))
     (or (gethash key *timezone-sources-memo*)
         (setf (gethash key *timezone-sources-memo*)
               (%timezone-sources-read (or *timezone-database-override* (%tz-directory env-override))

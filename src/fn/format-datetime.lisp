@@ -126,17 +126,46 @@
 (defun %fofd1340 (fmt &rest args)
   (error "err:FOFD1340 — invalid picture: ~?" fmt args))
 
+(defvar *picture-width-limit* 10000
+  "The widest a date/time picture's width modifier may ask for, either bound,
+   in characters: 10,000 by default, a cell the host may raise (or lower). F&O
+   3.1 §9.8.4.2 (spec:fn-31#width-modifier) states no upper bound — FOFD1340 is
+   for `min-width ... less than one, or ... max-width ... less than one or less
+   than min-width' — so the bound is the processor's; XPath 3.1 §2.3.1
+   (spec:xpath-31#id-kinds-of-errors): `limitations may exist on the maximum
+   numbers or sizes of various objects. An error must be raised if such a
+   limitation is exceeded [err:XPDY0130]'. Until it, a 14-character picture
+   ('[Y,999999999]') asked for the padded string in one piece and a 2 GB heap
+   was exhausted.")
+
+(defun %width-within-limit (digits)
+  "The width DIGITS (a non-empty string of decimal digits) names, as an integer;
+   err:XPDY0130 when it is past *PICTURE-WIDTH-LIMIT* — a width too long to be a
+   fixnum is decided by its length, unread, so it is the same refusal and not a
+   host TYPE-ERROR."
+  (let* ((significant (string-left-trim "0" digits))
+         (n (and (<= (length significant) 18) (parse-integer digits))))
+    (if (and n (<= n *picture-width-limit*))
+        n
+        (error "err:XPDY0130 — invalid picture: a width of ~a characters exceeds the implementation limit of ~:d (FN:*PICTURE-WIDTH-LIMIT*)"
+               (if (> (length significant) 24)
+                   (format nil "~a… (~:d digits)" (subseq significant 0 12) (length significant))
+                   significant)
+               *picture-width-limit*))))
+
 (defun %parse-width (width)
   "§9.8.4.2's width modifier, `min' or `min-max', each a positive integer
 or `*' — (values MIN MAX), NIL for `*' or absent; err:FOFD1340 for a zero,
-a malformed width, or a maximum below the minimum (millisecs-902..904)."
+a malformed width, or a maximum below the minimum (millisecs-902..904);
+err:XPDY0130 for either bound past *PICTURE-WIDTH-LIMIT* (%WIDTH-WITHIN-LIMIT),
+before anything is padded."
   (let* ((dash (position #\- width))
          (lo (if dash (subseq width 0 dash) width))
          (hi (and dash (subseq width (1+ dash)))))
     (flet ((num (s)
              (cond ((string= s "*") nil)
                    ((and (plusp (length s)) (every #'digit-char-p s))
-                    (let ((n (parse-integer s)))
+                    (let ((n (%width-within-limit s)))
                       (if (plusp n) n (%fofd1340 "a width must be at least 1: ~s" width))))
                    (t (%fofd1340 "malformed width modifier ~s" width)))))
       (let ((wmin (num lo)) (wmax (and hi (num hi))))

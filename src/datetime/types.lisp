@@ -223,6 +223,12 @@
       (setf neg t) (incf pos))
     (when (and (< pos end) (char= (char s pos) #\+))
       (incf pos))
+    ;; the numeric digit cap before the quadratic accumulation: a duration
+    ;; field's code, spec:fn-31#ERRFODT0002 `Raised when casting to
+    ;; duration datatypes … if arithmetic overflow or underflow occurs'
+    (cl-xml-vocabularies/xnum:check-numeral-digits
+     s "FODT0002" "FODT0002" "a duration field" :start pos
+     :end (or (position-if-not #'%ascii-digit-weight s :start pos :end end) end))
     (let ((n 0))
       (loop for w = (and (< pos end) (%ascii-digit-weight (char s pos)))
             while w
@@ -288,9 +294,15 @@
       (if (or (< width 4)
               (and (> width 4) (char= (char s start) #\0)))
           (values nil pos)
-          (values (* (if neg -1 1) (parse-integer s :start start :end p)) p)))))
+          ;; the numeric digit cap before the quadratic read:
+          ;; spec:fn-31#ERRFODT0001 `Raised when casting to date/time
+          ;; datatypes … if arithmetic overflow or underflow occurs'
+          (progn
+            (cl-xml-vocabularies/xnum:check-numeral-digits
+             s "FODT0001" "FODT0001" "a year" :start start :end p)
+            (values (* (if neg -1 1) (parse-integer s :start start :end p)) p))))))
 
-(defun %parse-fraction (s pos end)
+(defun %parse-fraction (s pos end &optional (code "FODT0001"))
   "('.' digit+)? at POS. Returns (values rational new-pos) — 0 with POS
    UNMOVED both when the fraction is absent and when a dot is not
    followed by a digit.
@@ -307,6 +319,11 @@
       (let ((digits (1+ pos)))
         (loop while (and (< digits end) (%ascii-digit-weight (char s digits)))
               do (incf digits))
+        ;; the numeric digit cap before the quadratic read, with CODE:
+        ;; FODT0001 for a time's seconds, FODT0002 for a duration's
+        ;; (PARSE-FRACTIONAL-SECONDS)
+        (cl-xml-vocabularies/xnum:check-numeral-digits
+         s code code "a fraction of a second" :start pos :end digits)
         (if (= digits (1+ pos))
             (values 0 pos)
             (values (/ (parse-integer s :start (1+ pos) :end digits)
@@ -321,7 +338,7 @@
   (multiple-value-bind (int-part p2) (parse-int-at s pos end)
     (if (null int-part)
         (values nil p2)
-        (multiple-value-bind (frac p3) (%parse-fraction s p2 end)
+        (multiple-value-bind (frac p3) (%parse-fraction s p2 end "FODT0002")
           (values (+ int-part frac) p3)))))
 
 (defun %days-in-month (year month)
@@ -943,17 +960,6 @@
               (dur-seconds dur))))
     (if (dur-negative-p dur) (- s) s)))
 
-(defun astronomical-year (xsd-year)
-  "XSD year numbering -> astronomical.
-
-   XSD 1.0 has no year zero: -0001 is immediately followed by 0001.
-   The calendar algorithms below use astronomical numbering, where
-   year 0 exists and IS 1 BCE. Converting at this ONE boundary keeps
-   DAYS-FROM-CIVIL a pure civil-calendar function; doing it inside
-   would make every caller responsible for knowing which numbering it
-   held."
-  (if (minusp xsd-year) (1+ xsd-year) xsd-year))
-
 (defun days-from-civil (year month day)
   "Days from 1970-01-01 for a proleptic Gregorian date (astronomical
    year numbering). Exact for every year an xs:date can express.
@@ -1010,8 +1016,24 @@
     (values (if (<= m 2) (1+ y) y) m d)))
 
 (defun civil-days (year month day)
-  "DAYS-FROM-CIVIL for an XSD-numbered year."
-  (days-from-civil (astronomical-year year) month day))
+  "Days from 1970-01-01 for an xs:date/xs:dateTime YEAR, MONTH, DAY, as
+   the TIMELINE counts them: the one door by which comparison,
+   subtraction, min/max, map keys, distinct-values, grouping, facets and
+   SPARQL order place a value.
+
+   The year is taken AS WRITTEN. XSD 1.1 Part 2, The Seven-property
+   Model: `A value of zero in the ·year· property represents the year 1
+   BCE; a value of −1 represents the year 2 BCE, −2 is 3 BCE, etc.' —
+   which is astronomical numbering, the numbering DAYS-FROM-CIVIL
+   already uses, and ·timeOnTimeline· (E.3.4) takes `dt's ·year· − 1'
+   for every year with no step at zero. This once went through an XSD
+   1.0 conversion (no year zero: −0001 immediately before 0001) while
+   parsing, the leap rule, date + duration and format-date took the
+   year as written, so −0001-01-01 eq 0000-01-01 was true and a map
+   with both as keys refused. F&O leaves crossing year 0000
+   implementation-defined; this engine's choice is XSD 1.1, in every
+   operation."
+  (days-from-civil year month day))
 
 (defun datetime-total-seconds (dt)
   "Total seconds from the epoch for dateTime subtraction.
@@ -1037,15 +1059,6 @@
        (if (xpath-date-timezone dt)
            (* -60 (xpath-date-timezone dt))
            0))))
-
-(defun time-total-seconds (dt)
-  "Total seconds in a time value."
-  (+ (* (xpath-time-hours dt) 3600)
-     (* (xpath-time-minutes dt) 60)
-     (xpath-time-seconds dt)
-     (if (xpath-time-timezone dt)
-         (* -60 (xpath-time-timezone dt))
-         0)))
 
 (defun make-duration-from-months (months)
   "Create a yearMonthDuration from total months (signed)."
@@ -1111,42 +1124,28 @@
         (> (abs (duration-total-seconds d)) bound))))
 
 (defun duration-add (a b)
-  "Add two durations. Preserves subtype when both inputs match."
-  (cond
-    ;; The declared subtypes agree — the result carries it, even when
-    ;; every component is zero.
-    ((eq (combined-duration-kind a b) :day-time)
+  "Add two durations of ONE subtype — two xs:yearMonthDuration values or two
+   xs:dayTimeDuration values — the result carrying it, even when every
+   component is zero: op:add-yearMonthDurations and op:add-dayTimeDurations,
+   the only additions of two durations XPath 3.1 B.2 maps.
+
+   Every caller refuses any other pair before it asks: `+' and `-'
+   (EVAL::REQUIRE-MATCHED-DURATION-KIND, XPTY0004, `If the types of the
+   operands, after evaluation, are not a valid combination for the given
+   operator, according to the rules in B.2 Operator Mapping, a type error is
+   raised'), fn:sum and fn:avg (FORG0006 for a bare xs:duration or a mix of
+   the two subtypes: `Duration values must either all be
+   xs:yearMonthDuration values or must all be xs:dayTimeDuration values').
+   So the three arms that inferred a subtype from the VALUES of a bare or
+   mixed pair had no door, and were deleted on 2026-12-15 after a cell
+   proved each refusal came first; such a pair is an error here (ECASE)."
+  (ecase (combined-duration-kind a b)
+    (:day-time
      (make-duration-from-seconds (+ (duration-total-seconds a)
                                     (duration-total-seconds b))))
-    ((eq (combined-duration-kind a b) :year-month)
+    (:year-month
      (make-duration-from-months (+ (duration-total-months a)
-                                   (duration-total-months b))))
-    ;; Otherwise fall back to inferring from the values, which is all
-    ;; a bare xs:duration offers.
-    ((and (zerop (duration-total-months a))
-          (zerop (duration-total-months b)))
-     (make-duration-from-seconds (+ (duration-total-seconds a)
-                                    (duration-total-seconds b))))
-    ((and (zerop (duration-total-seconds a))
-          (zerop (duration-total-seconds b)))
-     (make-duration-from-months (+ (duration-total-months a)
-                                   (duration-total-months b))))
-    ;; Mixed — add both components
-    (t
-     (let ((months (+ (duration-total-months a)
-                      (duration-total-months b)))
-           (seconds (+ (duration-total-seconds a)
-                       (duration-total-seconds b))))
-       (let ((neg (or (and (minusp months) (not (plusp seconds)))
-                      (and (minusp seconds) (not (plusp months))))))
-         (make-duration
-          :negative-p neg
-          :years (truncate (abs months) 12)
-          :months (mod (abs months) 12)
-          :days (truncate (abs seconds) 86400)
-          :hours (mod (truncate (abs seconds) 3600) 24)
-          :minutes (mod (truncate (abs seconds) 60) 60)
-          :seconds (mod (abs seconds) 60)))))))
+                                   (duration-total-months b))))))
 
 (defun round-months-half-toward-positive-infinity (x)
   "Round a month count the way F&O rounds duration scaling.
@@ -1251,17 +1250,30 @@
   (and (= (duration-total-months a) (duration-total-months b))
        (= (duration-total-seconds a) (duration-total-seconds b))))
 
+(defun duration-order (a b)
+  "-1, 0 or 1 as duration A is below, equal to or above duration B: months
+   first, then seconds. THE ONE ORDER OF DURATIONS. F&O 4.0 `Comparing
+   durations' orders every pair this way (`the months as the primary key and
+   the seconds as the [secondary] key'); for two values of one 3.1 subtype —
+   the only pairs 3.1's op:yearMonthDuration-less-than and
+   op:dayTimeDuration-less-than order — one of the two keys is zero on both
+   sides, so the same comparison is theirs. Asked by DURATION-LESS-P (the
+   `lt' operator's duration methods, xsl:sort through it, schema facets) and
+   by FN::%COMPARE-ATOMIC-40 (fn:compare, the 4.0 `lt' on other types, the
+   sort family and XQuery's order by). Until 2026-12-15 the sort family and
+   order by ordered durations by their lexical or printed form, so PT10H
+   sorted before PT9H."
+  (let ((ma (duration-total-months a)) (mb (duration-total-months b)))
+    (cond ((< ma mb) -1)
+          ((> ma mb) 1)
+          (t (let ((sa (duration-total-seconds a)) (sb (duration-total-seconds b)))
+               (cond ((< sa sb) -1) ((> sa sb) 1) (t 0)))))))
+
 (defun duration-less-p (a b)
-  "True if duration A is less than duration B (only for same-type durations)."
-  (let ((ma (duration-total-months a)) (mb (duration-total-months b))
-        (sa (duration-total-seconds a)) (sb (duration-total-seconds b)))
-    (cond
-      ;; Both yearMonth only
-      ((and (zerop sa) (zerop sb)) (< ma mb))
-      ;; Both dayTime only
-      ((and (zerop ma) (zerop mb)) (< sa sb))
-      ;; Mixed — compare by months then seconds
-      (t (or (< ma mb) (and (= ma mb) (< sa sb)))))))
+  "True if duration A is less than duration B, by the one order of durations
+   (DURATION-ORDER). Its three arms (yearMonth only, dayTime only, months
+   then seconds) were that order case by case until 2026-12-15."
+  (minusp (duration-order a b)))
 
 (defun datetime-to-seconds (dt)
   "Convert a dateTime to a canonical seconds value for comparison.
@@ -1316,11 +1328,3 @@
                      (xpath-time-seconds dt)))
            (tz (xpath-time-timezone dt)))
        (if tz (- total (* tz 60)) total)))))
-
-(defun datetime-equal-p (a b)
-  "True if two date/time values are equal (after timezone normalization)."
-  (= (any-datetime-to-seconds a) (any-datetime-to-seconds b)))
-
-(defun datetime-less-p (a b)
-  "True if date/time A is before B."
-  (< (any-datetime-to-seconds a) (any-datetime-to-seconds b)))

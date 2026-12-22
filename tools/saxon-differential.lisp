@@ -113,7 +113,7 @@
              ;; once, on either exit (decision of 2026-11-15, internal record of 2026-11-16; the
              ;; gate's own restores: RESTORE-SIGCHLD-HANDLER)
              (unwind-protect (funcall (find-symbol "MAKE-PROCESSOR" "SAXON-XSLT"))
-               (sb-sys:enable-interrupt sb-unix:sigchld #'sb-unix::sigchld-handler))
+               #-win32 (sb-sys:enable-interrupt sb-unix:sigchld #'sb-unix::sigchld-handler))
              t)
     (error () nil)))
 

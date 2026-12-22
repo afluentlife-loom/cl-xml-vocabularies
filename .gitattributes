@@ -1,0 +1,11 @@
+# Generated pages are never merged as text (internal record of 2026-12-16): a page both sides of a
+# merge changed is left conflicted with this side's text, no markers, and
+# tools/regenerate.sh writes it again with its writer. One line per page of
+# data/generated-pages.sexp (tools/regenerate.lisp CHECK holds them equal).
+docs/decisions/register.md -merge
+docs/where-the-specifications-leave-a-choice.md -merge
+docs/decisions/README.md -merge
+docs/sbcl-dependence.md -merge
+docs/specials-census.md -merge
+docs/dynamism-census.md -merge
+docs/conformance-beyond-the-w3c-suites.md -merge

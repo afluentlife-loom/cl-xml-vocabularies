@@ -25,6 +25,11 @@
 ;;;; runs over every artefact, and is shown live on artefacts broken one
 ;;;; rule at a time.
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "../../tools/load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (in-package #:cl-xml-vocabularies-xforms/test)
 
 (defparameter +fe1-schema+
@@ -85,11 +90,11 @@
 
 (defun fe1-tool (name)
   "The path of the tool NAME on this host, or NIL — NIL too when NAME is in
-   *FE1-HIDDEN-TOOLS*, as on a host without it (intel-gh H1, 2026-10-22)."
+   *FE1-HIDDEN-TOOLS*, as on a host without it (intel-gh H1, 2026-10-22).
+   Found on PATH in Lisp (HARNESS-OS:FIND-PROGRAM, internal record of 2026-12-15), not by which(1)."
   (let ((p (and (not (member name *fe1-hidden-tools* :test #'string=))
-                (ignore-errors (string-trim '(#\Newline #\Space)
-                                            (uiop:run-program (list "/usr/bin/which" name) :output :string :ignore-error-status t))))))
-    (and p (plusp (length p)) p)))
+                (harness-os:find-program name))))
+    (and p (uiop:native-namestring p))))
 
 (defun fe1-absent (name)
   "NIL when the tool NAME is on this host, else NAME: the facility HOST-CHECK

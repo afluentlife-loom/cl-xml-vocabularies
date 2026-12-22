@@ -56,6 +56,12 @@
   (unless (find-package "DECISIONS-REGISTER")
     (load (merge-pathnames "tools/decisions-register.lisp" (asdf:system-source-directory :cl-xml-vocabularies)))))
 
+;; HARNESS-OS (internal record of 2026-12-15): rm -rf of a scratch repository, read-only git
+;; objects too, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "../tools/load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:decisions-register-tests
   (:use #:cl)
   (:local-nicknames (#:dr #:decisions-register))
@@ -301,7 +307,7 @@
                         "DEFAULTS PIN: `~d no' in planted row ~d marks ~s (want ((~d ~d))); the copy ~:[does not validate~;validates~]; its page lists ~:d of ~:d, ~:[without~;WITH~] ~d"
                         old new marked old new valid (length listed) before (member old listed) old))))
       (setf dr::*index* nil)
-      (uiop:delete-directory-tree tmp :validate t :if-does-not-exist :ignore))))
+      (harness-os:delete-tree tmp))))
 
 (defun trace-package ()
   "DECISION-TRACE, loaded from tools/decision-trace.lisp when absent (internal record of 2026-12-08)."
@@ -419,7 +425,7 @@
                                   (eq (getf c3 :verdict) :no-change-called-for))
                         "TRACE PIN: planted decision of 2026-11-06's vias ~s; the second commit's decisions ~s; decision of 2026-11-18 ~(~a~)"
                         vias back (getf c3 :verdict))))
-        (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore)))))
+        (harness-os:delete-tree dir)))))
 
 (defun check-doors (note)
   "Decision of 2026-12-08 (internal record of 2026-12-08): a door is set when a row is decided (decision

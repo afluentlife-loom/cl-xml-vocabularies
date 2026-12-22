@@ -119,6 +119,9 @@
                     ,(if pass-on-fail
                          `(,target-fn %s ,on-fail-form)
                          `(,target-fn %s))
+                  ;; the digit cap's refusal goes out, as READ-TYPED's
+                  (cl-xml-vocabularies/xnum:numeric-digit-limit-exceeded (%c)
+                    (error %c))
                   (error (%c)
                     (values nil
                             (make-read-type-error
@@ -157,7 +160,8 @@
 
 (defun read-typed (string &key target (on-fail :signal)
                    &allow-other-keys)
-  "Parse STRING as TARGET (a keyword). Never signals past this call —
+  "Parse STRING as TARGET (a keyword). Never signals past this call
+   but for the numeric digit cap's NUMERIC-DIGIT-LIMIT-EXCEEDED —
    always returns (values result condition-or-nil). Exactly one of
    the two return values is nil.
 
@@ -181,6 +185,9 @@
                                (type-of string)))))
     (t
      (handler-case (%read-typed target string on-fail)
+       ;; the numeric digit cap's refusal is no lexical failure and no
+       ;; bug: it carries its door's code out (XNUM:*NUMERIC-DIGIT-LIMIT*)
+       (cl-xml-vocabularies/xnum:numeric-digit-limit-exceeded (c) (error c))
        (error (c)
          (values nil
                  (make-read-type-error

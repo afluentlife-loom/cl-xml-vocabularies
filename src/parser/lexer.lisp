@@ -517,7 +517,15 @@
   (require-xpath-40 (if (= radix 16)
                         "a hexadecimal integer literal (0x…)"
                         "a binary integer literal (0b…)"))
-  (parse-integer (remove #\_ text) :start 2 :radix radix))
+  ;; The numeric digit cap (XNUM:*NUMERIC-DIGIT-LIMIT*, the literal door's
+  ;; FOAR0002): a digit run whose value cannot fit is refused unread, as
+  ;; PARSE-INTEGER is quadratic in it; one that might is read and judged.
+  (let ((digits (remove #\_ text))
+        (limit cl-xml-vocabularies/xnum:*numeric-digit-limit*))
+    (when (and limit (> (* (- (length digits) 2) (log radix 10)) (+ limit 2)))
+      (cl-xml-vocabularies/xnum:refuse-digits "FOAR0002" "a numeric literal"))
+    (cl-xml-vocabularies/xnum:within-digit-limit
+     (parse-integer digits :start 2 :radix radix) "FOAR0002" "a numeric literal")))
 
 (defun %uri-qualified-parts (str start end)
   "The URIQualifiedName that the extent START..END of STR spells, from its
@@ -714,7 +722,10 @@
           (values :radix-number (radix-integer-literal-value (subseq str start end) 2))))
   ("(?:[0-9](?:[0-9_]*[0-9])?(?:\\.(?:[0-9](?:[0-9_]*[0-9])?)?)?|\\.[0-9](?:[0-9_]*[0-9])?)[eE][+-]?[0-9](?:[0-9_]*[0-9])?"
    (progn (%refuse-undelimited-number str end)
-          (values :number (xn:parse-xnum (numeric-literal-digits (subseq str start end))))))
+          ;; past the numeric digit cap, the literal door's FOAR0002
+          ;; (XT:XPATH-READ-VALUE), not the double reader's XPDY0130
+          (values :number (xn:with-digit-limit-code ("FOAR0002")
+                            (xn:parse-xnum (numeric-literal-digits (subseq str start end)))))))
   ;; Decimal or integer or bare dot. XPATH-READ-VALUE gives "1.1" →
   ;; rational 11/10 (:decimal), "42" → integer 42 (:integer) and ".5" →
   ;; 1/2 per XPath A.2.1. The last of those raised "no non-whitespace

@@ -1677,6 +1677,22 @@
     <p>Every control AppKit emits: validity, hint and submit bindings are not yet confirmed by the IB oracle (not yet measured; R8-R16).</p>
     <p>Every control SwiftUI emits: a bound label (label ref or bind) shows the control's key: label text from instance data is not in the feed; help and alert are not shown; a static hint is the control's help text.</p>
     <p>Every control HTML emits: a bound label (label ref or bind) shows the control's key: label text from instance data is not in the feed; help and alert are not shown; a static hint is the field's description (aria-describedby).</p>
+    <table id="conformance-rows">
+      <tr><th>row style</th><th>AppKit</th><th>SwiftUI</th><th>HTML</th><th>UIKit</th></tr>
+      <tr><td>input</td><td>beside</td><td>beside</td><td>beside</td><td>beside</td></tr>
+      <tr><td>secret</td><td>—</td><td>beside</td><td>beside</td><td>beside</td></tr>
+      <tr><td>textarea</td><td>—</td><td>above</td><td>above</td><td>above</td></tr>
+      <tr><td>output</td><td>beside</td><td>beside</td><td>beside</td><td>beside</td></tr>
+      <tr><td>range</td><td>—</td><td>above</td><td>above</td><td>above</td></tr>
+      <tr><td>select1</td><td>beside</td><td>beside</td><td>beside</td><td>—</td></tr>
+      <tr><td>select</td><td>—</td><td>above</td><td>above</td><td>—</td></tr>
+      <tr><td>upload</td><td>—</td><td>above</td><td>above</td><td>—</td></tr>
+      <tr><td>trigger</td><td>—</td><td>button</td><td>button</td><td>button</td></tr>
+      <tr><td>submit</td><td>button</td><td>button</td><td>button</td><td>button</td></tr>
+      <tr><td>group</td><td>section</td><td>section</td><td>section</td><td>section</td></tr>
+      <tr><td>repeat</td><td>repeat</td><td>repeat</td><td>repeat</td><td>—</td></tr>
+      <tr><td>switch</td><td>—</td><td>switch</td><td>switch</td><td>switch</td></tr>
+    </table>
     <!-- /conformance-table -->
 
     <h2>5. The worked example: the .asd editor (F5)</h2>

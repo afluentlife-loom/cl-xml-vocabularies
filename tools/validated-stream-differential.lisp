@@ -212,7 +212,7 @@
              "<xsl:mode streamable='yes'/>
   <xsl:template match='/'><r><xsl:apply-templates mode='o'/></r></xsl:template>"))
 
-(defun %file-uri (path) (concatenate 'string "file://" (namestring path)))
+(defun %file-uri (path) (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))
 
 (defun %target-namespace (schema)
   (ignore-errors

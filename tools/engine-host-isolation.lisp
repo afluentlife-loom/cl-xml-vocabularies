@@ -195,8 +195,12 @@
         nconc (loop for door in doors collect (list* s door (cell s door)))))
 
 (defun target-uri ()
-  "*TARGET*'s file: URI."
-  (format nil "file://~a" (namestring (merge-pathnames *target* (asdf:system-source-directory "cl-xml-vocabularies")))))
+  "*TARGET*'s file: URI, as the engine writes it (FN::PATH-TO-FILE-URI,
+   internal record of 2026-12-16): `file://' + the namestring put a Windows drive in the
+   authority, which internal record of 2026-12-15's rule refuses, and a refused door left this
+   suite's paired cell waiting (pass 1 of internal record of 2026-12-16 on Windows: it hung)."
+  (funcall (find-symbol "PATH-TO-FILE-URI" "CL-XML-VOCABULARIES/FN")
+           (merge-pathnames *target* (asdf:system-source-directory "cl-xml-vocabularies"))))
 
 (defun xpath-string (text &optional context)
   "TEXT through EVAL:EVALUATE-XPATH (one outermost entry), CONTEXT the

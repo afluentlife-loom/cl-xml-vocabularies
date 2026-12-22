@@ -154,8 +154,8 @@
    :reason "clean")
   ("fn/escape-html-uri.xml" :fail nil :skip 0
    :reason "clean")
-  ("fn/every.xml" :fail ("every-37") :skip 0
-   :reason "1 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record of 2026-11-23 (decision of 2026-11-23) on main f098de17): 1 a dynamic error raised; 1 of them +FUNCTION-COERCION-DISJOINT-BOOKINGS+ (corpus vs draft: the supplied function's parameter or result type and the expected one share no instance (xs:integer and xs:double, xs:untypedAtomic and xs:boolean?, xs:string? and fn:replace's xs:untypedAtomic), and spec:xpath-40#id-function-coercion “Function Coercion” says `A type error is raised [err:XPTY0004] if, for any parameter type, or for the result type, the relevant type in the signature of the supplied function and the relevant type in the expected function type are substantively disjoint', before any call, internal record of 2026-11-05 S4 (QUESTIONS.md Q1))")
+  ("fn/every.xml" :fail nil :skip 0
+   :reason "clean")
   ("fn/exactly-one.xml" :fail nil :skip 0
    :reason "clean")
   ("fn/exists.xml" :fail nil :skip 0
@@ -192,8 +192,8 @@
    :reason "clean")
   ("fn/function-arity.xml" :fail nil :skip 2
    :reason "clean")
-  ("fn/function-lookup.xml" :fail ("fn-function-lookup-902") :skip 7
-   :reason "1 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record of 2026-11-23 (decision of 2026-11-23) on main f098de17): 1 a dynamic error raised")
+  ("fn/function-lookup.xml" :fail nil :skip 7
+   :reason "clean")
   ("fn/function-name.xml" :fail nil :skip 1
    :reason "clean")
   ("fn/generate.xml" :fail nil :skip 0
@@ -378,12 +378,12 @@
    :reason "clean")
   ("fn/random-number-generator.xml" :fail nil :skip 4
    :reason "clean")
-  ("fn/regex.xml" :fail ("fn-regex-032") :skip 0
-   :reason "1 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record of 2026-11-23 (decision of 2026-11-23) on main f098de17): 1 a dynamic error raised; 1 of them +FUNCTION-COERCION-DISJOINT-BOOKINGS+ (corpus vs draft: the supplied function's parameter or result type and the expected one share no instance (xs:integer and xs:double, xs:untypedAtomic and xs:boolean?, xs:string? and fn:replace's xs:untypedAtomic), and spec:xpath-40#id-function-coercion “Function Coercion” says `A type error is raised [err:XPTY0004] if, for any parameter type, or for the result type, the relevant type in the signature of the supplied function and the relevant type in the expected function type are substantively disjoint', before any call, internal record of 2026-11-05 S4 (QUESTIONS.md Q1))")
+  ("fn/regex.xml" :fail nil :skip 0
+   :reason "clean")
   ("fn/remove.xml" :fail nil :skip 1
    :reason "clean")
-  ("fn/replace.xml" :fail ("fn-replace-117" "fn-replace-270") :skip 10
-   :reason "2 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record of 2026-11-23 (decision of 2026-11-23) on main f098de17): 2 a dynamic error raised; 2 of them +FUNCTION-COERCION-DISJOINT-BOOKINGS+ (corpus vs draft: the supplied function's parameter or result type and the expected one share no instance (xs:integer and xs:double, xs:untypedAtomic and xs:boolean?, xs:string? and fn:replace's xs:untypedAtomic), and spec:xpath-40#id-function-coercion “Function Coercion” says `A type error is raised [err:XPTY0004] if, for any parameter type, or for the result type, the relevant type in the signature of the supplied function and the relevant type in the expected function type are substantively disjoint', before any call, internal record of 2026-11-05 S4 (QUESTIONS.md Q1))")
+  ("fn/replace.xml" :fail nil :skip 10
+   :reason "clean")
   ("fn/replicate.xml" :fail nil :skip 0
    :reason "clean")
   ("fn/resolve-QName.xml" :fail nil :skip 0
@@ -417,8 +417,8 @@
    :reason "clean")
   ("fn/slice.xml" :fail nil :skip 0
    :reason "clean")
-  ("fn/some.xml" :fail ("some-37") :skip 0
-   :reason "1 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record of 2026-11-23 (decision of 2026-11-23) on main f098de17): 1 a dynamic error raised; 1 of them +FUNCTION-COERCION-DISJOINT-BOOKINGS+ (corpus vs draft: the supplied function's parameter or result type and the expected one share no instance (xs:integer and xs:double, xs:untypedAtomic and xs:boolean?, xs:string? and fn:replace's xs:untypedAtomic), and spec:xpath-40#id-function-coercion “Function Coercion” says `A type error is raised [err:XPTY0004] if, for any parameter type, or for the result type, the relevant type in the signature of the supplied function and the relevant type in the expected function type are substantively disjoint', before any call, internal record of 2026-11-05 S4 (QUESTIONS.md Q1))")
+  ("fn/some.xml" :fail nil :skip 0
+   :reason "clean")
   ("fn/sort.xml" :fail nil :skip 0
    :reason "clean")
   ("fn/sort-by.xml" :fail nil :skip 0
@@ -665,8 +665,8 @@
    :reason "clean")
   ("xs/float.xml" :fail nil :skip 1
    :reason "clean")
-  ("xs/hexBinary.xml" :fail ("xs-hexBinary-403") :skip 2
-   :reason "1 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record of 2026-11-23 (decision of 2026-11-23) on main f098de17): 1 a wrong answer")
+  ("xs/hexBinary.xml" :fail nil :skip 2
+   :reason "clean")
   ("xs/normalizedString.xml" :fail nil :skip 0
    :reason "clean")
   ("xs/notation.xml" :fail nil :skip 0
@@ -1032,10 +1032,8 @@
   ("prod/NamedFunctionRef.xml" :fail nil :skip 1
    :reason "clean")
   ("prod/NamedRecordTypeDecl.xml" :fail ("recordTypeDecl-029"
-                                         "recordTypeDecl-032"
-                                         "recordTypeDecl-110"
                                          "recordTypeDecl-129") :skip 0
-   :reason "4 failing when booked (2026-11-23, Intel, play/intel-dvm: internal record of 2026-11-23 (decision of 2026-11-23) on main f098de17): 2 an error the case expects is not raised; 2 another error raised")
+   :reason "2 failing when booked (2026-12-15, play/m5-ann: a reserved-namespace annotation on a record declaration is XQST0045): 1 an error the case expects is not raised; 1 another error raised")
   ("prod/NamespaceDecl.xml" :fail nil :skip 0
    :reason "clean")
   ("prod/NameTest.xml" :fail nil :skip 0
@@ -1218,9 +1216,8 @@
   ("app/fo-spec-examples.xml" :fail ("fo-test-fn-invisible-xml-001"
                                      "fo-test-fn-invisible-xml-002"
                                      "fo-test-fn-invisible-xml-003"
-                                     "fo-test-fn-replace-011"
                                      "fo-test-fn-sort-with-005") :skip 0
-   :reason "5 failing when booked (2026-12-04, the x86-64 Linux machine, play/wsl-csv: internal record of 2026-12-04 S2 (decision of 2026-12-04) on 5ddd94b90, the quoting): 2 a function does not resolve; 1 a wrong answer; 1 a dynamic error raised; 1 another error raised; 1 of them +FUNCTION-COERCION-DISJOINT-BOOKINGS+ (corpus vs draft: the supplied function's parameter or result type and the expected one share no instance (xs:integer and xs:double, xs:untypedAtomic and xs:boolean?, xs:string? and fn:replace's xs:untypedAtomic), and spec:xpath-40#id-function-coercion “Function Coercion” says `A type error is raised [err:XPTY0004] if, for any parameter type, or for the result type, the relevant type in the signature of the supplied function and the relevant type in the expected function type are substantively disjoint', before any call, internal record of 2026-11-05 S4 (QUESTIONS.md Q1)); 1 of them +ASSERT-XML-WHITESPACE-BOOKINGS+ (the expected assert-xml fragment holds whitespace text between its elements, which a sequence of elements cannot produce, compared byte for byte (QT3 catalog-schema.xsd); the engine's order is the draft's, as app/Walmsley d1e74610)")
+   :reason "4 failing when booked (2026-12-15, arm64 macOS, play/m5-flc: internal record of 2026-12-15 (decision of 2026-12-14) on 3599c507e): 2 a function does not resolve; 1 a wrong answer; 1 another error raised; 1 of them +ASSERT-XML-WHITESPACE-BOOKINGS+ (the expected assert-xml fragment holds whitespace text between its elements, which a sequence of elements cannot produce, compared byte for byte (QT3 catalog-schema.xsd); the engine's order is the draft's, as app/Walmsley d1e74610)")
   ("bin/and.xml" :fail nil :skip 0
    :reason "clean")
   ("bin/bin.xml" :fail nil :skip 0

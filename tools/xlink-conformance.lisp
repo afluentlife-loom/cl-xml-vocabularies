@@ -35,6 +35,11 @@
   (unless (find-package "SPEC-COPIES")
     (asdf:load-system "cl-xml-vocabularies/spec-copies")))
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 ;; The form above loads SPEC-COPIES (tools/spec-copies.lisp, internal record of 2026-12-01): the
 ;; examples' cells skip by the REC copy's name when this tree lacks it.
 (defpackage #:xlink-conformance
@@ -538,58 +543,68 @@
    xlink-rec11.xml, the examples are skips naming that copy, one a file and
    the count, none passed or failed; (3) and in the same tree a cell of
    another copy still runs: Namespaces in XML 1.1's #scoping through spec-queries' POINTER,
-   parsed into a memo of its own."
-  ;; ON DISK, not the predicate's answer: the wrong skip this pin catches
-  ;; is the predicate's own
-  (if (not (probe-file (merge-pathnames "xlink-rec11.xml" (spec-copies:specs-root))))
-      (let ((why (spec-copies:absent-reason :xlink-11)))
-        (list (list :skip "spec-copies: the examples are judged when the copy is present" why)
-              (list :skip "spec-copies: planted without xlink-11, its examples skip by name" why)
-              (list :skip "spec-copies: planted without xlink-11, another copy's cell runs" why)))
-      (let ((dir (uiop:ensure-directory-pathname
-                  (merge-pathnames (format nil "spec-copies-planted-~36r/" (random (expt 36 8) (make-random-state t)))
-                                   (uiop:temporary-directory))))
-            (files (length (directory (merge-pathnames "examples/*.txt" (dir))))))
-        (unwind-protect
-             (progn
-               (ensure-directories-exist dir)
-               ;; each entry linked ONCE (files and subdirectories listed
-               ;; apart: DIRECTORY's *.* also answers the subdirectories),
-               ;; and `ln -n' never follows a link already there — a second
-               ;; `ln -s' onto drafts/ wrote INTO specs/drafts (measured)
-               (let ((names '()))
-                 (dolist (entry (append (uiop:directory-files (spec-copies:specs-root))
-                                        (uiop:subdirectories (spec-copies:specs-root))))
-                   (let ((name (if (pathname-name entry)
-                                   (file-namestring entry)
-                                   (car (last (pathname-directory entry))))))
-                     (unless (or (string= name "xlink-rec11.xml") (member name names :test #'string=))
-                       (push name names)
-                       (uiop:run-program (list "ln" "-sn" (string-right-trim "/" (namestring entry))
-                                               (namestring (merge-pathnames name dir))))))))
-               (let ((spec-copies:*specs-root* dir)
-                     (*standard-output* (make-broadcast-stream)))
-                 (multiple-value-bind (p f s) (check-examples)
-                   (let ((other (progv (list (sym "*DOCUMENTS*" "SPEC-QUERIES"))
-                                    ;; its own memo: nothing parsed here stays in the image
-                                    (list (make-hash-table :test 'equal))
-                                  (spec-copies:call-skipping-absent
-                                   (lambda () (funcall (sym "POINTER" "SPEC-QUERIES") :xml-names-11 "scoping"))
-                                   (lambda (copy) (list :skipped copy))))))
-                     (list (list (zerop examples-skip)
-                                 "spec-copies: the examples are judged when the copy is present"
-                                 (format nil "~D skipped in this run (want 0)" examples-skip))
-                           (list (and (zerop p) (zerop f) (= s (1+ files)))
-                                 "spec-copies: planted without xlink-11, its examples skip by name"
-                                 (format nil "pass ~D fail ~D skip ~D (want 0 0 ~D)" p f s (1+ files)))
-                           (list (and (stringp other) (search "MAY be empty" other) t)
-                                 "spec-copies: planted without xlink-11, another copy's cell runs"
-                                 (format nil "xml-names-11 scoping -> ~S"
-                                         (if (stringp other) (subseq other 0 (min 60 (length other))) other))))))))
-          ;; rm, never a lisp tree walk: the tree is LINKS into specs/, and
-          ;; a walk that followed drafts/ or retrieved/ would delete there
-          (uiop:run-program (list "rm" "-rf" (string-right-trim "/" (namestring dir)))
-                            :ignore-error-status t)))))
+   parsed into a memo of its own. The links are made, and the tree removed,
+   in Lisp (HARNESS-OS, internal record of 2026-12-15); a host that makes no links (SBCL for
+   Windows) judges (1) and skips (2) and (3), saying why."
+  (let ((wrong-skip (list (zerop examples-skip)
+                          "spec-copies: the examples are judged when the copy is present"
+                          (format nil "~D skipped in this run (want 0)" examples-skip))))
+    (cond
+      ;; ON DISK, not the predicate's answer: the wrong skip this pin catches
+      ;; is the predicate's own
+      ((not (probe-file (merge-pathnames "xlink-rec11.xml" (spec-copies:specs-root))))
+       (let ((why (spec-copies:absent-reason :xlink-11)))
+         (list (list :skip "spec-copies: the examples are judged when the copy is present" why)
+               (list :skip "spec-copies: planted without xlink-11, its examples skip by name" why)
+               (list :skip "spec-copies: planted without xlink-11, another copy's cell runs" why))))
+      ((not (harness-os:symbolic-links-supported-p))
+       (let ((why "this host makes no symbolic links, and the planted tree is links into specs/"))
+         (list wrong-skip
+               (list :skip "spec-copies: planted without xlink-11, its examples skip by name" why)
+               (list :skip "spec-copies: planted without xlink-11, another copy's cell runs" why))))
+      (t
+       (let ((dir (uiop:ensure-directory-pathname
+                   (merge-pathnames (format nil "spec-copies-planted-~36r/" (random (expt 36 8) (make-random-state t)))
+                                    (uiop:temporary-directory))))
+             (files (length (directory (merge-pathnames "examples/*.txt" (dir))))))
+         (unwind-protect
+              (progn
+                (ensure-directories-exist dir)
+                ;; each entry linked ONCE (files and subdirectories listed
+                ;; apart: DIRECTORY's *.* also answers the subdirectories),
+                ;; and as `ln -sn' — never following a link already there: a
+                ;; second `ln -s' onto drafts/ wrote INTO specs/drafts (measured)
+                (let ((names '()))
+                  (dolist (entry (append (uiop:directory-files (spec-copies:specs-root))
+                                         (uiop:subdirectories (spec-copies:specs-root))))
+                    (let ((name (if (pathname-name entry)
+                                    (file-namestring entry)
+                                    (car (last (pathname-directory entry))))))
+                      (unless (or (string= name "xlink-rec11.xml") (member name names :test #'string=))
+                        (push name names)
+                        (harness-os:make-symbolic-link (string-right-trim "/" (namestring entry))
+                                                       (merge-pathnames name dir))))))
+                (let ((spec-copies:*specs-root* dir)
+                      (*standard-output* (make-broadcast-stream)))
+                  (multiple-value-bind (p f s) (check-examples)
+                    (let ((other (progv (list (sym "*DOCUMENTS*" "SPEC-QUERIES"))
+                                     ;; its own memo: nothing parsed here stays in the image
+                                     (list (make-hash-table :test 'equal))
+                                   (spec-copies:call-skipping-absent
+                                    (lambda () (funcall (sym "POINTER" "SPEC-QUERIES") :xml-names-11 "scoping"))
+                                    (lambda (copy) (list :skipped copy))))))
+                      (list wrong-skip
+                            (list (and (zerop p) (zerop f) (= s (1+ files)))
+                                  "spec-copies: planted without xlink-11, its examples skip by name"
+                                  (format nil "pass ~D fail ~D skip ~D (want 0 0 ~D)" p f s (1+ files)))
+                            (list (and (stringp other) (search "MAY be empty" other) t)
+                                  "spec-copies: planted without xlink-11, another copy's cell runs"
+                                  (format nil "xml-names-11 scoping -> ~S"
+                                          (if (stringp other) (subseq other 0 (min 60 (length other))) other))))))))
+           ;; rm -rf's walk, never following a link: the tree is LINKS into
+           ;; specs/, and a walk that followed drafts/ or retrieved/ would
+           ;; delete there (HARNESS-OS:DELETE-TREE removes a link as a link)
+           (ignore-errors (harness-os:delete-tree dir))))))))
 
 (defun check (&key verbose)
   "The gate suite: every catalogue case plus the examples' verbatim

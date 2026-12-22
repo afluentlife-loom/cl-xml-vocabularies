@@ -122,6 +122,60 @@
     (declare (ignore s))
     (check "K3d: the host's cap is the cap (10)" 10 (limit-count c))))
 
+(defun long-session-run (n &key trace-limit (block 1000) (sub 100))
+  "A session of a one-state chart sent N `tick' events, each run to idle, on
+   a host whose TRACE-LIMIT is TRACE-LIMIT. (values SESSION FIRST LAST): the
+   MEDIAN real seconds of the SUB-event runs that make up the first and the
+   last BLOCK events — a median, so one collection landing in a block does
+   not decide it."
+  (let* ((host (make-statechart-host :trace-limit trace-limit))
+         (session (start-scxml host (read-scxml (chart-text "<state id='s'><transition event='tick' target='s'/></state>"
+                                                            :datamodel "null"))))
+         (first '()) (last '()))
+    (run-until-idle host)
+    (flet ((median (xs)
+             (let ((v (sort (coerce xs 'vector) #'<)))
+               (if (zerop (length v)) 0 (/ (aref v (floor (length v) 2)) internal-time-units-per-second)))))
+      (loop for i from 0 below n by sub
+            for t0 = (get-internal-real-time)
+            do (dotimes (j (min sub (- n i)))
+                 (send-event session "tick")
+                 (run-until-idle host))
+               (let ((dt (- (get-internal-real-time) t0)))
+                 (cond ((< i block) (push dt first))
+                       ((>= i (- n block)) (push dt last)))))
+      (values session (median first) (median last)))))
+
+(defun test-long-session ()
+  "internal record of 2026-12-17 S0 (plan-1156 Q5): a session's cost per event does not grow with
+   its age, and a host's TRACE-LIMIT bounds the trace without renumbering it.
+   Before S0 each step numbered its trace entry by the trace's LENGTH, O(n)
+   per step (internal record of 2026-12-17's record has the measure before and after). The
+   cell's threshold, 4, leaves room for a noisy host; H0's prediction is 2."
+  (format t "~&  -- a long session (internal record of 2026-12-17 S0) --~%")
+  ;; the cost, on an UNBOUNDED trace: a bound alone keeps the list short and
+  ;; hides a length-counting step (found by running this cell on the old body)
+  (multiple-value-bind (s first last) (long-session-run 20000)
+    (declare (ignore s))
+    (let ((ratio (/ last (max first 1/1000000))))
+      (format t "~&    20,000 events, trace unbounded: median 100 events, first 1,000 ~,5f s, last 1,000 ~,5f s, ratio ~,2f~%"
+              first last ratio)
+      (check "S0: the last 1,000 events cost under 4x the first 1,000 (medians)" t (< ratio 4))))
+  (let ((s (long-session-run 20000 :trace-limit 100)))
+    (let ((trace (session-trace s)))
+      (check "S0: a bound of 100 keeps 100 entries" 100 (length trace))
+      (check "S0: they are the latest, numbered on from the first"
+             (loop for i from (- (session-trace-count s) 99) to (session-trace-count s) collect i)
+             (mapcar #'trace-entry-number trace))
+      (check "S0: every entry was counted (initialize + 20,000 steps)" t (> (session-trace-count s) 20000))))
+  (let ((bounded (long-session-run 300 :trace-limit 7))
+        (unbounded (long-session-run 300)))
+    (check "S0: a bounded trace numbers its entries as the unbounded one does"
+           (last (mapcar #'trace-entry-number (session-trace unbounded)) 7)
+           (mapcar #'trace-entry-number (session-trace bounded)))
+    (check "S0: an unbounded trace keeps every entry" (session-trace-count unbounded)
+           (length (session-trace unbounded)))))
+
 (defun test-null-datamodel ()
   (format t "~&  -- the null data model (SCXML 1.0 Appendix B.1) --~%")
   (let ((in-chart (chart-text "<parallel id='p'>

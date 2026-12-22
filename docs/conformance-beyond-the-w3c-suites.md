@@ -47,27 +47,28 @@ Before is the count without the catalogue; after is the count with it.
 | specification | sections cited | code-only before | code-only after |
 |---|---:|---:|---:|
 | XSLT 3.0 | 342 | 142 | 117 |
-| XSLT 4.0 | 89 | 41 | 40 |
+| XSLT 4.0 | 90 | 41 | 40 |
 | XPath 3.1 | 84 | 60 | 59 |
 | XPath 4.0 | 107 | 107 | 107 |
 | XQuery 3.1 | 99 | 99 | 82 |
 | XQuery 4.0 | 69 | 69 | 67 |
-| Functions and Operators 3.1 | 185 | 139 | 129 |
+| Functions and Operators 3.1 | 186 | 140 | 130 |
 | Functions and Operators 4.0 | 252 | 252 | 250 |
 | Serialization 3.1 | 40 | 40 | 38 |
 | Serialization 4.0 | 30 | 30 | 30 |
 | XDM 3.1 | 43 | 43 | 38 |
 | XDM 4.0 | 5 | 5 | 5 |
 | XQuery Update Facility 3.0 | 52 | 52 | 41 |
-| XML Schema 1.1 Part 1 | 59 | 59 | 59 |
+| XML Schema 1.1 Part 1 | 60 | 60 | 60 |
 | XML Schema 1.1 Part 2 | 46 | 46 | 46 |
 | xml-10 | 42 | 42 | 40 |
 | fn-30 | 5 | 5 | 5 |
-| rfc-3986 | 12 | 12 | 12 |
+| rfc-3986 | 14 | 14 | 14 |
 | xml-names | 8 | 8 | 8 |
 | xml-11 | 5 | 5 | 5 |
 | xpath-20 | 15 | 15 | 15 |
 | xml-names-11 | 2 | 2 | 2 |
+| rfc-8089 | 7 | 7 | 7 |
 | sparql-query | 67 | 67 | 67 |
 | xslt-streaming-40 | 9 | 9 | 8 |
 | expath-binary-10 | 1 | 1 | 1 |
@@ -95,7 +96,7 @@ Before is the count without the catalogue; after is the count with it.
 | unicode-18-ch03 | 2 | 2 | 2 |
 | xinclude-10 | 11 | 11 | 11 |
 | xlink-11 | 19 | 19 | 19 |
-| **all** | **1,816** | **1,498** | **1,419** |
+| **all** | **1,828** | **1,509** | **1,430** |
 
 ## The cases by section
 
@@ -419,7 +420,7 @@ Every section a catalogue case names, with the number of cases that name it.
 
 ## Sections still code-only
 
-1,419 sections the source code cites that no test reaches yet: where cases
+1,430 sections the source code cites that no test reaches yet: where cases
 can be added next.
 
 | specification | section | title |
@@ -956,6 +957,7 @@ can be added next.
 | Functions and Operators 3.1 | `func-current-time` | fn:current-time |
 | Functions and Operators 3.1 | `func-data` | fn:data |
 | Functions and Operators 3.1 | `func-dateTime` | fn:dateTime |
+| Functions and Operators 3.1 | `func-dateTime-equal` | op:dateTime-equal |
 | Functions and Operators 3.1 | `func-dayTimeDuration-greater-than` | op:dayTimeDuration-greater-than |
 | Functions and Operators 3.1 | `func-default-collation` | fn:default-collation |
 | Functions and Operators 3.1 | `func-default-language` | fn:default-language |
@@ -991,6 +993,7 @@ can be added next.
 | Functions and Operators 3.1 | `func-number` | fn:number |
 | Functions and Operators 3.1 | `func-numeric-add` | op:numeric-add |
 | Functions and Operators 3.1 | `func-numeric-divide` | op:numeric-divide |
+| Functions and Operators 3.1 | `func-numeric-equal` | op:numeric-equal |
 | Functions and Operators 3.1 | `func-overloading` | Function overloading |
 | Functions and Operators 3.1 | `func-parse-ietf-date` | fn:parse-ietf-date |
 | Functions and Operators 3.1 | `func-parse-json` | fn:parse-json |
@@ -1004,7 +1007,6 @@ can be added next.
 | Functions and Operators 3.1 | `func-sort` | fn:sort |
 | Functions and Operators 3.1 | `func-substring` | fn:substring |
 | Functions and Operators 3.1 | `func-substring-after` | fn:substring-after |
-| Functions and Operators 3.1 | `func-time-less-than` | op:time-less-than |
 | Functions and Operators 3.1 | `func-upper-case` | fn:upper-case |
 | Functions and Operators 3.1 | `func-uri-collection` | fn:uri-collection |
 | Functions and Operators 3.1 | `general-seq-funcs` | General functions and operators on sequences |
@@ -1433,6 +1435,7 @@ can be added next.
 | XML Schema 1.1 Part 1 | `builtin-ctd` | Built-in Complex Type Definition |
 | XML Schema 1.1 Part 1 | `chameleon-xslt` | Transformation for Chameleon Inclusion |
 | XML Schema 1.1 Part 1 | `composition-schemaImport` | References to schema components across namespaces (<import>) |
+| XML Schema 1.1 Part 1 | `compound-schema` | Assembling a schema for a single target namespace from multiple schema definition documents (<include>) |
 | XML Schema 1.1 Part 1 | `coss-identity-constraint` | Constraints on Identity-constraint Definition Schema Components |
 | XML Schema 1.1 Part 1 | `dcl.ctd.anyatt` | Mapping Rule for Attribute Wildcard Property |
 | XML Schema 1.1 Part 1 | `dcl.ctd.ctcc.common` | Mapping Rules for Content Type Property of Complex Content |
@@ -1580,6 +1583,8 @@ can be added next.
 | rfc-3986 | `section-2.1` | Percent-Encoding |
 | rfc-3986 | `section-3` | Syntax Components |
 | rfc-3986 | `section-3.1` | Scheme |
+| rfc-3986 | `section-3.2` | Authority |
+| rfc-3986 | `section-3.2.2` | Host |
 | rfc-3986 | `section-3.3` | Path |
 | rfc-3986 | `section-3.5` | Fragment |
 | rfc-3986 | `section-4.2` | Relative Reference |
@@ -1619,6 +1624,13 @@ can be added next.
 | xpath-20 | `node-tests` | Node Tests |
 | xml-names-11 | `ns-using` | Using Qualified Names |
 | xml-names-11 | `scoping` | Namespace Scoping |
+| rfc-8089 | `appendix-D.2` | DOS- and Windows-Like Systems |
+| rfc-8089 | `appendix-E.2` | DOS and Windows Drive Letters |
+| rfc-8089 | `appendix-E.2.1` | Relative Resolution |
+| rfc-8089 | `appendix-E.2.2` | Vertical Line Character |
+| rfc-8089 | `appendix-E.3.2` | <file> URI with UNC Path |
+| rfc-8089 | `section-2` | Syntax |
+| rfc-8089 | `section-3` | Operations Involving <file> URIs |
 | sparql-query | `FunctionMapping` | XPath Constructor Functions |
 | sparql-query | `GraphPattern` | Graph Patterns |
 | sparql-query | `OperatorMapping` | Operator Mapping |

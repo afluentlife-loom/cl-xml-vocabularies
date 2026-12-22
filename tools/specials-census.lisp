@@ -188,13 +188,16 @@
      "*ebv-node-predicate*" "*ebv-sequence-view*" "*schema-type-labeller*")
     ("src/vocab/eqname.lisp" "*no-namespace-package*")
     ("src/vocab/error-kind.lisp" "*code-condition-class-finder*")   ; internal record of 2026-12-04
-    ("src/xdm-map/hamt.lisp" "*map-key-test*")
+    ("src/xdm-map/hamt.lisp" "*map-key-test*" "*map-key-canonical*")
     ("src/xsd/instance-validator.lisp"
      "*annotating-vocabularies*" "*element-value-constraint-hook*"
      "*type-alternative-test-fn*" "*assertion-test-fn*"
      "*annotate-not-known-elements*")                               ; internal record of 2026-12-06
     ("src/xsd/registry.lisp" "*builtin-registry*")
-    ("src/xsd/symbol-walker.lisp" "*vocabulary-scope*"))
+    ("src/xsd/symbol-walker.lisp" "*vocabulary-scope*")
+    ;; internal record of 2026-12-15: the numeric digit cap, which the evaluator's cast door
+    ;; and the transform-untrusted profile mention
+    ("src/xnum/xnum.lisp" "*numeric-digit-limit*"))
   "(FILE NAME…): specials defined OUTSIDE *DIRECTORIES* that the census
    takes in one by one — the channels the evaluator itself mentions from
    another directory (X52c's enumeration, 2026-10-20; David chose this
@@ -302,6 +305,7 @@
     ("*external-trust-door*"    :configuration "True inside a door %WITH-EXTERNAL-TRUST opened, so a door entered from another without options of its own inherits the outer trust-external decision; bound per door, read at the fetch point (issue #30, AM3).")
     ("*engine-refusal-door*"    :configuration "True inside an engine door that turns a refused fetch into its own error (%WITH-EXTERNAL-TRUST binds it); a host door (CALL-WITH-REFUSAL-AS-ERROR: DOM:PARSE-XML, the principal source, the cxml parses) inside one lets the refusal reach it as itself, outside every one raises err:FODC0016 (internal record of 2026-11-22).")
     ("*tz-localtime-file*"      :configuration "The machine's zone file the default place reads when $TZ names none (/etc/localtime); a special so a test can name a machine without one (src/eval/tz.lisp, TZ-F6).")
+    ("*timezone-pack-directory*" :configuration "Where installed time-zone packs live: CL_XML_VOCABULARIES_TZ_PACKS, else $XDG_DATA_HOME/cl-xml-vocabularies/tz/; the pinned release's compiled pack there is the :PACK source (src/eval/tz.lisp, internal record of 2026-12-16).")
     ("*timezone-database-override*" :configuration "An explicit time-zone database fn:civil-timezone consults first: a directory of TZif files or tz text source; NIL defers to CL_XML_VOCABULARIES_TZDIR (src/eval/tz.lisp, Cloud1 TZ 2026-10-19).")
     ("*strict-readings*"        :configuration "REC-only behaviour: T refuses every reading beyond the REC (HTML entities under a listed DOCTYPE, -57's MathML case matching, the corpus option keys `trusted' and `strip-space-2684'); NIL applies each with a READING-BEYOND-THE-REC warning (src/dom/readings.lisp).")
     ("*xsl-assertions-enabled*" :configuration "Whether xsl:assert asserts (XSLT 3.0 §23.2): T for a transformation the engine runs itself, bound by fn:transform from its enable-assertions option, default false (spec:fn-40#func-transform “fn:transform”; internal record of 2026-10-26 S6).")
@@ -325,6 +329,8 @@
     ("*interpreter*"            :configuration "EVAL-XPATH-IR's definition when closures.lisp was loaded; a door compiles only while it is still in force, so advice or a trace sees every evaluation (internal record of 2026-12-02).")
     ;; --- :extension-seam — kernel imports ------------------------------
     ("*declared-function-providers*" :extension-seam "Host languages contributing declared functions, in registration order.")
+    ("*profile-closed-cells*" :extension-seam "Layer wiring like *dynamic-evaluation-reader*: the capabilities a later layer's special holds (the XSLT layer's xsl:evaluate switch), each bound NIL by the transform-untrusted profile, filled when that layer loads (internal record of 2026-12-17).")
+    ("*extended-lists*"       :compile-time-only "The XPath reader's own table, bound fresh by PARSE-XPATH for one parse: the left-recursive rules' lists extended in place (internal record of 2026-12-17). The IR is built before it is evaluated; nothing a run reads.")
     ("*dynamic-evaluation-reader*" :extension-seam "The XSLT layer's reader of its xsl:evaluate switch, filled when it loads, for the function library, which loads first (internal record of 2026-12-04, decision of 2026-12-04).")
     ("*processor-version-reader*" :extension-seam "The evaluator's reader of the processor level, filled when it loads, for the function library's system-property, which loads first (internal record of 2026-12-04, decision of 2026-12-04).")
     ("*xpath-1.0-compat-reader*" :extension-seam "The evaluator's reader of XPath 1.0 compatibility mode, filled when it loads, for the function library's function-available, which loads first (internal record of 2026-12-04, decision of 2026-12-04).")
@@ -400,6 +406,9 @@
     ("*sequence-vector-last*"   :memo "The last list SEQUENCE-ITEM-AT read and its vector, both weak: *SEQUENCE-VECTOR-MEMO*'s one-entry front, replaced whole (internal record of 2026-11-30 R1).")
     ("*interned-variables-last*" :memo "The last variable alist %INTERNED-VARIABLES found to hold symbols alone, held weakly: a later walk stops at it; replaced whole (internal record of 2026-12-01 R4).")
     ("*compiled-ir-front*"      :memo "*COMPILED-IR-MEMO*'s 256-slot front, indexed by an IR's address, each (IR . CLOSURE) entry replaced whole (closures.lisp, internal record of 2026-12-02).")
+    ("*as-plan-recent*"         :memo "*AS-PLAN-MEMO*'s eight-slot lock-free front: an as= string object → its AS-PLAN, each (STRING . PLAN) entry replaced whole (instructions.lisp).")
+    ("*as-plan-recent-next*"    :memo "The next slot *AS-PLAN-RECENT* writes, always 0-7; a lost race only overwrites a slot another writer chose, never a wrong plan.")
+    ("*cast-target-family-table*" :memo "+CAST-TARGET-FAMILIES+ as an EQUAL table, built on first use, first entry winning as ASSOC did; rebuilt if the alist is replaced (eval.lisp).")
     ("*stream-group-plans*"     :memo "Group body IR → plan; a cache keyed on IR, precomputed in the compiled tier.")
     ("*stream-kernel-plans*"    :memo "IR → stream-kernel plan; likewise.")
     ("*stream-snapshot-irs*"    :memo "A collected select's IR → its snapshot(select) IR, made once so its plan is cached (internal record of 2026-12-02 H5).")
@@ -518,6 +527,7 @@
     ("*element-only-paths*"     :configuration "Element-only steps walk ELEMENT-CHILDREN; NIL is the reference engine, for a test to hold the two against each other (src/dom/navigator.lisp).")
     ("*builtin-registry*"       :declared-table "The XSD built-in types, populated once at load (src/xsd/registry.lisp).")
     ("*map-key-test*"           :extension-seam "Layer wiring: op:same-key, installed by the map package when it loads (src/xdm-map/hamt.lisp).")
+    ("*map-key-canonical*"      :extension-seam "Layer wiring: op:same-key's canonical form, installed by the map package when it loads; XSLT 4.0 fn:key keys by it (src/xdm-map/hamt.lisp).")
     ("*relative-collation-base*" :extension-seam "Layer wiring: the static base URI a relative collation URI resolves against, installed by src/fn (src/collation).")
     ("*ebv-node-predicate*"     :extension-seam "Layer wiring: \"is this item a node?\" for the EBV, installed beneath it (src/types/registry.lisp).")
     ("*ebv-sequence-view*"      :extension-seam "Layer wiring: the EBV's view of a sequence carrier that is not a list (src/types/registry.lisp).")
@@ -533,6 +543,9 @@
     ("*assertion-test-fn*" :extension-seam "Layer wiring: eval's XPath for XSD 1.1 assertions, xs:assert and the assertions facet (XSD 1.1 Part 1 §3.13.4.1, XSD 1.1 Part 2 §4.3.13.3; src/xsd/instance-validator.lisp; internal record of 2026-11-24).")
     ("*loaded-extensions*" :extension-seam "The optional extensions loaded and on (+OPTIONAL-EXTENSIONS+): an extension's system pushes its key on the global value at load; a test binds it to NIL to measure the off path (docs/backlog/xquery-update.xhtml).")
     ("*abbreviated-document-node-axis*" :compile-time-only "The axis an abbreviated document-node() step takes, bound by the pattern compiler around its parse (src/parser/grammar.lisp); patterns.lisp hosts both.")
+    ;; internal record of 2026-12-15: a union node test's step, for a pattern's default priority
+    ("*union-node-test-steps*" :compile-time-only "The steps with a union node test the parser writes, entered while the pattern compiler binds it around its parse (src/parser/grammar.lisp); read back by COMPILE-PATTERN for the step's default priority.")
+    ("*union-node-test-members*" :compile-time-only "The member steps of a pattern's union-node-test alternatives, bound by COMPILE-PATTERN around PATTERN-FROM-IR, which compiles each at −0.5 (src/xslt/patterns.lisp).")
     ;; --- internal record of 2026-11-18 (decision of 2026-11-18): src/dom, src/xquery, src/xquery-update
     ;; and src/parser walked whole; one judgment each, from the docstring
     ;; and the files that mention it ------------------------------------
@@ -596,6 +609,13 @@
     ("*dtd-expansion-limit*"    :configuration "Characters of parameter-entity replacement one DOCTYPE may expand to.")
     ("*in-memory-tree-record-limit*" :configuration "The most records one in-memory tree holds, 2^31−1 (its 32-bit record indexes); past it the builder refuses, XPDY0130 (internal record of 2026-12-07). Lowered only by cells.")
     ("*in-memory-tree-byte-limit*" :configuration "The most bytes a parsed tree's source, and its decoded side buffer, hold, 2^31−1 (32-bit offsets); past it the builder refuses, XPDY0130 (internal record of 2026-12-07). Lowered only by cells.")
+    ("*document-depth-limit*"   :configuration "The deepest a parsed document's elements may nest, and the HTML, Turtle and SPARQL readers' nesting, 2,000 by default; past it the parse refuses, XPDY0130 (internal record of 2026-12-15). A host may raise it.")
+    ("*regex-pattern-length-limit*" :configuration "The longest regular expression the regex library is handed, 10,000 characters by default; past it XPDY0130, before it is compiled (internal record of 2026-12-17).")
+    ("*regex-capture-group-limit*" :configuration "The most capturing groups a regular expression the regex library is handed may hold, 1,000 by default; past it XPDY0130 (internal record of 2026-12-17).")
+    ("*document-new-namespace-limit*" :configuration "The most namespace names new to the image one parse may meet, none by default, 1,000 under the transform-untrusted profile; past it XPDY0130 (internal record of 2026-12-17).")
+    ("*document-new-name-limit*" :configuration "The most names new to the image one parse may meet, none by default, 10,000 under the transform-untrusted profile; past it XPDY0130 (internal record of 2026-12-17).")
+    ("*picture-width-limit*"    :configuration "The widest a date/time picture's width modifier may ask, 10,000 characters by default; past it the picture is refused, XPDY0130, before anything is padded (internal record of 2026-12-15). A host may raise it.")
+    ("*numeric-digit-limit*"    :configuration "The most decimal digits an xs:integer or xs:decimal may have in its integer part and in its fraction, 100,000 by default; past it a numeral is refused before it is read and a result as it is made, each door with its own code (internal record of 2026-12-15). A host may raise it, or bind NIL for none.")
     ("*conformance-causes*"     :declared-table "The causes of a wrong answer a run can meet, each its name, section and what is done (internal record of 2026-12-03); read when one is first noted.")
     ("*conformance-collector*"  :transform-state "The notices a caller is collecting, or NIL, and then a site does nothing (internal record of 2026-12-03); bound by CALL-COLLECTING-CONFORMANCE-NOTICES.")
     ("*readings-decided*"       :transform-state "The API door's record of the readings that decided part of its run, or NIL (no door bound a profile); bound by CALL-AT-READING-DOOR, kept by READING-DECIDES, read when an error leaves the run so it can name them (internal record of 2026-12-09, decision of 2026-12-09).")
@@ -741,6 +761,7 @@
     ("*number-symbols*" :memo) ("*plural-rules*" :memo) ("*rbnf-locales*" :memo)
     ("*rbnf-rule-set-order*" :memo) ("*sequence-vector-last*" :memo)
     ("*interned-variables-last*" :memo)
+    ("*as-plan-recent-next*" :memo) ("*cast-target-family-table*" :memo)
     ("*stream-group-plans*" :memo)
     ("*stream-kernel-plans*" :memo) ("*xdm-empty-scope*" :memo)
     ("*stream-snapshot-irs*" :memo) ("*stream-group-map-ctors*" :memo)

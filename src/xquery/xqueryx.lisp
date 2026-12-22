@@ -316,7 +316,10 @@
   (list :literal (value-text n)))
 
 (define-xqx "integerConstantExpr" (n)
-  (list :number (parse-integer (value-text n))))
+  (list :number (parse-integer
+                 ;; the digit cap, the literal door's FOAR0002 (XT:XPATH-READ-VALUE)
+                 (xnum:check-numeral-digits (value-text n) "FOAR0002" "FOAR0002"
+                                            "a numeric literal"))))
 
 (define-xqx "decimalConstantExpr" (n)
   (list :number (decimal-literal (value-text n))))
@@ -341,7 +344,8 @@
    needs the `xpath-decimal` wrapper (`2.0` → value 2, scale 1),
    because the bare 2 would be indistinguishable from xs:integer.
    Scale is retained either way for round-tripping the lexical form."
-  (let* ((decimal (xnum:parse-decimal-string string))
+  (let* ((decimal (xnum:with-digit-limit-code ("FOAR0002") ; the literal door's
+                    (xnum:parse-decimal-string string)))
          (value (xnum:xpath-decimal-value decimal)))
     (if (integerp value) decimal value)))
 
@@ -357,7 +361,9 @@
    to test overflow — saturates to the infinity sentinel, as xs:double's
    lexical mapping specifies. Until 2026-10-07 this was a hand-built
    parser (mantissa × `expt' 10 exponent), a second owner of the shape."
-  (values (xnum:parse-xnum (string-trim '(#\Space #\Tab #\Newline #\Return) string))))
+  ;; past the digit cap: the literal door's FOAR0002 (XT:XPATH-READ-VALUE)
+  (xnum:with-digit-limit-code ("FOAR0002")
+    (values (xnum:parse-xnum (string-trim '(#\Space #\Tab #\Newline #\Return) string)))))
 
 ;;; ===================================================================
 ;;; Variables and the context item

@@ -8,7 +8,9 @@ which commit you tested, and include the smallest stylesheet, query or
 document that shows the problem and what it lets an attacker do. Reports
 go to him personally; there is no security team or embargo process.
 
-There are no supported releases yet: only the default branch.
+**Supported release: 0.3.0.** Security fixes are made for 0.3.0 and the
+default branch. 0.2.0 and 0.1.0 are no longer supported: upgrade to 0.3.0
+(its release notes list the behaviour changes to read first).
 
 ## What the engine does by default
 
@@ -151,6 +153,22 @@ enforces it; where nothing enforces a policy, it says so. What holds today:
   host that sets a root and wants http(s) documents supplies them itself,
   through its `:document-resolver` or the mirror, which are asked before
   any cell (internal record of 2026-11-09, decision of 2026-11-10).
+- **A file: URI names this machine or nothing.** After resolution, a file:
+  URI is read only when its authority is empty or `localhost` (RFC 8089
+  §2: the "file-auth" rule "can match the string "localhost" that is
+  interpreted as "the machine from which the URI is being interpreted,"
+  exactly as if no authority were present"); any other
+  authority, and a network-path reference `//host/…`, is refused with the
+  door's cannot-retrieve code — FODC0002 (fn:doc, document(), collection,
+  xsl:source-document), FOUT1170 (the unparsed-text family), XTSE0165
+  (xsl:include, xsl:import), FOXT0002 (fn:transform), XQST0059 (XQuery's
+  module and schema imports), false from the -available functions, a fatal
+  error for XInclude and `file:invalid-path` for EXPath File — before the
+  file system is touched (`local-file-uri-path`, src/fn/uri-schemes.lisp).
+  The authority is never looked up. On Windows a path that names a network
+  location (`\\host\share`, `\\?\`, `\\.\`) is refused too, whatever
+  spelled it, unless the host's `*trust-local-files*` directory admits it:
+  no document-supplied URI opens a network volume.
 - **Locale names stay in the engine's data.** A collation URI's `lang` and
   a `lang` given to number formatting name a file under data/cldr/; a lang
   holding `/` or `..` names no shipped data, whatever the trust, and no
@@ -265,11 +283,149 @@ What is **open** (in the hardening note's priority order):
    (`%refuse-unexpanded-xinclude`, src/fn/uri-schemes.lisp);
    fn:parse-xml-fragment, which F&O 4.0 says invokes no XInclude
    processing, refuses it with FODC0013 always.
-5. **Resource limits.** There is no in-engine timeout, output limit or
-   recursion limit; a hostile stylesheet can run forever or exhaust the
-   heap.
-6. A profile for untrusted stylesheets as a whole (`transform-untrusted`)
-   is proposed, not built.
+5. **Resource limits.** There is no time or output limit by default; a
+   hostile stylesheet can run for as long as the host lets it. The limits
+   that hold by default each refuse with an error a host's `error` handler
+   catches:
+   - **Entity expansion** is charged against a budget proportional to the
+     input (`scaffold-scan`, src/dom/scaffold.lisp), and a DTD's parameter
+     entities stop at a fixed limit (`*dtd-expansion-limit*`,
+     src/dom/dtd.lisp).
+   - **Document depth.** A document parsed by the engine may nest elements
+     at most `cl-xml-vocabularies/dom:*document-depth-limit*` deep (2,000 by
+     default) — at `dom:parse-xml`, a transform's source and stylesheet
+     modules, fn:doc, fn:parse-xml, document() and xsl:source-document —
+     and the same cell bounds the HTML parser's open elements and the
+     nesting of the Turtle and SPARQL readers. Past it the parse is refused
+     with err:XPDY0130 (`cl-xml-vocabularies/dom:implementation-limit-exceeded`).
+     A host may raise the cell; it should then run the engine on a thread
+     with a larger control stack.
+   - **Control stack.** Should any recursion in the engine still run out of
+     control stack, the engine reports it as err:XPDY0130, the same error,
+     rather than as a host storage condition — in a transform, stylesheet
+     compilation, result serialization, an XPath or XQuery evaluation, a
+     parse, the HTML copy, the Turtle, TriG and SPARQL readers, SPARQL
+     evaluation and `cl-xml-vocabularies/dom:parse-html`
+     (`call-converting-stack-exhaustion`, src/dom/engine-scope.lisp). The
+     conversion is made at the outermost engine scope, so an xsl:try or an
+     XQuery try/catch inside the evaluation does not catch it; the host's
+     `error` handler does.
+   - **Attributes.** The uniqueness of a start tag's attributes and
+     namespace declarations is checked in time linear in the tag.
+   - **Expression nesting.** XPath expressions are refused past a fixed
+     nesting (XPST0003); the XQuery and XQueryX readers refuse before their
+     descent can run out of stack.
+   - **Expression length.** The XPath grammar extends a long
+     comma-separated sequence, path expression or predicate chain in place,
+     so its parse time grows linearly with its length. A long argument list
+     is not covered: its parse time still grows faster than its length.
+   - **User recursion.** XQuery functions, function items, XSLT templates
+     and xsl:function are refused with XPDY0130 before they exhaust the
+     control stack.
+   - **Materialisation.** A range or sequence materialised past a fixed
+     number of items (`*materialize-limit*`, src/protocol/sequences.lisp) is
+     refused with XPDY0130.
+   - **Picture widths.** A width modifier in a date or time picture
+     wider than `cl-xml-vocabularies/fn:*picture-width-limit*` characters
+     (10,000 by default; a cell the host may raise) is refused with
+     XPDY0130 before anything is padded.
+   - **Numbers.** An xs:integer or xs:decimal may have at most
+     `cl-xml-vocabularies/xnum:*numeric-digit-limit*` decimal digits in its
+     integer part and in its fraction (100,000 by default; a cell the host
+     may raise, or bind to NIL for none). A numeral past it is refused
+     before it is read, and an arithmetic result past it is refused as it
+     is made, each with the code its specification gives at that door:
+     FOAR0002 for a literal and for arithmetic (fn:sum included), FOCA0003
+     for a cast to the integer types and fn:parse-integer, FOCA0001 and
+     FOCA0006 for a cast to xs:decimal (integer part, fraction), FODT0001
+     and FODT0002 for a year, a duration field or a fraction of a second,
+     and XPDY0130 for a numeral read as xs:double or xs:float.
+   - **Regular expressions.** An XPath regular expression (and so XQuery's,
+     XSLT's and SPARQL's `REGEX`) longer than
+     `cl-xml-vocabularies/fn:*regex-pattern-length-limit*` characters
+     (10,000 by default), or holding more than
+     `cl-xml-vocabularies/fn:*regex-capture-group-limit*` capturing groups
+     (1,000 by default), is refused with XPDY0130 before it is compiled;
+     either cell may be raised, or bound to NIL for none. Groups are counted
+     on the pattern's text, so under the `x` flag the count can be higher
+     than the real groups; under the `q` flag nothing is a group. XSD
+     `pattern` facets are compiled by heddle directly and do not pass
+     through these two caps. heddle compiles every pattern: its
+     backtracker stops at a step limit (XPDY0130), and it refuses a pattern
+     that unrolls past a fixed number of automaton states (FORX0002).
 
-Regular expressions are compiled by heddle, whose backtracker stops at a
-step limit and signals (see heddle's own SECURITY.md).
+   A host that runs code it does not trust can also arm an evaluation quota,
+   `cl-xml-vocabularies/dom:with-evaluation-quota` (steps, a deadline,
+   memory, stack), which signals `cl-xml-vocabularies/dom:quota-exceeded`
+   (XPDY0130) — an `error`, so a host's handler on `error` sees it; no
+   xsl:try or XQuery try/catch inside the evaluation catches it, and an
+   evaluation whose quota was reached never returns a value, even if a
+   handler inside it swallowed the refusal. SPARQL evaluation runs under
+   the quota too: a hash join, and `VALUES`, ask the memory ledger for
+   their rows before building them, and a join the ledger cannot cover is
+   refused (`quota-memory`) with nothing built. Under a quota, the output a
+   character map's replacements would produce is charged to the ledger
+   before it is written. Until 0.3.0 `quota-exceeded` was a
+   `serious-condition` that was not an `error`: a host whose `handler-case`
+   or `handler-bind` on `error` should tell quota refusals apart puts a
+   `quota-exceeded` clause before its `error` clause. Further hardening is
+   ongoing.
+6. **The transform-untrusted profile.** A host that runs a stylesheet, a
+   query or an expression it does not trust, over documents it does not
+   trust, can wrap the call in one form:
+
+   ```lisp
+   (cl-xml-vocabularies/fn:with-transform-untrusted-profile ()
+     (transform ...))
+   ```
+
+   (or `call-with-transform-untrusted-profile` with a function). Inside it
+   `*trust-local-files*` is NIL (no local file read, no result delivered:
+   FODC0016), `*trust-expath-file*`, `*trust-external*` and
+   `*trust-environment*` are NIL (no environment variable is readable),
+   xsl:evaluate is disabled (XTDE3175, unless the host passes
+   `:enable-dynamic-evaluation` to a transform inside), an evaluation
+   quota is armed (30 seconds of wall time and a 1 GB ledger by default,
+   unless the host has armed one), the document depth, the picture width
+   and the numeric digit limits are held at their defaults or the host's
+   tighter values, and a parsed document may add at most 1,000 namespace
+   names and 10,000 names new to the image (XPDY0130 past either). Each
+   limit is a keyword: `:trust-local-files` (NIL, or a directory to
+   admit), `:quota` (`make-evaluation-quota`'s keys, or NIL),
+   `:document-depth-limit`, `:picture-width-limit`,
+   `:numeric-digit-limit`, `:document-new-namespace-limit`,
+   `:document-new-name-limit`. The regular-expression caps (item 5) hold
+   inside the profile as outside it. The profile is opt-in: it binds cells
+   for the extent of the call and changes no default outside it, and it
+   never loosens a cell the host has already tightened.
+
+## On Windows
+
+The rules above hold on Windows as on Linux and macOS; these are the
+points where Windows differs ([`WINDOWS-INSTALL.md`](WINDOWS-INSTALL.md)
+is the install).
+
+- **A network path is refused** (`\\host\share`, `\\?\`, `\\.\`), however
+  it was written, unless the host's `*trust-local-files*` directory admits
+  it (item "A file: URI names this machine or nothing", above).
+- **Symbolic links.** SBCL for Windows has no `SB-POSIX:SYMLINK`, so
+  `HOST:SYMLINK` signals a named refusal there instead of making a link.
+- **Environment variables are matched by their exact name**, as on other
+  systems, although Windows' own lookup ignores case: Windows lists the
+  search path as `Path`, so `fn:environment-variable('PATH')` is the empty
+  sequence there.
+- **The time-zone pack** that Windows reads in place of a system
+  time-zone database is pinned by digest in `data/tz-pack.sexp`, and
+  `tz-pack:verify` (`tools/tz-pack.lisp`) checks an installed pack against
+  it.
+- **OpenSSL is not shipped.** The systems that load `cl+ssl` need OpenSSL's
+  DLLs, which the user supplies: their provenance and their updates are
+  the user's responsibility.
+
+## Outside this policy
+
+The network stack (`cl-xml-vocabularies/net-quic`, `net-quic-endpoint`,
+`net-http`, `net-http2`, `net-http2-server`, `net-http3`) is experimental
+and outside this policy: nothing in the engine loads it, and it is not yet
+hardened or reviewed as the engine is. The transition systems
+`cl-selvedge-*` and `selvedge-*` only load it under its old names.

@@ -38,6 +38,16 @@
    #:ascii-hex-weight
    #:parse-integer-string
    #:parse-decimal-string
+   ;; the numeric digit cap (internal record of 2026-12-15): the cell, its refusal, the checks
+   #:*numeric-digit-limit*
+   #:numeric-digit-limit-exceeded
+   #:numeric-digit-limit-code
+   #:numeric-digit-limit-digits
+   #:refuse-digits
+   #:within-digit-limit-p
+   #:within-digit-limit
+   #:check-numeral-digits
+   #:with-digit-limit-code
    #:xpath-decimal-to-string
    ;; Typed-value integration
    #:*typed-value-unwrapper*

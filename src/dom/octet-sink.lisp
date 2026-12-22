@@ -460,6 +460,7 @@
         (repertoire (osink-repertoire sink))
         (form (%normalization-keyword (osink-normalization-form sink) (osink-method sink)))
         (start 0))
+    (when table (%ask-character-map string table))
     (flet ((flush (end)
              (when (< start end)
                (let ((run (subseq string start end)))

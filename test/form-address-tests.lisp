@@ -489,7 +489,7 @@
                        (t +fixture+)))
                (dir (uiop:ensure-directory-pathname
                      (format nil "~a/form-address-e2e-~d/"
-                             (string-right-trim "/" (or (uiop:getenv "TMPDIR") "/tmp"))
+                             (string-right-trim "/" (namestring (uiop:temporary-directory)))
                              (random 1000000))))
                (file (merge-pathnames "fixture.lisp" dir)))
           (ensure-directories-exist dir)

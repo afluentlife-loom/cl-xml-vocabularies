@@ -305,7 +305,15 @@
    eight hours wrong. Two answers to one question is worse than either
    answer.
 
-   Set the runtime slot to override (QT3 environments, XSLT, XQuery).")
+   THE HOST'S ONE SETTING (2026-12-15). A host sets the implicit timezone
+   by binding this, in minutes east of UTC; XPath, XQuery, XSLT and SPARQL
+   all read it, through GET-IMPLICIT-TIMEZONE-MINUTES, and so does every
+   door that places a date or time on the timeline (FN:INSTANT-EQUAL-P,
+   FN:INSTANT-LESS-P, subtraction, grouping and map keys through
+   DATETIME-TO-SECONDS-WITH-IMPLICIT-TZ). test/implicit-timezone-doors.lisp
+   checks each host and each door. An XPath environment's own
+   :IMPLICIT-TIMEZONE (EVAL:MAKE-ENVIRONMENT) is copied into the runtime
+   slot and wins over this for that environment's evaluations.")
 
 (defun get-implicit-timezone-minutes ()
   "Implicit timezone in minutes east of UTC — from the xpath-runtime

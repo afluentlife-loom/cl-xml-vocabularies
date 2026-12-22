@@ -1,0 +1,129 @@
+# navigation.rnc — the grammar of the TRANSIT MAP OF A UI'S NAVIGATION (tools/navigation/,
+# docs/design/ui-navigation-transit-map.md): what is written by hand beside an SCXML navigation
+# chart (JOURNEYS, SESSIONS) and what the engine derives from them (MAP, WITNESSES,
+# CONFIRMATIONS, OBSERVATIONS). Beside tools/perception/transit.rnc, whose drawing it reuses.
+
+default namespace = "urn:cl-xml-vocabularies:navigation"
+
+start = journeys | sessions | map | witnesses | confirmations | observations
+
+## ------------------------------------------------------------------ written by hand
+
+## The lines: each journey a sequence of stops (states of CHART), each after the first reached
+## by EVENT. FORM is the XForms form the chart's data model is; MAX-STOPS the length a journey is
+## reported over (check-navigation.xsl).
+journeys =
+  element journeys {
+    attribute chart { text }, attribute form { text }, attribute max-stops { xsd:positiveInteger },
+    element journey {
+      attribute id { xsd:NCName }, attribute name { text }, attribute colour { text },
+      element stop { attribute state { text }, empty },
+      element stop { attribute state { text }, attribute event { text }, empty }+
+    }+
+  }
+
+## Scripted sessions on the chart: inputs to the form's instance (REF a path from its root
+## element) and events, in order. Their run trace is what the map's tunnels count.
+sessions =
+  element sessions {
+    attribute chart { text }, attribute form { text },
+    element session {
+      attribute id { xsd:NCName },
+      (element input { attribute ref { text }, attribute value { text }, empty }
+       | element event { attribute name { text }, empty })+
+    }+
+  }
+
+## ------------------------------------------------------------------ derived (derive-map.xsl)
+
+map =
+  element map {
+    attribute name { text }, attribute chart { text }, attribute journeys { text },
+    attribute form { text }, attribute start { text }, attribute max-stops { text },
+    ## false when the journeys disagree on an order (a cycle): no ranks
+    attribute ordered { xsd:boolean },
+    attribute trace { text }?,
+    ## what the chart has that the map does not draw
+    attribute outside { text }?,
+    element area {
+      attribute id { text }, attribute order { xsd:positiveInteger }, attribute enters { text },
+      attribute area { text }?, empty }*,
+    element station {
+      attribute id { text }, attribute order { xsd:positiveInteger }, attribute final { xsd:boolean },
+      attribute area { text }?, attribute rank { xsd:nonNegativeInteger }?,
+      element on { attribute journey { text }, attribute stop { xsd:positiveInteger }, empty }*,
+      element assign { attribute location { text }, (attribute value { text } | attribute expr { text }), empty }*
+    }+,
+    element transition {
+      ## t followed by the build order the engine's reader gives it
+      attribute id { xsd:NCName }, attribute order { xsd:positiveInteger }, attribute source { text },
+      attribute event { text }, attribute target { text }, attribute rank-in-source { xsd:positiveInteger },
+      attribute cond { text }?, attribute area { "true" }?, attribute taken { xsd:nonNegativeInteger }?,
+      empty
+    }*,
+    element journey {
+      attribute id { text }, attribute name { text }, attribute colour { text },
+      attribute stops { xsd:positiveInteger },
+      element stop { attribute station { text }, empty },
+      element hop {
+        attribute journey { text }, attribute n { xsd:positiveInteger }, attribute from { text },
+        attribute to { text }, attribute event { text },
+        ## the transition taken, or "" when the chart has none (then a problem)
+        attribute transition { text }, attribute problem { text }?, empty }*
+    }*,
+    ## a transition the trace took that no transition element of the chart holds; SYNTHESIZED
+    ## when the reader built it itself (the document's initial transition)
+    element unknown-transition {
+      attribute source { text }, attribute order { text }, attribute n { xsd:positiveInteger },
+      attribute synthesized { "true" }?, empty }*
+  }
+
+## ------------------------------------------------------------------ derived (solve-witness.xsl)
+
+witnesses =
+  element witnesses {
+    attribute map { text }, attribute form { text }, attribute start { text },
+    attribute stations { xsd:nonNegativeInteger }, attribute witnessed { xsd:nonNegativeInteger },
+    (element witness {
+       attribute station { text }, attribute hops { xsd:nonNegativeInteger },
+       attribute changed { xsd:nonNegativeInteger },
+       element hop { attribute transition { text }, attribute event { text }, attribute to { text },
+                     attribute cond { text }?, empty }*,
+       element set { attribute leaf { text }, attribute value { text }, empty }*
+     }
+     | element refused { attribute station { text }, attribute reason { text }, empty })*
+  }
+
+## ------------------------------------------------------------------ the engine's confirmation (render.lisp)
+
+confirmations =
+  element confirmations {
+    element confirmation {
+      attribute station { text }, attribute arrived { xsd:boolean },
+      attribute guards { xsd:nonNegativeInteger }, attribute guards-held { xsd:nonNegativeInteger },
+      attribute active { text }, attribute scene { text },
+      element guard { attribute transition { text }, attribute held { xsd:boolean }, empty }*,
+      ## every guarded transition's guard, read with the witness at the station
+      element exit { attribute transition { text }, attribute enabled { xsd:boolean }, empty }*
+    }*
+  }
+
+## ------------------------------------------------------------------ the checks (check-navigation.xsl)
+
+observations =
+  element observations {
+    attribute map { text }, attribute chart { text }, attribute start { text },
+    attribute stations { xsd:nonNegativeInteger },
+    element check {
+      attribute name { "no-journey" | "unreachable" | "dead-end" | "over-length" | "never-holds" | "join" },
+      attribute title { text }, attribute count { xsd:nonNegativeInteger },
+      attribute max { xsd:nonNegativeInteger }?, attribute unknown { xsd:nonNegativeInteger }?,
+      (element station { attribute id { text }, empty }
+       | element journey { attribute id { text }, attribute stops { xsd:positiveInteger }, empty }
+       | element never { attribute transition { text }, attribute source { text }, attribute cond { text }, empty }
+       | element unknown { attribute transition { text }, attribute source { text }, attribute cond { text },
+                           attribute why { text }, empty }
+       | element stop { attribute journey { text }, attribute n { text }, attribute problem { text }, empty }
+       | element hop { attribute journey { text }, attribute n { text }, attribute problem { text }, empty })*
+    }+
+  }

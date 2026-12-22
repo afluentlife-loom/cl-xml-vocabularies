@@ -77,6 +77,14 @@
    ;; module reachable from ITSELF via its own current ancestry chain
    ;; (true circularity, XTSE0180) is an error.
    (include-ancestry :initarg :include-ancestry :initform nil :accessor compile-state-include-ancestry :type list)
+   ;; Every module each STYLESHEET LEVEL holds, as (PRECEDENCE . CANONICAL):
+   ;; the principal at 1000, an imported module at its own precedence, an
+   ;; included one at its includer's — a level is one import precedence
+   ;; (spec:xslt-40#include “Stylesheet Inclusion”: `two declarations within
+   ;; a package are in the same stylesheet level if and only if they have the
+   ;; same import precedence'). XSLT 4.0 ignores an xsl:include of a module
+   ;; its level already holds (PROCESS-INCLUDE-IMPORT).
+   (level-modules :initarg :level-modules :initform nil :accessor compile-state-level-modules :type list)
    ;; xsl:import-schema declarations, as xsd-vocabulary structs —
    ;; deduplicated by target-namespace URI.
    (imported-schemas :initarg :imported-schemas :initform nil :accessor compile-state-imported-schemas :type list)
@@ -1431,8 +1439,9 @@
    4.0's `declare type' shares; XSLT's are the reading of a name (a prefix
    against the element's in-scope namespaces, a bare name in the default
    namespace for elements and types) and XTSE4035. Each definition is the
-   expanded CANONICAL-AS-TYPE string, parsed once (its :IR), so it holds no
-   prefix the element using it might bind otherwise. X41b, 2026-10-17."
+   expanded CANONICAL-AS-TYPE string's parse (its :IR, its plan's), so it
+   holds no prefix the element using it might bind otherwise. X41b,
+   2026-10-17."
   (flet ((resolve (qualifier local)
            (cond ((and (consp qualifier) (eq (first qualifier) :uri))
                   (cons (cl-xml-vocabularies/eqname:normalize-braced-uri (second qualifier)) local))
@@ -1455,10 +1464,11 @@
                       (declare (ignore entry))
                       (let ((definition (%named-item-type-definition name))
                             (entry (gethash name *named-item-types*)))
+                        ;; the definition's own parse, its plan's (internal record of 2026-12-16):
+                        ;; until then parsed again here
                         (unless (getf entry :ir)
                           (setf (getf entry :ir)
-                                (second (third (xparse:parse-xpath
-                                                (format nil ". instance of ~a" definition))))))
+                                (second (as-plan-sequence-type (as-plan-for definition)))))
                         (push (cons name (getf entry :ir)) types)))
                     *named-item-types*)
            (xparse:expand-named-types
@@ -2365,6 +2375,24 @@
   (let ((observer *compilation-observer*))
     (when observer (funcall observer state))))
 
+(defun %enter-principal-level-module (state module-base)
+  "Enter the principal module in its stylesheet level's table at 1000: it
+   is that level's top-level module, which an xsl:include in the level names
+   only to be ignored at XSLT 4.0 (%ENTER-LEVEL-MODULE; include-0901b
+   includes itself). MODULE-BASE is read before the static pass prunes the
+   root of its base URI: a file: URI or a path as the module FILE, an
+   archive part's URI kept whole, as %MODULE-REFERENCE-PATHNAME keeps it.
+   Nothing is entered when the module has no location."
+  (let ((principal (and module-base
+                        (%module-reference-truename
+                         (if (and (stringp module-base)
+                                  (or (not (search "://" module-base))
+                                      (string-equal module-base "file:" :end1 5)))
+                             (uri-to-module-pathname module-base)
+                             module-base)))))
+    (when principal
+      (push (cons 1000 principal) (compile-state-level-modules state)))))
+
 (defun %compile-stylesheet (root-node &key base-uri
                                        (static-parameters nil static-p)
                                        imported-schemas)
@@ -2491,6 +2519,9 @@
     (note-schema-role-uses root-elem state)
     ;; The principal at 1000, its imports in (999, 1000) — a used
     ;; package's components, shifted to 999, stay below every one.
+    ;; …and the principal is its level's top-level module
+    ;; (%ENTER-PRINCIPAL-LEVEL-MODULE).
+    (%enter-principal-level-module state module-base)
     (let ((*import-cursor* (list 999)))
       (walk-stylesheet-module root-node state root-base 1000))
     ;; Slice 3: every queued body, now that every declaration of every
@@ -2900,14 +2931,18 @@
          (*xslt-host-language-version* (or *xslt-host-language-version* ck:*language-version*))
          (args (list* :base-uri base-uri :imported-schemas imported-schemas
                       (and static-p (list :static-parameters static-parameters))))
+         ;; the passes walk the stylesheet tree recursively before their
+         ;; engine scope: a stack run out is XPDY0130, an ERROR (internal record of 2026-12-15)
          (compiled
-           (if (and (eq xeval::*xslt-processor-version* :4.0) (%package-root-p root-node))
-               (apply #'%compile-stylesheet-pass :all root-node args)
-               (let ((compiled (catch 'language-regions-differ
-                                 (apply #'%compile-stylesheet-pass nil root-node args))))
-                 (if (eq compiled :restamp)
-                     (apply #'%compile-stylesheet-pass :all root-node args)
-                     compiled)))))
+           (nav:call-converting-stack-exhaustion
+            (lambda ()
+              (if (and (eq xeval::*xslt-processor-version* :4.0) (%package-root-p root-node))
+                  (apply #'%compile-stylesheet-pass :all root-node args)
+                  (let ((compiled (catch 'language-regions-differ
+                                    (apply #'%compile-stylesheet-pass nil root-node args))))
+                    (if (eq compiled :restamp)
+                        (apply #'%compile-stylesheet-pass :all root-node args)
+                        compiled)))))))
     (when (and nav:*reading-profile* (xslt-stylesheet-p compiled))
       (setf (xslt-stylesheet-reading-profile compiled) nav:*reading-profile*))
     compiled))
@@ -3763,8 +3798,11 @@
     (let ((xeval:*static-variable-types* variable-types)
           (xeval:*static-context-item-type* context-item-type)
           (xeval:*static-default-function-prefix* "fn"))
+      ;; the declaration's one parse, its plan's (internal record of 2026-12-16): the door does
+      ;; not parse the type again
       (multiple-value-bind (fails-p inferred)
-          (xeval:static-type-necessarily-fails-p ir as-type)
+          (xeval:static-type-necessarily-fails-p
+           ir as-type (ignore-errors (as-plan-sequence-type (as-plan-for as-type))))
         (when fails-p
           (xslt-compile-error
            "~a — ~a has static type ~a, no value of which can be ~
@@ -3793,8 +3831,8 @@
       ;; lambda list here broke every principal that both declared a
       ;; global context item and used a library (found by gap135's
       ;; principal cells, 2026-09-10; no suite case has both).
-      (destructuring-bind (tag kind name source as-type &optional home abstract) g
-        (declare (ignore home abstract))
+      (destructuring-bind (tag kind name source as-type &optional home abstract as-plan) g
+        (declare (ignore home abstract as-plan))
         (when (and (eq tag :global) as-type
                    (consp source) (eq (first source) :xpath))
           (%check-static-as-type
@@ -3832,7 +3870,11 @@
          (as-type (canonical-as-type (attr-value elem nil "as") elem))
          (accumulator (make-xslt-accumulator
                        :name (resolve-accumulator-name name elem)
-                       :as-type as-type
+                       ;; the declaration's as= PLAN (internal record of 2026-12-16): its two
+                       ;; readers, the stepper's door and the streamability
+                       ;; check (SA-SEQ-TYPE), take a plan, and the door
+                       ;; then looks nothing up
+                       :as-type (declaration-as-plan as-type)
                        ;; XSLT 3.0 §18.2.9 — declared-streamable
                        :streamable (xsl-boolean-attr (attr-value elem nil "streamable") nil))))
     (values
@@ -4102,29 +4144,71 @@
 
 (defparameter +xsd-type-namespace+ "http://www.w3.org/2001/XMLSchema")
 
-(defun %as-type-cardinality-split (as-type)
-  "(values ITEM-TYPE MARKER) — MARKER is the trailing occurrence
-   indicator as a string (\"\", \"?\", \"*\", \"+\"). Mirrors
-   PARSE-AS-SEQUENCE-TYPE's split, which lives in instructions.lisp and
-   loads after this file."
-  ;; TRIMMED FIRST. An as= value is XML attribute text and may carry
-  ;; whitespace around the SequenceType — XSLT30TS higher-order-
-  ;; functions-066 writes `as="(function(xs:double) as xs:double)* "'
-  ;; — and the occurrence indicator is the last NON-BLANK character,
-  ;; not the last character. Until 2026-09-16 the trailing space hid
-  ;; the `*', the type read as exactly-one, and a four-item result was
-  ;; refused on cardinality (XTTE0780 "requires exactly one item; got
-  ;; 4") before the coercion question it was written to ask.
-  ;; PARSE-SEQUENCE-TYPE, the other reader of the same string, already
-  ;; trimmed; the two readers now agree on what the last character is.
-  (let* ((as-type (xsl-trim as-type))
-         (n (length as-type)))
-    (if (or (zerop n) (search "empty-sequence()" as-type))
-        (values as-type "")
-        (let ((last (char as-type (1- n))))
-          (if (member last '(#\? #\* #\+))
-              (values (subseq as-type 0 (1- n)) (string last))
-              (values as-type ""))))))
+(defun as-sequence-type (as-type)
+  "(values SEQUENCE-TYPE ITEM-TEXT) for the as= string AS-TYPE — THE ONE
+   READER of an as= value (internal record of 2026-12-16). SEQUENCE-TYPE is the XPath parser's
+   own reading, (:SEQ-TYPE ITEM-TYPE [OCCURRENCE]), the IR `instance of'
+   gives the same text; ITEM-TEXT is AS-TYPE's text of ITEM-TYPE, for the
+   callers that print it or hand it on as a designator.
+
+   spec:xslt-30#variables: \"The value of the as attribute is a
+   SequenceType\", so the XPath grammar decides what it says, and its
+   occurrence-indicators constraint where an indicator binds
+   (spec:xpath-31#extra-grammatical-constraints: it \"binds to the last
+   ItemType in the SequenceType\"). Until internal record of 2026-12-16 string scanners read the
+   same text beside the parser — a last-character split for the occurrence,
+   a search for empty-sequence(), a test of a raw type's keyword, a
+   parenthesis walk for the item type, substring tests for document-node —
+   and every divergence internal record of 2026-12-15 found was one of them disagreeing with it
+   (`function(xs:string) as xs:string*' read as a sequence of functions;
+   `function(…) as empty-sequence()' as empty-sequence(); a comment hiding
+   an indicator; `fn(…)' judged by nothing).
+
+   Read under the 4.0 grammar whatever the stylesheet's version, as
+   FN-SEQ-TYPE-IR reads a declared type: the version's own syntax judgment
+   is CANONICAL-AS-TYPE's, made first, and every 3.1 SequenceType reads the
+   same under 4.0, so the reading is one answer per string. ITEM-TEXT is cut
+   at the parser's tokens (XPATH-TOKENS' extents): from the first token to
+   the last, less the occurrence indicator when the parse has one — which is
+   then the last token, the grammar's SequenceType being ItemType
+   OccurrenceIndicator?; comments are tokens of their own and are never part
+   of the cut's ends."
+  (let* ((sequence-type
+           (let ((ck:*language-version* :4.0))
+             (third (cl-xml-vocabularies/parser:parse-xpath
+                     (concatenate 'string ". instance of " as-type)))))
+         (tokens (remove :comment (cl-xml-vocabularies/parser:xpath-tokens as-type)
+                         :key #'cl-xml-vocabularies/parser:tok-name))
+         (last (if (third sequence-type) (- (length tokens) 2) (1- (length tokens)))))
+    (values sequence-type
+            (if (minusp last)
+                ""
+                (subseq as-type
+                        (cl-xml-vocabularies/parser:tok-start (svref tokens 0))
+                        (cl-xml-vocabularies/parser:tok-end (svref tokens last)))))))
+
+(defun sequence-type-cardinality (sequence-type)
+  "The cardinality keyword of AS-SEQUENCE-TYPE's SEQUENCE-TYPE:
+   :exactly-zero for empty-sequence(), which carries it in its name, else
+   its occurrence indicator's — :zero-or-one, :zero-or-more, :one-or-more —
+   or :exactly-one for none."
+  (if (equal (second sequence-type) '(:kind-test :empty-sequence))
+      :exactly-zero
+      (ecase (third sequence-type)
+        ((nil) :exactly-one)
+        (:? :zero-or-one)
+        (:* :zero-or-more)
+        (:+ :one-or-more))))
+
+(defun atomic-item-type-name (item-type)
+  "The EQName an (:ATOMIC-TYPE PREFIX LOCAL) item type of the XPath parser
+   names, spelt as CANONICAL-AS-TYPE spells one — `prefix:local',
+   `Q{uri}local', or a bare `local' — or NIL for any other item type."
+  (when (eq (first item-type) :atomic-type)
+    (destructuring-bind (prefix local) (rest item-type)
+      (cond ((null prefix) local)
+            ((consp prefix) (format nil "Q{~a}~a" (second prefix) local))
+            (t (format nil "~a:~a" prefix local))))))
 
 (defun %xpath-parse-error-code (condition)
   "The error code CONDITION, a PARSER::XPATH-PARSE-ERROR, names at the head
@@ -4139,6 +4223,314 @@
     (if (and (>= (length m) 10) (char= (char m 0) #\[) (char= (char m 9) #\]))
         (subseq m 1 9)
         "XPST0003")))
+
+(defun %as-type-parse (as-type)
+  "THE PARSE of the as= value AS-TYPE, made once, when the declaration is
+   compiled: the XPath parser's (:SEQ-TYPE ITEM-TYPE [OCCURRENCE]) for
+   `. instance of AS-TYPE', under the stylesheet's own version — so this
+   parse IS the syntax check, an as= that is not a SequenceType being
+   XPST0003 (or the code the parser names) here. Every 3.1 SequenceType
+   reads the same under the 4.0 grammar (AS-SEQUENCE-TYPE), so the one parse
+   serves every reader at any version. Until internal record of 2026-12-16 the text was parsed
+   by the syntax check, again for the plan, again for the default-namespace
+   pass and again by the static door."
+  (handler-case
+      ;; a raw non-Char is XPST0003 first (internal record of 2026-11-17, decision of 2026-11-16)
+      (third (cl-xml-vocabularies/parser::parse-xpath
+              (cl-xml-vocabularies/fn::refuse-raw-xpath-non-char
+               (format nil ". instance of ~a" as-type))))
+    ;; the parser's own condition, not a catch-all: anything else is a
+    ;; fault of this engine and surfaces as itself
+    (cl-xml-vocabularies/parser::xpath-parse-error (e)
+      (xslt-compile-error
+       "~a — as=~s is not a SequenceType" (%xpath-parse-error-code e) as-type))))
+
+(defun %canonical-type-name (name elem)
+  "NAME, one name of a parsed SequenceType, written canonically against
+   ELEM's in-scope namespaces — the XSD namespace with the prefix `xs', any
+   other namespace by its URI — or NAME itself when it carries no prefix or
+   braced URI, names no namespace, or does not resolve (an unbound prefix is
+   refused later, by the reader that needs the name). The parse's name
+   forms: an atomic type's (:ATOMIC-TYPE PREFIX|(:URI U) LOCAL), a node
+   test's (:QNAME P L) and (:QNAME-URI U L), the wildcards (:NAMESPACE P)
+   and (:NAMESPACE-URI U); every other form is not a name and comes back
+   unchanged. The reading EQNAME-URI-AND-LOCAL-FOR-TYPE gives a prefixed or
+   braced type name, made on the parse (internal record of 2026-12-16): until then each name
+   TOKEN of the text was rewritten, string literals and comments included."
+  (flet ((prefix-uri (prefix)
+           (and (stringp prefix) (plusp (length prefix))
+                (cdr (assoc prefix (element-static-namespace-bindings elem) :test #'equal))))
+         (braced-uri (uri)
+           (cl-xml-vocabularies/eqname:normalize-braced-uri uri)))
+    ;; CANONICAL hands WRITE the canonical prefix (the XSD namespace's
+    ;; `xs') or the URI: the prefix is WRITTEN here, never compared — the
+    ;; name's namespace is decided by its URI alone
+    ;; a name already canonical comes back as itself, EQ, so a parse with
+    ;; nothing to change keeps its text as written (CANONICAL-AS-TYPE)
+    (flet ((canonical (uri write)
+             (let ((new (cond ((or (null uri) (equal uri "")) name)
+                              ((equal uri +xsd-type-namespace+) (funcall write "xs" nil))
+                              (t (funcall write nil uri)))))
+               (if (equal new name) name new))))
+      (case (and (consp name) (first name))
+        (:atomic-type
+         (destructuring-bind (qualifier local) (rest name)
+           (canonical (if (consp qualifier) (braced-uri (second qualifier)) (prefix-uri qualifier))
+                      (lambda (prefix uri)
+                        (list :atomic-type (or prefix (list :uri uri)) local)))))
+        ((:qname :qname-uri)
+         (canonical (if (eq (first name) :qname)
+                        (prefix-uri (second name))
+                        (braced-uri (second name)))
+                    (lambda (prefix uri)
+                      (if prefix
+                          (list :qname prefix (third name))
+                          (list :qname-uri uri (third name))))))
+        ((:namespace :namespace-uri)
+         (canonical (if (eq (first name) :namespace)
+                        (prefix-uri (second name))
+                        (braced-uri (second name)))
+                    (lambda (prefix uri)
+                      (if prefix (list :namespace prefix) (list :namespace-uri uri)))))
+        (t name)))))
+
+(defun %rewrite-as-ir (fn ir)
+  "IR, a parsed SequenceType, with each node (a list) FN rewrites replaced
+   by FN's answer, top down: FN is given every node and returns it, EQ, to
+   leave it and descend into its elements, or a replacement, which is not
+   descended into. Nodes not rewritten are shared, and IR comes back EQ when
+   nothing is — the parse is never modified."
+  (if (not (consp ir))
+      ir
+      (let ((new (funcall fn ir)))
+        (if (not (eq new ir))
+            new
+            (let* ((changed nil)
+                   (elements (loop for tail on ir
+                                  collect (let* ((x (car tail))
+                                                 (y (%rewrite-as-ir fn x)))
+                                            (unless (eq x y) (setf changed t))
+                                            y)
+                                  while (consp (cdr tail)))))
+              (if changed
+                  (let ((last (last ir)))
+                    (if (cdr last)
+                        (append elements (cdr last))
+                        elements))
+                  ir))))))
+
+(defun %as-ir-default-namespace (sequence-type elem)
+  "SEQUENCE-TYPE, parsed and its prefixed names canonical, with its BARE
+   names resolved against ELEM's in-scope xpath-default-namespace, or
+   unchanged when none is declared. E of docs/typing-rung-scope.md section
+   11 (2026-08-23): an as= never meets the XPath compiler's
+   (:default-element-namespace uri ir) wrapper, so it consults the same
+   declaration itself, at compile time.
+
+   Which names, as they have been since then: a top-level item type that
+   is a bare atomic name, written xs:local for the XSD namespace and
+   Q{uri}local otherwise; else, at any depth, each bare element name of an
+   element() or schema-element() test (Q{uri}name — the default element
+   namespace applies to element names, never to an attribute test's, XPath
+   3.1 §2.5.5) and each bare TYPE name of an element() or attribute() test
+   (xs:T or Q{uri}T; an attribute test's type takes the default though its
+   name does not — XSLT30TS xpath-default-namespace-0701/0703, 2026-10-05).
+   A bare atomic name below the top level is left as it is. Read from the
+   parse since internal record of 2026-12-16; until then from the text, by two regular
+   expressions over it and a second parse."
+  (let ((default-uri (element-in-scope-default-namespace elem)))
+    (flet ((bare (name) (and (consp name) (stringp (first name)) (null (rest name)))))
+      (let ((item (second sequence-type)))
+        (cond ((not default-uri) sequence-type)
+              ((eq (first item) :atomic-type)
+               (if (second item)
+                   sequence-type
+                   (list* :seq-type
+                          (if (equal default-uri +xsd-type-namespace+)
+                              (list :atomic-type "xs" (third item))
+                              (list :atomic-type (list :uri default-uri) (third item)))
+                          (cddr sequence-type))))
+              (t
+               (%rewrite-as-ir
+                (lambda (node)
+                  (if (and (eq (first node) :kind-test)
+                           (member (second node) '(:element :schema-element :attribute)))
+                      (destructuring-bind (kind &optional name type &rest more) (rest node)
+                        (let ((name* (if (and (member kind '(:element :schema-element)) (bare name))
+                                         (list :qname-uri default-uri (first name))
+                                         name))
+                              (type* (if (and (member kind '(:element :attribute)) (bare type))
+                                         (if (equal default-uri +xsd-type-namespace+)
+                                             (list :qname "xs" (first type))
+                                             (list :qname-uri default-uri (first type)))
+                                         type)))
+                          (if (and (eq name* name) (eq type* type))
+                              node
+                              (list* :kind-test kind name* (if (or type* more) (list* type* more) nil)))))
+                      node))
+                sequence-type)))))))
+
+(defun %as-ir-named-item-types (sequence-type elem)
+  "SEQUENCE-TYPE, parsed and canonical, written on ELEM, with every
+   reference to a declared named item type replaced by its definition's item
+   type — spec:xslt-40#named-item-types “Named Item Types”, `the semantics
+   can be defined in terms of textual replacement of the name by its
+   definition', the definition a parenthesized item type, so an occurrence
+   indicator after the name still applies to the whole. A reference is an
+   atomic type's name, the only place a type name stands in the parse:
+   never a node test's name, a record's field name or a keyword, which the
+   text substitution (X41b, 2026-10-17) had to recognise by its context. A
+   bare name is in the default namespace for elements and types
+   (%ITEM-TYPE-NAME), a braced name is itself, and a prefixed name left
+   prefixed — xs:, or unresolved — names none. Made on the parse since
+   internal record of 2026-12-16; the definition's own item type is read from its plan."
+  (%rewrite-as-ir
+   (lambda (node)
+     (if (not (eq (first node) :atomic-type))
+         node
+         (destructuring-bind (qualifier local) (rest node)
+           (let* ((name (cond ((null qualifier) (%item-type-name local elem))
+                              ((consp qualifier) (cons (second qualifier) local))))
+                  (definition (and name (%named-item-type-definition name))))
+             (if (not definition)
+                 node
+                 (let ((defined (as-plan-sequence-type (as-plan-for definition))))
+                   (when (third defined)
+                     (xslt-compile-error
+                      "XPST0003 — the item type ~a is declared as ~s, which is not an ~
+                       item type, so a reference to it is not a SequenceType" local definition))
+                   (second defined)))))))
+   sequence-type))
+
+(defun %write-as-name (name)
+  "One name form of a parsed SequenceType as text that reads back to it: a
+   prefixed name as written, a braced one Q{U}L (Q{}L for no namespace), a
+   bare one alone, the wildcards P:*, Q{U}*, *:L and *."
+  (cond ((null name) nil)
+        ((stringp name) name)
+        ((symbolp name) (if (string= (symbol-name name) "*") "*" (error "no as= name form ~s" name)))
+        ((stringp (first name)) (first name))
+        (t (ecase (first name)
+             (:qname (format nil "~a:~a" (second name) (third name)))
+             (:qname-uri (format nil "Q{~a}~a" (second name) (third name)))
+             (:namespace (format nil "~a:*" (second name)))
+             (:namespace-uri (format nil "Q{~a}*" (second name)))
+             (:wildcard-local (format nil "*:~a" (second name)))))))
+
+(defun %write-as-string-literal (s)
+  "S as an XPath string literal, a quotation mark inside doubled (XPath
+   expands no character reference in a literal, so nothing else is)."
+  (with-output-to-string (o)
+    (write-char #\" o)
+    (loop for c across s
+          do (when (char= c #\") (write-char #\" o))
+             (write-char c o))
+    (write-char #\" o)))
+
+(defun %write-as-kind-test (item)
+  "A (:KIND-TEST KIND …) as KindTest text (WRITE-AS-ITEM-TYPE)."
+  (destructuring-bind (kind &optional name type nillable) (rest item)
+    (case kind
+      ((:element :attribute)
+       (format nil "~(~a~)(~@[~a~]~@[, ~a~]~:[~;?~])" kind
+               (%write-as-name name) (%write-as-name type) (and type nillable)))
+      ((:schema-element :schema-attribute)
+       (format nil "~(~a~)(~a)" kind (%write-as-name name)))
+      (:document-node
+       (format nil "document-node(~@[~a~])" (and name (write-as-item-type name))))
+      (:processing-instruction
+       (format nil "processing-instruction(~@[~a~])" (and name (%write-as-string-literal name))))
+      ((:item :node :text :comment :namespace-node :empty-sequence)
+       (if name
+           (error "no as= kind test ~s" item)
+           (format nil "~(~a~)()" kind)))
+      (t (error "no as= kind test ~s" item)))))
+
+(defun %write-as-function-test (item)
+  "A function, map or array test as its text (WRITE-AS-ITEM-TYPE): the
+   wildcards, and a typed test's argument and result types."
+  (ecase (first item)
+    (:function-test
+     (cond ((member :annotations item) (error "no as= function test ~s" item))
+           ((eq (second item) :wildcard) "function(*)")
+           (t (format nil "function(~{~a~^, ~}) as ~a"
+                      (mapcar #'write-as-sequence-type (second item))
+                      (write-as-sequence-type (third item))))))
+    (:map-test
+     (if (rest item)
+         (format nil "map(~a, ~a)" (write-as-item-type (second item))
+                 (write-as-sequence-type (third item)))
+         "map(*)"))
+    (:array-test
+     (if (rest item)
+         (format nil "array(~a)" (write-as-sequence-type (second item)))
+         "array(*)"))))
+
+(defun %write-as-40-item-type (item)
+  "An XPath 4.0 choice, enumeration, record or JNode type as its text
+   (WRITE-AS-ITEM-TYPE): a record's field names as string literals, which
+   read back to the same names whatever they are.
+
+   A choice is written as the grammar spells it,
+   spec:xpath-40#general-item-types “General item types” \"A ChoiceItemType
+   lists a number of alternative item types in parentheses, separated by
+   \"|\"\", so the text reads back through AS-SEQUENCE-TYPE to the same
+   choice; the parser (src/parser/grammar.lisp) is what tells it from a
+   ParenthesizedItemType, since internal record of 2026-12-16 retired this file's unwrapper."
+  (ecase (first item)
+    (:choice-type
+     (format nil "(~{~a~^ | ~})" (mapcar #'write-as-item-type (rest item))))
+    (:enum-type
+     (format nil "enum(~{~a~^, ~})" (mapcar #'%write-as-string-literal (rest item))))
+    (:record-type
+     (if (eq (second item) :wildcard)
+         "record(*)"
+         (format nil "record(~{~a~^, ~})"
+                 (loop for (name type) in (rest item)
+                       collect (format nil "~a as ~a" (%write-as-string-literal name)
+                                       (write-as-sequence-type type))))))
+    (:jnode-type
+     (destructuring-bind (key type) (rest item)
+       (format nil "jnode(~a~@[, ~a~])"
+               (cond ((eq key :*) "*")
+                     ((eq key :root) "()")
+                     ((stringp (second key)) (%write-as-string-literal (second key)))
+                     ((integerp (second key)) (format nil "~d" (second key)))
+                     (t (error "no as= jnode key ~s" key)))
+               (and type (write-as-sequence-type type)))))))
+
+(defun write-as-item-type (item)
+  "ITEM, an item type of the XPath parser, as ItemType text that the parser
+   reads back to ITEM — the canonical as= text of a declaration whose names
+   CANONICAL-AS-TYPE rewrote, and the as= plan's item text. Its forms are
+   XQUERY::PRINT-ITEM-TYPE's, which reads back the same way but lives above
+   XSLT; the names are written as the parse holds them (%WRITE-AS-NAME),
+   never by a namespace's usual prefix as a message writes one
+   (FN:MESSAGE-SEQUENCE-TYPE), which would be another name in another
+   static context. A form this writer does not know is an error: a
+   declaration's text is never guessed."
+  (ecase (first item)
+    (:atomic-type
+     (destructuring-bind (qualifier local) (rest item)
+       (cond ((consp qualifier) (format nil "Q{~a}~a" (second qualifier) local))
+             ((and qualifier (plusp (length qualifier))) (format nil "~a:~a" qualifier local))
+             (t local))))
+    (:kind-test (%write-as-kind-test item))
+    ((:function-test :map-test :array-test) (%write-as-function-test item))
+    ((:choice-type :enum-type :record-type :jnode-type) (%write-as-40-item-type item))))
+
+(defun write-as-sequence-type (sequence-type)
+  "(:SEQ-TYPE ITEM [OCCURRENCE]) as SequenceType text the parser reads back
+   to it (WRITE-AS-ITEM-TYPE). A typed function test with an occurrence
+   indicator is parenthesized, or the indicator would bind to its return
+   type (spec:xpath-31#extra-grammatical-constraints)."
+  (destructuring-bind (item &optional occurrence) (rest sequence-type)
+    (if (equal item '(:kind-test :empty-sequence))
+        "empty-sequence()"
+        (let ((paren (and occurrence (eq (first item) :function-test)
+                          (not (eq (second item) :wildcard)))))
+          (format nil "~:[~;(~]~a~:[~;)~]~@[~(~a~)~]"
+                  paren (write-as-item-type item) paren occurrence)))))
 
 (defun canonical-as-type (as-type elem)
   "AS-TYPE with its item type's NAME canonicalised against ELEM's
@@ -4195,243 +4587,58 @@
    `element(a, xs:string)`, `element(q:a)` against `element(p:a)`
    with p and q bound alike, and `map(xsd:string, …)` against
    `map(xs:string, …)` all raised a spurious XTSE3070 — T-A's defect,
-   one paren deeper. The string is now tokenised and each name token
-   carrying a prefix or Q{} is canonicalised against ELEM wherever it
-   sits; keywords (element, item, map, as, …) carry no colon and pass
-   through untouched, as does every failure to resolve.
+   one paren deeper. Each name carrying a prefix or Q{} is now
+   canonicalised against ELEM wherever it sits (%CANONICAL-TYPE-NAME), on
+   the parse since internal record of 2026-12-16 — the text's name TOKENS until then, inside
+   string literals and comments as much as outside them; every failure to
+   resolve leaves the name as it was.
 
-   The carrier is still a string, canonical but a string; the
-   comparison that consumes it parses it (PARSE-SEQUENCE-TYPE).
+   Returns (values TEXT PLAN). TEXT, the carrier the declaration keeps, is
+   still a string: AS-TYPE itself when no name changed, else written from
+   the canonical parse (WRITE-AS-SEQUENCE-TYPE). PLAN is the as= plan made
+   from that parse (REGISTER-AS-PLAN), which the compiled declaration
+   holds; the value is parsed once, here, and by no other reader.
 
    SYNTAX, STATICALLY (slice 4, 2026-10-04). An `as=' that is not a
    SequenceType is XPST0003 here, at compile time, judged by the XPath
    grammar itself (`. instance of AS-TYPE', parsed, not compiled — no
-   ledger sees it). Until then the string was first PARSED at coercion
+   ledger sees it; %AS-TYPE-PARSE, which is also the reading). Until then the string was first PARSED at coercion
    time, so `as=\"function(xs:integer)\"' — a function test with an
    argument type and no result type — compiled clean wherever nothing
    coerced through it (higher-order-functions-057: RUNTIME-ONLY)."
   (if (or (null as-type) (not (stringp as-type)))
       as-type
-      (progn
-        (handler-case
-            ;; a raw non-Char is XPST0003 first (internal record of 2026-11-17, decision of 2026-11-16)
-            (cl-xml-vocabularies/parser::parse-xpath
-             (cl-xml-vocabularies/fn::refuse-raw-xpath-non-char
-              (format nil ". instance of ~a" as-type)))
-          ;; the parser's own condition, not a catch-all: anything else
-          ;; is a fault of this engine and surfaces as itself
-          (cl-xml-vocabularies/parser::xpath-parse-error (e)
-            (xslt-compile-error
-             "~a — as=~s is not a SequenceType" (%xpath-parse-error-code e) as-type)))
-        (let ((canonical (%apply-default-type-namespace
-                          (%canonicalise-eqname-tokens as-type elem) elem)))
-          ;; spec:xslt-40#named-item-types “Named Item Types” named item types, when the package declares any
-          (if (and *named-item-types* (plusp (hash-table-count *named-item-types*)))
-              (%expand-named-item-types-in-as canonical elem)
-              canonical)))))
+      ;; PARSED ONCE, HERE (internal record of 2026-12-16): the parse is the syntax check; the
+      ;; names are canonicalised on it, prefixed and braced, then the bare
+      ;; ones under a default namespace, then the named item types (when the
+      ;; package declares any); the text is written from it only when a name
+      ;; changed. The plan is made from that parse, and so is the static
+      ;; door's reading (%CHECK-STATIC-AS-TYPE): nothing parses the value
+      ;; again.
+      (let* ((parsed (%as-type-parse as-type))
+             (canonical (%as-ir-default-namespace
+                         (%rewrite-as-ir (lambda (node) (%canonical-type-name node elem)) parsed)
+                         elem))
+             (canonical (if (and *named-item-types* (plusp (hash-table-count *named-item-types*)))
+                            (%as-ir-named-item-types canonical elem)
+                            canonical))
+             (text (if (eq canonical parsed) as-type (write-as-sequence-type canonical))))
+        (values text (register-as-plan text canonical)))))
 
-(defun %apply-default-type-namespace (as-type elem)
-  "AS-TYPE with a BARE item type resolved against ELEM's in-scope
-   `xpath-default-namespace`, or AS-TYPE unchanged.
+(defun declaration-as-plan (as-type)
+  "The as= plan a compiled declaration holds for AS-TYPE, its as= string (a
+   CANONICAL-AS-TYPE string, or the item()* DISQUALIFIED-BINDING-AS
+   supplies), or NIL for none — found now, at compile time, so the
+   declaration's run-time door reads it from the declaration and looks
+   nothing up (internal record of 2026-12-16). A canonical string's plan is the one
+   CANONICAL-AS-TYPE made from its parse."
+  (and as-type (as-plan-for as-type)))
 
-   E of docs/typing-rung-scope.md section 11, closed 2026-08-23. The
-   `as=` attribute never goes through the XPath compiler, so it never
-   met the (:default-element-namespace uri ir) wrapper that gives
-   RESOLVE-ATOMIC-TYPE-KEYWORD its default at the XPath SequenceType
-   positions (instance of / cast as / castable as / treat as) — `as=`
-   needs its OWN consultation, at compile time, of the same
-   declaration: ELEMENT-IN-SCOPE-DEFAULT-NAMESPACE, already built for
-   element name tests and already walking ELEM's ancestors nearest-
-   first.
-
-   ONLY a name that is EXACTLY one bare local — no `(` (rules out
-   every kind test: item(), node(), element(N), map(*), and the
-   keywords that introduce them, which never appear without one), no
-   `:` (a prefixed or already-canonicalised name; the token pass above
-   runs FIRST, so a name that WAS `Q{}local` or `prefix:local` is
-   already rewritten and carries a colon by the time this runs) — is
-   touched. Anything else, or no default declared, returns AS-TYPE
-   unchanged; a resolution failure does too, matching CANONICAL-AS-
-   TYPE's own floor."
-  (let ((default-uri (element-in-scope-default-namespace elem)))
-    (if (not default-uri)
-        as-type
-        (multiple-value-bind (item marker) (%as-type-cardinality-split as-type)
-          (let ((item (xsl-trim item)))
-            (cond ((zerop (length item)) as-type)
-                  ;; a kind test: its bare ELEMENT names resolve against
-                  ;; the same default (element(base) under
-                  ;; xpath-default-namespace — import-schema-202; the
-                  ;; name was left bare and checked outside any stamp)
-                  ((find #\( item)
-                   (%default-namespace-type-names
-                    (%default-namespace-element-names as-type default-uri)
-                    default-uri))
-                  ((find #\: item) as-type)
-                  ((equal default-uri +xsd-type-namespace+)
-                   (concatenate 'string "xs:" item marker))
-                  (t (concatenate 'string "Q{" default-uri "}" item marker))))))))
-
-(defun %default-namespace-element-names (as-type default-uri)
-  "AS-TYPE with each BARE element name of an element(…) or
-   schema-element(…) test written Q{DEFAULT-URI}name — the default
-   element namespace applies to element names in a SequenceType, never
-   to attribute(…) names (XPath 3.1 §2.5.5). Prefixed and Q{} names were
-   canonicalised already and carry a colon or a brace."
-  (cl-ppcre:regex-replace-all
-   "\\b(element|schema-element)\\(\\s*([A-Za-z_][A-Za-z0-9._-]*)(?=\\s*[,)])"
-   as-type
-   (lambda (match kind name &rest rest)
-     (declare (ignore match rest))
-     (format nil "~a(Q{~a}~a" kind default-uri name))
-   :simple-calls t))
-
-(defun %default-namespace-type-names (as-type default-uri)
-  "AS-TYPE with the BARE type name of each element(N, T) or
-   attribute(N, T) test resolved against DEFAULT-URI — the in-scope
-   xpath-default-namespace is the default for TYPE names as for element
-   names, and an attribute test's TYPE takes it though its NAME does not.
-   Written xs:T for the XSD namespace, Q{DEFAULT-URI}T otherwise, as
-   %APPLY-DEFAULT-TYPE-NAMESPACE writes a bare item type. Missing until
-   2026-10-05: `as=\"element(*, myPartNumberType)\"' under
-   xsl:xpath-default-namespace looked for the type in no namespace and
-   refused its own element (XSLT30TS xpath-default-namespace-0701/0703)."
-  (cl-ppcre:regex-replace-all
-   "\\b(element|attribute)\\(([^,()]*),\\s*([A-Za-z_][A-Za-z0-9._-]*)(?=\\s*\\??\\s*\\))"
-   as-type
-   (lambda (match kind name type &rest rest)
-     (declare (ignore match rest))
-     (format nil "~a(~a, ~a" kind name
-             (if (equal default-uri +xsd-type-namespace+)
-                 (concatenate 'string "xs:" type)
-                 (format nil "Q{~a}~a" default-uri type))))
-   :simple-calls t))
-
-(defun %eqname-token-char-p (c)
-  (or (alphanumericp c) (member c '(#\. #\- #\_ #\:))))
-
-(defun %string-literal-end (s i)
-  "The index just past the string literal opening at S[I], a doubled quote
-   (the literal's own escape) staying inside it."
-  (let ((q (char s i)) (n (length s)) (j (1+ i)))
-    (loop while (< j n)
-          do (cond ((char/= (char s j) q) (incf j))
-                   ((and (< (1+ j) n) (char= (char s (1+ j)) q)) (incf j 2))
-                   (t (return-from %string-literal-end (1+ j)))))
-    n))
-
-(defun %name-token-start-p (s i)
-  "Does a name token — a Q{uri}local or an EQName-shaped run — start at S[I]?"
-  (let ((c (char s i)))
-    (or (%eqname-token-char-p c)
-        (and (char= c #\Q) (< (1+ i) (length s)) (char= (char s (1+ i)) #\{)))))
-
-(defun %name-token-end (s i)
-  "The index just past the name token starting at S[I] (its Q{} block whole)."
-  (let* ((n (length s))
-         (j (if (and (char= (char s i) #\Q) (< (1+ i) n) (char= (char s (1+ i)) #\{))
-                (let ((close (position #\} s :start i))) (if close (1+ close) n))
-                i)))
-    (loop while (and (< j n) (%eqname-token-char-p (char s j))) do (incf j))
-    j))
-
-(defun %named-type-replacement (s j tok stack last-sig elem)
-  "`(DEFINITION)' when TOK, ending at S[J], is a reference to a declared
-   named item type in a TYPE-NAME position, else NIL. Not one: a keyword or
-   kind test (a `(' follows), a name inside a node or schema test (STACK, the
-   words before each open parenthesis — `it cannot be a named item type'), a
-   record FIELD (just after record( or a comma inside it, LAST-SIG), the
-   keyword `as', and an xs: name (a reserved namespace). A Q{uri}local reads
-   as itself; a bare name in the default namespace for elements and types
-   (%ITEM-TYPE-NAME)."
-  (let ((next (position-if-not (lambda (ch) (member ch '(#\Space #\Tab #\Newline #\Return)))
-                               s :start j)))
-    (unless (or (and next (char= (char s next) #\())
-                (and (equal (first stack) "record") (member last-sig '(#\( #\,)))
-                (some (lambda (k) (member k '("element" "attribute" "schema-element" "schema-attribute"
-                                              "document-node" "processing-instruction")
-                                          :test #'equal))
-                      stack)
-                (equal tok "as"))
-      (let* ((name (cond ((and (> (length tok) 1) (string= "Q{" tok :end2 2))
-                          (let ((close (position #\} tok)))
-                            (and close (cons (subseq tok 2 close) (subseq tok (1+ close))))))
-                         ((find #\: tok) nil)
-                         (t (%item-type-name tok elem))))
-             (definition (and name (%named-item-type-definition name))))
-        (and definition (format nil "(~a)" definition))))))
-
-(defun %expand-named-item-types-in-as (s elem)
-  "S, a CANONICAL-AS-TYPE string written on ELEM, with every reference to a
-   named item type replaced by `(' DEFINITION `)' — spec:xslt-40#named-item-types “Named Item Types”, `the
-   semantics can be defined in terms of textual replacement of the name by
-   its definition' (a parenthesized item type, so an occurrence indicator
-   after the name still applies to the whole). The same substitution
-   PARSER:EXPAND-NAMED-TYPES makes on IR, made here on the as= carrier,
-   which is a string. A reference is a TYPE-NAME position only
-   (%NAMED-TYPE-REPLACEMENT): string literals are copied whole
-   (%STRING-LITERAL-END); nothing inside element(), attribute(),
-   schema-element(), schema-attribute(), document-node() or
-   processing-instruction() is touched; a bare name directly after record(
-   or a comma inside it is a FIELD name. X41b, 2026-10-17."
-  (let ((n (length s)) (stack '()) (last-word nil) (last-sig nil) (i 0))
-    (with-output-to-string (out)
-      (loop while (< i n)
-            do (let ((c (char s i)))
-                 (cond
-                   ((member c '(#\' #\"))
-                    (let ((j (%string-literal-end s i)))
-                      (write-string s out :start i :end j)
-                      (setf i j last-sig c last-word nil)))
-                   ((member c '(#\( #\)))
-                    (if (char= c #\() (push last-word stack) (pop stack))
-                    (write-char c out)
-                    (setf i (1+ i) last-sig c last-word nil))
-                   ((%name-token-start-p s i)
-                    (let* ((j (%name-token-end s i))
-                           (tok (subseq s i j)))
-                      (write-string (or (%named-type-replacement s j tok stack last-sig elem) tok) out)
-                      (setf i j last-word tok last-sig #\a)))
-                   (t (write-char c out)
-                      (setf i (1+ i))
-                      (unless (member c '(#\Space #\Tab #\Newline #\Return))
-                        (setf last-sig c last-word nil)))))))))
-
-(defun %canonicalise-eqname-tokens (s elem)
-  "S with every EQName-shaped token carrying a prefix or a Q{} block
-   rewritten canonically (`xs:local` for the XSD namespace, `Q{uri}local`
-   otherwise) against ELEM's in-scope namespaces. Everything else —
-   punctuation, occurrence markers, whitespace, bare NCNames — is
-   copied through. A token that fails to resolve is copied through."
-  (with-output-to-string (out)
-    (let ((i 0) (n (length s)))
-      (loop while (< i n)
-            do (let ((c (char s i)))
-                 (cond
-                   ;; Q{uri}local — one token, braces and all.
-                   ((and (char= c #\Q) (< (1+ i) n) (char= (char s (1+ i)) #\{))
-                    (let* ((close (position #\} s :start i))
-                           (j (if close (1+ close) n)))
-                      (loop while (and (< j n) (%eqname-token-char-p (char s j))) do (incf j))
-                      (write-string (%canonical-eqname-token (subseq s i j) elem) out)
-                      (setf i j)))
-                   ((%eqname-token-char-p c)
-                    (let ((j i))
-                      (loop while (and (< j n) (%eqname-token-char-p (char s j))) do (incf j))
-                      (let ((tok (subseq s i j)))
-                        (write-string (if (find #\: tok) (%canonical-eqname-token tok elem) tok) out))
-                      (setf i j)))
-                   (t (write-char c out) (incf i))))))))
-
-(defun %canonical-eqname-token (tok elem)
-  "One prefixed or Q{} name, canonical — or TOK unchanged on any failure."
-  (handler-case
-      (multiple-value-bind (uri local) (eqname-uri-and-local-for-type tok elem)
-        (cond ((null uri) tok)
-              ((equal uri +xsd-type-namespace+) (concatenate 'string "xs:" local))
-              ((equal uri "") tok)
-              (t (concatenate 'string "Q{" uri "}" local))))
-    (error () tok)))
+(defun template-param-as-plan (p)
+  "The as= plan of P, a (:template-param name source required as-type
+   tunnel-p as-plan) IR: its seventh element, which COMPILE-TEMPLATE-PARAM
+   writes, or — for one built without it — DECLARATION-AS-PLAN's."
+  (or (seventh p) (declaration-as-plan (fifth p))))
 
 (defun eqname-uri-and-local-for-type (name elem)
   "Split NAME — Q{uri}local, prefix:local, or a bare NCName — into
@@ -5995,158 +6202,18 @@
                                   (progn (write-char c out)
                                          (setf prev-space nil)))))))))
 
-(defun %split-top-level-commas (s)
-  "S split on commas that are not inside parentheses, each trimmed."
-  (let ((parts '()) (depth 0) (start 0))
-    (dotimes (i (length s))
-      (let ((c (char s i)))
-        (cond ((char= c #\() (incf depth))
-              ((char= c #\)) (decf depth))
-              ((and (char= c #\,) (zerop depth))
-               (push (xsl-trim (subseq s start i)) parts)
-               (setf start (1+ i))))))
-    (push (xsl-trim (subseq s start)) parts)
-    (nreverse parts)))
-
-(defun %unwrap-parenthesized-item-type (body)
-  "BODY with an enclosing ParenthesizedItemType removed, as many times
-   as it is wrapped: XPath 3.1 §2.5.4 [111] `ParenthesizedItemType ::=
-   \"(\" ItemType \")\"', and XPath 3.1 §2.5.5.2 \"A ParenthesizedItemType
-   matches an item if and only if the item matches the ItemType that is
-   in parentheses\" — so the inner type IS the type, which is how the XPath
-   grammar and the XQueryX translator both read it. The parentheses
-   exist so an occurrence indicator can bind to a function type,
-   `(function(xs:double) as xs:double)*'; until 2026-09-16
-   PARSE-SEQUENCE-TYPE read that body as a kind test with an EMPTY name
-   and the as= door refused every value (XSLT30TS
-   higher-order-functions-038/039, XTTE0780 on abs#1). Only an opening
-   parenthesis whose match is the LAST character is a wrapper —
-   `(a)|(b)' is not.
-
-   Nor is one holding a bar at its own depth: that is XPath 4.0's
-   ChoiceItemType, of which ParenthesizedItemType is the one-alternative
-   case — spec:xpath-40#general-item-types “General item types” \"A ChoiceItemType lists a number of
-   alternative item types in parentheses, separated by \"|\"\". Unwrapped,
-   `(xs:integer | xs:string)' read as the one NAME `xs:integer |
-   xs:string' and every as= door refused it XPST0051 (XSLT 4.0
-   type-alias-011; X41b-3, 2026-10-17). It is kept whole, parentheses and
-   all, for PARSE-SEQUENCE-TYPE's (:raw …) arm."
-  (loop
-    (let ((n (length body)))
-      (unless (and (> n 1) (char= (char body 0) #\() (char= (char body (1- n)) #\)))
-        (return body))
-      ;; the paren at 0 must close at n-1, not earlier; a bar at depth 1
-      ;; makes it a choice
-      (let ((depth 0) (closes-at nil) (choice nil))
-        (loop for i from 0 below n
-              for c = (char body i)
-              do (cond ((char= c #\() (incf depth))
-                       ((char= c #\)) (decf depth)
-                        (when (zerop depth) (setf closes-at i) (return)))
-                       ((and (char= c #\|) (= depth 1)) (setf choice t))))
-        (unless (and (eql closes-at (1- n)) (not choice))
-          (return body))
-        (setf body (xsl-trim (subseq body 1 (1- n))))))))
-
-(defun parse-sequence-type (s)
-  "SequenceType string S as a COMPARABLE structure:
-   (ITEM-TYPE . OCCURRENCE), or NIL when S is NIL.
-
-   OCCURRENCE is :exactly-one / :zero-or-one / :zero-or-more /
-   :one-or-more / :exactly-zero. ITEM-TYPE is one of
-
-     (:kind LOCAL ARG…)   a parenthesised item type, arguments parsed
-                          and normalised — `*` and absence are both NIL
-     (:name STRING)       an EQName item type, already canonicalised
-                          by CANONICAL-AS-TYPE at the `as=` sites
-     (:raw STRING)        anything else, whitespace-collapsed
-
-   WHY THIS EXISTS. NORMALIZE-SEQUENCE-TYPE compared two declared
-   types by collapsing their whitespace and calling STRING=, and its
-   docstring named its own limitation: it 'cannot see that element()
-   and element(*) are the same type', and 'a real SequenceType
-   comparison needs the type parser, [which] belongs with the
-   resolved-name work that is already this arc's standing blocker'.
-   That blocker cleared with a0d03ff, and the limitation was real —
-   measured 2026-08-23 on xsl:override, where a library and an
-   overriding component spelling ONE type two legal ways raised a
-   spurious XTSE3070:
-
-     library `element()`     override `element(*)`     -> XTSE3070
-     library `item()*`       override `item() *`       -> XTSE3070
-     library `element(foo)`  override `element( foo )` -> XTSE3070
-
-   CANONICAL-AS-TYPE had already made the ATOMIC cases
-   spelling-independent (`xs:integer +` and `xs:integer+` compare
-   equal), and it deliberately leaves parenthesised item types alone —
-   so the kind tests kept comparing as text. This closes that half.
-
-   SOUND IN THE SAME DIRECTION AS ITS PREDECESSOR. Anything not
-   understood becomes (:raw …) with whitespace collapsed, which
-   compares exactly as the old normaliser did: the parser can only
-   ever make two spellings of ONE type compare EQUAL, never make two
-   different types agree. A missed equivalence stays a spurious
-   error, which is the failure this is reducing, not a new class."
-  (when s
-    (let* ((s (xsl-trim s)))
-      (if (search "empty-sequence()" s)
-          (cons (list :kind "empty-sequence") :exactly-zero)
-          (let* ((n (length s))
-                 (marker (and (plusp n) (find (char s (1- n)) "?*+")))
-                 ;; `(function(*))*' — the indicator binds to the inner
-                 ;; type; see %UNWRAP-PARENTHESIZED-ITEM-TYPE
-                 (body (%unwrap-parenthesized-item-type
-                        (xsl-trim (if marker (subseq s 0 (1- n)) s))))
-                 (occ (case marker
-                        (#\? :zero-or-one)
-                        (#\* :zero-or-more)
-                        (#\+ :one-or-more)
-                        (t :exactly-one)))
-                 (open (position #\( body)))
-            (cons
-             (cond
-               ;; A ChoiceItemType, which the unwrapper keeps whole: no
-               ;; local name precedes its parenthesis
-               ((eql open 0) (list :raw (%collapse-whitespace body)))
-               ;; A parenthesised item type: element(…), attribute(…),
-               ;; node(), text(), item(), document-node(…), map(*)…
-               ((and open (plusp (length body)) (char= (char body (1- (length body))) #\)))
-                (let* ((local (xsl-trim (subseq body 0 open)))
-                       (arg-s (xsl-trim (subseq body (1+ open) (1- (length body)))))
-                       (args (if (string= arg-s "") '()
-                                 (mapcar (lambda (a)
-                                           (cond
-                                             ;; `*` and absence are the
-                                             ;; same constraint: none.
-                                             ((string= a "*") nil)
-                                             ;; An argument that is itself
-                                             ;; a type — map(*), item()*,
-                                             ;; function(…) — parses
-                                             ;; recursively, so
-                                             ;; array(map( * )) is
-                                             ;; array(map(*)) (review).
-                                             ((find #\( a) (parse-sequence-type a))
-                                             (t a)))
-                                         (%split-top-level-commas arg-s)))))
-                  ;; element() and element(*) differ only in whether
-                  ;; the wildcard was written; both constrain nothing.
-                  (when (equal args '(nil)) (setf args '()))
-                  (list* :kind local args)))
-               ;; An EQName item type. CANONICAL-AS-TYPE has already
-               ;; resolved its prefix at every `as=` site.
-               ((and (not open) (plusp (length body)))
-                (list :name body))
-               (t (list :raw (%collapse-whitespace body))))
-             occ))))))
-
-(defun %collapse-whitespace (s)
-  (xsl-trim
-   (with-output-to-string (out)
-     (let ((prev-space nil))
-       (loop for c across s
-             do (if (member c '(#\Space #\Tab #\Newline #\Return))
-                    (unless prev-space (write-char #\Space out) (setf prev-space t))
-                    (progn (write-char c out) (setf prev-space nil))))))))
+(defun %comparable-sequence-type (ir)
+  "AS-SEQUENCE-TYPE's IR with the one difference of spelling the XPath
+   parser keeps and the type does not: element(*) and attribute(*), whose
+   wildcard constrains nothing, read as element() and attribute() — at any
+   depth (document-node(element(*)) too). Whitespace, parentheses around an
+   item type and comments the parse already drops."
+  (cond ((atom ir) ir)
+        ((and (eq (first ir) :kind-test)
+              (member (second ir) '(:element :attribute))
+              (equal (cddr ir) '(*)))
+         (list :kind-test (second ir)))
+        (t (mapcar #'%comparable-sequence-type ir))))
 
 (defun same-sequence-type-p (a b)
   "A and B are the SAME SequenceType, an absent one (NIL) read as
@@ -6163,13 +6230,15 @@
    Compares the PARSED types (T-A2 item 3). It used to compare
    whitespace-collapsed strings, which raised XTSE3070 for
    `element()` against `element(*)` and for `item()*` against
-   `item() *` — one type, two legal spellings. See
-   PARSE-SEQUENCE-TYPE. A and B are as= STRINGS; the context-item rule,
-   whose types are compiled IR, asks SAME-CONTEXT-ITEM-TYPE-P (internal record of 2026-11-05
-   S2)."
+   `item() *` — one type, two legal spellings. Since internal record of 2026-12-16 the parse
+   is the XPath parser's (%COMPARABLE-SEQUENCE-TYPE), not a structure
+   scanned from the text, and since internal record of 2026-12-16 it is the declaration's own,
+   its plan's, not a parse made again here. A and B are as= STRINGS; the
+   context-item rule, whose types are compiled IR, asks
+   SAME-CONTEXT-ITEM-TYPE-P (internal record of 2026-11-05 S2)."
   (or (and (null a) (null b))
-      (equal (parse-sequence-type (or a "item()*"))
-             (parse-sequence-type (or b "item()*")))))
+      (equal (%comparable-sequence-type (as-plan-sequence-type (as-plan-for (or a "item()*"))))
+             (%comparable-sequence-type (as-plan-sequence-type (as-plan-for (or b "item()*")))))))
 
 (defun union-member-qnames (name vocabs)
   "The member types' QNames of the union type NAME (`Q{uri}local' or
@@ -6274,8 +6343,8 @@
    tunnel parameter, and P and Q have identical required types.\"
    (override-t-012)"
   (dolist (p (xslt-template-params base))
-    (destructuring-bind (tag pname default required &optional p-as tunnel-p) p
-      (declare (ignore tag default required))
+    (destructuring-bind (tag pname default required &optional p-as tunnel-p p-plan) p
+      (declare (ignore tag default required p-plan))
       (when tunnel-p
         (let ((q (find pname here-params :key #'first :test #'equal)))
           (when q
@@ -6528,8 +6597,8 @@
            (check-override-template-extras decl name base)
            (dolist (p (xslt-template-params base))
              (destructuring-bind (tag pname default required
-                                  &optional p-as tunnel-p) p
-               (declare (ignore tag default))
+                                  &optional p-as tunnel-p p-plan) p
+               (declare (ignore tag default p-plan))
                (unless tunnel-p
                  (let ((here (override-nontunnel-param decl pname)))
                    (unless here
@@ -6734,9 +6803,12 @@
         (return-from install-original-global nil))
       (setf (fourth global) rewritten))
     (record-original global original)
-    (push (list (first original) (second original) hidden (fourth original) (fifth original))
+    ;; the original's as= plan, eighth, travels with it (internal record of 2026-12-16)
+    (push (list* (first original) (second original) hidden (fourth original) (fifth original)
+                 (and (eighth original) (list nil nil (eighth original))))
           (xslt-stylesheet-globals clone))
-    (push (list (first original) (second original) hidden (fourth original) (fifth original) clone)
+    (push (list* (first original) (second original) hidden (fourth original) (fifth original) clone
+                 (and (eighth original) (list nil (eighth original))))
           (compile-state-globals state))
     hidden))
 
@@ -7948,8 +8020,11 @@
                   (append (compile-state-globals state)
                           (list (append (subseq global 0 5)
                                         ;; the seventh element, ABSTRACT,
-                                        ;; travels with the declaration
-                                        (list (or (sixth global) used) (seventh global))))))))
+                                        ;; travels with the declaration,
+                                        ;; and the eighth, its as= plan
+                                        ;; (internal record of 2026-12-16)
+                                        (list* (or (sixth global) used) (seventh global)
+                                               (nthcdr 7 global))))))))
         ;; §3.5.4: xsl:accept rewrites what THIS package re-exports —
         ;; the visibilities ACCEPTED-VISIBILITIES computed before the
         ;; merge. Without a rule an accepted component is private here,
@@ -8769,12 +8844,21 @@
            (admitted (cl-xml-vocabularies/fn::parse-archive-part-uri directory))
            (cl-xml-vocabularies/fn::resolve-against-archive-part reference directory))
           (t
+           ;; a file: URI, or a network-path reference (//host/p, which keeps
+           ;; its authority when resolved), is read only when its authority
+           ;; names this machine — XTSE0165 otherwise, the module door's
+           ;; cannot-retrieve code (FN::LOCAL-FILE-URI-PATH); until then
+           ;; file://host/p and //host/p named the local /p
            (admitted
-            (merge-pathnames (if (and (>= (length reference) 5)
-                                      (string-equal reference "file:" :end1 5))
-                                 (cl-xml-vocabularies/fn::parse-file-uri reference)
-                                 (cl-xml-vocabularies/fn::%percent-decode reference))
-                             directory))))))
+            (cl-xml-vocabularies/fn::refuse-network-path
+             (merge-pathnames (if (or (and (>= (length reference) 5)
+                                           (string-equal reference "file:" :end1 5))
+                                      (cl-xml-vocabularies/fn::network-path-reference-p reference))
+                                  (cl-xml-vocabularies/fn::local-file-uri-path
+                                   reference "XTSE0165" "xsl:include / xsl:import")
+                                  (cl-xml-vocabularies/fn::%percent-decode reference))
+                              directory)
+             "XTSE0165" "xsl:include / xsl:import"))))))
 
 (defun %module-reference-truename (path)
   "The identity, as a string, of the module PATH names — PATH being
@@ -8903,6 +8987,44 @@
   (%principal-module (lambda () (nav:parse-xml (coerce text '(simple-array character (*)))))
                      "given as text"))
 
+(defun %enter-level-module (state precedence canonical kind)
+  "Enter the module CANONICAL in the table of its stylesheet level (one
+   import PRECEDENCE; COMPILE-STATE-LEVEL-MODULES) and answer T — or, at an
+   XSLT 4.0 processor, answer NIL for an xsl:include (KIND :include) of a
+   module the level already holds, which is ignored: spec:xslt-40#include
+   “Stylesheet Inclusion”, `If two or more xsl:include declarations within
+   the same stylesheet level reference the same absolute URI … then the
+   duplicate xsl:include declarations, other than the first in declaration
+   order, are ignored. Similarly, an xsl:include declaration that references
+   the top-level stylesheet module within its stylesheet level is ignored.'
+   The walk is in declaration order, so the first met is the first; a level
+   is one PRECEDENCE, and the rule `does not apply when multiple xsl:include
+   declarations for the same module appear in different stylesheet levels'.
+   PROCESS-INCLUDE-IMPORT asks BEFORE its cycle check: an include cycle
+   always returns to a module its level holds, so at 4.0 none reaches
+   XTSE0180, which XSLT 4.0 no longer defines. A 3.0 processor
+   (XSLT-40-COMPILE-P shut) loads the module again, as before."
+  (let ((entry (cons precedence canonical)))
+    (if (and (eq kind :include)
+             (xslt-40-compile-p)
+             (member entry (compile-state-level-modules state) :test #'equal))
+        nil
+        (progn (push entry (compile-state-level-modules state)) t))))
+
+(defun %refuse-include-cycle (state canonical kind)
+  "Refuse a reference (KIND :include or :import) to CANONICAL, a module on
+   the CURRENT include ancestry chain (COMPILE-STATE-INCLUDE-ANCESTRY): a
+   module may not directly or indirectly include OR import itself, and the
+   two mechanisms have two codes, XTSE0180 and XTSE0210. KIND is the
+   reference followed RIGHT NOW — the one that closes the cycle — so it
+   picks the code (PROCESS-INCLUDE-IMPORT's comment at the call says why)."
+  (when (member canonical (compile-state-include-ancestry state) :test #'equal)
+    (xslt-compile-error
+      "~A — stylesheet module ~s directly or indirectly ~A itself"
+      (if (eq kind :import) "XTSE0210" "XTSE0180")
+      canonical
+      (if (eq kind :import) "imports" "includes"))))
+
 (defun process-include-import (elem state base-uri precedence kind)
   "Load the stylesheet referenced by ELEM's `href` and recursively
    walk it. KIND is :include or :import — it picks the caller's
@@ -8974,12 +9096,11 @@
     ;; behaviour here) silently dropped the second one, collapsing two
     ;; precedence levels' worth of template rules into one and
     ;; breaking xsl:next-match's ranking between them.
-    (when (member canonical (compile-state-include-ancestry state) :test #'equal)
-      (xslt-compile-error
-        "~A — stylesheet module ~s directly or indirectly ~A itself"
-        (if (eq kind :import) "XTSE0210" "XTSE0180")
-        canonical
-        (if (eq kind :import) "imports" "includes")))
+    ;; XSLT 4.0, BEFORE the cycle check: an xsl:include of a module its
+    ;; stylesheet level already holds is ignored (%ENTER-LEVEL-MODULE).
+    (unless (%enter-level-module state precedence canonical kind)
+      (return-from process-include-import nil))
+    (%refuse-include-cycle state canonical kind)
     ;; Through the scaffold reader with provenance — the same parse
     ;; fn:doc uses — rather than cxml into an STP builder. An included
     ;; module needs its base URI as much as the top one does: its own
@@ -9630,19 +9751,18 @@
           (unless (third d) (push d (gethash (first d) by-name))))
         (maphash (lambda (name decls)
                    (let* ((top (reduce #'max decls :key (lambda (d) (or (fourth d) 0))))
-                          (at-top (remove-if-not (lambda (d) (eql (or (fourth d) 0) top)) decls))
-                          ;; ONE DOCUMENT only: this engine walks sibling
-                          ;; xsl:imports at one precedence NUMBER where XSLT
-                          ;; gives the later import the higher precedence, so
-                          ;; a tie across documents is not a tie (variable-1904,
-                          ;; include-0501 were refused on the first cut). Two
-                          ;; bindings in one module certainly share one.
-                          (at-top (find-if (lambda (group) (cdr group))
-                                           (loop for d in at-top
-                                                 for root = (nav:root (fifth d))
-                                                 collect (remove-if-not
-                                                          (lambda (e) (eq (nav:root (fifth e)) root))
-                                                          at-top)))))
+                          ;; ACROSS documents: a tie in the precedence NUMBER is
+                          ;; a tie in import precedence, since sibling
+                          ;; xsl:imports each take their own
+                          ;; (%ALLOCATE-IMPORT-PRECEDENCE). The check was held
+                          ;; to one document while siblings shared a number
+                          ;; (variable-1904, include-0501 were refused on the
+                          ;; first cut), and so never saw the two bindings a
+                          ;; module included twice by two paths — a diamond
+                          ;; — makes at one precedence (XSLT 4.0 corpus
+                          ;; include-0904a, -0905a at a 3.0 processor; at 4.0
+                          ;; the second xsl:include is ignored).
+                          (at-top (remove-if-not (lambda (d) (eql (or (fourth d) 0) top)) decls)))
                      (when (cdr at-top)
                        (let ((*compile-element* (fifth (first at-top))))
                          (xslt-compile-error
@@ -10369,7 +10489,8 @@
     (:use-accumulators (setf (xslt-mode-policy-use-accumulators policy) value))
     (:streamable (setf (xslt-mode-policy-streamable policy) value))
     (:copy-namespaces (setf (xslt-mode-policy-copy-namespaces policy) value))
-    (:as (setf (xslt-mode-policy-as-type policy) value))
+    (:as (setf (xslt-mode-policy-as-type policy) value
+                 (xslt-mode-policy-as-plan policy) (declaration-as-plan value)))
     (:visibility nil)))
 
 (defun %declare-mode-policy (state mode-key precedence attributes)
@@ -10798,10 +10919,14 @@
                     ;; coercion at call time (engine-gap #6: dropping it
                     ;; bound doubles to xs:integer params silently).
                     :params (mapcar (lambda (p) (cons (second p) (fifth p))) params)
+                    ;; …and each param's as= plan, which the call reads
+                    ;; (internal record of 2026-12-16): the template-param IR's own
+                    :param-plans (mapcar #'template-param-as-plan params)
                     ;; The function's own as= — applied to the result via
                     ;; the function conversion rules (item coercion +
-                    ;; cardinality).
+                    ;; cardinality) — and its plan
                     :return-type return-type
+                    :return-plan (declaration-as-plan return-type)
                     :visibility (attr-value elem nil "visibility")
                     ;; XSLT 3.0 §10.3.5: the streamability category, as
                     ;; written; streamability.lisp reads it.
@@ -11312,10 +11437,16 @@
         "XTSE0020 — xsl:param tunnel=\"yes\" is not permitted on a ~
          stylesheet parameter ~a"
         (cl-xml-vocabularies/eqname:name-string name)))
-    (let ((global (if (and (eq kind :variable)
-                           (equal (attr-value elem nil "visibility") "abstract"))
-                      (list :global kind name nil as-type nil t)
-                      (list :global kind name nil as-type)))
+    ;; (:global kind name source as-type [home abstract [as-plan]]): with an
+    ;; as=, its plan eighth (internal record of 2026-12-16), which EVALUATE-GLOBALS' door reads
+    ;; with no lookup by AS-TYPE; HOME is filled when a package merge
+    ;; carries the global
+    (let ((global (cond ((and (eq kind :variable)
+                              (equal (attr-value elem nil "visibility") "abstract"))
+                         (list :global kind name nil as-type nil t (declaration-as-plan as-type)))
+                        (as-type
+                         (list :global kind name nil as-type nil nil (declaration-as-plan as-type)))
+                        (t (list :global kind name nil as-type))))
           ;; in scope within itself at 4.0, unless static
           ;; (GLOBAL-IN-OWN-SCOPE-P); asked here, where the declaration's
           ;; own version is in scope, not when FINISH runs
@@ -11349,7 +11480,10 @@
    `use=\"absent\"` together are a static contradiction independent
    of any other declaration, so there is no reason to defer it to
    finalization."
-  (let* ((as-s (let ((s (canonical-as-type (attr-value elem nil "as") elem))) (and s (xsl-trim s))))
+  ;; trimmed BEFORE it is canonicalised (internal record of 2026-12-16), so the string kept is
+  ;; the one CANONICAL-AS-TYPE made the plan for — the same text as
+  ;; trimming after, since a written text has no blanks at its ends
+  (let* ((as-s (canonical-as-type (let ((s (attr-value elem nil "as"))) (and s (xsl-trim s))) elem))
          (use-s (let ((s (attr-value elem nil "use"))) (and s (xsl-trim s))))
          ;; The OMITTED attribute is optional, not required: "If the
          ;; value optional is specified, or if the attribute is omitted,
@@ -12695,10 +12829,13 @@
             (xslt-compile-error
               "XTSE0020 — an unnamed template's xsl:context-item/@use must ~
                be \"required\" (match dispatch always supplies a context item)"))
-          (let ((tmpl (make-xslt-template :pattern pattern
+          (let* ((as-type (canonical-as-type (attr-value elem nil "as") elem))
+                 (tmpl (make-xslt-template :pattern pattern
                                           ;; §10.1: the result's required type, applied
-                                          ;; by EXECUTE-TEMPLATE-BODY (XTTE0505).
-                                          :as-type (canonical-as-type (attr-value elem nil "as") elem)
+                                          ;; by EXECUTE-TEMPLATE-BODY (XTTE0505) — by
+                                          ;; its plan, held here (internal record of 2026-12-16).
+                                          :as-type as-type
+                                          :as-plan (declaration-as-plan as-type)
                                           :body nil
                                           :params params
                                           :priority priority
@@ -12785,14 +12922,35 @@
   (let* ((pattern (xslt-template-pattern tmpl))
          (alternatives (and (pattern-union-p pattern) (not explicit-priority-p)
                             (pattern-rule-alternatives pattern))))
-    (if (cdr alternatives)
-        (loop for alternative in alternatives
-              collect (let ((copy (copy-xslt-template tmpl)))
-                        (setf (xslt-template-pattern copy) alternative
-                              (xslt-template-priority copy)
-                              (pattern-priority-value alternative))
-                        copy))
-        (list tmpl))))
+    (cond
+      ;; XSLT 4.0 reverses the split:
+      ;; spec:xslt-40@2026-09-15#default-priority-for-xnode-patterns (implements) “If the pattern is a UnionExprP then the default priority is the maximum of the default priorities of the alternatives.”
+      ;; and
+      ;; spec:xslt-40@2026-09-15#default-priority-for-xnode-patterns (implements) “Secondly, in cases where the same item matches both branches, a call on xsl:next-match will never cause the same template rule to be evaluated repeatedly.”
+      ;; (next-match-021a, -023a, -025a, -039a). ONE rule, at the greatest of
+      ;; the priorities the 3.0 split would have given its alternatives; a 3.0
+      ;; processor (XSLT-40-COMPILE-P shut) splits as before. The maximum is the
+      ;; rule the Community Group agreed with the change that brought it, and
+      ;; the one the 4.0 corpus's cases were written to; the tracked text's
+      ;; later revisions say the minimum instead,
+      ;; spec:xslt-40#default-priority-for-xnode-patterns (cites) “If the pattern is a UnionExprP then the default priority is the minimum of the default priorities of the alternatives.”
+      ;; — a change no change-log entry names. Followed by David's decision of
+      ;; 2026-12-15; the cases the minimum would fail are booked as text and
+      ;; corpus in dispute (+UNION-PRIORITY-IN-DISPUTE-BOOKINGS+). A step with a
+      ;; union node test is no union pattern (%UNION-NODE-TEST-MEMBERS): each
+      ;; such alternative is −0.5.
+      ((and (cdr alternatives) (xslt-40-compile-p))
+       (setf (xslt-template-priority tmpl)
+             (reduce #'max alternatives :key #'pattern-priority-value))
+       (list tmpl))
+      ((cdr alternatives)
+       (loop for alternative in alternatives
+             collect (let ((copy (copy-xslt-template tmpl)))
+                       (setf (xslt-template-pattern copy) alternative
+                             (xslt-template-priority copy)
+                             (pattern-priority-value alternative))
+                       copy)))
+      (t (list tmpl)))))
 
 (defun assign-branch-document-order (rules state)
   "Stamp each of RULES (from EXPAND-UNION-TEMPLATE) with a fresh,
@@ -12958,7 +13116,7 @@
 
 (defun compile-template-param (elem)
   "xsl:param inside a template:
-     (:template-param name source required as-type tunnel-p).
+     (:template-param name source required as-type tunnel-p as-plan).
 
    SOURCE is the default value used when the caller doesn't supply
    one. AS-TYPE is the `as=` attribute value as a bare string
@@ -12966,7 +13124,9 @@
    time to coerce the bound value per XPath sequence-type promotion
    rules. TUNNEL-P (T iff `tunnel='yes'`) makes the param a tunnel
    receiver: it binds from the caller's tunnel propagation channel
-   rather than from explicit xsl:with-param (XSLT 2.0 §10.1.2)."
+   rather than from explicit xsl:with-param (XSLT 2.0 §10.1.2). AS-PLAN is
+   AS-TYPE's as= plan (DECLARATION-AS-PLAN), NIL with it: the binding door
+   reads it here, with no lookup by AS-TYPE's string (internal record of 2026-12-16)."
   ;; the param's own static context, for every expression on or in it (decision of 2026-12-07,
   ;; internal record of 2026-12-07; its [xsl:]version too since internal record of 2026-12-07, decision of 2026-12-07): bound first, so
   ;; each init form below is compiled under it
@@ -13001,7 +13161,8 @@
          (%check-static-as-type
           ir as-type "XTTE0590"
           (format nil "xsl:param ~a (its default)" (cl-xml-vocabularies/eqname:name-string name)))
-         (list :template-param name (list :xpath ir) required as-type tunnel-p)))
+         (list :template-param name (list :xpath ir) required as-type tunnel-p
+               (declaration-as-plan as-type))))
       ;; §9.5 / §10.1: a param that is not REQUIRED and declares no
       ;; default has an implicit one — the empty sequence with an as=,
       ;; a zero-length string without. A required param has no default
@@ -13009,9 +13170,11 @@
       ;; XTDE0700 fires if the caller supplies nothing).
       ((and (not required) (%empty-binding-zero-length-string select as-type body))
        (list :template-param name (%empty-binding-zero-length-string select as-type body)
-             required as-type tunnel-p))
-      ((null body) (list :template-param name nil required as-type tunnel-p))
-      (t (list :template-param name (list :rtf body) required as-type tunnel-p)))))
+             required as-type tunnel-p (declaration-as-plan as-type)))
+      ((null body) (list :template-param name nil required as-type tunnel-p
+                         (declaration-as-plan as-type)))
+      (t (list :template-param name (list :rtf body) required as-type tunnel-p
+               (declaration-as-plan as-type))))))
 
 (defun split-leading-params (body)
   "Return two values: leading :template-param markers, and the rest
@@ -13524,13 +13687,12 @@
 
    Which type AS-TYPE (a canonical as= string) declares is asked of the
    as= side's one source of identity, %AS-ITEM-TYPE-IDENTITY, on the item
-   type PARSE-SEQUENCE-TYPE splits from its occurrence indicator — never
-   decided by its spelling (discipline guard 28)."
-  (let* ((parsed (and as-type (parse-sequence-type as-type)))
-         (item (car parsed))
-         (identity (and (eq (cdr parsed) :exactly-one)
-                        (consp item) (eq (car item) :name)
-                        (%as-item-type-identity (second item)))))
+   type the XPath parser read (the declaration's plan), with no occurrence
+   indicator — never decided by its spelling (discipline guard 28)."
+  (let* ((sequence-type (and as-type (as-plan-sequence-type (as-plan-for as-type))))
+         (name (and (null (third sequence-type))
+                    (atomic-item-type-name (second sequence-type))))
+         (identity (and name (%as-item-type-identity name))))
     (cond
       ((eq identity :boolean)
        (format nil "let $Q{~a}b := normalize-space(~a) return ~
@@ -13920,7 +14082,10 @@
       (cond ((null as-type) instr)
             (t (when select-s
                  (%check-static-as-type (second instr) as-type "XPTY0004" "xsl:sequence"))
-               (list :xsl-sequence-as as-type (list instr)))))))
+               ;; AS is the declaration's plan, not its string: the
+               ;; instruction's door, its one reader, converts by it with no
+               ;; lookup (internal record of 2026-12-16)
+               (list :xsl-sequence-as (declaration-as-plan as-type) (list instr)))))))
 
 (defun compile-xsl-select (elem)
   "xsl:select, spec:xslt-40#select-instruction “The xsl:select Instruction”, as the
@@ -14581,7 +14746,9 @@
                (compile-with-params elem)
                (let ((s (attr-value elem nil "with-params")))
                  (and s (compile-xpath s)))
-               (canonical-as-type (attr-value elem nil "as") elem)
+               ;; the as= PLAN, not its string: EVALUATE-RESULT-ITEMS, its
+               ;; one reader, converts by it with no lookup (internal record of 2026-12-16)
+               (declaration-as-plan (canonical-as-type (attr-value elem nil "as") elem))
                (element-in-scope-namespaces elem)
                (compiled-fallback-body elem)
                ;; XSLT 3.0 §10.4.2 @target-static-context: the target expression's static context is
@@ -15448,6 +15615,15 @@
         ((:comment :processing-instruction) nil)))
     (wrap-conditional-content (nreverse ops))))
 
+(defun with-param-ir (name source tunnel-p as)
+  "(NAME SOURCE TUNNEL-P AS [AS-PLAN]): one xsl:with-param's IR, with AS's
+   plan (DECLARATION-AS-PLAN) after it when it declares one, which the
+   with-param's door (RESOLVE-WITH-PARAMS and its siblings) converts by
+   (internal record of 2026-12-16); an undeclared one's IR is as it was."
+  (if as
+      (list name source tunnel-p as (declaration-as-plan as))
+      (list name source tunnel-p as)))
+
 (defun compile-with-params (elem)
   "Collect xsl:with-param children of ELEM into a list of
    `(name source tunnel-p as-type)` tuples. TUNNEL-P is T when the
@@ -15475,7 +15651,11 @@
                (body (compile-sequence-constructor child))
                ;; the boolean type: yes/true/1 (see COMPILE-TEMPLATE-PARAM)
                (tunnel-p (xsl-yes-p (attr-value child nil "tunnel")))
-               (as (or (attr-value child nil "as") (disqualified-binding-as child))))
+               ;; canonicalised once (internal record of 2026-12-16): until then up to three
+               ;; times here, and the text as written kept, so its plan was
+               ;; made at its first run-time use
+               (as (or (canonical-as-type (attr-value child nil "as") child)
+                       (disqualified-binding-as child))))
           ;; XTSE0670 — "It is a static error if two or more sibling
           ;; xsl:with-param elements have name attributes that represent
           ;; the same expanded QName." (iterate-013)
@@ -15494,16 +15674,16 @@
                ;; two conversions), refused now with XTTE0590 — the code
                ;; RESOLVE-WITH-PARAMS raises — when no value can convert.
                (%check-static-as-type
-                ir (canonical-as-type as child) "XTTE0590"
+                ir as "XTTE0590"
                 (format nil "xsl:with-param ~a" (cl-xml-vocabularies/eqname:name-string name)))
-               (push (list name (list :xpath ir) tunnel-p as) params)))
+               (push (with-param-ir name (list :xpath ir) tunnel-p as) params)))
             ;; §9.5: empty content with neither select nor as is the
             ;; zero-length string, not an empty temporary tree.
-            ((%empty-binding-zero-length-string select (canonical-as-type as child) body)
-             (push (list name (%empty-binding-zero-length-string select (canonical-as-type as child) body)
-                         tunnel-p as)
+            ((%empty-binding-zero-length-string select as body)
+             (push (with-param-ir name (%empty-binding-zero-length-string select as body)
+                                  tunnel-p as)
                    params))
-            (t (push (list name (cons :body body) tunnel-p as) params))))))
+            (t (push (with-param-ir name (cons :body body) tunnel-p as) params))))))
     (nreverse params)))
 
 (defun attr-avt (elem namespace-uri local-name)
@@ -15606,6 +15786,15 @@
     ;; the IR COMPILE-XPATH gives for `''`, written out
     (list :xpath '(:literal ""))))
 
+(defun variable-ir (name source as-type)
+  "(:variable NAME SOURCE AS-TYPE [AS-PLAN]): a local xsl:variable's IR,
+   with AS-TYPE's plan (DECLARATION-AS-PLAN) after it when it declares one,
+   which EXEC-VARIABLE hands its door (internal record of 2026-12-16); an undeclared one's IR is
+   as it was."
+  (if as-type
+      (list :variable name source as-type (declaration-as-plan as-type))
+      (list :variable name source as-type)))
+
 (defun compile-variable (elem)
   "xsl:variable name=NAME (select=EXPR | BODY) [as=TYPE].
 
@@ -15644,7 +15833,7 @@
          (%check-static-as-type
           ir as-type "XTTE0570"
           (format nil "xsl:variable ~a" (cl-xml-vocabularies/eqname:name-string name)))
-         (list :variable name (list :xpath ir) as-type)))
+         (variable-ir name (list :xpath ir) as-type)))
       ;; Body = single xsl:sequence select=... under as= → bind the raw
       ;; value, which is §9.3's `obtained by evaluating the sequence
       ;; constructor'. Without as= the body is a temporary tree like any
@@ -15660,15 +15849,15 @@
          (%check-static-as-type
           ir as-type "XTTE0570"
           (format nil "xsl:variable ~a (its xsl:sequence)" (cl-xml-vocabularies/eqname:name-string name)))
-         (list :variable name (list :xpath ir) as-type)))
+         (variable-ir name (list :xpath ir) as-type)))
       ;; §9.5: empty content, no select, no as — a zero-length string,
       ;; not the empty temporary tree the general rule would build.
       ((%empty-binding-zero-length-string select as-type body)
-       (list :variable name (%empty-binding-zero-length-string select as-type body) as-type))
+       (variable-ir name (%empty-binding-zero-length-string select as-type body) as-type))
       (t
-       (list :variable name
-             (list :rtf body (element-static-base-uri elem))
-             as-type)))))
+       (variable-ir name
+                    (list :rtf body (element-static-base-uri elem))
+                    as-type)))))
 
 (defun %lre-inherit-namespaces-p (elem)
   "An LRE's xsl:inherit-namespaces (XSLT 3.0 §11.1.2, default yes) as a

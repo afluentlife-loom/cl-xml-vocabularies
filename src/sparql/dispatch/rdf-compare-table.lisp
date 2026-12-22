@@ -506,6 +506,10 @@
     (t :greater)))
 
 (defun rdf--datetime-order (a b)
-  (cond ((cl-xml-vocabularies/datetime:datetime-equal-p a b) :equal)
-        ((cl-xml-vocabularies/datetime:datetime-less-p a b) :less)
+  "Two xs:dateTime, xs:date or xs:time values of one type on the timeline:
+   the XPath operators' instant (FN:INSTANT-EQUAL-P, FN:INSTANT-LESS-P), a
+   value without a timezone placed by the implicit timezone. Asked by `=' and
+   `<' (%RDF-COMPARE) and ORDER BY."
+  (cond ((cl-xml-vocabularies/fn:instant-equal-p a b) :equal)
+        ((cl-xml-vocabularies/fn:instant-less-p a b) :less)
         (t :greater)))

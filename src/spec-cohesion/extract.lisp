@@ -784,6 +784,19 @@
     ;; cites RFC 8785 §3.2.x and ECMA-262 §7.1.12.1, which read as F&O
     ;; 3.1's sections by inheritance until named here. Untracked: ABSTAIN.
     ("RFC 8785"        . :rfc-8785)
+    ;; the network stack's RFCs (internal record of 2026-12-17 S9, David #59), the 25 its
+    ;; citations.xml indexes hold, as src/net/ writes them: `RFC 9000 §17.2'.
+    ;; Untracked here (the stack's copies are in src/net/quic/specs/ and its
+    ;; CHECK-CITATIONS resolves each section there): they ABSTAIN on sections.
+    ("RFC 4055" . :rfc-4055) ("RFC 5280" . :rfc-5280) ("RFC 5758" . :rfc-5758)
+    ("RFC 5869" . :rfc-5869) ("RFC 6066" . :rfc-6066) ("RFC 7301" . :rfc-7301)
+    ("RFC 7515" . :rfc-7515) ("RFC 7518" . :rfc-7518) ("RFC 7519" . :rfc-7519)
+    ("RFC 7541" . :rfc-7541) ("RFC 8017" . :rfc-8017) ("RFC 8439" . :rfc-8439)
+    ("RFC 8446" . :rfc-8446) ("RFC 8448" . :rfc-8448) ("RFC 9000" . :rfc-9000)
+    ("RFC 9001" . :rfc-9001) ("RFC 9002" . :rfc-9002) ("RFC 9110" . :rfc-9110)
+    ("RFC 9113" . :rfc-9113) ("RFC 9114" . :rfc-9114) ("RFC 9204" . :rfc-9204)
+    ("RFC 9218" . :rfc-9218) ("RFC 9221" . :rfc-9221) ("RFC 9525" . :rfc-9525)
+    ("RFC 9651" . :rfc-9651)
     ("ECMA-262"        . :ecma-262)
     ("Canonical XML 1.1" . :c14n-11)
     ("XPath 3.1"       . :xpath-31)

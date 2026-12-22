@@ -893,6 +893,10 @@
 
 (defvar *type-symbols-populated* nil)
 
+(defvar *xsd-namespace-package* nil
+  "The namespace registry's package for the XSD namespace, once it has
+   answered; see XSD-NAMESPACE-PACKAGE.")
+
 (defun xsd-namespace-package ()
   "The package standing for the XSD namespace, or NIL if the namespace
    registry has not been loaded. Soft: see the load-order note above.
@@ -903,14 +907,26 @@
    them — `(find-package \"COM.AFLUENTLIFE.XS\")` finds nothing. Asking
    the namespace registry is better than either spelling, so try that
    first and fall back to the literal name when this system is loaded
-   without it."
-  (let ((reg (find-package "CL-XML-XMLNS")))
-    (or (and reg
-             (let ((f (find-symbol "FIND-NAMESPACE-PACKAGE" reg)))
-               (and f (fboundp f)
-                    (funcall f "http://www.w3.org/2001/XMLSchema"))))
-        ;; NECESSARY (internal record of 2026-11-19): the load-order fallback, for an image without the registry
-        (find-package "com.afluentlife.xs"))))
+   without it.
+
+   RESOLVED ONCE (2026-12-15). The registry's answer is kept in
+   *XSD-NAMESPACE-PACKAGE*: once a URI finds a package, REGISTER-NAMESPACE
+   refuses to re-point it (NAMESPACE-URI-CONFLICT) and adoption renames the
+   same package object, so the answer cannot change while the package
+   lives. A deleted package (no name) is asked again. The fallback is never
+   kept: the registry may load after it answered. Asked per call, this was
+   1.5% of an XSLT 3.0 slice's CPU."
+  (let ((kept *xsd-namespace-package*))
+    (if (and kept (package-name kept))
+        kept
+        (let ((reg (find-package "CL-XML-XMLNS")))
+          (or (and reg
+                   (let ((f (find-symbol "FIND-NAMESPACE-PACKAGE" reg)))
+                     (and f (fboundp f)
+                          (setf *xsd-namespace-package*
+                                (funcall f "http://www.w3.org/2001/XMLSchema")))))
+              ;; NECESSARY (internal record of 2026-11-19): the load-order fallback, for an image without the registry
+              (find-package "com.afluentlife.xs"))))))
 
 (defun populate-type-symbols ()
   "Hang each built-in's ATYPE off its name-symbol. Idempotent."

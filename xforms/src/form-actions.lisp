@@ -135,10 +135,16 @@
 (defun update-indexes-after-insert (fm inserted)
   "\"the repeat index must be updated to indicate the repeat item
    corresponding to the last node added by the insert\" (XForms 1.1 §9.3.3),
-   for each repeat whose collection gained one."
-  (loop for (repeat rctx items) in (runtime-repeats fm)
-        for last = (find-if (lambda (n) (member n inserted)) items :from-end t)
-        when last do (set-repeat-index fm repeat rctx (1+ (position last items)))))
+   for each repeat whose collection gained one. A node is added when it was
+   inserted or lies inside a node that was — a container inserted with its
+   items, as a submission's instance replacement does (§11.10: \"performed by
+   the insert action\"). A repeat the insert itself created, inside a new
+   item, is initialized (§9.3.3), not moved."
+  (flet ((added-p (n) (loop for a = n then (nav:parent-node a) while a thereis (member a inserted))))
+    (loop for (repeat rctx items) in (runtime-repeats fm)
+          for last = (and (notany (lambda (cell) (added-p (cdr cell))) rctx)
+                          (find-if #'added-p items :from-end t))
+          when last do (set-repeat-index fm repeat rctx (1+ (position last items))))))
 
 (defun update-indexes-after-delete (fm before)
   "XForms 1.1 §9.3.3's rules for each repeat BEFORE (RUNTIME-REPEATS taken

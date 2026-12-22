@@ -150,7 +150,6 @@
     ("compiler" "compile-xsl-number"             :enum-from-string "level= (single|multiple|any) at compile time.")
     ("compiler" "compile-xsl-sorts"              :enum-from-string "order=, data-type=, case-order= when not AVTs, at compile time.")
     ("instructions" "%resolve-one-sort-attributes" :enum-from-string "The same three sort attributes when they ARE AVTs — the run-time half.")
-    ("instructions" "as-item-type-plan"          :enum-from-string "An as= item type's atomic name to its keyword.")
     ("result-delivery" "output-encoding-keyword" :enum-from-string "An encoding name to its keyword.")
     ("builder" "%encoding-supported-p" :enum-from-string "An encoding name to its keyword, asked of babel and of SBCL's external formats (SESU0007).")
     ("json" "%serialization-params"              :enum-from-string "Serialization parameter values to keywords.")

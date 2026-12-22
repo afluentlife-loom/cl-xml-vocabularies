@@ -95,6 +95,24 @@
    behavioural cell. Counting the measurements is what makes it
    falsifiable.")
 
+(defun %ms-clock-reader ()
+  "A function of no arguments answering milliseconds: SB-UNIX:CLOCK-GETTIME on
+   CLOCK_MONOTONIC where the running Lisp has both (found by name: SBCL for
+   Windows has neither, and naming them stopped this file reading there),
+   else GET-INTERNAL-REAL-TIME. Never NIL — %NOW-MS keeps the answer in a
+   LOAD-TIME-VALUE and calls it, with no truth test of that value, which
+   CCL 1.14's COMPILE-FILE takes as true even when it is NIL (data/host-
+   differences.sexp ccl-load-time-value-nil-test; i462-g1's census)."
+  (let ((f (find-symbol "CLOCK-GETTIME" "SB-UNIX"))
+        (id (find-symbol "CLOCK-MONOTONIC" "SB-UNIX")))
+    (if (and f id (fboundp f) (boundp id))
+        (let ((gettime (fdefinition f)) (clock (symbol-value id)))
+          (lambda ()
+            (multiple-value-bind (sec nsec) (funcall gettime clock)
+              (+ (* sec 1000d0) (/ nsec 1d6)))))
+        (lambda ()
+          (/ (get-internal-real-time) (/ internal-time-units-per-second 1000d0))))))
+
 (defun %now-ms ()
   "Milliseconds on CLOCK_MONOTONIC, as a double, to the nanosecond the clock
    gives — what %MS reads (internal record of 2026-12-07, decision of 2026-12-07), as xt-speedo's TIMED
@@ -102,9 +120,17 @@
    reads that from a coarse clock, and on the x86-64 Linux machine (2026-12-07) all 200 of %MS's
    readings of a sub-millisecond thunk fell on its 4.009 ms grid (0.0 or
    about 4.0). Only :WALL-CLOCK hand comparisons read %MS; the verdict reads
-   instructions retired (*RATIO-METHOD*)."
-  (multiple-value-bind (sec nsec) (sb-unix:clock-gettime sb-unix:clock-monotonic)
-    (+ (* sec 1000d0) (/ nsec 1d6))))
+   instructions retired (*RATIO-METHOD*).
+
+   SBCL for Windows has no SB-UNIX:CLOCK-GETTIME, and naming it stopped this
+   file READING there — perf-ratchet, perf-ratchet-guard and live-includes
+   produced no result (internal record of 2026-12-15's windows-21). The clock is found by name,
+   once, at load; where it is absent GET-INTERNAL-REAL-TIME is read, which
+   on SBCL for Windows counts microseconds from QueryPerformanceCounter
+   (internal record of 2026-12-16). The choice is %MS-CLOCK-READER's, a function never NIL and
+   called without a truth test of it (CCL 1.14's LOAD-TIME-VALUE defect;
+   i462-g1)."
+  (funcall (the function (load-time-value (%ms-clock-reader) t))))
 
 (defun %ms (thunk &optional (repeats 5))
   "Best-of-REPEATS wall time in ms, each repeat started from a freshly
@@ -384,6 +410,13 @@
    margin), which is a change of WHERE the ratchet measures and David's
    call, not taken here.
 
+   TAKEN FOR as-items 2026-12-17 (internal record of 2026-12-17, David's #45): its band was the
+   widest (3.40% on the Apple M4 Max machine; on the Apple M5 Max machine the afl-shard image read 0.4241-0.4272
+   against fresh 0.4135-0.4178), so the gate reads it in a fresh child
+   (*PERF-RATCHET-IN-CHILD*, tools/verify-everything.lisp), where the Apple M5 Max machine read
+   0.4117-0.4138 from those same images. The other rows stay in the gate
+   image; their bands are inside 0.73% on the Apple M5 Max machine.
+
    Named 2026-10-15 (afl-sw S2) at the history's 1.15; set to 1.03 in S3.")
 
 (defparameter *xpath-cases*
@@ -576,7 +609,21 @@
     ;; reports as UNMEASURED for the whole row set — so lowering them is
     ;; what keeps the other seven rows watched.
     ("fn-string"   2.3219 "sum(for $i in 1 to 200000 return string-length(string($i)))")
-    ("fn-strings"  6.0536 "count(for $i in 1 to 200000 return upper-case(substring('abcdef', 2, 3)))")
+    ;; ▶▶ LOWERED 2026-12-16 (internal record of 2026-12-16, decision of 2026-12-01's procedure ON THE M5,
+    ;; not the Apple M4 Max machine): 6.0536 -> 5.1745, *HEADROOM* x the top of twenty M5
+    ;; readings at fd1dcd0c4 (5.0238). The row had fallen ~15% since its
+    ;; 2026-12-01 baseline and read 0.82 of this ceiling in every M4 gate.
+    ;; The M5 reads this row 0.45% above the Apple M4 Max machine in the gate's state, so the
+    ;; ceiling is that much looser than an M4 re-record would make it; the
+    ;; M4 batch (internal record of 2026-12-16 REPORT, Q1) replaces it.
+    ;; ▶▶ SET FROM THE M4 2026-12-16 (internal record of 2026-12-16's addendum, m5-pf3; decision
+    ;; 1181's procedure, now on the reference host): 5.1745 -> 5.1451,
+    ;; *HEADROOM* x the top of twenty M4 Max readings at aa8301a2f (4.9952,
+    ;; the afl-shard image; the fresh median 4.9787).
+    ;; ▶▶ LOWERED 2026-12-17 (internal record of 2026-12-16 Q3, decision of 2026-12-01's procedure on the
+    ;; M4): 5.1451 -> 5.1386, *HEADROOM* x the top of twenty M4 Max readings
+    ;; at 4911429f5 (4.9889, the afl-shard image; the fresh median 4.9782).
+    ("fn-strings"  5.1386 "count(for $i in 1 to 200000 return upper-case(substring('abcdef', 2, 3)))")
     ;; ▶ RE-BASELINED 2026-10-04 by the numeric-result-types census
     ;; (2.62 -> 3.11, ceiling 3.01 -> 3.58), this row alone. round(1.5) is
     ;; an xs:decimal by F&O 3.1 §4.4 ("if the type of $arg is an instance
@@ -667,7 +714,11 @@
   ;; *XPATH-CASES*; the notes in this table are the wall-clock history.
   ;; ▶▶ RE-RECORDED 2026-11-27, xslt-vars and xslt-params (decision of 2026-11-27,
   ;; internal record of 2026-11-27) — see the same note at the head of *XPATH-CASES*.
-  '(("xslt-vars"   2.7773
+  ;; ▶▶ LOWERED 2026-12-17 (internal record of 2026-12-16 Q3, decision of 2026-12-01's procedure on the
+  ;; M4), after internal record of 2026-12-16's integer `=' fast path: xslt-vars 2.7773 -> 2.1831
+  ;; (top of twenty M4 Max readings at 4911429f5, 2.1195, afl-shard),
+  ;; xslt-params 4.9161 -> 4.0913 (top 3.9721, bg-1); each *HEADROOM* x top.
+  '(("xslt-vars"   2.1831
      "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:output method='text'/><xsl:variable name='g' select='7'/><xsl:template match='/'><xsl:for-each select='1 to 100000'><xsl:variable name='v' select='. + $g'/><xsl:variable name='w' select='$v * 2'/><xsl:if test='$w mod 50000 = 0'><xsl:value-of select='$w'/></xsl:if></xsl:for-each></xsl:template></xsl:stylesheet>")
     ;; 2026-08-26 (task_c284669e): 30000 -> 150000 iterations, because
     ;; the case had NO RESOLUTION. It measured 19 ms against a 19 ms
@@ -687,7 +738,7 @@
     ;; times smaller and means nothing here. Gate readings run ~2-4%
     ;; hotter than standalone on this row's neighbours, so the
     ;; effective in-gate headroom is ~12% rather than the nominal 15%.
-    ("xslt-params" 4.9161
+    ("xslt-params" 4.0913
      ;; MANY CALLS, not deep recursion: the call-template depth limit
      ;; is 500, so a recursive case cannot run long enough to measure
      ;; (the first draft came in at 0.05 x calibration, i.e. 1 ms).
@@ -725,7 +776,18 @@
     ;; the 15% headroom the convention asks for and stops the flap.
     ;; *RATCHET-BASELINES* now records 1.47, so the NEXT drift is
     ;; measured from here rather than from a number a week stale.
-    ("as-calls" 1.2672
+    ;; ▶▶ LOWERED 2026-12-16 (internal record of 2026-12-16, decision of 2026-12-01's procedure ON THE M5,
+    ;; not the Apple M4 Max machine): 1.2672 -> 0.7492, *HEADROOM* x the top of twenty M5
+    ;; readings at fd1dcd0c4 (0.7274, the afl-shard image). plans 1144 and
+    ;; 1146 made the xsl:function loop ~42% cheaper (as= read once, its plan
+    ;; held by the declaration), so the old ceiling let a 75% regression
+    ;; through. The M5 reads this row 0.97% above the Apple M4 Max machine in the gate's
+    ;; state; the Apple M4 Max machine batch (internal record of 2026-12-16 REPORT, Q1) replaces it.
+    ;; ▶▶ SET FROM THE M4 2026-12-16 (internal record of 2026-12-16's addendum, m5-pf3; decision
+    ;; 1181's procedure, now on the reference host): 0.7492 -> 0.7406,
+    ;; *HEADROOM* x the top of twenty M4 Max readings at aa8301a2f (0.7190,
+    ;; the afl-shard image; the fresh median 0.7074).
+    ("as-calls" 0.7406
      "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:f='urn:f'><xsl:output method='text'/><xsl:function name='f:s' as='xs:string'><xsl:param name='i' as='xs:integer'/><xsl:value-of select='$i'/></xsl:function><xsl:template match='/'><xsl:value-of select='count(for $i in 1 to 30000 return f:s($i))'/></xsl:template></xsl:stylesheet>"))
   "(NAME CEILING STYLESHEET) — the XSLT side of the same paths: a
    per-iteration xsl:variable, xsl:param binding through
@@ -764,6 +826,18 @@
 (defun %all-cases ()
   "Every row, in run order: XPath, XSLT, then scan."
   (append *xpath-cases* *xslt-cases* *scan-cases*))
+
+(defun %selected-cases (only except)
+  "%ALL-CASES, in run order, limited to the rows named in ONLY (every row when
+   NIL) and without the rows named in EXCEPT: how RUN reads part of the table.
+   The gate splits the table in two this way (internal record of 2026-12-17): the per-item rows in
+   a fresh child image with :ONLY, the rest in its own image with :EXCEPT, one
+   list of names for both (*PERF-RATCHET-IN-CHILD*, tools/verify-everything.lisp)."
+  (remove-if-not (lambda (case)
+                   (let ((name (first case)))
+                     (and (or (null only) (member name only :test #'string=))
+                          (not (member name except :test #'string=)))))
+                 (%all-cases)))
 
 (defun %case-reading (case evaluate make-env)
   "%READING for one row of any kind, or 0 when its engine half is not
@@ -935,16 +1009,40 @@
   ;; readings; readings at ~/play/cl-xml-vocabularies/.state/r1167/readings1415/),
   ;; each the worst over every image state. Before: 1.3582 1.6368 2.7927
   ;; 2.5308 1.4116.
-  '(("as-calls"      1.2303 "2026-12-05")
+  ;; ▶▶ RE-RECORDED 2026-12-16, TWO ROWS (internal record of 2026-12-16; David "as recommended",
+  ;; the standing rule of decision of 2026-12-01, lowering only): as-calls and
+  ;; fn-strings at fd1dcd0c4, each the top of twenty readings rounded up —
+  ;; BUT ON THE M5 MAX, NOT THE REFERENCE HOST (this worker does not reach the
+  ;; M4; readings at ~/play/cl-xml-vocabularies/.state/m5-pf2/m5-readings/).
+  ;; The M5 reads every row 0.3-1.5% ABOVE the Apple M4 Max machine in the gate's state
+  ;; (internal record of 2026-12-16 H5, refuted), so these two are that much looser than an M4
+  ;; re-record would make them, and cannot redden an M4 gate. plans 1144 and
+  ;; 1146 made as-calls ~42% cheaper; fn-strings had fallen ~15% since
+  ;; 2026-12-01. Before: 1.2303 5.8773. as-items is NOT re-based (internal record of 2026-12-16:
+  ;; its gate-state band is wider than *HEADROOM* is sized for).
+  ;; ▶▶ RE-RECORDED THE SAME DAY ON THE REFERENCE HOST (internal record of 2026-12-16's addendum,
+  ;; m5-pf3; the standing rule of decision of 2026-12-01, lowering only): as-calls and
+  ;; fn-strings at aa8301a2f (i461) ON THE M4 MAX, twenty readings by
+  ;; internal record of 2026-12-16's m4-batch.sh (readings at
+  ;; ~/play/cl-xml-vocabularies/.state/m5-pf2/m4-readings/), each the top
+  ;; rounded up — the afl-shard image both times. They replace the Apple M5 Max machine figures
+  ;; above. Before: 0.7274 5.0238. as-items still NOT re-based: its M4 band
+  ;; is 3.40%, wider than its headroom (David's question, #45).
+  ;; ▶▶ 2026-12-17 (internal record of 2026-12-16 Q3, decision of 2026-12-01, lowering only): fn-strings,
+  ;; xslt-vars and xslt-params at 4911429f5 (i463, the integer `=' fast
+  ;; path) ON THE M4 MAX, twenty readings by m4-batch.sh (readings at
+  ;; ~/play/cl-xml-vocabularies/.state/orchestrator/m4-readings-4911429f5/),
+  ;; each the top over every image. Before: 4.9952 2.6964 4.7729.
+  '(("as-calls"      0.7190 "2026-12-16")
     ("as-items"      0.4096 "2026-12-01")
-    ("xslt-params"   4.7729 "2026-12-01")
+    ("xslt-params"   3.9721 "2026-12-17")
     ("var-for"       1.5977 "2026-12-05")
     ("var-let-for"   2.7095 "2026-12-05")
     ("format-number" 2.5189 "2026-12-01")
     ("fn-string"     2.2543 "2026-12-05")
-    ("fn-strings"    5.8773 "2026-12-01")
+    ("fn-strings"    4.9889 "2026-12-17")
     ("fn-numeric"    2.5008 "2026-12-01")
-    ("xslt-vars"     2.6964 "2026-12-01")
+    ("xslt-vars"     2.1195 "2026-12-17")
     ("scan-tags"     1.2096 "2026-12-05"))
   "(NAME BASELINE WHEN) — the ratio each ceiling was sized against, and
    the day it was measured. Under :INSTRUCTIONS since 2026-10-15: the top
@@ -1269,8 +1367,14 @@
           *ratio-method*)
   (values 0 0 :uncounted 0 0))
 
-(defun run (&key (verbose t))
+(defun run (&key (verbose t) only except)
   "Returns (values PASS FAIL REASON RAW-PASS RAW-FAIL).
+
+   ONLY and EXCEPT, lists of row names, limit the run to part of the table
+   (%SELECTED-CASES); both NIL, every row. The gate reads the per-item rows in
+   a fresh child with :ONLY and the rest here with :EXCEPT (internal record of 2026-12-17). Each
+   part is a run of its own: its own calibration, its own contention and
+   demotion checks, its own REASON.
 
    PASS/FAIL are the GATE-FACING pair and are what every caller that
    wants a verdict should read; the three after them are for a caller
@@ -1358,7 +1462,7 @@
             ((null foreign-cpu)
              (format t "~&  perf-ratchet: could not check for a concurrent gate (no `ps`?) -- ~
                         a REGRESSION below could be contention this instrument cannot see~%"))))
-        (dolist (case (%all-cases))
+        (dolist (case (%selected-cases only except))
           (destructuring-bind (name ceiling expr) (%on-this-host case factors)
             (declare (ignorable expr))
             (let* ((ms (or (%case-reading case evaluate make-env) 0))

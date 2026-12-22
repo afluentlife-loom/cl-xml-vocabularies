@@ -74,6 +74,7 @@
    #:*default-implicit-timezone-minutes*
    #:get-implicit-timezone-minutes
    #:datetime-to-seconds-with-implicit-tz
+   #:instant-pair-p #:instant-equal-p #:instant-less-p
    #:xpath-runtime-current-datetime
    #:xpath-runtime-xslt-current-node
    #:xpath-runtime-xslt-stylesheet
@@ -159,4 +160,14 @@
    #:babel-encoding-for-name
    ;; EXPath Binary 4.0's bin:infer-encoding judgment, shared with EXPath
    ;; File 4.0's read-text; and XML's Char test (intel-e40 X2, 2026-10-24)
-   #:infer-octets-encoding #:xml-char-code-p))
+   #:infer-octets-encoding #:xml-char-code-p
+   ;; the widest a date/time picture's width modifier may ask for, a host's
+   ;; cell (format-datetime.lisp; past it err:XPDY0130)
+   #:*picture-width-limit*
+   ;; the longest regular expression and the most capturing groups the
+   ;; regex library is handed, a host's cells (regex.lisp, internal record of 2026-12-17; past
+   ;; either err:XPDY0130)
+   #:*regex-pattern-length-limit* #:*regex-capture-group-limit*
+   ;; the host's one opt-in for code and documents it does not trust
+   ;; (uri-schemes.lisp, internal record of 2026-12-15): every untrusted-input cell bound
+   #:call-with-transform-untrusted-profile #:with-transform-untrusted-profile))

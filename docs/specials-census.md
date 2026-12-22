@@ -11,19 +11,19 @@ GENERATED FILE — do not hand-edit. Regenerate with, from the project root:
 
 Every `defvar` / `defparameter` in `src/eval/` and `src/xslt/` and `src/fn/` and `src/dom/` and `src/xquery/` and `src/xquery-update/` and `src/parser/`, with every top-level form that mentions it and a class; every eval-time `*special*` also carries a ROLE, the compiler's judgment, declared in `tools/specials-census.lisp` (`*roles*`) and held closed by the gate's `specials-census` suite. See that file's header for what the classes and roles mean and what a mention is.
 
-With them, the 19 specials defined in other directories that those directories mention (`*named-specials*`, held closed by the same suite): `src/coercion-kernel/convert.lisp` `*language-version*`; `src/collation/compare.lisp` `*default-collation*`, `*relative-collation-base*`; `src/protocol/sequences.lisp` `*materialize-limit*`; `src/text/heddle-unicode.lisp` `*pattern-memo-clearer*`; `src/unicode/unicode-database.lisp` `*unicode-version*`; `src/types/registry.lisp` `*ebv-node-predicate*`, `*ebv-sequence-view*`, `*schema-type-labeller*`; `src/vocab/eqname.lisp` `*no-namespace-package*`; `src/vocab/error-kind.lisp` `*code-condition-class-finder*`; `src/xdm-map/hamt.lisp` `*map-key-test*`; `src/xsd/instance-validator.lisp` `*annotating-vocabularies*`, `*element-value-constraint-hook*`, `*type-alternative-test-fn*`, `*assertion-test-fn*`, `*annotate-not-known-elements*`; `src/xsd/registry.lisp` `*builtin-registry*`; `src/xsd/symbol-walker.lisp` `*vocabulary-scope*`.
+With them, the 21 specials defined in other directories that those directories mention (`*named-specials*`, held closed by the same suite): `src/coercion-kernel/convert.lisp` `*language-version*`; `src/collation/compare.lisp` `*default-collation*`, `*relative-collation-base*`; `src/protocol/sequences.lisp` `*materialize-limit*`; `src/text/heddle-unicode.lisp` `*pattern-memo-clearer*`; `src/unicode/unicode-database.lisp` `*unicode-version*`; `src/types/registry.lisp` `*ebv-node-predicate*`, `*ebv-sequence-view*`, `*schema-type-labeller*`; `src/vocab/eqname.lisp` `*no-namespace-package*`; `src/vocab/error-kind.lisp` `*code-condition-class-finder*`; `src/xdm-map/hamt.lisp` `*map-key-test*`, `*map-key-canonical*`; `src/xsd/instance-validator.lisp` `*annotating-vocabularies*`, `*element-value-constraint-hook*`, `*type-alternative-test-fn*`, `*assertion-test-fn*`, `*annotate-not-known-elements*`; `src/xsd/registry.lisp` `*builtin-registry*`; `src/xsd/symbol-walker.lisp` `*vocabulary-scope*`; `src/xnum/xnum.lisp` `*numeric-digit-limit*`.
 
 ## Summary
 
 | class | count |
 |---|---|
-| eval-time | 422 |
+| eval-time | 438 |
 | compile-time | 61 |
 | analysis | 27 |
-| memo | 46 |
-| declared-constant | 276 |
+| memo | 45 |
+| declared-constant | 277 |
 | unmentioned | 1 |
-| **total** | **833** |
+| **total** | **849** |
 
 Classification lists: analysis files `streamability`, `stream-type`, `static-type`, `stream-usages-derived`; compile-time files `compiler`, `vocabulary`, `attribute-models`, `static-exclusion`, `validate`, `sort-notes`, `ir`, `ir-manifest`, `fn-signatures-derived`, `b2-arith-derived`.
 
@@ -33,27 +33,27 @@ Classification lists: analysis files `streamability`, `stream-type`, `static-typ
 |---|---|---|
 | context-field | 111 | `*adaptive-omit-declaration*`, `*as-conversion-code*`, `*bc-v1-by-declared-type*`, `*boundary-space-preserve*`, `*builtin-with-params*`, `*cdata-text*`, `*cl-qualified-names*`, `*clear-group-at-entry*`, `*construction-mode*`, `*construction-strips-annotations*`, `*copy-element-default-text*`, `*copy-landing*`, `*copy-namespaces*`, `*copy-namespaces-mode*`, `*copy-strips-annotations*`, `*csv-function*`, `*current-component*`, `*current-datetime-pin*`, `*current-instruction*`, `*current-output-uri*`, `*decimal-formats-registry*`, `*deep-equal-collation-strength*`, `*deep-equal-options*`, `*deep-equal-pending*`, `*default-collation*`, `*default-element-namespace*`, `*default-function-namespace*`, `*default-order-empty*`, `*df-internal-frame*`, `*df-standalone*`, `*disable-output-escaping*`, `*displaced-current-value*`, `*document-content*`, `*dtd-id-declarations-sink*`, `*dtd-model*`, `*dtd-validation-sink*`, `*edit-set*`, `*element-namespace-fixed*`, `*element-value-constraint-hook*`, `*enclosing-namespace-declarations*`, `*environment*`, `*final-output-sink*`, `*for-expression-name*`, `*furthest*`, `*furthest-expecting*`, `*generate-prefix*`, `*grammar*`, `*html5-whatwg-corrections*`, `*implicit-namespace-bindings*`, `*in-engine-scope*`, `*in-scope-schema-vocabularies*`, `*in-static-expression*`, `*item-separator*`, `*item-separator-sink*`, `*json-canonical*`, `*json-character-map*`, `*json-duplicates*`, `*json-escape-mode*`, `*json-escape-solidus*`, `*json-fallback-fn*`, `*json-normalization*`, `*json-null*`, `*json-number-format*`, `*json-repertoire*`, `*json-to-xml-duplicates*`, `*language-version*`, `*lazy-function-locals*`, `*ledger*`, `*length*`, `*lexical*`, `*matching-item*`, `*message-namespace-role*`, `*meter*`, `*module-namespaces*`, `*output-xml-version*`, `*pattern-productions*`, `*pending-update-list*`, `*reader-namespaces*`, `*reading-library-file*`, `*reading-profile*`, `*record-type-origin*`, `*revalidation-mode*`, `*scan-decoded-limit*`, `*scan-standalone*`, `*scan-xml-version*`, `*schema-role-scope*`, `*sink*`, `*source*`, `*static-namespace-bindings*`, `*stream-precomputed*`, `*stream-tap-event*`, `*stream-tap-pending*`, `*stream-usage*`, `*streamed-trust*`, `*stylesheet-namespace-nodes*`, `*supplied-value-type-error*`, `*template-call-depth*`, `*template-rule-supplied-params*`, `*temporary-output-state*`, `*try-scope*`, `*undeclared-entities-resolved*`, `*unicode-version*`, `*update-attribute-names*`, `*user-functions*`, `*xpath-1.0-compat*`, `*xpath-runtime*`, `*xqxuf-declared*`, `*xsl-function-depth*`, `*xsl-tail-call-sites*`, `*xslt-current-context*`, `*xslt-functions-visible*` |
 | transform-state | 53 | `*annotate-not-known-elements*`, `*annotating-vocabularies*`, `*base-output-uri*`, `*conformance-collector*`, `*constructed-document-p*`, `*cycle-exempt-globals*`, `*defer-global-errors*`, `*dispatch-frames*`, `*document-base-uris*`, `*document-creation-counter*`, `*document-unparsed-entities*`, `*document-uris*`, `*documents-by-uri*`, `*edit-histories*`, `*fxml-tree-creation-orders*`, `*generate-id-documents*`, `*globals-in-progress*`, `*host-guard*`, `*initial-selection-accumulators*`, `*installed-record-types*`, `*instruction-read-documents*`, `*keys-in-flight*`, `*merge-document-accumulators*`, `*module-context-decls*`, `*module-force-queue*`, `*module-instances*`, `*mounted-documents*`, `*non-inheriting-elements*`, `*packages-evaluating-globals*`, `*pending-atomic*`, `*principal-output-spec-override*`, `*principal-uri-claim*`, `*query-schema-registry*`, `*read-borrows*`, `*readings-decided*`, `*result-output-specs*`, `*retrieved-documents*`, `*revalidation-marks*`, `*slice-entity-bases*`, `*snapshot-origins*`, `*source-document-preprocess*`, `*source-document-scope*`, `*stream-has-children*`, `*stream-snapshots*`, `*stylesheet-namespace-scope*`, `*suppress-indentation-case-warned*`, `*synthesised-ns-counter*`, `*top-level-item-seen*`, `*transformation-schemas*`, `*variable-evaluation-errors*`, `*vocabulary-scope*`, `*written-result-uris*`, `*xslt-global-vars*` |
-| configuration | 59 | `*arithmetic-strict-mode*`, `*available-collections*`, `*compile-xpath-ir*`, `*configured-schemas*`, `*conformance-location*`, `*default-implicit-timezone-minutes*`, `*default-language*`, `*default-output-version*`, `*document-empty-base-resolves-nothing*`, `*document-failures-ignored*`, `*dtd-expansion-limit*`, `*dynamic-evaluation-enabled*`, `*edit-history-window*`, `*element-only-paths*`, `*engine-refusal-door*`, `*environment-variables*`, `*evaluation-quota*`, `*extension-elements-withheld*`, `*external-trust-door*`, `*fixed-current-datetime*`, `*fixed-current-value-p*`, `*function-available-xslt10-set*`, `*host-hard-line*`, `*host-language-id-rule*`, `*host-refuse-line*`, `*html-uri-escape-space*`, `*in-memory-tree-byte-limit*`, `*in-memory-tree-record-limit*`, `*internal-size-contract-policy*`, `*interpreter*`, `*materialize-limit*`, `*module-locations*`, `*octet-input-enabled*`, `*recursion-stack-reserve*`, `*safety*`, `*static-error-policy*`, `*stream-execution*`, `*stream-extensions*`, `*stream-producer-timeout*`, `*stream-queue-capacity*`, `*stream-window-octets*`, `*strict-readings*`, `*string-value-arguments-enabled*`, `*template-call-max-depth*`, `*timezone-database-override*`, `*trust-environment*`, `*trust-expath-file*`, `*trust-external*`, `*trust-local-files*`, `*tz-localtime-file*`, `*undeclared-entities*`, `*uri-resource-overrides*`, `*warn-on-non-xsd-typed-operand*`, `*xml-character-version*`, `*xsl-assertions-enabled*`, `*xsl-function-max-depth*`, `*xslt-host-language-version*`, `*xslt-processor-version*`, `*xslt10-host-forwards-compatible*` |
-| extension-seam | 69 | `*accumulator-hook*`, `*analyze-string-result-annotator*`, `*annotation-content-variety-hook*`, `*annotation-id-kind-hook*`, `*annotation-value-parser*`, `*assertion-test-fn*`, `*attribute-id-kind-fn*`, `*change-recorder*`, `*civil-timezone-resolver*`, `*code-condition-class-finder*`, `*declaration-annotation-readers*`, `*declared-function-providers*`, `*default-attribute-materializer*`, `*document-validation-hook*`, `*dtd-mark-hook*`, `*dynamic-evaluation-reader*`, `*ebv-node-predicate*`, `*ebv-sequence-view*`, `*evaluator-loaded-p*`, `*extension-elements*`, `*extension-function-providers*`, `*external-variable-value*`, `*function-invoke-hook*`, `*function-item-scope*`, `*function-libraries*`, `*function-lookup-hook*`, `*grammar-extensions*`, `*html-parser*`, `*inline-function-static-context*`, `*ir-extension-forms*`, `*json-to-xml-validator*`, `*kind-test-annotation-derives-from-p*`, `*literal-predicates*`, `*loaded-extensions*`, `*map-key-test*`, `*map-or-array-caller*`, `*module-default-settings*`, `*named-function-lookup*`, `*node-atomizer*`, `*option-value-converter*`, `*partial-argument-hook*`, `*processor-version-reader*`, `*prolog-declaration-readers*`, `*query-extensions*`, `*record-field-converter*`, `*relative-collation-base*`, `*result-delivery-schemes*`, `*safety-reader*`, `*schema-declaration-type-fn*`, `*schema-type-finder*`, `*schema-type-labeller*`, `*serialize-hook*`, `*setter-emitters*`, `*setter-readers*`, `*sourced-document-validator*`, `*stream-source-resolver*`, `*substitution-group-heads-fn*`, `*text-fragment-interpreters*`, `*type-alternative-test-fn*`, `*uri-scheme-handlers*`, `*xinclude-hook*`, `*xpath-1.0-compat-reader*`, `*xsd-validation-hook*`, `*xsl-dynamic-function-filter*`, `*xsl-message-sink*`, `*xsl-original-resolver*`, `*xsl-warning-sink*`, `*xslt-40-function-use-hook*`, `*xslt-only-functions*` |
+| configuration | 67 | `*arithmetic-strict-mode*`, `*available-collections*`, `*compile-xpath-ir*`, `*configured-schemas*`, `*conformance-location*`, `*default-implicit-timezone-minutes*`, `*default-language*`, `*default-output-version*`, `*document-depth-limit*`, `*document-empty-base-resolves-nothing*`, `*document-failures-ignored*`, `*document-new-name-limit*`, `*document-new-namespace-limit*`, `*dtd-expansion-limit*`, `*dynamic-evaluation-enabled*`, `*edit-history-window*`, `*element-only-paths*`, `*engine-refusal-door*`, `*environment-variables*`, `*evaluation-quota*`, `*extension-elements-withheld*`, `*external-trust-door*`, `*fixed-current-datetime*`, `*fixed-current-value-p*`, `*function-available-xslt10-set*`, `*host-hard-line*`, `*host-language-id-rule*`, `*host-refuse-line*`, `*html-uri-escape-space*`, `*in-memory-tree-byte-limit*`, `*in-memory-tree-record-limit*`, `*internal-size-contract-policy*`, `*interpreter*`, `*materialize-limit*`, `*module-locations*`, `*numeric-digit-limit*`, `*octet-input-enabled*`, `*picture-width-limit*`, `*recursion-stack-reserve*`, `*regex-capture-group-limit*`, `*regex-pattern-length-limit*`, `*safety*`, `*static-error-policy*`, `*stream-execution*`, `*stream-extensions*`, `*stream-producer-timeout*`, `*stream-queue-capacity*`, `*stream-window-octets*`, `*strict-readings*`, `*string-value-arguments-enabled*`, `*template-call-max-depth*`, `*timezone-database-override*`, `*timezone-pack-directory*`, `*trust-environment*`, `*trust-expath-file*`, `*trust-external*`, `*trust-local-files*`, `*tz-localtime-file*`, `*undeclared-entities*`, `*uri-resource-overrides*`, `*warn-on-non-xsd-typed-operand*`, `*xml-character-version*`, `*xsl-assertions-enabled*`, `*xsl-function-max-depth*`, `*xslt-host-language-version*`, `*xslt-processor-version*`, `*xslt10-host-forwards-compatible*` |
+| extension-seam | 71 | `*accumulator-hook*`, `*analyze-string-result-annotator*`, `*annotation-content-variety-hook*`, `*annotation-id-kind-hook*`, `*annotation-value-parser*`, `*assertion-test-fn*`, `*attribute-id-kind-fn*`, `*change-recorder*`, `*civil-timezone-resolver*`, `*code-condition-class-finder*`, `*declaration-annotation-readers*`, `*declared-function-providers*`, `*default-attribute-materializer*`, `*document-validation-hook*`, `*dtd-mark-hook*`, `*dynamic-evaluation-reader*`, `*ebv-node-predicate*`, `*ebv-sequence-view*`, `*evaluator-loaded-p*`, `*extension-elements*`, `*extension-function-providers*`, `*external-variable-value*`, `*function-invoke-hook*`, `*function-item-scope*`, `*function-libraries*`, `*function-lookup-hook*`, `*grammar-extensions*`, `*html-parser*`, `*inline-function-static-context*`, `*ir-extension-forms*`, `*json-to-xml-validator*`, `*kind-test-annotation-derives-from-p*`, `*literal-predicates*`, `*loaded-extensions*`, `*map-key-canonical*`, `*map-key-test*`, `*map-or-array-caller*`, `*module-default-settings*`, `*named-function-lookup*`, `*node-atomizer*`, `*option-value-converter*`, `*partial-argument-hook*`, `*processor-version-reader*`, `*profile-closed-cells*`, `*prolog-declaration-readers*`, `*query-extensions*`, `*record-field-converter*`, `*relative-collation-base*`, `*result-delivery-schemes*`, `*safety-reader*`, `*schema-declaration-type-fn*`, `*schema-type-finder*`, `*schema-type-labeller*`, `*serialize-hook*`, `*setter-emitters*`, `*setter-readers*`, `*sourced-document-validator*`, `*stream-source-resolver*`, `*substitution-group-heads-fn*`, `*text-fragment-interpreters*`, `*type-alternative-test-fn*`, `*uri-scheme-handlers*`, `*xinclude-hook*`, `*xpath-1.0-compat-reader*`, `*xsd-validation-hook*`, `*xsl-dynamic-function-filter*`, `*xsl-message-sink*`, `*xsl-original-resolver*`, `*xsl-warning-sink*`, `*xslt-40-function-use-hook*`, `*xslt-only-functions*` |
 | debug-hook | 5 | `*discharge-log*`, `*document-order-index-builds*`, `*focus-observer*`, `*stream-degrades*`, `*stream-door-counts*` |
 | analysis-state | 12 | `*dynamic-function-reference*`, `*static-argument-check-suppressed*`, `*static-default-function-prefix*`, `*stream-current-group*`, `*stream-inlining*`, `*stream-kernel-head-extra*`, `*stream-normalize-stamps*`, `*stream-type-declines*`, `*stream-under-higher-order*`, `*stream-user-function-rule*`, `*stream-user-function-rule-hook*`, `*stream-user-functions*` |
-| compile-time-only | 4 | `*abbreviated-document-node-axis*`, `*compile-element*`, `*pattern-irs*`, `*static-stylesheet-document*` |
+| compile-time-only | 7 | `*abbreviated-document-node-axis*`, `*compile-element*`, `*extended-lists*`, `*pattern-irs*`, `*static-stylesheet-document*`, `*union-node-test-members*`, `*union-node-test-steps*` |
 | registration | 1 | `*reading-switches*` |
 | declared-table | 79 | `*actions*`, `*adopted-40-productions*`, `*adopted-xpath-40-productions*`, `*anchor-graph*`, `*array-arg-conventions*`, `*binary-operator-levels*`, `*builtin-allocations*`, `*builtin-item-signatures*`, `*builtin-registry*`, `*charclasses*`, `*clauses*`, `*conformance-causes*`, `*constructor-emitters*`, `*core-flwor-emitter*`, `*default-decimal-format*`, `*derived-fn-options-40*`, `*derived-fn-records-40*`, `*derived-fn-signatures*`, `*derived-fn-signatures-40*`, `*emitters*`, `*engine-fn-arg-conventions*`, `*engine-scope-specials*`, `*findings*`, `*fn-arg-conventions*`, `*fn-signatures*`, `*fn-variadic-signatures*`, `*function-optional-defaults*`, `*globals-in-own-scope*`, `*grammar-notes*`, `*grammar-prose*`, `*grammar-xpath-31*`, `*grammar-xpath-40*`, `*html-boolean-attributes*`, `*html-boolean-global-attributes*`, `*html-empty-content-model-names*`, `*html-formatted-element-names*`, `*html-inline-element-names*`, `*html-raw-text-element-names*`, `*html-uri-attribute-names*`, `*html-void-element-names*`, `*iri-to-uri-safe-punctuation*`, `*map-arg-conventions*`, `*math-arg-conventions*`, `*no-namespace-package*`, `*note-implementations*`, `*number-format-zero-pairings*`, `*octet-input-functions*`, `*operator-preceding-tokens*`, `*overrides*`, `*pd-empty-cards*`, `*pd-empty-eq-table*`, `*pd-empty-eql-table*`, `*pd-empty-equal-table*`, `*pd-empty-type-names*`, `*placeholder-hole*`, `*plural-rules*`, `*printers*`, `*production-order*`, `*productions*`, `*productions-40*`, `*productions-xpath-31*`, `*productions-xpath-40*`, `*prose-order*`, `*rbnf-locales*`, `*rbnf-rule-set-order*`, `*reserved-function-names*`, `*reserved-function-names-40*`, `*spec-rules*`, `*static-global-sources*`, `*terminal-classes*`, `*terminal-classes-40*`, `*unreserved-name-keywords-40*`, `*xmlns-package*`, `*xpath-axis-keywords*`, `*xsd-type-predicates*`, `*xslt-coercion-host*`, `*xslt-element-names*`, `*xslt-fn-signatures*`, `*xslt-instruction-names*` |
-| memo | 29 | `*admitted-documents*`, `*builtin-record-entries*`, `*builtin-record-references*`, `*compiled-ir-front*`, `*derived-table-prefixes*`, `*document-order-index*`, `*document-variants*`, `*dtd-valid-documents*`, `*empty-binds-default-positions*`, `*fn-40-only-symbols*`, `*fn-40-only-table*`, `*fn-40-return-types*`, `*fn-signature-index*`, `*fn-signature-index-40*`, `*foreign-origins*`, `*interned-variables-last*`, `*key-index-representatives*`, `*namespace-nodes*`, `*number-symbols*`, `*sequence-vector-last*`, `*stream-focus-bodies*`, `*stream-group-map-ctors*`, `*stream-group-plans*`, `*stream-kernel-plans*`, `*stream-snapshot-irs*`, `*xdm-empty-scope*`, `*xsd-validated-documents*`, `*xslt-40-declared-versions*`, `*xslt-40-functions-reported*` |
+| memo | 32 | `*admitted-documents*`, `*as-plan-recent*`, `*as-plan-recent-next*`, `*builtin-record-entries*`, `*builtin-record-references*`, `*cast-target-family-table*`, `*compiled-ir-front*`, `*derived-table-prefixes*`, `*document-order-index*`, `*document-variants*`, `*dtd-valid-documents*`, `*empty-binds-default-positions*`, `*fn-40-only-symbols*`, `*fn-40-only-table*`, `*fn-40-return-types*`, `*fn-signature-index*`, `*fn-signature-index-40*`, `*foreign-origins*`, `*interned-variables-last*`, `*key-index-representatives*`, `*namespace-nodes*`, `*number-symbols*`, `*sequence-vector-last*`, `*stream-focus-bodies*`, `*stream-group-map-ctors*`, `*stream-group-plans*`, `*stream-kernel-plans*`, `*stream-snapshot-irs*`, `*xdm-empty-scope*`, `*xsd-validated-documents*`, `*xslt-40-declared-versions*`, `*xslt-40-functions-reported*` |
 | **unroled** | **0** |  |
 
 The `context-field` row is the implicit context a compiled stylesheet must pass explicitly, beside the 16 slots of `xpath-runtime`.
 
 ## The engine scope (`with-engine-scope`)
 
-The 100 eval-time specials a run writes to their GLOBAL value — nothing binds them anywhere, and a definition sets them (`setf-global`) or writes into their value (`mutated-global`) — and the judgment `*engine-scope*` in `tools/specials-census.lisp` makes of each (internal record of 2026-11-19): `fresh`, bound to a fresh value at the outermost engine entry by `with-engine-scope` (`src/dom/engine-scope.lisp`), or SHARED for the reason named — `registration` (written at load, read by every request), `memo` (contents a function of the key), `object-keyed` (a property of an object that outlives the call), `compile-to-run` (filed by a compile, read by a later transform), `caller-owned` (bound by the caller, read after the call), `identity-allocator` (the creation counter tree order comes from). The suite holds the list closed and the `fresh` rows equal to the macro's table.
+The 102 eval-time specials a run writes to their GLOBAL value — nothing binds them anywhere, and a definition sets them (`setf-global`) or writes into their value (`mutated-global`) — and the judgment `*engine-scope*` in `tools/specials-census.lisp` makes of each (internal record of 2026-11-19): `fresh`, bound to a fresh value at the outermost engine entry by `with-engine-scope` (`src/dom/engine-scope.lisp`), or SHARED for the reason named — `registration` (written at load, read by every request), `memo` (contents a function of the key), `object-keyed` (a property of an object that outlives the call), `compile-to-run` (filed by a compile, read by a later transform), `caller-owned` (bound by the caller, read after the call), `identity-allocator` (the creation counter tree order comes from). The suite holds the list closed and the `fresh` rows equal to the macro's table.
 
 | judgment | count |
 |---|---|
 | fresh | 5 |
 | registration | 44 |
-| memo | 22 |
+| memo | 24 |
 | object-keyed | 18 |
 | compile-to-run | 5 |
 | caller-owned | 5 |
@@ -66,8 +66,10 @@ The 100 eval-time specials a run writes to their GLOBAL value — nothing binds 
 | `*adopted-40-productions*` | mutated-global | registration |
 | `*adopted-xpath-40-productions*` | mutated-global | registration |
 | `*anchor-graph*` | mutated-global | registration |
+| `*as-plan-recent-next*` | setf-global | memo |
 | `*builtin-item-signatures*` | mutated-global | memo |
 | `*builtin-record-entries*` | setf-global | memo |
+| `*cast-target-family-table*` | setf-global | memo |
 | `*charclasses*` | mutated-global | memo |
 | `*clauses*` | mutated-global | registration |
 | `*constructed-document-p*` | mutated-global | object-keyed |
@@ -193,7 +195,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*deep-equal-options*` | context-field | 13 | 1 | 0 | 1: src/fn | 7 (13) |
 | `*deep-equal-pending*` | context-field | 1 | 2 | 0 | 1: src/fn | — |
 | `*default-collation*` | context-field | 3 | 8 | 0 | 4: src/eval, src/fn, src/xquery, src/xslt | 1 (1) |
-| `*default-element-namespace*` | context-field | 30 | 15 | 0 | 4: src/dom, src/eval, src/xquery, src/xslt | 7 (15) |
+| `*default-element-namespace*` | context-field | 30 | 15 | 0 | 4: src/dom, src/eval, src/xquery, src/xslt | 8 (15) |
 | `*default-function-namespace*` | context-field | 2 | 3 | 0 | 1: src/xquery | 5 (1) |
 | `*default-order-empty*` | context-field | 1 | 1 | 0 | 1: src/xquery | 5 (1) |
 | `*df-internal-frame*` | context-field | 3 | 1 | 0 | 1: src/dom | 2 (3) |
@@ -208,7 +210,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*element-namespace-fixed*` | context-field | 2 | 2 | 0 | 1: src/xquery | 5 (2) |
 | `*element-value-constraint-hook*` | context-field | 0 | 1 | 0 | 1: src/xslt | — |
 | `*enclosing-namespace-declarations*` | context-field | 3 | 2 | 0 | 1: src/xquery | 1 (2) |
-| `*environment*` | context-field | 7 | 1 | 0 | 4: src/eval, src/xquery, src/xquery-update, src/xslt | — |
+| `*environment*` | context-field | 8 | 1 | 0 | 4: src/eval, src/xquery, src/xquery-update, src/xslt | — |
 | `*final-output-sink*` | context-field | 1 | 3 | 0 | 1: src/xslt | 5 (1) |
 | `*for-expression-name*` | context-field | 1 | 3 | 0 | 3: src/eval, src/xquery, src/xslt | 4 (1) |
 | `*furthest*` | context-field | 2 | 2 | 1 | 1: src/xquery | 3 (1) |
@@ -233,9 +235,9 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*json-number-format*` | context-field | 2 | 1 | 0 | 1: src/fn | 4 (2) |
 | `*json-repertoire*` | context-field | 1 | 1 | 0 | 1: src/xslt | 2 (1) |
 | `*json-to-xml-duplicates*` | context-field | 1 | 1 | 0 | 1: src/fn | 3 (1) |
-| `*language-version*` | context-field | 162 | 37 | 0 | 5: src/eval, src/fn, src/parser, src/xquery, src/xslt | 8 (107) |
+| `*language-version*` | context-field | 165 | 39 | 0 | 5: src/eval, src/fn, src/parser, src/xquery, src/xslt | 8 (110) |
 | `*lazy-function-locals*` | context-field | 1 | 3 | 0 | 1: src/xslt | 2 (1) |
-| `*ledger*` | context-field | 37 | 2 | 0 | 3: src/dom, src/eval, src/xslt | 8 (19) |
+| `*ledger*` | context-field | 39 | 2 | 0 | 3: src/dom, src/eval, src/xslt | 8 (20) |
 | `*length*` | context-field | 18 | 3 | 0 | 1: src/xquery | 4 (5) |
 | `*lexical*` | context-field | 2 | 4 | 0 | 1: src/xquery | 3 (1) |
 | `*matching-item*` | context-field | 3 | 1 | 0 | 1: src/xslt | 1 (2) |
@@ -256,7 +258,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*schema-role-scope*` | context-field | 5 | 2 | 0 | 1: src/xslt | — |
 | `*sink*` | context-field | 57 | 42 | 0 | 5: src/dom, src/eval, src/fn, src/xquery, src/xslt | 6 (42) |
 | `*source*` | context-field | 26 | 7 | 0 | 1: src/xquery | 4 (8) |
-| `*static-namespace-bindings*` | context-field | 47 | 35 | 0 | 6: src/dom, src/eval, src/fn, src/xquery, src/xquery-update, src/xslt | 8 (12) |
+| `*static-namespace-bindings*` | context-field | 47 | 35 | 0 | 6: src/dom, src/eval, src/fn, src/xquery, src/xquery-update, src/xslt | 6 (11) |
 | `*stream-precomputed*` | context-field | 3 | 2 | 0 | 1: src/xslt | 6 (3) |
 | `*stream-tap-event*` | context-field | 1 | 1 | 0 | 1: src/dom | — |
 | `*stream-tap-pending*` | context-field | 2 | 1 | 2 | 1: src/dom | — |
@@ -273,7 +275,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*update-attribute-names*` | context-field | 1 | 2 | 0 | 1: src/fn | 3 (1) |
 | `*user-functions*` | context-field | 7 | 8 | 0 | 1: src/xquery | 2 (1) |
 | `*xpath-1.0-compat*` | context-field | 18 | 5 | 0 | 1: src/eval | 7 (16) |
-| `*xpath-runtime*` | context-field | 100 | 56 | 0 | 4: src/eval, src/fn, src/xquery, src/xslt | 6 (20) |
+| `*xpath-runtime*` | context-field | 101 | 56 | 0 | 4: src/eval, src/fn, src/xquery, src/xslt | 6 (20) |
 | `*xqxuf-declared*` | context-field | 0 | 0 | 0 | 1: src/xquery-update | — |
 | `*xsl-function-depth*` | context-field | 1 | 1 | 0 | 1: src/xslt | — |
 | `*xsl-tail-call-sites*` | context-field | 0 | 1 | 0 | 2: src/eval, src/xslt | — |
@@ -340,15 +342,18 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*default-implicit-timezone-minutes*` | configuration | 1 | 0 | 0 | 1: src/fn | — |
 | `*default-language*` | configuration | 1 | 0 | 0 | 1: src/fn | — |
 | `*default-output-version*` | configuration | 1 | 0 | 0 | 1: src/fn | — |
+| `*document-depth-limit*` | configuration | 5 | 1 | 0 | 2: src/dom, src/fn | — |
 | `*document-empty-base-resolves-nothing*` | configuration | 2 | 0 | 0 | 2: src/fn, src/xslt | — |
 | `*document-failures-ignored*` | configuration | 1 | 0 | 0 | 2: src/fn, src/xslt | — |
+| `*document-new-name-limit*` | configuration | 2 | 1 | 0 | 2: src/dom, src/fn | — |
+| `*document-new-namespace-limit*` | configuration | 2 | 1 | 0 | 2: src/dom, src/fn | — |
 | `*dtd-expansion-limit*` | configuration | 2 | 0 | 0 | 1: src/dom | — |
 | `*dynamic-evaluation-enabled*` | configuration | 6 | 3 | 0 | 1: src/xslt | 7 (3) |
 | `*edit-history-window*` | configuration | 2 | 0 | 0 | 1: src/dom | — |
 | `*element-only-paths*` | configuration | 4 | 0 | 0 | 2: src/dom, src/eval | — |
 | `*engine-refusal-door*` | configuration | 1 | 3 | 0 | 3: src/dom, src/fn, src/xslt | 3 (1) |
 | `*environment-variables*` | configuration | 2 | 0 | 0 | 1: src/fn | — |
-| `*evaluation-quota*` | configuration | 4 | 0 | 0 | 2: src/dom, src/xquery-update | — |
+| `*evaluation-quota*` | configuration | 5 | 1 | 0 | 3: src/dom, src/fn, src/xquery-update | — |
 | `*extension-elements-withheld*` | configuration | 1 | 0 | 0 | 2: src/fn, src/xslt | — |
 | `*external-trust-door*` | configuration | 1 | 2 | 0 | 1: src/fn | — |
 | `*fixed-current-datetime*` | configuration | 1 | 0 | 0 | 1: src/fn | — |
@@ -364,8 +369,12 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*interpreter*` | configuration | 1 | 0 | 0 | 1: src/eval | — |
 | `*materialize-limit*` | configuration | 3 | 0 | 0 | 1: src/eval | — |
 | `*module-locations*` | configuration | 1 | 0 | 0 | 1: src/xquery | — |
+| `*numeric-digit-limit*` | configuration | 3 | 1 | 0 | 2: src/fn, src/parser | — |
 | `*octet-input-enabled*` | configuration | 1 | 0 | 0 | 1: src/eval | — |
+| `*picture-width-limit*` | configuration | 2 | 1 | 0 | 1: src/fn | — |
 | `*recursion-stack-reserve*` | configuration | 4 | 0 | 0 | 3: src/dom, src/eval, src/xquery | — |
+| `*regex-capture-group-limit*` | configuration | 1 | 0 | 0 | 1: src/fn | — |
+| `*regex-pattern-length-limit*` | configuration | 1 | 0 | 0 | 1: src/fn | — |
 | `*safety*` | configuration | 2 | 0 | 0 | 1: src/eval | — |
 | `*static-error-policy*` | configuration | 7 | 1 | 0 | 1: src/xslt | 8 (7) |
 | `*stream-execution*` | configuration | 8 | 2 | 0 | 1: src/xslt | 7 (3) |
@@ -373,14 +382,15 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*stream-producer-timeout*` | configuration | 1 | 0 | 0 | 1: src/dom | — |
 | `*stream-queue-capacity*` | configuration | 2 | 0 | 0 | 1: src/dom | — |
 | `*stream-window-octets*` | configuration | 3 | 0 | 0 | 1: src/dom | — |
-| `*strict-readings*` | configuration | 10 | 2 | 0 | 4: src/dom, src/eval, src/fn, src/xquery | 5 (3) |
+| `*strict-readings*` | configuration | 9 | 2 | 0 | 3: src/dom, src/eval, src/fn | 5 (3) |
 | `*string-value-arguments-enabled*` | configuration | 1 | 0 | 0 | 1: src/eval | — |
 | `*template-call-max-depth*` | configuration | 3 | 0 | 0 | 1: src/xslt | — |
 | `*timezone-database-override*` | configuration | 1 | 0 | 0 | 1: src/eval | — |
-| `*trust-environment*` | configuration | 3 | 2 | 0 | 2: src/dom, src/fn | — |
-| `*trust-expath-file*` | configuration | 1 | 2 | 0 | 2: src/dom, src/xquery-update | — |
-| `*trust-external*` | configuration | 6 | 5 | 0 | 2: src/dom, src/fn | 7 (1) |
-| `*trust-local-files*` | configuration | 6 | 2 | 0 | 3: src/dom, src/fn, src/xslt | — |
+| `*timezone-pack-directory*` | configuration | 2 | 0 | 0 | 1: src/eval | — |
+| `*trust-environment*` | configuration | 3 | 3 | 0 | 2: src/dom, src/fn | — |
+| `*trust-expath-file*` | configuration | 1 | 3 | 0 | 3: src/dom, src/fn, src/xquery-update | — |
+| `*trust-external*` | configuration | 6 | 6 | 0 | 2: src/dom, src/fn | 7 (1) |
+| `*trust-local-files*` | configuration | 7 | 3 | 0 | 3: src/dom, src/fn, src/xslt | — |
 | `*tz-localtime-file*` | configuration | 3 | 0 | 0 | 1: src/eval | — |
 | `*undeclared-entities*` | configuration | 2 | 1 | 0 | 1: src/dom | 3 (1) |
 | `*uri-resource-overrides*` | configuration | 2 | 0 | 0 | 2: src/fn, src/xquery | — |
@@ -425,14 +435,16 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*kind-test-annotation-derives-from-p*` | extension-seam | 2 | 0 | 0 | 2: src/dom, src/eval | — |
 | `*literal-predicates*` | extension-seam | 2 | 0 | 0 | 1: src/eval | — |
 | `*loaded-extensions*` | extension-seam | 4 | 0 | 0 | 3: src/eval, src/xquery, src/xquery-update | — |
-| `*map-key-test*` | extension-seam | 5 | 0 | 0 | 1: src/eval | — |
+| `*map-key-canonical*` | extension-seam | 1 | 0 | 0 | 1: src/fn | — |
+| `*map-key-test*` | extension-seam | 6 | 0 | 0 | 2: src/eval, src/fn | — |
 | `*map-or-array-caller*` | extension-seam | 1 | 0 | 0 | 2: src/eval, src/fn | — |
 | `*module-default-settings*` | extension-seam | 3 | 0 | 1 | 1: src/xquery | — |
 | `*named-function-lookup*` | extension-seam | 1 | 0 | 0 | 2: src/eval, src/fn | — |
-| `*node-atomizer*` | extension-seam | 2 | 0 | 0 | 2: src/eval, src/fn | — |
+| `*node-atomizer*` | extension-seam | 3 | 0 | 0 | 2: src/eval, src/fn | — |
 | `*option-value-converter*` | extension-seam | 1 | 0 | 0 | 2: src/eval, src/fn | — |
 | `*partial-argument-hook*` | extension-seam | 1 | 0 | 0 | 2: src/eval, src/fn | — |
 | `*processor-version-reader*` | extension-seam | 1 | 0 | 0 | 2: src/eval, src/fn | — |
+| `*profile-closed-cells*` | extension-seam | 1 | 0 | 0 | 2: src/fn, src/xslt | — |
 | `*prolog-declaration-readers*` | extension-seam | 2 | 0 | 1 | 1: src/xquery | — |
 | `*query-extensions*` | extension-seam | 2 | 0 | 1 | 1: src/xquery | — |
 | `*record-field-converter*` | extension-seam | 1 | 0 | 0 | 2: src/eval, src/fn | — |
@@ -479,8 +491,11 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*stream-user-functions*` | analysis-state | 1 | 2 | 0 | 1: src/xslt | 8 (1) |
 | `*abbreviated-document-node-axis*` | compile-time-only | 1 | 1 | 0 | 2: src/parser, src/xslt | — |
 | `*compile-element*` | compile-time-only | 20 | 27 | 0 | 1: src/xslt | 8 (10) |
+| `*extended-lists*` | compile-time-only | 2 | 1 | 0 | 1: src/parser | — |
 | `*pattern-irs*` | compile-time-only | 3 | 1 | 0 | 1: src/xslt | 4 (3) |
 | `*static-stylesheet-document*` | compile-time-only | 1 | 1 | 0 | 2: src/fn, src/xslt | — |
+| `*union-node-test-members*` | compile-time-only | 1 | 1 | 0 | 1: src/xslt | 2 (1) |
+| `*union-node-test-steps*` | compile-time-only | 1 | 1 | 0 | 2: src/parser, src/xslt | — |
 | `*reading-switches*` | registration | 3 | 0 | 1 | 1: src/dom | — |
 | `*actions*` | declared-table | 2 | 0 | 0 | 1: src/xquery | — |
 | `*adopted-40-productions*` | declared-table | 2 | 0 | 0 | 1: src/xquery | — |
@@ -562,8 +577,11 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*xslt-fn-signatures*` | declared-table | 1 | 0 | 0 | 2: src/eval, src/fn | — |
 | `*xslt-instruction-names*` | declared-table | 1 | 0 | 0 | 2: src/fn, src/xslt | — |
 | `*admitted-documents*` | memo | 2 | 0 | 0 | 1: src/dom | — |
+| `*as-plan-recent*` | memo | 1 | 0 | 0 | 1: src/xslt | — |
+| `*as-plan-recent-next*` | memo | 1 | 0 | 1 | 1: src/xslt | — |
 | `*builtin-record-entries*` | memo | 1 | 0 | 1 | 1: src/eval | — |
 | `*builtin-record-references*` | memo | 1 | 0 | 0 | 1: src/eval | — |
+| `*cast-target-family-table*` | memo | 1 | 0 | 1 | 1: src/eval | — |
 | `*compiled-ir-front*` | memo | 1 | 0 | 0 | 1: src/eval | — |
 | `*derived-table-prefixes*` | memo | 1 | 0 | 1 | 1: src/eval | — |
 | `*document-order-index*` | memo | 4 | 3 | 0 | 5: src/dom, src/eval, src/xquery, src/xquery-update, src/xslt | 5 (1) |
@@ -591,7 +609,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*xslt-40-declared-versions*` | memo | 2 | 0 | 0 | 1: src/xslt | — |
 | `*xslt-40-functions-reported*` | memo | 3 | 0 | 0 | 1: src/xslt | — |
 
-## eval-time (422)
+## eval-time (438)
 
 | special | role | defined in | mentioned from (file: forms) | doc |
 |---|---|---|---|---|
@@ -612,6 +630,8 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*arithmetic-strict-mode*` | configuration | eval | eval: 1 | When T, atomize-for-arithmetic raises XPTY0004 on string operands |
 | `*array-arg-conventions*` | declared-table | eval | eval: 2 | Per-position argument conventions for the array: namespace. |
 | `*as-conversion-code*` | context-field | instructions | accumulators: 1, instructions: 13, xslt: 1 | The error code an `as=` conversion failure owes AT THIS DOOR. |
+| `*as-plan-recent*` | memo | instructions | instructions: 1 | The (STRING . PLAN) pairs AS-PLAN-FOR found last, checked by EQ before |
+| `*as-plan-recent-next*` | memo | instructions | instructions: 1 | The slot of *AS-PLAN-RECENT* AS-PLAN-FOR wrote last. |
 | `*assertion-test-fn*` | extension-seam | instance-validator | eval: 2 | XSD 1.1 assertions are XPath: a function of (ASSERTIONS NODE VALUE |
 | `*attribute-id-kind-fn*` | extension-seam | context | context: 4, eval: 1 | Function (ATTRIBUTE-NODE) -> :ID, :IDREF, or NIL — does this |
 | `*available-collections*` | configuration | runtime | uri-schemes: 4 | Alist of (uri-string . member-uris) — collections a harness or host |
@@ -625,6 +645,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*builtin-record-references*` | memo | eval | eval: 1 | The one PARSER:NAMED-RECORD-TYPE of each built-in record type, by |
 | `*builtin-registry*` | declared-table | registry | compiler: 1, eval: 7, fn40-schema-types: 3, fn40-xsd-validator: 1, instructions: 1, patterns: 1, vocabulary: 1 | System-wide registry holding the XSD built-in types. Populated |
 | `*builtin-with-params*` | context-field | instructions | instructions: 2 | The non-tunnel parameters a BUILT-IN template rule was invoked with, |
+| `*cast-target-family-table*` | memo | eval | eval: 1 | (ALIST . TABLE): +CAST-TARGET-FAMILIES+ as an EQUAL hash table from a |
 | `*cdata-text*` | context-field | builder | builder: 1, instructions: 1 | True while an XSLT 4.0 xsl:text or xsl:value-of whose cdata attribute's |
 | `*change-recorder*` | extension-seam | change | change: 7, edit-set: 1 | The CHANGE-RECORDER told the edits made in this extent, or NIL: no one, and |
 | `*charclasses*` | declared-table | peg | peg: 1 | Character-class source -> its compiled ranges (COMPILE-CHARCLASS). |
@@ -686,8 +707,11 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*document-base-uris*` | transform-state | navigator | navigator: 2 | Document node → base-URI string, for backends that do not carry one. |
 | `*document-content*` | context-field | builder | builder: 1, instructions: 5 | Where the content of a DOCUMENT node is being written: (SINK . |
 | `*document-creation-counter*` | transform-state | scaffold | fn40: 1, fxml-navigator: 1, jnode: 1, navigator: 1, piece: 1, scaffold: 2, stream-source: 1 | Every document this engine builds — a scaffold parse, a piece |
+| `*document-depth-limit*` | configuration | scaffold | scaffold: 2, uri-schemes: 1 | The deepest an element may nest in a document the scaffold reader parses |
 | `*document-empty-base-resolves-nothing*` | configuration | context | context: 2, xslt: 1 | Whether fn:document given an EMPTY second argument answers no nodes, as |
 | `*document-failures-ignored*` | configuration | context | context: 1, xslt: 1 | Whether fn:document recovers from a failed retrieval by ignoring it. |
+| `*document-new-name-limit*` | configuration | scaffold | scaffold: 1, uri-schemes: 1 | The most names — a local name in its namespace — one parse may meet that |
+| `*document-new-namespace-limit*` | configuration | scaffold | scaffold: 1, uri-schemes: 1 | The most namespace names one parse may meet that the image has not met |
 | `*document-order-index*` | memo | navigator | eval: 2, mutation: 1, navigator: 1, pul: 1, xslt: 1 | Cached document-order numbering, or NIL for no caching. |
 | `*document-order-index-builds*` | debug-hook | navigator | navigator: 2 | How many times an index has been BUILT rather than reused. |
 | `*document-unparsed-entities*` | transform-state | navigator | navigator: 2 | Document node → its unparsed entities, the data of XDM's |
@@ -701,7 +725,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*dtd-model*` | context-field | dtd-model | dtd: 7, dtd-model: 7, dtd-stream: 1, scaffold: 10, stream-source: 2 | The DTD-MODEL the parse in progress records its declarations into, or |
 | `*dtd-valid-documents*` | memo | uri-schemes | uri-schemes: 1 | The documents a validating fetch (%WITH-DTD-VALIDATION) read and judged |
 | `*dtd-validation-sink*` | context-field | dtd-model | scaffold: 1, uri-schemes: 2 | NIL, or a function of a list of DTD-VIOLATIONs: while it is bound, the |
-| `*dynamic-evaluation-enabled*` | configuration | package | fn-transform: 1, instructions: 3, package: 1, xslt: 3 | Whether xsl:evaluate may run. DEFAULT NIL — dynamic evaluation is |
+| `*dynamic-evaluation-enabled*` | configuration | package | fn-transform: 1, instructions: 3, package: 2, xslt: 3 | Whether xsl:evaluate may run. DEFAULT NIL — dynamic evaluation is |
 | `*dynamic-evaluation-reader*` | extension-seam | context | context: 1, package: 1 | A function of no arguments answering whether xsl:evaluate is enabled |
 | `*dynamic-function-reference*` | analysis-state | eval | eval: 2 | True while fn:function-lookup resolves a name: a DYNAMIC reference to |
 | `*ebv-node-predicate*` | extension-seam | registry | boolean: 1 | Function of one argument answering "is this item an XDM NODE?", or |
@@ -718,10 +742,11 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*engine-fn-arg-conventions*` | declared-table | eval | eval: 2 | The rows of *FN-ARG-CONVENTIONS* the engine declares: the table's value |
 | `*engine-refusal-door*` | configuration | scaffold | compiler: 1, scaffold: 1, uri-schemes: 2 | True inside an ENGINE door that turns a refused fetch |
 | `*engine-scope-specials*` | declared-table | engine-scope | engine-scope: 1 | (PACKAGE-NAME SYMBOL-NAME) of each special WITH-ENGINE-SCOPE binds fresh: |
-| `*environment*` | context-field | environment | compiler: 1, eval: 6, reader: 1 | Current XPath evaluation environment. |
+| `*environment*` | context-field | environment | compiler: 1, eval: 7, reader: 1 | Current XPath evaluation environment. |
 | `*environment-variables*` | configuration | context | context: 2 | The dynamic context's available environment variables (F&O 3.1 |
-| `*evaluation-quota*` | configuration | engine-scope | engine-scope: 5, eval: 1 | The host's limits on each evaluation it runs: an EVALUATION-QUOTA, or NIL |
+| `*evaluation-quota*` | configuration | engine-scope | engine-scope: 5, eval: 1, uri-schemes: 1 | The host's limits on each evaluation it runs: an EVALUATION-QUOTA, or NIL |
 | `*evaluator-loaded-p*` | extension-seam | runtime | eval: 1, runtime: 1 | True once the evaluator (cl-xml-vocabularies/xpath-eval), which loads after |
+| `*extended-lists*` | compile-time-only | grammar | grammar: 2, parse: 1 | While a parse runs (PARSE-XPATH binds a fresh one), an EQ table: a list a |
 | `*extension-elements*` | extension-seam | context | context: 1, exslt-common: 1 | The extension elements this processor IMPLEMENTS, each (URI LOCAL |
 | `*extension-elements-withheld*` | configuration | context | context: 1, xslt: 1 | Whether the host withholds every implemented extension element: under it |
 | `*extension-function-providers*` | extension-seam | eval | eval: 4 | Ordered alist of rows of *DECLARED-FUNCTION-PROVIDERS*' shape for an |
@@ -808,7 +833,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*key-index-representatives*` | memo | context | context: 2 | Each key index (BUILD-KEY-INDEX's hash table) to its REPRESENTATIVES: |
 | `*keys-in-flight*` | transform-state | context | context: 1 | (name . doc-root) conses for key indexes currently being BUILT. |
 | `*kind-test-annotation-derives-from-p*` | extension-seam | navigator | eval: 1, navigator: 2 | Function (node resolved-type) -> boolean, or NIL. |
-| `*language-version*` | context-field | convert | actions: 5, ast: 4, builder: 7, closures: 1, codepoints: 4, compiler: 15, context: 2, environment: 2, eval: 79, fn-transform: 2, fn40-options: 1, fn40-schema-types: 1, format-datetime: 1, format-integer: 1, format-number: 1, grammar: 2, instructions: 6, json: 8, lexer: 2, notes: 7, number: 1, parse: 1, patterns: 2, peg: 3, reader: 7, regex: 3, runtime: 1, sequences: 9, static-exclusion: 1, static-type: 2, stream-type: 2, uri-schemes: 5, xslt: 3 | The XPath/XQuery/XSLT language version whose rules are in force, as |
+| `*language-version*` | context-field | convert | actions: 5, ast: 4, builder: 7, closures: 1, codepoints: 4, compiler: 16, context: 4, environment: 2, eval: 80, fn-transform: 2, fn40-options: 1, fn40-schema-types: 1, format-datetime: 1, format-integer: 1, format-number: 1, grammar: 2, instructions: 6, json: 8, lexer: 2, notes: 7, number: 1, parse: 1, patterns: 2, peg: 3, reader: 7, regex: 3, runtime: 1, sequences: 10, static-exclusion: 1, static-type: 2, stream-type: 2, uri-schemes: 5, xslt: 3 | The XPath/XQuery/XSLT language version whose rules are in force, as |
 | `*lazy-function-locals*` | context-field | instructions | instructions: 4 | True while a stylesheet function's body runs (%APPLY-USER-XSL- |
 | `*ledger*` | context-field | engine-scope | compiler: 1, engine-scope: 5, eval: 7, patterns: 1 | The meter the ledger's asks on this thread are made to — *METER* when it |
 | `*length*` | context-field | peg | actions: 1, notes: 14, peg: 3, reader: 1 |  |
@@ -816,7 +841,8 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*literal-predicates*` | extension-seam | eval | eval: 2 | Plist (:literal-p PRED :literal-lex LEX) registered by the rdf |
 | `*loaded-extensions*` | extension-seam | eval | eval: 3, grammar: 1, peg: 2 | The keys of +OPTIONAL-EXTENSIONS+ whose system is loaded and on: an |
 | `*map-arg-conventions*` | declared-table | eval | eval: 2 | Per-position argument conventions for the map: namespace. |
-| `*map-key-test*` | extension-seam | hamt | eval: 5 | The equality of two map keys: op:same-key (F&O 3.1 §17.1.1), which the |
+| `*map-key-canonical*` | extension-seam | hamt | context: 1 | A map key's canonical form, EQUAL exactly when *MAP-KEY-TEST* says the |
+| `*map-key-test*` | extension-seam | hamt | eval: 5, sequences: 1 | The equality of two map keys: op:same-key (F&O 3.1 §17.1.1), which the |
 | `*map-or-array-caller*` | extension-seam | sequences | eval: 1, sequences: 1 | The evaluator's EVAL::CALL-MAP-OR-ARRAY, (TARGET ARG) to map:get or |
 | `*matching-item*` | context-field | patterns | patterns: 3, streamed: 1 | The item being matched against the pattern, for the duration of one |
 | `*materialize-limit*` | configuration | sequences | eval: 3 | Upper bound on the number of items a range will materialize into a |
@@ -834,11 +860,12 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*named-function-lookup*` | extension-seam | context | context: 1, eval: 1 | The evaluator's named-function lookup, (QNAME ARITY) to a function item or |
 | `*namespace-nodes*` | memo | navigator | navigator: 1 | Element -> the namespace nodes the axis has made for it, so that one |
 | `*no-namespace-package*` | declared-table | eqname | actions: 1, compiler: 1, dtd-stream: 1, eval: 1, navigator: 2, static-exclusion: 1, sxml-navigator: 1 | Home for names in NO namespace. |
-| `*node-atomizer*` | extension-seam | context | context: 2, eval: 1 | The evaluator's ATOMIZE, which loads after this layer: the symbol, so a |
+| `*node-atomizer*` | extension-seam | context | context: 3, eval: 1 | The evaluator's ATOMIZE, which loads after this layer: the symbol, so a |
 | `*non-inheriting-elements*` | transform-state | stp-navigator | stp-navigator: 4 | Result-tree elements built with `inherit-namespaces="no"`. |
 | `*note-implementations*` | declared-table | notes | actions: 1, notes: 4 | Anchor -> the plist recorded by DEFINE-GRAMMAR-NOTE, newest first. |
 | `*number-format-zero-pairings*` | declared-table | instructions | instructions: 1 | Zero → positives pairing for numbering sequences whose zero isn't |
 | `*number-symbols*` | memo | rbnf | rbnf: 1 | Locale → (grouping-separator . ten-digits), from |
+| `*numeric-digit-limit*` | configuration | xnum | fn40: 1, lexer: 1, uri-schemes: 1 | The most decimal digits an xs:integer or xs:decimal may have, in its |
 | `*octet-input-enabled*` | configuration | eval | eval: 1 | When true, a built-in listed in *OCTET-INPUT-FUNCTIONS* is handed a |
 | `*octet-input-functions*` | declared-table | eval | eval: 1 | Built-ins that can read their FIRST argument as UTF-8 octets, each with |
 | `*operator-preceding-tokens*` | declared-table | lexer | lexer: 1 |  |
@@ -856,6 +883,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*pd-empty-type-names*` | declared-table | piece | mutation: 1, piece: 3 |  |
 | `*pending-atomic*` | transform-state | builder | builder: 2, instructions: 1 | EQ-weak table sink → T: present iff that sink's last append was an |
 | `*pending-update-list*` | context-field | pul | eval: 3, pul: 2 | The pending update list in force: NIL outside a snapshot, else a cell |
+| `*picture-width-limit*` | configuration | format-datetime | format-datetime: 1, uri-schemes: 1 | The widest a date/time picture's width modifier may ask for, either bound, |
 | `*placeholder-hole*` | declared-table | eval | eval: 5 | Unique sentinel marking a `?` argument slot in a partial |
 | `*plural-rules*` | declared-table | rbnf | rbnf: 2 | (type . locale) → ((category . tokens) …), from CLDR's plural data, |
 | `*principal-output-spec-override*` | transform-state | builder | instructions: 2, xslt: 3 | Bound per transform (TRANSFORM, TRANSFORM-PREPARED): the output |
@@ -867,6 +895,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*productions-40*` | declared-table | peg | actions: 1, notes: 2, peg: 3 | Production name -> PRODUCTION, the XQuery 4.0 draft's appendix A.1 (the |
 | `*productions-xpath-31*` | declared-table | peg | actions: 1, peg: 3 | Production name -> PRODUCTION, the XPath 3.1 REC's appendix A.1, all of |
 | `*productions-xpath-40*` | declared-table | peg | notes: 1, peg: 3 | Production name -> PRODUCTION, the XPath 4.0 draft's appendix A.1, all |
+| `*profile-closed-cells*` | extension-seam | uri-schemes | package: 1, uri-schemes: 1 | Specials of layers that load after this file, each a capability the |
 | `*prolog-declaration-readers*` | extension-seam | actions | actions: 2 | (PRODUCTION-NAME . READER): an optional extension's prolog declaration, |
 | `*prose-order*` | declared-table | peg | peg: 1 | Anchors in the order the artefact carries them. A hash table has no |
 | `*query-extensions*` | extension-seam | eval | eval: 2 | (KEY . WRAPPER) for each optional extension that wraps a whole query's |
@@ -882,6 +911,8 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*record-field-converter*` | extension-seam | runtime | eval: 1, runtime: 1 | The evaluator's EVAL::CONVERT-RECORD-FIELD-ARGUMENTS, (RECORD FIELD ARGS) |
 | `*record-type-origin*` | context-field | grammar | eval: 1, grammar: 1 | The identity of the module instance labeled record types are being |
 | `*recursion-stack-reserve*` | configuration | engine-scope | engine-scope: 1, eval: 1, peg: 1, xqueryx: 1 | Bytes of control stack kept free under the recursion the engine bounds |
+| `*regex-capture-group-limit*` | configuration | regex | regex: 1 | The most capturing groups a regular expression COMPILE-PATTERN hands the |
+| `*regex-pattern-length-limit*` | configuration | regex | regex: 1 | The longest regular expression, in characters, COMPILE-PATTERN hands the |
 | `*relative-collation-base*` | extension-seam | compare | uri-schemes: 1 | A function of no arguments answering the static context's base URI |
 | `*reserved-function-names*` | declared-table | peg | notes: 1, peg: 1 | A.3, copied from the REC. |
 | `*reserved-function-names-40*` | declared-table | peg | notes: 1, peg: 1 | XQuery 4.0 A.4 Reserved Function Names, copied from the draft by |
@@ -946,7 +977,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*stream-user-functions*` | analysis-state | streamed | streamability: 1, streamed: 1, xslt: 1 | The running stylesheet's user-function table while the door classifies |
 | `*stream-window-octets*` | configuration | scaffold | scaffold: 2, stream-source: 1 | Octets a bounded reader (OCTET-WINDOW) reads per refill: the size its |
 | `*streamed-trust*` | context-field | streamed-violations | dtd-stream: 1, size-contracts: 1 | The trust a streamed validator's restarts are offered under: T at top |
-| `*strict-readings*` | configuration | readings | ast: 1, fn40-options: 2, piece-xml: 1, reading-profiles: 1, readings: 1, size-contracts: 2, stream-source: 1, tz: 1, undeclared-entities: 1 | NIL (the default): a reading beyond the REC that a test suite or real |
+| `*strict-readings*` | configuration | readings | fn40-options: 2, piece-xml: 1, reading-profiles: 1, readings: 1, size-contracts: 2, stream-source: 1, tz: 1, undeclared-entities: 1 | NIL (the default): a reading beyond the REC that a test suite or real |
 | `*string-value-arguments-enabled*` | configuration | eval | eval: 1 | When true, CONVERT-FN-ARGS hands an unvalidated node supplied to a |
 | `*stylesheet-namespace-nodes*` | context-field | piece | builder: 2, octet-sink: 1, piece: 4 | Bound true where a STYLESHEET gives an element its namespaces: a list of |
 | `*stylesheet-namespace-scope*` | transform-state | navigator | navigator: 1, xslt: 1 | The transform-wide value of *STATIC-NAMESPACE-BINDINGS* — the very list |
@@ -962,18 +993,21 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*terminal-classes-40*` | declared-table | peg | peg: 2 | XQuery 4.0 A.3.2 Terminal Delimitation's two lists, (("delimiting" . |
 | `*text-fragment-interpreters*` | extension-seam | text-fragments | text-fragments: 2 | Media type (lowercase, no parameters) -> function (TEXT FRAGMENT) -> the |
 | `*timezone-database-override*` | configuration | tz | tz: 1 | An explicit time-zone database, consulted before every other source: a |
+| `*timezone-pack-directory*` | configuration | tz | tz: 2 | Where installed time-zone packs live: tzdata-RELEASE/, a directory of |
 | `*top-level-item-seen*` | transform-state | builder | builder: 1 | EQ-weak table sink → T once a top-level ITEM has been appended to |
 | `*transformation-schemas*` | transform-state | instructions | instructions: 1, xslt: 1 | The schema components of the whole transformation — the principal |
-| `*trust-environment*` | configuration | scaffold | context: 2, scaffold: 3 | Whether the executing code may read the environment variables — |
-| `*trust-expath-file*` | configuration | scaffold | eval: 1, scaffold: 3 | Whether the optional EXPath File module (cl-xml-vocabularies/expath-file) |
-| `*trust-external*` | configuration | scaffold | rbnf: 1, scaffold: 5, stream-source: 1, uri-schemes: 2 | Whether a parse may FETCH an external resource its document names: an |
-| `*trust-local-files*` | configuration | scaffold | scaffold: 3, streamed: 1, uri-schemes: 5 | Whether a stylesheet or query may READ the local file system, and where |
+| `*trust-environment*` | configuration | scaffold | context: 2, scaffold: 3, uri-schemes: 1 | Whether the executing code may read the environment variables — |
+| `*trust-expath-file*` | configuration | scaffold | eval: 1, scaffold: 3, uri-schemes: 1 | Whether the optional EXPath File module (cl-xml-vocabularies/expath-file) |
+| `*trust-external*` | configuration | scaffold | rbnf: 1, scaffold: 5, stream-source: 1, uri-schemes: 3 | Whether a parse may FETCH an external resource its document names: an |
+| `*trust-local-files*` | configuration | scaffold | scaffold: 3, streamed: 1, uri-schemes: 7 | Whether a stylesheet or query may READ the local file system, and where |
 | `*try-scope*` | context-field | instructions | eval: 1, instructions: 4, xslt: 1 | The try/catch context running here (XSLT 3.0 §8.3 Try/Catch): a list whose |
 | `*type-alternative-test-fn*` | extension-seam | instance-validator | eval: 1 | Hook: function (TEST-STRING ELEMENT) -> generalized boolean — does |
 | `*tz-localtime-file*` | configuration | tz | tz: 3 | The machine's zone file, read for the default place when $TZ gives |
 | `*undeclared-entities*` | configuration | undeclared-entities | stream-source: 1, undeclared-entities: 1 | What the XML reader does with a reference to an undeclared general |
 | `*undeclared-entities-resolved*` | context-field | undeclared-entities | undeclared-entities: 2 | Bound by CALL-NOTING-UNDECLARED-ENTITIES to a cons (PUBLIC-ID . NAMES) |
 | `*unicode-version*` | context-field | unicode-database | regex: 1 | The Unicode version this run answers from: the stock version or an |
+| `*union-node-test-members*` | compile-time-only | patterns | patterns: 2 | While COMPILE-PATTERN compiles a pattern: the IR of each member step of |
+| `*union-node-test-steps*` | compile-time-only | grammar | grammar: 1, patterns: 1 | NIL, or an EQ hash table AXIS-STEP-FORM enters each step it writes for |
 | `*unreserved-name-keywords-40*` | declared-table | peg | notes: 1, peg: 1 | XQuery 4.0 A.1.2 Constraint: unreserved-name's list, copied from the |
 | `*update-attribute-names*` | context-field | fn40-update | fn40-update: 3 | A cell holding the (URI . LOCAL) of every attribute written so far to |
 | `*uri-resource-overrides*` | configuration | runtime | eval: 1, uri-schemes: 1 | Alist of (uri-string . pathname) consulted BEFORE scheme dispatch |
@@ -990,7 +1024,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*xpath-1.0-compat*` | context-field | eval | closures: 1, eval: 20, static-type: 1 | True while evaluating an expression compiled from XSLT |
 | `*xpath-1.0-compat-reader*` | extension-seam | context | context: 2, eval: 1 | A function of no arguments answering whether XPath 1.0 compatibility |
 | `*xpath-axis-keywords*` | declared-table | eval | eval: 1 | Keywords that head a traditional (axis test &rest predicates) |
-| `*xpath-runtime*` | context-field | runtime | accumulators: 1, context: 15, datetime: 1, eval: 6, fn-transform: 1, format-number: 1, instructions: 9, patterns: 1, runtime: 6, streamed: 4, uri-schemes: 4, xslt: 5 | The currently-active evaluator environment. Every fn: function and |
+| `*xpath-runtime*` | context-field | runtime | accumulators: 1, context: 15, datetime: 1, eval: 7, fn-transform: 1, format-number: 1, instructions: 9, patterns: 1, runtime: 6, streamed: 4, uri-schemes: 4, xslt: 5 | The currently-active evaluator environment. Every fn: function and |
 | `*xqxuf-declared*` | context-field | xqueryx | xqueryx: 1 | True while an element being written is inside one that declares the |
 | `*xsd-type-predicates*` | declared-table | eval | eval: 2 | Registry mapping XSD-TYPE keywords to validation quadruples |
 | `*xsd-validated-documents*` | memo | fn40-xsd-validator | fn40-xsd-validator: 1 | A parsed document -> ((KEY . COPY) …), the validated copies |
@@ -1116,7 +1150,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*stream-variable-types*` | stream-type | stream-type: 1, streamability: 6 | The DECLARED types of the variables in scope — an alist of (SYMBOL . |
 | `*xpath-item-type-system*` | static-type | static-type: 1 | XPath's item types as a typing-kernel TYPE-SYSTEM. The kernel owns |
 
-## memo (46)
+## memo (45)
 
 | special | defined in | mentioned from (file: forms) | doc |
 |---|---|---|---|
@@ -1125,7 +1159,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*arity-memo*` | eval | eval: 1 | Function object -> ((arity . accepts-p) ...). The lambda-list |
 | `*as-item-type-identity-memo*` | instructions | instructions: 1 | as= item-type NAME string -> (bindings default . keyword). |
 | `*as-item-type-plan-memo*` | instructions | instructions: 1 | as= item-type string -> (bindings default identity . name-shaped). |
-| `*as-kind-test-ir-memo*` | instructions | instructions: 1 | as= item-type string -> the XPath KindTest IR CHECK-ITEM-TYPE |
+| `*as-plan-memo*` | instructions | instructions: 2 | as= string OBJECT -> its AS-PLAN. Keyed by identity, as |
 | `*atomic-type-memo*` | eval | eval: 1 | LOCAL string object (from the parser IR) -> (prefix bindings . keyword). |
 | `*call-site-memo*` | eval | eval: 2 | Call IR (NAME . ARGS), by identity -> its CALL-SITE. Weak on the key, |
 | `*call-site-memo-front*` | eval | eval: 2 | *CALL-SITE-MEMO*'s last eight answers (%MEMO-FRONT-GET), read before the |
@@ -1155,7 +1189,6 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*sequence-vector-memo*` | eval | eval: 1 | List object -> the same items as a simple-vector. Sequences are |
 | `*static-module-cache*` | compiler | compiler: 2, static-exclusion: 2 | Within one COMPILE-STYLESHEET, KEY (truename, with any #fragment) → |
 | `*stream-sweep-memo*` | streamed | streamed: 2 | IR object -> a plist, the context node's kind -> (POSTURE . SWEEP) |
-| `*string-return-type-memo*` | instructions | instructions: 1 | as= string -> (bindings default . boolean). STRING-RETURN-TYPE-P's |
 | `*sub-picture-cache*` | format-number | format-number: 1 | Parsed sub-pictures, keyed on (PICTURE-STRING . DECIMAL-FORMAT) — |
 | `*sub-picture-cache-limit*` | format-number | format-number: 1 | Entries past which *SUB-PICTURE-CACHE* is cleared rather than grown. |
 | `*timezone-source-cache*` | tz | tz: 3 | Directory namestring -> its TZ-SOURCE, and zone file namestring -> its |
@@ -1167,11 +1200,11 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `*xsl-number-count-memo*` | instructions | instructions: 3, xslt: 1 | NIL, or (bound per transformation by TRANSFORM, from its TRANSFORM-SCOPE) the |
 | `*xslt-declared-element-memo*` | vocabulary | vocabulary: 1 | A symbol of the xsl vocabulary package -> which declared tables list its |
 
-## declared-constant (276)
+## declared-constant (277)
 
 | special | defined in | mentioned from (file: forms) | doc |
 |---|---|---|---|
-| `+absent+` | runtime | eval: 1, instructions: 1, runtime: 1, string: 1 | Sentinel for an absent XPath context item. Distinct from NIL (the |
+| `+absent+` | runtime | eval: 2, instructions: 1, runtime: 1, string: 1 | Sentinel for an absent XPath context item. Distinct from NIL (the |
 | `+adaptive-prefixed-namespaces+` | builder | builder: 1 | Serialization 3.1 §10: a function item's name `is output as a lexical |
 | `+alphabetic-token-letters+` | instructions | instructions: 1 | Format tokens that name an ALPHABET beyond a / A — XSLT 3.0 §12.4: |
 | `+apply-order+` | pul | pul: 1 | XQUF 3.0 §8.2.3: `First, all upd:insertInto, upd:insertAttributes, |
@@ -1192,7 +1225,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `+calendar-designators+` | format-datetime | format-datetime: 1 | §9.8.4.8's designators — a calendar in no namespace must be one of them. |
 | `+cast-lexical-tests+` | eval | eval: 1 | Target type name -> predicate on the whitespace-processed lexical |
 | `+cast-matrix+` | eval | eval: 1 |  |
-| `+cast-target-families+` | eval | eval: 1 |  |
+| `+cast-target-families+` | eval | eval: 2 |  |
 | `+cast-whitespace-facets+` | eval | eval: 1 | whiteSpace facet for the cast targets that are NOT :collapse. Every |
 | `+compile-stamp-operand-positions+` | compiler | compiler: 2 | Compile-time stamp head -> the 1-based position of its wrapped IR |
 | `+complex-variety-names+` | fn40-schema-types | fn40-schema-types: 1 | A complex type's content-type keyword (XSD:XSD-COMPLEX-TYPE-CONTENT-TYPE) |
@@ -1258,7 +1291,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `+implicit-variable+` | grammar | grammar: 5 | The name of the variable a focus function and a mapping arrow bind — |
 | `+indic-conjunct-break-ranges+` | fn40-unicode-tables | fn40: 1 | Unicode 15.1.0 Indic_Conjunct_Break: START END CLASS (:consonant, |
 | `+inner-stamps+` | xqueryx-emit | xqueryx-emit: 1 |  |
-| `+integer-family-type-names+` | eval | eval: 2 | The thirteen built-in types whose value space is the integers. |
+| `+integer-family-type-names+` | eval | eval: 3 | The thirteen built-in types whose value space is the integers. |
 | `+ir-binders+` | eval | eval: 1 | The IR heads that bind a variable, each with how its subforms are walked |
 | `+ir-escape-classes+` | ir-manifest | — | The ESCAPE classes — how a value produced under an IR head can |
 | `+ir-opaque-forms+` | ir-shape | ir-shape: 2 | Forms the walk does NOT descend: sequence types and their parts. |
@@ -1365,6 +1398,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `+tz-source-files+` | tz | tz: 1 | The tz repository's data files zic compiles by default (its Makefile's |
 | `+tz-weekdays+` | tz | tz: 1 |  |
 | `+uca-collation-uri+` | fn40-collation | fn40-collation: 1 | spec:fn-40#func-collation (implements) “the scheme and path http://www.w3.org/2013/collation/UC… |
+| `+unique-attributes-pairwise-limit+` | scaffold | scaffold: 2 | The most attributes, or namespace declarations, one start tag's uniqueness |
 | `+unparsed-text-xml-extensions+` | uri-schemes | uri-schemes: 1 | File extensions read as an XML media type (text/xml, application/xml, |
 | `+uri-default-ports+` | fn40-uri | fn40-uri: 1 | spec:fn-40#func-parse-uri “fn:parse-uri”: `Implementations should recognize the default ports |
 | `+uri-hierarchical-schemes+` | fn40-uri | fn40-uri: 1 | Schemes this implementation knows to be hierarchical. spec:fn-40#func-parse-uri “fn:parse-uri” |
@@ -1407,7 +1441,7 @@ How far each eval-time special reaches: `readers`, `binders` and `setters` are t
 | `+xs-uri+` | navigator | navigator: 7, patterns: 1, piece: 1 | The XML Schema namespace — the home of every built-in annotation. |
 | `+xsd-list-types+` | eval | eval: 1 | XSD LIST types, mapped to their item type. |
 | `+xsd-namespace-uri+` | eval | eval: 10, fn40-xsd-validator: 1, instructions: 1 | The XML Schema namespace, which `xs:` conventionally abbreviates. |
-| `+xsd-type-namespace+` | compiler | compiler: 3 |  |
+| `+xsd-type-namespace+` | compiler | compiler: 2 |  |
 | `+xsd-type-prefix+` | eval | eval: 8, static-type: 1, stream-type: 1 | The prefix designator the ENGINE's own type names carry: the XSD |
 | `+xsd-validator-modes+` | fn40-xsd-validator | fn40-xsd-validator: 1 | The values of `validation-mode' (spec:fn-40#func-xsd-validator “fn:xsd-validator”). |
 | `+xsd-validator-options+` | fn40-xsd-validator | fn40-xsd-validator: 1 | The options spec:fn-40#func-xsd-validator “fn:xsd-validator” describes. |

@@ -60,6 +60,11 @@
 ;;;;   (load "test/dependency-pins.lisp")
 ;;;;   (cl-xml-vocabularies/dependency-pins:run)   ; => (values PASS FAIL SKIP)
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "../tools/load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:cl-xml-vocabularies/dependency-pins
   (:use #:cl)
   (:export #:run #:read-pins #:checkout-commit #:pin-verdict
@@ -483,7 +488,16 @@
             thereis (and at (probe-file (concatenate 'string (subseq dir 0 at) "/deps/quicklisp-pin.sexp"))
                          t))))
 
-(defun quicklisp-pin-cells (scratch)
+(defparameter +quicklisp-remap-cells+
+  '("quicklisp pin remap: a pinned project's directory becomes its release's, an unneeded one is dropped, a :sources one kept, a release's bundled copy of another not added"
+    "quicklisp pin remap: a release not installed is refused, its URL and size named"
+    "quicklisp pin remap: an archive whose md5 is not the dist's is refused"
+    "quicklisp pin remap: another dist version is refused")
+  "The labels of QUICKLISP-PIN-CELLS' cells that run tools/quicklisp-pin.pl by
+   perl: made where perl is on PATH, named skips elsewhere (internal record of 2026-12-19 S3: on
+   the Windows parity stage's PATH they were absent, not skipped).")
+
+(defun quicklisp-pin-cells (scratch &key (perl (harness-os:find-program "perl")))
   "The Quicklisp pin's judge proving itself, as (LABEL OK DETAIL) cells: the
    load verdict over planted systems (all from their release a pass; none a
    skip; some a fail naming the escape; another release of the same project
@@ -493,8 +507,9 @@
    replaced by its release's, an unneeded Quicklisp project's dropped, a
    :SOURCES project of a Quicklisp name kept), a missing archive, a changed
    archive and another dist version each refused, the first naming the
-   release's URL and size. The remap cells need perl; without it they are
-   not cells."
+   release's URL and size. The remap cells (+QUICKLISP-REMAP-CELLS+) need
+   perl (PERL, found on PATH); without it each is (LABEL :SKIP WHY), named
+   (internal record of 2026-12-19 S3: they had been absent, not skipped)."
   (let* ((pin '(:dist "quicklisp" :version "v"
                 :releases ((:project "foo" :prefix "foo-1" :md5 "x" :systems ("foo" "foo/sub"))
                            (:project "bar" :prefix "bar-2" :md5 "y" :systems ("bar")))))
@@ -538,7 +553,8 @@
           (cell "quicklisp pin: a project pinned twice is refused" (some (lambda (x) (search "pinned twice" x)) p) p))
         (let ((p (nth-value 1 (read-quicklisp-pin no-md5))))
           (cell "quicklisp pin: a release without its md5 is refused" (some (lambda (x) (search "lacks" x)) p) p)))
-      (when (eql 0 (nth-value 2 (uiop:run-program '("sh" "-c" "command -v perl") :ignore-error-status t)))
+      ;; perl on PATH, found in Lisp (internal record of 2026-12-15: it was sh -c `command -v')
+      (when perl
         (require :sb-md5)
         (let* ((tool (namestring (merge-pathnames "tools/quicklisp-pin.pl"
                                                   (asdf:system-source-directory :cl-xml-vocabularies))))
@@ -581,27 +597,31 @@
               (multiple-value-bind (code out err) (remap)
                 (let ((want (mapcar #'truename-of '("tree/other/" "tree/qux/" "dist/software/bar-1/sub/" "dist/software/foo-1/")))
                       (got (uiop:split-string (string-right-trim '(#\Newline) out) :separator '(#\Newline))))
-                  (cell "quicklisp pin remap: a pinned project's directory becomes its release's, an unneeded one is dropped, a :sources one kept, a release's bundled copy of another not added"
+                  (cell (first +quicklisp-remap-cells+) ; the directories remapped
                         (and (eql code 0) (null (set-exclusive-or want got :test #'string=)))
                         (list code got err))))
               (delete-file ba)
               (multiple-value-bind (code out err) (remap)
                 (declare (ignore out))
-                (cell "quicklisp pin remap: a release not installed is refused, its URL and size named"
+                (cell (second +quicklisp-remap-cells+) ; a release not installed
                       (and (eql code 1) (search "REFUSING" err) (search "http://example.invalid/bar-1.tgz" err) (search "11" err))
                       (list code err)))
               (put "dist/archives/bar-1.tgz" "bar archive")
               (put "dist/archives/foo-1.tgz" "foo archive, changed")
               (multiple-value-bind (code out err) (remap)
                 (declare (ignore out))
-                (cell "quicklisp pin remap: an archive whose md5 is not the dist's is refused"
+                (cell (third +quicklisp-remap-cells+) ; an archive changed
                       (and (eql code 1) (search "foo" err)) (list code err)))
               (put "dist/archives/foo-1.tgz" "foo archive")
               (put "dist/distinfo.txt" (format nil "name: quicklisp~%version: 2098-01-01~%"))
               (multiple-value-bind (code out err) (remap)
                 (declare (ignore out))
-                (cell "quicklisp pin remap: another dist version is refused"
+                (cell (fourth +quicklisp-remap-cells+) ; another dist version
                       (and (eql code 1) (search "REFUSING" err) (search "2098-01-01" err)) (list code err))))))))
+    (unless perl
+      (dolist (label +quicklisp-remap-cells+)
+        (push (list label :skip "tools/quicklisp-pin.pl is run by perl, which is not on PATH (data/harness-platform.sexp :POSIX-ONLY dependency-pins)")
+              cells)))
     (nreverse cells)))
 
 ;;; THE GPL BOUNDARY (internal record of 2026-11-30, decision of 2026-11-30). lwcells is GPLv3+ and its
@@ -894,7 +914,18 @@
       (unless (member n expected :test #'string=)
         (push (format nil "~s is not a sibling data/dependency-pins.sexp pins" n) problems)))))
 
-(defun bootstrap-cells (scratch pins)
+(defparameter +bootstrap-script-cells+
+  '("bootstrap.sh clones each library at its table's commit, not its newest"
+    "bootstrap.sh run again refuses, naming what is there"
+    "bootstrap.sh refuses where one library is there, and leaves it alone"
+    "bootstrap.sh refuses a directory that does not exist"
+    "bootstrap.sh keeps nothing when one library's commit cannot be checked out")
+  "The labels of BOOTSTRAP-CELLS' cells that run tools/bootstrap.sh by sh:
+   made on a POSIX host, named skips elsewhere (internal record of 2026-12-19 S3, internal record of 2026-12-19 F5:
+   they were absent off POSIX, not skipped). One list, so a skip and its cell
+   cannot name two things.")
+
+(defun bootstrap-cells (scratch pins &key (posix (harness-os:posix-host-p)))
   "tools/bootstrap.sh (internal record of 2026-12-02, decision of 2026-12-02): its table
    (PUBLISHED-SIBLING-PROBLEMS) proved on planted texts and then read
    against PINS' siblings, README running it, and the script itself run, a
@@ -903,7 +934,12 @@
    newest: it clones each at its commit; it refuses, changing nothing, where
    one library is there, and where all are; a commit that does not exist
    leaves the directory empty; a directory that does not exist is refused.
-   No network. (LABEL OK DETAIL) per cell."
+   No network. (LABEL OK DETAIL) per cell. The cells that run the script
+   (+BOOTSTRAP-SCRIPT-CELLS+) need a POSIX host, sh being their subject:
+   without one (POSIX false) each is (LABEL :SKIP WHY), named, and the table's
+   and README's cells, Lisp alone, are made as anywhere (internal record of 2026-12-19 S3: off
+   POSIX all nine had been absent, so a Windows run read nine fewer cells
+   and no skip)."
   (let* ((root (asdf:system-source-directory :cl-xml-vocabularies))
          (base (merge-pathnames "bootstrap/" scratch))
          (expected (remove-if (lambda (s) (member s (third-party-systems) :test #'string-equal)) (mapcar #'car pins)))
@@ -931,61 +967,71 @@
                    (put (format nil "home/~a/a.lisp" name) "2")
                    (git repo "commit" "-q" "--no-verify" "-a" "-m" "second"))))
              (entries (dir)
-               (uiop:run-program (list "ls" "-A" (namestring (in dir))) :output :lines))
+               ;; ls -A's names, in Lisp (internal record of 2026-12-15)
+               (harness-os:directory-entry-names (in dir)))
              (bootstrap (dir)
                ;; its exit code and all it printed
                (multiple-value-bind (out err code)
                    (uiop:run-program (list "sh" (namestring (in "engine/tools/bootstrap.sh")) (namestring (in dir)))
                                      :output :string :error-output :output :ignore-error-status t)
                  (declare (ignore err))
-                 (values code out))))
-      (put "engine/cl-xml-vocabularies.asd" "  :homepage \"~ahome/cl-xml-vocabularies\"~%" (namestring base))
-      (ensure-directories-exist (in "engine/tools/"))
-      (uiop:copy-file (merge-pathnames "tools/bootstrap.sh" root) (in "engine/tools/bootstrap.sh"))
-      (dolist (dir '("fresh/" "one-there/" "bad-commit/")) (ensure-directories-exist (in dir)))
-      (put "one-there/two/mine" "mine")
-      (let ((one (library "one")) (two (library "two")))
-        (put "engine/data/published-siblings.txt" "# planted~%one ~a~%two ~a~%" one two)
-        (append
-         (list
-          (let ((p (published-sibling-problems (format nil "# c~%a ~a~%b ~a~%" commit commit) '("a" "b"))))
-            (list "a table naming each sibling and its commit passes" (null p) p))
-          (let ((p (list (published-sibling-problems (format nil "a ~a~%" commit) '("a" "b"))
-                         (published-sibling-problems (format nil "a ~a~%c ~a~%" commit commit) '("a"))
-                         (published-sibling-problems (format nil "a ~a~%" (subseq commit 1)) '("a")))))
-            (list "a table leaving a sibling out, naming another, or with a short commit is caught"
-                  (every (lambda (x) (= 1 (length x))) p) p))
-          (multiple-value-bind (code out) (bootstrap "fresh/")
-            (list "bootstrap.sh clones each library at its table's commit, not its newest"
-                  (and (eql code 0) (equal '("one" "two") (entries "fresh/"))
-                       (equal one (git (in "fresh/one/") "rev-parse" "HEAD"))
-                       (equal two (git (in "fresh/two/") "rev-parse" "HEAD")))
-                  (list code out)))
-          (multiple-value-bind (code out) (bootstrap "fresh/")
-            (list "bootstrap.sh run again refuses, naming what is there"
-                  (and (eql code 2) (search "nothing cloned: one two" out) (equal '("one" "two") (entries "fresh/")) t)
-                  (list code out)))
-          (multiple-value-bind (code out) (bootstrap "one-there/")
-            (list "bootstrap.sh refuses where one library is there, and leaves it alone"
-                  (and (eql code 2) (search "nothing cloned: two" out)
-                       (equal '("two") (entries "one-there/")) (equal '("mine") (entries "one-there/two/")))
-                  (list code out)))
-          (multiple-value-bind (code out) (bootstrap "no-such-directory/")
-            (list "bootstrap.sh refuses a directory that does not exist" (eql code 2) (list code out))))
-         (progn
-           (put "engine/data/published-siblings.txt" "one ~a~%two ~a~%" one commit)
-           (multiple-value-bind (code out) (bootstrap "bad-commit/")
-             (list (list "bootstrap.sh keeps nothing when one library's commit cannot be checked out"
-                         (and (eql code 1) (null (entries "bad-commit/")))
-                         (list code out)))))
-         (list
-          (let ((p (published-sibling-problems (uiop:read-file-string (merge-pathnames "data/published-siblings.txt" root))
-                                               expected)))
-            (list (format nil "BOOTSTRAP: data/published-siblings.txt gives a commit for each of ~{~a~^ ~}" expected) (null p) p))
-          (list "BOOTSTRAP: README's install runs tools/bootstrap.sh"
-                (and (search "sh cl-xml-vocabularies/tools/bootstrap.sh" (uiop:read-file-string (merge-pathnames "README.md" root)))
-                     t)
-                nil)))))))
+                 (values code out)))
+             (script-cells ()
+               ;; the script run, in +BOOTSTRAP-SCRIPT-CELLS+' order
+               (destructuring-bind (l-fresh l-again l-one-there l-no-directory l-bad-commit) +bootstrap-script-cells+
+                 (put "engine/cl-xml-vocabularies.asd" "  :homepage \"~ahome/cl-xml-vocabularies\"~%" (namestring base))
+                 (ensure-directories-exist (in "engine/tools/"))
+                 (uiop:copy-file (merge-pathnames "tools/bootstrap.sh" root) (in "engine/tools/bootstrap.sh"))
+                 (dolist (dir '("fresh/" "one-there/" "bad-commit/")) (ensure-directories-exist (in dir)))
+                 (put "one-there/two/mine" "mine")
+                 (let ((one (library "one")) (two (library "two")))
+                   (put "engine/data/published-siblings.txt" "# planted~%one ~a~%two ~a~%" one two)
+                   (list
+                    (multiple-value-bind (code out) (bootstrap "fresh/")
+                      (list l-fresh
+                            (and (eql code 0) (equal '("one" "two") (entries "fresh/"))
+                                 (equal one (git (in "fresh/one/") "rev-parse" "HEAD"))
+                                 (equal two (git (in "fresh/two/") "rev-parse" "HEAD")))
+                            (list code out)))
+                    (multiple-value-bind (code out) (bootstrap "fresh/")
+                      (list l-again
+                            (and (eql code 2) (search "nothing cloned: one two" out) (equal '("one" "two") (entries "fresh/")) t)
+                            (list code out)))
+                    (multiple-value-bind (code out) (bootstrap "one-there/")
+                      (list l-one-there
+                            (and (eql code 2) (search "nothing cloned: two" out)
+                                 (equal '("two") (entries "one-there/")) (equal '("mine") (entries "one-there/two/")))
+                            (list code out)))
+                    (multiple-value-bind (code out) (bootstrap "no-such-directory/")
+                      (list l-no-directory (eql code 2) (list code out)))
+                    (progn
+                      (put "engine/data/published-siblings.txt" "one ~a~%two ~a~%" one commit)
+                      (multiple-value-bind (code out) (bootstrap "bad-commit/")
+                        (list l-bad-commit
+                              (and (eql code 1) (null (entries "bad-commit/")))
+                              (list code out)))))))))
+      (append
+       (list
+        (let ((p (published-sibling-problems (format nil "# c~%a ~a~%b ~a~%" commit commit) '("a" "b"))))
+          (list "a table naming each sibling and its commit passes" (null p) p))
+        (let ((p (list (published-sibling-problems (format nil "a ~a~%" commit) '("a" "b"))
+                       (published-sibling-problems (format nil "a ~a~%c ~a~%" commit commit) '("a"))
+                       (published-sibling-problems (format nil "a ~a~%" (subseq commit 1)) '("a")))))
+          (list "a table leaving a sibling out, naming another, or with a short commit is caught"
+                (every (lambda (x) (= 1 (length x))) p) p)))
+       (if posix
+           (script-cells)
+           (mapcar (lambda (label)
+                     (list label :skip "tools/bootstrap.sh is run by sh, which needs a POSIX host (data/harness-platform.sexp :POSIX-ONLY dependency-pins)"))
+                   +bootstrap-script-cells+))
+       (list
+        (let ((p (published-sibling-problems (uiop:read-file-string (merge-pathnames "data/published-siblings.txt" root))
+                                             expected)))
+          (list (format nil "BOOTSTRAP: data/published-siblings.txt gives a commit for each of ~{~a~^ ~}" expected) (null p) p))
+        (list "BOOTSTRAP: README's install runs tools/bootstrap.sh"
+              (and (search "sh cl-xml-vocabularies/tools/bootstrap.sh" (uiop:read-file-string (merge-pathnames "README.md" root)))
+                   t)
+              nil))))))
 
 (defun readme-first-run-cells (pin pins)
   "README's first run (internal record of 2026-12-01): the install it gives names the dist and
@@ -1138,14 +1184,19 @@
          (dolist (c (append (planted-verdict-cells) (planted-file-cells scratch)
                             (scratch-repository-cells scratch) (head-file-cells scratch)
                             (quicklisp-pin-cells scratch) (gpl-boundary-cells)
+                            ;; ABOUT THE SCRIPT: bootstrap.sh, run by sh
+                            ;; (internal record of 2026-12-15); off POSIX its script cells are
+                            ;; named skips (internal record of 2026-12-19 S3)
                             (bootstrap-cells scratch (read-pins file))
                             (host-alias-cells scratch)))
            (destructuring-bind (label ok detail) c
-             (if ok
-                 (incf pass)
-                 (progn (incf fail)
-                        (format stream "~&  dependency-pins FAIL ~a~%    ~s~%" label detail)))))
-      (uiop:delete-directory-tree scratch :validate t :if-does-not-exist :ignore))
+             (cond ((eq ok :skip)
+                    (incf skip)
+                    (format stream "~&  dependency-pins SKIP ~a: ~a~%" label detail))
+                   (ok (incf pass))
+                   (t (incf fail)
+                      (format stream "~&  dependency-pins FAIL ~a~%    ~s~%" label detail)))))
+      (harness-os:delete-tree scratch))
     (multiple-value-bind (pins problems) (read-pins file)
       (dolist (p problems)
         (incf fail)

@@ -40,6 +40,11 @@
 ;;;; Run cold:  tools/typing-kernel-check.sh          (laws + parity + oracles)
 ;;;;            tools/typing-kernel-check.sh --laws   (tier 1 only, ~1 s)
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:typing-kernel-check
   (:use #:cl)
   (:local-nicknames (#:tk #:cl-xml-vocabularies/typing-kernel))
@@ -338,10 +343,12 @@
     (error (e) (values "" (princ-to-string e) 127))))
 
 (defun %which (name &rest extra-paths)
+  "The first of EXTRA-PATHS that exists, else NAME found on PATH (in Lisp,
+   HARNESS-OS:FIND-PROGRAM, internal record of 2026-12-15: it was which(1)), as a native
+   namestring, or NIL."
   (or (some (lambda (p) (and (probe-file p) p)) extra-paths)
-      (multiple-value-bind (out err code) (%run "/usr/bin/which" (list name) "")
-        (declare (ignore err))
-        (and (zerop code) (string-trim '(#\Newline #\Space) out)))))
+      (let ((p (harness-os:find-program name)))
+        (and p (uiop:native-namestring p)))))
 
 ;;; --- Z3: sequence types as regular languages over kind letters ---
 

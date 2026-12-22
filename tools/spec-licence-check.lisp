@@ -170,7 +170,9 @@
     ("xqueryx-31.xsd"                     :w3c-software-document)
     ("xqueryx-31.xsl"                     :w3c-software-document)
     ;; IETF RFC (2005), BCP 78.
-    ("rfc3986.xml"                        :ietf-bcp78))
+    ("rfc3986.xml"                        :ietf-bcp78)
+    ;; IETF RFC (2017), BCP 78 under the IETF Trust's Legal Provisions.
+    ("rfc8089.xml"                        :ietf-trust-tlp))
   "(PATH LICENCE) for each third-party file under specs/ (PATH relative to
    specs/) copied under a licence whose condition is that its notice travels
    with the copy. LICENCE keys *CONDITIONS*.")
@@ -291,7 +293,18 @@
      (:full-statement "//*:pre"
       "Full Copyright Statement" "Copyright (C) The Internet Society (2005)"
       "This document is subject to the rights, licenses and restrictions contained in BCP 78"
-      "THE INTERNET SOCIETY AND THE INTERNET ENGINEERING TASK FORCE DISCLAIM ALL WARRANTIES")))
+      "THE INTERNET SOCIETY AND THE INTERNET ENGINEERING TASK FORCE DISCLAIM ALL WARRANTIES"))
+    ;; An RFC under the IETF Trust's Legal Provisions (TLP), every RFC
+    ;; since 2009 (internal record of 2026-12-15: RFC 8089). Its first page's Copyright Notice
+    ;; replaces the 2005 ISOC notice and Full Copyright Statement above:
+    ;; the Trust's copyright line, BCP 78 and the TLP, and the Code
+    ;; Components clause.
+    (:ietf-trust-tlp
+     (:copyright-notice "//*:pre[contains(., 'Status of This Memo')]"
+      "Copyright Notice"
+      "IETF Trust and the persons identified as the document authors. All rights reserved."
+      "This document is subject to BCP 78 and the IETF Trust's Legal Provisions Relating to IETF Documents"
+      "Code Components extracted from this document must include Simplified BSD License text")))
   "LICENCE -> its REQUIREMENTS, each (NAME LOCATOR PHRASE…): at least one
    item LOCATOR selects must carry every PHRASE in its normalized text.")
 

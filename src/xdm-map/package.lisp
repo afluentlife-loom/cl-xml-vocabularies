@@ -14,7 +14,7 @@
   (:local-nicknames (#:host #:cl-xml-vocabularies/host))
   (:export
    ;; the key semantics, installed by cl-xml-vocabularies/map at load
-   #:*map-key-test* #:*map-key-hash*
+   #:*map-key-test* #:*map-key-hash* #:*map-key-canonical*
    ;; recognising and reading
    #:xdm-map #:xdm-map-p #:map-size #:map-lookup #:map-has-key-p #:map-key-list
    #:do-map

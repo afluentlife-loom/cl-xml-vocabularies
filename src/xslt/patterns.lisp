@@ -495,6 +495,12 @@
    (%NOTE-ALTERNATIVE-BRANCHES), for the template rule's split
    (PATTERN-RULE-ALTERNATIVES, internal record of 2026-12-01). NIL outside a compilation.")
 
+(defvar *union-node-test-members* '()
+  "While COMPILE-PATTERN compiles a pattern: the IR of each member step of
+   an alternative that is one step with a union node test
+   (%UNION-NODE-TEST-MEMBERS), which PATTERN-FROM-IR compiles at −0.5
+   (%UNION-NODE-TEST-MEMBER-PRIORITY).")
+
 (defun pattern-static-ir (x)
   "The IR X was compiled from, when X is a pattern of the compilation in
    progress; NIL for anything else."
@@ -675,6 +681,38 @@
                (incf i)))
     nil))
 
+(defun %union-node-test-members (raw ir steps)
+  "The member steps, in IR, of every alternative of a pattern that is ONE
+   step with a union node test (`child::(a|b)', `@(a|b)'), found through
+   the unions RAW and IR share: RAW is the parser's IR, STEPS the steps
+   with a union node test it wrote (PARSER:*UNION-NODE-TEST-STEPS*), and IR
+   is RAW with its named item types expanded — a copy, so its conses are
+   found by walking the two together. The parser writes such a step as the
+   union `child::a | child::b' is (PARSER:AXIS-STEP-FORM), but it is no
+   union pattern, and its default priority is not a union's:
+   spec:xslt-40@2026-09-15#default-priority-for-xnode-patterns (implements) “If the pattern is a PathExprP taking the form of any other NodeTestXP, optionally preceded by a ForwardAxisP, then the priority is −0.5.”
+   A UnionNodeTest is a NodeTestXP there (its pattern grammar's NodeTestXP
+   is a UnionNodeTestXP, a SimpleNodeTestXP or a DynamicNodeTestXP), and is
+   neither the EQName, the wildcard nor the element or attribute node type
+   the sentences before it price.
+   spec:xslt-40@2026-09-15#default-priority-for-xnode-patterns (implements) “If the pattern is a ParenthesizedPattern then the default priority is the default priority of the contained pattern.”
+   — so a step in parentheses is found too; one mid-path or with a
+   predicate is no such alternative (+0.5)."
+  (cond ((gethash raw steps) (flatten-union-ir ir))
+        ((and (consp raw) (eq (car raw) :union) (consp ir) (eq (car ir) :union))
+         (append (%union-node-test-members (second raw) (second ir) steps)
+                 (%union-node-test-members (third raw) (third ir) steps)))))
+
+(defun %union-node-test-member-priority (pattern ir)
+  "PATTERN, compiled from the step IR, at −0.5 when IR is a member of a
+   step with a union node test (*UNION-NODE-TEST-MEMBERS*): the step's
+   priority, %UNION-NODE-TEST-MEMBERS's sentence. Each member a branch, so
+   a template rule's alternatives (PATTERN-RULE-ALTERNATIVES) read −0.5
+   from each, and a union pattern's greatest is taken over the step's −0.5."
+  (when (and (pattern-p pattern) (member ir *union-node-test-members* :test #'eq))
+    (setf (pattern-priority pattern) -0.5))
+  pattern)
+
 (defun compile-pattern (string)
   "Parse STRING as an XSLT pattern and return a PATTERN or PATTERN-UNION.
 
@@ -711,15 +749,21 @@
   (multiple-value-bind (type-text predicates-text) (%type-pattern-parts string)
     ;; a raw non-Char in the pattern is refused before it is parsed, as at
     ;; EVALUATE-XPATH, and so is XTSE0340 here (internal record of 2026-11-17, decision of 2026-11-16)
-    (let ((ir (handler-case (let ((xparse:*abbreviated-document-node-axis* :self))
-                              (%expand-xpath-named-item-types
-                               (xparse:parse-xpath
-                                (cl-xml-vocabularies/fn::refuse-raw-xpath-non-char
-                                 (if type-text
-                                     (format nil ".[. instance of (~a)]~a" type-text predicates-text)
-                                     string)))))
-                (error (c)
-                  (xslt-compile-error "XTSE0340 — invalid pattern ~S: ~A" string c)))))
+    ;; RAW, the parser's IR, and the union node tests' steps it wrote, for
+    ;; their default priority (%UNION-NODE-TEST-MEMBERS)
+    (let* ((steps (make-hash-table :test 'eq))
+           (raw nil)
+           (ir (handler-case (let ((xparse:*abbreviated-document-node-axis* :self)
+                                   (xparse:*union-node-test-steps* steps))
+                               (%expand-xpath-named-item-types
+                                (setf raw
+                                      (xparse:parse-xpath
+                                       (cl-xml-vocabularies/fn::refuse-raw-xpath-non-char
+                                        (if type-text
+                                            (format nil ".[. instance of (~a)]~a" type-text predicates-text)
+                                            string))))))
+                 (error (c)
+                   (xslt-compile-error "XTSE0340 — invalid pattern ~S: ~A" string c)))))
       ;; XPath 4.0's namespace prolog is XPath's, not a pattern's: no
       ;; production of Pattern admits it (spec:xslt-40#pattern-syntax “Syntax of Patterns”), and the parser
       ;; stamps one as the outermost form (2026-10-18)
@@ -748,7 +792,9 @@
                           (equal (second ir) '(:context-item)))))
         (xslt-compile-error
           "XTSE0340 — a predicate pattern `.[…]` cannot be parenthesised: ~S" string))
-      (let ((compiled (%capture-pattern-static-context (pattern-from-ir ir string))))
+      (let ((compiled (%capture-pattern-static-context
+                       (let ((*union-node-test-members* (%union-node-test-members raw ir steps)))
+                         (pattern-from-ir ir string)))))
         ;; spec:xslt-40#default-priority-for-simple-patterns (implements) “For a SimplePattern having one or more predicates, the default priority is +0.5”
         ;; (the earlier draft said it of a TypePattern); with none, the item
         ;; type's, read off the expanded `instance of' (the filter's first
@@ -952,7 +998,7 @@
     ;; `@id`, `text()`.
     ((and (consp ir) (or (eq (car ir) :path)
                          (and (keywordp (car ir)) (axis-keyword-p (car ir)))))
-     (%pattern-from-path-ir ir source))
+     (%union-node-test-member-priority (%pattern-from-path-ir ir source) ir))
     ;; Bare function-call pattern: `key('k','v')` or `id('a b')` as
     ;; the whole pattern. Matches any node returned by the call.
     ((and (xeval:call-ir-p ir)

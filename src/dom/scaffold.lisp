@@ -2314,6 +2314,46 @@
                     *in-memory-tree-record-limit*
                     *in-memory-tree-byte-limit*)))
 
+(defvar *document-depth-limit* 2000
+  "The deepest an element may nest in a document the scaffold reader parses
+   (the document element is depth 1): 2,000 by default, a cell the host may
+   raise. Past it the parse is refused, IMPLEMENTATION-LIMIT-EXCEEDED,
+   err:XPDY0130 (spec:xpath-31#id-kinds-of-errors: `an
+   implementation may raise a dynamic error for a reason beyond the scope of
+   this specification. For example, limitations may exist on the maximum
+   numbers or sizes of various objects'), at every door the scaffold reader
+   serves — dom:parse-xml, a transform's principal source and stylesheet
+   modules, fn:doc, fn:parse-xml, document(), xsl:source-document — tree or
+   stream alike. The HTML parser's open elements and the Turtle and SPARQL
+   readers' nesting are held to the same cell. WHY: the parse is iterative,
+   but serialization, copying and stylesheet compilation recurse once a
+   level. Measured on a 2 MB control stack, each holds at least: compiling
+   nested xsl:if 2,000 levels (out by 2,250), nested literal result
+   elements 3,000 (out by 3,500), serialization and xsl:copy-of 4,000 (out
+   by 4,500), the HTML parser's copy and the Turtle and SPARQL readers
+   10,000 (out by 20,000). The limit keeps every parsed document within the
+   tightest of them; a recursion that still runs out is reported as
+   XPDY0130 by CALL-CONVERTING-STACK-EXHAUSTION. A host that raises the
+   limit should run the engine on a thread with a larger stack.")
+
+(defun %document-depth-refusal (depth what)
+  "Signal IMPLEMENTATION-LIMIT-EXCEEDED for WHAT (an element, or a reader's
+   nesting) at DEPTH, past *DOCUMENT-DEPTH-LIMIT*."
+  (error 'implementation-limit-exceeded
+         :limit "document-depth"
+         :detail (format nil "~a nested ~:d deep; a parsed document may nest at most ~:d (DOM:*DOCUMENT-DEPTH-LIMIT*)"
+                         what depth *document-depth-limit*)))
+
+(declaim (inline refuse-past-document-depth))
+
+(defun refuse-past-document-depth (depth &optional (what "an element"))
+  "Refuse WHAT at DEPTH past *DOCUMENT-DEPTH-LIMIT* (%DOCUMENT-DEPTH-REFUSAL);
+   else NIL. SCAFFOLD-SCAN asks it once an element, before the element's
+   record is made — a call, not a branch, inside its ratcheted body — and
+   the HTML parser, the Turtle reader and the SPARQL reader once a level."
+  (when (> depth *document-depth-limit*)
+    (%document-depth-refusal depth what)))
+
 (defvar *scan-decoded-limit* nil
   "The bytes the decoded side buffer of the tree being built may hold, or NIL
    when no tree is built: bound per scan by SCAFFOLD-SCAN (its INDEX-P's
@@ -3982,6 +4022,75 @@
   (when (zerop ulen)
     (funcall fail "the prefix is used where it has been undeclared (XML Names 1.1 §5, NSC: Prefix Declared)")))
 
+(defparameter +unique-attributes-pairwise-limit+ 16
+  "The most attributes, or namespace declarations, one start tag's uniqueness
+   check compares pairwise (%REQUIRE-UNIQUE-ATTRIBUTES-1); past it a table
+   keyed by name answers, so the check is linear in the tag.")
+
+(defun %require-unique-declarations (declarations fail)
+  "Refuse a start tag declaring one prefix (or the default namespace) twice —
+   DECLARATIONS its (PREFIX . URI) pairs; XML 1.0 §3.1, WFC: Unique Att Spec,
+   since a declaration is an attribute. Prefixes compare as STRING= compares
+   them; past +UNIQUE-ATTRIBUTES-PAIRWISE-LIMIT+ declarations through a table
+   of their STRINGs, the same comparison."
+  (flet ((refuse ()
+           (funcall fail "namespace declared twice on one element (XML 1.0 §3.1, WFC: Unique Att Spec)")))
+    (cond ((null (cdr declarations)))
+          ((> (length declarations) +unique-attributes-pairwise-limit+)
+           (let ((seen (make-hash-table :test 'equal)))
+             (dolist (d declarations)
+               (let ((key (string (car d))))
+                 (when (gethash key seen) (refuse))
+                 (setf (gethash key seen) t)))))
+          (t (loop for (d . rest) on declarations
+                   when (find (car d) rest :key #'car :test #'string=)
+                     do (refuse))))))
+
+(defun %require-unique-attributes-hashed (doc bytes raw scopes fail)
+  "%REQUIRE-UNIQUE-ATTRIBUTES-1's answer for a tag of many attributes, in one
+   pass. The pairwise test is an equivalence: A and B clash when their local
+   parts are equal and both are unprefixed (then their names are equal) or
+   both prefixed with prefixes resolving to one namespace name (a prefix
+   that resolves to nothing reads as NIL, as the pairwise test reads it); a
+   prefixed and an unprefixed attribute never clash. So each attribute is
+   keyed by (namespace name, or :NONE unprefixed . local part), each prefix
+   resolved once (SEEN-PREFIXES). The pairwise loop's FIRST clash is the
+   class whose first member comes earliest, with its second member; that
+   pair is refused here with the pairwise loop's message — equal prefixes
+   (the same name written twice) or not (the same expanded name)."
+  (let ((classes (make-hash-table :test 'equal))
+        (seen-prefixes (make-hash-table :test 'equal))
+        (first-clash nil))
+    (flet ((octets (off len)
+             (let ((s (make-string len)))
+               (dotimes (k len s) (setf (char s k) (code-char (aref bytes (+ off k)))))))
+           (prefix-uri (poff plen key)
+             (multiple-value-bind (uri found) (gethash key seen-prefixes)
+               (if found
+                   uri
+                   (setf (gethash key seen-prefixes)
+                         (%scope-uri-for-prefix doc bytes scopes poff plen))))))
+      (loop for a in raw
+            for index from 0
+            do (destructuring-bind (apoff aplen aloff allen &rest ignore) a
+                 (declare (ignore ignore))
+                 (let* ((key (cons (if (plusp aplen)
+                                       (prefix-uri apoff aplen (octets apoff aplen))
+                                       :none)
+                                   (octets aloff allen)))
+                        (class (gethash key classes)))
+                   (cond ((null class) (setf (gethash key classes) (list index a)))
+                         ((null (cddr class))
+                          (setf (cddr class) (list a))
+                          (when (or (null first-clash) (< (first class) (first first-clash)))
+                            (setf first-clash class)))))))
+      (when first-clash
+        (destructuring-bind (index a b) first-clash
+          (declare (ignore index))
+          (if (slices-equal (first a) (second a) (first b) (second b) bytes bytes)
+              (funcall fail "attribute appears twice in one tag (XML 1.0 §3.1, WFC: Unique Att Spec)")
+              (funcall fail "two attributes with the same expanded name (Namespaces in XML §6.3, NSC: Attributes Unique)")))))))
+
 (defun %require-unique-attributes-1 (doc bytes raw declarations scopes fail)
   "Refuse a start tag whose attributes repeat a name.
 
@@ -3998,26 +4107,28 @@
    two different prefixes reaches the lookup (SCOPES, as RESOLVE reads
    it), so the common tag pays the pairwise span comparison alone.
 
-   Pairwise, because a tag's attributes are few; an element with
-   thousands would be quadratic here, and that is a document no corpus
-   this scanner reads has shown."
-  (when (cdr declarations)
-    (loop for (d . rest) on declarations
-          when (find (car d) rest :key #'car :test #'string=)
-            do (funcall fail "namespace declared twice on one element (XML 1.0 §3.1, WFC: Unique Att Spec)")))
-  (loop for (a . rest) on raw
-        do (destructuring-bind (apoff aplen aloff allen &rest ignore) a
-             (declare (ignore ignore))
-             (dolist (b rest)
-               (destructuring-bind (bpoff bplen bloff bllen &rest ignore) b
+   Pairwise up to +UNIQUE-ATTRIBUTES-PAIRWISE-LIMIT+ attributes; past it
+   by a table (%REQUIRE-UNIQUE-ATTRIBUTES-HASHED), which answers as the
+   pairwise loop does: pairwise was quadratic in the attributes and, for
+   attributes sharing a local name under distinct prefixes, cubic (each
+   pair resolved both prefixes through SCOPES): 2,000 of them, a 60 KB
+   tag, took 23 s."
+  (%require-unique-declarations declarations fail)
+  (if (> (length raw) +unique-attributes-pairwise-limit+)
+      (%require-unique-attributes-hashed doc bytes raw scopes fail)
+      (loop for (a . rest) on raw
+            do (destructuring-bind (apoff aplen aloff allen &rest ignore) a
                  (declare (ignore ignore))
-                 (when (slices-equal aloff allen bloff bllen bytes bytes)
-                   (cond ((slices-equal apoff aplen bpoff bplen bytes bytes)
-                          (funcall fail "attribute appears twice in one tag (XML 1.0 §3.1, WFC: Unique Att Spec)"))
-                         ((and (plusp aplen) (plusp bplen)
-                               (equal (%scope-uri-for-prefix doc bytes scopes apoff aplen)
-                                      (%scope-uri-for-prefix doc bytes scopes bpoff bplen)))
-                          (funcall fail "two attributes with the same expanded name (Namespaces in XML §6.3, NSC: Attributes Unique)")))))))))
+                 (dolist (b rest)
+                   (destructuring-bind (bpoff bplen bloff bllen &rest ignore) b
+                     (declare (ignore ignore))
+                     (when (slices-equal aloff allen bloff bllen bytes bytes)
+                       (cond ((slices-equal apoff aplen bpoff bplen bytes bytes)
+                              (funcall fail "attribute appears twice in one tag (XML 1.0 §3.1, WFC: Unique Att Spec)"))
+                             ((and (plusp aplen) (plusp bplen)
+                                   (equal (%scope-uri-for-prefix doc bytes scopes apoff aplen)
+                                          (%scope-uri-for-prefix doc bytes scopes bpoff bplen)))
+                              (funcall fail "two attributes with the same expanded name (Namespaces in XML §6.3, NSC: Attributes Unique)"))))))))))
 
 (defun %require-unique-attributes (doc bytes raw declarations scopes fail)
   "%REQUIRE-UNIQUE-ATTRIBUTES-1, asked only when the tag HAS two
@@ -4413,12 +4524,157 @@
                 (t (funcall fail (format nil "~S is not an attribute type: CDATA, ID, IDREF, IDREFS, ENTITY, ENTITIES, NMTOKEN, NMTOKENS, NOTATION or an enumeration (XML 1.0 §3.3.1 [54]-[59])"
                                          word))))))))
 
+;;; --- A local path as a URI and back: ONE rule (internal record of 2026-12-16, internal record of 2026-12-15 R1) ---
+;;;
+;;; Four judgements, each asked of the host it runs on and each taking
+;;; WINDOWS as a parameter, so a cell asks the Windows answer on any host
+;;; (as FN::WINDOWS-NETWORK-PATH-P does): DRIVE-LETTER-PATH-P (does a string
+;;; begin with a drive letter), NATIVE-ABSOLUTE-PATH-STRING-P (is a base or
+;;; path a caller hands over a local path, not a URI), FILE-URI-PATH-STRING
+;;; (a native path as a file: URI's path) and FILE-URI-LOCAL-PATH-STRING (a
+;;; file: URI's path as the native path). Here, in the lowest layer that
+;;; needs them: this layer's %URI-SCHEME-P and the DTD's source path read a
+;;; drive path by them (E2: the streamed route took C:/d/x.xml for a URI
+;;; whose scheme is `c', so it had no location), and fn's PATH-TO-FILE-URI,
+;;; XDM-URI, STATIC-BASE-LOCAL-FILE and PARSE-FILE-URI, xlink's trust check,
+;;; the EXPath File module and SPARQL's local path are written over them.
+;;; internal record of 2026-12-15's authority rule (R6: FN::REFUSE-REMOTE-FILE-URI,
+;;; FN::REFUSE-NETWORK-PATH) is untouched: a drive letter is read from the
+;;; PATH, after the authority has been judged.
+
+(defun drive-letter-path-p (string &optional (windows (uiop:os-windows-p)) (start 0))
+  "Does STRING, from START, begin with a DOS or Windows drive letter — an
+   ASCII letter and `:' — followed by a separator (`/', or a native `\\') or
+   by its end? Only on a WINDOWS host: elsewhere `C:/x' is a relative path,
+   or a URI whose scheme is `c', and is left so. Nor ever `X://…': two
+   slashes after the colon begin a URI's authority (`d://tests/', a
+   one-letter scheme — XSLT 3.0 base-uri-013, internal record of 2026-12-16 pass 2 on Windows),
+   which no drive path is written with.
+   spec:rfc-8089#appendix-E.2 (implements) “On Windows- or DOS-like file
+   systems, an absolute file path can begin with a drive letter.”"
+  (let ((n (length string)))
+    (and windows
+         (>= n (+ start 2))
+         (let ((code (char-code (char string start))))
+           (or (<= 65 code 90) (<= 97 code 122)))
+         (char= (char string (1+ start)) #\:)
+         (or (= n (+ start 2)) (find (char string (+ start 2)) "/\\"))
+         (not (and (> n (+ start 3))
+                   (char= (char string (+ start 2)) #\/)
+                   (char= (char string (+ start 3)) #\/)))
+         t)))
+
+(defun native-absolute-path-string-p (string &optional (windows (uiop:os-windows-p)))
+  "Is STRING, a base or a path as a caller hands it over, an absolute local
+   path in this host's native spelling — `/…' on every host, and on a
+   WINDOWS host a drive path (DRIVE-LETTER-PATH-P) or one rooted at `\\'?
+   The test that tells a native path from a URI wherever the engine is given
+   either: read as a URI, a drive path has its drive letter for a scheme.
+   spec:rfc-8089#appendix-E.2.1 (implements) “A relative reference starting
+   with a drive letter would be interpreted by a generic URI parser as a URI
+   with the drive letter as its scheme.”"
+  (and (plusp (length string))
+       (or (char= (char string 0) #\/)
+           (and windows (char= (char string 0) #\\))
+           (drive-letter-path-p string windows))))
+
+(defun file-uri-path-string (path &optional (windows (uiop:os-windows-p)))
+  "The path of the file: URI naming PATH, an absolute native path string,
+   before percent-encoding: PATH itself on a POSIX host; on a WINDOWS host
+   its `\\' separators written `/' and a drive path given the leading `/'
+   that makes its drive letter the first segment of a path-absolute
+   (`C:\\d\\a.txt' → `/C:/d/a.txt', so the URI is file:///C:/d/a.txt and
+   never file://C:/d/a.txt, whose authority would be `C:').
+   spec:rfc-8089#appendix-D.2 (implements) “When mapping a DOS- or
+   Windows-like file path to a file URI, the drive letter (e.g., \"c:\") is
+   typically mapped into the first path segment.”"
+  (if (not windows)
+      path
+      (let ((s (substitute #\/ #\\ path)))
+        (if (drive-letter-path-p s windows)
+            (concatenate 'string "/" s)
+            s))))
+
+(defun file-uri-local-path-string (path &optional (windows (uiop:os-windows-p)))
+  "The native path a file: URI's PATH names — its scheme, authority and
+   query already taken off, its escapes decoded: PATH itself on a POSIX
+   host; on a WINDOWS host, a path whose first segment is a drive letter
+   (`/C:/…', `/C:') without the `/' before it (`C:/…'), the minimal form's
+   `C:/…' (file:C:/…) as it stands, and the old vertical line read as a
+   colon (`/C|/…' → `C:/…'). spec:rfc-8089#appendix-E.2 (implements) “URIs
+   of the form \"file:///c:/path/to/file\" are already supported by the
+   \"path-absolute\" rule.”; spec:rfc-8089#appendix-E.2.2 (implements) “To
+   update such an old URI, replace the vertical line \"|\" with a colon
+   \":\".”"
+  (if (not windows)
+      path
+      (let* ((start (if (and (plusp (length path)) (char= (char path 0) #\/)) 1 0))
+             (colon (if (and (> (length path) (1+ start))
+                             (char= (char path (1+ start)) #\|))
+                        (concatenate 'string (subseq path 0 (1+ start)) ":"
+                                     (subseq path (+ start 2)))
+                        path)))
+        (if (drive-letter-path-p colon windows start)
+            (subseq colon start)
+            path))))
+
+(defun %file-uri-percent-decode (s)
+  "S with each run of %HH escapes read as the UTF-8 octets it spells; a run
+   that is no well-formed UTF-8 is kept as written. S itself when it holds
+   no escape. Written out at this layer, which carries no library."
+  (if (not (find #\% s))
+      s
+      (with-output-to-string (o)
+        (let ((i 0) (n (length s)))
+          (flet ((escape-at-p (k)
+                   (and (< (+ k 2) n) (char= (char s k) #\%)
+                        (digit-char-p (char s (1+ k)) 16) (digit-char-p (char s (+ k 2)) 16))))
+            (loop while (< i n)
+                  do (if (escape-at-p i)
+                         (let ((start i) (octets '()))
+                           (loop while (escape-at-p i)
+                                 do (push (parse-integer s :start (1+ i) :end (+ i 3) :radix 16) octets)
+                                    (incf i 3))
+                           (let* ((bytes (coerce (nreverse octets) '(simple-array (unsigned-byte 8) (*))))
+                                  (out (make-string (count-if (lambda (b) (/= (logand b #xC0) #x80)) bytes))))
+                             (write-string (if (%utf8-decode-into bytes 0 (length bytes) out)
+                                               out
+                                               (subseq s start i))
+                                           o)))
+                         (progn (write-char (char s i) o) (incf i)))))))))
+
+(defun file-uri-native-path-string (uri &optional (windows (uiop:os-windows-p)))
+  "The native path the file: URI URI names — THE RULE'S INVERSE whole, at
+   the lowest layer that reads one (internal record of 2026-12-17; FN::PARSE-FILE-URI is it as
+   a pathname): the scheme `file:' taken off, an authority (`//', `//host',
+   cxml's `//+') taken off with it, the query too, every escape decoded
+   (%FILE-URI-PERCENT-DECODE), then FILE-URI-LOCAL-PATH-STRING — so on
+   Windows file:///C:/d/a%20b.txt is C:/d/a b.txt and on POSIX
+   file:///d/a%20b.txt is /d/a b.txt. A string with no `file:' is read as
+   the path part of one, as FN::PARSE-FILE-URI always read it.
+   spec:rfc-8089#appendix-E.2 (implements) “URIs of the form
+   \"file:///c:/path/to/file\" are already supported by the
+   \"path-absolute\" rule.”"
+  (let ((s uri))
+    (when (and (>= (length s) 5) (string-equal "file:" s :end2 5))
+      (setf s (subseq s 5)))
+    (when (and (>= (length s) 2) (string= "//" s :end2 2))
+      (setf s (subseq s 2))
+      (let ((slash (position #\/ s)))
+        (setf s (if slash (subseq s slash) ""))))
+    (let ((q (position #\? s)))
+      (when q (setf s (subseq s 0 q))))
+    (file-uri-local-path-string (%file-uri-percent-decode s) windows)))
+
 (defun %uri-scheme-p (s)
   "Does S begin with a URI scheme (RFC 3986 §3.1: ALPHA *( ALPHA / DIGIT
    / \"+\" / \"-\" / \".\" ) \":\")? Written out rather than a regex: this
-   layer carries no dependencies."
+   layer carries no dependencies. On Windows a drive path, `C:/…', is a
+   path and not a URI whose scheme is `c' (DRIVE-LETTER-PATH-P; internal record of 2026-12-16,
+   E2: the streamed route's document location was lost so)."
   (let ((colon (position #\: s)))
     (and colon (> colon 0)
+         (not (drive-letter-path-p s))
          (alpha-char-p (char s 0))
          (every (lambda (c) (or (alphanumericp c) (find c "+-.")))
                 (subseq s 0 colon)))))
@@ -4444,16 +4700,21 @@
    dm:unparsed-entity-system-id is \"an absolute URI, obtained by
    resolving the system identifier as written against the base URI\").
    One with a scheme is absolute already; with no SOURCE there is nothing
-   to resolve against, and it is answered as written."
+   to resolve against, and it is answered as written. A local path by the
+   one rule (internal record of 2026-12-16): a file: URI's path is FILE-URI-LOCAL-PATH-STRING's
+   (on Windows file:///C:/d is C:/d), an absolute one is
+   NATIVE-ABSOLUTE-PATH-STRING-P's, and the source's directory keeps its
+   drive (DIRECTORY-NAMESTRING drops a Windows pathname's device)."
   (cond ((%uri-scheme-p system)
          (if (and (> (length system) 7) (string-equal "file://" system :end2 7))
-             (subseq system 7)
+             (file-uri-native-path-string system)
              system))
         ((or (null source) (zerop (length system))) system)
-        ((char= (char system 0) #\/) (%remove-dot-segments system))
+        ((native-absolute-path-string-p system) (%remove-dot-segments system))
         (t (%remove-dot-segments
             (concatenate 'string
-                         (directory-namestring (merge-pathnames source))
+                         (namestring (make-pathname :name nil :type nil :version nil
+                                                    :defaults (merge-pathnames source)))
                          system)))))
 
 (defun %entity-by-document-version (text start path)
@@ -4609,13 +4870,18 @@
 (defun %normalized-path-string (absolute)
   "The absolute native path string ABSOLUTE with empty and `.' components
    dropped and each `..' taken back one component: \"/\" for the root, no
-   trailing separator otherwise."
-  (let ((out '()))
-    (dolist (c (uiop:split-string absolute :separator "/"))
+   trailing separator otherwise. On Windows `\\' is read as `/' and a drive
+   (DRIVE-LETTER-PATH-P) stays in front, never taken back by `..' — `C:\\d\\..'
+   is `C:/' (internal record of 2026-12-16: until then a Windows path was one component, and no
+   path lay within a Windows sandbox root)."
+  (let* ((s (if (uiop:os-windows-p) (substitute #\/ #\\ absolute) absolute))
+         (drive (and (drive-letter-path-p s) (subseq s 0 2)))
+         (out '()))
+    (dolist (c (uiop:split-string (if drive (subseq s 2) s) :separator "/"))
       (cond ((or (string= c "") (string= c ".")))
             ((string= c "..") (pop out))
             (t (push c out))))
-    (format nil "/~{~a~^/~}" (reverse out))))
+    (format nil "~a/~{~a~^/~}" (or drive "") (reverse out))))
 
 (defun canonical-path-string (path)
   "Where PATH (a pathname or native namestring; relative to
@@ -4637,10 +4903,12 @@
         (when probe
           (return (%normalized-path-string
                    (format nil "~a~{/~a~}" (uiop:native-namestring probe) rest))))
-        (when (string= p "/") (return abs))
-        (let ((slash (position #\/ p :from-end t)))
-          (push (subseq p (1+ slash)) rest)
-          (setf p (if (zerop slash) "/" (subseq p 0 slash))))))))
+        ;; the root, `/' — or on Windows a drive's, `C:/' (internal record of 2026-12-16)
+        (let ((root (if (drive-letter-path-p p) 3 1)))
+          (when (<= (length p) root) (return abs))
+          (let ((slash (position #\/ p :from-end t)))
+            (push (subseq p (1+ slash)) rest)
+            (setf p (if (< slash root) (subseq p 0 root) (subseq p 0 slash)))))))))
 
 (defun trust-admits-path-p (trust path)
   "Does TRUST — a trust cell's value, the EXPath File shape — admit PATH?
@@ -4651,12 +4919,14 @@
         ((eq trust t) t)
         (t (let ((root (ignore-errors (probe-file (uiop:ensure-directory-pathname trust)))))
              (and root
-                  (let ((r (string-right-trim "/" (%normalized-path-string (uiop:native-namestring root))))
-                        (c (canonical-path-string path)))
-                    (or (string= c (if (string= r "") "/" r))
-                        (and (> (length c) (length r))
-                             (string= r c :end2 (length r))
-                             (char= (char c (length r)) #\/)))))))))
+                  ;; C within R: R itself, or below R's directory — R a
+                  ;; root (`/', on Windows `C:/') ends in `/' already
+                  (let* ((r (%normalized-path-string (uiop:native-namestring root)))
+                         (c (canonical-path-string path))
+                         (under (if (char= (char r (1- (length r))) #\/) r (concatenate 'string r "/"))))
+                    (or (string= c r)
+                        (and (> (length c) (length under))
+                             (string= under c :end2 (length under))))))))))
 
 (define-condition path-untrusted (simple-error) ()
   (:documentation
@@ -4793,7 +5063,8 @@
    caller's own fallback, as before (internal record of 2026-11-22, decision of 2026-11-22)."
   (when (and (plusp (length path))
              (not (%uri-scheme-p path))
-             (char/= (char path 0) #\/))
+             ;; absolute by the one rule: on Windows C:/… too (internal record of 2026-12-16)
+             (not (native-absolute-path-string-p path)))
     (error 'system-identifier-unbased :path path)))
 
 (defun %read-external-text (path fail what &optional (malformed fail))
@@ -4859,6 +5130,50 @@
              (%xml-1.1-entity-line-ends replacement)
              replacement))))))
 
+(defun %trusted-file-entity-path (system &optional (windows (uiop:os-windows-p)))
+  "The native path of the local file SYSTEM names — a system identifier as
+   cxml prints it, in one of its three spellings of a local file
+   (%TRUSTED-FILE-ENTITY-STREAM) — on a WINDOWS host or not, by the one
+   rule's inverse; NIL for anything else."
+  (cond ((and (> (length system) 5) (string-equal "file:" system :end2 5))
+         (let* ((rest (subseq system 5))
+                (authority (and (>= (length rest) 2) (string= "//" rest :end2 2)
+                                (subseq rest 2 (or (position #\/ rest :start 2) (length rest))))))
+           (cond ((or (null authority) (string= authority "") (string-equal authority "localhost"))
+                  (file-uri-native-path-string system windows))
+                 ((char= (char authority 0) #\+)
+                  ;; cxml's own: `+' then the device it carries
+                  (let ((local (file-uri-native-path-string system windows))
+                        (device (subseq authority 1)))
+                    (if (and windows (plusp (length device)) (not (drive-letter-path-p local windows)))
+                        (concatenate 'string device ":" local)
+                        local))))))
+        ((and (plusp (length system)) (char= (char system 0) #\/))
+         (file-uri-native-path-string system windows))))
+
+(defun %trusted-file-entity-stream (system)
+  "For SYSTEM, a granted external entity's system identifier as cxml PRINTS
+   it, an (UNSIGNED-BYTE 8) input stream on the local file it names, by the
+   one rule's inverse — which cxml's entity-resolver protocol takes in place
+   of its own opening; NIL for anything else (another scheme, a relative
+   reference), which cxml opens as usual. cxml hands three spellings of a
+   local file (measured on SBCL for Windows, internal record of 2026-12-17): a file: URI as the
+   document wrote it (no authority, an empty one or `localhost'); the same
+   merged on its base and printed with no scheme, `/C:/d/x.ent'; and its own
+   pathname URI, the host `+' carrying the device, `file://+C/C:/d/x.ent'.
+   Each is read by FILE-URI-NATIVE-PATH-STRING (an authority of cxml's own,
+   `+' and a device, taken off; a path with no drive given that device back).
+   Until internal record of 2026-12-17 every one was cxml's: its URI-TO-PATHNAME reads /C:/x as a
+   directory beginning `C:' with no device, and Windows merged it as C:/C:/x
+   (0453 C1/S1). On POSIX the same files are opened, by the rule.
+   spec:xml-10#sec-external-ent (implements) “It is meant to be converted
+   to a URI reference (as defined in [IETF RFC 3986]), as part of the
+   process of dereferencing it to obtain input for the XML processor to
+   construct the entity's replacement text.”"
+  (let ((path (%trusted-file-entity-path system)))
+    (and path
+         (open (pathname path) :direction :input :element-type '(unsigned-byte 8)))))
+
 (defun trusted-entity-resolver (public-id system-id)
   "An ENTITY RESOLVER for a parse another XML library makes (cxml's
    :ENTITY-RESOLVER protocol: called with the public and system identifier
@@ -4868,10 +5183,13 @@
    question — NIL, and the library's own refusal stands (cxml's `URI scheme
    not supported'); otherwise under *TRUST-EXTERNAL* NIL the fetch is
    refused, EXTERNAL-RESOURCE-UNTRUSTED naming the file by its name only;
-   granted, NIL. SYSTEM-ID is read by its printed form (cxml hands a
-   PURI:URI), so this layer carries no XML library (internal record of 2026-11-22, decision
-   726: XSD:PARSE-TO-SYMBOL-TREE and NAV:PARSE-FILE-TO-STP fetched an
-   external subset whatever the trust said)."
+   granted, NIL — except for a file: URI as written (no authority, or
+   `localhost'), which is opened HERE, at the path the one rule's inverse
+   names (%TRUSTED-FILE-ENTITY-STREAM), and given to the library as the
+   octet stream its protocol takes. SYSTEM-ID is read by its printed form
+   (cxml hands a PURI:URI), so this layer carries no XML library (internal record of 2026-11-22,
+   decision of 2026-11-21: XSD:PARSE-TO-SYMBOL-TREE and NAV:PARSE-FILE-TO-STP fetched
+   an external subset whatever the trust said)."
   (declare (ignore public-id))
   ;; a relative one cxml would open against the process's directory —
   ;; asked of the identifier as cxml prints it, before the file: prefix is
@@ -4881,7 +5199,7 @@
   (let ((path (%resolve-system-id (princ-to-string system-id) nil)))
     (unless (or (%uri-scheme-p path) *trust-external*)
       (error 'external-resource-untrusted :what "external entity" :path path))
-    nil))
+    (%trusted-file-entity-stream (princ-to-string system-id))))
 
 (defun call-with-refusal-as-error (door thunk)
   "THUNK at a HOST's door, DOOR naming it: a refused fetch
@@ -6447,6 +6765,7 @@
          (n (%scan-limit bytes window))
          (i 0)
          (stack '())          ; #(record frames-pushed last-child …) per open element
+         (depth 0)            ; STACK's length, held to *DOCUMENT-DEPTH-LIMIT* (internal record of 2026-12-15)
          (doc-last-child -1)
          ;; XML 1.0 §2.1: `document ::= prolog element Misc*`. Exactly
          ;; one document element, and only comments, PIs and whitespace
@@ -7328,6 +7647,7 @@
                                    raw)))))))
                (setf raw (nreverse raw))
                (%require-unique-attributes doc bytes raw declarations scopes #'fail)
+               (refuse-past-document-depth (1+ depth))
                (let ((record (add-child 1 0))
                      (element-symbol nil))
                  ;; The entity test is hoisted so the ordinary path is
@@ -7418,9 +7738,11 @@
                      ;; A SIMPLE VECTOR, not a list of nine (internal record of 2026-12-01
                      ;; R2): one allocation an element, its fields read
                      ;; by index — 4.4% of a parse of xmark4.
-                     (push (vector record frames -1 poff plen loff llen bytes
-                                   element-symbol)
-                           stack))))))
+                     (progn
+                       (incf depth)
+                       (push (vector record frames -1 poff plen loff llen bytes
+                                     element-symbol)
+                             stack)))))))
          (scan-close-tag ()
            (incf i 2)
            ;; the name CONFIRMED against the open element's where it can
@@ -7482,6 +7804,7 @@
                (%emit-end handler doc open-buffer scopes
                           open-poff open-plen open-loff open-llen open-symbol)
                (dotimes (k frames) (pop scopes))
+               (decf depth)
                (pop stack)))))
       (when handler (xml-start-document handler))
       ;; The main loop. A UTF-8 BOM is skipped; UTF-16 is refused
@@ -7767,6 +8090,54 @@
         (host:setf-value (aref (ne-pair-uids ne) lid) uid
                          (aref (ne-pair-sids ne) lid) sid))))
 
+(defvar *document-new-namespace-limit* nil
+  "The most namespace names one parse may meet that the image has not met
+   before — each one gets a home (a package) registered for it, and no later
+   request reclaims it: NIL by default, no limit; the transform-untrusted
+   profile binds 1,000. Past it the parse is refused before any home or name
+   is made, IMPLEMENTATION-LIMIT-EXCEEDED, err:XPDY0130
+   (spec:xpath-31#id-kinds-of-errors: `limitations may exist on the maximum
+   numbers or sizes of various objects'; internal record of 2026-12-17). Counted where a tree's
+   names are interned (SCAFFOLD-INTERN-NAMES).")
+
+(defvar *document-new-name-limit* nil
+  "The most names — a local name in its namespace — one parse may meet that
+   the image has not met before, each interned in its home for good: NIL by
+   default, no limit; the transform-untrusted profile binds 10,000. Past it
+   the parse is refused as *DOCUMENT-NEW-NAMESPACE-LIMIT* refuses (internal record of 2026-12-17).")
+
+(defun %refuse-past-new-name-limits (strings sym-local sym-uri count)
+  "Refuse the parse, IMPLEMENTATION-LIMIT-EXCEEDED (err:XPDY0130), when its
+   COUNT distinct names (ids 1 below COUNT: local STRINGS by SYM-LOCAL, URI
+   strings by SYM-URI) would add more namespace homes than
+   *DOCUMENT-NEW-NAMESPACE-LIMIT* or more names than *DOCUMENT-NEW-NAME-LIMIT*
+   to the image — read before any is made (internal record of 2026-12-17). With neither limit
+   set, one test of each."
+  (let ((home-limit *document-new-namespace-limit*)
+        (name-limit *document-new-name-limit*))
+    (when (or home-limit name-limit)
+      (let ((no-namespace (scaffold-namespace-package ""))
+            (new-homes (make-hash-table :test 'equal))
+            (new-names 0))
+        (loop for sid from 1 below count
+              for local = (svref strings (aref sym-local sid))
+              for uri = (svref strings (aref sym-uri sid))
+              for home = (if (zerop (length uri))
+                             no-namespace
+                             (cl-xml-xmlns:find-namespace-package uri))
+              do (unless home (setf (gethash uri new-homes) t))
+                 (unless (and home (find-symbol local home)) (incf new-names)))
+        (when (and home-limit (> (hash-table-count new-homes) home-limit))
+          (error 'implementation-limit-exceeded
+                 :limit "document-namespaces"
+                 :detail (format nil "the document names ~:d namespaces new to this image; a parsed document may add at most ~:d (DOM:*DOCUMENT-NEW-NAMESPACE-LIMIT*)"
+                                 (hash-table-count new-homes) home-limit)))
+        (when (and name-limit (> new-names name-limit))
+          (error 'implementation-limit-exceeded
+                 :limit "document-names"
+                 :detail (format nil "the document uses ~:d names new to this image; a parsed document may add at most ~:d (DOM:*DOCUMENT-NEW-NAME-LIMIT*)"
+                                 new-names name-limit)))))))
+
 (defun scaffold-intern-names (doc count)
   "Map every record's local / URI / prefix byte slice to a small id,
    then decode each DISTINCT name exactly once.
@@ -7884,6 +8255,9 @@
         ;; WordprocessingML document, 2,040 for the whole W3C catalogue.
         (let* ((sn (fill-pointer sym-local))
                (symbols (make-array sn)))
+          ;; what this parse would leave in the image, held to the host's
+          ;; cells before anything is made (internal record of 2026-12-17)
+          (%refuse-past-new-name-limits strings sym-local sym-uri sn)
           (setf (svref symbols 0) nil)
           (loop for sid from 1 below sn
                 do (setf (svref symbols sid)

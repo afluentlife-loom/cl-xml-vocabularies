@@ -488,6 +488,7 @@
             (lambda ()
               (progv (list (find-symbol "*URI-RESOURCE-OVERRIDES*" "CL-XML-VOCABULARIES/FN"))
                   (list (list (cons "http://example.test/frag.xml"
+                                    ;; an override's value is a local PATH, not a URI
                                     (namestring (fixture "frag.xml")))))
                 (xi-call "RESOLVE-FILE" (fixture "host-remote-mirror.xml"))))))))
 
@@ -541,7 +542,7 @@
            (with-open-file (o host :direction :output :if-exists :supersede)
              (format o "<host ~A>" +xi+)
              (dotimes (i 429)
-               (format o "<xi:include href=\"~A\"/>" (namestring (fixture "frag.xml"))))
+               (format o "<xi:include href=\"~A\"/>" (cl-xml-vocabularies/fn::path-to-file-uri (namestring (fixture "frag.xml")))))
              (format o "</host>"))
            (handler-case
                (let* ((got (serialise (xi-call "RESOLVE-FILE" host)))

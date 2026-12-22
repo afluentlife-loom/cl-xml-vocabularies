@@ -51,16 +51,20 @@
   "The repeat index of the run-time REPEAT, initialized as XForms 1.1 §9.3.3
    says: \"initialized to the value of startindex. If the initial startindex
    is less than 1 it defaults to 1. If the index is greater than the initial
-   node-set then it defaults to the size of the node-set\"."
+   node-set then it defaults to the size of the node-set\". The table holds
+   (INDEX . COLLECTION), the collection the index was last set against, which
+   REFRESH-REPEAT-INDEXES compares with the collection at each refresh."
   (let ((key (repeat-key-tuple repeat rctx)))
-    (or (gethash key (form-model-repeat-indexes fm))
-        (setf (gethash key (form-model-repeat-indexes fm))
-              (let ((n (length (repeat-items fm repeat rctx)))
-                    (start (or (ignore-errors (parse-integer (attr repeat "startindex") :junk-allowed t)) 1)))
-                (if (zerop n) 0 (min n (max 1 start))))))))
+    (car (or (gethash key (form-model-repeat-indexes fm))
+             (setf (gethash key (form-model-repeat-indexes fm))
+                   (let* ((items (repeat-items fm repeat rctx))
+                          (n (length items))
+                          (start (or (ignore-errors (parse-integer (attr repeat "startindex") :junk-allowed t)) 1)))
+                     (cons (if (zerop n) 0 (min n (max 1 start))) items)))))))
 
 (defun set-repeat-index (fm repeat rctx index)
-  (setf (gethash (repeat-key-tuple repeat rctx) (form-model-repeat-indexes fm)) index)
+  (setf (gethash (repeat-key-tuple repeat rctx) (form-model-repeat-indexes fm))
+        (cons index (repeat-items fm repeat rctx)))
   (let ((model (or (find-model fm (attr repeat "model")) (first (form-model-models fm)))))
     (when (attr repeat "id") (pushnew (attr repeat "id") (fm-model-changed-indexes model) :test #'equal))
     (pushnew (attr repeat "key") (fm-model-changed-indexes model) :test #'equal)))
@@ -571,6 +575,42 @@
             (and (not (eq was :none)) (not (eq now :none)) (not (eq (and was t) (and now t)))
                  (list (if now "xforms-in-range" "xforms-out-of-range"))))))
 
+(defun refresh-repeat-indexes (fm)
+  "Each run-time repeat's index brought up to its collection as it stands,
+   by XForms 2.0's rule (specs/xforms-20.xml, Index Processing): \"If items
+   are added to the repeat collection, then the repeat index is set to the
+   position of the last item added.\" If items are removed: \"if, prior to
+   deletion, the repeat index indicated an item still contained in the
+   collection after deletion, then the index is adjusted as necessary to
+   indicate the same item\"; \"if the repeat index indicated one of the
+   deleted items and the new size of the collection is smaller than the
+   index, the index is changed to the new size\"; \"otherwise the index is
+   not changed\" — so it is \"only ever zero if the sequence is empty\".
+   XForms 1.1 (§9.3.3) lists \"A setvalue action or a calculate may change a
+   value that causes one or more nodes to match the repeat nodeset\" among the
+   ways items are added but sets the index only for an insert, which left it
+   0 over a collection a filter or a calculate filled. Each repeat's
+   collection is compared with the one its index was last set against
+   (REPEAT-INDEX's table), so an index an action set (insert, delete,
+   setindex, focus) stands until the collection changes again."
+  (loop for (e . rctx) in (ui-objects fm)
+        when (string= (ir-name e) "repeat")
+          do (let ((entry (gethash (repeat-key-tuple e rctx) (form-model-repeat-indexes fm))))
+               (if (null entry)
+                   (repeat-index fm e rctx)
+                   (let ((items (repeat-items fm e rctx)) (index (car entry)) (old (cdr entry)))
+                     (unless (equal items old)
+                       (let* ((added (find-if (lambda (i) (not (member i old))) items :from-end t))
+                              (kept (and (plusp index) (nth (1- index) old)))
+                              (new (cond ((null items) 0)
+                                         (added (1+ (position added items :from-end t)))
+                                         ((and kept (member kept items)) (1+ (position kept items)))
+                                         ((> index (length items)) (length items))
+                                         (t index))))
+                         (if (eql new index)
+                             (setf (cdr entry) items)
+                             (set-repeat-index fm e rctx new)))))))))
+
 (defun refresh (fm model)
   "XForms 1.1 §4.3.4 for MODEL's controls: every UI expression re-evaluated;
    for each bound object whose value or states changed since the last
@@ -583,6 +623,7 @@
    two differ in as a state change (decision of 2026-11-15): the feed is complete for
    a target that reads no frames."
   (when (form-model-ui-ready fm)
+    (refresh-repeat-indexes fm)
     (dolist (object (ui-objects fm))
       (let ((e (car object)))
         (when (and (bound-element-p e) (not (string= (ir-name e) "repeat"))

@@ -92,8 +92,9 @@ case = element case {
   # the entry's cause class and cause identity (test/cause-classes.lisp,
   # afl-tog T2): written by the gate for every non-pass case it can class;
   # one it cannot is written without them and turns the cause-classes
-  # suite red
-  attribute class { "gap" | "corpus" | "decided-scope" | "environment" | "spec-correct" }?,
+  # suite red. "in-dispute" classes passing cases only (+CAUSE-CLASSES+), so
+  # no non-pass carries it; it is listed to keep the two vocabularies one
+  attribute class { "gap" | "corpus" | "decided-scope" | "environment" | "spec-correct" | "in-dispute" }?,
   attribute cause { text }?
 }
 

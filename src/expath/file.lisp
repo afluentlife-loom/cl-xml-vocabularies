@@ -142,7 +142,7 @@
          (let ((root (probe-file (uiop:ensure-directory-pathname trust))))
            (unless root
              (error "err:FODC0016 — file:~a: the sandbox root ~a does not exist" function trust))
-           (uiop:native-namestring root)))))
+           (native-module-path root)))))
 
 ;;; ------------------------------------------------------------------
 ;;; Paths: strings in, normalized absolute strings throughout
@@ -161,11 +161,43 @@
   "An xs:base64Binary over OCTETS, the engine's own carrier."
   (xt:make-base64-binary (coerce octets '(simple-array (unsigned-byte 8) (*)))))
 
+(defun module-path (native)
+  "NATIVE, a path string the host spelt (a native namestring, a caller's
+   argument), in the module's one spelling: `/' its only separator — on
+   Windows each `\\' written `/', so `C:\\d\\a' is `C:/d/a' — and otherwise
+   unchanged. Every path the module compares, splits or normalizes is in this
+   spelling (internal record of 2026-12-16, E3: until then a Windows path kept its `\\' and was
+   never taken for absolute)."
+  (if (uiop:os-windows-p) (substitute #\/ #\\ native) native))
+
+(defun native-module-path (pathname)
+  "PATHNAME's native namestring in the module's spelling (MODULE-PATH)."
+  (module-path (uiop:native-namestring pathname)))
+
+(defun absolute-string-p (path)
+  "Is PATH (MODULE-PATH's spelling) absolute? The engine's one judgement,
+   DOM:NATIVE-ABSOLUTE-PATH-STRING-P: `/…' on every host, and on Windows a
+   drive path, `C:/…' — EXPath File 4.0, 2.7: \"A path is absolute if it
+   contains all the components necessary to identify a file location,
+   without reference to a current drive or a current working directory\"."
+  (dom:native-absolute-path-string-p path))
+
+(defun drive-prefix (path)
+  "The drive PATH (MODULE-PATH's spelling) begins with, `C:', or NIL: only
+   on Windows (DOM:DRIVE-LETTER-PATH-P)."
+  (and (dom:drive-letter-path-p path) (subseq path 0 2)))
+
+(defun root-p (abs)
+  "Is the normalized absolute path ABS a root: `/', or on Windows a drive's,
+   `C:/'?"
+  (or (string= abs "/")
+      (and (= (length abs) 3) (drive-prefix abs) (char= (char abs 2) #\/))))
+
 (defun working-directory ()
   "The current working directory File 1.0, 2.2 resolves relative paths
    against, as a directory namestring ending in /."
   (let ((d *default-pathname-defaults*))
-    (uiop:native-namestring
+    (native-module-path
      (uiop:ensure-directory-pathname
       (if (and (pathnamep d) (uiop:absolute-pathname-p d)) d (uiop:getcwd))))))
 
@@ -188,27 +220,45 @@
 
 (defun native-path-string (path)
   "PATH as written by a caller — a POSIX path or a file: URI (File 1.0,
-   2.2: \"absolute file URIs\") — as a native path string."
-  (if (and (>= (length path) 5) (string-equal "file:" path :end2 5))
-      (let* ((rest (subseq path 5))
-             (rest (cond ((and (>= (length rest) 2) (string= "//" rest :end2 2))
-                          ;; file://host/path: an empty host or localhost
-                          (let ((slash (position #\/ rest :start 2)))
-                            (if slash (subseq rest slash) "/")))
-                         (t rest))))
-        (percent-decode rest))
-      path))
+   2.2: \"absolute file URIs\") — as a native path string. A file: URI whose
+   authority names another host (neither empty nor `localhost',
+   FN::LOCAL-FILE-URI-P) is no path on this machine: file:invalid-path,
+   spec:expath-file-40#error-summary (implements) “The specified path
+   is invalid.” Until then file://host/p named the local /p. The result is
+   in the module's spelling (MODULE-PATH: on Windows `\\' written `/'), a
+   file: URI's path read by the engine's one rule
+   (DOM:FILE-URI-LOCAL-PATH-STRING: on Windows file:///C:/d is C:/d;
+   internal record of 2026-12-16, E3)."
+  (when (and (>= (length path) 5) (string-equal "file:" path :end2 5)
+             (not (cl-xml-vocabularies/fn::local-file-uri-p path)))
+    (file-error* "invalid-path" "~a names a file on another host; a file URI is read only when its authority is empty or localhost" path))
+  (module-path
+   (if (and (>= (length path) 5) (string-equal "file:" path :end2 5))
+       (let* ((rest (subseq path 5))
+              (rest (cond ((and (>= (length rest) 2) (string= "//" rest :end2 2))
+                           ;; file://host/path: an empty host or localhost
+                           (let ((slash (position #\/ rest :start 2)))
+                             (if slash (subseq rest slash) "/")))
+                          (t rest))))
+         (dom:file-uri-local-path-string (percent-decode rest)))
+       path)))
 
 (defun normalize (absolute)
   "The absolute path string ABSOLUTE with empty and `.' components dropped
    and each `..' taken back one component: \"/\" for the root, no trailing
-   separator otherwise."
-  (let ((out '()))
-    (dolist (c (uiop:split-string absolute :separator "/"))
+   separator otherwise. A Windows drive (DRIVE-PREFIX) stays in front and is
+   never taken back by `..' (`C:/a/../..' is `C:/'), as RFC 8089 allows a
+   resolver: spec:rfc-8089#appendix-E.2.1 (implements) “resolution of \"..\"
+   dot segments (per Section 5.2.4 of [RFC3986]) can be modified to not ever
+   overwrite the drive letter.”"
+  (let* ((drive (drive-prefix absolute))
+         (out '()))
+    (dolist (c (uiop:split-string (if drive (subseq absolute 2) absolute) :separator "/"))
       (cond ((or (string= c "") (string= c ".")))
             ((string= c "..") (pop out))
             (t (push c out))))
-    (if out (format nil "~{/~a~}" (reverse out)) "/")))
+    (concatenate 'string (or drive "")
+                 (if out (format nil "~{/~a~}" (reverse out)) "/"))))
 
 (defun absolute-path (value)
   "The caller's path VALUE resolved against the working directory and
@@ -216,7 +266,7 @@
   (let ((native (native-path-string (string-of value))))
     (when (string= native "")
       (file-error* "invalid-path" "the empty string is not a path"))
-    (normalize (if (char= (char native 0) #\/)
+    (normalize (if (absolute-string-p native)
                    native
                    (concatenate 'string (working-directory) native)))))
 
@@ -237,16 +287,18 @@
   "ABS as a directory path string — File 1.0, 2.2: \"If a function returns
    a string that refers to a directory, it will always be suffixed with the
    system-specific directory separator.\""
-  (if (string= abs "/") "/" (concatenate 'string abs "/")))
+  (if (root-p abs) abs (concatenate 'string abs "/")))
 
 (defun parent-of (abs)
   "The parent of the normalized absolute path ABS, or NIL for the root."
-  (unless (string= abs "/")
-    (let ((slash (position #\/ abs :from-end t)))
-      (if (zerop slash) "/" (subseq abs 0 slash)))))
+  (unless (root-p abs)
+    (let ((slash (position #\/ abs :from-end t))
+          ;; the root's length: `/', or on Windows `C:/'
+          (root (if (drive-prefix abs) 3 1)))
+      (if (< slash root) (subseq abs 0 root) (subseq abs 0 slash)))))
 
 (defun name-of (abs)
-  (if (string= abs "/") "" (subseq abs (1+ (position #\/ abs :from-end t)))))
+  (if (root-p abs) "" (subseq abs (1+ (position #\/ abs :from-end t)))))
 
 (defun canonical (abs)
   "ABS with symbolic links resolved along its longest existing prefix, so a
@@ -255,9 +307,9 @@
     (loop
       (let ((probe (and p (ignore-errors (probe-file (file-pathname p))))))
         (when probe
-          (return (normalize (format nil "~a~{/~a~}" (string-right-trim "/" (uiop:native-namestring probe))
+          (return (normalize (format nil "~a~{/~a~}" (string-right-trim "/" (native-module-path probe))
                                      rest))))
-        (when (or (null p) (string= p "/")) (return abs))
+        (when (or (null p) (root-p p)) (return abs))
         (push (name-of p) rest)
         (setf p (parent-of p))))))
 
@@ -490,7 +542,7 @@
     (+ (loop for f in (uiop:directory-files dir)
              sum (with-open-file (in f :element-type '(unsigned-byte 8)) (file-length in)))
        (loop for d in (uiop:subdirectories dir)
-             sum (tree-size (string-right-trim "/" (uiop:native-namestring d)))))))
+             sum (tree-size (string-right-trim "/" (native-module-path d)))))))
 
 (defun file-size (path &optional recursive)
   "file:size($file as xs:string) as xs:integer — File 1.0, 3.5: 0 for a
@@ -509,12 +561,12 @@
   "file:is-absolute($path as xs:string) as xs:boolean — EXPath File 4.0,
    2.7 (new in 4.0): \"A path is absolute if it contains all the components
    necessary to identify a file location, without reference to a current
-   drive or a current working directory\" — on this Unix host one that
-   begins with / (or an absolute file: URI). Deterministic, so behind the
-   trust door but not the sandbox, as FILE-NAME."
+   drive or a current working directory\" — one that begins with / (or an
+   absolute file: URI), and on Windows a drive path (ABSOLUTE-STRING-P,
+   internal record of 2026-12-16). Deterministic, so behind the trust door but not the
+   sandbox, as FILE-NAME."
   (file-door "is-absolute")
-  (let ((p (native-path-string (string-of path))))
-    (xbool (and (plusp (length p)) (char= (char p 0) #\/)))))
+  (xbool (absolute-string-p (native-path-string (string-of path)))))
 
 ;;; ------------------------------------------------------------------
 ;;; 4 Input/Output
@@ -659,7 +711,7 @@
    or the system's (File 1.0, 4.7 / 4.8); file:no-dir when DIR is not one."
   (let ((base (if dir
                   (resolve function dir root)
-                  (resolve function (string-right-trim "/" (uiop:native-namestring (uiop:temporary-directory))) root))))
+                  (resolve function (string-right-trim "/" (native-module-path (uiop:temporary-directory))) root))))
     (unless (eq (kind base) :directory)
       (file-error* "no-dir" "~a is not a directory" base))
     base))
@@ -993,6 +1045,8 @@
   (with-paths ("path-to-native" (abs path))
     (let ((probe (ignore-errors (probe-file (file-pathname abs)))))
       (unless probe (file-error* "not-found" "~a does not exist" abs))
+      ;; the NATIVE spelling — on Windows C:\d\a — the one place the module
+      ;; hands one out: that is this function's purpose
       (uiop:native-namestring probe))))
 
 (defun file-path-to-uri (path)
@@ -1001,11 +1055,14 @@
    trailing separator keeps it. Lexical (LEXICAL-PATH): the module calls
    it deterministic, no existence check made."
   (let* ((abs (lexical-path "path-to-uri" path))
-         (s (if (and (string/= abs "/")
+         ;; the URI's path by the engine's one rule
+         ;; (DOM:FILE-URI-PATH-STRING: on Windows C:/d is /C:/d, so
+         ;; file:///C:/d — internal record of 2026-12-16)
+         (s (if (and (not (root-p abs))
                      (let ((written (string-of path)))
                        (and (plusp (length written)) (char= (char written (1- (length written))) #\/))))
-                (dir-string abs)
-                abs)))
+                (dom:file-uri-path-string (dir-string abs))
+                (dom:file-uri-path-string abs))))
     (xt:make-typed-value
      :type :anyuri
      :value (with-output-to-string (o)
@@ -1030,8 +1087,8 @@
                    (let ((p (native-path-string (string-of path)))
                          (b (native-path-string (string-of base))))
                      (file-door "resolve-path")
-                     (cond ((and (plusp (length p)) (char= (char p 0) #\/)) p)
-                           ((not (and (plusp (length b)) (char= (char b 0) #\/)))
+                     (cond ((absolute-string-p p) p)
+                           ((not (absolute-string-p b))
                             (file-error* "is-relative" "the base ~a is a relative path" b))
                            (t (concatenate 'string
                                            (if (char= (char b (1- (length b))) #\/)

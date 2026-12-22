@@ -40,6 +40,11 @@
 ;;;;   (load "tools/wide-compile.lisp")
 ;;;;   (wide-compile:run)        ; (values PASS FAIL), the gate's `wide-compile'
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:wide-compile
   (:use #:cl)
   (:export #:run #:widen #:plant-counterfactual #:make-wide-copy #:build))
@@ -100,21 +105,18 @@
 
 (defun make-wide-copy (src)
   "A scratch copy of the tree at SRC — its cl-xml-vocabularies.asd and src/,
-   cloned (cp -c, a plain copy where the file system has none) — under the
+   copied (HARNESS-OS, in Lisp) — under the
    temporary directory, WIDENed. Answers its root."
   (let ((root (uiop:ensure-directory-pathname
                (merge-pathnames (format nil "wide-compile-~d-~d/" (sb-unix:unix-getpid)
                                         (random 1000000000 (make-random-state t)))
                                 (uiop:temporary-directory)))))
     (ensure-directories-exist root)
-    (flet ((copy (from)
-             (let ((args (list (namestring (merge-pathnames from src))
-                               (namestring root))))
-               (unless (zerop (nth-value 2 (uiop:run-program (list* "cp" "-cR" args)
-                                                             :ignore-error-status t)))
-                 (uiop:run-program (list* "cp" "-R" args))))))
-      (copy "cl-xml-vocabularies.asd")
-      (copy "src"))
+    ;; copied in Lisp (internal record of 2026-12-15: it was cp -cR, cp -R where the file system
+    ;; makes no clones)
+    (harness-os:copy-file (merge-pathnames "cl-xml-vocabularies.asd" src)
+                          (merge-pathnames "cl-xml-vocabularies.asd" root))
+    (harness-os:copy-tree (merge-pathnames "src/" src) (merge-pathnames "src/" root))
     (widen root)
     root))
 
@@ -139,7 +141,7 @@
                                 (incf warnings)
                                 (say \"WARNING\" c)))))
       (handler-case
-          (progn (asdf:load-asd ~s)
+          (progn (asdf:load-asd (pathname ~s))
                  (asdf:load-system \"cl-xml-vocabularies/dom\")
                  (say \"source\" (namestring (asdf:system-source-file \"cl-xml-vocabularies/dom\")))
                  (say \"bits\" (symbol-value (find-symbol \"+RECORD-INDEX-BITS+\" \"CL-XML-VOCABULARIES/DOM\")))

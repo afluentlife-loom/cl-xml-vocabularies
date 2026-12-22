@@ -55,7 +55,10 @@
                        ;; function object no inlining reaches, so SBCL's own
                        #:weak-pointer-value)
   #+sbcl (:import-from #:sb-thread #:thread-yield #:thread-name #:list-all-threads)
-  #+sbcl (:import-from #:sb-posix #:getenv #:setenv #:unsetenv #:symlink #:unlink)
+  #+sbcl (:import-from #:sb-posix #:getenv #:setenv #:unsetenv #:unlink)
+  ;; SBCL for Windows's sb-posix has no SYMLINK (internal record of 2026-12-15 E6: the engine
+  ;; did not load there); facade.lisp defines HOST:SYMLINK there, a refusal
+  #+(and sbcl (not win32)) (:import-from #:sb-posix #:symlink)
   #+sbcl (:import-from #:sb-introspect #:find-function-callees #:find-function-callers)
   #+sbcl (:import-from #:sb-unicode #:general-category)
   (:export
@@ -66,6 +69,8 @@
    #:top-frame #:frame-down #:frame-debug-fun #:debug-fun-name
    ;; SB-PCL: CLOS's conditions
    #:no-applicable-method-error
+   ;; SB-KERNEL: the control stack's guard page met (internal record of 2026-12-15)
+   #:control-stack-exhausted
    ;; SB-INT: wrappers, the global database, external formats, errno text,
    ;; the floating-point modes
    #:encapsulate #:encapsulated-p #:unencapsulate #:info #:get-external-format

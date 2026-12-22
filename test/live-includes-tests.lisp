@@ -378,7 +378,16 @@
        (write-text (merge-pathnames "broken.xhtml" root) "<a><b></a>")
        (write-text (merge-pathnames "reaches.xhtml" root)
                    (host-text '("s1") "../outside.xhtml"))
-       (sb-posix:symlink (namestring (merge-pathnames "../outside.xhtml" root)) (namestring (merge-pathnames "link.xhtml" root)))
+       ;; through the host interface (internal record of 2026-12-16): naming SB-POSIX:SYMLINK
+       ;; stopped this file READING on SBCL for Windows, which has none; there
+       ;; HOST:SYMLINK refuses, no link is made, and the two link cells below
+       ;; meet a name that is not there — refused all the same, the escape
+       ;; through a link not exercised on that host
+       (handler-case
+           (cl-xml-vocabularies/host:symlink (namestring (merge-pathnames "../outside.xhtml" root))
+                                             (namestring (merge-pathnames "link.xhtml" root)))
+         ;; only where the host makes no link; anywhere else a failure stands
+         (error (e) (unless (member :win32 *features*) (error e))))
        (check "no assembly" 400 (status ""))
        (check "an assembly outside the root" 403 (status "assembly=../outside.xhtml"))
        (check "by an absolute path" 403 (status "assembly=/etc/hostname"))

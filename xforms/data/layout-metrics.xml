@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- xforms/data/layout-metrics.xml — THE METRICS the pre-flight layout
+     estimate reads (xforms/emit/preflight.xsl; grammar layout-metrics.rnc).
+
+     DATA, NOT CODE: every number the estimate uses is here, each naming its
+     SOURCE, and a source says how the number was got. The estimate is a
+     guess made before a form reaches a device; the catalogue's "The native
+     client draws, measures and lays out" makes the device the authority. So
+     a device's own report (a source of kind device-report, in an overlay
+     document passed beside this one) replaces any entry by its key, and the
+     estimate takes the overlay's value with no code change.
+
+     KEYS. A device entry by class and orientation; a metric by target and
+     name. The kinds of source, most trusted first: device-report (a client's
+     measurement after layout; none yet), measured (read from a tool on this
+     host), guidance (a published platform table), emitted (a constant the
+     emitter writes into its output, so it is what the client is told to
+     draw), estimate (an engineer's figure, not measured; the first to be
+     replaced). -->
+<layout-metrics version="1">
+
+  <source id="sim-profiles" kind="measured" date="2026-12-15">The iOS Simulator device
+  profiles installed with Xcode on this host (CoreSimulator/Profiles/DeviceTypes/NAME.simdevicetype,
+  capabilities.plist: the main screen's pixel width and height divided by its scale), read, not
+  booted.</source>
+  <source id="hig-typography" kind="guidance" date="2026-12-15">Apple Human Interface Guidelines,
+  Typography, the iOS and iPadOS Dynamic Type table at the default size (Large): each style's
+  leading in points (Large Title 41, Title 2 28, Title 3 25, Headline 22, Body 22, Footnote 18,
+  Caption 1 16).</source>
+  <source id="hig-buttons" kind="guidance" date="2026-12-15">Apple Human Interface Guidelines,
+  Buttons: the minimum hit region, 44 by 44 points (60 by 60 in visionOS).</source>
+  <source id="uikit-emitter" kind="emitted">A constant xforms/emit/uikit.xsl writes: a constraint's
+  constant or a stack's spacing, which the client lays out exactly.</source>
+  <source id="ib-default" kind="estimate">The frame Interface Builder gives the view at its default
+  size, which uikit.xsl writes; the view's intrinsic height at run time is taken to be the same.
+  Not measured on a device.</source>
+  <source id="swiftui-emitter" kind="emitted">What xforms/emit/swiftui.xsl writes (a Form, a
+  TextEditor's minimum height).</source>
+  <source id="html-emitter" kind="emitted">What xforms/emit/html.xsl writes (a div per control, a
+  fieldset per group), with no substrate: the browser's own stylesheet.</source>
+  <source id="safe-area-estimate" kind="estimate">The system bars' heights (status bar, home
+  indicator, navigation bar) as commonly laid out by the current systems; not measured here. A
+  device report (the client's safe area insets) replaces them.</source>
+  <source id="keyboard-estimate" kind="estimate">The software keyboard's height with its
+  suggestion or shortcuts bar, from the bottom of the screen; not measured here. A device report
+  (the keyboard frame the client is told of) replaces it.</source>
+  <source id="window-estimate" kind="estimate">A window's or browser viewport's default content
+  size; a window is resizable, so this is a starting point only.</source>
+  <source id="row-rule" kind="estimate">This project's choice, reasoned in
+  xforms/emit/form-layout.xsl's header: Body text averages about 9 points a character, and a
+  field beside its label keeps at least 120 points.</source>
+
+  <!-- ============================================================ DEVICES
+       width and height in points, portrait (landscape swaps them); the
+       insets are what the system takes from the top and the bottom in each
+       orientation; the keyboard's height in each. -->
+  <device class="iphone" name="iPhone 17" width="402" height="874" source="sim-profiles"/>
+  <device class="ipad-mini" name="iPad mini (A17 Pro)" width="744" height="1133" source="sim-profiles"/>
+  <device class="ipad" name="iPad (A16)" width="820" height="1180" source="sim-profiles"/>
+  <device class="vision-window" name="Apple Vision Pro, a window at its default size" width="1280" height="720" window="true" source="window-estimate"/>
+  <device class="browser" name="A desktop browser's viewport" width="1280" height="720" window="true" source="window-estimate"/>
+
+  <inset class="iphone" orientation="portrait" top="62" bottom="34" source="safe-area-estimate"/>
+  <inset class="iphone" orientation="landscape" top="0" bottom="21" source="safe-area-estimate"/>
+  <inset class="ipad-mini" orientation="portrait" top="24" bottom="20" source="safe-area-estimate"/>
+  <inset class="ipad-mini" orientation="landscape" top="24" bottom="20" source="safe-area-estimate"/>
+  <inset class="ipad" orientation="portrait" top="24" bottom="20" source="safe-area-estimate"/>
+  <inset class="ipad" orientation="landscape" top="24" bottom="20" source="safe-area-estimate"/>
+  <inset class="vision-window" orientation="landscape" top="0" bottom="0" source="window-estimate"/>
+  <inset class="browser" orientation="landscape" top="0" bottom="0" source="window-estimate"/>
+
+  <navigation-bar class="iphone" orientation="portrait" height="44" source="safe-area-estimate"/>
+  <navigation-bar class="iphone" orientation="landscape" height="32" source="safe-area-estimate"/>
+  <navigation-bar class="ipad-mini" orientation="portrait" height="50" source="uikit-emitter"/>
+  <navigation-bar class="ipad-mini" orientation="landscape" height="50" source="uikit-emitter"/>
+  <navigation-bar class="ipad" orientation="portrait" height="50" source="uikit-emitter"/>
+  <navigation-bar class="ipad" orientation="landscape" height="50" source="uikit-emitter"/>
+  <navigation-bar class="vision-window" orientation="landscape" height="50" source="window-estimate"/>
+  <navigation-bar class="browser" orientation="landscape" height="0" source="window-estimate"/>
+
+  <keyboard class="iphone" orientation="portrait" height="336" source="keyboard-estimate"/>
+  <keyboard class="iphone" orientation="landscape" height="209" source="keyboard-estimate"/>
+  <keyboard class="ipad-mini" orientation="portrait" height="300" source="keyboard-estimate"/>
+  <keyboard class="ipad-mini" orientation="landscape" height="365" source="keyboard-estimate"/>
+  <keyboard class="ipad" orientation="portrait" height="313" source="keyboard-estimate"/>
+  <keyboard class="ipad" orientation="landscape" height="398" source="keyboard-estimate"/>
+  <!-- visionOS floats its keyboard apart from the window; a desktop has a
+       hardware keyboard -->
+  <keyboard class="vision-window" orientation="landscape" height="0" source="window-estimate"/>
+  <keyboard class="browser" orientation="landscape" height="0" source="window-estimate"/>
+
+  <!-- ============================================================ TARGETS
+       Which device classes each target is estimated for (in both
+       orientations where the class has two), the orientation it must FIT
+       by default (portrait on a phone or tablet, the window as it opens; an
+       author or integrator may ask for more), and its metrics. -->
+  <target name="uikit">
+    <class ref="iphone" fit="portrait"/>
+    <class ref="ipad-mini" fit="portrait"/>
+    <class ref="ipad" fit="portrait"/>
+    <!-- the scene (uikit.xsl's THE SCENE) -->
+    <metric name="scene-top" value="48" source="uikit-emitter"/>
+    <metric name="scene-bottom" value="48" source="uikit-emitter"/>
+    <metric name="scene-spacing" value="24" source="uikit-emitter"/>
+    <metric name="form-width" value="560" source="uikit-emitter"/>
+    <metric name="form-margin" value="20" source="uikit-emitter"/>
+    <metric name="title" value="41" source="hig-typography"/>
+    <metric name="version" value="16" source="hig-typography"/>
+    <metric name="app-version" value="0" source="uikit-emitter"/>
+    <metric name="link-row" value="32" source="ib-default"/>
+    <!-- a group: its heading (Title 3) and the space between its rows -->
+    <metric name="section-label" value="25" source="hig-typography"/>
+    <metric name="section-spacing" value="8" source="uikit-emitter"/>
+    <metric name="section-spacing-stacked" value="16" source="uikit-emitter"/>
+    <!-- a compact row: one line of at least the hit region, and under it
+         the hint and the who-else-is-changing-it captions (an output has
+         only the second), empty and so of no height, each after the row's
+         2-point spacing -->
+    <metric name="row-line" value="44" source="hig-buttons"/>
+    <metric name="row-captions" value="4" source="uikit-emitter"/>
+    <metric name="row-captions-output" value="2" source="uikit-emitter"/>
+    <!-- a stacked row: the label (Headline), the value, and the empty
+         captions, each after the row's 6-point spacing: three gaps for a
+         field, two for an output -->
+    <metric name="above-label" value="22" source="hig-typography"/>
+    <metric name="above-extra" value="18" source="uikit-emitter"/>
+    <metric name="above-extra-output" value="12" source="uikit-emitter"/>
+    <metric name="field" value="34" source="ib-default"/>
+    <!-- a textarea is one line in this target (uikit.xsl's limitation) -->
+    <metric name="textarea" value="34" source="ib-default"/>
+    <metric name="segmented" value="32" source="ib-default"/>
+    <metric name="slider" value="31" source="ib-default"/>
+    <!-- the marks over the slider: a 24-point row, 4 points, the slider -->
+    <metric name="slider-ticks" value="59" source="uikit-emitter"/>
+    <metric name="output-value-stacked" value="28" source="hig-typography"/>
+    <!-- a button: held to the hit region in the compact layout; before it,
+         its intrinsic height (Headline and the system's padding) -->
+    <metric name="button" value="44" source="hig-buttons"/>
+    <metric name="button-stacked" value="34" source="ib-default"/>
+    <!-- a step's own trigger row (pager.xsl): its Next button -->
+    <metric name="step-trigger" value="44" source="hig-buttons"/>
+    <!-- the row rule's widths (form-layout.xsl) -->
+    <metric name="char-width" value="9" source="row-rule"/>
+    <metric name="beside-gap" value="12" source="uikit-emitter"/>
+    <metric name="beside-value-min" value="120" source="row-rule"/>
+    <!-- a repeat is not drawn by this target yet (uikit.xsl: repeats wait
+         for the collection controller) -->
+    <metric name="repeat-item" value="0" source="uikit-emitter"/>
+    <metric name="repeat-assumed-items" value="0" source="uikit-emitter"/>
+  </target>
+
+  <target name="swiftui">
+    <class ref="iphone" fit="portrait"/>
+    <class ref="ipad-mini" fit="portrait"/>
+    <class ref="ipad" fit="portrait"/>
+    <class ref="vision-window" fit="landscape"/>
+    <!-- a Form: an inset grouped list -->
+    <metric name="scene-top" value="35" source="window-estimate"/>
+    <metric name="scene-bottom" value="35" source="window-estimate"/>
+    <metric name="scene-spacing" value="0" source="swiftui-emitter"/>
+    <metric name="title" value="0" source="swiftui-emitter"/>
+    <metric name="section-label" value="38" source="window-estimate"/>
+    <metric name="section-spacing" value="0" source="swiftui-emitter"/>
+    <metric name="section-spacing-stacked" value="0" source="swiftui-emitter"/>
+    <metric name="row-line" value="44" source="hig-buttons"/>
+    <metric name="row-captions" value="0" source="swiftui-emitter"/>
+    <metric name="row-captions-output" value="0" source="swiftui-emitter"/>
+    <metric name="above-label" value="22" source="hig-typography"/>
+    <metric name="above-extra" value="22" source="window-estimate"/>
+    <metric name="above-extra-output" value="22" source="window-estimate"/>
+    <metric name="field" value="22" source="hig-typography"/>
+    <metric name="segmented" value="32" source="ib-default"/>
+    <metric name="slider" value="31" source="ib-default"/>
+    <metric name="slider-ticks" value="31" source="ib-default"/>
+    <metric name="textarea" value="60" source="swiftui-emitter"/>
+    <metric name="output-value-stacked" value="22" source="hig-typography"/>
+    <metric name="button" value="44" source="hig-buttons"/>
+    <metric name="button-stacked" value="44" source="hig-buttons"/>
+    <metric name="step-trigger" value="44" source="hig-buttons"/>
+    <metric name="char-width" value="9" source="row-rule"/>
+    <metric name="beside-gap" value="12" source="window-estimate"/>
+    <metric name="beside-value-min" value="120" source="row-rule"/>
+    <metric name="repeat-item" value="44" source="hig-buttons"/>
+    <metric name="repeat-assumed-items" value="3" source="row-rule"/>
+  </target>
+
+  <target name="html">
+    <class ref="browser" fit="landscape"/>
+    <!-- the browser's own stylesheet: body margin 8; a control's div one
+         line box (its label and its field side by side, inline); a
+         fieldset's border, padding and legend -->
+    <metric name="scene-top" value="8" source="window-estimate"/>
+    <metric name="scene-bottom" value="8" source="window-estimate"/>
+    <metric name="scene-spacing" value="0" source="html-emitter"/>
+    <metric name="title" value="0" source="html-emitter"/>
+    <metric name="section-label" value="18" source="window-estimate"/>
+    <metric name="section-spacing" value="0" source="html-emitter"/>
+    <metric name="section-spacing-stacked" value="0" source="html-emitter"/>
+    <metric name="section-frame" value="22" source="window-estimate"/>
+    <metric name="row-line" value="22" source="window-estimate"/>
+    <metric name="row-captions" value="0" source="html-emitter"/>
+    <metric name="row-captions-output" value="0" source="html-emitter"/>
+    <metric name="above-label" value="0" source="html-emitter"/>
+    <metric name="above-extra" value="0" source="html-emitter"/>
+    <metric name="above-extra-output" value="0" source="html-emitter"/>
+    <metric name="field" value="22" source="window-estimate"/>
+    <metric name="segmented" value="22" source="window-estimate"/>
+    <metric name="slider" value="22" source="window-estimate"/>
+    <metric name="slider-ticks" value="22" source="window-estimate"/>
+    <metric name="textarea" value="36" source="window-estimate"/>
+    <metric name="output-value-stacked" value="22" source="window-estimate"/>
+    <metric name="button" value="22" source="window-estimate"/>
+    <metric name="button-stacked" value="22" source="window-estimate"/>
+    <metric name="step-trigger" value="22" source="window-estimate"/>
+    <metric name="char-width" value="7" source="window-estimate"/>
+    <metric name="beside-gap" value="4" source="window-estimate"/>
+    <metric name="beside-value-min" value="150" source="window-estimate"/>
+    <metric name="repeat-item" value="22" source="window-estimate"/>
+    <metric name="repeat-assumed-items" value="3" source="row-rule"/>
+  </target>
+</layout-metrics>

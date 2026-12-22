@@ -101,7 +101,11 @@
    or IDLE-SECONDS with none. PID-FILE holds this process's id while it
    serves. Both files are removed however the loop ends."
   (when (probe-file socket-path) (delete-file socket-path))
-  (let ((listener (make-instance 'sb-bsd-sockets:local-socket :type :stream)))
+  ;; a unix socket: SBCL for Windows builds no LOCAL-SOCKET, so the name is
+  ;; not read there and the server refuses by name (internal record of 2026-12-19 S2)
+  (let ((listener (make-instance #-win32 'sb-bsd-sockets:local-socket
+                                 #+win32 (error "play-server: a Unix domain socket (SB-BSD-SOCKETS:LOCAL-SOCKET), which SBCL for Windows does not build")
+                                 :type :stream)))
     (unwind-protect
          (progn
            (sb-bsd-sockets:socket-bind listener socket-path)
@@ -129,7 +133,9 @@
    forms), LOAD (BODY a file's absolute path), PING or STOP. Streams the
    response; exits 0 when it ends ok, 1 on error, 4 with no server."
   (destructuring-bind (socket-path kind &optional (argument "") (body "")) arguments
-    (let ((socket (make-instance 'sb-bsd-sockets:local-socket :type :stream)))
+    (let ((socket (make-instance #-win32 'sb-bsd-sockets:local-socket
+                                 #+win32 (error "play-server: a Unix domain socket (SB-BSD-SOCKETS:LOCAL-SOCKET), which SBCL for Windows does not build")
+                                 :type :stream)))
       (handler-case (sb-bsd-sockets:socket-connect socket socket-path)
         (error ()
           (format *error-output* "play-server: no server at ~a~%" socket-path)

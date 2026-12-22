@@ -49,8 +49,24 @@
     (values (subseq s 0 dot) (subseq s (1+ dot)))))
 
 (defun shard-labels (root spec)
-  "Every suite label the shard SPEC runs."
+  "Every suite label the shard SPEC runs. The plan \"targeted\" is no plan of
+   the table: its shard is a comma-separated list of suite labels, run alone
+   (tools/land-regate.sh, internal record of 2026-12-15) — each must be in a block of the table
+   and in no :LAND-TIME block, or it is an error, named."
   (multiple-value-bind (plan shard) (parse-shard-spec spec)
+    (when (string= plan "targeted")
+      (let* ((table (read-shards root))
+             (land (loop for b in (getf table :land-time)
+                         append (rest (assoc b (getf table :blocks) :test #'string=))))
+             (labels (remove "" (uiop:split-string shard :separator '(#\,)) :test #'string=)))
+        (unless labels
+          (error "gate-shards: a targeted spec names no suite: ~S" spec))
+        (dolist (l labels)
+          (unless (some (lambda (b) (member l (rest b) :test #'string=)) (getf table :blocks))
+            (error "gate-shards: targeted suite ~S is in no block of ~A" l *shards-file*))
+          (when (member l land :test #'string=)
+            (error "gate-shards: targeted suite ~S is a land-time suite" l)))
+        (return-from shard-labels labels)))
     (let* ((table (read-shards root))
            (shards (or (rest (assoc plan (getf table :plans) :test #'string-equal))
                        (error "gate-shards: no plan ~S in ~A" plan *shards-file*)))
@@ -70,10 +86,36 @@
           append (or (rest (assoc b (getf table :blocks) :test #'string=))
                      (error "gate-shards: :LAND-TIME names block ~S, which is not in :BLOCKS" b)))))
 
-(defun check-partition (root roster-labels)
+;;; ── the scoped gate's hand-named labels (internal record of 2026-12-19 S1, internal record of 2026-12-18 Q6) ──
+;;; data/gate-scope.sexp names gate labels by hand (:ALWAYS, :JUDGES,
+;;; :FILE-LABELS); a label renamed in the shard table would drop out of every
+;;; scoped gate with no message. CHECK-PARTITION asks SCOPE-LABEL-PROBLEMS.
+
+(defparameter *scope-file* "data/gate-scope.sexp"
+  "The scoped gate's rule (tools/gate-scope.lisp), relative to the project root.")
+
+(defun scope-labels (scope)
+  "Every label SCOPE (data/gate-scope.sexp's plist) names by hand, as (LABEL
+   WHERE) in the file's order: each :ALWAYS row's label, each :JUDGES row's
+   judge and the labels it judges, each :FILE-LABELS row's labels."
+  (append (loop for row in (getf scope :always) collect (list (first row) :always))
+          (loop for (judge judged) in (getf scope :judges)
+                collect (list judge :judges)
+                append (loop for l in judged collect (list l :judges)))
+          (loop for row in (getf scope :file-labels)
+                append (loop for l in (second row) collect (list l :file-labels)))))
+
+(defun scope-label-problems (scope labels)
+  "The (LABEL WHERE) rows of SCOPE-LABELS whose label LABELS, the shard
+   table's suite labels, does not hold."
+  (remove-if (lambda (row) (member (first row) labels :test #'string=)) (scope-labels scope)))
+
+(defun check-partition (root roster-labels &key (scope-file *scope-file*))
   "The guard. ROSTER-LABELS: every suite the roster expects (all conditions
    included). Prints each problem; returns (values PASS FAIL), one check per
-   roster label, per :LAND-TIME block and per (plan, block). A gate plan owes
+   roster label, per :LAND-TIME block and per (plan, block), and one per
+   label SCOPE-FILE (the scoped gate's rule, relative to ROOT; internal record of 2026-12-19)
+   names by hand, which must be a label of a block. A gate plan owes
    every block but the land-time ones and may name none of those; a plan
    that names a land-time block is a land plan and owes exactly them
    (internal record of 2026-11-18, decision of 2026-11-18). A :TOGETHER group is judged in the plans that
@@ -129,7 +171,26 @@
                                              :test #'equal)))
               (if (and (= 1 (length shards)) (first shards)) (ok)
                   (bad "plan ~S splits ~S across shards ~S — they must share one image"
-                       (first plan) group shards)))))))
+                       (first plan) group shards))))))
+      ;; internal record of 2026-12-19 S1 (internal record of 2026-12-18 Q6): every label SCOPE-FILE (the scoped
+      ;; gate's rule) names by hand is one a block holds — a renamed label
+      ;; would otherwise drop out of every scoped gate, silently. One check
+      ;; per named label, and one for the guard itself on a planted rule.
+      (let ((labels (loop for b in blocks append (rest b)))
+            (path (merge-pathnames scope-file root)))
+        (when (probe-file path)
+          (let ((scope (with-open-file (in path :external-format :utf-8)
+                         (let ((*read-eval* nil)) (read in)))))
+            (dolist (row (scope-labels scope))
+              (if (member (first row) labels :test #'string=) (ok)
+                  (bad "~A's ~(~S~) names ~S, which no block of ~A holds — renamed or removed? no scoped gate would select it"
+                       scope-file (second row) (first row) *shards-file*)))))
+        (let ((planted (scope-label-problems
+                        '(:always (("plan-1171-planted" "a planted unknown label"))
+                          :judges (("gate-shards" ("gate-shards" "plan-1171-judged") "a planted unknown judged label")))
+                        labels)))
+          (if (equal planted '(("plan-1171-planted" :always) ("plan-1171-judged" :judges))) (ok)
+              (bad "the scope-label guard on a planted rule answered ~S, not its two planted labels" planted)))))
     (values pass fail)))
 
 ;;; ── merging the shards' results streams ────────────────────────────────

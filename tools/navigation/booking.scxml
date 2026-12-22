@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- booking.scxml — the booking form's NAVIGATION: one atomic state per screen, the events a
+     screen's buttons send, and the guards that decide whether a button goes anywhere. The
+     XForms-instance data model (scxml/src/form-instance.lisp): every expression is XPath with the
+     form's instance root (booking.xhtml's <booking>) as its context item, and an assign writes the
+     instance through the form's write path. Each state's onentry names its screen in ui/screen,
+     which makes that screen's group relevant. The chart writes three leaves (ui/screen,
+     account/signed-in, status); everything else a guard reads is the user's or the server's.
+     A compound state is an AREA, not a screen: its transitions apply on every screen inside it
+     (here: "home" from anywhere). The journeys over this chart are a separate document
+     (booking.journeys.xml): the chart says what may happen, a journey what a user means to do. -->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" name="booking"
+       datamodel="xforms-instance" initial="app">
+  <state id="app" initial="home">
+    <transition event="home" target="home"/>
+
+    <state id="home">
+      <onentry><assign location="ui/screen" expr="'home'"/></onentry>
+      <transition event="book" target="search"/>
+      <transition event="help" target="help"/>
+      <transition event="manage" cond="account/signed-in = 'true'" target="my-bookings"/>
+      <transition event="manage" target="sign-in"/>
+    </state>
+
+    <state id="help">
+      <onentry><assign location="ui/screen" expr="'help'"/></onentry>
+      <transition event="back" target="home"/>
+    </state>
+
+    <state id="sign-in">
+      <onentry><assign location="ui/screen" expr="'sign-in'"/></onentry>
+      <transition event="sign-in" cond="contains(account/email, '@')" target="my-bookings"/>
+      <transition event="back" target="home"/>
+    </state>
+
+    <state id="search">
+      <onentry><assign location="ui/screen" expr="'search'"/></onentry>
+      <transition event="search" target="results"
+                  cond="normalize-space(trip/from) != '' and normalize-space(trip/to) != '' and trip/from != trip/to and trip/date != ''"/>
+      <transition event="back" target="home"/>
+    </state>
+
+    <state id="results">
+      <onentry><assign location="ui/screen" expr="'results'"/></onentry>
+      <transition event="select" cond="number(trip/passengers) &gt;= 1" target="fare"/>
+      <transition event="back" cond="existing/ref != ''" target="change-dates"/>
+      <transition event="back" target="search"/>
+    </state>
+
+    <state id="fare">
+      <onentry><assign location="ui/screen" expr="'fare'"/></onentry>
+      <transition event="next" cond="existing/ref != '' and fare/class = ('economy', 'business')" target="payment"/>
+      <transition event="next" cond="fare/class = ('economy', 'business')" target="traveller"/>
+      <transition event="back" target="results"/>
+    </state>
+
+    <state id="traveller">
+      <onentry><assign location="ui/screen" expr="'traveller'"/></onentry>
+      <transition event="next" cond="normalize-space(traveller/name) != ''" target="payment"/>
+      <transition event="back" target="fare"/>
+    </state>
+
+    <state id="payment">
+      <onentry><assign location="ui/screen" expr="'payment'"/></onentry>
+      <transition event="pay" cond="string-length(payment/card) = 16" target="confirmation"/>
+      <transition event="back" cond="existing/ref != ''" target="fare"/>
+      <transition event="back" target="traveller"/>
+    </state>
+
+    <state id="confirmation">
+      <onentry>
+        <assign location="ui/screen" expr="'confirmation'"/>
+        <assign location="status" expr="'booked'"/>
+      </onentry>
+      <transition event="done" target="home"/>
+    </state>
+
+    <state id="my-bookings">
+      <onentry>
+        <assign location="ui/screen" expr="'my-bookings'"/>
+        <assign location="account/signed-in" expr="'true'"/>
+      </onentry>
+      <transition event="open" cond="existing/ref != ''" target="booking-detail"/>
+      <transition event="back" target="home"/>
+    </state>
+
+    <state id="booking-detail">
+      <onentry><assign location="ui/screen" expr="'booking-detail'"/></onentry>
+      <transition event="change" cond="existing/status = ('booked', 'changed')" target="change-dates"/>
+      <transition event="cancel" cond="existing/status != 'cancelled'" target="cancel-reason"/>
+      <transition event="back" target="my-bookings"/>
+    </state>
+
+    <state id="change-dates">
+      <onentry><assign location="ui/screen" expr="'change-dates'"/></onentry>
+      <transition event="search" cond="trip/date != ''" target="results"/>
+      <transition event="back" target="booking-detail"/>
+    </state>
+
+    <state id="cancel-reason">
+      <onentry><assign location="ui/screen" expr="'cancel-reason'"/></onentry>
+      <transition event="next" cond="normalize-space(cancel/reason) != ''" target="cancel-confirm"/>
+      <transition event="back" target="booking-detail"/>
+    </state>
+
+    <state id="cancel-confirm">
+      <onentry><assign location="ui/screen" expr="'cancel-confirm'"/></onentry>
+      <transition event="confirm" cond="matches(cancel/reason, '^[A-Z]')" target="cancelled"/>
+      <transition event="back" target="cancel-reason"/>
+    </state>
+
+    <state id="cancelled">
+      <onentry>
+        <assign location="ui/screen" expr="'cancelled'"/>
+        <assign location="status" expr="'cancelled'"/>
+      </onentry>
+      <transition event="done" target="home"/>
+    </state>
+  </state>
+</scxml>

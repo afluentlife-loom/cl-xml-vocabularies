@@ -106,9 +106,9 @@
 
 (defparameter +standalone+
   '(("var-for" 1.5896) ("var-let-for" 2.7024) ("format-number" 2.4874)
-    ("fn-string" 2.2479) ("fn-strings" 5.8541) ("fn-numeric" 2.4878)
-    ("xslt-vars" 2.6901) ("xslt-params" 4.7605) ("as-items" 0.4062)
-    ("as-calls" 1.2242) ("scan-tags" 1.2072))
+    ("fn-string" 2.2479) ("fn-strings" 4.9864) ("fn-numeric" 2.4878)
+    ("xslt-vars" 2.1102) ("xslt-params" 3.9632) ("as-items" 0.4062)
+    ("as-calls" 0.7096) ("scan-tags" 1.2072))
   "The TOP standalone :INSTRUCTIONS ratio of each row over ten fresh
    images (impl and xslt loaded, nothing run), M4 Max at cf912ba3,
    2026-10-15 (afl-sw S1). Re-recorded with the switch of method; the
@@ -123,16 +123,22 @@
    fresh images (decision of 2026-11-30); fn-strings, fn-numeric and scan-tags
    2026-12-01 at d6cc38bf (play/i383), the same way (decision of 2026-12-01);
    var-for, var-let-for, fn-string, as-calls and scan-tags 2026-12-05 at
-   d55aaae76 (play/i415), the same way (decision of 2026-12-01). Every
+   d55aaae76 (play/i415), the same way (decision of 2026-12-01); as-calls and
+   fn-strings 2026-12-16 at fd1dcd0c4 (internal record of 2026-12-16), the top of thirteen fresh
+   images ON THE M5 MAX, not the reference host (see *RATCHET-BASELINES*),
+   replaced the same day by the Apple M4 Max machine's own at aa8301a2f (internal record of 2026-12-16's
+   addendum, m5-pf3), the top of thirteen fresh images; fn-strings,
+   xslt-vars and xslt-params on the Apple M4 Max machine at 4911429f5, 2026-12-17
+   (internal record of 2026-12-16 Q3, after its integer `=' fast path), the same way. Every
    ceiling must keep the full *HEADROOM* over its
    row's figure here: the baseline is the top over every image STATE,
    which is at least the top over fresh images.")
 
 (defparameter +worst-in-gate+
   '(("var-for" 1.5977) ("var-let-for" 2.7095) ("format-number" 2.5189)
-    ("fn-string" 2.2543) ("fn-strings" 5.8773) ("fn-numeric" 2.5008)
-    ("xslt-vars" 2.6964) ("xslt-params" 4.7729) ("as-items" 0.4096)
-    ("as-calls" 1.2303) ("scan-tags" 1.2096))
+    ("fn-string" 2.2543) ("fn-strings" 4.9889) ("fn-numeric" 2.5008)
+    ("xslt-vars" 2.1195) ("xslt-params" 3.9721) ("as-items" 0.4096)
+    ("as-calls" 0.7190) ("scan-tags" 1.2096))
   "The worst :INSTRUCTIONS ratio of each row in an image that had RUN
    SUITES first — the gate's situation — over seven readings in three
    such states (two suites; two suites plus 1.5 GB live; the whole afl
@@ -145,7 +151,12 @@
    at 8aad0219 (play/i381), 2026-12-01 (decision of 2026-11-30), and fn-strings,
    fn-numeric and scan-tags at d6cc38bf (play/i383), 2026-12-01 (decision
    1168), and var-for, var-let-for, fn-string, as-calls and scan-tags at
-   d55aaae76 (play/i415), 2026-12-05 (decision of 2026-12-01). A
+   d55aaae76 (play/i415), 2026-12-05 (decision of 2026-12-01), and as-calls and
+   fn-strings at fd1dcd0c4, 2026-12-16 (internal record of 2026-12-16), ON THE M5 MAX over the
+   same seven states, replaced the same day by the Apple M4 Max machine's own at
+   aa8301a2f (internal record of 2026-12-16's addendum, m5-pf3), the same seven states, and
+   fn-strings, xslt-vars and xslt-params on the Apple M4 Max machine at 4911429f5,
+   2026-12-17 (internal record of 2026-12-16 Q3), the top over every image of the twenty. A
    ceiling below one of these is a ceiling that will flap.
 
    WHY A SECOND TABLE. Under :INSTRUCTIONS a fresh image repeats to
@@ -168,12 +179,12 @@
     ("var-let-for"      2.7019  2.7024  t)
     ("format-number"    2.4818  2.4918  t)
     ("fn-string"        2.2436  2.2523  t)
-    ("fn-strings"       5.8526  5.8638  t)
+    ("fn-strings"       4.9782  4.9870  t)
     ("fn-numeric"       2.4872  2.4895  t)
-    ("xslt-vars"        2.6894  2.6928  t)
-    ("xslt-params"      4.7589  4.7705  t)
+    ("xslt-vars"        2.1097  2.1188  t)
+    ("xslt-params"      3.9622  3.9721  t)
     ("as-items"         0.4033  0.4036  t)
-    ("as-calls"         1.2239  1.2256  t)
+    ("as-calls"         0.7074  0.7134  t)
     ("scan-tags"        1.2026  1.2036  t))
   "Every row's :INSTRUCTIONS ratio on the performance and the efficiency
    cores of the Apple M4 Max (12 P / 4 E), re-measured 2026-10-15 (afl-sw
@@ -195,7 +206,13 @@
    the standing rule), in all three tables; var-for, var-let-for,
    fn-string, as-calls and scan-tags at d55aaae76 (play/i415), 2026-12-05
    (decision of 2026-12-01), P the median of ten fresh images, E the worse of two
-   background-state images.
+   background-state images; as-calls and fn-strings the same way at
+   fd1dcd0c4, 2026-12-16 (internal record of 2026-12-16), ON THE M5 MAX (6 P / 12 E), both
+   background images reported demoted; replaced the same day by the Apple M4 Max machine
+   Max's own at aa8301a2f (internal record of 2026-12-16's addendum, m5-pf3), the same way,
+   both background images reported demoted; fn-strings, xslt-vars and
+   xslt-params on the Apple M4 Max machine at 4911429f5, 2026-12-17 (internal record of 2026-12-16 Q3), the
+   same way.
 
    UNDER INSTRUCTIONS EVERY ROW TOLERATES A DEMOTION. E reads -0.22% to
    +0.73% from P — inside the image-state band *HEADROOM* is sized for —

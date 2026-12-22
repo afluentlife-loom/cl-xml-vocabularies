@@ -2,8 +2,8 @@
 ;;;;
 ;;;; THE DISCIPLINE THIS FILE EXISTS TO STATE.
 ;;;;
-;;;; XSD's calendar is not the host's. It has unbounded years, no year
-;;;; zero, an ABSENT timezone as a third state, exact decimal seconds,
+;;;; XSD's calendar is not the host's. It has unbounded years, a year
+;;;; zero (XSD 1.1: 0000 is 1 BCE), an ABSENT timezone as a third state, exact decimal seconds,
 ;;;; no daylight saving and no leap seconds. CL's universal time
 ;;;; starts at 1900, carries no absent-timezone state, and cannot
 ;;;; represent year 25252734927766555. So the host library cannot BE
@@ -25,7 +25,7 @@
 ;;;;      Swift engines, one level down.
 ;;;;
 ;;;;   2. LAWS, where no oracle reaches. Round-trip, step-by-one
-;;;;      monotonicity, leap anchors, and the no-year-zero boundary
+;;;;      monotonicity, leap anchors, and the year-zero boundary
 ;;;;      hold at year 25252734927766555 as well as at 2026, and they
 ;;;;      are what actually pins the extremes.
 ;;;;
@@ -119,15 +119,24 @@
                 (setf previous days)))
     (check pass fail "monotone + gapless 1898-1902" ok))
 
-  ;; THE NO-YEAR-ZERO BOUNDARY. XSD 1.0 has no year 0, so the day
-  ;; before 0001-01-01 is -0001-12-31, NOT 0000-12-31. This is the one
-  ;; rule the host calendars simply do not share, and the reason the
-  ;; conversion lives at a single boundary rather than inside the
-  ;; kernel.
-  (check pass fail "XSD -0001-12-31 immediately precedes 0001-01-01"
-         (= 1 (- (dt:civil-days 1 1 1) (dt:civil-days -1 12 31))))
-  (check pass fail "XSD year -1 IS astronomical year 0"
-         (= (dt:astronomical-year -1) 0))
+  ;; THE YEAR-ZERO BOUNDARY. XSD 1.1 Part 2, The Seven-property Model:
+  ;; `A value of zero in the ·year· property represents the year 1 BCE;
+  ;; a value of −1 represents the year 2 BCE'. So year 0000 exists, the
+  ;; day before 0001-01-01 is 0000-12-31, and year 0 (1 BCE) is a leap
+  ;; year: XSD years ARE astronomical years, and the timeline (CIVIL-DAYS)
+  ;; takes them as written. XSD 1.0 had no year zero; the engine once
+  ;; read it that way on the timeline only, so -0001 and 0000 were one
+  ;; year there and not elsewhere.
+  (check pass fail "XSD 0000-12-31 immediately precedes 0001-01-01"
+         (= 1 (- (dt:civil-days 1 1 1) (dt:civil-days 0 12 31))))
+  (check pass fail "XSD -0001-12-31 immediately precedes 0000-01-01"
+         (= 1 (- (dt:civil-days 0 1 1) (dt:civil-days -1 12 31))))
+  (check pass fail "XSD year 0 is a leap year of 366 days, year -1 a common one of 365"
+         (and (= 366 (- (dt:civil-days 1 1 1) (dt:civil-days 0 1 1)))
+              (= 365 (- (dt:civil-days 0 1 1) (dt:civil-days -1 1 1)))))
+  (check pass fail "the timeline takes the XSD year as written"
+         (loop for y in '(-401 -400 -5 -4 -1 0 1 4)
+               always (= (dt:civil-days y 3 1) (dt:days-from-civil y 3 1))))
 
   ;; Known anchors, independent of any algorithm.
   (check pass fail "1970-01-01 is day 0" (= 0 (dt:days-from-civil 1970 1 1)))

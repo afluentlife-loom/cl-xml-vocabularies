@@ -334,7 +334,10 @@
   (handler-bind
       ((error
          (lambda (c)
-           (unless (typep c 'xpath-parse-error)
+           ;; …but a literal past the numeric digit cap is no syntax
+           ;; error: it is the literal's FOAR0002 (XT:XPATH-READ-VALUE)
+           (unless (typep c '(or xpath-parse-error
+                                 cl-xml-vocabularies/xnum:numeric-digit-limit-exceeded))
              ;; XPST0003, same as PARSE-ERROR* — and for the same
              ;; reason, because this is the same event. That function's
              ;; docstring calls itself "the single place XPath syntax
@@ -363,9 +366,12 @@
         (if (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
             (%xpath-namespace-prolog expr)
             (values nil nil nil expr))
-      (let ((ir (yacc:parse-with-lexer
-                  (make-xpath2-fixup-lexer (xpath2-lexer rest))
-                  *xpath2-parser*)))
+      (let ((ir (let ((*extended-lists* (make-hash-table :test 'eq)))
+                  ;; the grammar's flat runs extended in place, this parse's
+                  ;; own table (EXTEND-LIST, internal record of 2026-12-17)
+                  (yacc:parse-with-lexer
+                   (make-xpath2-fixup-lexer (xpath2-lexer rest))
+                   *xpath2-parser*))))
         ;; the IR's nesting, a named limit, before any walker recurses
         ;; over it (+IR-NESTING-LIMIT+; internal record of 2026-11-27)
         (when (ir-nesting-past-limit-p ir)

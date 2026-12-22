@@ -167,24 +167,44 @@ of the checks. This plan ran on SBCL 2.6.9 only.
 
 A public release supports the latest SBCL and every SBCL released in the
 12 months before it, by the release dates on sbcl.org's news page. At each
-release, on each platform the release names (arm64 macOS and x86-64 Linux):
+release, on each platform the release names (arm64 macOS, x86-64 Linux and
+x86-64 Windows):
 
 1. **List the window** from sbcl.org's news page, and install each version
    side by side (`--prefix`), never over the development pin. A version
    with no binary for the platform is built from its source tarball,
    verified against the signed checksum list beside it on SourceForge
    (`sbcl-VERSION-crhodes.asc`, Christophe Rhodes' key on sbcl.org's keys
-   page).
+   page). On Windows each version's official MSI is extracted, not installed
+   (`msiexec /a`, `TARGETDIR` a directory of its own: no administrator, no
+   PATH change); the signed list does not cover the MSIs and they are not
+   code-signed, so the check is SourceForge's listed SHA-1 and MD5.
 2. **Every version: the census check.** Load `cl-xml-vocabularies`, `/dom`
    and `/impl` cold, then `(cl-xml-vocabularies/sbcl-dependence:check)`,
    which records the version's row in the census's version history (commit
-   it), and the gate's dependency-pins label. Each must fail 0.
+   it), and the gate's dependency-pins label. Each must fail 0, on every
+   platform. A name SBCL does not build on a platform is listed for that
+   platform in the census's `:platform-absent` (data, with its reason; on
+   x86-64 Windows the eleven below), and `CHECK` there notes it instead of
+   failing it. The list is not a waiver: an absent name it does not list
+   fails, a listed name fails on any other platform where it is absent, and
+   a listed name that resolves on its platform fails until it is taken off
+   the list.
 3. **The oldest and the newest: the full gate** (`tools/verify-everything.lisp`,
    `:include-qt3 t`, 3,072 MB, a cold image each), compared case by case
    with the pin's gate at the same commit. Every case that moves is named
    with its cause before the release goes out. These gates are behaviour
    only: no performance or ratchet number is booked from them; those come
-   from the pin on a calibrated host.
+   from the pin on a calibrated host. On Windows the full gate is the
+   Windows parity gate (`tools/windows-parity.sh`, with
+   `WINDOWS_PARITY_WIN_SBCL` the version's `sbcl.exe`), compared case by
+   case with the pin's run at the same commit as well as by its verdict. The
+   verdict judges a label the platform-difference list names in `:cells` by
+   the cells its entry names, so a new Windows red inside it is
+   RED; a label named in `:suites` (no result on Windows) is still named
+   whole, and a check that passes on one system and is absent on the other
+   (a skip, or a name carrying a per-run value) is not judged — the
+   case-by-case comparison is what sees those.
 4. **A version that cannot load the engine is a finding**, with its cause,
    not something to hide: the release says which versions of the window
    it does not run on and why (README's Dependencies).
@@ -237,6 +257,27 @@ garbage-collection count that also fails on 2.6.9 alone; and match-286's
 failure digest, a case booked failing on every version. On the repair, 2.5.11
 moves those four and no other. Its record is
 `internal record of 2026-12-13`.
+
+Measured on 2026-12-18 (x86-64 Windows, Windows 11, the window
+2.5.11 to 2.6.11, the official sbcl.org MSIs, extracted under the user's
+folder): all thirteen load the engine cold and load every defsystem of the
+three `.asd` files — all 102, on every version. SBCL for Windows lacks
+eleven names the code reads, on every version, 2.6.9 included, and no other:
+SB-POSIX `fsync`, `lockf`, `symlink`, `utimes`, `f-lock` (not a constant)
+and `truncate` (not external), SB-BSD-SOCKETS `local-socket`, SB-SYS
+`enable-interrupt`, SB-UNIX `sigchld`, `sigchld-handler` and
+`unix-getrusage` — read by tools, tests and the facade's re-exported
+`symlink`, each off Windows or by name. They are the census's
+`:platform-absent` for x86-64 Windows, and the census check fails 0 on all
+thirteen (re-checked 2026-12-19, the census's thirteen x86-64 Windows
+rows). 2.5.11 and 2.6.11 ran the Windows parity gate against 2.6.9's at
+the same commit. 2.6.11 moved no case. 2.5.11 moved three
+engine-gap-regressions cells, the float tests whose oracle is SBCL's own
+reader or `FORMAT` (wrong before 2.6.2, the same three as on Linux), and no
+W3C case; the verdict then read all three runs GREEN, and since 2026-12-19
+reads 2.5.11 RED on exactly those three. Its records are
+`internal record of 2026-12-18` and
+`internal record of 2026-12-19`.
 
 ## Checklist for David
 

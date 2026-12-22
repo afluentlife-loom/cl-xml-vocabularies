@@ -10,6 +10,11 @@
 ;;;; The suite binds its OWN *RESULTS*, so a gate run with :RESULTS-FILE —
 ;;;; whose stream is open while this suite runs — is never written into.
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "../tools/load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:gate-results-tests
   (:use #:cl)
   (:local-nicknames (#:gr #:gate-results)
@@ -204,8 +209,12 @@
       (destructuring-bind (text (percent warned)) (printed (* 2373 mb) (* 64 mb))
         (cell "a tiny fake heap (64 MB) under a 2373 MB peak shows the WARNING"
               (and warned (> percent 100) (search "WARNING: peak dynamic usage" text))))
-      (let ((sed (%ledger-peak-sed)))
-        (cell "tools/play-worktree.sh's ledger sed reads 2373 off the PEAK line"
+      ;; ABOUT THE SCRIPT: the sed program is play-worktree.sh's own, so sed
+      ;; runs it; a POSIX host's cell, no cell elsewhere
+      ;; (data/harness-platform.sexp :POSIX-ONLY, internal record of 2026-12-15)
+      (let ((sed (and (harness-os:posix-host-p) (%ledger-peak-sed))))
+        (funcall (if (harness-os:posix-host-p) #'cell (constantly nil))
+              "tools/play-worktree.sh's ledger sed reads 2373 off the PEAK line"
               (and sed
                    (string= (string-trim '(#\Newline)
                                          (uiop:run-program
@@ -697,7 +706,11 @@
   '(("tools/perf-ratchet.lisp" "defun %other-sbcl-cpu-percent"
      "names sbcl only to find other SBCL processes in ps's output; starts none")
     ("test/source-parse-tests.lisp" "defun call-with-planted-repository"
-     "the pre-commit hook's read check (internal record of 2026-12-03): a bare SBCL, --no-userinit and no ASDF, that LOADs two source files and writes no FASL, so there is no translation to own"))
+     "the pre-commit hook's read check (internal record of 2026-12-03): a bare SBCL, --no-userinit and no ASDF, that LOADs two source files and writes no FASL, so there is no translation to own")
+    ("tools/external-programs.lisp" ";;;; tools/external-programs.lisp"
+     "the census of program call sites (internal record of 2026-12-15): its header names RUN-PROGRAM and the runtime to say what it finds; it starts no SBCL")
+    ("test/gate-results-tests.lisp" "defun saxon-processor-cells"
+     "the timed children (internal record of 2026-12-15: they were true(1) and sleep(1)): `sbcl --version' and a bare SBCL that sleeps 0.1 s, --no-userinit, loading nothing, writing no FASL"))
   "Forms %SBCL-LAUNCH-FORMS finds that start no SBCL, or one that compiles
    nothing to a FASL: (FILE HEAD WHY).")
 
@@ -778,7 +791,9 @@
            (child-form ()
              ;; the child's own FASL for the probe: where it is and whether it
              ;; was there before the child's forced compile
-             (format nil "(progn (asdf:load-asd ~s) (let ((f (first (asdf:output-files 'asdf:compile-op (asdf:find-component ~s \"probe\"))))) (format t \"~~&PLAN-0225-PROBE ~~s ~~s~~%\" (namestring f) (and (probe-file f) t))) (let ((*standard-output* (make-broadcast-stream))) (asdf:load-system ~s :force t)))"
+             ;; the .asd as a PATHNAME: a string is read by UIOP as a Unix
+             ;; namestring, in which `C:/…' is not absolute (internal record of 2026-12-17, Windows)
+             (format nil "(progn (asdf:load-asd (pathname ~s)) (let ((f (first (asdf:output-files 'asdf:compile-op (asdf:find-component ~s \"probe\"))))) (format t \"~~&PLAN-0225-PROBE ~~s ~~s~~%\" (namestring f) (and (probe-file f) t))) (let ((*standard-output* (make-broadcast-stream))) (asdf:load-system ~s :force t)))"
                      (namestring asd) name name))
            (probe-line (text)
              (let ((at (search "PLAN-0225-PROBE " text)))
@@ -823,7 +838,11 @@
                                    (declare (ignore scratch))
                                    (setf output (with-output-to-string (s)
                                                   (sb-ext:run-program sb-ext:*runtime-pathname*
-                                                                      (list "--non-interactive" "--eval" (child-form))
+                                                                      ;; ASDF loaded by the child itself, not by
+                                                                      ;; the host's ~/.sbclrc: a copy without one
+                                                                      ;; failed both cells (internal record of 2026-12-17, internal record of 2026-12-17 Q4)
+                                                                      (list "--non-interactive" "--eval" "(require :asdf)"
+                                                                            "--eval" (child-form))
                                                                       :environment environment :output s :error nil
                                                                       :search nil :wait t))))
                                  keys)
@@ -859,7 +878,12 @@
    RESTORE-SIGCHLD-HANDLER, the owner (CALL-WITH-CHILD-FASL-SCRATCH) called
    with SIGCHLD clobbered, and a planted suite that clobbers it, whose
    boundary must restore it and name the suite. The planted run rebinds the
-   gate's state as RETAINED-CELLS' do. SBCL's handler is back on every exit."
+   gate's state as RETAINED-CELLS' do. SBCL's handler is back on every exit.
+   The children are this runtime (`sbcl --version', and one that sleeps
+   0.1 s), not true(1) and sleep(1) (internal record of 2026-12-15). POSIX only: Windows has no
+   SIGCHLD, and there these forms are not read (no cells)."
+  #+win32 nil
+  #-win32
   (let* ((out '())
          (restore (%verify "RESTORE-SIGCHLD-HANDLER"))
          (disposition (%verify "%SIGCHLD-DISPOSITION"))
@@ -868,14 +892,18 @@
          (state (list (%verify "*RESULTS-SUITE-DEPTH*") (%verify "*SUITE-RETAINED*")
                       (%verify "+SUITE-SCOPED-CACHES+") (%verify "*PEAK-SAMPLER*")
                       (%verify "*SUITE-TIMES*") (%verify "*SHARD-LABELS*") 'gr:*results*))
-         (sbcl (progn (funcall restore) (funcall disposition))))
+         (sbcl (progn (funcall restore) (funcall disposition)))
+         (runtime (namestring sb-ext:*runtime-pathname*))
+         (quick (list runtime "--version"))
+         (sleeper (list runtime "--core" (namestring sb-ext:*core-pathname*) "--noinform"
+                        "--non-interactive" "--no-sysinit" "--no-userinit" "--eval" "(sleep 0.1)")))
     (flet ((cell (name ok) (push (list name (and ok t)) out))
            (clobber () (sb-sys:enable-interrupt sb-unix:sigchld :default))
            (launch-ms (&optional environment)
              (let ((t0 (get-internal-real-time)))
                (if environment
-                   (uiop:run-program '("true") :ignore-error-status t :environment environment)
-                   (uiop:run-program '("true") :ignore-error-status t))
+                   (uiop:run-program quick :ignore-error-status t :environment environment)
+                   (uiop:run-program quick :ignore-error-status t))
                (round (* 1000 (- (get-internal-real-time) t0)) internal-time-units-per-second))))
       ;; decision of 2026-12-01 (internal record of 2026-12-01 R1): %SIGCHLD-DISPOSITION's buffer holds
       ;; every struct sigaction it is handed — glibc's on x86-64 is 152
@@ -892,23 +920,23 @@
       (unwind-protect
            (progn
              (clobber)
-             ;; a child still alive when PROCESS-WAIT first looks: a bare
-             ;; `true' may exit before it and be reaped at once (internal record of 2026-11-16
-             ;; S1, the x86-64 Intel Mac: 25 ms at SIG_DFL, and 10,030 ms in this suite)
+             ;; a child still alive when PROCESS-WAIT first looks: one that
+             ;; exits at once may be reaped before it (internal record of 2026-11-16 S1, the
+             ;; Intel: 25 ms at SIG_DFL, and 10,030 ms in this suite)
              (let ((ms (let ((t0 (get-internal-real-time)))
-                         (uiop:run-program '("sleep" "0.1") :ignore-error-status t)
+                         (uiop:run-program sleeper :ignore-error-status t)
                          (round (* 1000 (- (get-internal-real-time) t0)) internal-time-units-per-second))))
-               (cell (format nil "known-bad: SIGCHLD at SIG_DFL, as SaxonC's processor leaves it — a child's exit is seen only at PROCESS-WAIT's 10 s timeout (`sleep 0.1' ~d ms)" ms)
+               (cell (format nil "known-bad: SIGCHLD at SIG_DFL, as SaxonC's processor leaves it — a child's exit is seen only at PROCESS-WAIT's 10 s timeout (a child sleeping 0.1 s: ~d ms)" ms)
                      (>= ms 9000)))
              (let* ((replaced (funcall restore)) (ms (launch-ms)))
-               (cell (format nil "RESTORE-SIGCHLD-HANDLER: it says what it replaced (#x~x), SBCL's handler is back, `true' ~d ms, under 2 s" replaced ms)
+               (cell (format nil "RESTORE-SIGCHLD-HANDLER: it says what it replaced (#x~x), SBCL's handler is back, `sbcl --version' ~d ms, under 2 s" replaced ms)
                      (and (eql replaced 0) (eql (funcall disposition) sbcl) (< ms 2000))))
              (clobber)
              (let ((ms nil))
                (funcall owner (lambda (environment scratch)
                                 (declare (ignore scratch))
                                 (setf ms (launch-ms environment))))
-               (cell (format nil "the owner called with SIGCHLD at SIG_DFL: SBCL's handler back before its child, `true' ~d ms, under 2 s" ms)
+               (cell (format nil "the owner called with SIGCHLD at SIG_DFL: SBCL's handler back before its child, `sbcl --version' ~d ms, under 2 s" ms)
                      (and ms (< ms 2000) (eql (funcall disposition) sbcl))))
              (let ((text (progv state (list 0 (list (list nil (sb-kernel:dynamic-usage) 0 nil)) nil nil nil nil nil)
                            (with-output-to-string (*standard-output*)
@@ -922,12 +950,13 @@
 (defun seed-launch-cells ()
   "A child's scratch is seeded with at most ONE launch, not one per loaded
    system's root (decision of 2026-11-15, internal record of 2026-11-16; at the base, 47 `cp' launches for
-   48 roots in an image holding the umbrella and its test system). Every
+   48 roots in an image holding the umbrella and its test system) — and since
+   internal record of 2026-12-15 with none: what no clone seeds is copied in Lisp. Every
    process started is counted through SB-EXT:RUN-PROGRAM, which uiop's
    run-program reaches, around one CHILD-FASL-SCRATCH in this image; then
    again with every clone refused (%CLONE-TREE answering NIL, as on a file
-   system without clones), when all the roots go by the one launch — and
-   that scratch must hold the same files with the same write dates."
+   system without clones), when all the roots are copied in Lisp, no launch —
+   and that scratch must hold the same files with the same write dates."
   (let* ((out '())
          (seed (%verify "CHILD-FASL-SCRATCH"))
          (roots (length (funcall (%verify "%CHILD-FASL-ROOTS"))))
@@ -962,9 +991,11 @@
              (sb-int:encapsulate clone 'plan-0312-refuse (lambda (f &rest args) (declare (ignore f args)) nil))
              (multiple-value-bind (m uncloned)
                  (unwind-protect (seeded) (sb-int:unencapsulate clone 'plan-0312-refuse))
-               (cell (format nil "every clone refused: ~d launch~:*~[es~;~:;es~] for all the roots, and the same ~d file~:p with the same write dates (~d)"
+               ;; internal record of 2026-12-15: what no clone seeds is copied in Lisp
+               ;; (HARNESS-OS:COPY-TREE), not by the one cp launch it was
+               (cell (format nil "every clone refused: ~d launch~:*~[es~;~:;es~] for all the roots (copied in Lisp), and the same ~d file~:p with the same write dates (~d)"
                              m (length manifest) (length uncloned))
-                     (and (eql m 1) manifest (equal manifest uncloned)))))
+                     (and (eql m 0) manifest (equal manifest uncloned)))))
         (sb-ext:without-package-locks
           (sb-int:unencapsulate 'sb-ext:run-program 'plan-0312-count))))
     (nreverse out)))
@@ -1060,15 +1091,21 @@
                                                    (lambda (f &rest a) (declare (ignore f a)) t))
                                (sb-int:encapsulate maker 'plan-0312-stand-in
                                                    (lambda (f &rest a) (declare (ignore f a))
-                                                     (sb-sys:enable-interrupt sb-unix:sigchld :default)
+                                                     ;; no SIGCHLD on Windows: not read there
+                                                     #-win32 (sb-sys:enable-interrupt sb-unix:sigchld :default)
                                                      :stood-in)))
                              (with-output-to-string (*standard-output*)
                                (funcall run "plan-0312-saxon"
                                         (lambda ()
                                           (setf made (funcall available)
                                                 after (funcall disposition)
-                                                true-ms (ms '("true"))
-                                                sleep-ms (ms '("sleep" "0.1")))
+                                                ;; this runtime, not true(1) and
+                                                ;; sleep(1) (internal record of 2026-12-15)
+                                                true-ms (ms (list (namestring sb-ext:*runtime-pathname*) "--version"))
+                                                sleep-ms (ms (list (namestring sb-ext:*runtime-pathname*)
+                                                                   "--core" (namestring sb-ext:*core-pathname*)
+                                                                   "--noinform" "--non-interactive" "--no-sysinit"
+                                                                   "--no-userinit" "--eval" "(sleep 0.1)")))
                                           (when (and real made)
                                             (ignore-errors
                                              (funcall (find-symbol "DESTROY-PROCESSOR" saxon))))
@@ -1215,6 +1252,10 @@
          (log (merge-pathnames "child.log" dir))
          (results (merge-pathnames "gate-results.xml" dir))
          (forms (list "(sb-sys:enable-interrupt sb-unix:sigchld :default)"
+                      ;; ASDF loaded by the child itself, not by the host's
+                      ;; ~/.sbclrc (internal record of 2026-12-17, internal record of 2026-12-17 Q4); after SIGCHLD's
+                      ;; disposition, which stays the first thing done
+                      "(require :asdf)"
                       (format nil "(load ~s)" (namestring (here "tools/verify-everything.lisp")))
                       "(setf (fdefinition 'cl-xml-vocabularies/verify::%shard-labels) (lambda (shard) (declare (ignore shard)) (list \"gate-results\")))"
                       (format nil "(multiple-value-bind (pass fail) (cl-xml-vocabularies/verify:run-all :shard :internal record of 2026-11-15.live-pin :results-file ~s) (format t \"~~&LIVE-PIN-TOTAL ~~a ~~a~~%\" pass fail))"

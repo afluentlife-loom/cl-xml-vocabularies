@@ -254,7 +254,7 @@
                (spec-copies:call-skipping-absent
                 (lambda ()
                   (handler-case
-                      (let* ((style (sheet (cond ((string= key "rfc3986") "to-semantic-rfc.xsl")
+                      (let* ((style (sheet (cond ((member key '("rfc3986" "rfc8089") :test #'string=) "to-semantic-rfc.xsl")
                                                  ((eql 0 (search "relaxng-" key)) "to-semantic-docbook.xsl")
                                                  (t "to-semantic-xhtml.xsl"))))
                              (live (parse-html path :encoding encoding))

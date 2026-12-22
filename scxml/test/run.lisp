@@ -12,6 +12,7 @@
   (test-separation)
   (test-core-builder)
   (test-census-charts)
+  (test-long-session)
   (test-null-datamodel)
   (test-engine-state)
   (test-host-in-time)

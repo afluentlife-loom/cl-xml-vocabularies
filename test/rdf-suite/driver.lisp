@@ -53,7 +53,8 @@
    mf:result) resolve to the W3C-defined base URLs the expected
    .nt graphs reference, not local file:// paths."
   (let ((base (or (extract-assumed-test-base manifest-path)
-                  (format nil "file://~A" manifest-path))))
+                  ;; the engine's rendering (internal record of 2026-12-16): on Windows file:///C:/…
+                  (cl-xml-vocabularies/fn::path-to-file-uri manifest-path))))
     (with-open-file (s manifest-path)
       (rdf:read-turtle s :base-iri base))))
 
@@ -98,8 +99,11 @@
   "Resolve a relative test-file IRI against the manifest directory."
   (cond
     ((null iri) nil)
+    ;; the engine's reading of a file: IRI (internal record of 2026-12-16, FN::PARSE-FILE-URI):
+    ;; on Windows file:///C:/… is C:/…, where taking `file://' off left
+    ;; /C:/… (the manifest base is written by the same rule, LOAD-MANIFEST-GRAPH)
     ((eql 0 (search "file:/" iri))
-     (subseq iri (length "file://")))
+     (namestring (cl-xml-vocabularies/fn::parse-file-uri iri)))
     ((eql 0 (search "https://w3c.github.io/rdf-tests/" iri))
      ;; Remote IRI from mf:assumedTestBase — strip prefix, resolve local.
      (let ((tail (subseq iri (length "https://w3c.github.io/rdf-tests/"))))

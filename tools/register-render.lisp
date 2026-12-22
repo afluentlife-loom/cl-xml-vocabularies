@@ -12,7 +12,7 @@
 ;;;;   PATTERN-SCAN    the render scanned against the private patterns (the
 ;;;;                   KIND<TAB>REGEX list kept outside every tree), read from
 ;;;;                   the path $REGISTER_PRIVATE_PATTERNS names at run time,
-;;;;                   by tools/snapshot-hygiene.pl — the snapshot's own scan,
+;;;;                   by tools/snapshot-hygiene.lisp — the snapshot's own scan,
 ;;;;                   so the two cannot disagree. A scan that did not run is
 ;;;;                   not a clean scan: no file, or the scanner's usage exit,
 ;;;;                   refuses as :NOT-RUN.
@@ -118,18 +118,19 @@
     (and p (plusp (length p)) p)))
 
 (defun pattern-scan (dir &key (patterns (patterns-file)))
-  "DIR (a render) scanned by tools/snapshot-hygiene.pl against PATTERNS:
-   (values VERDICT OUTPUT), VERDICT :CLEAN, :FINDING (exit 1), or :NOT-RUN
-   (no patterns file, or the scanner could not run). A private finding is
-   counted by the scanner, never shown."
+  "DIR (a render) scanned by tools/snapshot-hygiene.lisp, in-process, against
+   PATTERNS: (values VERDICT OUTPUT), VERDICT :CLEAN, :FINDING (exit 1), or
+   :NOT-RUN (no patterns file, or the scanner refused its arguments). A
+   private finding is counted by the scanner, never shown."
   (if (not (and patterns (probe-file patterns)))
       (values :not-run (format nil "no private patterns file (~:[$REGISTER_PRIVATE_PATTERNS is unset~;~:*~a is missing~]): the render was not scanned" patterns))
-      (multiple-value-bind (out err code)
-          (uiop:run-program (list "perl" (namestring (merge-pathnames "snapshot-hygiene.pl" *here*))
-                                  (string-right-trim "/" (namestring dir)) (namestring patterns))
-                            :output :string :error-output :output :ignore-error-status t)
-        (declare (ignore err))
-        (values (case code (0 :clean) (1 :finding) (t :not-run)) out))))
+      (progn
+        (unless (find-package "SNAPSHOT-HYGIENE")
+          (load (merge-pathnames "snapshot-hygiene.lisp" *here*)))
+        (multiple-value-bind (code out)
+            (uiop:symbol-call :snapshot-hygiene :run
+                              (list (string-right-trim "/" (namestring dir)) (namestring patterns)))
+          (values (case code (0 :clean) (1 :finding) (t :not-run)) out)))))
 
 (defun register-private-rows (file)
   "The numbers of FILE's rows marked private: a register published unchanged

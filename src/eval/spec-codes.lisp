@@ -56,25 +56,18 @@
     ;; general one would. A description narrowed toward the consumer
     ;; the spec's summary happens to mention is invisible to overlap.
     ("FOCA0002" :FO "Invalid lexical value: a value has the lexical form of neither a QName nor a URI where one is required (fn:QName, fn:resolve-QName), OR a float/double NaN/INF/-INF is cast to xs:decimal or to the xs:integer family (F&O 18.1.2.3, 18.1.2.4).")
-    ;; FOCA0001 ("input value too large for decimal") and FOCA0003
-    ;; ("… for integer") are DELIBERATELY ABSENT, which is a
-    ;; measurement rather than an oversight and is recorded because a
-    ;; silent absence is the one thing an audit of this table cannot
-    ;; check. Both are raised only "if the supplied value exceeds the
-    ;; IMPLEMENTATION-DEFINED limits for the data type", and this
-    ;; engine declares no such limit for either: xs:decimal is a
-    ;; rational and xs:integer a bignum. There is no finite xs:double
-    ;; large enough to exceed them, and one that overflows to INF is
-    ;; the FOCA0002 rule above, not this one — confirmed against
-    ;; SaxonC on 2026-08-28, which answers FOCA0002 (not FOCA0001) for
-    ;; `xs:decimal(xs:double('1e400'))`. Declaring a code we cannot
-    ;; raise would put a row in the manifest that no raise site can
-    ;; ever justify. If a bounded numeric backend is ever added, these
-    ;; two become owed on the same day.
-    ;;
-    ;; FOCA0006 (decimal precision) is likewise absent: F&O makes the
-    ;; choice between rounding and erroring implementation-defined, and
-    ;; this engine rounds.
+    ;; FOCA0001, FOCA0003 and FOCA0006 were DELIBERATELY ABSENT until
+    ;; 2026-12-15, while this engine declared no limit on xs:integer or
+    ;; xs:decimal: each is raised only when a value exceeds the
+    ;; implementation's limits, and there were none. The note here said
+    ;; they become owed the day a limit is added, and that day was the
+    ;; numeric digit cap (XNUM:*NUMERIC-DIGIT-LIMIT*, 100,000 digits by
+    ;; default): the cast door raises them for a numeral past it. A
+    ;; double that overflows to INF is still the FOCA0002 rule above —
+    ;; SaxonC answers FOCA0002 for `xs:decimal(xs:double('1e400'))'.
+    ("FOCA0001" :FO "Input value too large for decimal: a value cast to xs:decimal exceeds the implementation-defined limits for the datatype.")
+    ("FOCA0003" :FO "Input value too large for integer: a value cast to xs:integer exceeds the implementation-defined limits for the datatype.")
+    ("FOCA0006" :FO "String to be cast to decimal has too many digits of precision.")
     ("FOCA0005" :FO "NaN supplied as a float/double value in a context that forbids it.")
     ("FOCH0002" :FO "Unsupported collation.")
     ("FOCH0003" :FO "Unsupported normalization form.")

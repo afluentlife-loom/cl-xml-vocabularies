@@ -42,6 +42,9 @@
 
 (load-without-reload:load-without-reload "cl-xml-vocabularies/relaxng")
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(load-without-reload:load-without-reload "cl-xml-vocabularies/harness-os")
+
 (defpackage #:edit-notes
   (:use #:cl)
   (:local-nicknames (#:dom #:cl-xml-vocabularies/dom)
@@ -196,7 +199,7 @@
     (let ((dir (merge-pathnames "tools/githooks/post-commit-only/" repo)))
       (ensure-directories-exist dir)
       (uiop:copy-file (merge-pathnames "tools/githooks/post-commit" (root)) (merge-pathnames "post-commit" dir))
-      (uiop:run-program (list "chmod" "+x" (namestring (merge-pathnames "post-commit" dir)))))
+      (harness-os:set-executable (merge-pathnames "post-commit" dir)))
     (git repo "add" "-A") (git repo "commit" "-q" "-m" "hook")
     repo))
 

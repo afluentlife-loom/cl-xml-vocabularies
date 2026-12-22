@@ -38,25 +38,30 @@
            '(simple-array character (*)))))
 
 (defparameter +xsw1-input+ "<xf:input ref='d:name'><xf:label>Name</xf:label></xf:input>")
+
 (defparameter +xsw1-input-lines+
   '("if states[\"name\"].relevant {"
+    "LabeledContent(\"Name\") {"
     "TextField(\"Name\", text: field(\"name\")).xformsValidity(states[\"name\"])"
     ".disabled(states[\"name\"].readonly)"
     ".onSubmit(send(\"name\"))"
+    "}"
     "}"))
+
 (defparameter +xsw1-output+ "<xf:output ref='d:name'><xf:label>Echo</xf:label></xf:output>")
+
 (defparameter +xsw1-output-lines+
-  '("if states[\"name\"].relevant {" "HStack {" "Text(\"Echo\")"
+  '("if states[\"name\"].relevant {" "LabeledContent(\"Echo\") {"
     "Text(value(\"name\")).xformsValidity(states[\"name\"])" "}" "}"))
 
 (defparameter +xsw1-cells+
   `(("input" ,+xsw1-input+ ,+xsw1-input-lines+)
     ("secret" "<xf:secret ref='d:pw'><xf:label>Password</xf:label></xf:secret>"
-     ("if states[\"pw\"].relevant {"
+     ("if states[\"pw\"].relevant {" "LabeledContent(\"Password\") {"
       "SecureField(\"Password\", text: field(\"pw\")).xformsValidity(states[\"pw\"])"
       ".disabled(states[\"pw\"].readonly)"
       ".onSubmit(send(\"pw\"))"
-      "}"))
+      "}" "}"))
     ("textarea" "<xf:textarea ref='d:note'><xf:label>Note</xf:label></xf:textarea>"
      ("// limitation: textarea: written as typed, TextEditor has no commit, so incremental=\"false\" is not kept (note)"
       "if states[\"note\"].relevant {" "VStack(alignment: .leading) {" "Text(\"Note\")"
@@ -89,9 +94,9 @@
       "Text(\"G\").font(.headline).xformsValidity(states[\"g\"])" ,@+xsw1-input-lines+ "}" "}"))
     ("repeat" "<xf:repeat id='r' nodeset='d:items/d:i'><xf:input ref='d:v'><xf:label>V</xf:label></xf:input></xf:repeat>"
      ("ForEach(items(\"r\"), id: \\.self) { item1 in" "VStack(alignment: .leading) {"
-      "if states[\"v\", item1].relevant {"
+      "if states[\"v\", item1].relevant {" "LabeledContent(\"V\") {"
       "TextField(\"V\", text: field(\"v\", item1)).xformsValidity(states[\"v\", item1])"
-      ".disabled(states[\"v\", item1].readonly)" ".onSubmit(send(\"v\", item1))" "}" "}"
+      ".disabled(states[\"v\", item1].readonly)" ".onSubmit(send(\"v\", item1))" "}" "}" "}"
       ".background(isIndex(\"r\", item1) ? Color.accentColor.opacity(0.15) : Color.clear)"
       ".onTapGesture(perform: setIndex(\"r\", item1))" "}"))
     ("repeat in a repeat" "<xf:repeat id='r' nodeset='d:lists/d:list'><xf:repeat id='r2' nodeset='d:k'><xf:output ref='.'/></xf:repeat></xf:repeat>"
@@ -298,7 +303,7 @@ while let line = readLine() {
          (fm (handler-case (xf:make-form-model (xsw1-form (xsw1-body +xsw1-live-body+ nested)))
                (error (e) (check (format nil "xsw1 ~alive: the model (raised: ~a)" where e) t nil) nil))))
     (when fm
-      (flet ((run (input) (cl-ppcre:split "\\n" (xsw1-run (list exe) "/tmp/" :input input))))
+      (flet ((run (input) (cl-ppcre:split "\\n" (xsw1-run (list exe) (namestring (uiop:temporary-directory)) :input input))))
         (let ((before (unless absent
                         (handler-case (run (concatenate 'string (xsw1-snapshot fm) +xsw1-live-queries+ +xsw1-live-actions+))
                           (error (e) (list (format nil "raised: ~a" e)))))))

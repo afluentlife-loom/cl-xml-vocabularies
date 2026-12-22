@@ -194,7 +194,9 @@ an AI model met it in training is not something this project can know.
 You need SBCL (the latest release or one from the 12 months before it;
 [below](#dependencies) says which are measured) or Clozure CL (below), git
 and curl. Nothing else is assumed: the steps below start from an empty home
-directory.
+directory. **On Windows**, follow
+[`WINDOWS-INSTALL.md`](WINDOWS-INSTALL.md) instead: the same steps in
+PowerShell, and the time-zone pack Windows needs.
 
 ### Dependencies
 
@@ -229,7 +231,20 @@ directory.
   ratio to a float wrongly, and the grouping keys used that rounding (repaired:
   they use the engine's own). Four cases still move there: three float tests
   whose reference is that same SBCL rounding, and one case that fails on
-  every version but records a different failure.
+  every version but records a different failure. On x86-64 Windows
+  (Windows 11, the official sbcl.org installers), all thirteen, SBCL 2.5.11
+  to 2.6.11, load the engine and every system of its three `.asd` files; the
+  census check fails the same eleven names on every version, 2.6.9 included —
+  POSIX and Unix-signal functions SBCL for Windows does not have (file locking,
+  symbolic links, `SIGCHLD` and the like), which the code reads only off
+  Windows or by name. 2.5.11 and 2.6.11 ran the Windows parity gate (the
+  W3C suites and nine engine suites, each case compared with Linux at the same
+  commit) against 2.6.9's. 2.6.11 moved no case. 2.5.11 moved the same three
+  float tests as on Linux, and nothing else. On ARM64 Windows, SBCL 2.6.11
+  was measured once: every system loads, and no W3C corpus case gives a
+  different result than on x86-64 Windows or Linux.
+  [`WINDOWS-INSTALL.md`](WINDOWS-INSTALL.md) is the Windows install, with
+  the differences that come from the platform.
   The development pin is SBCL 2.6.9: development, and every performance
   number this README gives, use it. Why a window and not any SBCL: besides the
   exported extensions above, `src/`
@@ -528,7 +543,14 @@ harness that runs every engine is not in this tree;
 - **Lisp implementations other than SBCL and Clozure CL**, SBCL versions
   other than 2.6.9 without a check, and Clozure CL versions other than
   1.14 and master a150bf4b (above).
-- **Windows.** The gate runs on arm64 macOS and x86-64 Linux only.
+- **The full gate on Windows, and a prebuilt Windows binary.** Windows is
+  supported from source ([`WINDOWS-INSTALL.md`](WINDOWS-INSTALL.md)):
+  on x86-64 the engine and every system load on SBCL 2.5.11 to 2.6.11, and
+  the Windows parity gate (the W3C suites and nine engine suites, each case
+  compared with Linux) is a landing stage where a Windows host is
+  available; ARM64 Windows was measured once, on SBCL 2.6.11. The full
+  gate runs on arm64 macOS and x86-64 Linux only, and no prebuilt SBCL
+  core or executable is offered for Windows.
 - **XQuery and XPath Full Text, the Static Typing Feature**, and the other
   features the gate declines, each with its reason:
   [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md) (feature
@@ -541,8 +563,12 @@ harness that runs every engine is not in this tree;
   construct: some streaming cases still read the whole document into
   memory, so `xsl:supports-streaming` answers "no"
   ([`docs/status.md`](docs/status.md) counts them).
-- **Untrusted input.** The engine is not hardened for untrusted
-  stylesheets, queries or documents: see [`SECURITY.md`](SECURITY.md).
+- **Untrusted input by default.** The engine is not hardened for untrusted
+  stylesheets, queries or documents by default. A host that runs them can
+  opt into the **transform-untrusted profile**,
+  `cl-xml-vocabularies/fn:with-transform-untrusted-profile`, which closes
+  file, network and environment access, turns dynamic evaluation off and
+  arms an evaluation quota for one call: see [`SECURITY.md`](SECURITY.md).
 - **The implementation layer's old names.** The system
   `cl-xml-vocabularies/sbcl`, the package nickname
   `CL-XML-VOCABULARIES/SBCL` and the local nickname `sbcl` in the engine's

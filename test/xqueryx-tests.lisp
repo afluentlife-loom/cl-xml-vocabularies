@@ -43,6 +43,8 @@
 ;;;; Both of those were PARSER defects fixed on 2026-08-18; the
 ;;;; residue below is what is left.
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+
 (in-package #:cl-xml-vocabularies/test)
 
 ;;; ===================================================================
@@ -5621,7 +5623,7 @@
   (let ((path (merge-pathnames "cl-xml-vocabularies-module-shape.xsd" (uiop:temporary-directory))))
     (with-open-file (out path :direction :output :if-exists :supersede)
       (write-string "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:ms-s' elementFormDefault='qualified'><xs:element name='n' type='xs:integer'/></xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 
 (defun translated-document-value (document)
@@ -7991,7 +7993,7 @@
   <xs:complexType name='other'><xs:sequence/></xs:complexType>
   <xs:simpleType name='d2003'><xs:restriction base='xs:date'><xs:minInclusive value='2003-01-01'/><xs:maxInclusive value='2003-12-31'/></xs:restriction></xs:simpleType>
 </xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 (defparameter +schema-import-cells+
   '(;; XQuery 3.1 §4.11: a schema import of '' `must not bind a namespace
@@ -8062,7 +8064,7 @@
                                (with-open-file (out path :direction :output :if-exists :supersede)
                                  (format out "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:v3m'><xs:simpleType name='~a'><xs:restriction base='~a'/></xs:simpleType></xs:schema>"
                                          type base))
-                               (format nil "file://~a" (namestring path))))))
+                               (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))))
     (check "schema import assembles every location's resource"
            "1 2"
            (library-modules-value
@@ -8074,7 +8076,7 @@
   ;; QT3 harness validates one (PARSE-ENV-SOURCE: the scaffold, lax), for a
   ;; NAME test as for `@*' (NAV:SLICE-MATCHING-ATTRIBUTES, X4)
   (let* ((schema (schema-import-schema-location))
-         (vocab (cl-xml-vocabularies/xsd:walk-xsd-pathname (pathname (subseq schema 7))))
+         (vocab (cl-xml-vocabularies/xsd:walk-xsd-pathname (cl-xml-vocabularies/fn::parse-file-uri schema)))
          (path (merge-pathnames "cl-xml-vocabularies-schema-defaults.xml" (uiop:temporary-directory))))
     (with-open-file (out path :direction :output :if-exists :supersede)
       (write-string "<s:droot xmlns:s='urn:v3'><s:dflt/><s:dflt a='w'/></s:droot>" out))
@@ -8734,7 +8736,7 @@
          (prolog (progn
                    (with-open-file (out path :direction :output :if-exists :supersede)
                      (write-string +x-queue-idref-schema+ out))
-                   (format nil "import schema namespace x = 'urn:x3' at 'file://~a'; " (namestring path))))
+                   (format nil "import schema namespace x = 'urn:x3' at '~a'; " (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))))
          (doc "declare variable $d := validate strict { document { <d xmlns='urn:x3' xmlns:x='urn:x3'><t id='omicron'/><t id='alpha'/><r>Q</r><r>Q omicron</r><l>alpha omicron</l><w x:ref='alpha'/><w x:refs='Z omicron'/><w x:refs='Z'/><lax x:ref='alpha' other='1'/><skip x:ref='alpha'/></d> } }; "))
     (loop for (query expected)
             in '(;; XDM 3.1 §6.2.4 / §6.3.4: is-idrefs when `any of the atomic
@@ -9057,8 +9059,8 @@
              (write-string "<r><num/><fix/><dfl>x</dfl></r>" out))
            (handler-case
                (xslt:transform-string
-                (format nil "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema' version='3.0' exclude-result-prefixes='xs'><xsl:output method='text'/><xsl:import-schema><xs:schema><xs:element name='r'><xs:complexType><xs:sequence><xs:element name='num' type='xs:integer' default='7'/><xs:element name='fix' type='xs:string' fixed='fv'/><xs:element name='dfl' type='xs:string' default='dv'/></xs:sequence></xs:complexType></xs:element></xs:schema></xsl:import-schema><xsl:variable name='u' select=\"'file://~a'\"/><xsl:template match='/'><xsl:value-of select=\"~a\"/></xsl:template></xsl:stylesheet>"
-                        (namestring path) expression)
+                (format nil "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:xs='http://www.w3.org/2001/XMLSchema' version='3.0' exclude-result-prefixes='xs'><xsl:output method='text'/><xsl:import-schema><xs:schema><xs:element name='r'><xs:complexType><xs:sequence><xs:element name='num' type='xs:integer' default='7'/><xs:element name='fix' type='xs:string' fixed='fv'/><xs:element name='dfl' type='xs:string' default='dv'/></xs:sequence></xs:complexType></xs:element></xs:schema></xsl:import-schema><xsl:variable name='u' select=\"'~a'\"/><xsl:template match='/'><xsl:value-of select=\"~a\"/></xsl:template></xsl:stylesheet>"
+                        (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)) expression)
                 "<doc/>")
              (error (e) (list :error (princ-to-string e)))))
       (uiop:delete-file-if-exists path))))
@@ -9133,8 +9135,8 @@
     (write-string "module namespace h = 'urn:lib-q3h'; declare function h:f() { 5 };" out)
     (finish-output out)
     (let ((cl-xml-vocabularies/xquery::*module-locations* (list (list "urn:lib-q3h" path))))
-      (dolist (cell `((,(format nil "import module namespace h = 'urn:lib-q3h' at '~a'; h:f()" (namestring path)) 5)
-                      (,(format nil "import module namespace h = 'urn:lib-q3h' at '~a'; sum((h:f(), 1))" (namestring path)) 6)))
+      (dolist (cell `((,(format nil "import module namespace h = 'urn:lib-q3h' at '~a'; h:f()" (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))) 5)
+                      (,(format nil "import module namespace h = 'urn:lib-q3h' at '~a'; sum((h:f(), 1))" (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))) 6)))
         (check (format nil "namespace modules, hinted file once: ~s" (first cell))
                (second cell) (window-cell-value (first cell)) :test #'window-cell-matches-p)))))
 
@@ -9174,8 +9176,8 @@
                  (error (e) (list :error (princ-to-string e)))))
              (query (location body)
                (let ((value (library-modules-value
-                             '() (format nil "import schema namespace f = 'http://www.w3.org/2005/xpath-functions'~@[ at 'file://~a'~]; ~a"
-                                         (and location (namestring location)) body))))
+                             '() (format nil "import schema namespace f = 'http://www.w3.org/2005/xpath-functions'~@[ at '~a'~]; ~a"
+                                         (and location (cl-xml-vocabularies/fn::path-to-file-uri (namestring location))) body))))
                  (if (and (consp value) (null (rest value)) (stringp (first value))) (first value) value)))
              (analyze-in-a-stylesheet ()
                (stylesheet "string(analyze-string('banana','(b)(anana)'))"))
@@ -9360,7 +9362,7 @@
   (format t "~%--- an import of the F&O namespace: both Appendix C schemas, a location not read (P1) ---~%")
   (let* ((fn-ns "http://www.w3.org/2005/xpath-functions")
          (user (merge-pathnames "cl-xml-vocabularies-p1-user-fn.xsd" (uiop:temporary-directory)))
-         (at-user (format nil " at 'file://~a'" (namestring user)))
+         (at-user (format nil " at '~a'" (cl-xml-vocabularies/fn::path-to-file-uri (namestring user))))
          (match "string(analyze-string('ab','(a)')/f:match[1] instance of schema-element(f:match))")
          (map "string(json-to-xml('{\"a\":1}', map{'validate':true()})/* instance of schema-element(f:map))"))
     ;; a schema of the user's for the same namespace: fn:match its own
@@ -9382,8 +9384,8 @@
                (fresh)
                (handler-case
                    (cl-xml-vocabularies/xslt:transform-to-string
-                    (nav:parse-xml (format nil "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:f='http://www.w3.org/2005/xpath-functions' exclude-result-prefixes='f' version='3.0'><xsl:import-schema namespace='http://www.w3.org/2005/xpath-functions'~@[ schema-location='file://~a'~]/><xsl:output omit-xml-declaration='yes'/><xsl:template name='main'><out><xsl:value-of select=\"~a\"/></out></xsl:template></xsl:stylesheet>"
-                                           (and location (namestring location)) select))
+                    (nav:parse-xml (format nil "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:f='http://www.w3.org/2005/xpath-functions' exclude-result-prefixes='f' version='3.0'><xsl:import-schema namespace='http://www.w3.org/2005/xpath-functions'~@[ schema-location='~a'~]/><xsl:output omit-xml-declaration='yes'/><xsl:template name='main'><out><xsl:value-of select=\"~a\"/></out></xsl:template></xsl:stylesheet>"
+                                           (and location (cl-xml-vocabularies/fn::path-to-file-uri (namestring location))) select))
                     (nav:parse-xml "<r/>") :initial-template "main")
                  (error (e) (list :error (subseq (princ-to-string e) 0 8))))))
       (unwind-protect
@@ -9482,8 +9484,8 @@
   <xs:element name='e' type='xs:integer'/>
 </xs:schema>")
         (unwind-protect
-             (let ((import-a (format nil "import schema namespace a = 'urn:w1-a' at 'file://~a'; " (namestring a)))
-                   (import-c (format nil "import schema namespace c = 'urn:w1-c' at 'file://~a'; " (namestring c))))
+             (let ((import-a (format nil "import schema namespace a = 'urn:w1-a' at '~a'; " (cl-xml-vocabularies/fn::path-to-file-uri (namestring a))))
+                   (import-c (format nil "import schema namespace c = 'urn:w1-c' at '~a'; " (cl-xml-vocabularies/fn::path-to-file-uri (namestring c)))))
                (forget)
                ;; the import works, the schema it xs:imports included…
                (check "query scope: the located schema and the one it imports validate an instance"
@@ -9530,8 +9532,8 @@
     </xs:complexType>
   </xs:element>
 </xs:schema>" out))
-                   (format nil "import schema namespace o = 'urn:o2' at 'file://~a'; declare namespace xsi = 'http://www.w3.org/2001/XMLSchema-instance'; "
-                           (namestring path)))))
+                   (format nil "import schema namespace o = 'urn:o2' at '~a'; declare namespace xsi = 'http://www.w3.org/2001/XMLSchema-instance'; "
+                           (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))))
     (loop for (query expected)
             in '(;; XQuery 3.1 §3.21: under strict `there must be a top-level
                  ;; element declaration … If there is no such element
@@ -9586,7 +9588,7 @@
          (prolog (progn
                    (with-open-file (out path :direction :output :if-exists :supersede)
                      (write-string "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:p4' elementFormDefault='qualified'><xs:simpleType name='upper'><xs:restriction base='xs:NCName'><xs:pattern value='[A-Z]'/></xs:restriction></xs:simpleType></xs:schema>" out))
-                   (format nil "import schema namespace x = 'urn:p4' at 'file://~a'; " (namestring path)))))
+                   (format nil "import schema namespace x = 'urn:p4' at '~a'; " (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))))
     (loop for (label query expected)
             in `(;; a prefix nothing binds
                  ("a prefix bound nowhere"
@@ -9684,7 +9686,7 @@
     </xs:complexType>
   </xs:element>
 </xs:schema>" out))
-                     (format nil "file://~a" (namestring path))))
+                     (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
          (prolog (format nil "import schema namespace x = 'urn:o3' at '~a'; " location)))
     (flet ((transform (templates source)
              (handler-case
@@ -9829,8 +9831,8 @@
       ;; (a) the piece table: a query's validated document
       (let ((document (handler-case
                           (let ((v (xq:evaluate-xquery
-                                    (format nil "import schema namespace x = 'urn:w2' at 'file://~a'; validate strict { document { ~a } }"
-                                            (namestring path) instance))))
+                                    (format nil "import schema namespace x = 'urn:w2' at '~a'; validate strict { document { ~a } }"
+                                            (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)) instance))))
                             (if (listp v) (first v) v))
                         (error (e) (list :error (princ-to-string e))))))
         (check "strip, whole document (piece table): validated, before" "1 1 2 1 0 1 false" (ask document) :test #'equal)
@@ -9856,8 +9858,8 @@
     (flet ((transform (body)
              (handler-case
                  (cl-xml-vocabularies/xslt:transform-to-string
-                  (nav:parse-xml (format nil "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:x='urn:w2' xmlns:xs='http://www.w3.org/2001/XMLSchema' exclude-result-prefixes='x xs' version='3.0'><xsl:import-schema namespace='urn:w2' schema-location='file://~a'/><xsl:output omit-xml-declaration='yes'/><xsl:template name='main'><xsl:variable name='v'>~a</xsl:variable><out><xsl:value-of select=\"count(idref('omicron', $v)), count(idref('Q', $v)), count(id('solo', $v)), count(id('a', $v)), $v/*/@*[1] instance of attribute(*, xs:untypedAtomic)\"/></out></xsl:template></xsl:stylesheet>"
-                                         (namestring path) body))
+                  (nav:parse-xml (format nil "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:x='urn:w2' xmlns:xs='http://www.w3.org/2001/XMLSchema' exclude-result-prefixes='x xs' version='3.0'><xsl:import-schema namespace='urn:w2' schema-location='~a'/><xsl:output omit-xml-declaration='yes'/><xsl:template name='main'><xsl:variable name='v'>~a</xsl:variable><out><xsl:value-of select=\"count(idref('omicron', $v)), count(idref('Q', $v)), count(id('solo', $v)), count(id('a', $v)), $v/*/@*[1] instance of attribute(*, xs:untypedAtomic)\"/></out></xsl:template></xsl:stylesheet>"
+                                         (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)) body))
                   (nav:parse-xml "<r/>") :initial-template "main")
                (error (e) (list :error (princ-to-string e))))))
       (check "strip, a constructed attribute: a list of a union with xs:IDREF, a list of xs:ID"
@@ -9905,7 +9907,7 @@
   <xs:element name='Mixed'><xs:complexType mixed='true'><xs:choice minOccurs='0' maxOccurs='unbounded'><xs:element ref='t:Num'/></xs:choice></xs:complexType></xs:element>
   <xs:element name='Any'><xs:complexType><xs:sequence><xs:any processContents='lax'/></xs:sequence></xs:complexType></xs:element>
 </xs:schema>" out))
-    (let ((import (format nil "import schema namespace t = 'urn:w6-e2m' at 'file://~a'; " (namestring path))))
+    (let ((import (format nil "import schema namespace t = 'urn:w6-e2m' at '~a'; " (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))))
       (flet ((cell (label instance expected &optional (options ""))
                ;; EXPECTED is the value of the element's one entry
                (let ((v (library-modules-value
@@ -9982,8 +9984,8 @@
   <xs:element name='R' nillable='true'><xs:complexType><xs:sequence><xs:element ref='t:Flag' minOccurs='0'/></xs:sequence><xs:attribute name='n' type='xs:double'/><xs:attribute name='l'><xs:simpleType><xs:list itemType='xs:integer'/></xs:simpleType></xs:attribute></xs:complexType></xs:element>
   <xs:element name='Q' nillable='true'><xs:complexType><xs:sequence/><xs:attribute name='must' type='xs:integer' use='required'/></xs:complexType></xs:element>
 </xs:schema>" out))
-    (let ((import (format nil "import schema namespace t = 'urn:w6-nil' at 'file://~a'; declare namespace xsi = 'http://www.w3.org/2001/XMLSchema-instance'; "
-                          (namestring path))))
+    (let ((import (format nil "import schema namespace t = 'urn:w6-nil' at '~a'; declare namespace xsi = 'http://www.w3.org/2001/XMLSchema-instance'; "
+                          (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))))
       (flet ((cell (label expected body)
                (let ((v (library-modules-value '() (concatenate 'string import "string(" body ")"))))
                  (check label expected (if (and (consp v) (null (rest v))) (first v) v) :test #'equal)))
@@ -10044,8 +10046,8 @@
   <xs:complexType name='D'><xs:complexContent><xs:extension base='t:B'><xs:attribute name='m' type='xs:integer' use='required'/></xs:extension></xs:complexContent></xs:complexType>
   <xs:element name='R' type='t:B' nillable='true'/>
 </xs:schema>" out))
-    (let ((import (format nil "import schema namespace t = 'urn:v4-niltype' at 'file://~a'; declare namespace xsi = 'http://www.w3.org/2001/XMLSchema-instance'; "
-                          (namestring path))))
+    (let ((import (format nil "import schema namespace t = 'urn:v4-niltype' at '~a'; declare namespace xsi = 'http://www.w3.org/2001/XMLSchema-instance'; "
+                          (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))))
       (flet ((cell (label expected body)
                (let ((v (library-modules-value '() (concatenate 'string import "string(" body ")"))))
                  (check label expected (if (and (consp v) (null (rest v))) (first v) v) :test #'equal)))
@@ -10098,7 +10100,7 @@
   <xs:element name='I' type='t:myInt'/>
   <xs:element name='BP'><xs:complexType><xs:simpleContent><xs:extension base='xs:boolean'><xs:attribute name='n' type='xs:double'/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
 </xs:schema>" out))
-    (let ((import (format nil "import schema namespace t = 'urn:vg-carriers' at 'file://~a'; " (namestring path)))
+    (let ((import (format nil "import schema namespace t = 'urn:vg-carriers' at '~a'; " (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
           ;; (LABEL LOW HIGH PLAIN-EQUAL-TO-LOW): two values of the type, low
           ;; before high, and the built-in value equal to the low one
           (carriers '(("xs:date" "data(validate strict { <t:D>2020-01-02</t:D> })"
@@ -13201,7 +13203,7 @@
     (with-open-file (s path :direction :output :element-type '(unsigned-byte 8)
                             :if-exists :supersede)
       (write-sequence (coerce octets '(vector (unsigned-byte 8))) s))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 
 (defparameter +json-doc-characters-cells+
@@ -14359,7 +14361,7 @@
   <xs:complexType name='small'><xs:simpleContent><xs:restriction base='z:positive'><xs:maxInclusive value='100'/></xs:restriction></xs:simpleContent></xs:complexType>
   <xs:complexType name='plain'><xs:simpleContent><xs:restriction base='z:money'/></xs:simpleContent></xs:complexType>
 </xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 
 (defparameter +reader-simple-content-facets-cells+
@@ -15498,7 +15500,7 @@
     ;; The cells' resources, written from inline text: a schema whose r has
     ;; element-only content, and two documents.
     (let* ((dir (merge-pathnames "q-m-missing-refusals/" (uiop:temporary-directory)))
-           (url (format nil "file://~a" (namestring dir)))
+           (url (cl-xml-vocabularies/fn::path-to-file-uri (namestring dir)))
            (schema (format nil "import schema namespace m = 'urn:q-m-foty' at '~aq-m.xsd';" url)))
       (ensure-directories-exist dir)
       (flet ((write-file (name text)
@@ -16774,7 +16776,7 @@
         (write-string +r2-namespace-sensitive-schema-text+ o))
       (loop for (body expected) in +r2-namespace-sensitive-cells+
             for text = (format nil "import schema namespace s='urn:afl-r-s' at '~a'; ~a"
-                               (namestring xsd) body)
+                               (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd)) body)
             do (check (format nil "R2 namespace-sensitive: ~a" body)
                       expected (window-cell-value text) :test #'window-cell-matches-p))
       ;; the harness: an environment source is validated when its
@@ -17405,7 +17407,7 @@
   <xs:element name='list'><xs:complexType><xs:sequence><xs:element name='e' type='z:list'/></xs:sequence></xs:complexType></xs:element>
   <xs:element name='union'><xs:complexType><xs:sequence><xs:element name='e' type='z:union'/></xs:sequence></xs:complexType></xs:element>
 </xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 
 (defparameter +reader-wrong-values-cells+
@@ -17660,7 +17662,7 @@
   <xs:simpleType name='unionOfListType'><xs:union memberTypes='z:listType xs:integer'/></xs:simpleType>
   <xs:simpleType name='restrictedUnionType'><xs:restriction base='z:pureUnion'><xs:pattern value='[0-9]+'/></xs:restriction></xs:simpleType>
 </xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 
 (defparameter +reader-u3-shared-causes-cells+
@@ -18119,7 +18121,7 @@
   <xs:simpleType name='impure'><xs:union memberTypes='xs:date u:decimals'/></xs:simpleType>
   <xs:simpleType name='intOrDate'><xs:union memberTypes='xs:integer xs:date'/></xs:simpleType>
 </xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 (defparameter +reader-w2-union-cast-cells+
   '(("xs:date('1970-01-01') castable as Q{urn:intel-w-union}restricted"
@@ -18227,7 +18229,7 @@
   <xs:simpleType name='small'><xs:restriction base='xs:integer'><xs:maxInclusive value='9'/></xs:restriction></xs:simpleType>
   <xs:element name='digit' type='n:small'/>
 </xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 (defparameter +reader-w3-namespace-sensitive-cells+
   '(("local:f(xs:untypedAtomic('n:jpg'))"
@@ -18319,7 +18321,7 @@
   <xs:simpleType name='intUnion'><xs:union memberTypes='xs:nonPositiveInteger xs:nonNegativeInteger'/></xs:simpleType>
   <xs:simpleType name='decOrStr'><xs:union memberTypes='xs:decimal xs:string'/></xs:simpleType>
 </xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 (defparameter +reader-w4-function-test-cells+
   '(("local:f#1 instance of function(Q{urn:intel-w-fnunion}date) as xs:boolean"
@@ -19395,7 +19397,7 @@
              (file (name text)
                (let ((path (merge-pathnames name dir)))
                  (with-open-file (o path :direction :output :if-exists :supersede) (write-string text o))
-                 (format nil "file://~a" (namestring path))))
+                 (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
              (clear ()
                (dolist (u '("urn:p242:a" "urn:p242:b" "urn:p242:t" "urn:p242:n" ""))
                  (cl-xml-vocabularies/xsd:unregister-vocabulary u)))
@@ -19652,7 +19654,7 @@
   <xs:simpleType name='base'><xs:restriction base='xs:string'/></xs:simpleType>
   <xs:simpleType name='derived'><xs:restriction base='u:base'><xs:maxLength value='5'/></xs:restriction></xs:simpleType>
 </xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 (defun test-xquery-reader-y4-function-tests ()
   (with-update-facility (:off)
@@ -19775,7 +19777,7 @@
   <xs:simpleType name='approx'><xs:union memberTypes='xs:date xs:gYear'/></xs:simpleType>
   <xs:simpleType name='rdate'><xs:restriction base='u:approx'><xs:pattern value='20.*'/></xs:restriction></xs:simpleType>
 </xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 (defun test-xquery-reader-y5-cast-schema ()
   (with-update-facility (:off)
@@ -20170,8 +20172,8 @@
            (prolog (progn
                      (with-open-file (out path :direction :output :if-exists :supersede)
                        (write-string +g2-is-id-schema+ out))
-                     (format nil "import schema namespace x = 'urn:intel-g-ids' at 'file://~a'; "
-                             (namestring path))))
+                     (format nil "import schema namespace x = 'urn:intel-g-ids' at '~a'; "
+                             (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))))
            (doc "declare variable $d := validate strict { document { <d xmlns='urn:intel-g-ids'><p><li>xi</li></p><p><li>ping pong</li></p><q><un>omicron</un></q><q><un>Q</un></q><a la='xa'/><a la='pa pb'/><a la=' ws '/></d> } }; "))
       (loop for (query expected) in +g2-is-id-evaluation-cells+
             for text = (concatenate 'string prolog doc query)
@@ -20322,8 +20324,8 @@
            (import (progn
                      (with-open-file (out path :direction :output :if-exists :supersede)
                        (write-string +g2-constructor-schema+ out))
-                     (format nil "import schema namespace c = 'urn:intel-g-ctor' at 'file://~a'; "
-                             (namestring path)))))
+                     (format nil "import schema namespace c = 'urn:intel-g-ctor' at '~a'; "
+                             (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))))
       (loop for (query expected) in +g2-constructor-evaluation-cells+
             for text = (concatenate 'string import query)
             do (check (format nil "constructor (XQuery): ~a" query)
@@ -25052,7 +25054,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
   <xs:element name='e'><xs:simpleType><xs:restriction base='t:small'><xs:minInclusive value='1'/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name='f'><xs:simpleType><xs:restriction base='xs:integer'><xs:minInclusive value='1'/></xs:restriction></xs:simpleType></xs:element>
 </xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 (defun test-xquery-reader-f5-function-values ()
   (with-update-facility (:off)
@@ -28609,7 +28611,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
     (ensure-directories-exist path)
     (with-open-file (s path :direction :output :external-format :utf-8 :if-exists :supersede)
       (write-string text s))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 (defun test-xquery-reader-c4-options-maps ()
   (with-update-facility (:off)
@@ -30194,7 +30196,99 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
   (let ((t5 (el1-best-seconds "count(distinct-values((1 to 5000) ! (. div 7e0)))"))
         (t20 (el1-best-seconds "count(distinct-values((1 to 20000) ! (. div 7e0)))")))
     (check "internal record of 2026-11-23 growth: 20,000 vs 5,000 doubles within 8x (the degenerate keys 12.5x)"
-           t (and t5 t20 (< t20 (max 0.05 (* 8 t5)))))))
+           t (and t5 t20 (< t20 (max 0.05 (* 8 t5))))))
+  ;; THE ABSOLUTE BOUND beside the ratio: 40,000 distinct doubles, one run,
+  ;; in well under 10 s (0.08 s measured 2026-12-15). A key that puts every
+  ;; number in one bucket keeps every answer right and makes the walk
+  ;; quadratic — past 10 s here (planted three ways: each finite number
+  ;; keyed :BIG, the range test negated, every non-NaN keyed :NAN). The
+  ;; ratio above catches the same three; this one does not lean on the
+  ;; host timing 5,000 values cleanly, and its limit is generous.
+  (check "distinct-values cost: 40,000 distinct doubles in under 10 s"
+         t (handler-case
+               (host:with-timeout 10
+                 (eql 40000 (xq:evaluate-xquery
+                             "count(distinct-values((1 to 40000) ! xs:double(. div 7)))")))
+             (host:timeout () nil)
+             (error () nil))))
+
+(defparameter +judgment-edge-value-cells+
+  '(;; DEEP-EQUAL UNDER A COLLATION, a number against a string
+    ;; (FN::DEEP-EQUAL-ITEM-STEP's string arm asks (STRINGP X)). F&O 3.1
+    ;; fn:deep-equal: `If $i1 and $i2 are both atomic values, they are
+    ;; deep-equal if and only if ($i1 eq $i2) is true, or if both values are
+    ;; NaN. If the eq operator is not defined for $i1 and $i2, the function
+    ;; returns false.' No eq is defined for xs:integer and xs:string.
+    (:3.1 "deep-equal(1, '1', 'http://www.w3.org/2013/collation/UCA?strength=primary')" :false)
+    (:3.1 "deep-equal(('a', 1), ('A', '1'), 'http://www.w3.org/2013/collation/UCA?strength=primary')" :false)
+    (:3.1 "deep-equal(('a', 1), ('A', 1), 'http://www.w3.org/2013/collation/UCA?strength=primary')" :true)
+    ;; ORDERING INSTANTS IN TWO TIMEZONES: by instant, not by text (the sort
+    ;; family's family arm, FN::ATOMIC-KEY-LESS-P over %COMPARE-ATOMIC-40).
+    ;; F&O 3.1 op:dateTime-less-than: `true if and only if the effective
+    ;; value of $arg1 is less than the effective value of $arg2 according to
+    ;; the algorithm defined in section 3.2.7.4 of [XML Schema Part 2] "Order
+    ;; relation on dateTime"'. 10:00+05:00 is 05:00Z, before 06:00Z; their
+    ;; text sorts the other way.
+    (:3.1 "deep-equal(sort((xs:dateTime('2020-01-01T10:00:00+05:00'), xs:dateTime('2020-01-01T06:00:00Z'))) ! string(.), ('2020-01-01T10:00:00+05:00', '2020-01-01T06:00:00Z'))" :true)
+    (:3.1 "deep-equal(sort((xs:time('10:00:00+05:00'), xs:time('06:00:00Z'))) ! string(.), ('10:00:00+05:00', '06:00:00Z'))" :true)
+    ;; 4.0 ORDERING OF TWO BARE xs:duration WITH EQUAL MONTHS (DT:DURATION-ORDER).
+    ;; F&O 4.0 Comparing durations: `while it makes sense that P1Y1D (one year
+    ;; and a day) is greater than P1Y (one year)'; XPath 4.0: `An ordering is
+    ;; now defined for all data types.'
+    (:4.0 "xs:duration('P1Y1D') gt xs:duration('P1Y')" :true)
+    (:4.0 "xs:duration('P1Y1D') lt xs:duration('P1Y')" :false)
+    ;; GENERAL != WITH AN UNTYPED PARTNER CAST TO A SPECIAL TYPE (EVAL::
+    ;; XPATH-VALUE-COMPARE's second special gate, its :ne arm). XPath 3.1
+    ;; General Comparisons: `If one of the atomic values is an instance of
+    ;; xs:untypedAtomic and the other is not an instance of xs:string,
+    ;; xs:untypedAtomic, or any numeric type, then the xs:untypedAtomic value
+    ;; is cast to the dynamic type of the other value.'
+    (:3.1 "xs:gYear('2001') != xs:untypedAtomic('2002')" :true)
+    (:3.1 "xs:gYear('2001') != xs:untypedAtomic('2001')" :false)
+    (:3.1 "xs:hexBinary('01') != xs:untypedAtomic('02')" :true)
+    ;; DURATION ARITHMETIC REFUSED BEFORE DT:DURATION-ADD for a bare or mixed
+    ;; pair. XPath 3.1 Arithmetic Expressions: `If the types of the operands,
+    ;; after evaluation, are not a valid combination for the given operator,
+    ;; according to the rules in B.2 Operator Mapping, a type error is raised
+    ;; [err:XPTY0004].' F&O 3.1 fn:sum: `Duration values must either all be
+    ;; xs:yearMonthDuration values or must all be xs:dayTimeDuration values',
+    ;; and fn:avg: `A type error is raised [err:FORG0006] if the input
+    ;; sequence contains items of incompatible types'.
+    (:3.1 "xs:duration('P1Y1D') + xs:duration('PT1M')" (:error "XPTY0004"))
+    (:3.1 "xs:duration('P1Y') - xs:duration('P1M')" (:error "XPTY0004"))
+    (:3.1 "xs:yearMonthDuration('P1Y') + xs:dayTimeDuration('P1D')" (:error "XPTY0004"))
+    (:3.1 "sum((xs:duration('P1Y'), xs:duration('P2M')))" (:error "FORG0006"))
+    (:3.1 "sum((xs:yearMonthDuration('P1Y'), xs:dayTimeDuration('P1D')))" (:error "FORG0006"))
+    (:3.1 "avg((xs:yearMonthDuration('P1Y'), xs:dayTimeDuration('P1D')))" (:error "FORG0006"))
+    ;; xs:anyURI WITH xs:string: compared as strings, refused in arithmetic —
+    ;; never a pair CK:PROMOTE-OPERANDS converts. F&O 3.1 fn:max: `If each
+    ;; value is an instance of one of the types xs:string or xs:anyURI, then
+    ;; all the values are cast to type xs:string.'
+    (:3.1 "max((xs:anyURI('b'), 'a')) instance of xs:string" :true)
+    (:3.1 "xs:anyURI('b') gt 'a'" :true)
+    (:3.1 "xs:anyURI('a') + 'b'" (:error "XPTY0004"))
+    (:3.1 "sum((xs:anyURI('a'), 'b'))" (:error "FORG0006")))
+  "(VERSION TEXT EXPECTED): one expression per edge of a core judgment that
+   planted bugs once slipped past, its answer derived from the specification
+   quoted above it. EXPECTED a value, or (:error CODE). The deep-equal,
+   ordering, duration-order and != cells each fail with their planted bug
+   installed. The duration-arithmetic and anyURI cells are the other kind:
+   they hold the refusal or the string reading that comes BEFORE an arm, the
+   proof the value-inferred arms of DT:DURATION-ADD and the :string arm of
+   CK:PROMOTE-TO had no door when they were deleted.")
+
+(defun test-judgment-edge-value-cells ()
+  "+JUDGMENT-EDGE-VALUE-CELLS+, each through the XPath host and XQuery at
+   its version."
+  (format t "~%--- core judgments: value cells at the edges planted bugs slipped past ---~%")
+  (loop for (version text expected) in +judgment-edge-value-cells+
+        do (check (format nil "judgment edge (XPath ~a): ~a" version text)
+                  t (evaluation-cell-matches-p
+                     expected (lambda () (cl-xml-vocabularies/eval:evaluate-xpath
+                                          text :language-version version))))
+           (check (format nil "judgment edge (XQuery ~a): ~a" version text)
+                  t (evaluation-cell-matches-p
+                     expected (lambda () (xq:evaluate-xquery text :language-version version))))))
 
 (defparameter +el2-xsl-element-cells+
   '(;; (LABEL VERSION BODY EXPECTED) — EXPECTED a result string, :xtse0010
@@ -31021,7 +31115,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
                      (cl-xml-vocabularies/xslt:transform
                       (nav:parse-xml
                        (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template match='/'><out><xsl:source-document href='~a' streamable='yes'><xsl:copy-of select='w'/></xsl:source-document></out></xsl:template></xsl:stylesheet>"
-                               (namestring path)))
+                               (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
                       (nav:parse-xml "<d/>")
                       :result-sink sink)
                      (cl-xml-vocabularies/dom:octet-sink-finish sink)
@@ -31451,45 +31545,64 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
 (defun test-xquery-reader-pg3-child-seam ()
   "PG3 (afl-pg, 2026-10-17): the gate's perf-ratchet suite can take its
    readings in a FRESH CHILD SBCL (*PERF-RATCHET-IN-CHILD*, owner
-   %PERF-RATCHET-SUITE in tools/verify-everything.lisp), SWITCHED OFF
-   pending David's decision. Measured over five gate orders: the rows'
-   spread in-process is 0.36-2.11% (median 1.42%), in the child 0.00-0.08%.
-   Cells: the switch is OFF; OFF calls the runner and no child, ON reads
+   %PERF-RATCHET-SUITE in tools/verify-everything.lisp), switched off until
+   internal record of 2026-12-17 (David's #45) set it to the per-item rows, '(\"as-items\").
+   Measured over five gate orders: the rows' spread in-process is
+   0.36-2.11% (median 1.42%), in the child 0.00-0.08%. Cells: the switch
+   names as-items alone; OFF calls the runner and no child, T reads
    tools/perf-ratchet.lisp in a child with impl and xslt, and nothing else;
-   the reason->skip mapping the gate relies on, for a measured, a refused
-   and a dead child's run; and a REAL child relays all five of RUN's
-   values, not two."
-  (format t "~%--- PG3 the perf ratchet's child-image seam, switched off ---~%")
+   a ROW LIST runs the runner here :EXCEPT those rows and ONE child :ONLY
+   them, each part judged alone and the triples summed (internal record of 2026-12-17); the
+   reason->skip mapping the gate relies on, for a measured, a refused and a
+   dead child's run; and a REAL child relays all five of RUN's values, not
+   two."
+  (format t "~%--- PG3 the perf ratchet's child-image seam, the per-item rows ---~%")
   (unless (find-package "CL-XML-VOCABULARIES/VERIFY")
     (let ((*standard-output* (make-broadcast-stream)))
       (load (asdf:system-relative-pathname :cl-xml-vocabularies "tools/verify-everything.lisp"))))
   (let ((switch (find-symbol "*PERF-RATCHET-IN-CHILD*" "CL-XML-VOCABULARIES/VERIFY"))
         (suite (find-symbol "%PERF-RATCHET-SUITE" "CL-XML-VOCABULARIES/VERIFY"))
         (child (find-symbol "RUN-SUITE-IN-CHILD" "CL-XML-VOCABULARIES/VERIFY")))
-    (check "PG3: *PERF-RATCHET-IN-CHILD* is OFF (David's decision pending)"
-           nil (and switch (symbol-value switch)))
-    (flet ((routed (on values)
-             ;; (SUITE-VALUES CHILD-CALLS RUNNER-CALLS) with the child stubbed
-             (let ((calls '()) (ran 0))
+    (check "PG3: *PERF-RATCHET-IN-CHILD* names the per-item row, as-items, alone (internal record of 2026-12-17)"
+           '("as-items") (and switch (symbol-value switch)) :test #'equal)
+    (flet ((routed (on values &optional (child-values values))
+             ;; (SUITE-VALUES CHILD-CALLS RUNNER-CALLS) with the child stubbed;
+             ;; RUNNER-CALLS is each call's keyword arguments
+             (let ((calls '()) (ran '()))
                (handler-case
                    (unwind-protect
                         (progn
                           (host:encapsulate child 'pg3-stub
                                               (lambda (f &rest args) (declare (ignore f))
-                                                (push args calls) (values-list values)))
+                                                (push args calls) (values-list child-values)))
                           (progv (list switch) (list on)
                             (list (multiple-value-list
-                                   (funcall suite (lambda () (incf ran) (values-list values))))
+                                   (funcall suite (lambda (&rest keys) (push keys ran)
+                                                    (values-list values))))
                                   calls ran)))
                      (host:unencapsulate child 'pg3-stub))
                  (error (e) (list :error (princ-to-string e)))))))
       (check "PG3: OFF, the runner is called here and no child is started"
-             '((11 0 0) nil 1) (routed nil '(11 0 :measured 11 0)) :test #'equal)
-      (check "PG3: ON, tools/perf-ratchet.lisp is read in ONE child with impl and xslt, the runner never"
+             '((11 0 0) nil (nil)) (routed nil '(11 0 :measured 11 0)) :test #'equal)
+      (check "PG3: T, tools/perf-ratchet.lisp is read in ONE child with impl and xslt, the runner never"
              '((11 0 0) (("tools/perf-ratchet.lisp" "PERF-RATCHET"
-                          ("cl-xml-vocabularies/impl" "cl-xml-vocabularies/xslt")))
-               0)
+                          ("cl-xml-vocabularies/impl" "cl-xml-vocabularies/xslt") :args nil))
+               nil)
              (routed t '(11 0 :measured 11 0)) :test #'equal)
+      (check "internal record of 2026-12-17: a row list, the runner here :EXCEPT those rows, ONE child :ONLY them, triples summed"
+             '((11 0 0) (("tools/perf-ratchet.lisp" "PERF-RATCHET"
+                          ("cl-xml-vocabularies/impl" "cl-xml-vocabularies/xslt")
+                          :args (:only ("as-items"))))
+               ((:except ("as-items"))))
+             (routed '("as-items") '(10 0 :measured 10 0) '(1 0 :measured 1 0)) :test #'equal)
+      (check "internal record of 2026-12-17: a child that declines makes ITS rows skips; the gate image's verdict stands"
+             '(10 0 1) (first (routed '("as-items") '(10 0 :measured 10 0) '(0 0 :contended 1 0)))
+             :test #'equal)
+      (check "internal record of 2026-12-17: a declining gate image makes ITS rows skips; the child's verdict stands"
+             '(1 0 10) (first (routed '("as-items") '(0 0 :contended 9 1) '(1 0 :measured 1 0)))
+             :test #'equal)
+      (check "internal record of 2026-12-17: a child that died is a FAILURE beside the gate image's passes"
+             '(10 1 1) (first (routed '("as-items") '(10 0 :measured 10 0) '(0 1))) :test #'equal)
       (check "PG3: a refused run is skips from its raw pair (:CONTENDED 9+1 -> skip 10)"
              '(0 0 10) (first (routed t '(0 0 :contended 9 1))) :test #'equal)
       (check "PG3: a refusal before counting is one skip (:UNCOUNTED -> skip 1)"
@@ -31497,7 +31610,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
       (check "PG3: a child that died (0 1, no reason) stays a FAILURE"
              '(0 1 1) (first (routed t '(0 1))) :test #'equal))
     ;; a real child, on a suite file written here: all five values come back
-    (let ((file (format nil "/tmp/afl-pg-child-~d.lisp" (host:unix-getpid))))
+    (let ((file (format nil "~aafl-pg-child-~d.lisp" (namestring (uiop:temporary-directory)) (host:unix-getpid))))
       (check "PG3: a real child relays all five of RUN's values"
              '(3 1 :measured 3 1)
              (handler-case
@@ -31576,7 +31689,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
                         (remove #\Newline
                                 (xslt:transform-string
                                  (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:output omit-xml-declaration='yes'/><xsl:template match='/'><xsl:source-document streamable='yes' href='~a'>~a</xsl:source-document></xsl:template></xsl:stylesheet>"
-                                         (namestring file) body)
+                                         (cl-xml-vocabularies/fn::path-to-file-uri (namestring file)) body)
                                  "<doc/>"))
                       (error (e) (list :error (princ-to-string e))))
                     :test #'equal))))
@@ -32323,6 +32436,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
   (test-xquery-reader-dq6-corpora-40)
   (test-xquery-reader-el1-duplicate-values)
   (test-plan-0474-distinct-kinds)
+  (test-judgment-edge-value-cells)
   (test-xquery-reader-el2-xsl-element-names)
   (test-xquery-reader-el3-blit-retention)
   (test-xquery-reader-el4-transform-clock)
@@ -32555,6 +32669,11 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
   ;; corpora, an argument observer's raises and wrong values (decisions
   ;; 1120, 1121)
   (test-plan-0658-case-register-beyond)
+  ;; internal record of 2026-12-17: a wrong value's digest names no host directory
+  (test-plan-1161-digest-names-no-host)
+  ;; internal record of 2026-12-17: a file: URI read by the rule's inverse at the XSD layer,
+  ;; the granted entity and fn:collection
+  (test-plan-1161-file-uri-readings)
   ;; internal record of 2026-11-24: the heap's level a host guard, quota-host its own refusal;
   ;; the held sequence's doors; the pool (decisions 824-829, 2026-11-24)
   (test-plan-0506-host-guard)
@@ -32794,6 +32913,8 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
   (test-d5i01-select-or-content)
   (test-d5i01-mode-result-type)
   (test-d5i01-bookings)
+  ;; XSLT 4.0 key() by atomic-equal; key-004 booked corpus against draft (2026-12-15)
+  (test-xslt40-key-atomic-equal)
   ;; day5 item 02: QT4's next three core sets
   (test-d5i02-record-constructors)
   (test-d5i02-xsd-validator)
@@ -34533,7 +34654,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
    mirror reaches only a case that names its body (internal record of 2026-11-27 F8)."
   (format t "~%--- internal record of 2026-11-27: the network mock, fn:collection's FOUND, the mirror's scope ---~%")
   (let ((tmp (ensure-directories-exist
-              (format nil "/tmp/p597-pins-~d/" (host:unix-getpid)))))
+              (format nil "~ap597-pins-~d/" (namestring (uiop:temporary-directory)) (host:unix-getpid)))))
     ;; R6
     (check "R6: a handler's NIL for fn:collection (no FOUND) is FODC0002" t
            (evaluation-cell-matches-p
@@ -34547,12 +34668,12 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
     (check "R6 (F1): fn:collection of a missing file: directory is FODC0002" t
            (evaluation-cell-matches-p
             '(:error "FODC0002")
-            (lambda () (p597-xpath (format nil "collection('file://~amissing/')" (namestring tmp))))))
+            (lambda () (p597-xpath (format nil "collection('~amissing/')" (cl-xml-vocabularies/fn::path-to-file-uri (namestring tmp)))))))
     (check "R6: fn:collection of an existing empty file: directory is the empty sequence" t
            (evaluation-cell-matches-p
             "empty"
-            (lambda () (p597-xpath (format nil "if (empty(collection('file://~a'))) then 'empty' else 'items'"
-                                           (namestring tmp)))))))
+            (lambda () (p597-xpath (format nil "if (empty(collection('~a'))) then 'empty' else 'items'"
+                                           (cl-xml-vocabularies/fn::path-to-file-uri (namestring tmp))))))))
   ;; C
   (check "C: the mock's collection refusal signals FODC0002 by itself" t
          (handler-case
@@ -34749,7 +34870,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
       (check "R: fn:doc-available of a valid file a resolver also answers: false" "false"
              (outcome "doc-available" "p642-valid.xml" answers) :test #'equal)
       (check "R: fn:document of a file: URI a resolver also answers: FODC0013 (its fetch asks the resolver first)" "FODC0013"
-             (outcome "document" (format nil "file://~ap642-valid.xml" dir) answers) :test #'equal)
+             (outcome "document" (cl-xml-vocabularies/fn::path-to-file-uri (format nil "~ap642-valid.xml" dir)) answers) :test #'equal)
       ;; the control
       (check "control: a declining resolver, the invalid file FODC0007" "FODC0007"
              (outcome "doc" "p642-invalid.xml" declines) :test #'equal)
@@ -34766,9 +34887,9 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
         (check "D: fn:doc of a URI an override maps to a valid fixture: the fixture" "fixture-valid"
                (outcome "doc" valid-uri nil) :test #'equal))
       (check "D: fn:doc of a file: URI a resolver also answers reads the file (the file: handler first): FODC0007" "FODC0007"
-             (outcome "doc" (format nil "file://~ap642-invalid.xml" dir) answers) :test #'equal)
+             (outcome "doc" (cl-xml-vocabularies/fn::path-to-file-uri (format nil "~ap642-invalid.xml" dir)) answers) :test #'equal)
       (check "D: …and the valid one, the file's document" "file-valid"
-             (outcome "doc" (format nil "file://~ap642-valid.xml" dir) answers) :test #'equal))))
+             (outcome "doc" (cl-xml-vocabularies/fn::path-to-file-uri (format nil "~ap642-valid.xml" dir)) answers) :test #'equal))))
 
 (defun x2-outcome (version body &key (prolog ""))
   "Compile and run a VERSION stylesheet whose initial template is BODY,
@@ -37039,11 +37160,19 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
       ;; de72ef33e), or build record(*) as a
       ;; required type (eval-but-with, the left operand of `but with',
       ;; internal record of 2026-11-12), or ask a labeled record type as record(*)
-      ;; (record-type-subtype-p, since #2567, internal record of 2026-11-16). cast-to-sequence-type listed
+      ;; (record-type-subtype-p, since #2567, internal record of 2026-11-16), or write an as=
+      ;; value's parse back as text (write-as-item-type and
+      ;; %write-as-40-item-type, internal record of 2026-12-16): that parse is the raw
+      ;; PARSE-XPATH reading, which holds no reference — only
+      ;; PARSER:EXPAND-NAMED-TYPES makes one, and XSLT's named item types are
+      ;; substituted from the same raw parse, a cycle XTSE4035 — and the
+      ;; writer's ECASE refuses a form it does not know. cast-to-sequence-type listed
       ;; the heads by hand and missed the reference until 2026-10-19: a new
       ;; site of that kind is red here.
       (check "census: the forms that name :record-type and not :record-ref"
-             '("\"AnyRecordType\"" "\"TypedRecordType\"" "+spec-error-codes+"
+             '("\"AnyRecordType\"" "\"TypedRecordType\""
+               ;; writes an as= value's parse back as text (internal record of 2026-12-16)
+               "%write-as-40-item-type" "+spec-error-codes+"
                ;; `xsl:record-type' in its docstring alone (internal record of 2026-12-10)
                "+xslt-40-declaration-additions+"
                "+xslt-40-defined-elements+" "check-item-type-40"
@@ -37051,7 +37180,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
                "csv-input"
                "eval-but-with" "print-item-type"
                "record-declaration" "record-type" "record-type-definition" "record-type-subtype-p"
-               "register-module-item-types")
+               "register-module-item-types" "write-as-item-type")
              (sort (set-difference (record-seam-sites ":record-type") (record-seam-sites ":record-ref")
                                    :test #'equal)
                    #'string<)
@@ -37385,7 +37514,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
 <xs:element name='e-col' type='w:s-col'/>
 <xs:element name='e-col-pat' type='w:s-col-pat'/>
 </xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 (defparameter +schema-type-white-space-cells+
   '(;; until internal record of 2026-11-09 the schema reader dropped a type's own xs:whiteSpace,
@@ -38128,7 +38257,6 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
   '(("analyze-string" "analyze-string-405" "2.0" "still ERR under the other reading")
     ("analyze-string" "analyze-string-407" "2.0" "F&O 4.0 regex-groups")
     ("analyze-string" "analyze-string-408" "2.0" "F&O 4.0 regex-groups")
-    ("apply-templates" "conflict-resolution-1901a" "2.0" "still FAIL under the other reading: expected error XTDE0540, transform succeeded")
     ("array" "array-022" "3.0" "F&O 4.0 array:members")
     ("arrays" "arrays-021" "3.0" "still FAIL under the other reading: expected XTSE0090 got: XTSE0010 — xsl:for-each requires `select`")
     ("catalog" "catalog-006" "3.0" "still FAIL under the other reading: assert not(/out/unavailable")
@@ -38136,10 +38264,8 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
     ("character-map" "character-map-403" "2.0" "F&O 4.0 character-map")
     ("character-map" "character-map-404" "2.0" "F&O 4.0 character-map")
     ("higher-order-functions" "higher-order-functions-066a" "3.0")
-    ("import" "import-2202a" "2.0" "still FAIL under the other reading: at /out[1]/wrap[1]/text()[1]: expected text \"Original content\", got <wrap>")
-    ("include" "include-0901b" "2.0" "still ERR under the other reading: XTSE0180 — stylesheet module \"include-0901.xsl\" direct")
-    ("include" "include-0902b" "2.0" "still ERR under the other reading: XTSE0180 — stylesheet module \"include-0902b.xsl\" direc")
-    ("key" "key-103b" "3.0" "still FAIL under the other reading")
+    ;; key-103b left 2026-12-15: it passes since XSLT 4.0 key() compares by
+    ;; atomic-equal (no implicit timezone), +KEY-ATOMIC-EQUAL-BOOKINGS+
     ("maps" "maps-406" "3.0" "xsl:map/@select")
     ("maps" "maps-910" "3.0" "xsl:map/@select")
     ("merge" "merge-001a" "3.0" "still ERR under the other reading: err:XTDE3490 — fn:current-merge-group: NIL is not the name of a merge source of this xsl:m")
@@ -38152,10 +38278,6 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
     ("merge" "merge-207" "3.0" "still FAIL under the other reading: expected XTTE2230 got: XTTE1020 — xsl:sort: the sort key value is a sequence of 2 items, n")
     ("merge" "merge-208" "3.0" "still ERR under the other reading: XTTE1020 — xsl:sort: the sort key value is a sequence of 2 items, not one")
     ("merge" "merge-209" "3.0" "still ERR under the other reading: XTTE1020 — xsl:sort: the sort key value is a sequence of 3 items, not one")
-    ("next-match" "next-match-021a" "2.0" "still FAIL under the other reading: at /out[1]: expected 2 childs, got 3 (nothing vs <two>)")
-    ("next-match" "next-match-023a" "2.0" "still FAIL under the other reading: at /out[1]: expected 2 childs, got 3 (nothing vs <bar>)")
-    ("next-match" "next-match-025a" "2.0" "still FAIL under the other reading: at /out[1]: expected 2 childs, got 3 (nothing vs <foo>)")
-    ("next-match" "next-match-039a" "2.0" "still FAIL under the other reading: at /out[1]: expected 2 childs, got 3 (nothing vs <two>)")
     ("package-location" "package-location-001" "3.0" "xsl:package-location")
     ("package-location" "package-location-002" "3.0" "xsl:package-location")
     ("package-location" "package-location-003" "3.0" "xsl:package-location")
@@ -38424,8 +38546,15 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
     ;; declared at the 4.0 processor level whatever the stylesheet's version
     ;; 55 since internal record of 2026-12-11 (decision of 2026-12-11): reading D the default, 86 rows pass
     ;; and left; one of the 55 needs nothing but the version (as measured in 2026-10)
-    (cell "X1 bookings: 55 rows" 55 (lambda () (length +intel-x6-version-bookings+)))
-    (cell "X1 bookings: no case booked twice" 55
+    ;; 54 since 2026-12-15: key-103b passes once 4.0 key() compares by atomic-equal
+    ;; 46 since internal record of 2026-12-15: import-2202a, include-0901b, -0902b and next-match-021a, -023a,
+    ;; -039a pass (duplicate includes ignored, a union pattern one rule, at 4.0);
+    ;; next-match-025a and conflict-resolution-1901a are classed by hand instead
+    ;; (test/cause-classes.lisp, the union pattern's least priority); since
+    ;; internal record of 2026-12-15 both pass under the greatest, in no booking but
+    ;; +UNION-PRIORITY-IN-DISPUTE-BOOKINGS+
+    (cell "X1 bookings: 46 rows" 46 (lambda () (length +intel-x6-version-bookings+)))
+    (cell "X1 bookings: no case booked twice" 46
           (lambda () (length (remove-duplicates +intel-x6-version-bookings+
                                                 :key (lambda (r) (list (first r) (second r)))
                                                 :test #'equal))))
@@ -40484,7 +40613,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
          (progn
            (multiple-value-bind (r w)
                (e-queue-read (lambda () (cl-xml-vocabularies/xquery:evaluate-xquery
-                                         (format nil "string-to-codepoints(string(doc('file://~a')))" (namestring file)))))
+                                         (format nil "string-to-codepoints(string(doc('~a')))" (cl-xml-vocabularies/fn::path-to-file-uri (namestring file))))))
              (check "E3 route fn:doc" '(97 160 98) r :test #'equal)
              (check "E4 fn:doc: the warning names the file" t
                     (and (= 1 (length w)) (search (file-namestring file)
@@ -40496,9 +40625,9 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
                        (xslt:transform-string
                         (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>~
                                        <xsl:output method='text'/><xsl:template match='/'>~
-                                       <xsl:source-document streamable='yes' href='file://~a'>~
+                                       <xsl:source-document streamable='yes' href='~a'>~
                                        <xsl:value-of select='string-to-codepoints(string(html/p))'/>~
-                                       </xsl:source-document></xsl:template></xsl:stylesheet>" (namestring file))
+                                       </xsl:source-document></xsl:template></xsl:stylesheet>" (cl-xml-vocabularies/fn::path-to-file-uri (namestring file)))
                         "<x/>"))
                      policy)))
              (check "E3 route xsl:source-document streamable='yes' (the producer thread)" "97 160 98"
@@ -41011,9 +41140,9 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
                  (xslt:transform-string
                   (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>~
                                  <xsl:output method='text'/><xsl:template match='/'>~
-                                 <xsl:source-document streamable='~a' href='file://~a'>~
+                                 <xsl:source-document streamable='~a' href='~a'>~
                                  <xsl:value-of select='string(doc)'/></xsl:source-document>~
-                                 </xsl:template></xsl:stylesheet>" streamable (namestring doc))
+                                 </xsl:template></xsl:stylesheet>" streamable (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)))
                   "<x/>")
                (error (e) (list :error (princ-to-string e))))))
       (check "X11 R1 the streamed route reads the external entity" "from the entity" (run "yes") :test #'equal)
@@ -41940,7 +42069,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
     (alexandria:write-string-into-file (format nil "x~cx" (code-char #xFFFF)) ffff :if-exists :supersede :external-format :utf-8)
     (alexandria:write-string-into-file "{\"a\":\"\\u0001\"}" json :if-exists :supersede :external-format :utf-8)
     (unwind-protect
-         (labels ((uri (p) (format nil "file://~a" (namestring p)))
+         (labels ((uri (p) (cl-xml-vocabularies/fn::path-to-file-uri (namestring p)))
                   (xq (query version &key (language-version :3.1))
                     (handler-case
                         (format nil "~{~a~^ ~}"
@@ -42658,7 +42787,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
   (let ((path (merge-pathnames "cl-xml-vocabularies-p204.xsd" (uiop:temporary-directory))))
     (with-open-file (out path :direction :output :if-exists :supersede)
       (write-string "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:p204-s' elementFormDefault='qualified'><xs:element name='n' type='xs:integer'/></xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 (defun test-xquery-reader-p204-schema-import-fixed ()
   (with-update-facility (:off)
@@ -43749,15 +43878,15 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
     (handler-case
         (let ((r (ecase route
                    (:doc (cl-xml-vocabularies/xquery:evaluate-xquery
-                          (format nil "string-join(string-to-codepoints(doc('file://~a')/doc/@a) ! string(), ' ')" (namestring path))))
+                          (format nil "string-join(string-to-codepoints(doc('~a')/doc/@a) ! string(), ' ')" (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))))
                    (:parse-xml (cl-xml-vocabularies/xquery:evaluate-xquery
-                                (format nil "string-join(string-to-codepoints(parse-xml(unparsed-text('file://~a'))/doc/@a) ! string(), ' ')" (namestring path))))
+                                (format nil "string-join(string-to-codepoints(parse-xml(unparsed-text('~a'))/doc/@a) ! string(), ' ')" (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))))
                    (:stream (xslt:transform-string
                              (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>~
                                             <xsl:output method='text'/><xsl:template match='/'>~
-                                            <xsl:source-document streamable='yes' href='file://~a'>~
+                                            <xsl:source-document streamable='yes' href='~a'>~
                                             <xsl:value-of select='string-to-codepoints(doc/@a)'/></xsl:source-document>~
-                                            </xsl:template></xsl:stylesheet>" (namestring path))
+                                            </xsl:template></xsl:stylesheet>" (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))
                              "<x/>")))))
           (mapcar #'parse-integer (uiop:split-string (string-trim " " (if (stringp r) r (princ-to-string r))) :separator " ")))
       (error (e) (list :error (princ-to-string e))))))
@@ -43790,7 +43919,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
              (handler-case
                  (mapcar #'parse-integer
                          (uiop:split-string (cl-xml-vocabularies/xquery:evaluate-xquery
-                                             (format nil "string-join(string-to-codepoints(doc('file://~a')/doc/@a) ! string(), ' ')" (namestring path)))
+                                             (format nil "string-join(string-to-codepoints(doc('~a')/doc/@a) ! string(), ' ')" (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
                                             :separator " "))
                (error (e) (list :error (princ-to-string e))))))
     (check "X12b XML 1.0 §3.3.3 control: in CONTENT the entity's LF stays a line feed" '(120 10 121)
@@ -43816,14 +43945,14 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
                (handler-case
                    (ecase route
                      (:doc (cl-xml-vocabularies/xquery:evaluate-xquery
-                            (format nil "let $d := doc('file://~a') return string-join((~a) ! string(), '|')" path select)))
+                            (format nil "let $d := doc('~a') return string-join((~a) ! string(), '|')" (cl-xml-vocabularies/fn::path-to-file-uri path) select)))
                      (:stream (xslt:transform-string
                                (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>~
                                               <xsl:output method='text'/><xsl:template match='/'>~
-                                              <xsl:source-document streamable='yes' href='file://~a'>~
+                                              <xsl:source-document streamable='yes' href='~a'>~
                                               <xsl:value-of select=\"copy-of(.) ! (let $d := . return string-join((~a) ! string(), '|'))\"/>~
                                               </xsl:source-document></xsl:template></xsl:stylesheet>"
-                                       path select)
+                                       (cl-xml-vocabularies/fn::path-to-file-uri path) select)
                                "<x/>")))
                  (error (e) (list :error (princ-to-string e)))))))
       (put "x12c.ent" "<TESTCASES PROFILE=\"p\"><TEST ID=\"t1\"/><TEST ID=\"t2\" RECOMMENDATION=\"XML1.1\"/></TESTCASES>")
@@ -43863,14 +43992,14 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
       (handler-case
           (ecase route
             (:doc (cl-xml-vocabularies/xquery:evaluate-xquery
-                   (format nil "let $d := doc('file://~a') return string-join((~a) ! string(), '|')" path select)))
+                   (format nil "let $d := doc('~a') return string-join((~a) ! string(), '|')" (cl-xml-vocabularies/fn::path-to-file-uri path) select)))
             (:stream (xslt:transform-string
                       (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>~
                                      <xsl:output method='text'/><xsl:template match='/'>~
-                                     <xsl:source-document streamable='yes' href='file://~a'>~
+                                     <xsl:source-document streamable='yes' href='~a'>~
                                      <xsl:value-of select=\"copy-of(.) ! (let $d := . return string-join((~a) ! string(), '|'))\"/>~
                                      </xsl:source-document></xsl:template></xsl:stylesheet>"
-                              path select)
+                              (cl-xml-vocabularies/fn::path-to-file-uri path) select)
                       "<x/>")))
         (error (e) (list :error (princ-to-string e)))))))
 
@@ -44740,7 +44869,7 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
                               (format nil "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' version='~a'>~
                                            <xsl:template name='main'><xsl:source-document streamable='yes' href='~a'>~
                                            <out>~a</out></xsl:source-document></xsl:template></xsl:stylesheet>"
-                                      version (namestring doc) body))
+                                      version (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)) body))
                              nil :initial-template "main")))
                    (let* ((a (search "<out" out)) (a2 (and a (position #\> out :start a))) (b (search "</out>" out)))
                      (if (and a2 b) (subseq out (1+ a2) b) out)))
@@ -44933,12 +45062,14 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
     (check "X41b-3 control: under version 3.0 the same choice is a syntax error, memo or not"
            t (x40a-refused-p (run "<xsl:variable name='v' as='(xs:integer | xs:string)' select='3'/>"
                                   :expr "$v" :version "3.0") "XPST0003")))
-  (check "X41b-3 PARSE-SEQUENCE-TYPE keeps a choice whole, not a kind test with an empty name"
-         '((:raw "(xs:integer | xs:string)") . :zero-or-more)
-         (cl-xml-vocabularies/xslt::parse-sequence-type "(xs:integer | xs:string)*") :test #'equal)
+  ;; Since internal record of 2026-12-16 the as= reader is the XPath parser's (AS-SEQUENCE-TYPE),
+  ;; where these were PARSE-SEQUENCE-TYPE's string structures
+  (check "X41b-3 the as= reader keeps a choice whole, not a kind test with an empty name"
+         '(:seq-type (:choice-type (:atomic-type "xs" "integer") (:atomic-type "xs" "string")) :*)
+         (cl-xml-vocabularies/xslt::as-sequence-type "(xs:integer | xs:string)*") :test #'equal)
   (check "X41b-3 control: a one-alternative choice is still unwrapped (ParenthesizedItemType)"
-         '((:name "xs:integer") . :zero-or-more)
-         (cl-xml-vocabularies/xslt::parse-sequence-type "(xs:integer)*") :test #'equal))
+         '(:seq-type (:atomic-type "xs" "integer") :*)
+         (cl-xml-vocabularies/xslt::as-sequence-type "(xs:integer)*") :test #'equal))
 
 (defun test-x41b4-item-types-across-packages ()
   "X41b-4 (2026-10-17): spec:xslt-40#named-types-in-packages “Named Types in Packages” — `When a
@@ -45074,8 +45205,8 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
     (flet ((ev (expr &optional (version :4.0))
              (handler-case
                  (let ((v (cl-xml-vocabularies/eval::evaluate-xpath
-                           (format nil expr (format nil "file://~a" (namestring crlf)) (format nil "file://~a" (namestring bad))
-                                   (format nil "file://~a" (namestring ctl))) :language-version version)))
+                           (format nil expr (cl-xml-vocabularies/fn::path-to-file-uri (namestring crlf)) (cl-xml-vocabularies/fn::path-to-file-uri (namestring bad))
+                                   (cl-xml-vocabularies/fn::path-to-file-uri (namestring ctl))) :language-version version)))
                    (let ((v (if (and (consp v) (null (cdr v))) (car v) v)))
                      (if (xt:typed-value-p v) (xt:unwrap v) v)))
                (error (e) (list :error (princ-to-string e)))))
@@ -45240,10 +45371,10 @@ return distinct-ordered-nodes(($x//c, $x//b, $x//a, $x//b)) ! name()), (\"a\", \
                                            ~:[~;<xsl:import-schema schema-location='~:*~a'/>~]~
                                            <xsl:template name='main'><out><xsl:value-of select=\"~a\"/></out></xsl:template>~
                                            </xsl:stylesheet>"
-                                      (and schema (format nil "file://~a" (namestring xsd)))
-                                      (format nil expr (format nil "file://~a" (namestring xml))
-                                              (format nil "file://~a" (namestring dir))
-                                              (format nil "file://~a" (namestring qml)))))
+                                      (and schema (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd)))
+                                      (format nil expr (cl-xml-vocabularies/fn::path-to-file-uri (namestring xml))
+                                              (cl-xml-vocabularies/fn::path-to-file-uri (namestring dir))
+                                              (cl-xml-vocabularies/fn::path-to-file-uri (namestring qml)))))
                              nil :initial-template "main")))
                    (let* ((a (search "<out" out)) (a2 (and a (position #\> out :start a))) (b (search "</out>" out)))
                      (cond ((and a2 b) (subseq out (1+ a2) b)) ((search "<out/>" out) "") (t out))))
@@ -45960,23 +46091,13 @@ forwards compatibly" help) t))
     ("prod/DynamicFunctionCall.xml" "DynamicFunctionCall-140")
     ("fn/filter.xml" "fn-filter-405")
     ;; a parameter: the expected xs:double and the supplied xs:float
-    ("misc/HigherOrderFunctions.xml" "hof-919a")
-    ;; a parameter: the expected xs:untypedAtomic and format-integer's xs:integer?
-    ("fn/regex.xml" "fn-regex-032")
-    ;; the same parameter at fn:replace's $replacement, a choice the 4.0 door
-    ;; reads since internal record of 2026-11-07 S2: lower-case#1's and upper-case#1's xs:string?
-    ;; and the expected xs:untypedAtomic. fo-test-fn-replace-011 is F&O 4.0's
-    ;; own #func-replace example, which F&O calls non-normative
-    ;; (#id-function-signatures-examples): docs/xslt-40-draft-errata.md item
-    ;; 18, internal record of 2026-11-07 QUESTIONS.md Q1
-    ("fn/replace.xml" "fn-replace-117")
-    ("fn/replace.xml" "fn-replace-270")
-    ("app/fo-spec-examples.xml" "fo-test-fn-replace-011")
-    ;; the result: xs:untypedAtomic#1's xs:untypedAtomic? and the expected xs:boolean?
-    ("fn/every.xml" "every-37")
-    ("fn/some.xml" "some-37"))
-  "QT4 cases (qt4tests at c459fa058d10) that supply a function whose
-   parameter or result type is substantively disjoint from the expected one
+    ("misc/HigherOrderFunctions.xml" "hof-919a"))
+  ;; internal record of 2026-12-15 (decision of 2026-12-14): the six that supply a function of LOWER arity
+  ;; (fn-regex-032, fn-replace-117, fn-replace-270, fo-test-fn-replace-011,
+  ;; every-37, some-37) left this table: the new function takes the expected
+  ;; signature by default (:LOWER-ARITY-COERCION) and they pass
+  "QT4 cases (qt4tests at c459fa058d10) that supply a function of the SAME
+   arity whose parameter or result type is substantively disjoint from the expected one
    — no instance is of both; only promotion, numeric conversion or the
    untyped cast would carry a value across at a call — and expect the
    coercion to succeed. spec:xpath-40#id-function-coercion “Function
@@ -45989,7 +46110,7 @@ forwards compatibly" help) t))
    the only values that are instances of both types are one or more of the
    following: The empty sequence, (). The empty map, {}. The empty array,
    [].' So each is XPTY0004 at the coercion, before any call (internal record of 2026-11-05 S4).
-   A reading that lets a coercion bridge the pair passes these six and fails
+   A reading that lets a coercion bridge the pair passes these three and fails
    choice-type-167, which expects XPTY0004 from a function(xs:double)
    offered to function(xs:string) | function(xs:integer): internal record of 2026-11-05
    QUESTIONS.md Q1. Counted into each set's booked reason by
@@ -46000,8 +46121,8 @@ forwards compatibly" help) t))
   (format t "~&--- corpus vs draft on substantively disjoint function coercion: booked ---~%")
   (unless (fboundp 'read-gate-40-booking)
     (load (asdf:system-relative-pathname :cl-xml-vocabularies "test/gate-40.lisp")))
-  (check "substantive-disjointness bookings: 9 rows, each booked failing in its set"
-         9 (count-if (lambda (b)
+  (check "substantive-disjointness bookings: 3 rows, each booked failing in its set"
+         3 (count-if (lambda (b)
                        (let ((row (find (first b) (getf (funcall 'read-gate-40-booking "qt4-gate.sexp") :sets)
                                         :key #'first :test #'string=)))
                          (and row (member (second b) (getf (rest row) :fail) :test #'string=))))
@@ -46873,8 +46994,8 @@ forwards compatibly" help) t))
   <xs:element name='E'><xs:complexType><xs:attribute name='n' type='xs:double'/></xs:complexType></xs:element>
 </xs:schema>" out))
       (let ((cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
-            (import (format nil "import schema namespace t = 'urn:afl-fa-de' at 'file://~a'; declare variable $a := (validate strict { <t:E n='1'/> })/@n; declare variable $b := (validate strict { <t:E n='1.0'/> })/@n; declare variable $u := <e n='1'/>/@n; declare variable $v := <e n='1.0'/>/@n; "
-                            (namestring path))))
+            (import (format nil "import schema namespace t = 'urn:afl-fa-de' at '~a'; declare variable $a := (validate strict { <t:E n='1'/> })/@n; declare variable $b := (validate strict { <t:E n='1.0'/> })/@n; declare variable $u := <e n='1'/>/@n; declare variable $v := <e n='1.0'/>/@n; "
+                            (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))))
         (loop for (label expected body)
                 in '(("typed attributes: equal typed values (the default)" "true" "deep-equal($a, $b)")
                      ("…nested in an array" "true" "deep-equal([$a], [$b])")
@@ -47008,7 +47129,7 @@ forwards compatibly" help) t))
           (write-sequence (octets (append (ascii "<?xml version=\"1.0\" encoding = \"ISO-8859-1\"?><a>") (list #xE9) (ascii "</a>"))) out))
         (with-open-file (out g :direction :output :if-exists :supersede :external-format :utf-8)
           (write-string "<?xml-stylesheet href=\"x\" encoding=\"ISO-8859-1\"?><a>é</a>" out))
-        (flet ((ut (p) (handler-case (let ((s (|com.afluentlife.fn|::|unparsed-text| (format nil "file://~a" (namestring p)))))
+        (flet ((ut (p) (handler-case (let ((s (|com.afluentlife.fn|::|unparsed-text| (cl-xml-vocabularies/fn::path-to-file-uri (namestring p)))))
                                        (count #\é s))
                          (error (e) (princ-to-string e)))))
           (check "X46 unparsed-text: an XML resource's encoding read with S around Eq" 1 (ut f))
@@ -47056,7 +47177,11 @@ forwards compatibly" help) t))
       (check "X47b a numeric key: 2 finds what 2.0 indexed" "B C"
              (run "map:get(map-for-key('k', /), 2)/t" :key "<xsl:key name='k' match='b' use='number(i)'/>")
              :test #'equal)
-      (check "X47b a NaN key value is no entry (NaN equals nothing)" "1"
+      ;; 4.0's key() compares by atomic-equal, `NaN is equal to NaN'
+      ;; (spec:fn-40#func-atomic-equal “fn:atomic-equal”), so key('k', NaN)
+      ;; is not empty and NaN is an entry (until 2026-12-15 key() used eq,
+      ;; where NaN equals nothing, and this cell expected 1)
+      (check "X47b a NaN key value is an entry (atomic-equal: NaN finds NaN)" "2"
              (run "count(map:keys(map-for-key('k', /)))" :key "<xsl:key name='k' match='b' use=\"if (i = '1') then 1 else number('x')\"/>")
              :test #'equal)
       (check "X47b composite=yes is XTDE1262"
@@ -47161,7 +47286,7 @@ forwards compatibly" help) t))
                                               <xsl:template name='main'><xsl:source-document href='~a' streamable='yes' use-accumulators='s'>~
                                               <xsl:apply-templates/></xsl:source-document></xsl:template>~
                                               <xsl:template match='r'><out><xsl:value-of select=\"sum(accumulator-after('s'))\"/></out></xsl:template>~
-                                              </xsl:stylesheet>" rule (namestring doc)))
+                                              </xsl:stylesheet>" rule (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc))))
                                 nil :initial-template "main"))
                           (a (search "<out" out)) (a2 (and a (position #\> out :start a))) (b (search "</out>" out)))
                      (if (and a2 b) (subseq out (1+ a2) b) out))
@@ -47553,13 +47678,14 @@ forwards compatibly" help) t))
     ;; the result.' A lower arity is coerced
     ("replace('abc', 'b', function($s) { upper-case($s) })" "aBc")
     ("string-join(('abc', 'xbx') ! replace(., 'b', function($s) { upper-case($s) }), ',')" "aBc,xBx")
-    ;; …but not upper-case#1 itself: its xs:string? and $match's
-    ;; xs:untypedAtomic are substantively disjoint, so the function
-    ;; alternative refuses it (spec:xpath-40#id-function-coercion) and the
-    ;; error is the first alternative's, xs:string's atomization (internal record of 2026-11-07
-    ;; S2; F&O's own example says otherwise: errata item 18)
-    ("replace('abc', 'b', upper-case#1)" (:error "FOTY0013"))
-    ("string-join(('abc', 'xbx') ! replace(., 'b', upper-case#1), ',')" (:error "FOTY0013"))
+    ;; …and so is upper-case#1 itself, under the default reading
+    ;; (:LOWER-ARITY-COERCION, decision of 2026-12-14; internal record of 2026-12-15): the wrapper takes
+    ;; the expected signature, so its own xs:string? is not compared with
+    ;; $match's xs:untypedAtomic (spec:xpath-40#id-function-coercion; F&O's
+    ;; own example; errata item 18). Strict-text keeps FOTY0013
+    ;; (TEST-PLAN-1104-LOWER-ARITY-COERCION)
+    ("replace('abc', 'b', upper-case#1)" "aBc")
+    ("string-join(('abc', 'xbx') ! replace(., 'b', upper-case#1), ',')" "aBc,xBx")
     ;; a focus function, and fn:string of a number
     ("replace('Chapter 9', '[0-9]+', fn { . + 1 })" "Chapter 10" :xquery)
     ("string-join(for $c in ('Chapter 9', 'Part 3') return replace($c, '[0-9]+', fn { . + 1 }), ';')"
@@ -48522,10 +48648,18 @@ forwards compatibly" help) t))
       (check "X49a json-to-xml: 500,000 unclosed [{\"\": pairs is FOJS0001" :fojs0001 (q "json-to-xml($j)" open-object))
       (check "X49a parse-json: 5,000 nested arrays are read whole" '(5000 1)
              (depth (q "parse-json($j)" valid)) :test #'equalp)
+      ;; json-to-xml's tree is held to the document depth limit (internal record of 2026-12-15);
+      ;; the reader's nesting on the heap is the subject here, so the cell is
+      ;; raised past it
       (check "X49a json-to-xml: 5,000 nested arrays are read whole" "5000 1"
-             (let ((r (q "let $x := json-to-xml($j) return count($x//*:array) || ' ' || string($x)" valid)))
+             (let ((r (let ((cl-xml-vocabularies/dom:*document-depth-limit* 10000))
+                        (q "let $x := json-to-xml($j) return count($x//*:array) || ' ' || string($x)" valid))))
                (if (stringp r) r (format nil "~a" r)))
              :test #'equal)
+      (check "X49a json-to-xml: 5,000 nested arrays past the document depth limit are XPDY0130"
+             t
+             (let ((r (q "json-to-xml($j)" valid)))
+               (and (consp r) (eq (first r) :error) (search "XPDY0130" (second r)) t)))
       (check "X49a parse-json: a document's last bracket missing at depth 5,000 is FOJS0001" :fojs0001
              (q "parse-json($j)" (subseq valid 0 (1- (length valid)))))
       (check "X49a json-to-xml: a use-first duplicate's nested members are discarded with it"
@@ -48639,7 +48773,7 @@ forwards compatibly" help) t))
     ;; which source answered a pre-1970 instant (TZ3's provenance)
     (multiple-value-bind (offset source) (cl-xml-vocabularies/eval::civil-utc-offset "Europe/Paris" (secs 1900 1 1))
       (format t "~&  [TZ: Paris 1900 answered by ~(~a~): ~d s]~%" source offset)
-      (check "TZ pre-1970 Paris is answered by a named source" t (and (member source '(:override :system :pinned)) t)))
+      (check "TZ pre-1970 Paris is answered by a named source" t (and (member source '(:override :system :pack :pinned)) t)))
     ;; the pinned tzdata, read as text and compiled as zic compiles it
     (let* ((sources (cl-xml-vocabularies/eval::timezone-sources))
            (system (find :system sources :key (lambda (s) (getf s :name))))
@@ -48719,7 +48853,9 @@ forwards compatibly" help) t))
     ;; NO DATABASE: a named refusal, never an offset
     (with-tz-environment (("TZDIR" "/nonexistent-tz-cxv/") ("XDG_CACHE_HOME" "/nonexistent-cache-cxv/")
                           ("CL_XML_VOCABULARIES_TZDIR" nil))
-      (let ((cl-xml-vocabularies/eval::*timezone-database-override* nil))
+      (let ((cl-xml-vocabularies/eval::*timezone-database-override* nil)
+            ;; and no installed pack (internal record of 2026-12-16's :PACK source)
+            (cl-xml-vocabularies/eval::*timezone-pack-directory* #p"/nonexistent-tz-packs-cxv/"))
         (check "TZ no database at all: TIMEZONE-DATABASE-UNAVAILABLE, carrying FODT0004" '(t :fodt0004)
                (handler-case (progn (cl-xml-vocabularies/eval::civil-utc-offset "Europe/Paris" 0) :answered)
                  (cl-xml-vocabularies/eval::timezone-database-unavailable (e)
@@ -48759,7 +48895,9 @@ forwards compatibly" help) t))
              (< (- (host:bytes-consed) before) 1000000)))
     (with-tz-environment (("TZDIR" "/nonexistent-tz-cxv/") ("XDG_CACHE_HOME" "/nonexistent-cache-cxv/")
                           ("CL_XML_VOCABULARIES_TZDIR" nil))
-      (let ((cl-xml-vocabularies/eval::*timezone-database-override* nil))
+      (let ((cl-xml-vocabularies/eval::*timezone-database-override* nil)
+            ;; and no installed pack (internal record of 2026-12-16's :PACK source)
+            (cl-xml-vocabularies/eval::*timezone-pack-directory* #p"/nonexistent-tz-packs-cxv/"))
         (check "TZ-F3 a changed TZDIR is a new key: the system source follows it" #p"/nonexistent-tz-cxv/"
                (getf (find :system (cl-xml-vocabularies/eval::timezone-sources)
                            :key (lambda (s) (getf s :name)))
@@ -49042,7 +49180,7 @@ forwards compatibly" help) t))
                                      (uiop:temporary-directory))))
           (with-open-file (o file :direction :output :if-exists :supersede :external-format :utf-8)
             (write-string faceted o))
-          (let ((uri (format nil "file://~a" (uiop:native-namestring file))))
+          (let ((uri (cl-xml-vocabularies/fn::path-to-file-uri (uiop:native-namestring file))))
             (check "0481 XQuery validate strict: XQDY0027" "XQDY0027"
                    (xquery uri "try { (validate strict { <p:r>3</p:r> }) ! 'valid' } catch * { local-name-from-QName($err:code) }")
                    :test #'equal)
@@ -49077,8 +49215,8 @@ forwards compatibly" help) t))
                  (format nil "~{~a~^ ~}"
                          (mapcar #'cl-xml-vocabularies/fn::to-xpath-string
                                  (let ((r (xq:evaluate-xquery
-                                           (format nil "~:[~;declare default element namespace 'urn:p481k'; ~]import schema namespace p='urn:p481k' at 'file://~a'; ~a"
-                                                   default (uiop:native-namestring file) text))))
+                                           (format nil "~:[~;declare default element namespace 'urn:p481k'; ~]import schema namespace p='urn:p481k' at '~a'; ~a"
+                                                   default (cl-xml-vocabularies/fn::path-to-file-uri (uiop:native-namestring file)) text))))
                                    (if (listp r) r (list r)))))
                (error (e) (format nil "~a" (or (ignore-errors (xeval:xpath-error-code e)) e))))))
       (check "0481 K1 default namespace: a member is schema-element(head)" "true"
@@ -51519,7 +51657,7 @@ forwards compatibly" help) t))
            (ent-doc (format nil "\"<!DOCTYPE a [<!ELEMENT a ANY><!ENTITY foo SYSTEM '~a'>]><a>\" || codepoints-to-string(38) || \"foo;</a>\""
                             (namestring ent)))
            (unref-doc (format nil "\"<!DOCTYPE a [<!ENTITY foo SYSTEM '~a'>]><a>x</a>\"" (namestring ent)))
-           (ext-uri (format nil "'file://~a'" (namestring ext))))
+           (ext-uri (format nil "'~a'" (cl-xml-vocabularies/fn::path-to-file-uri (namestring ext)))))
       (labels ((run (expr)
                  (let ((v (library-modules-value
                            '()
@@ -51648,7 +51786,7 @@ forwards compatibly" help) t))
                    (progn (cl-xml-vocabularies/dom:call-with-nested-code-trust
                            nil (lambda ()
                                  (cl-xml-vocabularies/xquery:evaluate-xquery
-                                  (format nil "unparsed-text('file://~a')" (namestring ent)))))
+                                  (format nil "unparsed-text('~a')" (cl-xml-vocabularies/fn::path-to-file-uri (namestring ent))))))
                           nil)
                  (error (e) (and (search "FODC0016" (princ-to-string e)) t))))
         ;; a version 3.0 stylesheet: F&O 3.1's FODC0002 since internal record of 2026-12-01
@@ -51663,9 +51801,9 @@ forwards compatibly" help) t))
                      (progn (xslt:transform-string
                              (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>~
                                           <xsl:output method='text'/><xsl:template match='/'>~
-                                          <xsl:source-document streamable='yes' href='file://~a'>~
+                                          <xsl:source-document streamable='yes' href='~a'>~
                                           <xsl:value-of select='string(doc)'/></xsl:source-document>~
-                                          </xsl:template></xsl:stylesheet>" (namestring doc))
+                                          </xsl:template></xsl:stylesheet>" (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)))
                              "<x/>")
                             nil)
                    (error (e) (and (search "err:FODC0002 — xsl:source-document" (princ-to-string e)) t))
@@ -51686,7 +51824,7 @@ forwards compatibly" help) t))
   (let* ((dir (merge-pathnames "cl-xml-vocabularies-0453/" (uiop:temporary-directory)))
          (ent (merge-pathnames "secret.ent" dir))
          (doc (merge-pathnames "doc.xml" dir))
-         (ent-doc (format nil "<!DOCTYPE a [<!ENTITY x SYSTEM \"~a\">]><a>&x;</a>" (namestring ent)))
+         (ent-doc (format nil "<!DOCTYPE a [<!ENTITY x SYSTEM \"~a\">]><a>&x;</a>" (cl-xml-vocabularies/fn::path-to-file-uri (namestring ent))))
          (sheet "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:mode streamable='yes'/><xsl:output method='text'/><xsl:template match='/'><xsl:value-of select='string(.)'/></xsl:template></xsl:stylesheet>"))
     (ensure-directories-exist dir)
     (with-open-file (out ent :direction :output :if-exists :supersede) (write-string "SECRET-ENT" out))
@@ -51746,15 +51884,15 @@ forwards compatibly" help) t))
       (check "0453 E-d fn:parse-xml in try/catch: FODC0016, not FODC0006" "caught err:FODC0016"
              (door (lambda ()
                      (cl-xml-vocabularies/xquery:evaluate-xquery
-                      (format nil "try { string(parse-xml(unparsed-text('file://~a'))) } catch * { 'caught ' || $err:code }"
-                              (namestring doc))))))
+                      (format nil "try { string(parse-xml(unparsed-text('~a'))) } catch * { 'caught ' || $err:code }"
+                              (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)))))))
       (check "0453 E-c fn:doc-available: false" "FALSE"
              (door (lambda () (cl-xml-vocabularies/xquery:evaluate-xquery
-                               (format nil "doc-available('file://~a')" (namestring doc))))))
+                               (format nil "doc-available('~a')" (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)))))))
       (when (find-package "CL-XML-VOCABULARIES/XLINK")
         (check "0453 E-g XLink's linkbase parse: :UNTRUSTED, not NIL" "UNTRUSTED"
                (door (lambda () (funcall (find-symbol "%PARSE-LINKBASE" "CL-XML-VOCABULARIES/XLINK")
-                                         ent-doc (format nil "file://~a" (namestring doc)) t))))))))
+                                         ent-doc (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)) t))))))))
 
 (defun test-plan-0460-unbased-system-id-and-collection-refusal ()
   "internal record of 2026-11-22. Decision of 2026-11-22: a RELATIVE system identifier read where there is
@@ -51805,8 +51943,8 @@ forwards compatibly" help) t))
              (collection (query)
                (lambda ()
                  (let ((cl-xml-vocabularies/fn::*available-collections*
-                         `(("urn:p0460:c" ,(format nil "file://~a" (namestring member))
-                                          ,(format nil "file://~a" (namestring plain))))))
+                         `(("urn:p0460:c" ,(cl-xml-vocabularies/fn::path-to-file-uri (namestring member))
+                                          ,(cl-xml-vocabularies/fn::path-to-file-uri (namestring plain))))))
                    (cl-xml-vocabularies/xquery:evaluate-xquery query)))))
       ;; decision of 2026-11-22, at both trusts
       (dolist (trust '(nil t))
@@ -51887,7 +52025,7 @@ forwards compatibly" help) t))
       (put ext "<!DOCTYPE d [<!ENTITY e SYSTEM \"ent.xml\">]><d>&e;</d>")
       (put pe "<!ENTITY greet \"hello\">")
       (put mod "<!DOCTYPE xsl:stylesheet [<!ENTITY % ents SYSTEM \"ents.ent\"> %ents;]><xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template name=\"m\"><m>&greet;</m></xsl:template></xsl:stylesheet>")
-      (put lst (format nil "<list><item file=\"file://~a\"/></list>" (namestring ext)))
+      (put lst (format nil "<list><item file=\"~a\"/></list>" (cl-xml-vocabularies/fn::path-to-file-uri (namestring ext))))
       (put abs (format nil "<!DOCTYPE d [<!ENTITY e SYSTEM \"~a\">]><d>&e;</d>" (namestring ent))))
     (labels ((run (version decls body)
                ;; the message of the error raised, or the result's text
@@ -51911,25 +52049,25 @@ forwards compatibly" help) t))
                                      "FODC0016 —"
                                      "err:FODC0016 —")
                      decls body detail)))
-      (let ((ext-uri (format nil "file://~a" (namestring ext))))
+      (let ((ext-uri (cl-xml-vocabularies/fn::path-to-file-uri (namestring ext))))
         (both "fn:doc" "err:FODC0002 — fn:doc:" ""
               (format nil "<xsl:sequence select=\"doc('~a')\"/>" ext-uri))
         (both "fn:document" "err:FODC0002 — fn:document:" ""
               (format nil "<xsl:sequence select=\"document('~a')\"/>" ext-uri))
         (both "the catalog's path, document(@file)" "err:FODC0002 — fn:document:" ""
-              (format nil "<xsl:sequence select=\"doc('file://~a')/list/item/document(@file)\"/>" (namestring lst)))
+              (format nil "<xsl:sequence select=\"doc('~a')/list/item/document(@file)\"/>" (cl-xml-vocabularies/fn::path-to-file-uri (namestring lst))))
         (both "xsl:source-document streamable=yes" "err:FODC0002 — xsl:source-document:" ""
               (format nil "<xsl:source-document streamable='yes' href='~a'><xsl:value-of select='string(d)'/></xsl:source-document>" ext-uri))
         (both "xsl:source-document streamable=no" "err:FODC0002 — fn:doc:" ""
               (format nil "<xsl:source-document streamable='no' href='~a'><xsl:value-of select='string(d)'/></xsl:source-document>" ext-uri))
         (both "xsl:include" "XTSE0165 — the stylesheet module mod.xsl cannot be retrieved:"
-              (format nil "<xsl:include href='file://~a'/>" (namestring mod))
+              (format nil "<xsl:include href='~a'/>" (cl-xml-vocabularies/fn::path-to-file-uri (namestring mod)))
               "<xsl:call-template name='m'/>" "\"ents.ent\"")
         (both "xsl:import" "XTSE0165 — the stylesheet module mod.xsl cannot be retrieved:"
-              (format nil "<xsl:import href='file://~a'/>" (namestring mod))
+              (format nil "<xsl:import href='~a'/>" (cl-xml-vocabularies/fn::path-to-file-uri (namestring mod)))
               "<xsl:call-template name='m'/>" "\"ents.ent\"")
         (cell "fn:parse-xml, no 3.0 code for it" "3.0" "err:FODC0016 — fn:parse-xml:" ""
-              (format nil "<xsl:sequence select=\"parse-xml(unparsed-text('file://~a'))\"/>" (namestring abs)))
+              (format nil "<xsl:sequence select=\"parse-xml(unparsed-text('~a'))\"/>" (cl-xml-vocabularies/fn::path-to-file-uri (namestring abs))))
         (dolist (v '("3.0" "4.0"))
           (cell "fn:doc-available, no raise" v "false" ""
                 (format nil "<xsl:sequence select=\"doc-available('~a')\"/>" ext-uri)
@@ -52284,13 +52422,13 @@ forwards compatibly" help) t))
                       <xsl:mode name='m' streamable='yes'/>
                       ~a
                       <xsl:template match='/'>
-                        <xsl:source-document streamable='~a' href='file://~a' use-accumulators='#all'>
+                        <xsl:source-document streamable='~a' href='~a' use-accumulators='#all'>
                           <xsl:apply-templates select='.' mode='m'/>
                         </xsl:source-document>
                       </xsl:template>
                       ~a
                     </xsl:stylesheet>"
-                 declarations streamable (namestring path) body)
+                 declarations streamable (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)) body)
          "<x/>"))
     (error (e) (list :error (princ-to-string e)))))
 
@@ -53176,15 +53314,18 @@ forwards compatibly" help) t))
        (multiple-value-bind (out err code)
            (uiop:run-program
             ;; the RUNNING runtime and core, never a PATH sbcl (internal record of 2026-12-08, decision of 2026-12-08)
-            (list "env" (format nil "CL_SOURCE_REGISTRY=~a/:" root)
-                  (namestring host:*runtime-pathname*) "--core" (namestring host:*core-pathname*)
+            (list (namestring host:*runtime-pathname*) "--core" (namestring host:*core-pathname*)
                   "--dynamic-space-size" "2048" "--non-interactive"
                   "--eval" "(format t \"~&SX1-RUNTIME ~a|~a|~a~%\" sb-ext:*runtime-pathname* sb-ext:*core-pathname* (lisp-implementation-version))"
                   "--load" (namestring (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
                   "--eval" "(ql:quickload \"cl-xml-vocabularies/xsd-test\" :silent t)"
                   "--eval" program)
             :output :string :error-output :string :ignore-error-status t
-            :environment environment)
+            ;; CL_SOURCE_REGISTRY in the scratch's environment here, with the host's
+            ;; search-path separator — not by env(1), which Windows has not (internal record of 2026-12-15, internal record of 2026-12-17)
+            :environment (uiop:symbol-call "HARNESS-OS" "ENVIRONMENT-WITH"
+                                           (list (format nil "CL_SOURCE_REGISTRY=~a/~a" root (uiop:inter-directory-separator)))
+                                           environment))
          (values code (concatenate 'string out err)))))))
 
 (defun %sx1-cold-lines (output)
@@ -54467,25 +54608,24 @@ forwards compatibly" help) t))
     ;; the compiled-regex-record's replace, now wrapped to its declared field
     ;; type (QT4 fn-regex-032, -034, fo-test-fn-regex-003)
     ("" "regex('[0-9]+')?replace('Chapter 1', fn { . + 1 })" "Chapter 2")
-    ;; internal record of 2026-11-05 S4: format-integer(?, 'w') is function(xs:integer?) as
-    ;; xs:string, and the field's callback takes $m as xs:untypedAtomic —
-    ;; substantively disjoint from xs:integer? (only () is an instance of
-    ;; both), so spec:xpath-40#id-function-coercion refuses it at coercion;
-    ;; every alternative of `(xs:string | fn(…) as item()?)?' then fails, and
-    ;; spec:xpath-40#id-item-coercion-rules says `The error code used in the
-    ;; event of failure should be the error code arising from the first
-    ;; unsuccessful matching attempt' — xs:string's atomization, FOTY0013
-    ;; (QT4 fn-regex-032 booked against the draft; QUESTIONS.md Q1)
-    ("" "regex('[0-9]+')?replace('2 plus 3', format-integer(?, 'w'))" (:error "FOTY0013"))
+    ;; format-integer(?, 'w') is function(xs:integer?) as xs:string, of LOWER
+    ;; arity than the field's callback, whose $m is xs:untypedAtomic. Under
+    ;; the default reading (:LOWER-ARITY-COERCION, decision of 2026-12-14; internal record of 2026-12-15)
+    ;; the wrapper takes the expected signature, as
+    ;; spec:xpath-40#id-function-coercion's fn:name#1 example writes it, so
+    ;; the disjointness step does not refuse it and the untyped cast carries
+    ;; each match to xs:integer at the call (QT4 fn-regex-032). Strict-text
+    ;; keeps FOTY0013, the first alternative's (TEST-PLAN-1104-LOWER-ARITY-COERCION)
+    ("" "regex('[0-9]+')?replace('2 plus 3', format-integer(?, 'w'))" "two plus three")
     ;; internal record of 2026-11-07 S2: fn:replace's $replacement declares the same choice, and
     ;; spec:fn-40#compiled-regex-record defines R?replace($s, $r) as `the
     ;; same as the result of fn:replace($s, R?pattern, $r, R?flags)', so the
-    ;; parameter refuses what the field refuses (QT4 fn-replace-117, -270,
-    ;; fo-test-fn-replace-011 booked against the draft) and admits what it
-    ;; admits
-    ("" "replace('2 plus 3', '[0-9]+', format-integer(?, 'w'))" (:error "FOTY0013"))
-    ("" "replace('abracadabra', 'bra', upper-case#1)" (:error "FOTY0013"))
-    ("" "replace('abc', 'z', function($m as xs:integer) { 'X' })" (:error "FOTY0013"))
+    ;; parameter admits what the field admits (QT4 fn-replace-117, -270,
+    ;; fo-test-fn-replace-011, F&O's own example)
+    ("" "replace('2 plus 3', '[0-9]+', format-integer(?, 'w'))" "two plus three")
+    ("" "replace('abracadabra', 'bra', upper-case#1)" "aBRAcadaBRA")
+    ;; accepted at coercion; never called, as nothing matches
+    ("" "replace('abc', 'z', function($m as xs:integer) { 'X' })" "abc")
     ("" "replace('Chapter 9', '[0-9]+', fn { . + 1 })" "Chapter 10")
     ("" "replace('abc', 'b', function($m as xs:untypedAtomic, $g) { 'X' })" "aXc")
     ("" "replace('abc', 'b', { 'b': 'X' })" "aXc")
@@ -57280,7 +57420,7 @@ forwards compatibly" help) t))
    the reader's IR, at top level and nested in a declared function."
   (format t "~&--- day3 item 03: fn:doc / fn:parse-xml xsd-validation ---~%")
   (let* ((dir (namestring (i03-fixture-directory)))
-         (base (format nil "file://~a" dir))
+         (base (cl-xml-vocabularies/fn::path-to-file-uri dir))
          (import (format nil "import schema default element namespace '' at '~ai03.xsd'; " base))
          (cl-xml-vocabularies/coercion-kernel:*language-version* :4.0))
     (loop for (import-p body expected label) in +i03-xsd-validation-cells+
@@ -57889,7 +58029,7 @@ forwards compatibly" help) t))
   (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
     xmlns:xs='http://www.w3.org/2001/XMLSchema' exclude-result-prefixes='xs'>
   <xsl:output method='xml' omit-xml-declaration='yes'/>
-  <xsl:import-schema namespace='urn:intel-w3-w3d' schema-location='file://~a'/>
+  <xsl:import-schema namespace='urn:intel-w3-w3d' schema-location='~a'/>
   <xsl:mode name='s' streamable='yes'/><xsl:mode name='p' streamable='yes'/><xsl:mode name='c' streamable='yes'/>
   <xsl:mode name='d' streamable='yes'/>
   <xsl:template match='*' mode='s c d'><xsl:apply-templates mode='#current'/></xsl:template>
@@ -57905,9 +58045,9 @@ forwards compatibly" help) t))
     <xsl:variable name='copy'><xsl:copy-of select='.' validation='preserve'/></xsl:variable>
     <k><xsl:value-of select='string(data($copy/*:v)[1])'/></k></xsl:template>
   <xsl:template name='main'>
-    <out><xsl:source-document streamable='yes' href='file://~a' validation='strict'>~a</xsl:source-document></out>
+    <out><xsl:source-document streamable='yes' href='~a' validation='strict'>~a</xsl:source-document></out>
   </xsl:template>
-</xsl:stylesheet>" schema-path doc-path body))
+</xsl:stylesheet>" (cl-xml-vocabularies/fn::path-to-file-uri schema-path) (cl-xml-vocabularies/fn::path-to-file-uri doc-path) body))
 
 (defun test-xquery-reader-w3d-validated-source-document ()
   "W3d (2026-10-21): a validated xsl:source-document is STREAMED — the
@@ -57996,21 +58136,21 @@ forwards compatibly" help) t))
     (with-open-file (o doc :direction :output :if-exists :supersede :external-format :utf-8)
       (write-string "<r xmlns='urn:intel-w3-w3d'><v n='1'>1.5</v><v n='x'>2.5</v></r>" o))
     (flet ((run (rollback streamed nested)
-             (let* ((read (format nil "<xsl:source-document streamable='yes' href='file://~a' validation='strict'><xsl:apply-templates select='.' mode='s'/></xsl:source-document>"
-                                  (namestring doc)))
+             (let* ((read (format nil "<xsl:source-document streamable='yes' href='~a' validation='strict'><xsl:apply-templates select='.' mode='s'/></xsl:source-document>"
+                                  (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc))))
                     (body (if rollback
                               (format nil "<xsl:try rollback-output='~a'>~a<xsl:catch><caught code='{$err:code}'/></xsl:catch></xsl:try>" rollback read)
                               read))
                     (xsl (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:err='http://www.w3.org/2005/xqt-errors' exclude-result-prefixes='err'>
   <xsl:output method='xml' omit-xml-declaration='yes'/>
-  <xsl:import-schema namespace='urn:intel-w3-w3d' schema-location='file://~a'/>
+  <xsl:import-schema namespace='urn:intel-w3-w3d' schema-location='~a'/>
   <xsl:mode name='s' streamable='yes'/>
   <xsl:template match='*' mode='s'><xsl:apply-templates mode='s'/></xsl:template>
   <xsl:template match='text()' mode='s'/>
   <xsl:template match='*:v' mode='s'><m n='{data(@n)}'><xsl:value-of select='.'/></m></xsl:template>
   <xsl:template name='inner'><w>~a</w></xsl:template>
   <xsl:template name='main'><out>~a</out></xsl:template>
-</xsl:stylesheet>" (namestring schema) body (if nested "<xsl:call-template name='inner'/>" body))))
+</xsl:stylesheet>" (cl-xml-vocabularies/fn::path-to-file-uri (namestring schema)) body (if nested "<xsl:call-template name='inner'/>" body))))
                (handler-case (let ((xslt::*stream-execution* streamed))
                                (xslt:transform-to-string (nav:parse-xml xsl) nil :initial-template "main"))
                  (error (e) (let ((m (princ-to-string e)))
@@ -58096,8 +58236,8 @@ forwards compatibly" help) t))
                               nested s)
                       (list "2" s)
                       (guard (lambda ()
-                               (let* ((sd (format nil "<xsl:source-document _streamable='{$S}' href='file://~a'><xsl:value-of select='count(r/v)'/></xsl:source-document>"
-                                                  (namestring doc)))
+                               (let* ((sd (format nil "<xsl:source-document _streamable='{$S}' href='~a'><xsl:value-of select='count(r/v)'/></xsl:source-document>"
+                                                  (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc))))
                                       (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:f='urn:intel-w3-w3e' exclude-result-prefixes='f'>
   <xsl:output method='text'/><xsl:param name='S' static='yes' select='true()'/>
   <xsl:function name='f:read'>~a</xsl:function>
@@ -58221,8 +58361,8 @@ forwards compatibly" help) t))
                                               (lambda ()
                                                 (xslt:transform
                                                  (nav:parse-xml (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>
-  <xsl:output method='text'/><xsl:template name='main'><xsl:source-document streamable='yes' href='file://~a'><xsl:value-of select='count(r/v)'/></xsl:source-document></xsl:template></xsl:stylesheet>"
-                                                                        (namestring doc)))
+  <xsl:output method='text'/><xsl:template name='main'><xsl:source-document streamable='yes' href='~a'><xsl:value-of select='count(r/v)'/></xsl:source-document></xsl:template></xsl:stylesheet>"
+                                                                        (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc))))
                                                  nil :initial-template "main" :build-tree :yes))))))))
         (ignore-errors (delete-file doc))))))
 
@@ -58332,8 +58472,8 @@ forwards compatibly" help) t))
                                 nested select expected streams)
                         (if (eq expected :xtse3430) :xtse3430 (list expected streams))
                         (guard (lambda ()
-                                 (let* ((sd (format nil "<xsl:source-document streamable='yes' href='file://~a'><xsl:value-of select=\"~a\"/></xsl:source-document>"
-                                                    (namestring doc) select))
+                                 (let* ((sd (format nil "<xsl:source-document streamable='yes' href='~a'><xsl:value-of select=\"~a\"/></xsl:source-document>"
+                                                    (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)) select))
                                         (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:f='urn:intel-fs-fs1' exclude-result-prefixes='f xs'>
   <xsl:output method='text'/>
@@ -58422,8 +58562,8 @@ forwards compatibly" help) t))
                                 nested select expected (stringp expected))
                         (if (stringp expected) (list expected t) expected)
                         (guard (lambda ()
-                                 (let* ((sd (format nil "<xsl:source-document streamable='yes' href='file://~a'><xsl:value-of select=\"~a\"/></xsl:source-document>"
-                                                    (namestring doc) select))
+                                 (let* ((sd (format nil "<xsl:source-document streamable='yes' href='~a'><xsl:value-of select=\"~a\"/></xsl:source-document>"
+                                                    (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)) select))
                                         (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:f='urn:intel-fs-fs2' exclude-result-prefixes='f'>
   <xsl:output method='text'/>
@@ -58496,9 +58636,9 @@ forwards compatibly" help) t))
                              (funcall (vsd "BOTH-ROUTES")
                                       (funcall (vsd "%TRANSFORM-THUNK")
                                                (funcall (vsd "%OBSERVING-STYLESHEET")
-                                                        (concatenate 'string "file://" (namestring doc))
-                                                        (list (format nil "<xsl:import-schema schema-location='file://~a'/>"
-                                                                      (namestring xsd)))
+                                                        (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc))
+                                                        (list (format nil "<xsl:import-schema schema-location='~a'/>"
+                                                                      (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd))))
                                                         "strict" nested))))
                             0 2)))
              (dolist (nested '(nil t))
@@ -58510,9 +58650,9 @@ forwards compatibly" help) t))
                                          (funcall (vsd "BOTH-ROUTES")
                                                   (funcall (vsd "%TRANSFORM-THUNK")
                                                            (funcall (vsd "%OBSERVING-STYLESHEET")
-                                                                    (concatenate 'string "file://" (namestring good))
-                                                                    (list (format nil "<xsl:import-schema schema-location='file://~a'/>"
-                                                                                  (namestring xsd)))
+                                                                    (cl-xml-vocabularies/fn::path-to-file-uri (namestring good))
+                                                                    (list (format nil "<xsl:import-schema schema-location='~a'/>"
+                                                                                  (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd))))
                                                                     "strict" nested)))))))
                         :test #'equal)
                  (check (format nil "FV (2) ~a: a valid document, the stream route prints what the tree route prints" where)
@@ -58587,8 +58727,8 @@ forwards compatibly" help) t))
                                 nested body expected)
                         (list expected value)
                         (guard (lambda ()
-                                 (let* ((sd (format nil "<xsl:source-document streamable='yes' href='file://~a'>~a</xsl:source-document>"
-                                                    (namestring doc) body))
+                                 (let* ((sd (format nil "<xsl:source-document streamable='yes' href='~a'>~a</xsl:source-document>"
+                                                    (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)) body))
                                         (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:f='urn:intel-fs-fsr' exclude-result-prefixes='f'>
   <xsl:output method='text'/>
@@ -58869,8 +59009,8 @@ forwards compatibly" help) t))
                             nested)
                     '("1=é2=€𝄞" t)
                     (guard (lambda ()
-                             (let* ((sd (format nil "<xsl:source-document streamable='yes' href='file://~a'><xsl:for-each select='r/k:t'><xsl:value-of select=\"@n || '=' || .\"/></xsl:for-each></xsl:source-document>"
-                                                (namestring doc)))
+                             (let* ((sd (format nil "<xsl:source-document streamable='yes' href='~a'><xsl:for-each select='r/k:t'><xsl:value-of select=\"@n || '=' || .\"/></xsl:for-each></xsl:source-document>"
+                                                (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc))))
                                     (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:k='urn:intel-bi-k' xmlns:f='urn:intel-bi-g1' exclude-result-prefixes='f k'>
   <xsl:output method='text'/>
@@ -59009,6 +59149,48 @@ forwards compatibly" help) t))
    instance of type xs:untypedAtomic then … J is cast to type R'), so
    the result is 1 1 2 12. Day5 item 01, family A.")
 
+(defparameter +union-priority-in-dispute-bookings+
+  '(("next-match" "next-match-025a") ("next-match" "next-match-026a")
+    ("apply-templates" "conflict-resolution-1901a") ("match" "match-247"))
+  "TEXT AND CORPUS IN DISPUTE: XSLT 4.0 corpus cases (SET CASE) that PASS
+   with a union pattern's default priority at the MAXIMUM of its
+   alternatives', the rule the engine follows (EXPAND-UNION-TEMPLATE), and
+   that the tracked text's minimum would fail. None is booked failing.
+   THE DRAFT OF 15 SEPTEMBER 2026, which the cases were written to:
+   spec:xslt-40@2026-09-15#default-priority-for-xnode-patterns (cites) “If the pattern is a UnionExprP then the default priority is the maximum of the default priorities of the alternatives.”
+   spec:xslt-40@2026-09-15#default-priority-for-xnode-patterns (cites) “the priority of one of the branches will be raised to that of the other branch”
+   spec:xslt-40@2026-09-15#incompatibilities (cites) “instead, the priority of the rule is taken as being the highest priority of any of the alternatives”
+   THE TRACKED TEXT, from the draft of 13 October 2026:
+   spec:xslt-40#default-priority-for-xnode-patterns (cites) “If the pattern is a UnionExprP then the default priority is the minimum of the default priorities of the alternatives.”
+   spec:xslt-40#default-priority-for-xnode-patterns (cites) “the priority of one of the branches will be lowered to that of the other branch”
+   spec:xslt-40#default-priority-for-xnode-patterns (cites) “This rule ensures that a pattern such as A | B always has the same or lower priority as either alternative”
+   spec:xslt-40#incompatibilities (cites) “instead, the priority of the rule is taken as being the lowest priority of any of the alternatives”
+   THE EVIDENCE that the cases are the Community Group's intent. The
+   maximum came with PR 1772, \"Default priority of rules with a union
+   pattern\" (https://github.com/qt4cg/qtspecs/pull/1772), merged on 11
+   February 2025 and agreed at meeting 109
+   (https://qt4cg.org/meeting/minutes/2025/02-11.html); next-match-025a and
+   -026a were written that day, citing it, and conflict-resolution-1901a
+   on 29 May 2025. The minimum came with PR 2911, \"Drop type patterns (and
+   other revisions)\" (https://github.com/qt4cg/qtspecs/pull/2911), which
+   closes Issue 2693, \"XSLT: Drop some type patterns\"
+   (https://github.com/qt4cg/qtspecs/issues/2693), merged on 13 October 2026
+   and agreed at meeting 184
+   (https://qt4cg.org/meeting/minutes/2026/10-13.html), whose minutes record
+   the default-priority rules reorganised but \"aren't supposed to have
+   changed\" and no discussion of the change; no change-log entry names it.
+   David's decision of 2026-12-15: follow the maximum, and book the cases
+   that pass by it as text and corpus in dispute.
+   THE CASES. next-match-025a, -026a: node()|element(x) at the greater of
+   −0.5 and 0 ranks above *:x at −0.25 (the minimum gives bar first, or bar
+   alone). conflict-resolution-1901a: name | *[@nodeType='Name'] at the
+   greater of 0 and 0.5 ties *[@nodeType='NameExpr'] at 0.5 under
+   on-multiple-match=\"fail\", XTDE0540 (the minimum ranks it below, no
+   error). match-247, an XSLT20+ case: node() | / | @* | method[@href='ref1']
+   at the greatest, 0.5, ranks above method at 0, as XSLT 3.0's split
+   ranks it; the minimum, −0.5, would make it the incompatibility the
+   tracked text announces.")
+
 (defparameter +array-members-value-map-bookings+
   '(("for-each" "for-each-array-001") ("for-each" "for-each-array-002")
     ("for-each" "for-each-array-003") ("arrays" "arrays-020") ("arrays" "arrays-006"))
@@ -59022,6 +59204,55 @@ forwards compatibly" help) t))
    jnode()*'. The draft is followed (David 2026-10-17, the set array's
    array-013/-015/-020/-022 and QT4's +FO-EXAMPLES-CORPUS-BEHIND-DRAFT-
    BOOKINGS+ for the same change). Day5 item 01, family C.")
+
+(defparameter +key-atomic-equal-bookings+
+  '(("key" "key-004") ("key" "key-070"))
+  "XSLT 4.0 corpus cases (SET CASE) written for fn:key under eq, where the
+   draft compares keys by atomic-equal (spec:xslt-40#func-key “fn:key”,
+   `Otherwise, they are deemed equal if atomic-equal(K1, K2) returns true').
+   key-004 expects key('mykey', 3.7) to find the item whose use=\"number(q)\"
+   is 3.7e0: `when comparing an xs:double value to an xs:decimal, they must
+   now be exactly numerically equal; the xs:decimal was previously converted
+   to the nearest xs:double'. key-070 expects key('i', xs:double('NaN')) to
+   find nothing: spec:fn-40#func-atomic-equal “fn:atomic-equal”, `NaN is
+   equal to NaN'. Both are XSLT 2.0 stylesheets the 4.0 processor runs under
+   4.0's rules. The draft is followed (David, 2026-12-15);
+   FN::%ATOMIC-EQUAL-KEY, cells +XSLT40-KEY-ATOMIC-EQUAL-CELLS+.")
+
+(defparameter +xslt40-key-atomic-equal-cells+
+  (flet ((cell (label version use text lookup expected)
+           (list label version
+                 ;; xs: declared where it is used (X2-OUTCOME's stylesheet
+                 ;; declares only xsl: and f:); select= double-quoted, the
+                 ;; lookups being written with single quotes
+                 (format nil "<xsl:key xmlns:xs='http://www.w3.org/2001/XMLSchema' name='k' match='i' use='~a'/>" use)
+                 (format nil "<xsl:variable name='d'><r><i>~a</i></r></xsl:variable><xsl:value-of xmlns:xs='http://www.w3.org/2001/XMLSchema' select=\"count(key('k', ~a, $d))\"/>"
+                         text lookup)
+                 expected)))
+    (list
+     ;; spec:xslt-40#func-key “fn:key”: `when comparing an xs:double value to an xs:decimal, they must now be exactly numerically equal'
+     (cell "4.0 key(): a decimal does not find the double nearest it (key-004's shape)" "4.0" "number(.)" "3.7" "3.7" "0")
+     (cell "3.0 key(): a decimal finds the double nearest it (eq)" "3.0" "number(.)" "3.7" "3.7" "1")
+     (cell "4.0 key(): a decimal finds a double exactly equal" "4.0" "number(.)" "0.5" "0.5" "1")
+     ;; spec:fn-40#func-atomic-equal “fn:atomic-equal”: `NaN is equal to NaN'
+     (cell "4.0 key(): NaN finds NaN" "4.0" "xs:double(.)" "NaN" "xs:float('NaN')" "1")
+     (cell "3.0 key(): NaN finds nothing (eq)" "3.0" "xs:double(.)" "NaN" "xs:double('NaN')" "0")
+     ;; `The implicit timezone is no longer used when comparing date/time values with a timezone to values without one'
+     (cell "4.0 key(): a date without a timezone does not find one with" "4.0" "xs:date(.)" "2000-01-01" "xs:date('2000-01-01Z')" "0")
+     (cell "3.0 key(): a date without a timezone finds one with, under the implicit timezone (eq)" "3.0" "xs:date(.)" "2000-01-01" "xs:date('2000-01-01Z')" "1")
+     ;; the decimal-to-INF edge: eq promotes 10^39 to xs:float INF; atomic-equal compares magnitudes
+     (cell "3.0 key(): 10^39 finds xs:float('INF') (eq)" "3.0" "xs:float(.)" "INF" "xs:integer('1' || string-join((1 to 39) ! '0'))" "1")
+     (cell "4.0 key(): 10^39 does not find xs:float('INF')" "4.0" "xs:float(.)" "INF" "xs:integer('1' || string-join((1 to 39) ! '0'))" "0")
+     (cell "4.0 key(): xs:base64Binary finds the equal xs:hexBinary" "4.0" "xs:hexBinary(.)" "00" "xs:base64Binary('AA==')" "1")
+     ;; `If both K1 and K2 are of type xs:string, xs:untypedAtomic, or xs:anyURI, then ... compare(K1, K2, $collation)'
+     (cell "4.0 key(): a string still finds an xs:untypedAtomic" "4.0" "string(.)" "a" "xs:untypedAtomic('a')" "1")))
+  "XSLT 4.0 fn:key compares keys by atomic-equal, 3.0's by eq: each cell
+   (LABEL VERSION PROLOG BODY EXPECTED) for D5I01-RUN-XSLT-CELLS. Run by
+   TEST-XSLT40-KEY-ATOMIC-EQUAL. Falsified (in the image, 2026-12-15, at the
+   gate's processor level and readings): with FN::%ATOMIC-EQUAL-KEY answering
+   NIL, the five 4.0 cells whose answer differs from eq's (the decimal, NaN,
+   the date, 10^39, the binary pair) turn red, and so does X47b's NaN entry;
+   the 3.0 cells stay green.")
 
 (defparameter +d5i01-mode-result-type-cells+
   '(;; spec:xslt-40#mode-result-type “Declaring the Result Type of a Mode”: a rule without as= is coerced to the mode's type
@@ -59102,6 +59333,22 @@ forwards compatibly" help) t))
                         (list (and row (member (second b) (getf (rest row) :fail) :test #'string=) t)
                               (and row (search table (getf (rest row) :reason)) t))
                         :test #'equal))))))
+
+(defun test-xslt40-key-atomic-equal ()
+  "XSLT 4.0 fn:key by atomic-equal (+XSLT40-KEY-ATOMIC-EQUAL-CELLS+), and the
+   corpus case that expects 3.1's promotion booked failing under
+   +KEY-ATOMIC-EQUAL-BOOKINGS+ in test/xslt40-gate.sexp."
+  (d5i01-run-xslt-cells "XSLT 4.0 key() by atomic-equal" +xslt40-key-atomic-equal-cells+)
+  (unless (fboundp 'read-gate-40-booking)
+    (load (asdf:system-relative-pathname :cl-xml-vocabularies "test/gate-40.lisp")))
+  (let ((sets (getf (funcall 'read-gate-40-booking "xslt40-gate.sexp") :sets)))
+    (dolist (b +key-atomic-equal-bookings+)
+      (let ((row (find (first b) sets :key #'first :test #'string=)))
+        (check (format nil "key atomic-equal: ~a ~a is booked failing under +KEY-ATOMIC-EQUAL-BOOKINGS+" (first b) (second b))
+               '(t t)
+               (list (and row (member (second b) (getf (rest row) :fail) :test #'string=) t)
+                     (and row (search "+KEY-ATOMIC-EQUAL-BOOKINGS+" (getf (rest row) :reason)) t))
+               :test #'equal)))))
 
 ;;; ------------------------------------------------------------------
 ;;; Day5 item 02: QT4's next three core sets
@@ -59282,7 +59529,7 @@ forwards compatibly" help) t))
   (let ((path (merge-pathnames "cl-xml-vocabularies-d5i03-gregorian.xsd" (uiop:temporary-directory))))
     (with-open-file (out path :direction :output :if-exists :supersede)
       (write-string "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:d5i03'><xs:simpleType name='gDay'><xs:restriction base='xs:gDay'><xs:minInclusive value='---01'/><xs:maxInclusive value='---14'/></xs:restriction></xs:simpleType><xs:simpleType name='gYear'><xs:restriction base='xs:gYear'><xs:minInclusive value='2000'/><xs:maxInclusive value='2010'/></xs:restriction></xs:simpleType><xs:simpleType name='gMonthDay'><xs:restriction base='xs:gMonthDay'><xs:minInclusive value='--03-01'/><xs:maxExclusive value='--07-01'/></xs:restriction></xs:simpleType><xs:simpleType name='gMonth'><xs:restriction base='xs:gMonth'><xs:minExclusive value='--03'/></xs:restriction></xs:simpleType><xs:simpleType name='gYearMonth'><xs:restriction base='xs:gYearMonth'><xs:maxInclusive value='2004-06'/></xs:restriction></xs:simpleType></xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 (defparameter +d5i03-gregorian-facet-cells+
   ;; (EXPRESSION EXPECTED); s is urn:d5i03, the schema above
@@ -59594,7 +59841,7 @@ forwards compatibly" help) t))
   (let ((path (merge-pathnames "cl-xml-vocabularies-d6i03b-union.xsd" (uiop:temporary-directory))))
     (with-open-file (out path :direction :output :if-exists :supersede)
       (write-string "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:d6i03b'><xs:simpleType name='u'><xs:union memberTypes='xs:integer xs:float'/></xs:simpleType></xs:schema>" out))
-    (format nil "file://~a" (namestring path))))
+    (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
 
 (defparameter +d6i03b-cells+
   ;; (PROLOG BODY EXPECTED VERSIONS LABEL); ~a in PROLOG is the schema's location
@@ -59748,21 +59995,23 @@ forwards compatibly" help) t))
 (defun test-constructor-annotation-reading ()
   "internal record of 2026-11-05 S1 (2026-11-05): %constructor, the draft of 13 October 2026's
    annotation, under the draft of 28 October, which declares every labeled
-   record's constructor and names no %constructor. Lenient (the default):
-   the same answer as the declaration without it, and one
-   XQ::CONSTRUCTOR-ANNOTATION-READING warning, a READING-BEYOND-THE-REC.
-   Strict (*STRICT-READINGS*): XQST0045, `the name of an annotation [is] in
-   a reserved namespace' (spec:xquery-40#id-annotations “Annotations”). Measured cold before the change:
-   the annotated declaration answered, and the unannotated one was
-   XPST0017."
-  (format t "~&--- internal record of 2026-11-05 S1: %constructor read past, refused when strict ---~%")
-  (flet ((run (query strict)
+   record's constructor and names no %constructor. Since internal record of 2026-12-15
+   (2026-12-15) the default is XQST0045, `the name of an annotation [is] in
+   a reserved namespace' (spec:xquery-40#id-annotations “Annotations”), as
+   under *STRICT-READINGS*; the lenient reading — the same answer as the
+   declaration without it, and one XQ::CONSTRUCTOR-ANNOTATION-READING
+   warning, a READING-BEYOND-THE-REC — is had only by naming the reading
+   constructor-annotation=read-past. Measured cold before internal record of 2026-11-05 S1: the
+   annotated declaration answered, and the unannotated one was XPST0017."
+  (format t "~&--- internal record of 2026-11-05 S1, internal record of 2026-12-15: %constructor refused, read past only when chosen ---~%")
+  (flet ((run (query strict &optional readings)
            (let ((warnings 0))
              (list (handler-case
                        (handler-bind ((xq::constructor-annotation-reading
                                         (lambda (w) (incf warnings) (muffle-warning w))))
                          (let ((cl-xml-vocabularies/dom:*strict-readings* strict))
-                           (xq:evaluate-xquery (format nil "xquery version \"4.0\"; ~a" query))))
+                           (xq:evaluate-xquery (format nil "xquery version \"4.0\"; ~a" query)
+                                               :readings readings)))
                      (error (e) (if (search "XQST0045" (princ-to-string e)) :xqst0045 (princ-to-string e))))
                    warnings))))
     (loop for (annotated plain expected)
@@ -59775,8 +60024,12 @@ forwards compatibly" help) t))
           do (check (format nil "S1 without the annotation, lenient and strict alike: ~a" plain)
                     (list (list expected 0) (list expected 0))
                     (list (run plain nil) (run plain t)) :test #'equal)
-             (check (format nil "S1 %constructor read past, one warning: ~a" annotated)
-                    (list expected 1) (run annotated nil) :test #'equal)
+             (check (format nil "internal record of 2026-12-15 %constructor refused by default, XQST0045: ~a" annotated)
+                    (list :xqst0045 0) (run annotated nil) :test #'equal)
+             (check (format nil "S1 %constructor read past, one warning, only when chosen: ~a" annotated)
+                    (list expected 1)
+                    (run annotated nil '(:bundle :default :constructor-annotation :read-past))
+                    :test #'equal)
              (check (format nil "S1 %constructor refused under *STRICT-READINGS*: ~a" annotated)
                     (list :xqst0045 0) (run annotated t) :test #'equal))
     (check "S1 the reading is a READING-BEYOND-THE-REC"
@@ -59984,8 +60237,8 @@ forwards compatibly" help) t))
                                 nested select expected (stringp expected))
                         (if (stringp expected) (list expected t) expected)
                         (guard (lambda ()
-                                 (let* ((sd (format nil "<xsl:source-document streamable='yes' href='file://~a'><xsl:value-of select=\"~a\"/></xsl:source-document>"
-                                                    (namestring doc) select))
+                                 (let* ((sd (format nil "<xsl:source-document streamable='yes' href='~a'><xsl:value-of select=\"~a\"/></xsl:source-document>"
+                                                    (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)) select))
                                         (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:f='urn:intel-bi-g2' exclude-result-prefixes='f xs'>
   <xsl:output method='text'/>
@@ -60002,8 +60255,8 @@ forwards compatibly" help) t))
                   (check (format nil "G2 (4) ~:[top level~;in a function~]: xsl:fork of sum and count, one pass, no degrade" nested)
                          '("3.12625E6|2500" t (:fork . 1))
                          (guard (lambda ()
-                                  (let* ((sd (format nil "<xsl:source-document streamable='yes' href='file://~a'><xsl:fork><xsl:sequence><xsl:value-of select='sum(a/t/@v)'/><xsl:text>|</xsl:text></xsl:sequence><xsl:sequence><xsl:value-of select='count(a/t)'/></xsl:sequence></xsl:fork></xsl:source-document>"
-                                                     (namestring doc)))
+                                  (let* ((sd (format nil "<xsl:source-document streamable='yes' href='~a'><xsl:fork><xsl:sequence><xsl:value-of select='sum(a/t/@v)'/><xsl:text>|</xsl:text></xsl:sequence><xsl:sequence><xsl:value-of select='count(a/t)'/></xsl:sequence></xsl:fork></xsl:source-document>"
+                                                     (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc))))
                                          (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:f='urn:intel-bi-g2' exclude-result-prefixes='f'>
   <xsl:output method='text'/>
@@ -60024,8 +60277,8 @@ forwards compatibly" help) t))
              (check (format nil "G2 (4) ~:[top level~;in a function~]: max over a default collation, its winner in the first chunk = Z, streamed, no degrade" nested)
                     '("Z" t)
                     (guard (lambda ()
-                             (let* ((sd (format nil "<xsl:source-document streamable='yes' href='file://~a'><xsl:value-of default-collation='http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive' select=\"max(a/t ! (if (@v = '5') then 'Z' else 'a'))\"/></xsl:source-document>"
-                                                (namestring doc)))
+                             (let* ((sd (format nil "<xsl:source-document streamable='yes' href='~a'><xsl:value-of default-collation='http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive' select=\"max(a/t ! (if (@v = '5') then 'Z' else 'a'))\"/></xsl:source-document>"
+                                                (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc))))
                                     (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:f='urn:intel-bi-g2' exclude-result-prefixes='f'>
   <xsl:output method='text'/>
@@ -60045,8 +60298,8 @@ forwards compatibly" help) t))
    top level or (NESTED) inside a stylesheet function, run streamed: (OUTPUT
    DEGRADES), the degrades as STREAM-COUNTERS lists them. DECLARATIONS,
    further top-level declarations (L1's f: functions), go before f:read."
-  (let* ((sd (format nil "<xsl:source-document streamable='yes' href='file://~a'>~a</xsl:source-document>"
-                     (namestring doc) body))
+  (let* ((sd (format nil "<xsl:source-document streamable='yes' href='~a'>~a</xsl:source-document>"
+                     (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)) body))
          (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:f='urn:intel-bi-g3' exclude-result-prefixes='f xs'>
   <xsl:output method='text'/>
@@ -61204,7 +61457,7 @@ forwards compatibly" help) t))
       (write-string "<out>{1}</out>" o))
     (let ((actual (d7i06-simplified-outcome
                    :4.0 (format nil "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' version='4.0'><xsl:include href='~a'/><xsl:template match='/'><r/></xsl:template></xsl:stylesheet>"
-                                (namestring path)))))
+                                (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))))
       (check "D7I06 a 4.0 processor: an included document with no version is XTSE0150" t
              (equal "XTSE0150" actual))
       (unless (equal "XTSE0150" actual) (format t "      got ~s~%" actual)))))
@@ -61243,11 +61496,11 @@ forwards compatibly" help) t))
            (stylesheet (select &key (streamable t) strip)
              (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
     xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:d='urn:intel-gv-doc' exclude-result-prefixes='xs d'~:[~; input-type-annotations='strip'~]>
-  <xsl:import-schema namespace='urn:intel-gv-doc' schema-location='file://~a'/>
+  <xsl:import-schema namespace='urn:intel-gv-doc' schema-location='~a'/>
   ~:[~;<xsl:mode streamable='yes'/>~]
   <xsl:template match='/'><r><xsl:apply-templates select='~a'/></r></xsl:template>
   <xsl:template match='d:n'><t><xsl:value-of select='. instance of element(*, xs:integer)'/></t></xsl:template>
-</xsl:stylesheet>" strip (namestring xsd) streamable select)))
+</xsl:stylesheet>" strip (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd)) streamable select)))
       (with-open-file (o xsd :direction :output :if-exists :supersede :external-format :utf-8)
         (write-string "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:d='urn:intel-gv-doc'
     targetNamespace='urn:intel-gv-doc' elementFormDefault='qualified'>
@@ -61371,8 +61624,8 @@ forwards compatibly" help) t))
     (flet ((run (body nested stream)
              ;; (OUTPUT REASONS), each cell's run in its own handler
              (handler-case
-                 (let* ((sd (format nil "<xsl:source-document streamable='yes' href='file://~a'>~a</xsl:source-document>"
-                                    (namestring doc) body))
+                 (let* ((sd (format nil "<xsl:source-document streamable='yes' href='~a'>~a</xsl:source-document>"
+                                    (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)) body))
                         (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
     xmlns:f='urn:intel-gv-gr1' exclude-result-prefixes='f'>
   <xsl:function name='f:read'>~a</xsl:function>
@@ -61970,8 +62223,8 @@ forwards compatibly" help) t))
    with two streamable accumulators applicable to it — `rows' counting the
    t elements, `names' the n elements — at top level or (NESTED) inside a
    stylesheet function, run streamed: (OUTPUT DEGRADES)."
-  (let* ((sd (format nil "<xsl:source-document streamable='yes' use-accumulators='rows names' href='file://~a'>~a</xsl:source-document>"
-                     (namestring doc) body))
+  (let* ((sd (format nil "<xsl:source-document streamable='yes' use-accumulators='rows names' href='~a'>~a</xsl:source-document>"
+                     (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)) body))
          (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:f='urn:wsl-day9-g13' exclude-result-prefixes='f xs'>
   <xsl:output method='text'/>
@@ -62291,8 +62544,8 @@ forwards compatibly" help) t))
    the stylesheet builds and reads BEFORE the source is opened, so by
    creation order its nodes precede the streamed document's: (OUTPUT
    DEGRADES). STREAMED NIL runs the same stylesheet on the tree route."
-  (let* ((sd (format nil "<xsl:source-document streamable='yes' href='file://~a'><xsl:value-of select=\"~a\"/></xsl:source-document>"
-                     (namestring doc) select))
+  (let* ((sd (format nil "<xsl:source-document streamable='yes' href='~a'><xsl:value-of select=\"~a\"/></xsl:source-document>"
+                     (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)) select))
          (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:f='urn:wsl-g16' exclude-result-prefixes='f'>
   <xsl:output method='text'/>
@@ -63497,8 +63750,8 @@ forwards compatibly" help) t))
    +G25-FUNCTIONS+ in the namespace urn:g25 (prefix g), at top level or
    (NESTED) inside a stylesheet function: (OUTPUT DEGRADES), as
    G3-GROUNDED-RUN answers."
-  (let* ((sd (format nil "<xsl:source-document streamable='yes' href='file://~a'>~a</xsl:source-document>"
-                     (namestring doc) body))
+  (let* ((sd (format nil "<xsl:source-document streamable='yes' href='~a'>~a</xsl:source-document>"
+                     (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)) body))
          (ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:g='urn:g25' exclude-result-prefixes='g xs'>
   <xsl:output method='text'/>
@@ -65793,13 +66046,18 @@ forwards compatibly" help) t))
               ;; the ledger's own sed programs, read from the script
               (let* ((script (uiop:read-file-string
                               (asdf:system-relative-pathname :cl-xml-vocabularies "tools/play-worktree.sh")))
-                     (programs (loop for var in '("lower_limit_causes" "lower_limit_cases")
+                     ;; ABOUT THE SCRIPT: the sed programs are the script's,
+                     ;; so sed runs them — a POSIX host's check, none
+                     ;; elsewhere (internal record of 2026-12-15)
+                     (programs (loop for var in (and (harness-os "POSIX-HOST-P")
+                                                     '("lower_limit_causes" "lower_limit_cases"))
                                      collect (let* ((prefix (format nil "~a=$(sed -n '" var))
                                                     (at (search prefix script))
                                                     (start (+ at (length prefix)))
                                                     (end (position #\' script :start start)))
                                                (subseq script start end)))))
-                (check "T6 ledger: play-worktree.sh's sed programs read the line as columns 18 and 19"
+                (funcall (if programs #'check (constantly nil))
+                       "T6 ledger: play-worktree.sh's sed programs read the line as columns 18 and 19"
                        '("2" "2")
                        (mapcar (lambda (program)
                                  (string-trim '(#\Newline)
@@ -65961,6 +66219,15 @@ forwards compatibly" help) t))
    fail, skip and status each must give, written by hand (intel-gh H3,
    2026-10-22).")
 
+(defun harness-os (name &rest arguments)
+  "HARNESS-OS's function NAME (a string) applied to ARGUMENTS, the module
+   loaded at the first call (internal record of 2026-12-15). Reached by name, not read: this file
+   is loaded by the test system in a CCL child too, and the module (sb-posix)
+   is SBCL's."
+  (unless (find-package "HARNESS-OS")
+    (load-without-reload "cl-xml-vocabularies/harness-os"))
+  (apply (find-symbol name "HARNESS-OS") arguments))
+
 (defun gh3-ledger-counts (log)
   "LOG written to a file and read by tools/play-worktree.sh's own
    LEDGER_COUNTS (`ledger-counts LOG'): its four fields."
@@ -65985,6 +66252,11 @@ forwards compatibly" help) t))
    prints one) made grep call it binary, and gate w11's row was blank under
    a GREEN log; a log with no TOTAL line is INCOMPLETE, never blank."
   (format t "~%--- GH3: the ledger row reads every completed gate's TOTAL and STATUS ---~%")
+  ;; ABOUT THE SCRIPT: play-worktree.sh's own LEDGER_COUNTS, run by sh: a
+  ;; POSIX host's test (data/harness-platform.sexp, internal record of 2026-12-15)
+  (unless (harness-os "POSIX-HOST-P")
+    (format t "  (skipped: play-worktree.sh is a POSIX shell script)~%")
+    (return-from test-xquery-reader-gh3-ledger-row nil))
   (loop for (label log expected) in +gh3-ledger-cells+
         do (let ((label label) (log log) (expected expected))
              (check (format nil "GH3 ~a" label) expected
@@ -66012,6 +66284,11 @@ forwards compatibly" help) t))
    scratch repository holding all three beside two tracked .asd files; a
    repository with none tracked is refused."
   (format t "~%--- Q28: the play worktree's registry is its tracked .asd files' directories ---~%")
+  ;; ABOUT THE SCRIPT: play-worktree.sh's own ASD_REGISTRY, run by sh: a
+  ;; POSIX host's test (data/harness-platform.sexp, internal record of 2026-12-15)
+  (unless (harness-os "POSIX-HOST-P")
+    (format t "  (skipped: play-worktree.sh is a POSIX shell script)~%")
+    (return-from test-xquery-reader-q28-asd-registry nil))
   (let* ((tmp (uiop:temporary-directory))
          (tag (format nil "cxv-q28-~d-~d" (host:unix-getpid) (random 1000000)))
          (root (uiop:ensure-directory-pathname (merge-pathnames tag tmp)))
@@ -66675,7 +66952,10 @@ forwards compatibly" help) t))
    :RESOLVER through a :DOCUMENT-RESOLVER. An error is (:ERROR MESSAGE),
    so a raising cell is a failed cell and the run goes on."
   (handler-case
-      (let* ((body (format nil body dir))
+      ;; the cells' collection is a URI by the rule: fn:collection of a file:
+      ;; directory answers its documents since internal record of 2026-12-17 (internal record of 2026-12-17 had to
+      ;; leave DIR a native path)
+      (let* ((body (format nil body (cl-xml-vocabularies/fn::path-to-file-uri dir)))
              (uri "http://example.org/intel-cll/cll1-src.xml")
              (path (pathname (concatenate 'string dir "cll1-src.xml")))
              (sheet (format nil "<xsl:stylesheet version='3.0' ~
@@ -66860,7 +67140,7 @@ forwards compatibly" help) t))
                          text)
                    (let ((*standard-output* (make-broadcast-stream)))
                      (funcall (find-symbol "WRITE-CORPUS" pkg) corpus out 1))
-                   (let ((json (format nil "parse-json(unparsed-text('file://~a'))" (namestring out)))
+                   (let ((json (format nil "parse-json(unparsed-text('~a'))" (cl-xml-vocabularies/fn::path-to-file-uri (namestring out))))
                          (key (namestring latin)))
                      (list (xq:evaluate-xquery (format nil "~a?encoding" json))
                            (xq:evaluate-xquery (format nil "~a?encodings?('~a')" json key))
@@ -66973,7 +67253,7 @@ forwards compatibly" help) t))
                (let ((out (merge-pathnames "intel-cll-l3/cll3-export.json" (uiop:temporary-directory))))
                  (let ((*standard-output* (make-broadcast-stream)))
                    (funcall (find-symbol "WRITE-CORPUS" pkg) corpus out 100))
-                 (let ((cases (format nil "parse-json(unparsed-text('file://~a'))?cases?*" (namestring out))))
+                 (let ((cases (format nil "parse-json(unparsed-text('~a'))?cases?*" (cl-xml-vocabularies/fn::path-to-file-uri (namestring out)))))
                    (list (xq:evaluate-xquery (format nil "~a[?name = 'cll3-pair']?initialFunction?name" cases))
                          (xq:evaluate-xquery (format nil "string-join(~a[?name = 'cll3-pair']?initialFunction?params?*, '|')" cases))
                          (xq:evaluate-xquery (format nil "if (exists(~a[?name = 'cll3-no-initial-function']?initialFunction)) then 'present' else 'absent'" cases)))))
@@ -67493,12 +67773,20 @@ y
    (DOM:*TRUST-EXPATH-FILE* the root, the working directory its `w/'). Each
    (QUERY EXPECTED); (:code C) a raise of C.")
 
+(defvar *expath-sandbox-link-p* t
+  "Did CALL-WITH-EXPATH-FILE-SANDBOX make WORK/link? NIL on a host that makes
+   no symbolic link (SBCL for Windows: no sb-posix:symlink, HOST:SYMLINK a
+   refusal; internal record of 2026-12-16), where the escape-through-a-link cell skips by name.")
+
 (defun call-with-expath-file-sandbox (thunk)
   "THUNK called with (ROOT WORK): a fresh sandbox ROOT under the temporary
    directory, its working directory WORK = ROOT/w/, and WORK/link a symbolic
    link to OUTSIDE — a second fresh temporary directory, never `/' — for the
    escape-through-a-link cell. Everything removed afterwards, the link
-   UNLINKED FIRST, so no recursive delete can follow it."
+   UNLINKED FIRST, so no recursive delete can follow it. Where the host makes
+   no link (HARNESS-OS:SYMBOLIC-LINKS-SUPPORTED-P), none is made and
+   *EXPATH-SANDBOX-LINK-P* is NIL for THUNK (internal record of 2026-12-16: on Windows the
+   refusal ended qt4-extension-pins' child)."
   (let* ((state (load-time-value (make-random-state t)))
          (root (uiop:ensure-directory-pathname
                 (merge-pathnames (format nil "cxv-e3-~36r" (random (expt 36 10) state)) (uiop:temporary-directory))))
@@ -67506,14 +67794,16 @@ y
                    (merge-pathnames (format nil "cxv-e3-outside-~36r" (random (expt 36 10) state))
                                     (uiop:temporary-directory))))
          (work (merge-pathnames "w/" root))
-         (link (uiop:native-namestring (merge-pathnames "link" work))))
+         (link (uiop:native-namestring (merge-pathnames "link" work)))
+         (*expath-sandbox-link-p* (harness-os "SYMBOLIC-LINKS-SUPPORTED-P")))
     (unwind-protect
          (progn
            (ensure-directories-exist work)
            (ensure-directories-exist (merge-pathnames "tmp/" outside))
-           (host:symlink (string-right-trim "/" (uiop:native-namestring outside)) link)
+           (when *expath-sandbox-link-p*
+             (host:symlink (string-right-trim "/" (uiop:native-namestring outside)) link))
            (funcall thunk root work))
-      (ignore-errors (host:unlink link))
+      (when *expath-sandbox-link-p* (ignore-errors (host:unlink link)))
       (uiop:delete-directory-tree root :validate t :if-does-not-exist :ignore)
       (uiop:delete-directory-tree outside :validate t :if-does-not-exist :ignore))))
 
@@ -67558,9 +67848,13 @@ y
                   (cl-xml-vocabularies/dom:*trust-expath-file* root))
               (loop for (text expected) in +expath-file-trusted-cells+
                     do (let ((q (query text)))
-                         (check (format nil "E3 trusted: ~a" text) expected
-                                (expath-cell-outcome (lambda () (xq:evaluate-xquery q)))
-                                :test #'equal)))
+                         ;; the escape-through-a-link cell needs the link
+                         ;; (internal record of 2026-12-16: none on a host that makes none)
+                         (if (and (search "'link/" text) (not *expath-sandbox-link-p*))
+                             (skip-check (format nil "E3 trusted: ~a" text) "symbolic link")
+                             (check (format nil "E3 trusted: ~a" text) expected
+                                    (expath-cell-outcome (lambda () (xq:evaluate-xquery q)))
+                                    :test #'equal))))
               ;; IR as IR, top-level and nested
               (check "E3 IR evaluated: file:dir-separator()" "/"
                      (expath-cell-outcome
@@ -68148,7 +68442,7 @@ y
           (let ((out (xslt:transform-to-string
                       (nav:parse-xml
                        (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:mode streamable='yes'/><xsl:template name='main'><xsl:source-document streamable='yes' href='~a'><out><xsl:apply-templates select='r/s'/></out></xsl:source-document></xsl:template><xsl:template match='s'><xsl:value-of select=\"~a\"/></xsl:template></xsl:stylesheet>"
-                               (namestring doc) select))
+                               (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)) select))
                       nil :initial-template "main")))
             (list (subseq out (or (search "<out>" out) 0))
                   (getf (xslt::stream-counters) :degrades))))
@@ -71104,8 +71398,8 @@ y
   (let ((ss (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:f='urn:p0731' exclude-result-prefixes='f xs'>
   <xsl:output method='text'/>~a
-  <xsl:template name='main'><xsl:source-document streamable='~:[no~;yes~]' use-accumulators='#all' href='file://~a'>~a</xsl:source-document></xsl:template></xsl:stylesheet>"
-                    declarations streamable (namestring doc)
+  <xsl:template name='main'><xsl:source-document streamable='~:[no~;yes~]' use-accumulators='#all' href='~a'>~a</xsl:source-document></xsl:template></xsl:stylesheet>"
+                    declarations streamable (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc))
                     (if (eql 0 (position #\< select))
                         select
                         (format nil "<xsl:value-of select='~a'/>" select))))
@@ -71993,8 +72287,8 @@ y
          (prolog (progn
                    (with-open-file (out path :direction :output :if-exists :supersede)
                      (write-string +gd4-id-schema+ out))
-                   (format nil "import schema namespace x = 'urn:intel-gd-s4' at 'file://~a'; "
-                           (namestring path))))
+                   (format nil "import schema namespace x = 'urn:intel-gd-s4' at '~a'; "
+                           (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))))
          (doc "declare variable $s := \"<d xmlns='urn:intel-gd-s4'><w><a key='k1' ref='k2'/><a key='k2' ref='k1'/></w></d>\"; declare variable $v := validate strict { parse-xml($s) }; declare variable $u := parse-xml($s); "))
     (loop for (query expected) in +gd4-deep-equal-cells+
           for text = (concatenate 'string "xquery version '4.0'; " prolog doc query)
@@ -72377,8 +72671,8 @@ y
          (prolog (progn
                    (with-open-file (out path :direction :output :if-exists :supersede)
                      (write-string +gd8-sizes-schema+ out))
-                   (format nil "import schema namespace s = 'urn:intel-gd-s8' at 'file://~a'; "
-                           (namestring path)))))
+                   (format nil "import schema namespace s = 'urn:intel-gd-s8' at '~a'; "
+                           (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))))
     (loop for (query version expected) in +gd8-choice-cells+
           for text = (concatenate 'string prolog query)
           do (check (format nil "S8 ~a: ~a" version query) expected
@@ -72425,8 +72719,8 @@ y
            (handler-case
                (x2-outcome "4.0"
                            "<xsl:variable name='v' as='Q{urn:intel-gd-s8}hat' select='9'/><xsl:value-of select='$v instance of Q{urn:intel-gd-s8}hat'/>"
-                           :prolog (format nil "<xsl:import-schema namespace='urn:intel-gd-s8' schema-location='file://~a'/>"
-                                           (namestring path)))
+                           :prolog (format nil "<xsl:import-schema namespace='urn:intel-gd-s8' schema-location='~a'/>"
+                                           (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
              (error (e) (list :error (princ-to-string e))))
            :test #'equal)))
 
@@ -72581,8 +72875,8 @@ y
           do (check (format nil "S11 ~a" label) expected
                     (handler-case
                         (x2-outcome "4.0"
-                                    (format nil "<xsl:source-document streamable='yes' href='file://~a'><xsl:for-each select='r/i'>~a</xsl:for-each></xsl:source-document>"
-                                            (namestring path) body))
+                                    (format nil "<xsl:source-document streamable='yes' href='~a'><xsl:for-each select='r/i'>~a</xsl:for-each></xsl:source-document>"
+                                            (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)) body))
                       (error (e) (list :error (princ-to-string e))))
                     :test #'equal))))
 
@@ -75955,7 +76249,7 @@ y
                  '(:error "XTSE0220"))
            (list "one document under two roles is compatible"
                  (%p48-sheet (format nil "<xsl:import-schema role='r1' namespace='http://alpha.com/' schema-location='~a'/><xsl:import-schema role='r2' namespace='http://alpha.com/' schema-location='~a'/>"
-                                     (namestring xsd) (namestring xsd))
+                                     (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd)) (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd)))
                              "<xsl:template name='main'><out><xsl:element name='alpha:a' schema-role='r2' validation='strict'>7</xsl:element></out></xsl:template>")
                  ">7<")
            (list "a constructor outside its role (XPST0017)"
@@ -76154,7 +76448,7 @@ y
   (let* ((dir (merge-pathnames (format nil "plan-0048-u-~36r/" (random (expt 36 8))) (uiop:temporary-directory)))
          (xsd (merge-pathnames "recs.xsd" dir))
          (xsl (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:d='urn:p48u' exclude-result-prefixes='d'><xsl:import-schema namespace='urn:p48u' schema-location='~a'/><xsl:mode streamable='yes'/><xsl:template match='/'><r><xsl:apply-templates select='*/d:rec'/></r></xsl:template><xsl:template match='d:rec'><rec><xsl:apply-templates/></rec></xsl:template><xsl:template match='d:a|d:b'><v><xsl:value-of select='.'/></v></xsl:template></xsl:stylesheet>"
-                      (namestring xsd))))
+                      (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd)))))
     (ensure-directories-exist xsd)
     (with-open-file (o xsd :direction :output :if-exists :supersede :external-format :utf-8)
       (write-string "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' xmlns:d='urn:p48u' targetNamespace='urn:p48u' elementFormDefault='qualified'><xs:element name='recs'><xs:complexType><xs:sequence><xs:element name='rec' maxOccurs='unbounded'><xs:complexType><xs:sequence><xs:element name='a' type='xs:integer'/><xs:element name='b' type='xs:integer'/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element></xs:schema>" o))
@@ -80863,9 +81157,13 @@ y
     ("inline return type" :4.0 "count((function() as function(xs:string) as item()* { function($x as xs:integer) { $x } })())" (:error "XPTY0004"))
     ("declared return type" :xq "declare function local:h() as function(xs:string) as item()* { function($x as xs:integer) { $x } }; count(local:h())" (:error "XPTY0004"))
     ("result type" :4.0 "let $g := function($f as function(item()) as xs:boolean) { 0 } return $g(function($x) as xs:string { 'a' })" (:error "XPTY0004"))
-    ("built-in callback, fn:filter's result" :4.0 "count(filter((), function($x) as xs:string { 'a' }))" (:error "XPTY0004"))
+    ;; internal record of 2026-12-15 (decision of 2026-12-14): fn:filter's 4.0 callback takes two
+    ;; arguments, so an arity-1 function is of LOWER arity and takes the
+    ;; expected signature by default (:LOWER-ARITY-COERCION); strict-text
+    ;; refuses it (TEST-PLAN-1104-LOWER-ARITY-COERCION)
+    ("built-in callback, fn:filter's result" :4.0 "count(filter((), function($x) as xs:string { 'a' }))" "0")
     ("built-in callback, fn:sort's key" :4.0 "count(sort((), (), function($x) as map(*) { {} }))" (:error "XPTY0004"))
-    ("lower arity" :4.0 "let $g := function($f as function(xs:string, xs:integer) as item()*) { 0 } return $g(function($x as xs:integer) { $x })" (:error "XPTY0004"))
+    ("lower arity" :4.0 "let $g := function($f as function(xs:string, xs:integer) as item()*) { 0 } return $g(function($x as xs:integer) { $x })" "0")
     ("map as a function" :4.0 "let $g := function($f as function(element()) as item()*) { 0 } return $g({1: 2})" (:error "XPTY0004"))
     ("array as a function" :4.0 "let $g := function($f as function(xs:string) as item()*) { 0 } return $g([1])" (:error "XPTY0004"))
     ("both optional" :4.0 "let $g := function($f as function(xs:string?) as item()*) { 0 } return $g(function($x as xs:integer?) { $x })" (:error "XPTY0004"))
@@ -80873,7 +81171,8 @@ y
     ;; cast or relabeling is refused too (internal record of 2026-11-05 S4, QUESTIONS.md Q1)
     ("promotion pair" :4.0 "let $g := function($f as function(xs:integer) as item()*) { 0 } return $g(function($x as xs:double) { $x })" (:error "XPTY0004"))
     ("untyped pair" :4.0 "let $g := function($f as function(xs:untypedAtomic) as item()*) { 0 } return $g(function($x as xs:string) { $x })" (:error "XPTY0004"))
-    ("result, untypedAtomic for xs:boolean" :4.0 "string(every((1, 1), xs:untypedAtomic#1))" (:error "XPTY0004"))
+    ;; lower arity too (fn:every's 4.0 predicate takes two): QT4 every-37
+    ("result, untypedAtomic for xs:boolean" :4.0 "string(every((1, 1), xs:untypedAtomic#1))" "true")
     ("relabeling pair" :4.0 "let $g := function($f as function(xs:string) as item()*) { 0 } return $g(function($x as xs:NCName) { $x })" "0")
     ("choice, both alternatives disjoint" :xq "let $x as (function(xs:string) as xs:boolean | function(xs:integer) as xs:boolean)* := fn($x as xs:double) as xs:boolean { $x gt 3 } return $x(12)" (:error "XPTY0004"))
     ;; moved from +PLAN-0085-S3-OPEN-CELLS+: a built-in's item by every route
@@ -81928,7 +82227,7 @@ y
      (let* ((fetch (find-symbol "FETCH" "CL-XML-VOCABULARIES/HTTP"))
             (old-fetch (fdefinition fetch))
             (old (mapcar #'cl-xml-vocabularies/fn:find-uri-scheme-handler '("http" "https")))
-            (doc (format nil "<!DOCTYPE r SYSTEM 'file://~aext.dtd'><r>&e;</r>" outside)))
+            (doc (format nil "<!DOCTYPE r SYSTEM '~aext.dtd'><r>&e;</r>" (cl-xml-vocabularies/fn::path-to-file-uri outside))))
        (setf (fdefinition fetch)
              (lambda (uri)
                (cl-xml-vocabularies/fn:make-resource
@@ -81979,7 +82278,7 @@ y
            (n 0))
        (flet ((put (trust target version)
                 (let ((cl-xml-vocabularies/dom:*trust-expath-file* trust))
-                  (list (trust-cell (lambda () (xq:evaluate-xquery (format nil "fn:put(<a/>, 'file://~a')" target)
+                  (list (trust-cell (lambda () (xq:evaluate-xquery (format nil "fn:put(<a/>, '~a')" (cl-xml-vocabularies/fn::path-to-file-uri target))
                                                                    :language-version version)))
                         (and (probe-file target) :written))))
               (fresh (dir) (format nil "~aput-~d.xml" dir (incf n))))
@@ -82024,7 +82323,7 @@ y
    refuses: (:code \"FODC0016\"), or \"false\" for the availability
    functions, whose question is whether the read would succeed."
   (flet ((xq (text version) (xq:evaluate-xquery text :language-version version))
-         (furi (path) (concatenate 'string "file://" path)))
+         (furi (path) (cl-xml-vocabularies/fn::path-to-file-uri path)))
     (let ((refused '(:code "FODC0016")))
       (list
        (list "fn:doc (file: URI)" refused
@@ -82129,8 +82428,8 @@ y
                            (cl-xml-vocabularies/dom:string-value
                             (cl-xml-vocabularies/xslt:transform
                              (cl-xml-vocabularies/dom:parse-xml
-                              (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template name='xsl:initial-template'><o><xsl:value-of select=\"document('file://~a')\"/></o></xsl:template></xsl:stylesheet>"
-                                      (out "d.xml")))
+                              (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template name='xsl:initial-template'><o><xsl:value-of select=\"document('~a')\"/></o></xsl:template></xsl:stylesheet>"
+                                      (cl-xml-vocabularies/fn::path-to-file-uri (out "d.xml"))))
                              nil :initial-template "Q{http://www.w3.org/1999/XSL/Transform}initial-template"
                                  :finish :document
                                  :document-resolver (lambda (uri) (declare (ignore uri))
@@ -82147,8 +82446,8 @@ y
               (under nil (lambda ()
                            (let ((out (cl-xml-vocabularies/xslt:transform-to-string
                                        (cl-xml-vocabularies/dom:parse-xml
-                                        (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template name='main'><o><xsl:value-of select=\"doc('file://~a'), doc('file://~:*~a') is document('file://~:*~a'), doc-available('file://~:*~a')\"/></o></xsl:template></xsl:stylesheet>"
-                                                (out "d.xml")))
+                                        (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:template name='main'><o><xsl:value-of select=\"doc('~a'), doc('~:*~a') is document('~:*~a'), doc-available('~:*~a')\"/></o></xsl:template></xsl:stylesheet>"
+                                                (cl-xml-vocabularies/fn::path-to-file-uri (out "d.xml"))))
                                        nil :initial-template "main"
                                            :document-resolver (lambda (uri) (declare (ignore uri))
                                                                 (cl-xml-vocabularies/dom:parse-xml "<r>resolved</r>")))))
@@ -82165,23 +82464,24 @@ y
                                                        version :deliver t)))
                         (loop for target in targets
                               collect (let ((file (if (eql 0 (search "zip:" target))
-                                                      (subseq target 11 (search "!/" target))
-                                                      (subseq target 7))))
+                                                      ;; zip:FILE-URI!/entry, and FILE-URI, read by the rule's inverse
+                                                      (cl-xml-vocabularies/fn::parse-file-uri (subseq target 4 (search "!/" target)))
+                                                      (cl-xml-vocabularies/fn::parse-file-uri target))))
                                         (and (probe-file file) :written))))))
            (let ((tag (string-downcase (symbol-name version))))
              (check (format nil "internal record of 2026-11-09 S5 delivery ~a: the guard must refuse a result file untrusted (NIL), FODC0016, nothing written" version)
-                    '((:code "FODC0016") (nil)) (deliver nil (format nil "file://~ares-nil-~a.xml" outside tag)) :test #'equal)
+                    '((:code "FODC0016") (nil)) (deliver nil (cl-xml-vocabularies/fn::path-to-file-uri (format nil "~ares-nil-~a.xml" outside tag))) :test #'equal)
              (check (format nil "internal record of 2026-11-09 S5 delivery ~a: the guard must refuse a result file outside the root, FODC0016, nothing written" version)
-                    '((:code "FODC0016") (nil)) (deliver inside (format nil "file://~ares-out-~a.xml" outside tag)) :test #'equal)
+                    '((:code "FODC0016") (nil)) (deliver inside (cl-xml-vocabularies/fn::path-to-file-uri (format nil "~ares-out-~a.xml" outside tag))) :test #'equal)
              (check (format nil "internal record of 2026-11-09 S5 delivery ~a: the guard must refuse a zip part outside the root, FODC0016, nothing written" version)
-                    '((:code "FODC0016") (nil)) (deliver inside (format nil "zip:file://~ares-~a.zip!/p.xml" outside tag)) :test #'equal)
+                    '((:code "FODC0016") (nil)) (deliver inside (format nil "zip:~ares-~a.zip!/p.xml" (cl-xml-vocabularies/fn::path-to-file-uri outside) tag)) :test #'equal)
              (check (format nil "internal record of 2026-11-09 S5 delivery ~a: a refused result leaves its sibling inside the root unwritten too" version)
                     '((:code "FODC0016") (nil nil))
-                    (deliver inside (format nil "file://~ares-sib-~a.xml" inside tag) (format nil "file://~ares-sib-~a.xml" outside tag))
+                    (deliver inside (cl-xml-vocabularies/fn::path-to-file-uri (format nil "~ares-sib-~a.xml" inside tag)) (cl-xml-vocabularies/fn::path-to-file-uri (format nil "~ares-sib-~a.xml" outside tag)))
                     :test #'equal)
              (check (format nil "internal record of 2026-11-09 S5 delivery ~a: a result file and a zip part inside the root are written" version)
                     '("" (:written :written))
-                    (deliver inside (format nil "file://~ares-in-~a.xml" inside tag) (format nil "zip:file://~ares-in-~a.zip!/p.xml" inside tag))
+                    (deliver inside (cl-xml-vocabularies/fn::path-to-file-uri (format nil "~ares-in-~a.xml" inside tag)) (format nil "zip:~ares-in-~a.zip!/p.xml" (cl-xml-vocabularies/fn::path-to-file-uri inside) tag))
                     :test #'equal))))
        ;; the network: a root admits none (the transport stubbed)
        (handler-bind ((warning #'muffle-warning))
@@ -82231,7 +82531,7 @@ y
   (format t "~%--- internal record of 2026-11-09 S6: the 4.0 trusted option ---~%")
   (call-with-trust-fixture
    (lambda (inside outside)
-     (labels ((furi (path) (concatenate 'string "file://" path))
+     (labels ((furi (path) (cl-xml-vocabularies/fn::path-to-file-uri path))
               (xq-lit (text)
                 ;; TEXT as an XQuery string literal: \" doubled, & escaped
                 (with-output-to-string (o)
@@ -82372,7 +82672,7 @@ y
    and filelink.xml / filelink.ttl (links to OUTSIDE's files); OUTSIDE holds
    evil.rules and evil.xml, copies of the shipped sv collation rules and de
    RBNF data, planted where a lang must not lead. Removed afterwards."
-  (let* ((root (format nil "/tmp/cxvp161~(~36r~)/" (random (expt 36 8) (load-time-value (make-random-state t)))))
+  (let* ((root (format nil "~acxvp161~(~36r~)/" (namestring (uiop:temporary-directory)) (random (expt 36 8) (load-time-value (make-random-state t)))))
          (in (concatenate 'string root "inside/"))
          (out (concatenate 'string root "outside/")))
     (flet ((spit (path text)
@@ -82439,12 +82739,12 @@ y
                              (error () nil)))
                (check (format nil "internal record of 2026-11-09 S2 76: XLink's %LINKBASE-TRUSTED-P reads the root as TRUST-ADMITS-PATH-P, ~a, root ~:[missing~;inside~]" name (string= trust in))
                       want (and (funcall (find-symbol "%LINKBASE-TRUSTED-P" "CL-XML-VOCABULARIES/XLINK")
-                                         (concatenate 'string "file://" path) trust)
+                                         (cl-xml-vocabularies/fn::path-to-file-uri path) trust)
                                 t))))))
        ;; through the doors
        (flet ((linkbase (path trust)
                 (let ((doc (cl-xml-vocabularies/dom:parse-xml
-                            (format nil "<doc xmlns:xlink='http://www.w3.org/1999/xlink'><a xlink:href='file://~a' xlink:arcrole='http://www.w3.org/1999/xlink/properties/linkbase'/></doc>" path))))
+                            (format nil "<doc xmlns:xlink='http://www.w3.org/1999/xlink'><a xlink:href='~a' xlink:arcrole='http://www.w3.org/1999/xlink/properties/linkbase'/></doc>" (cl-xml-vocabularies/fn::path-to-file-uri path)))))
                   (mapcar (find-symbol "LINKBASE-LOAD-STATUS" "CL-XML-VOCABULARIES/XLINK")
                           (uiop:symbol-call "CL-XML-VOCABULARIES/XLINK" "LOAD-LINKBASES" doc :trust trust)))))
          (dolist (escape '("dotdot" "dirlink" "filelink" "outside"))
@@ -82495,7 +82795,7 @@ y
               (entry (trusted) (case trusted (:absent "") (:false ", 'trusted': false()") (:true ", 'trusted': true()")))
               (run (query version) (trust-cell (lambda () (xq:evaluate-xquery query :language-version version)))))
        (let* ((home (or (uiop:getenv "HOME") ""))
-              (fn-text (format nil "function() { doc('file://~ad.xml')/r/string() }" in))
+              (fn-text (format nil "function() { doc('~ad.xml')/r/string() }" (cl-xml-vocabularies/fn::path-to-file-uri in)))
               (module (concatenate 'string in "mv.xq"))
               (shapes
                 (list (list "the raw principal sequence"
@@ -82514,8 +82814,8 @@ y
                             (lambda (tr) (format nil "transform(map{'stylesheet-text': ~a, 'delivery-format': 'raw', 'post-process': function($k, $v) { $v() }~a})?output"
                                                  (xq-lit (sheet (format nil "<xsl:sequence select=\"~a\"/>" fn-text))) tr)))
                       (list "a loaded module's variable"
-                            (lambda (tr) (format nil "load-xquery-module('urn:p161-mv', map{'location-hints': 'file://~a'~a})?variables?*()"
-                                                 module tr))))))
+                            (lambda (tr) (format nil "load-xquery-module('urn:p161-mv', map{'location-hints': '~a'~a})?variables?*()"
+                                                 (cl-xml-vocabularies/fn::path-to-file-uri module) tr))))))
          (with-open-file (o module :direction :output :if-exists :supersede)
            (format o "module namespace n = 'urn:p161-mv'; declare variable $n:g := ~a;" fn-text))
          ;; 77a's environment half, REVERSED by decision of 2026-11-15 (internal record of 2026-11-15):
@@ -82526,15 +82826,15 @@ y
                             :4.0)
                 :test #'equal)
          (check "internal record of 2026-11-15 519 (was internal record of 2026-11-09 77a): an untrusted loaded module (4.0, trusted false) sees no environment variable"
-                "true" (run (format nil "let $m := load-xquery-module('urn:p161-env', map{'location-hints': 'file://~aenv.xq', 'trusted': false()}) return empty($m?variables?*)"
-                                    (progn (with-open-file (o (concatenate 'string in "env.xq") :direction :output :if-exists :supersede)
+                "true" (run (format nil "let $m := load-xquery-module('urn:p161-env', map{'location-hints': '~aenv.xq', 'trusted': false()}) return empty($m?variables?*)"
+                                    (cl-xml-vocabularies/fn::path-to-file-uri (progn (with-open-file (o (concatenate 'string in "env.xq") :direction :output :if-exists :supersede)
                                              (write-string "module namespace n = 'urn:p161-env'; declare variable $n:v := environment-variable('HOME');" o))
-                                           in))
+                                           in)))
                             :4.0)
                 :test #'equal)
          (check "internal record of 2026-11-15 519: a trusted loaded module (4.0, trusted true) reads the caller's environment variable"
-                "true" (run (format nil "let $m := load-xquery-module('urn:p161-env', map{'location-hints': 'file://~aenv.xq', 'trusted': true()}) return $m?variables?* eq ~a"
-                                    in (xq-lit home))
+                "true" (run (format nil "let $m := load-xquery-module('urn:p161-env', map{'location-hints': '~aenv.xq', 'trusted': true()}) return $m?variables?* eq ~a"
+                                    (cl-xml-vocabularies/fn::path-to-file-uri in) (xq-lit home))
                             :4.0)
                 :test #'equal)
          ;; 77b: what untrusted code hands back is marked
@@ -82578,7 +82878,7 @@ y
                   (trust-cell (lambda ()
                                 (let ((ds (uiop:symbol-call "CL-XML-VOCABULARIES/RDF" "MAKE-DATASET")))
                                   (uiop:symbol-call "CL-XML-VOCABULARIES/SPARQL" "EVALUATE-SPARQL"
-                                                    (format nil "LOAD ~a<file://~a>" silent iri) :dataset ds)
+                                                    (format nil "LOAD ~a<~a>" silent (cl-xml-vocabularies/fn::path-to-file-uri iri)) :dataset ds)
                                   (format nil "~{~a~}" (objects (uiop:symbol-call "CL-XML-VOCABULARIES/SPARQL" "EVALUATE-SPARQL"
                                                                                   "SELECT ?o WHERE { ?s ?p ?o }" :dataset ds)))))))))
        (let ((refused '(:code "FODC0016"))
@@ -82592,19 +82892,19 @@ y
              (dolist (trust (list nil in))
                (let ((tag (if trust "outside the root" "under NIL")))
                  (check (format nil "internal record of 2026-11-09 S2 78: the guard must refuse SPARQL FROM <file:…> ~a, ~a, FODC0016" name tag)
-                        refused (from (concatenate 'string "file://" path) trust) :test #'equal)
+                        refused (from (cl-xml-vocabularies/fn::path-to-file-uri path) trust) :test #'equal)
                  (check (format nil "internal record of 2026-11-09 S2 78: the guard must refuse SPARQL FROM </path> ~a, ~a, FODC0016" name tag)
                         refused (from path trust) :test #'equal)
                  (check (format nil "internal record of 2026-11-09 S2 78: the guard must refuse SPARQL LOAD ~a, ~a, FODC0016" name tag)
                         refused (load* path trust) :test #'equal)))))
          (let ((inside (concatenate 'string in "d.ttl")))
            (check "internal record of 2026-11-09 S2 78: the guard must refuse SPARQL FROM inside the root under NIL, FODC0016"
-                  refused (from (concatenate 'string "file://" inside) nil) :test #'equal)
+                  refused (from (cl-xml-vocabularies/fn::path-to-file-uri inside) nil) :test #'equal)
            (check "internal record of 2026-11-09 S2 78: SPARQL FROM inside the root answers" "inside"
-                  (from (concatenate 'string "file://" inside) in) :test #'equal)
+                  (from (cl-xml-vocabularies/fn::path-to-file-uri inside) in) :test #'equal)
            (check "internal record of 2026-11-09 S2 78: SPARQL LOAD inside the root answers" "inside" (load* inside in) :test #'equal)
            (check "internal record of 2026-11-09 S2 78: SPARQL FROM under T answers outside (the default)" "outside"
-                  (from (concatenate 'string "file://" out "d.ttl") t) :test #'equal)
+                  (from (cl-xml-vocabularies/fn::path-to-file-uri (concatenate 'string out "d.ttl")) t) :test #'equal)
            (check "internal record of 2026-11-09 S2 78: SPARQL LOAD SILENT of a refused file loads nothing" ""
                   (load* (concatenate 'string out "d.ttl") in "SILENT ") :test #'equal)))))))
 
@@ -82678,8 +82978,8 @@ y
                  (lambda ()
                    (plan-0147-xslt
                     (if function
-                        (format nil "<xsl:variable name='f' as='function(*)'><xsl:evaluate xpath=\"'function() { doc(&quot;file://~a&quot;)/r/string() }'\"~a/></xsl:variable><xsl:value-of select='$f()'/>" path attr)
-                        (format nil "<xsl:evaluate xpath=\"'doc(&quot;file://~a&quot;)/r/string()'\"~a/>" path attr))
+                        (format nil "<xsl:variable name='f' as='function(*)'><xsl:evaluate xpath=\"'function() { doc(&quot;~a&quot;)/r/string() }'\"~a/></xsl:variable><xsl:value-of select='$f()'/>" (cl-xml-vocabularies/fn::path-to-file-uri path) attr)
+                        (format nil "<xsl:evaluate xpath=\"'doc(&quot;~a&quot;)/r/string()'\"~a/>" (cl-xml-vocabularies/fn::path-to-file-uri path) attr))
                     version))))))
        (let ((refused '(:code "FODC0016"))
              (inside (concatenate 'string in "d.xml"))
@@ -82817,7 +83117,7 @@ y
                  (error (e)
                    (or (cl-ppcre:scan-to-strings "[A-Z]{4}[0-9]{4}" (princ-to-string e))
                        "uncoded"))))))
-      (let ((uri (format nil "file://~a" (namestring file))))
+      (let ((uri (cl-xml-vocabularies/fn::path-to-file-uri (namestring file))))
         (loop for (door host expr v40 v31) in
               `(("codepoints-to-string" :xpath "string-to-codepoints(codepoints-to-string(1))" "1" "FOCH0001")
                 ("char" :xpath "string-to-codepoints(char(11))" "11" "XPST0017")
@@ -83218,7 +83518,7 @@ y
   ;; across a CYCLE of imports (XQ::LIBRARY-RECORD-BASES), as QT4
   ;; recordTypeDecl-140, -141 and -142 have it: two libraries that import
   ;; each other, each extending a record type of the other
-  (let* ((dir (format nil "/tmp/cxvp330~(~36r~)/" (random (expt 36 8) (load-time-value (make-random-state t)))))
+  (let* ((dir (format nil "~acxvp330~(~36r~)/" (namestring (uiop:temporary-directory)) (random (expt 36 8) (load-time-value (make-random-state t)))))
          (files '()))
     (flet ((library (name text)
              (let ((file (concatenate 'string dir name)))
@@ -83226,11 +83526,11 @@ y
                (with-open-file (o file :direction :output :if-exists :supersede)
                  (write-string text o))
                (push file files)
-               (format nil "file://~a" file))))
-      (let* ((u5 (concatenate 'string "file://" dir "m5.xq"))
-             (u6 (concatenate 'string "file://" dir "m6.xq"))
-             (u7 (concatenate 'string "file://" dir "m7.xq"))
-             (u8 (concatenate 'string "file://" dir "m8.xq")))
+               (cl-xml-vocabularies/fn::path-to-file-uri file))))
+      (let* ((u5 (cl-xml-vocabularies/fn::path-to-file-uri (concatenate 'string dir "m5.xq")))
+             (u6 (cl-xml-vocabularies/fn::path-to-file-uri (concatenate 'string dir "m6.xq")))
+             (u7 (cl-xml-vocabularies/fn::path-to-file-uri (concatenate 'string dir "m7.xq")))
+             (u8 (cl-xml-vocabularies/fn::path-to-file-uri (concatenate 'string dir "m8.xq"))))
         (library "m5.xq" (format nil "module namespace lib5 = 'urn:p330:5'; import module namespace lib6 = 'urn:p330:6' at '~a'; declare record lib5:a (x); declare record lib5:d extends lib6:c (w);" u6))
         (library "m6.xq" (format nil "module namespace lib6 = 'urn:p330:6'; import module namespace lib5 = 'urn:p330:5' at '~a'; declare record lib6:b extends lib5:a (y); declare record lib6:c extends lib6:b (z);" u5))
         (library "m7.xq" (format nil "module namespace lib7 = 'urn:p330:7'; import module namespace lib8 = 'urn:p330:8' at '~a'; declare record lib7:a extends lib8:b (x);" u8))
@@ -83264,7 +83564,7 @@ y
    answered otherwise: no default (XPTY0004), the constraint and the
    %fixed field unasked, and every `extends' XPST0003 as not built."
   (format t "~%--- internal record of 2026-11-17: an imported labeled record type kept whole ---~%")
-  (let* ((dir (format nil "/tmp/cxvp350~(~36r~)/" (random (expt 36 8) (load-time-value (make-random-state t)))))
+  (let* ((dir (format nil "~acxvp350~(~36r~)/" (namestring (uiop:temporary-directory)) (random (expt 36 8) (load-time-value (make-random-state t)))))
          (files '()))
     (flet ((library (name text)
              (let ((file (concatenate 'string dir name)))
@@ -83272,9 +83572,9 @@ y
                (with-open-file (o file :direction :output :if-exists :supersede)
                  (write-string text o))
                (push file files))))
-      (let* ((ua (concatenate 'string "file://" dir "a.xq"))
-             (u1 (concatenate 'string "file://" dir "c1.xq"))
-             (u2 (concatenate 'string "file://" dir "c2.xq"))
+      (let* ((ua (cl-xml-vocabularies/fn::path-to-file-uri (concatenate 'string dir "a.xq")))
+             (u1 (cl-xml-vocabularies/fn::path-to-file-uri (concatenate 'string dir "c1.xq")))
+             (u2 (cl-xml-vocabularies/fn::path-to-file-uri (concatenate 'string dir "c2.xq")))
              (imp (format nil "import module namespace a = 'urn:p350:a' at '~a'; " ua)))
         (library "a.xq" "module namespace a = 'urn:p350:a';
           declare record a:point3d(x as xs:double, y as xs:double, z as xs:double := 0);
@@ -83346,14 +83646,14 @@ y
    (FN:XPATH-FUNCTION-ITEM-SCOPE, EVAL::INSTALLED-RECORD-TYPES-SCOPE). At
    92d3b7e6 it found the importer's copy bare."
   (format t "~%--- internal record of 2026-11-18: a library's relative location hint; an escaped function item ---~%")
-  (let* ((dir (format nil "/tmp/cxvp358~(~36r~)/" (random (expt 36 8) (load-time-value (make-random-state t)))))
+  (let* ((dir (format nil "~acxvp358~(~36r~)/" (namestring (uiop:temporary-directory)) (random (expt 36 8) (load-time-value (make-random-state t)))))
          (base (concatenate 'string dir "q/")))
     (flet ((library (name text)
              (let ((file (concatenate 'string dir name)))
                (ensure-directories-exist file)
                (with-open-file (o file :direction :output :if-exists :supersede)
                  (write-string text o))))
-           (at (rel) (concatenate 'string "file://" dir rel))
+           (at (rel) (cl-xml-vocabularies/fn::path-to-file-uri (concatenate 'string dir rel)))
            (later (value query)
              ;; QUERY of a later query, VALUE its $r
              (xq:evaluate-xquery (concatenate 'string "declare variable $r external; " query)
@@ -83483,7 +83783,7 @@ y
    every item keeps the generation it was made under, 3.1 included, so
    that control refuses as the 3.1 host's does."
   (format t "~%--- internal record of 2026-11-18: an escaped function item keeps its generation ---~%")
-  (let ((dir (format nil "/tmp/cxvp362~(~36r~)/" (random (expt 36 8) (load-time-value (make-random-state t))))))
+  (let ((dir (format nil "~acxvp362~(~36r~)/" (namestring (uiop:temporary-directory)) (random (expt 36 8) (load-time-value (make-random-state t))))))
     (flet ((later (value query)
              ;; QUERY of a later query under 4.0, VALUE its $r
              (xq:evaluate-xquery (concatenate 'string "declare variable $r external; " query)
@@ -83498,7 +83798,7 @@ y
             declare record a:point3d(x as xs:double, y as xs:double, z as xs:double := 0);
             declare function a:as-point($m) as a:point3d { $m };" o)))
       (unwind-protect
-           (let ((imp-a (format nil "import module namespace a = 'urn:p362:a' at 'file://~aa.xq'; " dir)))
+           (let ((imp-a (format nil "import module namespace a = 'urn:p362:a' at '~aa.xq'; " (cl-xml-vocabularies/fn::path-to-file-uri dir))))
              (flet ((escaped (text version host args then)
                       ;; TEXT (read under VERSION; NIL, the reader's default)
                       ;; returns a function item, called by the host under
@@ -83574,14 +83874,14 @@ y
                    '(:ncname :name :id :idref :idrefs :entity :entities :nmtoken :nmtokens
                      :normalizedstring :datetimestamp :notation :anysimpletype :anytype))
            :test #'equal))
-  (let* ((dir (format nil "/tmp/cxvp363~(~36r~)/" (random (expt 36 8) (load-time-value (make-random-state t)))))
+  (let* ((dir (format nil "~acxvp363~(~36r~)/" (namestring (uiop:temporary-directory)) (random (expt 36 8) (load-time-value (make-random-state t)))))
          (base (concatenate 'string dir "q/")))
     (flet ((library (name text)
              (let ((file (concatenate 'string dir name)))
                (ensure-directories-exist file)
                (with-open-file (o file :direction :output :if-exists :supersede)
                  (write-string text o))))
-           (at (rel) (concatenate 'string "file://" dir rel)))
+           (at (rel) (cl-xml-vocabularies/fn::path-to-file-uri (concatenate 'string dir rel))))
       (flet ((rel (where)
                (library (concatenate 'string where "rel.xq")
                         (format nil "module namespace rel = 'urn:p363:rel'; declare function rel:g() { '~a' };" where))))
@@ -83647,9 +83947,9 @@ y
    4.0 (FOQM0005 when it cannot be) and matched under 3.1.
    fn:unparsed-binary under untrusted code is FODC0016, not FOUT1170."
   (format t "~%--- internal record of 2026-11-15: fn:load-xquery-module's trust door and conversions (decision of 2026-11-10) ---~%")
-  (let* ((dir (format nil "/tmp/cxvp316~(~36r~)/" (random (expt 36 8) (load-time-value (make-random-state t)))))
+  (let* ((dir (format nil "~acxvp316~(~36r~)/" (namestring (uiop:temporary-directory)) (random (expt 36 8) (load-time-value (make-random-state t)))))
          (file (concatenate 'string dir "d.xml"))
-         (doc (format nil "doc('file://~a')/r/string()" file)))
+         (doc (format nil "doc('~a')/r/string()" (cl-xml-vocabularies/fn::path-to-file-uri file))))
     (ensure-directories-exist file)
     (with-open-file (o file :direction :output :if-exists :supersede)
       (write-string "<r>inside</r>" o))
@@ -83667,31 +83967,31 @@ y
                   :test #'equal)
            (check "internal record of 2026-11-15 H1a: a doc#1 the trusted caller supplies as an external variable reads inside the module (QT4 532)"
                   "inside" (run (format nil "~a~a()"
-                                        (module (format nil "declare variable $x:d external; declare function x:f() { $x:d(\"file://~a\")/r/string() };" file)
+                                        (module (format nil "declare variable $x:d external; declare function x:f() { $x:d(\"~a\")/r/string() };" (cl-xml-vocabularies/fn::path-to-file-uri file))
                                                 ", 'variables': map{QName('urn:p316', 'd'): doc#1}")
                                         (f 0)))
                   :test #'equal)
            ;; …but what the untrusted code hands to it does not
            (check "internal record of 2026-11-15 H1a: the module's own doc#1, passed to the trusted callback, is refused (QT4 573)"
                   '(:code "FODC0016")
-                  (run (format nil "~a~a(function($d) { $d('file://~a')/r/string() })"
-                               (module "declare function x:f($c) { $c(doc#1) };") (f 1) file))
+                  (run (format nil "~a~a(function($d) { $d('~a')/r/string() })"
+                               (module "declare function x:f($c) { $c(doc#1) };") (f 1) (cl-xml-vocabularies/fn::path-to-file-uri file)))
                   :test #'equal)
            ;; H1 (b): what the untrusted module's function returns is untrusted
            (check "internal record of 2026-11-15 H1b: an inline function the untrusted module returns is refused when the caller invokes it (QT4 522)"
                   '(:code "FODC0016")
-                  (run (format nil "~a~a()('file://~a')"
-                               (module "declare function x:f() { function($u) { doc($u)/r/string() } };") (f 0) file))
+                  (run (format nil "~a~a()('~a')"
+                               (module "declare function x:f() { function($u) { doc($u)/r/string() } };") (f 0) (cl-xml-vocabularies/fn::path-to-file-uri file)))
                   :test #'equal)
            (check "internal record of 2026-11-15 H1b: a doc(?) the untrusted module returns is refused (QT4 534)"
                   '(:code "FODC0016")
-                  (run (format nil "~a~a()('file://~a')/r/string()"
-                               (module "declare function x:f() { doc(?) };") (f 0) file))
+                  (run (format nil "~a~a()('~a')/r/string()"
+                               (module "declare function x:f() { doc(?) };") (f 0) (cl-xml-vocabularies/fn::path-to-file-uri file)))
                   :test #'equal)
            (check "internal record of 2026-11-15 H1b: trusted true(): the returned doc(?) runs at the caller's trust"
                   "inside"
-                  (run (format nil "~a~a()('file://~a')/r/string()"
-                               (module "declare function x:f() { doc(?) };" ", 'trusted': true()") (f 0) file))
+                  (run (format nil "~a~a()('~a')/r/string()"
+                               (module "declare function x:f() { doc(?) };" ", 'trusted': true()") (f 0) (cl-xml-vocabularies/fn::path-to-file-uri file)))
                   :test #'equal)
            ;; H2: the option parameter conventions
            (check "internal record of 2026-11-15 H2: 'trusted': () is XPTY0004, not absence (QT4 523)"
@@ -83735,15 +84035,15 @@ y
                   (let ((lib (concatenate 'string dir "v.xq")))
                     (with-open-file (o lib :direction :output :if-exists :supersede)
                       (write-string "module namespace x = 'urn:p316v'; declare variable $x:v as xs:double external;" o))
-                    (run (format nil "load-xquery-module('urn:p316v', map{'location-hints': 'file://~a', 'variables': map{QName('urn:p316v', 'v'): 1}})?variables?*"
-                                 lib)
+                    (run (format nil "load-xquery-module('urn:p316v', map{'location-hints': '~a', 'variables': map{QName('urn:p316v', 'v'): 1}})?variables?*"
+                                 (cl-xml-vocabularies/fn::path-to-file-uri lib))
                          :3.1))
                   :test #'equal)
            ;; unparsed-binary's refusal is the door's
            (check "internal record of 2026-11-15: fn:unparsed-binary in untrusted module code is FODC0016, not FOUT1170 (QT4 600)"
                   '(:code "FODC0016")
                   (run (format nil "~a~a()"
-                               (module (format nil "declare function x:f() { string(unparsed-binary(\"file://~a\")) };" file))
+                               (module (format nil "declare function x:f() { string(unparsed-binary(\"~a\")) };" (cl-xml-vocabularies/fn::path-to-file-uri file)))
                                (f 0)))
                   :test #'equal))
       (uiop:delete-directory-tree (pathname dir) :validate t :if-does-not-exist :ignore))))
@@ -83760,9 +84060,9 @@ y
    has the module's focus; a record type two loads declare is two types,
    one a library declares and a query imports is one."
   (format t "~%--- internal record of 2026-11-15: the cache by trust, no environment, five module gaps (decisions 518-520) ---~%")
-  (let* ((dir (format nil "/tmp/cxvp324~(~36r~)/" (random (expt 36 8) (load-time-value (make-random-state t)))))
+  (let* ((dir (format nil "~acxvp324~(~36r~)/" (namestring (uiop:temporary-directory)) (random (expt 36 8) (load-time-value (make-random-state t)))))
          (file (concatenate 'string dir "d.xml"))
-         (doc (format nil "doc(\"file://~a\")/r/string()" file)))
+         (doc (format nil "doc(\"~a\")/r/string()" (cl-xml-vocabularies/fn::path-to-file-uri file))))
     (ensure-directories-exist (concatenate 'string dir "mod/"))
     (with-open-file (o file :direction :output :if-exists :supersede)
       (write-string "<r>inside</r>" o))
@@ -83794,7 +84094,7 @@ y
                                    doc (module "declare function x:call($c) { $c() };") (f "call" 1) doc))
                       :test #'equal)
                (check "internal record of 2026-11-15 518: within one trust doc($u) is doc($u)"
-                      "true" (run (format nil "doc('file://~a') is doc('file://~a')" file file)) :test #'equal)
+                      "true" (run (format nil "doc('~a') is doc('~a')" (cl-xml-vocabularies/fn::path-to-file-uri file) (cl-xml-vocabularies/fn::path-to-file-uri file))) :test #'equal)
                ;; 519: no environment under untrusted code
                (check "internal record of 2026-11-15 519: environment-variable() in untrusted code is empty (QT4 524)"
                       "true" (run (format nil "empty(~a~a('HOME'))"
@@ -83811,13 +84111,13 @@ y
                ;; 520: a file module's own static base
                (check "internal record of 2026-11-15 520: a file module's relative doc() resolves against the file (QT4 552)"
                       "inside"
-                      (run (format nil "load-xquery-module('urn:p324b', map{'location-hints': 'file://~a', 'trusted': true()})?functions?(QName('urn:p324b', 'f'))?0()"
-                                   base-module))
+                      (run (format nil "load-xquery-module('urn:p324b', map{'location-hints': '~a', 'trusted': true()})?functions?(QName('urn:p324b', 'f'))?0()"
+                                   (cl-xml-vocabularies/fn::path-to-file-uri base-module)))
                       :test #'equal)
                (check "internal record of 2026-11-15 520: a file module's static-base-uri() is the file"
                       "true"
-                      (run (format nil "ends-with(load-xquery-module('urn:p324b', map{'location-hints': 'file://~a', 'trusted': true()})?functions?(QName('urn:p324b', 'base'))?0(), 'mod/base.xq')"
-                                   base-module))
+                      (run (format nil "ends-with(load-xquery-module('urn:p324b', map{'location-hints': '~a', 'trusted': true()})?functions?(QName('urn:p324b', 'base'))?0(), 'mod/base.xq')"
+                                   (cl-xml-vocabularies/fn::path-to-file-uri base-module)))
                       :test #'equal)
                ;; 520: untrusted import module through the host's module locations
                (let ((xq::*module-locations* (list (list "urn:p324l" (pathname leaf))
@@ -83859,8 +84159,8 @@ y
                       :test #'equal)
                (check "internal record of 2026-11-15 520: a record type a library declares and a query imports is one type"
                       "true"
-                      (run (format nil "import module namespace r = 'urn:p324r' at 'file://~a'; r:is(r:p(1)) and (r:p(1) instance of r:p)"
-                                   records))
+                      (run (format nil "import module namespace r = 'urn:p324r' at '~a'; r:is(r:p(1)) and (r:p(1) instance of r:p)"
+                                   (cl-xml-vocabularies/fn::path-to-file-uri records)))
                       :test #'equal))
           (uiop:delete-directory-tree (pathname dir) :validate t :if-does-not-exist :ignore))))))
 
@@ -83936,8 +84236,8 @@ y
       (check "internal record of 2026-11-15 xsl:evaluate: a raw U+0001 in a run-time target under the 1.0 binding is XTDE3160"
              "XTDE3160"
              (let ((cl-xml-vocabularies/xslt::*dynamic-evaluation-enabled* t))
-               (run (format nil "string-to-codepoints(string(transform(map{'stylesheet-text': '<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template name=\"xsl:initial-template\"><xsl:evaluate xpath=\"string(doc(''file://~a''))\"/></xsl:template></xsl:stylesheet>', 'initial-template': QName('http://www.w3.org/1999/XSL/Transform', 'initial-template'), 'delivery-format': 'raw', 'trusted': true()})?output))"
-                            (namestring doc))
+               (run (format nil "string-to-codepoints(string(transform(map{'stylesheet-text': '<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template name=\"xsl:initial-template\"><xsl:evaluate xpath=\"string(doc(''~a''))\"/></xsl:template></xsl:stylesheet>', 'initial-template': QName('http://www.w3.org/1999/XSL/Transform', 'initial-template'), 'delivery-format': 'raw', 'trusted': true()})?output))"
+                            (cl-xml-vocabularies/fn::path-to-file-uri (namestring doc)))
                     :xpath :4.0 "1.0"))
              :test #'equal))
     (loop for (cp v40) in '((#xFDD0 "64976") (#xFDEF "65007") (#x1FFFE "131070") (#xFFFF "65533") (0 "65533"))
@@ -84921,14 +85221,14 @@ y
    each XUST0001 below answered. Loads xquery-update: a
    qt4-extension-pins pin."
   (format t "~%--- internal record of 2026-11-18: an updating flag; a library's updating functions ---~%")
-  (let ((dir (format nil "/tmp/cxvp362u~(~36r~)/" (random (expt 36 8) (load-time-value (make-random-state t))))))
+  (let ((dir (format nil "~acxvp362u~(~36r~)/" (namestring (uiop:temporary-directory)) (random (expt 36 8) (load-time-value (make-random-state t))))))
     (flet ((library (name text)
              (let ((file (concatenate 'string dir name)))
                (ensure-directories-exist file)
                (with-open-file (o file :direction :output :if-exists :supersede)
                  (write-string text o))))
            (imp (prefix uri name)
-             (format nil "import module namespace ~a = '~a' at 'file://~a~a'; " prefix uri dir name)))
+             (format nil "import module namespace ~a = '~a' at '~a~a'; " prefix uri (cl-xml-vocabularies/fn::path-to-file-uri dir) name)))
       (library "u4.xq" "xquery version '4.0'; module namespace lib = 'urn:p362:u4';
         declare %updating function lib:upd($n) { delete node $n };")
       (library "u3.xq" "xquery version '3.1'; module namespace lib = 'urn:p362:u3';
@@ -85404,7 +85704,7 @@ y
                  (got (let ((cl-xml-vocabularies/dom:*trust-expath-file* (namestring dir)))
                         (let ((r (xquf-u2-outcome
                                   (concatenate 'string ser
-                                               (format nil query (concatenate 'string "file://" (namestring path)) params)))))
+                                               (format nil query (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)) params)))))
                           (if (consp r)
                               (answer r)
                               (and (probe-file path) (answer (uiop:read-file-string path))))))))
@@ -85449,7 +85749,7 @@ y
              (code (e) (let ((s (princ-to-string e)))
                          (or (cl-ppcre:scan-to-strings "(XU|FO|SE)[A-Z]{2}[0-9]{4}|internal record of 2026-11-21 fault" s)
                              (string (type-of e)))))
-             (uri (name) (format nil "file://~a" (namestring (merge-pathnames name dir))))
+             (uri (name) (cl-xml-vocabularies/fn::path-to-file-uri (namestring (merge-pathnames name dir))))
              (run (query &key fault (trust nil))
                ;; (ERROR-OR-NIL CHANGED-P AFTER)
                (let* ((doc (fresh)) (before (ser doc))
@@ -85604,7 +85904,7 @@ y
       (check "internal record of 2026-12-05 C3b XQDY0027, strict revalidation refusing the updated copy, caught"
              "err:XQDY0027"
              (first (counted (format nil "declare revalidation strict; import schema default element namespace 'urn:p789' at '~a'; try { copy $c := <r><b>1</b></r> modify insert node <q/> into $c return $c } catch * { $err:code }"
-                                     (namestring xsd))))
+                                     (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd)))))
              :test #'equal)
       (let ((doc (fresh)))
         (check "internal record of 2026-12-05 C3c an updating query whose copy modify is refused: XUDY0015, the source unchanged"
@@ -85817,7 +86117,7 @@ y
                                       (first (alexandria:ensure-list
                                               (xq:evaluate-xquery
                                                (format nil "import schema namespace k = 'urn:k' at '~a'; validate strict { document { <k:n xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:nil='true'/> } }"
-                                                       (namestring xsd))))))))
+                                                       (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd)))))))))
                       t)))
       ;; K3: insertInto's position, stated and required
       (multiple-value-bind (value entries)
@@ -85858,7 +86158,7 @@ y
     (ensure-directories-exist xsd)
     (with-open-file (o xsd :direction :output :if-exists :supersede)
       (write-string "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:p480' elementFormDefault='qualified'><xs:element name='r'><xs:complexType><xs:sequence><xs:element name='b' type='xs:integer' maxOccurs='unbounded'/></xs:sequence></xs:complexType></xs:element></xs:schema>" o))
-    (let* ((imp (format nil "import schema default element namespace 'urn:p480' at '~a';" (namestring xsd)))
+    (let* ((imp (format nil "import schema default element namespace 'urn:p480' at '~a';" (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd))))
            ;; r: T its declared type, A xs:anyType; b: I xs:integer, A xs:anyType
            (ann (format nil "~a string-join((/r, /r/b) ! (if (. instance of schema-element(r)) then 'T' else if (. instance of element(*, xs:integer)) then 'I' else 'A'), ',')" imp)))
       (labels ((doc ()
@@ -85911,7 +86211,7 @@ y
           (with-open-file (o m :direction :output :if-exists :supersede)
             (format o "module namespace m = 'urn:p480m'; declare revalidation strict; ~a declare function m:f() { copy $c := <r><b>1</b></r> modify insert node <c/> into $c return $c };" imp))
           (cell "a library module's strict over its copy modify, the main module skip: XQDY0027" '(:error "XQDY0027")
-                (q (format nil "declare revalidation skip; import module namespace m = 'urn:p480m' at '~a'; m:f()" (namestring m)))))))
+                (q (format nil "declare revalidation skip; import module namespace m = 'urn:p480m' at '~a'; m:f()" (cl-xml-vocabularies/fn::path-to-file-uri (namestring m))))))))
     (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore)))
 
 (defun test-plan-0508-receiver-revalidation ()
@@ -85937,7 +86237,7 @@ y
     (ensure-directories-exist xsd)
     (with-open-file (o xsd :direction :output :if-exists :supersede)
       (write-string "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:p508' elementFormDefault='qualified'><xs:element name='r'><xs:complexType><xs:sequence><xs:element name='b' type='xs:integer' maxOccurs='unbounded'/></xs:sequence></xs:complexType></xs:element></xs:schema>" o))
-    (let* ((imp (format nil "import schema default element namespace 'urn:p508' at '~a';" (namestring xsd)))
+    (let* ((imp (format nil "import schema default element namespace 'urn:p508' at '~a';" (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd))))
            (schemas (list (cl-xml-vocabularies/xsd:walk-xsd-pathname xsd))))
       (flet ((pw (name &rest args) (apply (find-symbol name "PUL-WIRE") args)))
         (flet ((captured (mode update)
@@ -86010,7 +86310,7 @@ y
     (ensure-directories-exist xsd)
     (with-open-file (o xsd :direction :output :if-exists :supersede)
       (write-string "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:p522' elementFormDefault='qualified'><xs:element name='r'><xs:complexType><xs:sequence><xs:element name='b' type='xs:integer' maxOccurs='unbounded'/></xs:sequence></xs:complexType></xs:element></xs:schema>" o))
-    (let* ((imp (format nil "import schema default element namespace 'urn:p522' at '~a';" (namestring xsd)))
+    (let* ((imp (format nil "import schema default element namespace 'urn:p522' at '~a';" (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd))))
            (schemas (list (cl-xml-vocabularies/xsd:walk-xsd-pathname xsd))))
       (unless (find-package "PUL-WIRE")
         (load (asdf:system-relative-pathname :cl-xml-vocabularies "tools/pul-wire.lisp")))
@@ -86085,7 +86385,7 @@ y
     (ensure-directories-exist xsd)
     (with-open-file (o xsd :direction :output :if-exists :supersede)
       (write-string "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:p521' elementFormDefault='qualified'><xs:element name='r'><xs:complexType><xs:sequence><xs:element name='b' type='xs:integer' maxOccurs='unbounded'/></xs:sequence></xs:complexType></xs:element></xs:schema>" o))
-    (let* ((imp (format nil "import schema default element namespace 'urn:p521' at '~a';" (namestring xsd)))
+    (let* ((imp (format nil "import schema default element namespace 'urn:p521' at '~a';" (cl-xml-vocabularies/fn::path-to-file-uri (namestring xsd))))
            (schemas (list (cl-xml-vocabularies/xsd:walk-xsd-pathname xsd))))
       (with-open-file (o lib :direction :output :if-exists :supersede)
         (format o "module namespace m = 'urn:p521m'; declare revalidation strict; ~a declare function m:f() { copy $c := <r><b>1</b></r> modify insert node <c/> into $c return $c };" imp))
@@ -86105,7 +86405,7 @@ y
                                     (rest form)))))
           ;; K1: a library's copy modify, its list the library's mode
           (let ((entries (captured (format nil "declare revalidation skip; import module namespace m = 'urn:p521m' at '~a'; m:f()"
-                                           (namestring lib)))))
+                                           (cl-xml-vocabularies/fn::path-to-file-uri (namestring lib))))))
             (check "internal record of 2026-11-24 K1 a library module's copy modify (strict; the main module skip): its list carries strict, the engine XQDY0027"
                    '("strict" "XQDY0027")
                    (list (pw "JGET" (getf (first entries) :form) "revalidation")
@@ -86213,7 +86513,7 @@ y
                                     label)
                             '(("skip") nil)
                             (captured (format nil "xquery version '4.0'; declare revalidation strict; import module namespace m = 'urn:p532' at '~a'; m:g()"
-                                              (namestring path)))
+                                              (cl-xml-vocabularies/fn::path-to-file-uri (namestring path))))
                             :test #'equal)))
           ;; K2: the controls
           (check "internal record of 2026-11-25 K2 a library declaring strict under a main module declaring skip: its own strict, XQDY0084"
@@ -87550,14 +87850,14 @@ y
    fn:put by EQName was XPST0017. Loads xquery-update: a
    qt4-extension-pins pin."
   (format t "~%--- internal record of 2026-11-18: the update check's set by expanded name ---~%")
-  (let ((dir (format nil "/tmp/cxvp367u~(~36r~)/" (random (expt 36 8) (load-time-value (make-random-state t))))))
+  (let ((dir (format nil "~acxvp367u~(~36r~)/" (namestring (uiop:temporary-directory)) (random (expt 36 8) (load-time-value (make-random-state t))))))
     (flet ((library (name text)
              (let ((file (concatenate 'string dir name)))
                (ensure-directories-exist file)
                (with-open-file (o file :direction :output :if-exists :supersede)
                  (write-string text o))))
            (imp (prefix uri name)
-             (format nil "import module namespace ~a = '~a' at 'file://~a~a'; " prefix uri dir name)))
+             (format nil "import module namespace ~a = '~a' at '~a~a'; " prefix uri (cl-xml-vocabularies/fn::path-to-file-uri dir) name)))
       (library "u4.xq" "xquery version '4.0'; module namespace lib = 'urn:p367:u4';
         declare %updating function lib:upd($n) { delete node $n }; declare function lib:id($n) { $n };")
       (library "u7.xq" "module namespace lib7 = 'urn:p367:u7';
@@ -87567,7 +87867,7 @@ y
                   (fn "http://www.w3.org/2005/xpath-functions")
                   (d "declare %updating function local:d($n) { delete node $n }; ")
                   (lib (imp "lib" "urn:p367:u4" "u4.xq"))
-                  (put (format nil "'file://~aput.xml'" dir))
+                  (put (format nil "'~aput.xml'" (cl-xml-vocabularies/fn::path-to-file-uri dir)))
                   (cm (lambda (modify) (format nil "copy $c := <a><b/><c/></a> modify ~a return $c" modify)))
                   ;; fn:put writes beside the libraries, under EXPath File's trust
                   (cl-xml-vocabularies/dom:*trust-expath-file* t))
@@ -87986,7 +88286,9 @@ y
     (flet ((sym (format-control &rest args)
              (intern (apply #'format nil format-control args) pkg)))
       (dolist (cell '(("XSLT-FUNCTION"
-                       ((name nil) (prefix nil) (params nil list) (return-type nil) (home nil)
+                       ((name nil) (prefix nil) (params nil list) (return-type nil)
+                        ;; internal record of 2026-12-16: the params' and the result's as= plans
+                        (param-plans nil list) (return-plan nil) (home nil)
                         (visibility nil) (streamability nil) (body nil list)
                         ;; internal record of 2026-12-03: the calls in tail position, with BODY
                         (schema-role-scope nil) (tail-sites nil list))
@@ -87994,7 +88296,8 @@ y
                       ("XSLT-TEMPLATE"
                        ((pattern nil) (body nil list) (priority 0.5 number) (mode :default)
                         (name nil) (params nil list) (import-precedence 0 rational)
-                        (as-type nil) (context-item-type nil) (context-item-use :required)
+                        ;; internal record of 2026-12-16: the result's as= plan
+                        (as-type nil) (as-plan nil) (context-item-type nil) (context-item-use :required)
                         (home nil) (document-order 0 integer) (schema-role-scope nil))
                        body)
                       ("XSLT-STYLESHEET"
@@ -88091,7 +88394,9 @@ y
    cl-xml-vocabularies/corpora links to the cache; through it
    CORPUS-CACHE:CACHED-ROOT answers the cached corpus's truename and
    CORPUS-ROOT keys the file by its listed path. Skips the shared root,
-   saying so, where :qt3tests is not cached."
+   saying so, where :qt3tests is not cached. The links are made and removed
+   in Lisp (HARNESS-OS, internal record of 2026-12-15: they were ln -s and rm -f); a host that
+   makes no links (SBCL for Windows) skips the link checks, saying so."
   (format t "~%--- internal record of 2026-11-22: the corpus root through a link keys files by their relative path ---~%")
   (let* ((dir (uiop:ensure-directory-pathname
                (merge-pathnames (format nil "cxv-0448-~36r/" (random (expt 36 8) (make-random-state t)))
@@ -88104,33 +88409,35 @@ y
     (ensure-directories-exist (merge-pathnames "cl-xml-vocabularies/" xdg))
     (unwind-protect
          (progn
-           (uiop:run-program (list "ln" "-s"
-                                   (uiop:native-namestring (uiop:ensure-directory-pathname *xqueryx-corpus*))
-                                   (uiop:native-namestring link)))
-           (let* ((spelled (uiop:ensure-directory-pathname link))
-                  (file (first (directory (merge-pathnames relative spelled)))))
-             (check "internal record of 2026-11-22 the corpus file is reached through the link" t (and file t))
-             (check "internal record of 2026-11-22 the door: through the link as spelled, no prefix is stripped" nil
-                    (and file (equal (enough-namestring file spelled) relative))))
-           (if (null cached)
-               (format t "  (skipped the shared root: :qt3tests is not cached — tools/corpus.sh fill)~%")
+           (if (not (harness-os "SYMBOLIC-LINKS-SUPPORTED-P"))
+               (format t "  (skipped the links: this host makes no symbolic links)~%")
                (progn
-                 (uiop:run-program (list "ln" "-s"
-                                         (uiop:native-namestring (uiop:pathname-parent-directory-pathname cached))
-                                         (uiop:native-namestring corpora)))
-                 (with-tz-environment (("XDG_CACHE_HOME" (uiop:native-namestring xdg)))
-                   (let* ((root (corpus-cache:cached-root :qt3tests))
-                          (xqx (corpus-cache:corpus-root :qt3tests "xqueryx/"))
-                          (file (first (directory (merge-pathnames relative xqx)))))
-                     (check "internal record of 2026-11-23 through a linked cache, CACHED-ROOT answers the cached corpus's truename"
-                            (namestring (truename cached)) (and root (namestring root)))
-                     (check "internal record of 2026-11-22 through the shared root, the file's key is its listed path"
-                            relative (and file (enough-namestring file xqx)))))))
+                 (harness-os "MAKE-SYMBOLIC-LINK"
+                  (uiop:native-namestring (uiop:ensure-directory-pathname *xqueryx-corpus*)) link)
+                 (let* ((spelled (uiop:ensure-directory-pathname link))
+                        (file (first (directory (merge-pathnames relative spelled)))))
+                   (check "internal record of 2026-11-22 the corpus file is reached through the link" t (and file t))
+                   (check "internal record of 2026-11-22 the door: through the link as spelled, no prefix is stripped" nil
+                          (and file (equal (enough-namestring file spelled) relative))))
+                 (if (null cached)
+                     (format t "  (skipped the shared root: :qt3tests is not cached — tools/corpus.sh fill)~%")
+                     (progn
+                       (harness-os "MAKE-SYMBOLIC-LINK"
+                        (uiop:native-namestring (uiop:pathname-parent-directory-pathname cached)) corpora)
+                       (with-tz-environment (("XDG_CACHE_HOME" (uiop:native-namestring xdg)))
+                         (let* ((root (corpus-cache:cached-root :qt3tests))
+                                (xqx (corpus-cache:corpus-root :qt3tests "xqueryx/"))
+                                (file (first (directory (merge-pathnames relative xqx)))))
+                           (check "internal record of 2026-11-23 through a linked cache, CACHED-ROOT answers the cached corpus's truename"
+                                  (namestring (truename cached)) (and root (namestring root)))
+                           (check "internal record of 2026-11-22 through the shared root, the file's key is its listed path"
+                                  relative (and file (enough-namestring file xqx)))))))))
            (check "internal record of 2026-11-22 the suite's own root is its truename" t
                   (equal (namestring *xqueryx-corpus*)
                          (namestring (or (probe-file *xqueryx-corpus*) *xqueryx-corpus*)))))
-      (uiop:run-program (list "rm" "-f" (uiop:native-namestring link) (uiop:native-namestring corpora))
-                        :ignore-error-status t)
+      ;; rm -f of the two links, never what they point at
+      (ignore-errors (harness-os "DELETE-PATH" link))
+      (ignore-errors (harness-os "DELETE-PATH" corpora))
       (uiop:delete-empty-directory (merge-pathnames "cl-xml-vocabularies/" xdg))
       (uiop:delete-empty-directory xdg)
       (uiop:delete-empty-directory dir))))
@@ -88464,11 +88771,15 @@ y
              (redef (subseq pre second))
              (at (search "schemaLocation=\"" upd))
              (upd (swap upd (subseq upd at (1+ (search "\"" upd :start2 (+ at 16))))
-                        (format nil "schemaLocation=\"~a\"" (namestring (merge-pathnames "redef.xsd" dir)))))
+                        ;; a file: URI by the rule: the XSD symbol walker reads one
+                        ;; by the rule's inverse since internal record of 2026-12-17 (internal record of 2026-12-17 had to
+                        ;; leave these native paths)
+                        (format nil "schemaLocation=\"~a\"" (cl-xml-vocabularies/fn::path-to-file-uri (namestring (merge-pathnames "redef.xsd" dir))))))
              (redef (swap redef "schemaLocation=\"http://www.w3.org/2005/XQueryX/xqueryx.xsd\""
                           (format nil "schemaLocation=\"~a\""
-                                  (namestring (asdf:system-relative-pathname :cl-xml-vocabularies
-                                                                             "specs/xqueryx-31.xsd"))))))
+                                  (cl-xml-vocabularies/fn::path-to-file-uri
+                                   (namestring (asdf:system-relative-pathname :cl-xml-vocabularies
+                                                                              "specs/xqueryx-31.xsd")))))))
         (unless (eq variant :as-written)
           (let* ((a (search "<!-- Redefine the simpleMapExpr" redef))
                  (b (+ (search "</xsd:complexType>" redef :start2 a) (length "</xsd:complexType>"))))
@@ -88774,12 +89085,12 @@ y
                (check "867: import schema uses the overriding type"
                       t (and (search "true XQDY0027"
                                      (query (format nil "import schema namespace t='urn:o' at '~a'; string-join((string(validate { <t:r><t:e>4</t:e></t:r> } instance of element()), try { string(validate { <t:r><t:e>7</t:e></t:r> }) } catch * { local-name-from-QName($err:code) }), ' ')"
-                                                    (namestring (merge-pathnames "main.xsd" d)))))
+                                                    (cl-xml-vocabularies/fn::path-to-file-uri (namestring (merge-pathnames "main.xsd" d))))))
                              t))
                (check "867: fn:xsd-validator uses the overriding type"
                       t (and (search "true false"
                                      (query (format nil "let $v := fn:xsd-validator(map{'schema-location': '~a'}) return string-join(($v(parse-xml('<t:r xmlns:t=\"urn:o\"><t:e>4</t:e></t:r>'))?is-valid, $v(parse-xml('<t:r xmlns:t=\"urn:o\"><t:e>7</t:e></t:r>'))?is-valid) ! string(.), ' ')"
-                                                    (namestring (merge-pathnames "main.xsd" d)))
+                                                    (cl-xml-vocabularies/fn::path-to-file-uri (namestring (merge-pathnames "main.xsd" d))))
                                             :4.0))
                              t)))
              (check "867: an override child replacing a redefined group stays refused by name"
@@ -88880,7 +89191,7 @@ y
                                            (cl-xml-vocabularies/xslt:transform-to-string
                                             (nav:parse-xml
                                              (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'><xsl:import-schema namespace='urn:w' schema-location='~a'/><xsl:template match='/'><xsl:value-of select='1'/></xsl:template></xsl:stylesheet>"
-                                                     (namestring (merge-pathnames "main.xsd" d))))
+                                                     (cl-xml-vocabularies/fn::path-to-file-uri (namestring (merge-pathnames "main.xsd" d)))))
                                             (nav:parse-xml "<x/>"))))
                                      (serious-condition (e) (princ-to-string e)))))
                           (and (search "XTSE0220" got) (search "§3.8.6.1" got) t)))))
@@ -88892,8 +89203,8 @@ y
    cell answering. Bound (DOM:WITH-EVALUATION-QUOTA), each limit reached is
    DOM:QUOTA-EXCEEDED, XPDY0130 led by its name — quota-steps,
    quota-deadline, quota-memory, quota-stack — through XPath, XQuery and
-   XSLT; no XQuery try/catch and no xsl:try continues past it, an empty
-   catch included; the meter remembers it, so a host that swallows one
+   XSLT; an ERROR since internal record of 2026-12-17, yet no XQuery try/catch and no xsl:try
+   continues past it, an empty catch included; the meter remembers it, so a host that swallows one
    finds the rest of that evaluation refused; the next evaluation is
    armed afresh. A stylesheet's compile-time evaluation (use-when) is held
    to the fold's own budget, quota-fold, at COMPILE-STYLESHEET."
@@ -88919,9 +89230,19 @@ y
              (list cl-xml-vocabularies/dom:*evaluation-quota* cl-xml-vocabularies/dom:*meter*)
              :test #'equal)
       (check "0459 no quota: the loop answers" 45000 (outcome (lambda () (xpath loop))) :test #'equal)
-      (check "0459 the refusal is no ERROR" t
-             (and (subtypep 'cl-xml-vocabularies/dom:quota-exceeded 'serious-condition)
-                  (not (subtypep 'cl-xml-vocabularies/dom:quota-exceeded 'error))))
+      (check "0459 the refusal is an ERROR a host's handler sees (internal record of 2026-12-17)" t
+             (and (subtypep 'cl-xml-vocabularies/dom:quota-exceeded 'error) t))
+      (cl-xml-vocabularies/dom:with-evaluation-quota (:steps 10000)
+        (check "1157 a host's handler on ERROR takes it, XPDY0130" "XPDY0130"
+               (handler-case (progn (xpath loop) "no refusal")
+                 (error (c) (cl-ppcre:scan-to-strings "XPDY0130" (princ-to-string c))))
+               :test #'equal)
+        (check "1157 an engine handler that swallows it does not make it a value" steps
+               (outcome (lambda ()
+                          (nav:with-engine-scope
+                            (ignore-errors (xpath loop))
+                            :a-value)))
+               :test #'equal))
       (cl-xml-vocabularies/dom:with-evaluation-quota (:steps 10000)
         (check "0459 Q1L XPath, quota-steps" steps (outcome (lambda () (xpath loop))) :test #'equal)
         (check "0459 T1 try/catch cannot catch it" steps
@@ -89397,7 +89718,7 @@ y
               (make-string 10000 :initial-element #\x))
       (finish-output out)
       (let ((main (format nil "import module namespace m = 'urn:internal record of 2026-11-24:i' at '~a';~%string-length($m:s)"
-                          (namestring module))))
+                          (cl-xml-vocabularies/fn::path-to-file-uri (namestring module)))))
         (check "0487 import module with no quota answers" 10000
                (outcome (lambda () (xq:evaluate-xquery main :language-version :4.0))))
         (check "0487 import module's text asked by the importing name" '("quota-memory" "import module")
@@ -89671,14 +89992,20 @@ y
                (cl-xml-vocabularies/dom:with-evaluation-quota (:memory-bytes 67108864)
                  (outcome (lambda () (xpath small))))
                :test #'equal)
-        (let ((hook (lambda () (incf gcs))))
-          (push hook host:*after-gc-hooks*)
-          (unwind-protect
-               (check "0525 20 armings past a confirmed level: at most one more collection" t
-                      (cl-xml-vocabularies/dom:with-evaluation-quota (:memory-bytes 67108864)
-                        (dotimes (i 20) (outcome (lambda () (xpath small))))
-                        (<= gcs 1)))
-            (setf host:*after-gc-hooks* (remove hook host:*after-gc-hooks*)))))
+        ;; the GUARD's own collections (%HOST-GUARD-COLLECT), not every one:
+        ;; a nursery collection the 20 armings happen to meet is the heap's,
+        ;; and costs the guard its one re-collection (internal record of 2026-12-13 R3,
+        ;; internal record of 2026-12-19: red 2 of 3 on 2.6.9 alone when every one was counted)
+        (host:without-package-locks
+          (host:encapsulate 'cl-xml-vocabularies/dom::%host-guard-collect 'plan-1173-count
+                            (lambda (f &rest args) (incf gcs) (apply f args))))
+        (unwind-protect
+             (check "0525 20 armings past a confirmed level: at most one more collection" t
+                    (cl-xml-vocabularies/dom:with-evaluation-quota (:memory-bytes 67108864)
+                      (dotimes (i 20) (outcome (lambda () (xpath small))))
+                      (<= gcs 1)))
+          (host:without-package-locks
+            (host:unencapsulate 'cl-xml-vocabularies/dom::%host-guard-collect 'plan-1173-count))))
       ;; 858: the HARD line past older generations' garbage — promoted to
       ;; generation 2, dropped — which a nursery collection leaves counted
       ;; (internal record of 2026-12-08: made and dropped in its own NOTINLINE frame, so no
@@ -90881,6 +91208,129 @@ y
                            (case-value-digest "an answer" #'identity) nil))
                (reverse (symbol-value (verify "*GATE-CASE-REGISTER*"))))))))
 
+(defun test-plan-1161-digest-names-no-host ()
+  "internal record of 2026-12-17 S1: a wrong value's digest names no host directory. The
+   corpus cache and the tree, as file: URIs by the one rule and as native
+   namestrings, are written as tokens before the hash
+   (CASE-VALUE-HOST-ROOTS), so a value naming a corpus file digests the
+   same on every host. At the base xslt40-gate's catalog-001 — whose
+   answer is the invalid test set's URI under the cache — was booked on M4
+   under /Users/… and a finding on every Linux host under /home/…."
+  (format t "~%--- internal record of 2026-12-17: a digest names no host directory ---~%")
+  (let* ((cache (namestring (funcall (find-symbol "CACHE-ROOT" "CORPUS-CACHE"))))
+         (tail "xslt40-test-6e8fd81c3f85/tests/insn/sort/_sort-test-set.xml")
+         (here (format nil "<ok><invalid doc=\"~a\"/></ok>"
+                       (cl-xml-vocabularies/fn::path-to-file-uri (concatenate 'string cache tail))))
+         (neutral (format nil "<ok><invalid doc=\"file:///{corpora}/~a\"/></ok>" tail)))
+    (check "1161 a value naming the corpus cache by its file: URI digests as the cache's token"
+           (case-value-digest neutral #'identity)
+           (case-value-digest here #'identity))
+    (check "1161 a value naming the corpus cache by its native path digests as the cache's token"
+           (case-value-digest (concatenate 'string "{corpora}/" tail) #'identity)
+           (case-value-digest (concatenate 'string cache tail) #'identity))
+    (check "1161 catalog-001's answer digests as registered, on any host"
+           "C9E81657219CF3AB"
+           (case-value-digest (concatenate 'string "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" here)
+                              #'identity))
+    (check "1161 a value naming no host directory digests as before"
+           (case-value-digest "an answer" #'identity)
+           (let ((h #xcbf29ce484222325))
+             (loop for ch across "an answer"
+                   do (setf h (logand (* (logxor h (char-code ch)) #x100000001b3) #xFFFFFFFFFFFFFFFF)))
+             (format nil "~16,'0x" h)))))
+
+(defun test-plan-1161-file-uri-readings ()
+  "internal record of 2026-12-17 S2: the three engine readings internal record of 2026-12-17 found outside the one
+   rule (its R2), each through the rule's inverse at its own layer
+   (DOM:FILE-URI-NATIVE-PATH-STRING, which FN::PARSE-FILE-URI now is):
+   XSD::RESOLVE-SCHEMA-LOCATION (a file: URI was a pathname as written, on
+   every host), the granted external entity (cxml read file:///C:/x as
+   C:/C:/x on Windows), fn:collection of a file: directory (its member URIs
+   as strings where the native spelling answered documents). Each has a
+   cell asking the WINDOWS answer of the rule on any host and one asking
+   this host's answer through the door itself."
+  (format t "~%--- internal record of 2026-12-17: the file: URI readings through the rule's inverse ---~%")
+  (let* ((native #'cl-xml-vocabularies/dom:file-uri-native-path-string)
+         (dir (merge-pathnames "cl-xml-vocabularies-1161 d/" (uiop:temporary-directory)))
+         (uri (lambda (name) (cl-xml-vocabularies/fn::path-to-file-uri
+                              (namestring (merge-pathnames name dir))))))
+    (ensure-directories-exist dir)
+    ;; the inverse itself
+    (check "1161 the inverse, Windows: file:///C:/d/a%20b.xsd is C:/d/a b.xsd"
+           "C:/d/a b.xsd" (funcall native "file:///C:/d/a%20b.xsd" t))
+    (check "1161 the inverse, Windows: an authority's localhost and the old `|' are the drive"
+           '("C:/d/x.ent" "C:/d/x.ent") (list (funcall native "file://localhost/C:/d/x.ent" t)
+                                              (funcall native "file:///C|/d/x.ent" t)))
+    (check "1161 the inverse, POSIX: file:///d/%C3%A9.xml is /d/é.xml, a query off"
+           (format nil "/d/~a.xml" (code-char #xE9)) (funcall native "file:///d/%C3%A9.xml?select=*" nil))
+    (check "1161 the inverse: an escape run that is no UTF-8 is kept as written"
+           "/d/%FF.xml" (funcall native "file:///d/%FF.xml" nil))
+    (check "1161 FN::PARSE-FILE-URI is the inverse as a pathname"
+           (pathname (funcall native "file:///x/y%20z.txt")) (cl-xml-vocabularies/fn::parse-file-uri "file:///x/y%20z.txt"))
+    ;; XSD::RESOLVE-SCHEMA-LOCATION
+    (check "1161 schemaLocation, Windows: a file: URI names the drive path, not C:/C:/…"
+           "C:/s/a.xsd" (funcall native "file:///C:/s/a.xsd" t))
+    (check "1161 schemaLocation, this host: a file: URI resolves to the file it names"
+           (namestring (merge-pathnames "a b.xsd" dir))
+           (namestring (cl-xml-vocabularies/xsd::resolve-schema-location (funcall uri "a b.xsd") #p"/elsewhere/")))
+    (check "1161 schemaLocation: a relative one is still merged on the base, an http: one still a pathname"
+           '("/base/x.xsd" t)
+           (list (namestring (cl-xml-vocabularies/xsd::resolve-schema-location "x.xsd" #p"/base/"))
+                 (pathnamep (cl-xml-vocabularies/xsd::resolve-schema-location "http://example.org/x.xsd" #p"/base/"))))
+    ;; the granted external entity
+    (let ((ent (merge-pathnames "secret.ent" dir)))
+      (with-open-file (out ent :direction :output :if-exists :supersede) (write-string "SECRET-1161" out))
+      (check "1161 entity, Windows: file:///C:/… is opened at C:/…, the drive kept"
+             "C:/Users/me/secret.ent" (funcall native "file:///C:/Users/me/secret.ent" t))
+      ;; cxml's three spellings of a local file, measured on SBCL for Windows
+      (check "1161 entity, Windows: cxml's spellings (as written, merged with no scheme, its +DEVICE host) are C:/…"
+             '("C:/d/x.ent" "C:/d/x.ent" "C:/d/x.ent" "C:/d/x.ent" nil)
+             (mapcar (lambda (s) (cl-xml-vocabularies/dom::%trusted-file-entity-path s t))
+                     '("file:///C:/d/x.ent" "/C:/d/x.ent" "file://+C/C:/d/x.ent" "file://+C/d/x.ent"
+                       "http://example.org/x.ent")))
+      (check "1161 entity, POSIX: cxml's spellings are the path; another scheme is cxml's"
+             '("/d/x.ent" "/d/x.ent" "/d/x.ent" nil)
+             (mapcar (lambda (s) (cl-xml-vocabularies/dom::%trusted-file-entity-path s nil))
+                     '("file:///d/x.ent" "/d/x.ent" "file://+/d/x.ent" "http://example.org/x.ent")))
+      (check "1161 schema base, Windows: a document read from a drive path has that path for a base"
+             '(t t) (list (cl-xml-vocabularies/dom:native-absolute-path-string-p "C:/d/main.xsd" t)
+                          (cl-xml-vocabularies/dom:native-absolute-path-string-p "/d/main.xsd" nil)))
+      (check "1161 entity, this host: granted, a file: system identifier (a space escaped) is read"
+             "aSECRET-1161"
+             (let ((cl-xml-vocabularies/dom:*trust-external* t))
+               (handler-case
+                   (with-output-to-string (o)
+                     (labels ((walk (x) (cond ((stringp x) (write-string x o))
+                                              ((consp x) (walk (car x)) (walk (cdr x))))))
+                       (walk (cl-xml-vocabularies/xsd:parse-to-symbol-tree
+                              (format nil "<!DOCTYPE a [<!ENTITY x SYSTEM \"~a\">]><a>&x;</a>"
+                                      (cl-xml-vocabularies/fn::path-to-file-uri (namestring ent)))
+                              :strict-types-p nil))))
+                 (error (e) (list :error (princ-to-string e)))))))
+    ;; fn:collection of a file: directory
+    (dolist (n '("m1.xml" "m2.xml"))
+      (with-open-file (out (merge-pathnames n dir) :direction :output :if-exists :supersede)
+        (write-string "<r>t</r>" out)))
+    (check "1161 collection, Windows: a drive path is no scheme (the schemeless branch takes it)"
+           '(t nil) (list (cl-xml-vocabularies/dom:native-absolute-path-string-p "C:/d/?select=*.xml" t)
+                          (cl-xml-vocabularies/dom:native-absolute-path-string-p "C:/d/?select=*.xml" nil)))
+    ;; (the native spelling, resolved against a static base, is CLL1's)
+    (check "1161 collection, this host: a file: directory with ?select answers its documents"
+           '(2 t)
+           (let ((cl-xml-vocabularies/dom:*trust-external* t))
+             (handler-case
+                 (flet ((members (source)
+                          (let ((items (fn:|collection| source)))
+                            (list (length items) (every #'cl-xml-vocabularies/dom:node-p items)))))
+                   (members (concatenate 'string (cl-xml-vocabularies/fn::path-to-file-uri (namestring dir))
+                                         "?select=m*.xml")))
+               (error (e) (list :error (princ-to-string e))))))
+    (check "1161 uri-collection of the same file: directory still answers URIs"
+           t (let ((cl-xml-vocabularies/dom:*trust-external* t))
+               (every (lambda (m) (search "file:" (princ-to-string (cl-xml-vocabularies/types:unwrap m))))
+                      (fn:|uri-collection| (concatenate 'string (cl-xml-vocabularies/fn::path-to-file-uri (namestring dir))
+                                                        "?select=m*.xml")))))))
+
 (defun test-plan-0638-assert-xml-namespaces ()
   "internal record of 2026-11-29 S4 (decision of 2026-11-29, internal record of 2026-11-29 R3): QT3's assert-xml compares
    each element's in-scope namespaces once the trees agree — the canonical
@@ -91239,8 +91689,8 @@ y
              '("<s:t xmlns=\"T\" xmlns:s=\"S\"><s:a><s:b/></s:a></s:t>"
                "<s:t xmlns=\"T\" xmlns:s=\"S\"><s:a><s:b/></s:a></s:t>")
              (loop for copy in '("<xsl:copy-of select='/*/*'/>" "<xsl:apply-templates select='/*/*' mode='m'/>")
-                   collect (tree (sheet (format nil "<s:t xmlns:s='S' xmlns='T'><xsl:source-document streamable='yes' href='file://~a'>~a</xsl:source-document></s:t>"
-                                                (namestring path) copy)
+                   collect (tree (sheet (format nil "<s:t xmlns:s='S' xmlns='T'><xsl:source-document streamable='yes' href='~a'>~a</xsl:source-document></s:t>"
+                                                (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)) copy)
                                         "<xsl:mode name='m' streamable='yes' on-no-match='deep-copy'/>"
                                         "<xsl:output omit-xml-declaration='yes'/>")
                                  "<d/>"))
@@ -91772,11 +92222,16 @@ y
                    (let ((ss (xslt::parse-stylesheet-text
                               (coerce (format nil "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' xmlns:exsl='http://exslt.org/common' exclude-result-prefixes='exsl' ~a version='~a'>~a</xsl:stylesheet>"
                                               (if ext "extension-element-prefixes='exsl'" "") version
-                                              (rep (rep body "@DIR@" dir) "`" "&quot;"))
+                                              ;; `file://@DIR@' the directory's URI by internal record of 2026-12-16's rule,
+                                              ;; `file:@DIR@' its file:/PATH spelling, `@DIR@' the native path
+                                              (rep (rep (rep (rep body "file://@DIR@" (cl-xml-vocabularies/fn::path-to-file-uri dir))
+                                                             "file:@DIR@" (concatenate 'string "file:" (subseq (cl-xml-vocabularies/fn::path-to-file-uri dir) 7)))
+                                                        "@DIR@" dir)
+                                                   "`" "&quot;"))
                                       '(simple-array character (*)))))
                          (src (nav:parse-xml (coerce "<doc><a>x</a></doc>" '(simple-array character (*))))))
                      (multiple-value-bind (r compiled)
-                         (xslt::transform ss src :base-output-uri (format nil "file://~amain.xml" dir)
+                         (xslt::transform ss src :base-output-uri (cl-xml-vocabularies/fn::path-to-file-uri (format nil "~amain.xml" dir))
                                                  :deliver-results t)
                        (let ((main (xslt::serialize-result r (xslt::xslt-stylesheet-output-spec compiled) compiled))
                              (files (sort (mapcar (lambda (p) (enough-namestring p dir))
@@ -91994,10 +92449,16 @@ y
                                             (xslt::transform
                                              (xslt::parse-stylesheet-text
                                               (coerce (format nil "<xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' version='3.0'>~a</xsl:stylesheet>"
-                                                              (cl-ppcre:regex-replace-all "@DIR@" body dir))
+                                                              ;; file://@DIR@ by the rule, then the native @DIR@
+                                                              (cl-ppcre:regex-replace-all
+                                                               "@DIR@"
+                                                               (cl-ppcre:regex-replace-all
+                                                                "file://@DIR@" body
+                                                                (cl-xml-vocabularies/fn::path-to-file-uri dir))
+                                                               dir))
                                                       '(simple-array character (*))))
                                              (nav:parse-xml (coerce "<d/>" '(simple-array character (*))))
-                                             :base-output-uri (format nil "file://~amain.xml" dir) :deliver-results t)))
+                                             :base-output-uri (cl-xml-vocabularies/fn::path-to-file-uri (format nil "~amain.xml" dir)) :deliver-results t)))
                                      (run "<xsl:template match='/'><m/><xsl:result-document href='w.xml'><r/></xsl:result-document></xsl:template>")
                                      (setf out (nav:string-value
                                                 (run "<xsl:template match='/'><m><xsl:value-of select=\"count(doc('file://@DIR@w.xml'))\"/></m></xsl:template>"))))))
@@ -92313,7 +92774,7 @@ y
              t (j1-cell-matches-p '("x\"y" "\"z\"")
                                   (lambda ()
                                     (xq:evaluate-xquery
-                                     (format nil "csv-doc('file://~a', {'trim-whitespace': true()})?rows?*" (namestring path))
+                                     (format nil "csv-doc('~a', {'trim-whitespace': true()})?rows?*" (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))
                                      :language-version :4.0)))))))
 
 (defparameter +plan-0759-csv-option-cells+
@@ -92383,7 +92844,7 @@ y
              t (j1-cell-matches-p '("a" "b")
                                   (lambda ()
                                     (xq:evaluate-xquery
-                                     (format nil "csv-doc('file://~a', {'separator': parse-xml('<s>;</s>')})?rows?*" (namestring path))
+                                     (format nil "csv-doc('~a', {'separator': parse-xml('<s>;</s>')})?rows?*" (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))
                                      :language-version :4.0)))))))
 
 (defparameter +plan-0752-cells+
@@ -92485,7 +92946,7 @@ y
                   (:binary "")
                   (:derived
                    (format nil "import schema namespace d = 'http://www.w3.org/XQueryTest/derivedTypes' at '~a';"
-                           (namestring (corpus-cache:corpus-root :qt4tests "prod/CastExpr/derived.xsd"))))
+                           (cl-xml-vocabularies/fn::path-to-file-uri (namestring (corpus-cache:corpus-root :qt4tests "prod/CastExpr/derived.xsd")))))
                   (t prolog))))
     (handler-case
         (let ((r (xq:evaluate-xquery

@@ -533,9 +533,13 @@
    occurs while initializing a global variable ... this error cannot be
    caught'. An error that escaped a variable's evaluation is the try's only when
    every variable it escaped was declared inside the try — TOKEN a tail of each
-   one's context, which a global's () never has. Any other error is the try's."
-  (every (lambda (scope) (tailp token scope))
-         (gethash condition *variable-evaluation-errors*)))
+   one's context, which a global's () never has. The host's quota's refusal
+   (NAV:QUOTA-EXCEEDED, an ERROR since internal record of 2026-12-17) is never a try's: the host
+   stopped the evaluation, and no catch continues it (internal record of 2026-11-22). Any other
+   error is the try's."
+  (and (not (typep condition 'nav:quota-exceeded))
+       (every (lambda (scope) (tailp token scope))
+              (gethash condition *variable-evaluation-errors*))))
 
 (defun call-as-nested-transformation (thunk)
   "THUNK's values: a nested transformation (fn:transform) run where the
@@ -1297,8 +1301,9 @@
 (defun resolve-with-params (with-params ctx &optional target)
   "Evaluate the with-param IRs in CTX, returning two values:
    (REGULAR-VALS TUNNEL-VALS), each an alist of (name . value).
-   Each WITH-PARAM is (name source tunnel-p as-type); AS-TYPE is
-   optional so a 3-tuple from any un-migrated producer still binds.
+   Each WITH-PARAM is (name source tunnel-p as-type as-plan); AS-TYPE is
+   optional so a 3-tuple from any un-migrated producer still binds, and
+   AS-PLAN, its plan (COMPILE-WITH-PARAMS, internal record of 2026-12-16), is what converts.
 
    THE MEET for xsl:with-param/@as (2026-08-30): all four consumers —
    xsl:call-template, xsl:apply-templates, xsl:apply-imports and
@@ -1311,7 +1316,8 @@
    select's usage by its params (%WITH-PARAM-STREAM-USAGE, internal record of 2026-12-02 H12)."
   (let ((reg nil) (tun nil))
     (dolist (wp with-params)
-      (destructuring-bind (p-name source tunnel-p &optional as-type) wp
+      ;; AS-PLAN, the with-param's as= plan (internal record of 2026-12-16), converts the value
+      (destructuring-bind (p-name source tunnel-p &optional as-type as-plan) wp
         ;; XEVAL:NAME-SYMBOL — this cons enters a transform context's
         ;; variable / tunnel-variable alist, which IS the XPath
         ;; environment's alist (rung 3 phase A).
@@ -1330,7 +1336,7 @@
                              (resolve-param-source source ctx as-type)
                              (let ((*stream-usage* (%with-param-stream-usage p-name as-type target)))
                                (resolve-param-source source ctx as-type)))
-                         as-type))))
+                         (or as-plan as-type)))))
           (if tunnel-p (push v tun) (push v reg)))))
     (values (nreverse reg) (nreverse tun))))
 
@@ -1430,7 +1436,9 @@
          (policy (gethash mode (xslt-stylesheet-modes
                                 (transform-context-stylesheet ctx))))
          ;; spec:xslt-40#mode-result-type “Declaring the Result Type of a Mode”: the mode's declared result type, or NIL
-         (mode-as (and policy (xslt-mode-policy-as-type policy))))
+         ;; — its plan, as the policy holds it (internal record of 2026-12-16)
+         (mode-as (and policy (declared-as (xslt-mode-policy-as-plan policy)
+                                           (xslt-mode-policy-as-type policy)))))
     ;; the candidates' patterns see the global variables, never CTX's
     ;; locals (TEMPLATE-MATCHES, internal record of 2026-12-05)
     (let ((tmpl (select-template table node :mode mode
@@ -3930,16 +3938,17 @@
     (let* (;; Initialise params from their declared defaults.
            (current-bindings
              (loop for p in params
-                   ;; Template-param IR: (:template-param name default required as-type tunnel-p)
+                   ;; Template-param IR: (:template-param name default required
+                   ;; as-type tunnel-p as-plan), the plan handed to the door
                    collect (destructuring-bind (tag p-name default required
-                                                &optional as-type tunnel-p) p
+                                                &optional as-type tunnel-p as-plan) p
                              (declare (ignore tag required tunnel-p))
                              (cons (xeval:name-symbol p-name)
                                    (cond
                                      (default
                                       (coerce-default-param-for-as
                                         (resolve-param-source default ctx as-type)
-                                        as-type))
+                                        (or as-plan as-type)))
                                      (t nil)))))))
       ;; Iteration loop. Each pass: bind current-bindings into a sub-
       ;; ctx, run body, catch break/next-iter. Break unwinds with the
@@ -4010,7 +4019,9 @@
    map(K, V), XPath 3.1 §2.5.5.5 (spec:xpath-31#id-map-test “Map Test”) —
    which a map passes exactly when every entry does? A record test is not
    one (a field may be required)."
-  (let ((ir (as-kind-test-ir (parse-as-sequence-type as-type))))
+  ;; Asked per iteration; the declaration's IR is read once and held by it
+  ;; (AS-PLAN-DESIGNATED).
+  (let ((ir (as-plan-kind-ir (as-plan-designated as-type))))
     (and (consp ir) (eq (car ir) :map-test))))
 
 (defun %coerce-next-iteration-bindings (bindings params)
@@ -4035,7 +4046,8 @@
             (let* ((p (find (car b) params
                             :key (lambda (p) (xeval:name-symbol (second p)))
                             :test #'eq))
-                   (as-type (and p (fifth p)))
+                   ;; the param's as= plan, else its string (internal record of 2026-12-16)
+                   (as-type (and p (or (seventh p) (fifth p))))
                    (v (cdr b)))
               (cond ((null as-type) b)
                     ((and (cl-xml-vocabularies/xdm-map:xdm-map-p v)
@@ -4082,7 +4094,7 @@
     (declare (ignore tag))
     (let ((bindings
             (mapcar (lambda (wp)
-                      (destructuring-bind (p-name source tunnel-p &optional as-type) wp
+                      (destructuring-bind (p-name source tunnel-p &optional as-type as-plan) wp
                         (declare (ignore tunnel-p))
                         ;; §10.1.2's FIRST stage, the with-param's own as=
                         ;; (the same seam RESOLVE-WITH-PARAMS uses); the
@@ -4095,7 +4107,8 @@
                         ;; string into it was never refused (B.1 matrix).
                         (cons (xeval:name-symbol p-name)
                               (coerce-with-param-value
-                                (resolve-param-source source ctx as-type) as-type))))
+                                (resolve-param-source source ctx as-type)
+                                (or as-plan as-type)))))
                     with-params)))
       (signal 'iterate-next-iter :bindings bindings)
       (xslt-error "xsl:next-iteration outside xsl:iterate"))))
@@ -4734,8 +4747,11 @@
     ;; Template-param IR carries a trailing tunnel-p flag (added
     ;; v0.18.31). Older compiled forms without it fall through to
     ;; the &optional, defaulting tunnel-p to NIL (non-tunnel).
+    ;; AS-PLAN, the declaration's as= plan (internal record of 2026-12-16), is what each
+    ;; coercion below is handed, so no binding looks it up by AS-TYPE.
     (destructuring-bind (tag p-name default required
-                         &optional as-type tunnel-p) p
+                         &optional as-type tunnel-p as-plan
+                         &aux (as (or as-plan as-type))) p
       (declare (ignore tag))
       (setf p-name (xeval:name-symbol p-name))   ; ;; XEVAL:NAME-SYMBOL — a param name entering the transform
               ;; context's variable alist, which IS the XPath environment's
@@ -4753,13 +4769,13 @@
            (cond
              (tv
               (push (cons p-name
-                          (coerce-supplied-param-for-as (cdr tv) as-type))
+                          (coerce-supplied-param-for-as (cdr tv) as))
                     (transform-context-vars ctx)))
              (default
               (push (cons p-name
                           (coerce-default-param-for-as
                             (resolve-param-source default ctx as-type)
-                            as-type))
+                            as))
                     (transform-context-vars ctx)))
              (required
               (xslt-error
@@ -4787,12 +4803,12 @@
               ;; to the declared type.
               (when as-type
                 (setf (cdr existing)
-                      (coerce-supplied-param-for-as (cdr existing) as-type))))
+                      (coerce-supplied-param-for-as (cdr existing) as))))
              (default
               (push (cons p-name
                           (coerce-default-param-for-as
                             (resolve-param-source default ctx as-type)
-                            as-type))
+                            as))
                     (transform-context-vars ctx)))
              (required
               (xslt-error "XTDE0700 — required param ~a missing in template"
@@ -4905,7 +4921,9 @@
     (when (eq home :using-package-root)
       (setf home (transform-context-principal-stylesheet ctx)))
     (labels ((body (ctx)
-               (let ((as-type (xslt-template-as-type tmpl))
+               ;; the result's as= as the template holds it, its plan
+               ;; (internal record of 2026-12-16), else its string
+               (let ((as-type (or (xslt-template-as-plan tmpl) (xslt-template-as-type tmpl)))
                      (*clear-group-at-entry* nil)
                      (*lazy-function-locals* nil))
                  (if as-type
@@ -6411,7 +6429,8 @@
 
 (defun exec-xsl-sequence-as (instr ctx)
   "(:xsl-sequence-as AS BODY) — XSLT 4.0's xsl:sequence with an as
-   attribute, BODY its select or its sequence constructor.
+   attribute, AS its as= plan (internal record of 2026-12-16), BODY its select or its sequence
+   constructor.
    spec:xslt-40#constructing-sequences “The xsl:sequence Instruction”: `Call the result T. Use the
    coercion rules to convert T to the sequence type appearing in the as
    attribute, defaulting to item()*. The converted result is the value
@@ -6839,7 +6858,7 @@
    local's XTTE0570 became a new XTTE0590 here, and any try caught it."
   (let ((vars '()))
     (dolist (p with-params)
-      (destructuring-bind (name source tunnel-p &optional as-type) p
+      (destructuring-bind (name source tunnel-p &optional as-type as-plan) p
         (declare (ignore tunnel-p))
         (push (cons (xeval:name-symbol name)
                     (handler-case
@@ -6849,7 +6868,7 @@
                         ;; variable's alone, and a with-param with content
                         ;; fell through its ECASE until internal record of 2026-12-06 (d)
                         (coerce-with-param-value
-                         (resolve-param-source source ctx as-type) as-type)
+                         (resolve-param-source source ctx as-type) (or as-plan as-type))
                       (xslt-error (c)
                         (let ((text (princ-to-string c)))
                           (if (and as-type
@@ -7020,13 +7039,14 @@
                        ;; XTDE3160 here (internal record of 2026-11-15). The text asked for
                        ;; before it is compiled, against the outer
                        ;; evaluation's ledger (internal record of 2026-11-22, internal record of 2026-11-22 R5): a
-                       ;; quota's refusal is no ERROR, so it passes this catch
+                       ;; quota's refusal, an ERROR since internal record of 2026-12-17, is not
+                       ;; this catch's to turn into XTDE3160
                        (progn
                          (nav:meter-ask (* 4 (length expr)) "xsl:evaluate")
                          (xparse:parse-xpath
                           (cl-xml-vocabularies/fn::refuse-raw-xpath-non-char
                            (coerce expr '(simple-array character (*))))))
-                     (error (c)
+                     ((and error (not nav:quota-exceeded)) (c)
                        (xslt-error
                         "XTDE3160 — dynamic XPath ~s does not parse: ~a"
                         expr c))))
@@ -7065,7 +7085,7 @@
                               (error (c)
                                 (xslt-error
                                  "XPTY0004 — xsl:evaluate result does ~
-                                  not match as=~s: ~a" as-type c)))
+                                  not match as=~s: ~a" (as-plan-text (as-plan-designated as-type)) c)))
                             value))
                (items (cond ((null coerced) nil)
                             ((and (listp coerced) (consp coerced)) coerced)
@@ -8407,7 +8427,8 @@
    Not its answer: the error of a variable declared outside the test — a
    global's, or a function's lazy local's — which is the variable's and cannot be
    caught where it is referred to (XSLT 3.0 §8.3 Try/Catch; CALL-IN-TRY-SCOPE,
-   which EXEC-TRY asks too), and a quota's refusal, which is no ERROR. Until
+   which EXEC-TRY asks too), and a quota's refusal, which no try takes
+   (%TRY-MAY-CATCH-P; an ERROR since internal record of 2026-12-17). Until
    2026-12-05 every error in the test escaped as itself (internal record of 2026-12-05)."
   (call-in-try-scope
     (lambda ()
@@ -9946,14 +9967,17 @@
    execute-body (save/restore pattern). AS-TYPE switches body-form
    evaluation from RTF to sequence semantics (§9.4: as= means the
    constructor denotes an XDM sequence) and coerces the value."
-  (destructuring-bind (tag name source &optional as-type) instr
+  ;; AS-PLAN, the declaration's plan (VARIABLE-IR, internal record of 2026-12-16), is what the
+  ;; door is handed: the value is coerced with no lookup by AS-TYPE
+  (destructuring-bind (tag name source &optional as-type as-plan
+                       &aux (as (or as-plan as-type))) instr
     (declare (ignore tag))
     ;; Interned on the way into the environment's alist (phase A);
     ;; the IR keeps the string the component side is keyed by.
     (push (cons (xeval:name-symbol name)
                 (if *lazy-function-locals*
-                    (%lazy-binding source ctx as-type)
-                    (evaluate-binding-source source ctx as-type)))
+                    (%lazy-binding source ctx as)
+                    (evaluate-binding-source source ctx as)))
           (transform-context-vars ctx))))
 
 (defun evaluate-binding-source-raw (source ctx as-type)
@@ -11641,8 +11665,11 @@
           ;; begin with, silently falling back to a built-in rule
           ;; instead of the correct next-priority template.
           (dolist (p (xslt-template-params tmpl))
+            ;; AS, the declaration's plan where it holds one (internal record of 2026-12-16),
+            ;; is what each coercion below is handed
             (destructuring-bind (tag2 p-name default required
-                                 &optional as-type tunnel-p) p
+                                 &optional as-type tunnel-p as-plan
+                                 &aux (as (declared-as as-plan as-type))) p
               (declare (ignore tag2))
               ;; Interned like the other template-param binder above.
               (setf p-name (xeval:name-symbol p-name))
@@ -11655,13 +11682,13 @@
                    (cond
                      (tv
                       (push (cons p-name
-                                  (coerce-supplied-param-for-as (cdr tv) as-type))
+                                  (coerce-supplied-param-for-as (cdr tv) as))
                             (transform-context-vars callee-ctx)))
                      (default
                       (push (cons p-name
                                   (coerce-default-param-for-as
                                     (resolve-param-source default callee-ctx as-type)
-                                    as-type))
+                                    as))
                             (transform-context-vars callee-ctx)))
                      (required
                       ;; No entry-point-p branch: the REC's own carve-out
@@ -11686,13 +11713,13 @@
                      (override
                       (push (cons p-name
                                   (coerce-supplied-param-for-as (cdr override)
-                                                             as-type))
+                                                             as))
                             (transform-context-vars callee-ctx)))
                      (default
                       (push (cons p-name
                                   (coerce-default-param-for-as
                                     (resolve-param-source default callee-ctx as-type)
-                                    as-type))
+                                    as))
                             (transform-context-vars callee-ctx)))
                      (required
                       (xslt-error
@@ -11939,7 +11966,10 @@
                              for supplied = (if rest (car rest) 'omitted-optional-argument)
                              collect (if (eq supplied 'omitted-optional-argument)
                                          (%optional-parameter-default
-                                          fn (nth (- i first-optional) defaults) (cdr p) caller-item)
+                                          fn (nth (- i first-optional) defaults)
+                                          ;; the param's plan, held by FN (internal record of 2026-12-16)
+                                          (or (nth i (xslt-function-param-plans fn)) (cdr p))
+                                          caller-item)
                                          supplied)))))))))
 
 (defun %apply-user-xsl-function-in-role (fn args)
@@ -12096,7 +12126,11 @@
               (dolist (caller callers value)
                 (let ((type (xslt-function-return-type caller)))
                   (when (and type (not (equal type done)))
-                    (setf value (coerce-function-result-for-as value type (xslt-function-name caller))
+                    ;; the caller's own plan (internal record of 2026-12-16), its type's string
+                    ;; deciding only whether a conversion is due
+                    (setf value (coerce-function-result-for-as
+                                 value (or (xslt-function-return-plan caller) type)
+                                 (xslt-function-name caller))
                           done type)))))))
         (unless (equal (xslt-function-return-type callee)
                        (xslt-function-return-type (car callers)))
@@ -12185,16 +12219,21 @@
            (component-scope-schemas (xslt-function-home fn)))
          (params (xslt-function-params fn))
          (body   (xslt-function-body fn))
+         ;; the result's as= as the declaration holds it, its plan
+         ;; (internal record of 2026-12-16): every reading below is the plan's, looked up by
+         ;; nothing
+         (return-as (declared-as (xslt-function-return-plan fn) (xslt-function-return-type fn)))
          ;; Param bindings shadow same-named globals (assoc finds the
          ;; front of the alist first), then the stylesheet globals so
          ;; the body can reference $top-level-vars (XSLT: globals are in
          ;; scope inside stylesheet functions).
          (vars (append
                  (loop for p in params
+                       for plans = (xslt-function-param-plans fn) then (cdr plans)
                        for a in args
                        collect (cons (xeval:name-symbol (car p))
                                      (coerce-function-arg-for-as
-                                       a (cdr p)
+                                       a (declared-as (car plans) (cdr p))
                                        (xslt-function-name fn) (car p))))
                  *xslt-global-vars*))
          ;; The body runs in a fresh focus-less context (§10.3 @focus-less-body: an
@@ -12281,11 +12320,8 @@
              ;; that sort-013/014/017/019 needed the RTF no longer held;
              ;; measured over 18 sets, five fixed and none broken. The RTF
              ;; arm now serves a document-node() return type only.
-             ((and (not (and (xslt-function-return-type fn)
-                             (document-node-return-type-p
-                               (xslt-function-return-type fn))))
-                   (not (and (string-return-type-p
-                               (xslt-function-return-type fn))
+             ((and (not (document-node-return-type-p return-as))
+                   (not (and (string-return-type-p return-as)
                              (single-text-item-body-p body))))
               (let* ((ctx (make-transform-context :vars vars
                                                   :stylesheet stylesheet))
@@ -12317,7 +12353,7 @@
              ;; fragment's string-value gets and a bare xs:string does
              ;; not (function conversion rules do not promote string to
              ;; integer).
-             ((and (string-return-type-p (xslt-function-return-type fn))
+             ((and (string-return-type-p return-as)
                    (single-text-item-body-p body))
               (let* ((tb (make-text-builder
                           :error-context (format nil "xsl:function ~A"
@@ -12352,7 +12388,7 @@
                   ;; function with NO as= keeps the tree: XSLT 2.0
                   ;; callers reach into it with `/`, and that is a
                   ;; separate decision with the XSLT30 suite as oracle.
-                  (if (node-sequence-return-type-p (xslt-function-return-type fn))
+                  (if (node-sequence-return-type-p return-as)
                       (let ((items (nav:child-nodes tree)))
                         (if (and (consp items) (null (cdr items)))
                             (car items)
@@ -12368,7 +12404,7 @@
     ;; function's (%XSL-TAIL-CALLS)
     (if (xsl-tail-call-request-p result)
         result
-        (coerce-function-result-for-as result (xslt-function-return-type fn) (xslt-function-name fn)))))
+        (coerce-function-result-for-as result return-as (xslt-function-name fn)))))
 
 (setf cl-xml-vocabularies/eval::*xsl-original-resolver*
       (lambda (arity)
@@ -12419,25 +12455,192 @@
   (every (lambda (c) (member c '(#\Space #\Tab #\Newline #\Return)))
          s))
 
+(defclass as-plan ()
+  ((text :initarg :text :reader as-plan-text
+         :documentation "The declaration's as= string, canonical
+   (CANONICAL-AS-TYPE's first value): what a message names the type by.")
+   (sequence-type :initarg :sequence-type :reader as-plan-sequence-type
+                  :documentation "The XPath parser's reading of the declaration,
+   (:SEQ-TYPE ITEM-TYPE [OCCURRENCE]) — AS-SEQUENCE-TYPE's, made once. Every
+   reading below is taken from it (internal record of 2026-12-16).")
+   (item-type :initarg :item-type :reader as-plan-item-type
+              :documentation "The item type's TEXT (AS-SEQUENCE-TYPE's second
+   value): the designator the coercion host prints, and the string the
+   tools that compile a stylesheet elsewhere are handed. Never read to decide
+   the type.")
+   (cardinality :initarg :cardinality :reader as-plan-cardinality
+                :documentation "SEQUENCE-TYPE-CARDINALITY of the parse.")
+   (document-node-p :initarg :document-node-p :reader as-plan-document-node-p
+                    :documentation "DOCUMENT-NODE-RETURN-TYPE-P's answer.")
+   (node-sequence-p :initarg :node-sequence-p :reader as-plan-node-sequence-p
+                    :documentation "NODE-SEQUENCE-RETURN-TYPE-P's answer.")
+   (any-item-p :initarg :any-item-p :reader as-plan-any-item-p
+               :documentation "Is the item type item() or node(), which no item
+   coercion changes (node() is judged by KIND-IR first)?")
+   (kind-ir :initarg :kind-ir :reader as-plan-kind-ir
+            :documentation "The item type when CHECK-ITEM-TYPE judges it
+   (%JUDGED-ITEM-TYPE), else NIL.")
+   (context :initform nil :accessor %as-plan-context
+            :documentation "(BINDINGS DEFAULT IDENTITY NAME-SHAPED LOCAL-NAME
+   KIND-SHAPE): %ITEM-TYPE-VALUES under the static namespace context it was
+   asked in, kept on AS-ITEM-TYPE-PLAN's own memo contract."))
+  (:documentation "What an as= declaration says, read once and carried
+   (2026-12-15). An as= string is fixed when the stylesheet is compiled, but
+   its cardinality split, kind-test IR and return-shape predicates were
+   re-read from it on every binding and every xsl:function call. Since
+   internal record of 2026-12-16 the reading is the XPath parser's, and nothing reads the
+   string's characters to decide the type; since internal record of 2026-12-16 it is made from
+   CANONICAL-AS-TYPE's one parse (REGISTER-AS-PLAN) and held by the compiled
+   declaration, whose run-time door reads it there. The one reading that
+   depends on the static namespace context of the node being evaluated (the
+   item type's atomic identity) is kept per that context. AS-PLAN-FOR finds
+   the plan of an as= string where no declaration holds one."))
+
+(defvar *as-plan-memo*
+  (host:make-hash-table* :test 'eq :synchronized t :weakness :key)
+  "as= string OBJECT -> its AS-PLAN. Keyed by identity, as
+   *ATOMIC-TYPE-MEMO* is: the compiled stylesheet holds one string per
+   declaration, so a call finds its plan without hashing the text; a string
+   made afresh builds a plan of its own, which the weak key lets go.")
+
+(defvar *as-plan-recent* (make-array 8 :initial-element nil)
+  "The (STRING . PLAN) pairs AS-PLAN-FOR found last, checked by EQ before
+   *AS-PLAN-MEMO*. Bounded at eight, so it holds no more than eight
+   declarations alive.")
+
+(defvar *as-plan-recent-next* 0
+  "The slot of *AS-PLAN-RECENT* AS-PLAN-FOR wrote last.")
+
+(defun %judged-item-type (item-type)
+  "ITEM-TYPE, an item type of the XPath parser, when CHECK-ITEM-TYPE is the
+   one that judges it — a node kind test (node() included: it refuses an
+   atomic, XSLT30TS variable-0206), a typed map, array or function test, and
+   every 4.0 item type with no atomic reading (record, choice, enum) — and
+   NIL for an atomic type, item(), and the bare wildcards map(*), array(*),
+   function(*), which COERCE-ITEM-BY-PLAN judges through KIND-SHAPE.
+
+   The bridge AS-KIND-TEST-IR was (2026-09-06 for node kind tests, -09-16
+   for the typed function family: until then `as=\"function(xs:string) as
+   xs:integer\"' bound the integer 1), read from the parse itself (internal record of 2026-12-16):
+   AS-KIND-TEST-IR re-parsed the item type's text after deciding from a
+   scan whether to, and admitted a typed function test by its keyword, so
+   `fn(…) as R' was judged by nothing until 2026-12-15."
+  (case (first item-type)
+    (:atomic-type nil)
+    (:kind-test (if (eq (second item-type) :item) nil item-type))
+    ((:map-test :array-test) (and (rest item-type) item-type))
+    (:function-test (if (eq (second item-type) :wildcard) nil item-type))
+    (t item-type)))
+
+(defun %as-plan-of (text sequence-type item-text)
+  "A new AS-PLAN for the as= string TEXT, whose parse is SEQUENCE-TYPE and
+   whose item type's text is ITEM-TEXT, every reading taken from the parse.
+   The two return-shape readings: a document-node test is the one return
+   type for which an xsl:function body's temporary tree is the value
+   itself; item(), node() and every other node kind test are those for
+   which it stands in for its children. Until internal record of 2026-12-16 both were substring
+   tests on the item type's text, true for `function() as document-node()'
+   as much as for document-node()."
+  (let* ((item (second sequence-type))
+         (kind (and (eq (first item) :kind-test) (second item))))
+    (make-instance 'as-plan
+                   :text text
+                   :sequence-type sequence-type
+                   :item-type item-text
+                   :cardinality (sequence-type-cardinality sequence-type)
+                   :document-node-p (eq kind :document-node)
+                   :node-sequence-p (and (member kind '(:item :node :element :attribute :text
+                                                        :comment :processing-instruction
+                                                        :schema-element :schema-attribute
+                                                        :namespace-node))
+                                         t)
+                   :any-item-p (and (member kind '(:item :node)) t)
+                   :kind-ir (%judged-item-type item))))
+
+(defun %make-as-plan (as-type)
+  "A new AS-PLAN for the as= string AS-TYPE, read by AS-SEQUENCE-TYPE: the
+   plan of a string no declaration made (AS-PLAN-FOR's), which costs that
+   string a parse of its own."
+  (multiple-value-bind (sequence-type item-text) (as-sequence-type as-type)
+    (%as-plan-of as-type sequence-type item-text)))
+
+(defun register-as-plan (text sequence-type)
+  "The AS-PLAN of the declaration CANONICAL-AS-TYPE has just read: TEXT its
+   canonical string, SEQUENCE-TYPE its one parse, canonical. Made from the
+   parse, its item text written from it (WRITE-AS-ITEM-TYPE), and filed
+   under TEXT for the readers that hold only the string (AS-PLAN-FOR) — a
+   declaration canonicalised again (an override check, say) keeps the plan
+   it has. The declaration holds the plan itself; the static door's reading
+   is made from the same parse when the door first asks (%CHECK-STATIC-AS-TYPE)."
+  (or (gethash text *as-plan-memo*)
+      (setf (gethash text *as-plan-memo*)
+            (%as-plan-of text sequence-type (write-as-item-type (second sequence-type))))))
+
+(defun as-plan-for (as-type)
+  "The AS-PLAN of the as= declaration AS-TYPE (a non-NIL string), made on
+   first use from PARSE-AS-SEQUENCE-TYPE and the two return-shape readings.
+
+   The few declarations a loop uses are found in *AS-PLAN-RECENT* by EQ,
+   with no lock: a lookup in the synchronized weak *AS-PLAN-MEMO* takes a
+   mutex, and an xsl:function call asks for its plans about five times
+   (measured on perf-ratchet as-calls, 2026-12-15: the lock and the weak
+   search were most of what the plan's lookup still cost)."
+  (let ((recent *as-plan-recent*))
+    (dotimes (i (length recent))
+      (let ((entry (svref recent i)))
+        (when (and entry (eq (car entry) as-type))
+          (return-from as-plan-for (cdr entry)))))
+    (let ((plan (or (gethash as-type *as-plan-memo*)
+                    (setf (gethash as-type *as-plan-memo*) (%make-as-plan as-type)))))
+      ;; One slot overwritten in turn; a race between threads can only pick
+      ;; the same slot twice, and a slot always holds a whole (STRING . PLAN).
+      (setf *as-plan-recent-next* (mod (1+ *as-plan-recent-next*) (length recent))
+            (svref recent *as-plan-recent-next*) (cons as-type plan))
+      plan)))
+
+(defun as-plan-designated (as-type)
+  "The AS-PLAN AS-TYPE designates: AS-TYPE itself when it is one — the plan
+   a compiled declaration holds and hands its run-time door (internal record of 2026-12-16) —
+   else, for an as= STRING, AS-PLAN-FOR's, found by the string. Every door
+   reads its declaration through this, so a declaration that holds its plan
+   is never looked up. Told apart by STRINGP, an inline tag test, not by
+   TYPEP of the class, which every door would pay per binding."
+  (if (stringp as-type) (as-plan-for as-type) as-type))
+
+(defun declared-as (as-plan as-type)
+  "What a declaration hands its run-time door (internal record of 2026-12-16): AS-PLAN, the plan
+   it holds, else AS-TYPE, its as= string (a declaration built where no plan
+   was made), else NIL for no as=."
+  (or as-plan as-type))
+
+(defun as-plan-item-values (plan)
+  "%ITEM-TYPE-VALUES of PLAN's parsed item type: (values IDENTITY NAME-SHAPED
+   LOCAL-NAME KIND-SHAPE). Kept for the static namespace context it was
+   asked in, on AS-ITEM-TYPE-PLAN's own memo contract: a keyword identity,
+   or no name at all, is stable under NAV:*STATIC-NAMESPACE-BINDINGS* and
+   NAV:*DEFAULT-ELEMENT-NAMESPACE*; a schema type or a refusal is asked
+   again every time."
+  (let ((c (%as-plan-context plan)))
+    (if (and c
+             (eq (first c) nav:*static-namespace-bindings*)
+             (eq (second c) nav:*default-element-namespace*))
+        (values-list (cddr c))
+        (multiple-value-bind (identity name-shaped local-name kind-shape)
+            (%item-type-values (second (as-plan-sequence-type plan)))
+          (when (or (keywordp identity) (not name-shaped))
+            (setf (%as-plan-context plan)
+                  (list nav:*static-namespace-bindings* nav:*default-element-namespace*
+                        identity name-shaped local-name kind-shape)))
+          (values identity name-shaped local-name kind-shape)))))
+
 (defun node-sequence-return-type-p (as-type)
   "T iff AS-TYPE names a NODE or ITEM sequence type other than a
    document node — the types for which a function body's temporary
    tree stands in for the sequence of its children."
-  (multiple-value-bind (item-type cardinality) (parse-as-sequence-type as-type)
-    (declare (ignore cardinality))
-    (and (stringp item-type)
-         (let ((it (string-trim '(#\Space #\Tab #\Newline #\Return) item-type)))
-           (and (plusp (length it))
-                (not (search "document-node" it))
-                (or (string= it "item()") (string= it "item")
-                    (string= it "node()") (string= it "node")
-                    (let ((paren (position #\( it)))
-                      (and paren
-                           (member (subseq it 0 paren)
-                                   '("element" "attribute" "text" "comment"
-                                     "processing-instruction" "schema-element"
-                                     "schema-attribute" "namespace-node")
-                                   :test #'string=)))))))))
+  ;; Read once per declaration, held by it (AS-PLAN-DESIGNATED); asked per
+  ;; xsl:function call.
+  (and as-type
+       (as-plan-node-sequence-p (as-plan-designated as-type))))
 
 (defparameter +as-memo-bound+ 4096
   "Entries a content-keyed as= memo may hold before it is cleared.
@@ -12454,11 +12657,6 @@
     (clrhash table))
   (setf (gethash key table) entry))
 
-(defvar *string-return-type-memo*
-  (host:make-hash-table* :test 'equal :synchronized t)
-  "as= string -> (bindings default . boolean). STRING-RETURN-TYPE-P's
-   memo; see there.")
-
 (defun string-return-type-p (as-type)
   "T iff AS-TYPE (the bare as= string, or NIL) is xs:string with at
    most an optional marker — the one declared type for which a text
@@ -12471,36 +12669,25 @@
    Now: the item type resolves to :STRING and the cardinality is at
    most one — so xsd:string, Q{...XMLSchema}string and an arbitrary
    prefix bound to XSD all count, which they did not before."
-  (and (stringp as-type)
-       (let ((hit (gethash as-type *string-return-type-memo*)))
-         (if (and hit
-                  (eq (car hit) nav:*static-namespace-bindings*)
-                  (eq (cadr hit) nav:*default-element-namespace*))
-             (cddr hit)
-             (multiple-value-bind (item card) (parse-as-sequence-type as-type)
-               ;; Through AS-ITEM-TYPE-PLAN, never %AS-ITEM-TYPE-IDENTITY
-               ;; on the raw item string: only a (:name ...) shape may
-               ;; reach the resolver. Cut 2 asked it about
-               ;; `element(Q{http://...}x)` whole, which split at the
-               ;; URI's colon into an unbound "prefix"; IGNORE-ERRORS
-               ;; hid that until the review let XPST0081 through and
-               ;; W3C as-0127/2906/3202 errored (review of cuts 1-3).
-               (let* ((identity (and item (as-item-type-plan item)))
-                      (answer (and (eq identity :string)
-                                   (member card '(:exactly-one :zero-or-one))
-                                   t)))
-                 ;; Memoised PER CALL SITE STRING, on the resolver's
-                 ;; contract (keyword identities only -- a schema type
-                 ;; or a refusal is re-derived). This runs once per
-                 ;; xsl:function CALL, and parsing the as= string each
-                 ;; time was 2.5x on a 30k-call loop (review of cuts
-                 ;; 1-3; see %AS-ITEM-TYPE-IDENTITY for the numbers).
-                 (when (keywordp identity)
-                   (%memo-bounded-put *string-return-type-memo* as-type
-                                      (list* nav:*static-namespace-bindings*
-                                             nav:*default-element-namespace*
-                                             answer)))
-                 answer))))))
+  ;; Through AS-ITEM-TYPE-PLAN, never %AS-ITEM-TYPE-IDENTITY on the raw
+  ;; item string: only a (:name ...) shape may reach the resolver. Cut 2
+  ;; asked it about `element(Q{http://...}x)` whole, which split at the
+  ;; URI's colon into an unbound "prefix"; IGNORE-ERRORS hid that until
+  ;; the review let XPST0081 through and W3C as-0127/2906/3202 errored
+  ;; (review of cuts 1-3). The identity is asked BEFORE the cardinality
+  ;; is read, so a refused name is refused whatever its marker.
+  ;;
+  ;; This runs once per xsl:function CALL; parsing the as= string each
+  ;; time was 2.5x on a 30k-call loop (review of cuts 1-3). The
+  ;; declaration is read once into its AS-PLAN (2026-12-15), whose
+  ;; identity is kept per static namespace context on the resolver's
+  ;; contract (keyword identities only; a schema type or a refusal is
+  ;; re-derived), as this function's own memo kept it before.
+  (and as-type
+       (let ((plan (as-plan-designated as-type)))
+         (and (eq (as-plan-item-values plan) :string)
+              (member (as-plan-cardinality plan) '(:exactly-one :zero-or-one))
+              t))))
 
 (defun single-text-item-body-p (body)
   "T iff BODY contributes EXACTLY ONE text item, statically — a single
@@ -12544,9 +12731,10 @@
   "T iff AS-TYPE names a document-node type — the one declared return
    type for which an xsl:function body's temporary TREE is the value
    itself rather than standing in for its children."
-  (multiple-value-bind (item-type cardinality) (parse-as-sequence-type as-type)
-    (declare (ignore cardinality))
-    (and (stringp item-type) (search "document-node" item-type) t)))
+  ;; Read once per declaration, held by it (AS-PLAN-DESIGNATED); asked per
+  ;; xsl:function call.
+  (and as-type
+       (as-plan-document-node-p (as-plan-designated as-type))))
 
 (defun sequence-friendly-body-p (body)
   "T iff BODY consists solely of instructions whose contribution to a
@@ -12682,32 +12870,18 @@
     (:rtf   (evaluate-binding-source-raw source ctx as-type)))))
 
 (defun parse-as-sequence-type (as-type)
-  "Decompose AS-TYPE into (item-type-string . cardinality-keyword).
-   CARDINALITY is one of :exactly-one (no marker, default), :zero-or-one
-   (`?`), :zero-or-more (`*`), :one-or-more (`+`), :exactly-zero
-   (`empty-sequence()`).
-   Returns (values nil nil) if AS-TYPE is NIL."
-  ;; ONE decomposition of the sequence-type grammar. The marker split
-  ;; lives in compiler.lisp's %AS-TYPE-CARDINALITY-SPLIT, where
-  ;; CANONICAL-AS-TYPE needs it at compile time; this is its runtime
-  ;; face. The T-A build shipped two copies of the same split, which
-  ;; is exactly the drift shape the typing rung exists to remove
-  ;; (review, 2026-08-23).
-  (cond
-    ((null as-type) (values nil nil))
-    ;; empty-sequence() carries its cardinality in its NAME, not in a
-    ;; trailing marker — it is the one sequence type that permits zero
-    ;; items and only zero. Read as an unmarked item type it meant
-    ;; "exactly one", so `as="empty-sequence()"` rejected the empty
-    ;; sequence: the type's whole purpose, reported as its violation.
-    ((search "empty-sequence()" as-type) (values as-type :exactly-zero))
-    (t
-     (multiple-value-bind (item marker) (%as-type-cardinality-split as-type)
-       (values item
-               (cond ((string= marker "?") :zero-or-one)
-                     ((string= marker "*") :zero-or-more)
-                     ((string= marker "+") :one-or-more)
-                     (t :exactly-one)))))))
+  "(values ITEM-TYPE-TEXT CARDINALITY) of the as= string AS-TYPE, or
+   (values nil nil) when it is NIL: its as= plan's item-type text and
+   cardinality keyword (:exactly-one, :zero-or-one, :zero-or-more,
+   :one-or-more, or :exactly-zero for empty-sequence()). For the tools that
+   compile a stylesheet elsewhere and are handed the item type as text; the
+   engine's doors ask the plan. Until internal record of 2026-12-16 this was a split of the
+   string at its last character (%AS-TYPE-CARDINALITY-SPLIT), which
+   internal record of 2026-12-15 taught where an indicator binds; the parser knew already."
+  (if (null as-type)
+      (values nil nil)
+      (let ((plan (as-plan-for as-type)))
+        (values (as-plan-item-type plan) (as-plan-cardinality plan)))))
 
 (defun coerce-as-string (value)
   "Best-effort string atomization of VALUE for the as= coercer.
@@ -12838,16 +13012,6 @@
        (values (subseq name 0 c) (subseq name (1+ c)))))
     (t (values nil name))))
 
-(defun %as-item-type-local-name (name)
-  "NAME's local part alone -- the bare NCName APPLY-XS-CONSTRUCTOR /
-   CAST-VALUE key their dispatch on (\"untypedAtomic\", \"date\", …,
-   exact case), regardless of whether NAME resolves to anything.
-   Always the same string %AS-ITEM-TYPE-IDENTITY's resolver call would
-   have used as LOCAL; a caller that already has an IDENTITY and needs
-   the constructor name too should call this rather than re-deriving
-   it, so there is one split, not two that could drift."
-  (nth-value 1 (%as-item-type-split name)))
-
 (defun %as-item-type-identity-1 (name)
   "The uncached resolution; %AS-ITEM-TYPE-IDENTITY fronts it."
   (multiple-value-bind (designator local) (%as-item-type-split name)
@@ -12913,6 +13077,22 @@
            (xeval::refuse-list-type-as-item-type resolved (cdr designator-and-local))
            resolved)))))
 
+(defun %item-type-values (item-type)
+  "(values IDENTITY NAME-SHAPED LOCAL-NAME KIND-SHAPE) for ITEM-TYPE, an
+   item type of the XPath parser — what COERCE-ITEM-BY-PLAN needs (see
+   AS-ITEM-TYPE-PLAN). Only an atomic type is a candidate type NAME: its
+   identity is %AS-ITEM-TYPE-IDENTITY's answer for the EQName it names,
+   its LOCAL-NAME the parse's. KIND-SHAPE is :MAP, :ARRAY or :FUNCTION for
+   the bare wildcards map(*), array(*), function(*), NIL otherwise."
+  (let ((name (atomic-item-type-name item-type)))
+    (values (and name (%as-item-type-identity name))
+            (and name t)
+            (and name (third item-type))
+            (case (first item-type)
+              (:map-test (and (null (rest item-type)) :map))
+              (:array-test (and (null (rest item-type)) :array))
+              (:function-test (and (eq (second item-type) :wildcard) :function))))))
+
 (defvar *as-item-type-plan-memo*
   (host:make-hash-table* :test 'equal :synchronized t)
   "as= item-type string -> (bindings default identity . name-shaped).
@@ -12921,93 +13101,41 @@
 (defun as-item-type-plan (type)
   "What COERCE-ITEM-BY-PLAN needs to know about the as= item-type
    string TYPE, computed ONCE per binding rather than once per item:
-   (values IDENTITY NAME-SHAPED-P). IDENTITY is %AS-ITEM-TYPE-
-   IDENTITY's answer for a (:name ...) shape and NIL otherwise;
-   NAME-SHAPED-P says whether TYPE was an EQName at all.
+   (values IDENTITY NAME-SHAPED-P LOCAL-NAME KIND-SHAPE), %ITEM-TYPE-VALUES
+   of the XPath parser's reading of TYPE (internal record of 2026-12-16; it was a scan of the
+   text, PARSE-SEQUENCE-TYPE). The as= plan asks %ITEM-TYPE-VALUES of its
+   own parse; this is the door for a caller holding only an item type's
+   text.
 
-   Only a (:name ...) shape is even a CANDIDATE type name -- (:kind
-   ...) (comment(), document-node(), function(*), element(...)...) and
-   (:raw ...) are grammar the coercer has nothing to say about, same
-   as item()/node(). Calling %AS-ITEM-TYPE-IDENTITY on a kind-test
-   string asked the resolver whether \"comment()\" names a type, got
-   NIL back same as a genuinely bogus name would, and raised XPST0051
-   on every kind test in the W3C suite (use-package, mode, function,
-   key, accumulator ceilings all regressed together on this -- cut 2,
-   2026-08-23).
+   Only an atomic type is even a CANDIDATE type name — a kind test
+   (comment(), document-node(), function(*), element(...)…) is grammar the
+   coercer has nothing to say about. Calling %AS-ITEM-TYPE-IDENTITY on a
+   kind-test string asked the resolver whether \"comment()\" names a type
+   and raised XPST0051 on every kind test in the W3C suite (cut 2,
+   2026-08-23). KIND-SHAPE (declared-domain-tables item 5, judgment 3,
+   docs/typing-rung-scope.md §32): map(*) / array(*) / function(*), which
+   COERCE-ITEM-BY-PLAN once let fall to its permissive floor, so
+   `as=\"map(*)\" select=\"1\"' bound 1 (measured 2026-08-25).
 
-   HOISTED out of the per-item path by the review of cuts 1-3: cut 2
-   parsed and resolved TYPE inside the per-item coercer, 12.8x slower
-   on `as=\"xs:integer*\"` over 200k items (see %AS-ITEM-TYPE-
-   IDENTITY). item() and node() are left to the coercer's own string
-   tests, so they need no plan.
-
-   LOCAL-NAME rides in the SAME memo entry as IDENTITY, even though it
-   is pure in TYPE's text alone (see %AS-ITEM-TYPE-LOCAL-NAME) and
-   does not need the resolver. A first cut re-split TYPE on every
-   call regardless of memo hit, on the reasoning that a plain string
-   scan is cheap next to a resolver call -- measured wrong: PARSE-
-   SEQUENCE-TYPE alone cost enough that as-calls read 1.53x
-   calibration against a 1.39x ceiling, a real 26% regression over
-   the 22 ms baseline, not the noise a re-run should have been.
-   Caching the split too removes it from every HIT, which is what the
-   memo exists for in the first place."
+   HOISTED out of the per-item path by the review of cuts 1-3 (12.8x on
+   `as=\"xs:integer*\"' over 200k items), and memoised with the same
+   contract as %AS-ITEM-TYPE-IDENTITY: a keyword identity is stable under
+   NAV:*STATIC-NAMESPACE-BINDINGS* and NAV:*DEFAULT-ELEMENT-NAMESPACE*, and so
+   is \"not a name at all\"; a schema type or a refusal is re-derived."
   (let ((hit (gethash type *as-item-type-plan-memo*)))
     (when (and hit
                (eq (car hit) nav:*static-namespace-bindings*)
                (eq (cadr hit) nav:*default-element-namespace*))
       (return-from as-item-type-plan
         (values (caddr hit) (cadddr hit) (fifth hit) (sixth hit))))
-    (let* ((parsed (car (parse-sequence-type type)))
-           (name-shaped (and (consp parsed) (eq (car parsed) :name)))
-           (local-name (and name-shaped (%as-item-type-local-name (second parsed))))
-           (identity (and name-shaped (%as-item-type-identity (second parsed))))
-           ;; The bare, UNTYPED function-family wildcard kinds — a
-           ;; fifth return value, KIND-SHAPE, alongside the four
-           ;; atomic-identity ones (declared-domain-tables item 5,
-           ;; judgment 3, docs/typing-rung-scope.md §32). `map(*)`,
-           ;; `array(*)`, `function(*)` parse to `(:kind LOCAL)` with
-           ;; no args (PARSE-SEQUENCE-TYPE folds the `*` marker away)
-           ;; — never a candidate type NAME, but not nothing either:
-           ;; COERCE-ITEM-BY-PLAN previously had no arm for `(:kind
-           ;; ...)` at all and fell straight to its permissive `(t
-           ;; value)` floor, so `as="map(*)" select="1"` bound 1
-           ;; unchanged (measured 2026-08-25). TYPED forms
-           ;; (`map(K,V)`, `array(ST)`, a function signature) and the
-           ;; NODE kinds (element/attribute/document-node/...) are
-           ;; deliberately NOT covered here: node kinds are the
-           ;; documented RTF-wrapping deferral three paragraphs above
-           ;; (a body-valued variable's RTF needs its OWN fix in
-           ;; EVALUATE-BINDING-SOURCE first, or a correct value would
-           ;; start failing this check); typed map/array/function
-           ;; would need this file's `(:kind LOCAL ARGS)` shape
-           ;; bridged to CHECK-ITEM-TYPE's XPath-side IR, a second
-           ;; representation this narrowly-scoped fix does not touch.
-           (kind-shape (and (consp parsed) (eq (car parsed) :kind)
-                            (null (cddr parsed))
-                            (member (second parsed) '("map" "array" "function")
-                                    :test #'string=)
-                            (intern (string-upcase (second parsed)) :keyword))))
-      ;; Same memo contract as %AS-ITEM-TYPE-IDENTITY: a keyword
-      ;; identity is stable under these two specials, and so is "not
-      ;; a name at all" (kind tests never become types); a schema
-      ;; type or a refusal is re-derived. KIND-SHAPE is pure in
-      ;; TYPE's text alone (like LOCAL-NAME above it), so it rides
-      ;; the same memo entry whenever anything else does.
+    (multiple-value-bind (identity name-shaped local-name kind-shape)
+        (%item-type-values (second (as-sequence-type type)))
       (when (or (keywordp identity) (not name-shaped))
         (%memo-bounded-put *as-item-type-plan-memo* type
                            (list nav:*static-namespace-bindings*
                                  nav:*default-element-namespace*
                                  identity name-shaped local-name kind-shape)))
       (values identity name-shaped local-name kind-shape))))
-
-(defun coerce-single-item-for-type (value type)
-  "Coerce a single VALUE to the named atomic TYPE -- the one-shot
-   face of COERCE-ITEM-BY-PLAN, for a caller with a single item.
-   Sequence callers resolve TYPE once with AS-ITEM-TYPE-PLAN and
-   coerce each item by the plan; this exists so that a single-item
-   caller need not."
-  (multiple-value-bind (identity name-shaped local-name kind-shape) (as-item-type-plan type)
-    (coerce-item-by-plan value type identity name-shaped local-name kind-shape)))
 
 (defun %as-cast-or-refuse (thunk type)
   "THUNK's cast of an xs:untypedAtomic for an as= conversion, its failure
@@ -13157,12 +13285,9 @@
     ;; type, got NIL back same as a genuinely bogus name would, and
     ;; raised XPST0051 on every kind test in the W3C suite (cut 2,
     ;; 2026-08-23).
-    ((or (equal type "item()") (equal type "item")) value)
-    ((or (equal type "node()") (equal type "node"))
-     ;; Caller asked for a node; if value is already a node pass
-     ;; through, otherwise let the original value flow (the type-check
-     ;; is best-effort here).
-     value)
+    ;; item() and node() never reach here: COERCE-PARAM-VALUE-FOR-AS
+    ;; answers them from the parse (AS-PLAN-ANY-ITEM-P, internal record of 2026-12-16), where
+    ;; this compared TYPE's text with "item()" and "node()"
     (t (ck:convert-item value *xslt-coercion-host* type
                         :identity identity
                         :local-name local-name
@@ -13191,91 +13316,6 @@
    booked :spec-correct."
   (let ((*as-conversion-code* "XTTE0590"))
     (coerce-param-value-for-as value as-type)))
-
-(defvar *as-kind-test-ir-memo*
-  (host:make-hash-table* :test 'equal :synchronized t)
-  "as= item-type string -> the XPath KindTest IR CHECK-ITEM-TYPE
-   reads, or NIL for an item type that is not a node kind test.
-   AS-KIND-TEST-IR's memo; see there.")
-
-(defun as-kind-test-ir (item-type)
-  "The XPath SequenceType IR for ITEM-TYPE when it is a test that
-   CHECK-ITEM-TYPE judges — a NODE KIND TEST (element(…), attribute(…),
-   schema-element(N), schema-attribute(N), document-node(…), text(),
-   comment(), processing-instruction(…), namespace-node()), or since
-   2026-09-16 a TYPED function-family test: `function(P…) as R',
-   `map(K, V)', `array(T)' — and NIL for every other shape (an atomic
-   type, item(), node(), and the bare wildcards map(*) / array(*) /
-   function(*), which COERCE-ITEM-BY-PLAN judges itself through
-   KIND-SHAPE). Parsed through the XPath parser so that CHECK-ITEM-TYPE,
-   the one body that answers `instance of' for these tests, judges as=
-   too: until 2026-09-06 a kind test in as= was checked for CARDINALITY
-   only, so `as=\"schema-element(z:person)\"' bound an unvalidated
-   element (XSLT30TS import-schema-135/138, which want XTTE0505) and
-   `as=\"element(*, T)\"' bound an untyped one (the divergence gap61
-   recorded against Saxon).
-
-   THE TYPED FUNCTION-FAMILY TESTS were the same gap ten days longer:
-   AS-ITEM-TYPE-PLAN's own comment deferred them as needing this file's
-   `(:kind LOCAL ARGS)' shape \"bridged to CHECK-ITEM-TYPE's XPath-side
-   IR\" — and this function IS that bridge, it simply excluded them by
-   name. Measured 2026-09-16: `as=\"function(xs:string) as xs:integer\"'
-   bound the integer 1, `as=\"map(xs:string, xs:integer)\"' bound
-   map{1:'a'}, `as=\"array(xs:integer)\"' bound ['a'], and a function
-   item bound as `function(xs:double) as xs:double' was never WRAPPED
-   (XPath 3.1 §3.1.5.3 function coercion), so its own parameter types
-   governed every call (XSLT30TS higher-order-functions-066).
-   PARSE-SEQUENCE-TYPE reads a typed function test with a return type
-   as `(:raw \"function(…) as …\")' — the `as' is not a parenthesised
-   tail — so that shape is admitted by its prefix; the XPath parser is
-   the authority on what it means, and its parse error on a malformed
-   test is the door's error (a first cut discharged it to NIL, the old
-   permissive floor, and the discharge guard refused an undeclared
-   handler — rightly: a SequenceType the parser cannot read is not a
-   type that admits everything).
-
-   Memoised per string; the prefixes inside are resolved at check time
-   against the transform's static namespaces, so the IR itself is
-   binding-independent."
-  (multiple-value-bind (ir found) (gethash item-type *as-kind-test-ir-memo*)
-    (if found
-        ir
-        (let* ((parsed (car (parse-sequence-type item-type)))
-               (judged-p
-                 (and (consp parsed)
-                      (case (car parsed)
-                        (:kind (let ((local (second parsed)) (args (cddr parsed)))
-                                 ;; item() admits every item, so there is
-                                 ;; nothing to judge. node() does NOT: it
-                                 ;; admits any node and refuses an atomic,
-                                 ;; and listing it here left `as="node()"'
-                                 ;; unchecked — XSLT30TS variable-0206 hands
-                                 ;; a tunnel parameter declared node() the
-                                 ;; integer 17 and asks for XTTE0590, which
-                                 ;; SaxonJ-HE 13.0 raises and this engine
-                                 ;; did not (2026-09-22, found by the Rust
-                                 ;; tier; it is not tunnel-specific — a
-                                 ;; plain xsl:param behaved the same).
-                                 (cond ((string= local "item") nil)
-                                       ;; typed map(K,V) / array(T) / function(P…) as R;
-                                       ;; the bare wildcards are KIND-SHAPE's
-                                       ((member local '("map" "array" "function") :test #'string=)
-                                        (not (null args)))
-                                       (t t))))
-                        ;; …and an XPath 4.0 choice item type `(A | B)',
-                        ;; which PARSE-SEQUENCE-TYPE keeps whole (X41b-3,
-                        ;; 2026-10-17)
-                        (:raw (let ((s (second parsed)))
-                                (or (and (>= (length s) 9) (string= "function(" s :end2 9))
-                                    (char= (char s 0) #\())))
-                        (t nil))))
-               (ir (when judged-p
-                     (let ((expr (xparse:parse-xpath
-                                  (format nil ". instance of ~a" item-type))))
-                       ;; (:instance-of (:context-item) (:seq-type ITEM-TYPE))
-                       (second (third expr))))))
-          (%memo-bounded-put *as-kind-test-ir-memo* item-type ir)
-          ir))))
 
 (defun %atomize-nodes-for-as (value)
   "XPath 3.1 §3.1.5.2 rule 1, for an ATOMIC expected type: every NODE in
@@ -13363,8 +13403,8 @@
 
 (defun coerce-param-value-for-as (value as-type)
   "Coerce VALUE for an xsl:param declared with `as=AS-TYPE`. AS-TYPE is
-   the bare attribute string (e.g. \"xs:boolean\", \"xs:integer*\",
-   \"item()*\", \"node()?\"). Returns VALUE unchanged when AS-TYPE is
+   the declaration's AS-PLAN, or an as= string (e.g. \"xs:boolean\",
+   \"xs:integer*\", \"item()*\", \"node()?\"). Returns VALUE unchanged when AS-TYPE is
    NIL or the item type is one we don't recognise — preserves the
    permissive prior behaviour as a floor.
 
@@ -13386,8 +13426,16 @@
   (cond
     ((null as-type) value)
     (t
-     (multiple-value-bind (item-type cardinality)
-         (parse-as-sequence-type as-type)
+     ;; The declaration read ONCE (2026-12-15): its split, its kind-test IR
+     ;; and its item type's identity in this static context are carried by
+     ;; the plan, not re-read from the string per binding. AS-TYPE is the
+     ;; plan itself where the compiled declaration holds it (internal record of 2026-12-16),
+     ;; else an as= string whose plan is found by it (AS-PLAN-DESIGNATED);
+     ;; a message names the type by the plan's text.
+     (let* ((plan (as-plan-designated as-type))
+            (as-type (as-plan-text plan))
+            (item-type (as-plan-item-type plan))
+            (cardinality (as-plan-cardinality plan)))
        ;; Ranges materialize first so cardinality counts ITEMS, not
        ;; the range object (select="1 to 5" as="xs:integer*").
        (when (seq:xpath-range-p value)
@@ -13408,8 +13456,8 @@
                     (not (numberp first))
                     (not (stringp first))
                     (nav:node-p first)
-                    (null (as-kind-test-ir item-type))
-                    (as-item-type-plan item-type))
+                    (null (as-plan-kind-ir plan))
+                    (as-plan-item-values plan))
            (setf value (%atomize-nodes-for-as value))))
        (check-as-cardinality
          (cond ((null value) 0)
@@ -13424,16 +13472,21 @@
        ;; is not an instance of a function test but is coercible to it
        ;; is not refused: it is WRAPPED (%coerce-items-for-as-kind-test),
        ;; and the wrapper is what binds.
-       (let ((kind-ir (and value (as-kind-test-ir item-type))))
+       (let ((kind-ir (and value (as-plan-kind-ir plan))))
          (when kind-ir
            (setf value (%coerce-items-for-as-kind-test value kind-ir as-type))))
        (cond
          ((null value) nil)
+         ;; item() and node() (node() judged above): no item changes. The
+         ;; parse says which (AS-PLAN-ANY-ITEM-P); COERCE-ITEM-BY-PLAN
+         ;; compared the item type's TEXT with "item()" until internal record of 2026-12-16
+         ((as-plan-any-item-p plan) value)
          (t
           ;; The item type is resolved ONCE here, not once per item:
-          ;; AS-ITEM-TYPE-PLAN parses and asks the resolver, and the
-          ;; per-item coercer only compares the answer by EQ.
-          (multiple-value-bind (identity name-shaped local-name kind-shape) (as-item-type-plan item-type)
+          ;; AS-ITEM-TYPE-PLAN parses and asks the resolver (through the
+          ;; plan, once per static context), and the per-item coercer
+          ;; only compares the answer by EQ.
+          (multiple-value-bind (identity name-shaped local-name kind-shape) (as-plan-item-values plan)
             (cond
               ;; List value — coerce each item against the item type so
               ;; (`xs:integer*`, list-of-strings) produces (list-of-integers)

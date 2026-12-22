@@ -17,9 +17,19 @@
 ;;;; THE GRAPH IS THE COMPILER'S. Recalculation (XForms 1.1 §4.3.2, Appendix C)
 ;;;; never re-derives dependencies: PERTINENT-COMPUTES seeds the pertinent
 ;;;; subgraph from the compiled READ paths a changed node matches, closes it
-;;;; over the compiled EDGES, and orders the calculates by them; a compiled
-;;;; cycle WARNING on a pertinent bind is the run-time xforms-compute-exception
-;;;; Appendix C.3 requires.
+;;;; over the compiled EDGES, and orders the calculates by them. Where that
+;;;; bind-level order has a cycle, the calculates left over are ordered over
+;;;; (calculate, node) vertices (ORDER-CALCULATE-VERTICES), and a cycle left
+;;;; there, through a bind the compiler warned of, is the run-time
+;;;; xforms-compute-exception Appendix C.3 requires (internal record of 2026-12-15).
+;;;;
+;;;; WHAT A CHANGE CHANGES (internal record of 2026-12-15; the reading switch
+;;;; :XFORMS-CHANGE-MARKING). By default a change inside an element is a
+;;;; change to the element, whose string value is made from its descendants:
+;;;; the changed nodes' element ancestors seed every compute that ATOMIZES one
+;;;; of them (its value reads, depend.xsl), and the compiled edges via
+;;;; "ancestor" are followed. Under :LITERAL, XForms 1.1 as written: only the
+;;;; written node changes, and incremental recalculation may differ from full.
 ;;;;
 ;;;; WHAT IT IS NOT (decisions of 2026-11-06 and 2026-11-14 stay open; Q6): no code-dom, no remote
 ;;;; model, no shared undo. A bind whose lens is not xml-text is REFUSED by
@@ -253,9 +263,12 @@
    XForms exception event a fatal error halted it on, or NIL (decision of 2026-11-15):
    a halted model refuses every operation (RUN-OPERATION). HELD is the feed's
    batches closed inside an open edit set, not yet published (HOLD-BATCH,
-   internal record of 2026-12-06)."
+   internal record of 2026-12-06). CHANGE-MARKING is the reading switch :XFORMS-CHANGE-MARKING's
+   value when it was made: :ANCESTORS (a change inside an element is a change
+   to it) or :LITERAL (XForms 1.1's: only the written node changes)."
   source ir models namespaces
   (expression-profile +default-expression-profile+ :read-only t)
+  (change-marking :ancestors :read-only t)
   (timezone 0 :read-only t) (random-state nil)
   (revision 0) (halted-on nil)
   (edges '()) (cycle-binds '())
@@ -322,8 +335,10 @@
 (defstruct fm-mip
   "A computed model item property: its aspect, expression, the compiled
    paths it reads (self reads excluded, Appendix C.1), and whether it reads
-   something unresolved (depends on everything) or a repeat index."
-  bind aspect expr reads dynamic indexes)
+   something unresolved (depends on everything) or a repeat index.
+   VALUE-READS are those of READS it atomizes (depend.xsl's value reads): a
+   change inside one of their nodes is a change to it (CHANGED-ANCESTORS)."
+  bind aspect expr reads dynamic indexes value-reads)
 
 ;;; ── Small DOM helpers ────────────────────────────────────────────────
 
@@ -445,6 +460,10 @@
                :reads (loop for r in (named-children mip-ir "read")
                             unless (equal (attr r "self") "true")
                               collect (multiple-value-list (parse-path (attr r "p"))))
+               :value-reads (loop for r in (named-children mip-ir "read")
+                                  when (and (equal (attr r "value") "true")
+                                            (not (equal (attr r "self") "true")))
+                                    collect (multiple-value-list (parse-path (attr r "p"))))
                :indexes (mapcar (lambda (i) (attr i "repeat")) (named-children mip-ir "index"))))
 
 (defun read-bind (bind-ir)
@@ -498,8 +517,34 @@
             (error 'xforms-fatal :event event :message text)
             (error e))))))
 
+;; David, 2026-12-15: "doesn't a child change also constitute a node change?"
+;; — yes, by default; XForms 1.1's literal change marking is the opt-in reading.
+(nav:define-reading-switch :xforms-change-marking
+  :languages (:xforms)
+  :values (:ancestors :literal)
+  :bundles (:default :ancestors :strict-text :literal :suite-compatible :ancestors)
+  :departs (:ancestors)
+  :sections ((:xforms-11 "expr-dependencies") (:xforms-11 "rpm-processing-recalc-mddg")
+             (:xforms-11 "rpm-processing-recalc-pds"))
+  :read-at :compile
+  :sites ("CL-XML-VOCABULARIES-XFORMS::MAKE-FORM-MODEL")
+  :governs "no catalogue case: the W3C XForms 1.1 suite has none that writes below an element an expression atomizes; the regression cells of xforms/test/xf17-recalculation-repairs.lisp and the recalculation differential (formal/lean/xforms/)"
+  :doc "What a value change CHANGES, for recalculation (XForms 1.1 §4.3.2's change list L and
+   Appendix C.2's pertinent subgraph). :ANCESTORS (the default): a change inside an element is a
+   change to the element — its string value is made from its descendants — so an expression that
+   ATOMIZES an ancestor of the written node (a value read, depend.xsl) is recomputed, and a
+   calculate whose nodes lie below such a read is an edge to it (graph.xsl's via=\"ancestor\").
+   Incremental recalculation then equals full recalculation (the Lean model's incr_eq_full, its
+   reference sets sufficient). :LITERAL: XForms 1.1 as written — §7.3 references a node when it
+   is `selected during the evaluation of the expression', and Appendix C.1's depList holds `the
+   vertices other than v whose computational expressions reference v', so a write below an
+   atomized element reaches no expression that reads the element, which stays stale until
+   something else recomputes it (string-length(/r/p) after a write to /r/p/c: 2, where full
+   recalculation gives 5). Read once, when the form model is made (MAKE-FORM-MODEL).")
+
 (defun make-form-model (source &key ir base (expression-profile +default-expression-profile+)
-                                    (timezone 0) random-seed instance-documents)
+                                    (timezone 0) random-seed instance-documents
+                                    (change-marking (nav:reading :xforms-change-marking)))
   "A FormModel for SOURCE, an XForms document, initialized through
    xforms-ready (XForms 1.1 §4.2): its IR compiled unless IR is given; BASE
    the location an instance's src or resource resolves against;
@@ -521,7 +566,13 @@
    (DOM:*CHANGE-RECORDER*) is told of the form's (internal record of 2026-12-04). Signals XFORMS-FATAL (the halted
    model in its FORM-MODEL slot) when the form halts, LENS-REFUSED for a lens
    this FormModel does not serve, and FORM-MODEL-UNSUPPORTED for what it
-   cannot do."
+   cannot do. CHANGE-MARKING is what a value change changes, for
+   recalculation: :ANCESTORS (a change inside an element is a change to it)
+   or :LITERAL (XForms 1.1's), by default the reading switch
+   :XFORMS-CHANGE-MARKING's value under the profile in force (internal record of 2026-12-15);
+   under :LITERAL the compiled edges via=\"ancestor\" are left out."
+  (unless (member change-marking '(:ancestors :literal))
+    (error "make-form-model: ~s is not a change marking (:ancestors, :literal)" change-marking))
   (unless (member expression-profile +expression-profiles+)
     (error "make-form-model: ~s is not an expression profile (~{~s~^, ~})"
            expression-profile +expression-profiles+))
@@ -538,6 +589,7 @@
          (root (nav:document-element ir))
          (fm (%make-form-model :source source :ir ir :namespaces (form-namespaces source) :base base
                                :expression-profile expression-profile :timezone timezone
+                               :change-marking change-marking
                                :random-state (if random-seed
                                                  (sb-ext:seed-random-state random-seed)
                                                  (make-random-state t)))))
@@ -546,8 +598,9 @@
                 for source-model in (source-models source)
                 collect (read-model fm model-ir source-model base instance-documents)))
     (setf (form-model-edges fm)
-          (mapcar (lambda (e) (list (attr e "from") (attr e "to") (attr e "aspect")))
-                  (named-children root "edge"))
+          (loop for e in (named-children root "edge")
+                unless (and (eq change-marking :literal) (equal (attr e "via") "ancestor"))
+                  collect (list (attr e "from") (attr e "to") (attr e "aspect")))
           (form-model-cycle-binds fm)
           (mapcar (lambda (w) (attr w "bind")) (named-children root "warning")))
     (handler-bind ((xforms-fatal (lambda (c) (setf (xforms-fatal-form-model c) fm))))
@@ -901,16 +954,41 @@
    (loop for n in nodes collect (multiple-value-bind (k s) (node-path fm n) (cons k s)))
    :test #'equal))
 
-(defun seeded-p (mip model paths changed-nodes)
+(defun changed-ancestors (fm nodes)
+  "The element ancestors of the changed NODES whose VALUES a change to them
+   changes, under FM's change marking (internal record of 2026-12-15, the reading switch
+   :XFORMS-CHANGE-MARKING): :ANCESTORS — a change inside an element is a
+   change to the element, whose string value is made from its descendants,
+   so every element above a changed element or text node; not above an
+   attribute, which is no part of its element's string value. :LITERAL —
+   none (XForms 1.1 §7.3: only the written node changes). Matched against
+   VALUE reads only (SEEDED-P): every read list also holds its paths'
+   leading steps, which an expression navigates through without atomizing."
+  (when (eq (form-model-change-marking fm) :ancestors)
+    (let ((out '()))
+      (dolist (n nodes (nreverse out))
+        (when (member (nav:node-type n) '(:element :text))
+          (loop for a = (nav:parent-node n) then (nav:parent-node a)
+                while (and a (eq (nav:node-type a) :element))
+                do (pushnew a out)))))))
+
+(defun seeded-p (mip model paths changed-nodes &optional ancestor-paths ancestors)
   "Is MIP a vertex of the pertinent subgraph's seed (Appendix C.2): it
    depends on everything, a compiled READ path matches a changed node, it
    reads the index of a repeat whose index changed, or its own bind's node
    changed (the compiled graph's `value' dirt: a node's own calculate,
-   constraint and type are recomputed when it is written)."
+   constraint and type are recomputed when it is written). Under the
+   default change marking (CHANGED-ANCESTORS, internal record of 2026-12-15) a change inside an
+   element is a change to it: a VALUE read matching one of ANCESTOR-PATHS
+   (the changed nodes' ancestors) seeds MIP too, and so does one of
+   ANCESTORS being its own bind's node."
   (or (fm-mip-dynamic mip)
       (some (lambda (p) (some (lambda (r) (read-matches-node-p r (car p) (cdr p))) (fm-mip-reads mip))) paths)
+      (some (lambda (p) (some (lambda (r) (read-matches-node-p r (car p) (cdr p))) (fm-mip-value-reads mip)))
+            ancestor-paths)
       (intersection (fm-mip-indexes mip) (fm-model-changed-indexes model) :test #'equal)
-      (intersection (bind-node-list model (fm-mip-bind mip)) changed-nodes)))
+      (intersection (bind-node-list model (fm-mip-bind mip)) changed-nodes)
+      (and ancestors (intersection (bind-node-list model (fm-mip-bind mip)) ancestors))))
 
 (defun close-over-edges (fm pertinent all-mips)
   "PERTINENT closed over the compiled EDGES (graph.xsl): a pertinent
@@ -936,12 +1014,175 @@
                          (when m (add m)))))))))
     set))
 
+;;; ── Per-node order where the bind-level graph has a cycle (internal record of 2026-12-15) ──
+;;;
+;;; The compiled graph's vertices are binds and its paths drop predicates, so
+;;; a bind whose nodes read a sibling under the same bind has an edge to
+;;; itself: x[position() > 1] calculating ../x[1] + 1. Appendix C's vertices
+;;; are nodes, and C.3 throws only when the pertinent subgraph has vertices
+;;; "but none have an inDegree of 0". So where the bind-level order leaves
+;;; calculates over, they are ordered again over (calculate, node) vertices,
+;;; each vertex's references found from its own node (VERTEX-REFERENCES).
+
+(defparameter +node-steps+
+  '(:path :filter :union :intersect :except :context-item :root
+    :child :descendant :descendant-or-self :parent :ancestor :ancestor-or-self
+    :following :following-sibling :preceding :preceding-sibling :self :attribute :namespace)
+  "The heads of the IR forms (parse-xpath's) that select nodes: a path, a
+   filter, a set operation, the context item, and an axis step.")
+
+(defun pure-predicate-p (form)
+  "Does FORM, a predicate, read no node — literals, numbers, position(),
+   last() and the operators over them? Such a predicate selects by position
+   alone, which no value change moves (a rebuild recomputes the order)."
+  (cond ((atom form) t)
+        ((member (first form) '(:number :literal)) t)
+        ((eq (first form) :call)
+         (and (member (second form) '("position" "last") :test #'equal) (null (cddr form))))
+        ((or (member (first form) +node-steps+) (eq (first form) :variable)) nil)
+        (t (every #'pure-predicate-p (rest form)))))
+
+(defun pure-node-form-p (form)
+  "Does the node-selecting FORM select its nodes by structure and position
+   alone (PURE-PREDICATE-P predicates), so evaluating it from a vertex's
+   node gives exactly the nodes it selects there whatever the values are?"
+  (and (consp form)
+       (case (first form)
+         (:path (every #'pure-node-form-p (rest form)))
+         (:filter (and (pure-node-form-p (second form)) (every #'pure-predicate-p (cddr form))))
+         ((:union :intersect :except) (every #'pure-node-form-p (rest form)))
+         ((:context-item :root) t)
+         (:call (or (member (second form) '("current" "context") :test #'equal)
+                    (and (equal (second form) "instance") (every #'pure-predicate-p (cddr form)))))
+         (t (and (member (first form) +node-steps+)
+                 (every #'pure-predicate-p (cddr form)))))))
+
+(defun node-form-p (form)
+  "Does FORM select nodes: a +NODE-STEPS+ form, or current(), context() or
+   instance()?"
+  (and (consp form)
+       (or (member (first form) +node-steps+)
+           (and (eq (first form) :call)
+                (member (second form) '("current" "context" "instance") :test #'equal)))))
+
+(defparameter +node-returning-functions+
+  '("id" "idref" "element-with-id" "root" "doc" "collection" "uri-collection"
+    "outermost" "innermost" "parse-xml" "parse-xml-fragment")
+  "Functions whose result may be nodes no path of the expression names: an
+   expression that calls one is ordered by the bind-level edges.")
+
+(defun maximal-node-forms (ir)
+  "The maximal node-selecting subforms of IR — those whose nodes the
+   expression consumes, not the steps inside a path — or :UNKNOWN when one
+   of them selects by a predicate that reads a node, IR reads a variable, or
+   calls a function that returns nodes no path names."
+  (let ((out '()))
+    (labels ((walk (f)
+               (cond ((atom f))
+                     ((node-form-p f)
+                      (if (pure-node-form-p f) (push f out) (return-from maximal-node-forms :unknown)))
+                     ((eq (first f) :variable) (return-from maximal-node-forms :unknown))
+                     ((eq (first f) :call)
+                      (when (member (second f) +node-returning-functions+ :test #'equal)
+                        (return-from maximal-node-forms :unknown))
+                      (mapc #'walk (cddr f)))
+                     (t (mapc #'walk (rest f))))))
+      (walk ir))
+    (nreverse out)))
+
+(defun vertex-references (fm model mip node position size)
+  "The nodes the calculate MIP's value at NODE (its context POSITION of
+   SIZE) is made from: the nodes each of its MAXIMAL-NODE-FORMS selects from
+   NODE. These are its references with predicates applied — the model's
+   sufficient reference set (sibling_topo), not XForms 1.1 §7.3's filter
+   sentence (\"Once selected, a node is considered to be referenced even if a
+   filter expression subsequently excludes the node\"), under which x2 and x3
+   of x[position() > 1] calculating ../x[1] + 1 reference each other.
+   :UNKNOWN when MIP depends on everything, its forms are not all pure, or
+   an evaluation fails: the bind-level edges then decide."
+  (when (fm-mip-dynamic mip) (return-from vertex-references :unknown))
+  (handler-case
+      (let* ((profile (form-model-expression-profile fm))
+             (ir (let ((c (compiled-expression fm (fm-mip-expr mip))))
+                   (if (eq profile :xpath-1.0-compat) (second c) c)))
+             (forms (maximal-node-forms ir)))
+        (if (eq forms :unknown)
+            :unknown
+            (let* ((site (make-xpath-site fm :current node :context node :model model))
+                   (eval:*declared-function-providers*
+                     (cons (xforms-function-provider site) eval:*declared-function-providers*))
+                   (ck:*language-version* (profile-language-version profile)))
+              (remove-duplicates
+               (loop for f in forms
+                     append (remove-if-not
+                             #'nav:node-p
+                             (as-list
+                              (cl-xml-vocabularies/fn:with-xpath-context (:context-position position :context-size size)
+                                (eval:eval-ir-with-environment
+                                 (profile-ir profile f)
+                                 (eval:make-environment :context-item node
+                                                        :namespace-bindings (form-model-namespaces fm)))))))))))
+    (form-model-condition (c) (error c))
+    (error () :unknown)))
+
+(defun same-line-p (a b)
+  "Are nodes A and B one node, or one an ancestor of the other? A write to
+   either changes what the other's string value or content is made from."
+  (or (eq a b) (member a (node-ancestors b)) (member b (node-ancestors a))))
+
+(defun order-calculate-vertices (fm model calculates)
+  "CALCULATES (left over by the bind-level order: on a bind-level cycle, or
+   downstream of one) ordered over (MIP . NODE) vertices, Appendix C.3 on
+   C.1's per-node graph: a vertex depends on another vertex (never itself:
+   \"Vertex v is excluded from its own depList\") whose node is on one line
+   (SAME-LINE-P) with a node it references (VERTEX-REFERENCES), or, where
+   those are :UNKNOWN, on every other vertex of a bind with a compiled
+   calculate edge to its own. A ready vertex is taken in bind order, then
+   document order. Vertices left over are a cycle: xforms-compute-exception
+   when the compiler warned of a cycle through their binds, as the
+   bind-level order did; otherwise appended."
+  (let* ((vertices
+           (loop for mip in calculates
+                 append (let* ((entries (gethash (fm-mip-bind mip) (fm-model-bind-nodes model)))
+                               (size (length entries)))
+                          (loop for (n . nil) in entries
+                                for position from 1
+                                collect (list mip n (vertex-references fm model mip n position size))))))
+         (deps (loop for v in vertices
+                     collect (destructuring-bind (mip node refs) v
+                               (declare (ignore node))
+                               (cons v (remove-if-not
+                                        (lambda (w)
+                                          (and (not (eq w v))
+                                               (if (eq refs :unknown)
+                                                   (find-if (lambda (e) (and (string= (first e) (fm-mip-bind (first w)))
+                                                                             (string= (second e) (fm-mip-bind mip))
+                                                                             (string= (third e) "calculate")))
+                                                            (form-model-edges fm))
+                                                   (some (lambda (r) (same-line-p r (second w))) refs))))
+                                        vertices)))))
+         (done '()))
+    (loop
+      (let ((ready (find-if (lambda (d) (and (not (member (car d) done))
+                                             (every (lambda (w) (member w done)) (cdr d))))
+                            deps)))
+        (unless ready (return))
+        (push (car ready) done)))
+    (let* ((left (remove-if (lambda (v) (member v done)) vertices))
+           (left-binds (remove-duplicates (mapcar (lambda (v) (fm-mip-bind (first v))) left) :test #'string=)))
+      (when (intersection left-binds (form-model-cycle-binds fm) :test #'string=)
+        (raise-exception fm "xforms-compute-exception" (fm-model-ir model)
+                         (format nil "a cycle of calculates through ~{~a~^, ~}" left-binds)))
+      (mapcar (lambda (v) (cons (first v) (second v))) (append (reverse done) left)))))
+
 (defun order-calculates (fm model calculates)
   "CALCULATES in an order the compiled calculate EDGES allow (Kahn, Appendix
    C.3): \"A vertex with inDegree of 0 is selected for evaluation\"; the
-   order among several is document order. Vertices left over form a loop:
-   \"an exception (4.5.2 The xforms-compute-exception Event) must be
-   thrown\" when the compiler warned of that cycle."
+   order among several is document order. Binds left over are on a
+   bind-level cycle or downstream of one: they are ordered again over nodes
+   (ORDER-CALCULATE-VERTICES, internal record of 2026-12-15), as (MIP . NODE) steps, and a cycle
+   that is one per node too is the exception: \"an exception (4.5.2 The
+   xforms-compute-exception Event) must be thrown\"."
   (let* ((keys (mapcar #'fm-mip-bind calculates))
          (deps (loop for c in calculates
                      collect (cons c (remove-duplicates
@@ -963,11 +1204,9 @@
         (unless ready (return))
         (push (car ready) order)
         (push (fm-mip-bind (car ready)) done)))
-    (let ((left (set-difference calculates order)))
-      (when (intersection (mapcar #'fm-mip-bind left) (form-model-cycle-binds fm) :test #'string=)
-        (raise-exception fm "xforms-compute-exception" (fm-model-ir model)
-                         (format nil "a cycle of calculates through ~{~a~^, ~}" (mapcar #'fm-mip-bind left))))
-      (append (nreverse order) left))))
+    (let ((left (remove-if (lambda (c) (member c order)) calculates)))
+      (append (nreverse order)
+              (and left (order-calculate-vertices fm model left))))))
 
 (defun pertinent-computes (fm model)
   "The computes this recalculation evaluates, in order (Appendix C): every
@@ -980,8 +1219,13 @@
          (changed (fm-model-changed model))
          (set (if (fm-model-full-recalc model)
                   all
-                  (let ((paths (changed-paths fm changed)))
-                    (close-over-edges fm (remove-if-not (lambda (m) (seeded-p m model paths changed)) all) all)))))
+                  (let* ((paths (changed-paths fm changed))
+                         (ancestors (changed-ancestors fm changed))
+                         (ancestor-paths (changed-paths fm ancestors)))
+                    (close-over-edges fm (remove-if-not (lambda (m) (seeded-p m model paths changed
+                                                                              ancestor-paths ancestors))
+                                                        all)
+                                      all)))))
     (let ((ordered (remove-if-not (lambda (m) (member m set)) all)))
       (append (order-calculates fm model (remove-if-not (lambda (m) (string= (fm-mip-aspect m) "calculate")) ordered))
               (remove-if (lambda (m) (string= (fm-mip-aspect m) "calculate")) ordered)))))
@@ -1023,22 +1267,24 @@
                       (raise-exception fm "xforms-compute-exception" (fm-model-ir model)
                                        (format nil "~a: ~a" expr message))))))))))))
 
-(defun compute (fm model mip)
+(defun compute (fm model mip &optional (only nil only-p))
   "Evaluate MIP for each node its bind applies it to (XForms 1.1 §4.3.2:
    \"The evaluation context is determined from the model binding expression
    that applied the model item property\"): a calculate's value \"converted
    to a string with the XPath string() function, and stored\" (XForms 1.1
    §6.1.5), the others as booleans — each through COMPUTED-VALUE, which
-   applies the profile's failure policy (internal record of 2026-10-28)."
+   applies the profile's failure policy (internal record of 2026-10-28). With ONLY, for that one
+   node of them: one per-node vertex (ORDER-CALCULATE-VERTICES)."
   (let* ((entries (gethash (fm-mip-bind mip) (fm-model-bind-nodes model)))
          (size (length entries)))
     (loop for (node . nil) in entries
           for position from 1
-          do (let ((value (computed-value fm model mip node position size)))
-               (if (string= (fm-mip-aspect mip) "calculate")
-                   (write-node-value fm node value)
-                   (setf (getf (gethash node (fm-model-local model)) (intern (string-upcase (fm-mip-aspect mip)) :keyword))
-                         value))))))
+          when (or (not only-p) (eq node only))
+            do (let ((value (computed-value fm model mip node position size)))
+                 (if (string= (fm-mip-aspect mip) "calculate")
+                     (write-node-value fm node value)
+                     (setf (getf (gethash node (fm-model-local model)) (intern (string-upcase (fm-mip-aspect mip)) :keyword))
+                           value))))))
 
 (defun recalculate (fm model)
   "XForms 1.1 §4.3.2: the pertinent computes (PERTINENT-COMPUTES) evaluated
@@ -1054,17 +1300,24 @@
    store are not changes for the NEXT recalculation — they were this one's."
   (let* ((full (fm-model-full-recalc model))
          (computes (pertinent-computes fm model))
-         (calculates (remove-if-not (lambda (m) (string= (fm-mip-aspect m) "calculate")) computes))
+         ;; a calculate is a MIP, or a (MIP . NODE) vertex where the
+         ;; bind-level order had a cycle (ORDER-CALCULATES, internal record of 2026-12-15)
+         (calculates (remove-if-not (lambda (m) (string= (fm-mip-aspect (if (consp m) (car m) m)) "calculate"))
+                                    computes))
          (others (set-difference computes calculates)))
     (when full (clrhash (fm-model-local model)))
     (setf (fm-model-changed model) '() (fm-model-changed-indexes model) '()
           (fm-model-full-recalc model) nil)
-    (dolist (mip calculates) (compute fm model mip))
-    (let ((calculated (fm-model-changed model)))
+    (dolist (step calculates)
+      (if (consp step) (compute fm model (car step) (cdr step)) (compute fm model step)))
+    (let* ((calculated (fm-model-changed model))
+           ;; and, under the default change marking, the elements a
+           ;; calculated value lies inside (CHANGED-ANCESTORS, internal record of 2026-12-15)
+           (touched (append calculated (changed-ancestors fm calculated))))
       (dolist (mip (model-mips model))
         (when (and (not (string= (fm-mip-aspect mip) "calculate"))
                    (or (member mip others)
-                       (intersection (bind-node-list model (fm-mip-bind mip)) calculated)))
+                       (intersection (bind-node-list model (fm-mip-bind mip)) touched)))
           (compute fm model mip))))
     (setf (fm-model-changed model) '())))
 

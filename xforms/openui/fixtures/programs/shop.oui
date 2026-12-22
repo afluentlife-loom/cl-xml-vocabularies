@@ -1,0 +1,8 @@
+root = Card([CardHeader("Order"), itemField, qtyField, priceText, totalText, priceTable, refreshBtn])
+prices = Query("list_prices", {}, {rows: []})
+itemField = FormControl("Item", Select("item", [SelectItem("tea", "Tea"), SelectItem("coffee", "Coffee")], null, null, $item))
+qtyField = FormControl("Quantity", Input("qty", null, "number", null, $qty))
+priceText = TextContent($price)
+totalText = TextContent($total)
+priceTable = Table([Col("Code", prices.rows.code), Col("Price", prices.rows.price, "number")])
+refreshBtn = Button("Refresh prices", Action([@Run(prices)]), "secondary")

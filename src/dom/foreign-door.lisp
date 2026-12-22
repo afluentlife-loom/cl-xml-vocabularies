@@ -74,10 +74,15 @@
    piece document (its unparsed entities carried by the builder's
    SINK-COPY, its base URI set from ROOT's); a parentless node's copy is the
    node under a detached top, as fn:copy-of's (%COPY-OF-NODE). Recorded both
-   ways (*ADMITTED-DOCUMENTS*, *FOREIGN-ORIGINS*)."
+   ways (*ADMITTED-DOCUMENTS*, *FOREIGN-ORIGINS*). The copy recurses on
+   depth and is reached from the doors before their engine scope (an HTML
+   document passed as a context item), so a stack it runs out of is
+   XPDY0130 here (CALL-CONVERTING-STACK-EXHAUSTION, internal record of 2026-12-15)."
   (let ((builder (make-piece-builder)))
-    (let ((*sink* builder))
-      (sink-copy root :copy-namespaces t))
+    (call-converting-stack-exhaustion
+     (lambda ()
+       (let ((*sink* builder))
+         (sink-copy root :copy-namespaces t))))
     (let* ((document (piece-builder-root builder))
            (copy (if (eq (node-type root) :document)
                      document

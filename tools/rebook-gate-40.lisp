@@ -69,7 +69,7 @@
     ("+XNODE-SIGNATURE-BEHIND-DRAFT-BOOKINGS+"
      "corpus behind the draft: the function item carries F&O 4.0's declared `$node as xnode()?' (or xnode()), and spec:xpath-40#id-generalized-node-types “Generalized Node Types” says `The type node() is equivalent to the choice type jnode() | xnode().', so a test whose parameter is node()? or node() does not match it, internal record of 2026-11-05 S3")
     ("+FUNCTION-COERCION-DISJOINT-BOOKINGS+"
-     "corpus vs draft: the supplied function's parameter or result type and the expected one share no instance (xs:integer and xs:double, xs:untypedAtomic and xs:boolean?, xs:string? and fn:replace's xs:untypedAtomic), and spec:xpath-40#id-function-coercion “Function Coercion” says `A type error is raised [err:XPTY0004] if, for any parameter type, or for the result type, the relevant type in the signature of the supplied function and the relevant type in the expected function type are substantively disjoint', before any call, internal record of 2026-11-05 S4 (QUESTIONS.md Q1)")
+     "corpus vs draft: a supplied function of the same arity whose parameter type and the expected one share no instance (xs:integer and xs:double, xs:float and xs:double), and spec:xpath-40#id-function-coercion “Function Coercion” says `A type error is raised [err:XPTY0004] if, for any parameter type, or for the result type, the relevant type in the signature of the supplied function and the relevant type in the expected function type are substantively disjoint', before any call, internal record of 2026-11-05 S4 (QUESTIONS.md Q1)")
     ("+CONSTRUCTOR-ANNOTATION-BOOKINGS+"
      "corpus vs draft on records: a field written as a string literal is XPST0003 in every record declaration now that the draft of 28 October 2026 declares every labeled record's constructor (internal record of 2026-11-05 S1, for David), and random-number-generator-record requires take")
     ("+STRIP-SPACE-ENUM-BOOKINGS+"
@@ -100,6 +100,8 @@
      "corpus vs draft: the built-in deep-copy's element is atomized and its untypedAtomic cast to the mode's xs:integer by spec:xpath-40#id-item-coercion-rules “Item Coercion Rules” (`J is atomized to produce a sequence of atomic items'), so the coercion the corpus expects to fail succeeds, day5 item 01")
     ("+ARRAY-MEMBERS-VALUE-MAP-BOOKINGS+"
      "corpus behind the draft: an earlier array:members / array:of-members member shape {'value': V}, where F&O 4.0 #func-array-members says `The members of the array are delivered as a sequence of JNodes' and array:of-members takes `$input as jnode()*' (PR 2814); David 2026-10-17: follow the draft, day5 item 01")
+    ("+KEY-ATOMIC-EQUAL-BOOKINGS+"
+     "corpus vs draft: key() is expected to compare keys by eq (a decimal finding the double nearest it, NaN finding nothing), where spec:xslt-40#func-key “fn:key” compares them by atomic-equal (`when comparing an xs:double value to an xs:decimal, they must now be exactly numerically equal'; NaN is equal to NaN); David 2026-12-15: follow the draft")
     ("+XSLT40-MISSING-SCHEMA-FILE-BOOKINGS+"
      "corpus: the environment names a schema document the corpus does not ship (schema087.xsd, schema171a.xsd: in neither the XSLT 4.0 nor the XSLT 3.0 suite), so no processor can load it, internal record of 2026-10-26 S2")
     ("+QT4-MATERIALIZATION-LIMIT-BOOKINGS+"

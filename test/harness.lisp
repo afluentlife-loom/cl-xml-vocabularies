@@ -330,15 +330,43 @@
                     (format nil "~a::~a" (package-name (symbol-package type)) (symbol-name type))
                     (princ-to-string type))))))
 
+(defun case-value-host-roots ()
+  "The host's own directories a wrong value can name, each (TEXT . TOKEN),
+   longest first: the corpus cache (CORPUS-CACHE:CACHE-ROOT, where the
+   suites read every corpus) and this tree, each as the one rule writes it
+   as a file: URI (FN::PATH-TO-FILE-URI) and as its native namestring.
+   CASE-VALUE-DIGEST writes TOKEN for each, so a digest booked on one host
+   is the digest on another (internal record of 2026-12-17: xslt40's catalog-001 answers the
+   invalid test set's URI under the cache, and its row, booked on M4 under
+   /Users/…, was a finding on every Linux host under /home/…)."
+  (let ((roots (remove nil (list (cons (ignore-errors (funcall (find-symbol "CACHE-ROOT" "CORPUS-CACHE")))
+                                       "{corpora}/")
+                                 (cons (ignore-errors (asdf:system-source-directory :cl-xml-vocabularies))
+                                       "{tree}/"))
+                       :key #'car))
+        (out '()))
+    (dolist (root roots)
+      (let ((native (namestring (car root))))
+        (push (cons (cl-xml-vocabularies/fn::path-to-file-uri native)
+                    (concatenate 'string "file:///" (cdr root)))
+              out)
+        (push (cons native (cdr root)) out)))
+    (sort out #'> :key (lambda (pair) (length (car pair))))))
+
 (defun case-value-digest (value renderer)
   "The digest of a failing case's wrong VALUE: RENDERER's text for it, with
-   every printed object address (` {10047A3B13}') taken out, as a 64-bit
+   every printed object address (` {10047A3B13}') taken out and each of the
+   host's own directories written as its token (CASE-VALUE-HOST-ROOTS;
+   internal record of 2026-12-17), as a 64-bit
    FNV-1a over its characters' codes, 16 hex digits. A rendering that
    signals is digested as `unrenderable:' and the condition's type, so the
    digest names its own failure rather than vanishing. Called when the
    gate writes a set's records, never inside the set (internal record of 2026-11-29)."
   (let ((text (handler-case
-                  (cl-ppcre:regex-replace-all " ?\\{[0-9A-Fa-f]{6,}\\}" (funcall renderer value) "")
+                  (let ((s (cl-ppcre:regex-replace-all " ?\\{[0-9A-Fa-f]{6,}\\}" (funcall renderer value) "")))
+                    (dolist (root (case-value-host-roots) s)
+                      (setf s (cl-ppcre:regex-replace-all (cl-ppcre:quote-meta-chars (car root)) s
+                                                          (cdr root)))))
                 (error (e) (format nil "unrenderable:~a" (type-of e)))))
         (h #xcbf29ce484222325))
     (loop for ch across text

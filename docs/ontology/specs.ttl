@@ -1017,6 +1017,136 @@
     :shortName "RFC 3986" ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc3986> .
 
+:Spec-Rfc8089 a :Spec ;
+    rdfs:label "RFC 8089: The \"file\" URI Scheme" ;
+    :shortName "RFC 8089" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc8089> .
+
+:Spec-Rfc4055 a :Spec ;
+    rdfs:label "RFC 4055: Additional Algorithms and Identifiers for RSA Cryptography for use in the Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile" ;
+    :shortName "RFC 4055" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc4055> .
+
+:Spec-Rfc5280 a :Spec ;
+    rdfs:label "RFC 5280: Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile" ;
+    :shortName "RFC 5280" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc5280> .
+
+:Spec-Rfc5758 a :Spec ;
+    rdfs:label "RFC 5758: Internet X.509 Public Key Infrastructure: Additional Algorithms and Identifiers for DSA and ECDSA" ;
+    :shortName "RFC 5758" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc5758> .
+
+:Spec-Rfc5869 a :Spec ;
+    rdfs:label "RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF)" ;
+    :shortName "RFC 5869" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc5869> .
+
+:Spec-Rfc6066 a :Spec ;
+    rdfs:label "RFC 6066: Transport Layer Security (TLS) Extensions: Extension Definitions" ;
+    :shortName "RFC 6066" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc6066> .
+
+:Spec-Rfc7301 a :Spec ;
+    rdfs:label "RFC 7301: Transport Layer Security (TLS) Application-Layer Protocol Negotiation Extension" ;
+    :shortName "RFC 7301" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc7301> .
+
+:Spec-Rfc7515 a :Spec ;
+    rdfs:label "RFC 7515: JSON Web Signature (JWS)" ;
+    :shortName "RFC 7515" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc7515> .
+
+:Spec-Rfc7518 a :Spec ;
+    rdfs:label "RFC 7518: JSON Web Algorithms (JWA)" ;
+    :shortName "RFC 7518" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc7518> .
+
+:Spec-Rfc7519 a :Spec ;
+    rdfs:label "RFC 7519: JSON Web Token (JWT)" ;
+    :shortName "RFC 7519" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc7519> .
+
+:Spec-Rfc7541 a :Spec ;
+    rdfs:label "RFC 7541: HPACK: Header Compression for HTTP/2" ;
+    :shortName "RFC 7541" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc7541> .
+
+:Spec-Rfc8017 a :Spec ;
+    rdfs:label "RFC 8017: PKCS #1: RSA Cryptography Specifications Version 2.2" ;
+    :shortName "RFC 8017" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc8017> .
+
+:Spec-Rfc8439 a :Spec ;
+    rdfs:label "RFC 8439: ChaCha20 and Poly1305 for IETF Protocols" ;
+    :shortName "RFC 8439" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc8439> .
+
+:Spec-Rfc8446 a :Spec ;
+    rdfs:label "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3" ;
+    :shortName "RFC 8446" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc8446> .
+
+:Spec-Rfc8448 a :Spec ;
+    rdfs:label "RFC 8448: Example Handshake Traces for TLS 1.3" ;
+    :shortName "RFC 8448" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc8448> .
+
+:Spec-Rfc9000 a :Spec ;
+    rdfs:label "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport" ;
+    :shortName "RFC 9000" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9000> .
+
+:Spec-Rfc9001 a :Spec ;
+    rdfs:label "RFC 9001: Using TLS to Secure QUIC" ;
+    :shortName "RFC 9001" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9001> .
+
+:Spec-Rfc9002 a :Spec ;
+    rdfs:label "RFC 9002: QUIC Loss Detection and Congestion Control" ;
+    :shortName "RFC 9002" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9002> .
+
+:Spec-Rfc9110 a :Spec ;
+    rdfs:label "RFC 9110: HTTP Semantics" ;
+    :shortName "RFC 9110" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9110> .
+
+:Spec-Rfc9113 a :Spec ;
+    rdfs:label "RFC 9113: HTTP/2" ;
+    :shortName "RFC 9113" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9113> .
+
+:Spec-Rfc9114 a :Spec ;
+    rdfs:label "RFC 9114: HTTP/3" ;
+    :shortName "RFC 9114" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9114> .
+
+:Spec-Rfc9204 a :Spec ;
+    rdfs:label "RFC 9204: QPACK: Field Compression for HTTP/3" ;
+    :shortName "RFC 9204" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9204> .
+
+:Spec-Rfc9218 a :Spec ;
+    rdfs:label "RFC 9218: Extensible Prioritization Scheme for HTTP" ;
+    :shortName "RFC 9218" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9218> .
+
+:Spec-Rfc9221 a :Spec ;
+    rdfs:label "RFC 9221: An Unreliable Datagram Extension to QUIC" ;
+    :shortName "RFC 9221" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9221> .
+
+:Spec-Rfc9525 a :Spec ;
+    rdfs:label "RFC 9525: Service Identity in TLS" ;
+    :shortName "RFC 9525" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9525> .
+
+:Spec-Rfc9651 a :Spec ;
+    rdfs:label "RFC 9651: Structured Field Values for HTTP" ;
+    :shortName "RFC 9651" ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9651> .
+
 :Spec-Relaxng a :Spec ;
     rdfs:label "RELAX NG Specification (OASIS Committee Specification, 3 December 2001)" ;
     :shortName "RELAX NG" ;

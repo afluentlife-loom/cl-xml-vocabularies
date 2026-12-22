@@ -207,6 +207,9 @@
 
 (setf cl-xml-vocabularies/fn::*dynamic-evaluation-reader* 'dynamic-evaluation-enabled-p)
 
+;; the transform-untrusted profile binds it NIL (internal record of 2026-12-17)
+(pushnew '*dynamic-evaluation-enabled* cl-xml-vocabularies/fn::*profile-closed-cells*)
+
 (defvar *configured-schemas* nil
   "Schema vocabularies (XSD:WALK-XSD-PATHNAME's) the processor holds
    beside the stylesheet's own imports — those its host validated the

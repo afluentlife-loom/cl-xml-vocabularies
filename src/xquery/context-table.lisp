@@ -979,12 +979,16 @@
                             (DOM:*TRUST-ENVIRONMENT* NIL) sees none
                             (decision of 2026-11-15, internal record of 2026-11-15)")
                     (make-context-carrier
-                     :ambient-os "uiop:getenv"
+                     :ambient-os "process-environment-value"
                      "src/fn/context.lisp"
-                     "((eq *environment-variables* :process) (uiop:getenv n))"
+                     "((eq *environment-variables* :process) (process-environment-value n))"
                      :note "fn:environment-variable under the default
                             :PROCESS — the spec's own suggested POSIX
-                            implementation; trusted code only (decision
+                            implementation: the process's HOST:POSIX-ENVIRON
+                            entry for the name exactly as listed, the list
+                            fn:available-environment-variables reads (no
+                            longer uiop:getenv, whose Windows lookup ignores
+                            case; internal record of 2026-12-16); trusted code only (decision
                             519)"))
     :oracle-status :arbitrable))
   "XQuery 3.1 §2.1.2 dynamic context components — the ones ADDITIONAL

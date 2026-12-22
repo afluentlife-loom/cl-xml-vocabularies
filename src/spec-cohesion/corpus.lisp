@@ -635,6 +635,118 @@
      :title "RFC 3986: Uniform Resource Identifier (URI): Generic Syntax"
      :short "RFC 3986"
      :url-base "https://www.rfc-editor.org/rfc/rfc3986")
+    ;; 2026-12-15: the file URI scheme, cited at the file: authority rule.
+    (:rfc-8089
+     :title "RFC 8089: The \"file\" URI Scheme"
+     :short "RFC 8089"
+     :url-base "https://www.rfc-editor.org/rfc/rfc8089")
+    ;; THE NETWORK STACK'S RFCs (internal record of 2026-12-17 S9, David #59): the 25 the source
+    ;; under src/net/ cites by section — exactly the RFCs of its four
+    ;; citations.xml indexes. No section table here, deliberately: that each
+    ;; cited section exists, and has text, is proved by the stack's own
+    ;; CHECK-CITATIONS (src/net/quic/test/q1.lisp, in the net-* gate suites)
+    ;; against its copies in src/net/quic/specs/, and is not proved twice.
+    ;; So a citation of one is attributed here and ABSTAINS on its section.
+    (:rfc-4055
+     :title "RFC 4055: Additional Algorithms and Identifiers for RSA Cryptography for use in the Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
+     :short "RFC 4055"
+     :url-base "https://www.rfc-editor.org/rfc/rfc4055")
+    (:rfc-5280
+     :title "RFC 5280: Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
+     :short "RFC 5280"
+     :url-base "https://www.rfc-editor.org/rfc/rfc5280")
+    (:rfc-5758
+     :title "RFC 5758: Internet X.509 Public Key Infrastructure: Additional Algorithms and Identifiers for DSA and ECDSA"
+     :short "RFC 5758"
+     :url-base "https://www.rfc-editor.org/rfc/rfc5758")
+    (:rfc-5869
+     :title "RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF)"
+     :short "RFC 5869"
+     :url-base "https://www.rfc-editor.org/rfc/rfc5869")
+    (:rfc-6066
+     :title "RFC 6066: Transport Layer Security (TLS) Extensions: Extension Definitions"
+     :short "RFC 6066"
+     :url-base "https://www.rfc-editor.org/rfc/rfc6066")
+    (:rfc-7301
+     :title "RFC 7301: Transport Layer Security (TLS) Application-Layer Protocol Negotiation Extension"
+     :short "RFC 7301"
+     :url-base "https://www.rfc-editor.org/rfc/rfc7301")
+    (:rfc-7515
+     :title "RFC 7515: JSON Web Signature (JWS)"
+     :short "RFC 7515"
+     :url-base "https://www.rfc-editor.org/rfc/rfc7515")
+    (:rfc-7518
+     :title "RFC 7518: JSON Web Algorithms (JWA)"
+     :short "RFC 7518"
+     :url-base "https://www.rfc-editor.org/rfc/rfc7518")
+    (:rfc-7519
+     :title "RFC 7519: JSON Web Token (JWT)"
+     :short "RFC 7519"
+     :url-base "https://www.rfc-editor.org/rfc/rfc7519")
+    (:rfc-7541
+     :title "RFC 7541: HPACK: Header Compression for HTTP/2"
+     :short "RFC 7541"
+     :url-base "https://www.rfc-editor.org/rfc/rfc7541")
+    (:rfc-8017
+     :title "RFC 8017: PKCS #1: RSA Cryptography Specifications Version 2.2"
+     :short "RFC 8017"
+     :url-base "https://www.rfc-editor.org/rfc/rfc8017")
+    (:rfc-8439
+     :title "RFC 8439: ChaCha20 and Poly1305 for IETF Protocols"
+     :short "RFC 8439"
+     :url-base "https://www.rfc-editor.org/rfc/rfc8439")
+    (:rfc-8446
+     :title "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3"
+     :short "RFC 8446"
+     :url-base "https://www.rfc-editor.org/rfc/rfc8446")
+    (:rfc-8448
+     :title "RFC 8448: Example Handshake Traces for TLS 1.3"
+     :short "RFC 8448"
+     :url-base "https://www.rfc-editor.org/rfc/rfc8448")
+    (:rfc-9000
+     :title "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport"
+     :short "RFC 9000"
+     :url-base "https://www.rfc-editor.org/rfc/rfc9000")
+    (:rfc-9001
+     :title "RFC 9001: Using TLS to Secure QUIC"
+     :short "RFC 9001"
+     :url-base "https://www.rfc-editor.org/rfc/rfc9001")
+    (:rfc-9002
+     :title "RFC 9002: QUIC Loss Detection and Congestion Control"
+     :short "RFC 9002"
+     :url-base "https://www.rfc-editor.org/rfc/rfc9002")
+    (:rfc-9110
+     :title "RFC 9110: HTTP Semantics"
+     :short "RFC 9110"
+     :url-base "https://www.rfc-editor.org/rfc/rfc9110")
+    (:rfc-9113
+     :title "RFC 9113: HTTP/2"
+     :short "RFC 9113"
+     :url-base "https://www.rfc-editor.org/rfc/rfc9113")
+    (:rfc-9114
+     :title "RFC 9114: HTTP/3"
+     :short "RFC 9114"
+     :url-base "https://www.rfc-editor.org/rfc/rfc9114")
+    (:rfc-9204
+     :title "RFC 9204: QPACK: Field Compression for HTTP/3"
+     :short "RFC 9204"
+     :url-base "https://www.rfc-editor.org/rfc/rfc9204")
+    (:rfc-9218
+     :title "RFC 9218: Extensible Prioritization Scheme for HTTP"
+     :short "RFC 9218"
+     :url-base "https://www.rfc-editor.org/rfc/rfc9218")
+    (:rfc-9221
+     :title "RFC 9221: An Unreliable Datagram Extension to QUIC"
+     :short "RFC 9221"
+     :url-base "https://www.rfc-editor.org/rfc/rfc9221")
+    (:rfc-9525
+     :title "RFC 9525: Service Identity in TLS"
+     :short "RFC 9525"
+     :url-base "https://www.rfc-editor.org/rfc/rfc9525")
+    (:rfc-9651
+     :title "RFC 9651: Structured Field Values for HTTP"
+     :short "RFC 9651"
+     :url-base "https://www.rfc-editor.org/rfc/rfc9651")
     ;; RELAX NG, added 2026-09-30: the four OASIS Committee Specifications.
     (:relaxng
      :title "RELAX NG Specification (OASIS Committee Specification, 3 December 2001)"

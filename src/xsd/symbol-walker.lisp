@@ -1323,9 +1323,14 @@
    this instead."
   (let ((uri (cl-xml-vocabularies/dom:base-uri (cl-xml-vocabularies/dom:root node))))
     (cond ((or (null uri) (equal uri "")) nil)
-          ((and (> (length uri) 7) (string= "file://" uri :end2 7))
-           (pathname (subseq uri 7)))
-          ((char= (char uri 0) #\/) (pathname uri)))))
+          ;; the rule's inverse (internal record of 2026-12-17): (subseq uri 7) left Windows'
+          ;; /C:/… with no drive, merged as C:/C:/… (867's override)
+          ((and (> (length uri) 5) (string-equal "file:" uri :end2 5))
+           (pathname (cl-xml-vocabularies/dom:file-uri-native-path-string uri)))
+          ;; a native absolute path: on Windows the base URI of a document
+          ;; read from a drive path is that path, `C:/…' (internal record of 2026-12-17,
+          ;; measured: 867's fn:xsd-validator found no base there)
+          ((cl-xml-vocabularies/dom:native-absolute-path-string-p uri) (pathname uri)))))
 
 (defun process-override (override-elt vocab base-path)
   "<xs:override schemaLocation=\"...\"> — XSD 1.1 Part 1 §4.2.5
@@ -1400,9 +1405,20 @@
 
 (defun resolve-schema-location (location base-path)
   "Resolve a schema-location URI relative to BASE-PATH. Phase 1
-   handles file-relative paths only; URL fetching deferred."
+   handles file-relative paths only; URL fetching deferred.
+
+   A file: URI is the path the one rule's inverse names
+   (DOM:FILE-URI-NATIVE-PATH-STRING; internal record of 2026-12-17): until then anything with
+   `://' was given to PATHNAME as written, so `file:///d/a.xsd' was a
+   pathname whose directory began `file:' and no file: URI resolved on any
+   host. Any other `://' is still attempted as a pathname, as before.
+   spec:xsd-11-1#compound-schema (implements) “Their schemaLocation
+   attributes, consisting of a URI reference, identify other ·schema
+   documents·, that is <schema> information items.”"
   (cond
     ((null location) nil)
+    ((and (>= (length location) 5) (string-equal "file:" location :end2 5))
+     (pathname (cl-xml-vocabularies/dom:file-uri-native-path-string location)))
     ((or (search "://" location)
          (and (> (length location) 0) (char= (char location 0) #\/)))
      ;; Absolute URI or absolute path — just attempt as pathname

@@ -142,14 +142,37 @@
         (remove-if-not (lambda (c) (cl-ppcre:scan only (case-name c))) all)
         all)))
 
+(defun %ms-clock-reader ()
+  "A function of no arguments answering milliseconds: SB-UNIX:CLOCK-GETTIME on
+   CLOCK_MONOTONIC where the running Lisp has both (found by name: SBCL for
+   Windows has neither, and naming them stopped this file reading there),
+   else GET-INTERNAL-REAL-TIME. Never NIL — %NOW-MS keeps the answer in a
+   LOAD-TIME-VALUE and calls it, with no truth test of that value, which
+   CCL 1.14's COMPILE-FILE takes as true even when it is NIL (data/host-
+   differences.sexp ccl-load-time-value-nil-test; i462-g1's census). As
+   tools/perf-ratchet.lisp's."
+  (let ((f (find-symbol "CLOCK-GETTIME" "SB-UNIX"))
+        (id (find-symbol "CLOCK-MONOTONIC" "SB-UNIX")))
+    (if (and f id (fboundp f) (boundp id))
+        (let ((gettime (fdefinition f)) (clock (symbol-value id)))
+          (lambda ()
+            (multiple-value-bind (sec nsec) (funcall gettime clock)
+              (+ (* sec 1000d0) (/ nsec 1d6)))))
+        (lambda ()
+          (/ (get-internal-real-time) (/ internal-time-units-per-second 1000d0))))))
+
 (defun %now-ms ()
   "Milliseconds on CLOCK_MONOTONIC, to the nanosecond the clock gives.
    NOT GET-INTERNAL-REAL-TIME: on Linux SBCL 2.6.9 reads that from a
    coarse clock — measured on the x86-64 Linux machine 2026-12-06 (internal record of 2026-12-06), it steps by
    4,009 us, so every stage of a sub-millisecond case read 0.0 or 4.0 ms.
-   (On macOS it is fine-grained; internal record of 2026-12-06's census read this clock too.)"
-  (multiple-value-bind (sec nsec) (sb-unix:clock-gettime sb-unix:clock-monotonic)
-    (+ (* sec 1000d0) (/ nsec 1d6))))
+   (On macOS it is fine-grained; internal record of 2026-12-06's census read this clock too.)
+   Found by name, once, at load: SBCL for Windows has no
+   SB-UNIX:CLOCK-GETTIME, and naming it stopped the file reading there;
+   GET-INTERNAL-REAL-TIME is read instead (internal record of 2026-12-16, as perf-ratchet's).
+   The choice is %MS-CLOCK-READER's, a function never NIL and called
+   without a truth test of it (CCL 1.14's LOAD-TIME-VALUE defect; i462-g1)."
+  (funcall (the function (load-time-value (%ms-clock-reader) t))))
 
 (defmacro timed ((var) &body body)
   "Bind VAR to the milliseconds BODY took (%NOW-MS); return BODY's value."
@@ -171,7 +194,7 @@
              ;; SaxonC's processor leaves SIGCHLD at SIG_DFL: SBCL's handler
              ;; back at once (decision of 2026-11-15, internal record of 2026-11-16; as SAXON-DIFFERENTIAL's)
              (unwind-protect (funcall (find-symbol "MAKE-PROCESSOR" "SAXON-XSLT"))
-               (sb-sys:enable-interrupt sb-unix:sigchld #'sb-unix::sigchld-handler))
+               #-win32 (sb-sys:enable-interrupt sb-unix:sigchld #'sb-unix::sigchld-handler))
              t)
     (error () nil)))
 

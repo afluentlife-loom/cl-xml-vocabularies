@@ -51,7 +51,9 @@
   "sequence-result-guard"
   "document-order-index"
   "result-text-runs"
-  "result-delivery")
+  "result-delivery"
+  ;; internal record of 2026-12-15: every program the Lisp starts declared (code-query census)
+  "external-programs")
  ("xquery-drift"
   "xquery-tests"
   "xqueryx-tests"
@@ -119,7 +121,16 @@
   "foreign-doors"
   "numeric-fast-path-guard"
   "source-blit-guard"
-  "spec-code-conformance")
+  "spec-code-conformance"
+  ;; internal record of 2026-12-17: the network stack from selvedge, against its RFCs and
+  ;; Wycheproof; its live cells on loopback ports of their own, no state
+  ;; shared with the block
+  "net-quic"
+  "net-http"
+  "net-http2"
+  "net-http3"
+  ;; internal record of 2026-12-19: h2spec and h3spec against the servers, on ports of their own
+  "net-h2spec")
  ("spec-rule"
   "spec-rule-conformance")
  ("spec-docs"
@@ -215,6 +226,10 @@
   "scanner-source-differential"
   "stream-fold-namespace-dispatch"
   "calendar-conformance"
+  "year-zero-timeline"
+  "implicit-timezone-doors"
+  "hostile-input-corpus"
+  "event-store"            ; internal record of 2026-12-17: the event store and its streamed fold
   "attribute-implementation-audit"
   "unicode-class-boundaries"
   "select-tests-self-check"
@@ -309,6 +324,8 @@
   "edit-notes"
   "falsify"
   "land-fix"               ; internal record of 2026-12-08 (decision of 2026-12-08): the land shard's ledger-base cells
+  "worker-machine"         ; internal record of 2026-12-17: a worker's lifecycle and the full-gate guard
+  "landing-baseline"       ; internal record of 2026-12-17: the landings rebuilt as events
   "layered-view"           ; AUTO-FIX at landing: tools/layered-view.sh regen
   "spec-licence"
   "home-url"

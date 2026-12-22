@@ -2,6 +2,31 @@
 
 (in-package #:cl-xml-vocabularies-xforms/test)
 
+(defun settle-define-times ()
+  "Give each registered primary system whose DEFINE-OP time is T its .asd's
+   write date, the stamp a completed DEFINE-OP records; the systems settled,
+   by name. Why: ASDF 3.3.1's LOAD-ASD sets that time to T before it operates,
+   and inside one session the operation is then answered from the session's
+   cache, so the T stays. A cold load of this test system does that to
+   cl-xml-vocabularies (its tier search reads cl-xml-vocabularies-tools.asd,
+   and each secondary found after that LOAD-ASDs the primary's file again).
+   Outside the session T reads as older than the file: the next FIND-SYSTEM
+   reads the .asd again, which marks every secondary system not loaded, and
+   the next load of anything reloads the engine under the run (XR1). Nothing
+   is loaded here."
+  (let ((op (asdf:make-operation 'asdf:define-op))
+        (settled '()))
+    (asdf:map-systems
+     (lambda (system)
+       (let ((name (asdf:component-name system))
+             (file (asdf:system-source-file system)))
+         (when (and (string= name (asdf:primary-system-name name))
+                    (eq (asdf::component-operation-time op system) t)
+                    file (probe-file file))
+           (setf (asdf::component-operation-time op system) (file-write-date file))
+           (push name settled)))))
+    (nreverse settled)))
+
 (defun run-xforms-tests ()
   "Run every XForms suite; (values pass fail [skip]), skip the cells this
    host lacks a facility for (REPORT, SKIP-CHECK). The gate's suite \"xforms\"
@@ -11,6 +36,9 @@
    red when the run loaded again a system it had loaded before it began
    (internal record of 2026-11-27)."
   (reset-counts)
+  ;; before the watch: a stale define time left by a cold load would read
+  ;; the .asd again mid-run and reload the engine (SETTLE-DEFINE-TIMES)
+  (settle-define-times)
   (format t "~%========================================~%")
   (format t "  XForms (xforms/)~%")
   (format t "========================================~%")
@@ -94,6 +122,16 @@
   (test-xquery-reader-xf15-root-sibling-change-set)
   ;; the feed a view of the edit set it writes in (XF16, internal record of 2026-12-06)
   (test-xquery-reader-xf16-feed-edit-sets)
+  ;; a change inside an element is a change to it, the per-node calculate
+  ;; order, and the recalculation differential against the Lean model's
+  ;; answers, standing (XF17, internal record of 2026-12-15)
+  (test-xquery-reader-xf17-recalculation-repairs)
+  ;; a filter expression's predicates are read: (p)[q] records q's reads
+  ;; (XF17, internal record of 2026-12-15)
+  (test-xquery-reader-xf17-filter-reads)
+  ;; the repeat index when rows appear or leave without an insert: XForms
+  ;; 2.0's rule at refresh (XF18)
+  (test-xquery-reader-xf18-repeat-index-refresh)
   ;; the design note records the IB oracle's Q1 and its rules (QJ1)
   (test-xquery-reader-qj1-ib-oracle)
   ;; the design note compares decision of 2026-11-18's two options (QJ2)
@@ -129,6 +167,9 @@
   ;; a switch as navigation: cases as scenes, the back trigger as the back
   ;; button, an input's Return as its DOMActivate (XUK2)
   (test-xquery-reader-xuk2-uikit-navigation)
+  ;; the pre-flight layout estimate, the compact row style, and paging as
+  ;; the declared remedy for a form that would not fit (XPL1)
+  (test-xquery-reader-xpl1-preflight-layout)
   ;; the Jetpack Compose emitter: the UIKit emitter's constructs on Android,
   ;; the feed contract its runtime decodes (internal record of 2026-10-26 C2)
   (test-xquery-reader-xco1-compose-emitter)

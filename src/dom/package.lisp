@@ -570,6 +570,10 @@
    #:trusted-entity-resolver #:call-with-refusal-as-error #:*engine-refusal-door*
    ;; a relative system identifier with no base, refused by name (internal record of 2026-11-22)
    #:system-identifier-unbased #:refuse-unbased-system-id #:external-resource-refusal-code
+   ;; a local path as a URI and back, ONE rule (internal record of 2026-12-16; RFC 8089 App. E.2):
+   ;; a Windows drive letter, a native absolute path, the two directions
+   #:drive-letter-path-p #:native-absolute-path-string-p
+   #:file-uri-path-string #:file-uri-local-path-string #:file-uri-native-path-string
    ;; the EXPath File module's trust: NIL, T, or a sandbox directory (E3)
    #:*trust-expath-file*
    ;; local file reads and result delivery: T, NIL or a root (internal record of 2026-11-09)
@@ -622,4 +626,10 @@
    #:host-pool #:make-host-pool #:reserve-evaluation #:release-evaluation
    ;; the control stack's headroom and the reserve every recursion bounded
    ;; by the stack keeps free (internal record of 2026-11-27, decision of 2026-11-27)
-   #:control-stack-headroom #:control-stack-exhausted-p #:*recursion-stack-reserve*))
+   #:control-stack-headroom #:control-stack-exhausted-p #:*recursion-stack-reserve*
+   ;; the engine's own implementation limits met by the text, XPDY0130 as an
+   ;; ERROR: a parsed document's depth, and a control stack run out (internal record of 2026-12-15)
+   #:implementation-limit-exceeded #:implementation-limit-exceeded-limit
+   #:implementation-limit-exceeded-detail #:*document-depth-limit*
+   #:refuse-past-document-depth #:call-converting-stack-exhaustion
+   #:*document-new-namespace-limit* #:*document-new-name-limit*))

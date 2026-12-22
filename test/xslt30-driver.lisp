@@ -2292,7 +2292,7 @@
    by its declaration) — and CHECK-ASSERT-SERIALIZATION turned any error
    into an EMPTY expectation, which an empty result passed."
   (let* ((p (if (and (stringp path) (>= (length path) 7) (string= path "file://" :end1 7))
-                (subseq path 7)
+                (cl-xml-vocabularies/fn::parse-file-uri path)
                 path))
          (octets (handler-case (alexandria:read-file-into-byte-vector p)
                    (error (e)
@@ -2421,7 +2421,7 @@
              ((and (stringp path)
                    (>= (length path) 7)
                    (string= path "file://" :end1 7))
-              (subseq path 7))
+              (cl-xml-vocabularies/fn::parse-file-uri path))
              (t path))))
     (flet ((read-as (external-format)
              (with-output-to-string (out)
@@ -3063,8 +3063,8 @@
          (file (and out (attr out "file"))))
     (cond
       ((or (null file) (equal file "#absent")) nil)
-      (t (let ((path (merge-pathnames file ts-dir)))
-           (format nil "file://~a" (namestring path)))))))
+      ;; the engine's rendering (internal record of 2026-12-16): on Windows file:///C:/…
+      (t (cl-xml-vocabularies/fn::path-to-file-uri (merge-pathnames file ts-dir))))))
 
 (defvar *xslt30-static-only* nil
   "The CHECK-ONLY mode. When true, a case STATIC-ONLY-CASE-P admits is
@@ -3702,8 +3702,17 @@
                                        (loop for src in (find-children c "source")
                                              for file = (attr src "file")
                                              when file
-                                               collect (format nil "file://~a"
-                                                               (namestring (merge-pathnames file ts-dir)))))))))
+                                               ;; the engine's rendering of the PATH
+                                               ;; (internal record of 2026-12-16: on Windows file:///C:/…,
+                                               ;; where `file://' + the namestring made
+                                               ;; the drive an authority, refused), the
+                                               ;; catalogue's fragment kept as written
+                                               ;; (doc15.xml#frag2, collection-004/005)
+                                               collect (let ((hash (position #\# file)))
+                                                         (concatenate 'string
+                                                                      (cl-xml-vocabularies/fn::path-to-file-uri
+                                                                       (merge-pathnames (subseq file 0 hash) ts-dir))
+                                                                      (if hash (subseq file hash) "")))))))))
 
 (defun case-resource-overrides (ts-root tc ts-dir env-ref)
   "The *URI-RESOURCE-OVERRIDES* a case runs under: each <resource> its

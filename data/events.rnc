@@ -1,0 +1,84 @@
+# data/events.rnc — THE EVENT STORE's vocabulary (internal record of 2026-12-17 S1-S4).
+#
+# The store's file (tools/event-store.lisp) is NOT a document: it is a
+# sequence of <event> elements, one per line, with no document element — an
+# external parsed entity, appended one event at a time and never rewritten.
+# Each event is validated ALONE against `event' before it is written, so an
+# append costs the same at any size of the file. A line with no line feed at
+# its end is a torn (or unfinished) tail: readers stop before it, the next
+# writer removes it.
+#
+# What a reader is handed is a VIEW (`events'), well formed: the wrapper
+# element added on read, the torn tail left out, cut at a sequence number
+# (`upto') when the URI names one. The store's index and its projections'
+# states at a sequence number are a CHECKPOINT.
+default namespace = "urn:cl-xml-vocabularies:events"
+
+start = event | events | checkpoint
+
+## one event: the store's sequence number (1, 2, ... over the whole store),
+## when (UTC), the stream it belongs to and its version there (1, 2, ...
+## within the stream: the optimistic-concurrency check compares it), its
+## type, the schema version of its type (old events are upcast on read), the
+## idempotency key a retried append is recognised by, who sent it, and
+## whether it was rebuilt from older records rather than written as it
+## happened. Its fields are <d k="NAME">VALUE</d>, in order.
+event =
+  element event {
+    attribute seq { xsd:positiveInteger },
+    attribute at { xsd:dateTime },
+    attribute stream { stream-id },
+    attribute version { xsd:positiveInteger },
+    attribute type { event-type },
+    attribute schema { xsd:positiveInteger },
+    attribute key { xsd:string { minLength = "1" } }?,
+    attribute by { text }?,
+    attribute reconstructed { "true" }?,
+    field*
+  }
+
+stream-id = xsd:string { pattern = "[A-Za-z0-9._:/\-]+" }
+event-type = xsd:string { pattern = "[a-z][a-z0-9\-]*(\.[a-z][a-z0-9\-]*)*" }
+
+field = element d { attribute k { xsd:NCName }, text }
+
+## a view of the store: its events in order, every one complete; UPTO the
+## last sequence number in it (a cut, immutable) and LIVE whether the URI
+## named no cut (the store as it was when read)
+events =
+  element events {
+    attribute store { text },
+    attribute upto { xsd:nonNegativeInteger },
+    attribute live { xsd:boolean },
+    event*
+  }
+
+## the store's index at SEQ — where the next read starts (SEGMENT, OFFSET),
+## each stream's version and its latest idempotency keys — and projections'
+## states at their sequence numbers
+checkpoint =
+  element checkpoint {
+    attribute store { text },
+    attribute seq { xsd:nonNegativeInteger },
+    attribute segment { xsd:positiveInteger },
+    attribute offset { xsd:nonNegativeInteger },
+    attribute at { xsd:dateTime },
+    element stream {
+      attribute id { stream-id },
+      attribute version { xsd:positiveInteger },
+      element key {
+        attribute k { text },
+        attribute seq { xsd:positiveInteger },
+        attribute version { xsd:positiveInteger }
+      }*
+    }*,
+    element projection {
+      attribute name { xsd:NCName },
+      attribute seq { xsd:nonNegativeInteger },
+      attribute segment { xsd:positiveInteger },
+      attribute offset { xsd:nonNegativeInteger },
+      any*
+    }*
+  }
+
+any = element * { attribute * { text }*, (text | any)* }

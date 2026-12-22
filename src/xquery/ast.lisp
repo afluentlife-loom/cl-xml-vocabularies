@@ -2215,29 +2215,65 @@
      (format stream "declare %constructor record ~a: %constructor is the draft of 13 October 2026's annotation, ~
                      which spec:xquery-40#named-records-as-functions “Constructor Functions for Labeled Record Types” ~
                      no longer names (`A labeled record declaration implicitly declares a constructor function of ~
-                     the same name'), so it is read past and the constructor declared either way; ~
-                     *STRICT-READINGS* refuses it as an annotation in a reserved namespace (err:XQST0045)"
+                     the same name'); it is read past only because the reading constructor-annotation=read-past ~
+                     was chosen, which does not conform: the text makes it a static error [err:XQST0045], as an ~
+                     annotation in a reserved namespace"
              (constructor-annotation-reading-name c))))
   (:documentation
-   "Signalled once per `declare %constructor record' (READ-CONSTRUCTOR-
-    ANNOTATION), the 13 October 2026 draft's spelling that the engine's own
-    cells and earlier queries use (internal record of 2026-11-05 S1)."))
+   "Signalled once per `declare %constructor record' that READ-CONSTRUCTOR-ANNOTATION reads
+    past: only under the opt-in reading :CONSTRUCTOR-ANNOTATION :READ-PAST, the migration aid
+    for queries written to the draft of 13 October 2026. The default is XQST0045 (internal record of 2026-12-15)."))
 
-(defun read-constructor-annotation (name)
-  "THE DOOR of %constructor on a record declaration NAME ((URI . LOCAL)).
-   spec:xquery-40#id-named-record-types “Labeled Record Types” (draft of 28 October 2026): `Nominative record types
-   are renamed to labeled record types; a constructor function is always
-   created' [Issue 2972]; until then, spec:xquery-40@2026-10-13#named-records-as-functions “Constructor Functions for Nominative Record Types”: `A constructor
-   is created if and only if the annotation is present'. The annotation is unprefixed,
-   so in http://www.w3.org/2012/xquery, and spec:xquery-40#id-annotations “Annotations”: `it is a static
-   error [err:XQST0045] for the name of an annotation to be in a reserved
-   namespace'. A reading beyond the REC (David, 2026-10-16): warned of with
-   CONSTRUCTOR-ANNOTATION-READING and read past, the constructor declared
-   either way; refused under *STRICT-READINGS* with the draft's XQST0045."
-  (if cl-xml-vocabularies/dom:*strict-readings*
-      (eval::eval-error :XQST0045 "the annotation %Q{http://www.w3.org/2012/xquery}constructor on the record declaration ~a is in a reserved namespace: the draft of 28 October 2026 declares every labeled record's constructor, and names no %constructor"
-                        (cdr name))
-      (warn 'constructor-annotation-reading :name (cdr name))))
+(dom:define-reading-switch :constructor-annotation
+  :languages (:xquery)
+  :values (:refuse :read-past)
+  :bundles (:default :refuse :strict-text :refuse :suite-compatible :refuse)
+  :departs (:read-past)
+  :sections ((:xquery-40 "id-annotations") (:xquery-40 "named-records-as-functions"))
+  :read-at :compile
+  :sites ("CL-XML-VOCABULARIES/XQUERY::READ-CONSTRUCTOR-ANNOTATION")
+  :governs "QT4 recordTypeDecl-110 (`declare %constructor record local:point(x, y); 1', XQST0045), and every query written to the draft of 13 October 2026"
+  :doc "%constructor on a record declaration, the draft of 13 October 2026's annotation.
+   spec:xquery-40#id-annotations “Annotations”: an unprefixed annotation name `is expanded using
+   the default annotation namespace rule', `The default namespace is a reserved namespace', and
+   `Implementations must not define annotations, or allow users to define annotations, in
+   reserved namespaces; it is a static error [err:XQST0045] for the name of an annotation to be
+   in a reserved namespace'; spec:xquery-40#id-named-record-types “Labeled Record Types”: `The
+   annotations that are recognized for a record declaration are %public and %private'. :REFUSE,
+   the value of every bundle (David, 2026-12-15, internal record of 2026-12-15): XQST0045, as the text requires.
+   :READ-PAST, reached only by naming the switch: the reading of 2026-10-16, kept as a migration
+   aid for queries written to the draft of 13 October 2026, which DOES NOT CONFORM — the
+   annotation is warned of (CONSTRUCTOR-ANNOTATION-READING) and dropped, and the constructor is
+   declared either way, as every labeled record's is since the draft of 28 October 2026. Only
+   %constructor is read past; every other annotation in a reserved namespace on a record
+   declaration is XQST0045 under both values.")
+
+(defun read-constructor-annotation (name names)
+  "THE DOOR of %constructor on a record declaration NAME ((URI . LOCAL)) whose annotations'
+   expanded names are NAMES, in order: answers the names the declaration's annotations are then
+   judged by (REFUSE-ANNOTATIONS, kind :item-type, in RECORD-DECLARATION-FORMS).
+   spec:xquery-40#id-named-record-types “Labeled Record Types” (draft of 28 October 2026):
+   `Nominative record types are renamed to labeled record types; a constructor function is
+   always created' [Issue 2972]; until then,
+   spec:xquery-40@2026-10-13#named-records-as-functions “Constructor Functions for Nominative Record Types”:
+   `A constructor is created if and only if the annotation is present'. The
+   annotation is unprefixed, so in http://www.w3.org/2012/xquery, a reserved namespace, and
+   spec:xquery-40#id-annotations “Annotations”: `it is a static error [err:XQST0045] for the name
+   of an annotation to be in a reserved namespace'.
+
+   The reading :CONSTRUCTOR-ANNOTATION decides it. :REFUSE, every bundle's (internal record of 2026-12-15): XQST0045,
+   with a message naming the draft and the switch. :READ-PAST, only when named: warned of with
+   CONSTRUCTOR-ANNOTATION-READING and removed from NAMES, the constructor declared either way —
+   the reading beyond the REC of 2026-10-16, which until internal record of 2026-12-15 was the default and refused
+   only under *STRICT-READINGS*. NAMES without %constructor come back as they are."
+  (let ((constructor '("http://www.w3.org/2012/xquery" . "constructor")))
+    (cond ((not (member constructor names :test #'equal)) names)
+          ((dom:reading-decides :constructor-annotation :read-past)
+           (warn 'constructor-annotation-reading :name (cdr name))
+           (remove constructor names :test #'equal))
+          (t
+           (eval::eval-error :XQST0045 "the annotation %Q{http://www.w3.org/2012/xquery}constructor on the record declaration ~a is in a reserved namespace: the draft of 28 October 2026 declares every labeled record's constructor, and names no %constructor (the reading constructor-annotation=read-past reads it past, as the draft of 13 October 2026 was read, and does not conform)"
+                             (cdr name))))))
 
 (defun record-declaration (name fields initializers &key prefix namespaces constructor fixed constraint)
   "(values TYPE CONSTRUCTOR DEFAULTS) for `declare record NAME (FIELDS)':
@@ -2279,7 +2315,8 @@
    same name, whose effect is to construct instances of the type' — always,
    since the draft of 28 October 2026 (`a constructor function is always
    created', Issue 2972; until then only with %constructor, which
-   READ-CONSTRUCTOR-ANNOTATION now reads past); `The parameters of the
+   READ-CONSTRUCTOR-ANNOTATION now refuses, XQST0045, unless the opt-in
+   reading constructor-annotation=read-past is named: internal record of 2026-12-15); `The parameters of the
    function declaration are derived from the fields of the labeled record
    declaration, in order, excluding any fields that
    are declared %fixed … The default value for the parameter is given by

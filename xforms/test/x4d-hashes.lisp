@@ -75,7 +75,8 @@
    whose files EDIT (a function of NAME and TEXT returning TEXT) has changed."
   (let* ((src (make-pathname :name nil :type nil :defaults (xf:compiler-stylesheet-path)))
          (dir (uiop:ensure-directory-pathname
-               (format nil "/tmp/x4d-compiler-~36r/" (random (expt 36 8) (make-random-state t)))))
+               (format nil "~ax4d-compiler-~36r/" (namestring (uiop:temporary-directory))
+                       (random (expt 36 8) (make-random-state t)))))
          (orig (fdefinition 'xf:compiler-stylesheet-path)))
     (ensure-directories-exist dir)
     (dolist (f (directory (merge-pathnames "*.xsl" src)))

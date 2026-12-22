@@ -124,7 +124,10 @@
   <xsl:template name=\"main\">
     <xsl:source-document streamable=\"yes\" href=\"~a\">~a</xsl:source-document>
   </xsl:template>
-</xsl:stylesheet>" mode globals href body))
+</xsl:stylesheet>" mode globals
+          ;; HREF, a fixture's native path, as the file URI naming it (internal record of 2026-12-16's
+          ;; rule): on Windows C:/… read as a URI has `c' for its scheme
+          (cl-xml-vocabularies/fn::path-to-file-uri href) body))
 
 (defun %se-differential-cases (books-href nested-href)
   "(name stylesheet-string &optional expected-literal) — each streamable,

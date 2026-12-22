@@ -103,6 +103,12 @@
    applicable method, CCL:NO-APPLICABLE-METHOD-EXISTS (verified)."
   'ccl:no-applicable-method-exists)
 
+(deftype control-stack-exhausted ()
+  "PORTABLE in intent: the condition CCL signals at a stack's soft limit,
+   STACK-OVERFLOW-CONDITION (the class this file's stack notes name; not run
+   on CCL when it was added, internal record of 2026-12-15)."
+  'ccl::stack-overflow-condition)
+
 ;;; ------------------------------------------------------------- wrappers
 
 (defvar *encapsulations* (make-hash-table :test 'equal)

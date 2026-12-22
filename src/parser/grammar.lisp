@@ -585,6 +585,45 @@
    ARROW-STATIC-CALL for why this has one owner."
   (postfix-chain function (list (list* :dynamic-call subject args))))
 
+(defvar *extended-lists* nil
+  "While a parse runs (PARSE-XPATH binds a fresh one), an EQ table: a list a
+   left-recursive rule's action made (EXTEND-LIST) -> (OWNER . its last
+   cons), OWNER the rule's keyword. NIL outside a parse: every action then
+   copies, as before internal record of 2026-12-17. One table a parse, never shared: no thread
+   reads another's, and nothing outlives the parse.")
+
+(defun note-extended-list (owner list &optional (last (last list)))
+  "LIST, a list the rule OWNER has just made, its last cons LAST, noted as
+   one EXTEND-LIST may extend in place for OWNER (*EXTENDED-LISTS*, when a
+   parse has bound one)."
+  (let ((table *extended-lists*))
+    (when table
+      (setf (gethash list table) (cons owner last))))
+  list)
+
+(defun extended-list-last (owner list)
+  "LIST's last cons when the rule OWNER made LIST in this parse
+   (NOTE-EXTENDED-LIST), else NIL."
+  (let* ((table *extended-lists*)
+         (entry (and table (gethash list table))))
+    (and entry (eq (car entry) owner) (cdr entry))))
+
+(defun extend-list (owner list more)
+  "LIST followed by the fresh list MORE, for the rule OWNER. A left-recursive
+   rule's action — a path's steps, a comma's members, predicates, postfixes,
+   arguments — extends the value its previous reduction made, which the parse
+   hands to that action alone: so when OWNER made LIST
+   (EXTENDED-LIST-LAST), MORE is put after its last cons IN PLACE, in
+   constant time; any other LIST (a constant, another rule's value) is
+   copied, as every such action did until internal record of 2026-12-17 — a flat run of N items
+   then cost N^2/2 copied conses (100,000 path steps: past 25 s)."
+  (let ((last (extended-list-last owner list)))
+    (if last
+        (progn
+          (setf (cdr last) more)
+          (note-extended-list owner list (last more)))
+        (note-extended-list owner (append list more)))))
+
 (defun path-form (left steps)
   "A path expression LEFT/S1/S2/… : (:PATH . steps). LEFT is the path's
    left operand — the first StepExpr, or (:ROOT :NODE) for a leading `/'
@@ -621,6 +660,23 @@
                            (rest left)
                            (list left))
                        steps)))
+
+(defun extend-path (left steps)
+  "The grammar's PATH-FORM: LEFT followed by STEPS, LEFT extended in place
+   when a path reduction made it (EXTEND-LIST), else PATH-FORM's fresh path,
+   noted (internal record of 2026-12-17)."
+  (if (extended-list-last :path left)
+      (extend-list :path left steps)
+      (note-extended-list :path (path-form left steps))))
+
+(defun extend-sequence (a b)
+  "The comma's IR, (:SEQUENCE ,@(SEQUENCE-MEMBERS A) ,@(SEQUENCE-MEMBERS B)):
+   A extended in place when a comma made it (EXTEND-LIST), else a fresh
+   sequence, noted (internal record of 2026-12-17)."
+  (if (extended-list-last :sequence a)
+      (extend-list :sequence a (sequence-members b))
+      (note-extended-list :sequence
+                          (cons :sequence (nconc (sequence-members a) (sequence-members b))))))
 
 (defun binding-form (variable expr &optional type)
   "One in-clause of a for / let / some / every expression:
@@ -1610,6 +1666,21 @@
          (intern (string-upcase name) :keyword))
         (t (parse-error* "~a is not an axis name" name))))
 
+(defvar *union-node-test-steps* nil
+  "NIL, or an EQ hash table AXIS-STEP-FORM enters each step it writes for
+   a union node test with no predicate in — bound by the pattern compiler
+   around its call to PARSE-XPATH. The step is written as the union of a
+   step per member, the IR `child::a | child::b' has too; an XSLT pattern's
+   default priority tells the two apart (XSLT::COMPILE-PATTERN), and only
+   the parser saw which it was.")
+
+(defun %note-union-node-test-step (form union-step-p)
+  "FORM, entered in *UNION-NODE-TEST-STEPS* when that is bound and
+   UNION-STEP-P says FORM is a step with a union node test and no predicate."
+  (when (and union-step-p *union-node-test-steps*)
+    (setf (gethash form *union-node-test-steps*) t))
+  form)
+
 (defun axis-step-form (step)
   "STEP — an axis step as the front ends assemble one, (AXIS TEST
    PREDICATE…) — as its IR. On a 3.1 axis with a 3.1 node test that is
@@ -1666,19 +1737,23 @@
               (require-xpath-40 (format nil "the ~(~a~) axis" axis)))
             (when union-test-p
               (require-xpath-40 "a union node test"))
-            (if (null (rest steps))
-                (append (first steps) predicates)
-                (let ((nodes (reduce (lambda (left right) (list :union left right)) steps)))
-                  (cond ((null predicates) nodes)
-                        ((not reverse-p) (postfix-chain nodes predicates))
-                        (t (path-form
-                            (postfix-chain
-                             (list :call
-                                   (list :qfunc (list :uri "http://www.w3.org/2005/xpath-functions")
-                                         "reverse")
-                                   nodes)
-                             predicates)
-                            (list (list :context-item))))))))))))
+            ;; a union node test's step, for an XSLT pattern's default
+            ;; priority (*UNION-NODE-TEST-STEPS*)
+            (%note-union-node-test-step
+             (if (null (rest steps))
+                 (append (first steps) predicates)
+                 (let ((nodes (reduce (lambda (left right) (list :union left right)) steps)))
+                   (cond ((null predicates) nodes)
+                         ((not reverse-p) (postfix-chain nodes predicates))
+                         (t (path-form
+                             (postfix-chain
+                              (list :call
+                                    (list :qfunc (list :uri "http://www.w3.org/2005/xpath-functions")
+                                          "reverse")
+                                    nodes)
+                              predicates)
+                             (list (list :context-item)))))))
+             (and union-test-p (null predicates))))))))
 
 (yacc:define-parser *xpath2-parser*
   (:start-symbol xpath)
@@ -1771,8 +1846,7 @@
   (expr
    expr-single
    (expr :comma expr-single
-         (lambda* (a nil b) `(:sequence ,@(sequence-members a)
-                                        ,@(sequence-members b)))))
+         (lambda* (a nil b) (extend-sequence a b))))
 
   ;;; ================================================================
   ;;; ExprSingle = ForExpr | QuantifiedExpr | IfExpr | OrExpr
@@ -2231,10 +2305,10 @@
         (lambda* (nil b) (path-form '(:root :node)
                                     (list '(:descendant-or-self :node) b))))
    (rooted-path-expr :/ step-expr-in-path
-                     (lambda* (a nil b) (path-form a (list b))))
+                     (lambda* (a nil b) (extend-path a (list b))))
    (rooted-path-expr :// step-expr-in-path
                      (lambda* (a nil b)
-                       (path-form a (list '(:descendant-or-self :node) b)))))
+                       (extend-path a (list '(:descendant-or-self :node) b)))))
 
   ;;; ================================================================
   ;;; RelativePathExpr = StepExpr (("/" | "//") StepExpr)*
@@ -2243,10 +2317,10 @@
   (relative-path-expr
    step-expr-in-path
    (relative-path-expr :/ step-expr-in-path
-                       (lambda* (a nil b) (path-form a (list b))))
+                       (lambda* (a nil b) (extend-path a (list b))))
    (relative-path-expr :// step-expr-in-path
                        (lambda* (a nil b)
-                         (path-form a (list '(:descendant-or-self :node) b)))))
+                         (extend-path a (list '(:descendant-or-self :node) b)))))
 
   ;;; ================================================================
   ;;; StepExpr = AxisStep | FilterExpr  (in path context)
@@ -2555,7 +2629,7 @@
 
   (postfix-ops
    (postfix-op (lambda* (a) (list a)))
-   (postfix-ops postfix-op (lambda* (a b) (append a (list b)))))
+   (postfix-ops postfix-op (lambda* (a b) (extend-list :postfix-ops a (list b)))))
 
   (postfix-op
    predicate
@@ -2587,7 +2661,7 @@
 
   (predicates
    (predicate (lambda* (a) (list a)))
-   (predicates predicate (lambda* (a b) (append a (list b)))))
+   (predicates predicate (lambda* (a b) (extend-list :predicates a (list b)))))
 
   (predicate
    (:lbracket expr :rbracket
@@ -2869,7 +2943,7 @@
   (keyword-arguments
    (keyword-argument (lambda* (k) (list k)))
    (keyword-arguments :comma keyword-argument
-                      (lambda* (ks nil k) (append ks (list k)))))
+                      (lambda* (ks nil k) (extend-list :keyword-arguments ks (list k)))))
 
   (keyword-argument
    (:keyword-name :assign argument
@@ -2878,7 +2952,7 @@
   (arguments
    (argument (lambda* (a) (list a)))
    (arguments :comma argument
-              (lambda* (a nil b) (append a (list b)))))
+              (lambda* (a nil b) (extend-list :arguments a (list b)))))
 
   ;; XPath 3.1 §3.1.5.3: an argument is an expression OR the
   ;; placeholder `?` (partial function application). LALR(1) keeps

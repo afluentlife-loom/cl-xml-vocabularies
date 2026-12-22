@@ -40,7 +40,11 @@
    sends them: (values JSON OUTPUT), JSON the text after the image's
    `@@ENGINE-HOST ' line (NIL when it printed none), OUTPUT everything else
    it printed. NIL and a message when no server answers on *SOCKET*."
-  (let ((socket (make-instance 'sb-bsd-sockets:local-socket :type :stream)))
+  ;; a unix socket: SBCL for Windows builds no LOCAL-SOCKET, so the name is
+  ;; not read there and the forward refuses by name (internal record of 2026-12-19 S2)
+  (let ((socket (make-instance #-win32 'sb-bsd-sockets:local-socket
+                               #+win32 (error "engine-host-mcp: a Unix domain socket (SB-BSD-SOCKETS:LOCAL-SOCKET), which SBCL for Windows does not build")
+                               :type :stream)))
     (handler-case (sb-bsd-sockets:socket-connect socket *socket*)
       (error ()
         (return-from forward

@@ -469,6 +469,21 @@
          (end (or (position #\; reason :start from) (length reason))))
     (string-trim " ." (subseq reason from end))))
 
+(defun %in-dispute-tables ()
+  "Each named booking table classed :IN-DISPUTE (test/cause-classes.lisp's
+   +NAMED-BOOKING-CAUSES+), as (NAME CAUSE ROWS), ROWS its (SET CASE) rows:
+   the cases that pass because the engine follows the corpus where the
+   tracked text says otherwise. Needs the test system, as the gate has it;
+   NIL without it."
+  (let ((package (find-package "CL-XML-VOCABULARIES/TEST")))
+    (when package
+      (let ((causes (find-symbol "+NAMED-BOOKING-CAUSES+" package)))
+        (when (and causes (boundp causes))
+          (loop for (name class cause) in (symbol-value causes)
+                for table = (find-symbol name package)
+                when (and (eq class :in-dispute) table (boundp table))
+                  collect (list name cause (symbol-value table))))))))
+
 (defun render-matrix (&key (declined "docs/declined-features.md"))
   "The compatibility matrix page, a string."
   (multiple-value-bind (entries totals) (matrix :declined declined)
@@ -538,7 +553,21 @@
                 (format o "~%### ~a~%~%| set | booked failures | how they fail |~%|---|---:|---|~%" path)
                 (dolist (s failing)
                   (format o "| ~a | ~:d | ~a |~%" (first s) (length (getf (rest s) :fail))
-                          (%escape (%how (or (getf (rest s) :reason) "")))))))))))))
+                          (%escape (%how (or (getf (rest s) :reason) ""))))))))))
+      ;; passes the tracked text would fail (%IN-DISPUTE-TABLES)
+      (let ((tables (%in-dispute-tables)))
+        (when tables
+          (format o "~%## Text and corpus in dispute~%~%~
+                     Cases that PASS because the engine follows the test corpus where the~%~
+                     tracked specification text says otherwise, by a decision resting on public~%~
+                     evidence that the corpus is the agreed intent. Each table's own~%~
+                     documentation quotes both texts and links the evidence~%~
+                     (test/cause-classes.lisp, class in-dispute).~%~%~
+                     | table | cause | cases |~%|---|---|---|~%")
+          (loop for (name cause rows) in tables
+                do (format o "| ~a | ~a | ~{~a~^, ~} |~%" (%escape name) cause
+                           (mapcar (lambda (row) (format nil "~a ~a" (first row) (second row)))
+                                   rows))))))))
 
 (defun write-matrix (&key (page "docs/compatibility-matrix.md") (declined "docs/declined-features.md"))
   "Write RENDER-MATRIX to PAGE (relative to the system's directory)."

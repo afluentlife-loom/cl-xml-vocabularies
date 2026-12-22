@@ -36,6 +36,12 @@
    ;; the SwiftUI and HTML emitters' state layers (intel-fe E1; compiler.lisp)
    #:emit-swiftui #:swiftui-stylesheet-path #:emit-html #:html-stylesheet-path
    #:emit-uikit #:uikit-stylesheet-path
+   ;; the pre-flight layout estimate and the pager (layout.lisp)
+   #:layout-metrics #:layout-metrics-path #:preflight-stylesheet-path #:pager-stylesheet-path
+   #:estimate-layout #:estimate-layout-to-string #:estimate-viewports #:estimate-overflows
+   #:estimate-plan #:controls-below-fold #:controls-under-keyboard
+   #:page-form-to-string #:fit-form #:layout-verdict #:layout-verdict-form #:layout-verdict-text
+   #:layout-verdict-estimate #:layout-verdict-before #:layout-verdict-pages #:layout-verdict-warnings
            #:emit-compose #:compose-stylesheet-path
    ;; the per-control state every target reads (intel-fe E1; form-targets.lisp)
    #:validity-name #:control-states #:form-submittable-p #:state-line

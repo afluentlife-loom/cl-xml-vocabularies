@@ -159,7 +159,7 @@
     (:xslt :tvt 0 :rest)
     (:xslt :value-of 1 2)
     (:xslt :value-of-body 1 2)
-    (:xslt :variable 2 3)
+    (:xslt :variable 2 4)               ; AS-PLAN set aside (internal record of 2026-12-16)
     (:xslt :apply-templates 4 4)
     (:xslt :next-match 1 2)
     (:xslt :apply-imports 1 2)
@@ -2741,10 +2741,13 @@
              (if sep (avt-expr sep) "String::new()"))))
     (:variable
      ;; (:variable NAME (:xpath IR) AS-TYPE) or (:variable NAME (:rtf BODY
-     ;; BASE-URI) AS-TYPE). AS-TYPE was destructured into REST and ignored
-     ;; until 2026-09-17 — a silent door; it is refused now.
-     (destructuring-bind (sym content &optional as-type &rest rest) (cdr instr)
-       (declare (ignore rest))
+     ;; BASE-URI) AS-TYPE [AS-PLAN]). AS-TYPE was destructured into REST and
+     ;; ignored until 2026-09-17 — a silent door; it is refused now. AS-PLAN
+     ;; (internal record of 2026-12-16), there when AS-TYPE is, is the engine's compiled reading
+     ;; of AS-TYPE for its own door: set aside, since the printer converts
+     ;; by AS-TYPE itself (AS-CONVERT-EXPR) and the plan says nothing more.
+     (destructuring-bind (sym content &optional as-type as-plan) (cdr instr)
+       (declare (ignore as-plan))
        (line "let ~a: rt::Seq<'d> = ~a;" (var-name sym)
              (as-convert-expr
               (case (and (consp content) (car (check-consumed :operand content)))

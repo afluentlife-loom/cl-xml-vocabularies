@@ -200,13 +200,18 @@
    agree, and returning NIL is how this says so rather than converting
    needlessly.
 
-   NON-FINITE VALUES DECLINE. NaN and the infinities have no rational
-   value and CL:RATIONAL signals on them. A comparison involving NaN is
-   disposed of by an earlier step of spec:xpath-40#id-value-comparisons “Value Comparisons” @nonfinite-declines,
-   and an infinity against a
-   decimal is already decided correctly by the 3.1 widening because the
-   infinity stays an infinity. Declining here is not a gap: it is the
-   set of pairs where exactness is neither available nor needed."
+   NaN DECLINES; AN INFINITY IS KEPT. NaN and the infinities have no
+   rational value and CL:RATIONAL signals on them. A comparison involving
+   NaN is disposed of by an earlier step of spec:xpath-40#id-value-comparisons “Value Comparisons” @nonfinite-declines.
+   An infinity against a decimal is returned AS ITSELF beside the
+   decimal's exact rational — 4.0 converts both operands to xs:decimal
+   `Except for the special values NaN and positive and negative
+   infinity', and fn:compare's `Positive infinity is equal to itself and
+   greater than any other value' — so the pair is unequal and ordered
+   with the infinity outside. Until internal record of 2026-12-15 it declined, on the claim
+   that the 3.1 widening decides it because the infinity stays an
+   infinity; it does not at the overflow edge, where the widening casts
+   10^39 to xs:float INF and answers equal."
   (let* ((ka (xt:xpath-type-of a))
          (kb (xt:xpath-type-of b))
          (a-dec (and ka (xt:xpath-subtype-p ka :decimal)))
@@ -216,7 +221,10 @@
     (if (or (and a-dec b-flt) (and b-dec a-flt))
         (let ((ra (%exact-rational a))
               (rb (%exact-rational b)))
-          (if (and ra rb) (values ra rb t) (values a b nil)))
+          (cond ((and ra rb) (values ra rb t))
+                ((and ra (cl-xml-vocabularies/xnum:infinite-p b)) (values ra (xt:unwrap b) t))
+                ((and rb (cl-xml-vocabularies/xnum:infinite-p a)) (values (xt:unwrap a) rb t))
+                (t (values a b nil))))
         (values a b nil))))
 
 (defun compare-operands (a b)
@@ -250,13 +258,116 @@
 
    UNDER :4.0 a decimal against a float or double is compared EXACTLY;
    every other pair falls through to the same widening, because every
-   other rung is already exact and 4.0 changed nothing about them."
-  (if (eq *language-version* :4.0)
-      (multiple-value-bind (a2 b2 exact) (%exactly-comparable-pair a b)
-        (if exact
-            (values a2 b2)
-            (promote-operands a b)))
-      (promote-operands a b)))
+   other rung is already exact and 4.0 changed nothing about them.
+
+   THE OPERANDS MAY BE ITEMS AS SUPPLIED, AND THE RESULT IS BARE. An
+   infinity is the keyword :+INF / :-INF, which XT:XPATH-TYPE-OF reads as
+   xs:double; an xs:float infinity is a typed value wrapping that keyword,
+   and unwrapping it first loses the one fact the overflow edge turns on.
+   B.1 promotes a decimal to the type of the float it meets — `created by
+   casting the original value to the required type' (spec:xpath-31#promotion
+   “Type Promotion”) — and the engine's cast of a decimal past the float
+   range is INF, so 10^39 against xs:float('INF') is INF against INF, while
+   against xs:double('INF') it is a finite double against INF. A caller
+   that hands the wrapped item gets that right; both answers come back
+   unwrapped (XT:UNWRAP), so a caller compares bare values whichever it
+   handed in (internal record of 2026-12-15)."
+  (multiple-value-bind (x y)
+      (if (eq *language-version* :4.0)
+          (multiple-value-bind (a2 b2 exact) (%exactly-comparable-pair a b)
+            (if exact
+                (values a2 b2)
+                (promote-operands a b)))
+          (promote-operands a b))
+    (values (xt:unwrap x) (xt:unwrap y))))
+
+(defun numeric-value-p (item)
+  "Is ITEM, unwrapped, a value of one of the four numeric types: a CL real
+   (an xs:decimal struct unwraps to its rational) or an infinity, the
+   keyword :+INF / :-INF? NaN is NOT one here: every door disposes of it
+   first, by its own rule (NaN ne NaN for eq, NaN equal to NaN for
+   deep-equal and distinct-values). The test the equality doors use to
+   route a pair to NUMERIC-EQUAL-P; NUMBERP alone, their test until
+   internal record of 2026-12-15, let an infinity fall through to EQUAL, so 10^309 was not
+   deep-equal to xs:double('INF') although it is eq to it."
+  (let ((v (xt:unwrap item)))
+    (or (realp v) (eq v :+inf) (eq v :-inf))))
+
+(defun numeric-pair-p (a b)
+  "Are A and B, items as supplied or bare, BOTH numeric values
+   (NUMERIC-VALUE-P)? The one test every equality door asks before it
+   hands the pair to NUMERIC-EQUAL-P — fn:index-of's and distinct-values'
+   (XPATH-VALUES-EQUAL) and fn:deep-equal's three entries
+   (XPATH-DEEP-EQUAL-ITEM, DEEP-EQUAL-ITEM-STEP, DEEP-EQUAL-ATOMICS-40-P).
+   Each door spelled it as its own conjunction when internal record of 2026-12-15 routed them
+   here; one question, asked by name, is the plan's own design: one
+   decision, many doors."
+  (and (numeric-value-p a) (numeric-value-p b)))
+
+(declaim (inline infinity-as-supplied))
+
+(defun infinity-as-supplied (value item)
+  "The operand to hand COMPARE-OPERANDS for VALUE, a bare operand a caller
+   unwrapped from ITEM and may since have converted: ITEM itself when VALUE
+   is an infinity and still ITEM's own unwrapped value, else VALUE. An
+   infinity is the keyword :+INF / :-INF whatever its type, so only the
+   wrapper says an xs:float infinity is a float — and B.1 casts 10^39 to
+   xs:float INF but to a finite xs:double (COMPARE-OPERANDS, internal record of 2026-12-15). A
+   VALUE the caller has converted (an untypedAtomic cast to the partner's
+   type) is not ITEM's, and is handed over as it is. XPATH-VALUE-COMPARE
+   asks it of both operands; it wrote the same guard twice until it was
+   one question here.
+
+   INLINE, AND ASKED OF VALUE AS IT IS (internal record of 2026-12-16). Every value and general
+   comparison asks this twice, almost always of two finite numbers, and
+   behind a full call that reached XNUM:INFINITE-P's unwrapper (a call
+   through *TYPED-VALUE-UNWRAPPER*, then XT:UNWRAP) it cost ~136
+   instructions a comparison: xslt-vars +1.2% and xslt-params +1.0% at
+   033874cff. The answer is the same: a VALUE that is a WRAPPER round an
+   infinity is never EQ to ITEM's unwrapped value (XT:UNWRAP strips every
+   wrapper), so it was always handed over as itself; only a BARE :+INF /
+   :-INF can be ITEM's own, and two EQ tests ask that."
+  (if (and (or (eq value :+inf) (eq value :-inf)) (eq value (xt:unwrap item)))
+      item
+      value))
+
+(defun numeric-equal-p (a b)
+  "op:numeric-equal for two numeric items A and B AS SUPPLIED — wrapped or
+   bare, never unwrapped first (COMPARE-OPERANDS says why: an xs:float
+   infinity is typed only by its wrapper). The pair is reconciled by
+   COMPARE-OPERANDS, B.2's comparison door, and compared: an infinity
+   equals only the same infinity — `INF equals INF, and -INF equals -INF'
+   (spec:fn-31#func-numeric-equal “op:numeric-equal”) — and a decimal that
+   promotes past the range IS that infinity, so it is equal to it.
+
+   THE ONE OWNER of numeric equality for every equality door: the value
+   comparison's (XPATH-VALUE-COMPARE, through PROMOTE-NUMERIC-PAIR, asks
+   COMPARE-OPERANDS itself), fn:index-of's and distinct-values'
+   (XPATH-VALUES-EQUAL), and fn:deep-equal's at every entry
+   (XPATH-DEEP-EQUAL-ITEM, DEEP-EQUAL-ITEM-STEP, DEEP-EQUAL-ATOMICS-40-P,
+   the number method of XPATH-DEEP-EQUAL-DISPATCH), which grouping
+   confirms with. Map keys are NOT a caller: op:same-key compares exactly
+   (spec:fn-31#func-same-key “op:same-key”), so a finite decimal is never
+   the same key as an infinity. Before internal record of 2026-12-15 each door spelled this
+   body itself over unwrapped operands, and the pilot that proved the
+   grouping keys a partition found the three judgments apart at the
+   overflow edge: xs:float('INF') eq 10^39 false, deep-equal of
+   xs:double('INF') and 10^309 false while eq was true."
+  (multiple-value-bind (x y) (compare-operands a b)
+    (if (or (keywordp x) (keywordp y)) (eq x y) (= x y))))
+
+(defun numeric-less-p (a b)
+  "op:numeric-less-than for two numeric items A and B AS SUPPLIED (NaN
+   disposed of by the caller): the pair reconciled by COMPARE-OPERANDS, as
+   NUMERIC-EQUAL-P reconciles it, and ordered with the infinities at the
+   ends. THE ONE OWNER of numeric order for the ordering doors: the sort
+   family (FN::SORT-KEY-ITEM-LESS-P: fn:sort, array:sort, fn:sort-by,
+   fn:highest, fn:lowest) and XQuery's order by (XQUERY::ORDER-LESS-P). Until
+   2026-12-15 the sort family unwrapped its keys first, so xs:float('INF')
+   reached it as a bare infinity and 10^39 stayed a finite double: the sort
+   put INF after 10^39, where lt (3.1) says the two are equal."
+  (multiple-value-bind (x y) (compare-operands a b)
+    (cl-xml-vocabularies/xnum:xnum< x y)))
 
 (defun wildcard-instance-p (value wildcard host)
   "Is VALUE an instance of the bare wildcard item type WILDCARD —
@@ -550,11 +661,24 @@
    kinds in one subtype chain, else their COMMON-PROMOTED-TYPE. NIL for
    no kinds. A kind no rung joins to the accumulated type is left
    where it is: the caller's operator table, not this fold, refuses
-   it."
-  (let ((acc (first kinds)))
-    (dolist (k (rest kinds) acc)
+   it.
+
+   The second value, PROMOTED-P, is true when some step took a rung of
+   B.1 (a COMMON-PROMOTED-TYPE that converts), false when every kind
+   joined the first by subtype substitution alone. Only then is a value
+   converted: spec:fn-31#func-max casts `If the resulting sequence
+   contains values that are instances of more than one primitive type',
+   and its note — `Version 3.1 requires that the returned value retains
+   its original type. This does not apply, however, where type promotion
+   is needed to convert all the values to a common primitive type'. The
+   type alone cannot say it: a value of a schema type derived from
+   xs:float has the kind :FLOAT, so two of them fold to :FLOAT with
+   nothing promoted, and fn:min/fn:max converted them to plain xs:float
+   until 2026-12-16."
+  (let ((acc (first kinds)) (promoted-p nil))
+    (dolist (k (rest kinds) (values acc promoted-p))
       (let ((c (common-promoted-type acc k)))
-        (cond (c (setf acc c))
+        (cond (c (setf acc c promoted-p t))
               ((xt:xpath-subtype-p acc k) (setf acc k)))))))
 
 (defun cardinality-admits-p (n cardinality)
@@ -573,11 +697,21 @@
    the kernel can see: a CL real, an xs:decimal struct or a typed value
    carrying one, to :float or :double (the decimal's exact value rounded
    once by the engine, :+INF / :-INF past the range; the float's own
-   value — B.1's two rules); an
-   xs:anyURI-family typed value to :string by taking its string. Any
-   other VALUE is returned unchanged — the kernel promotes the value
-   space B.1 names and nothing else, so NaN and the infinities (which
-   are already doubles) pass through."
+   value — B.1's two rules). Any other VALUE, or any other TARGET, is
+   returned unchanged — the kernel promotes the value space B.1 names
+   and nothing else, so NaN and the infinities (which are already
+   doubles) pass through.
+
+   NO :STRING ARM. COMMON-PROMOTED-TYPE does name :string for an
+   xs:anyURI with an xs:string (B.1's URI promotion), but no such pair
+   reaches here: a comparison reads an xs:anyURI as the string it holds
+   before its operands are promoted, fn:min and fn:max cast both to
+   xs:string themselves (F&O 3.1 fn:max: `If each value is an instance
+   of one of the types xs:string or xs:anyURI, then all the values are
+   cast to type xs:string'), and arithmetic and fn:sum refuse the pair
+   (XPTY0004, FORG0006). The arm that took an anyURI's string here was
+   deleted on 2026-12-15, after cells showed each of those doors decides
+   first and none entered this function."
   (let* ((v (xt:unwrap value))
          (r (if (cl-xml-vocabularies/xnum:xpath-decimal-p v)
                 (cl-xml-vocabularies/xnum:xpath-decimal-value v)
@@ -587,5 +721,4 @@
       ;; decision of 2026-12-08): :+INF / :-INF past the range, in the value space
       (:float (if (realp r) (cl-xml-vocabularies/xnum:promote-to-float r 'single-float) value))
       (:double (if (realp r) (cl-xml-vocabularies/xnum:promote-to-float r 'double-float) value))
-      (:string (if (stringp r) r value))
       (t value))))

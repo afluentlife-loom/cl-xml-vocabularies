@@ -3,7 +3,7 @@
 # (tools/layered-view.lisp; internal record of 2026-11-10). Pinned to THIS checkout: ASDF
 # resolves its systems here (CL_SOURCE_REGISTRY), never in the primary.
 #
-#   tools/layered-view.sh regen                # internal record docs/view/ and CLAUDE.md (the L0); topics.md and topics/ where the memory is
+#   tools/layered-view.sh regen [--no-memory]  # internal record docs/view/ and CLAUDE.md (the L0); topics.md and topics/ where the memory is
 #   tools/layered-view.sh topics [--if-stale]  # topics.md, its group pages and the memory's lint only (the SessionStart hook's)
 #   tools/layered-view.sh check                # what the gate's layered-view suite runs
 #
@@ -15,6 +15,9 @@
 # when a topic file, the generator or a group page is newer than the index
 # (WRITE-TOPICS writes the pages first), or a group page the index names is
 # missing; otherwise it is a few finds and no Lisp.
+# regen --no-memory finds no memory: it writes no topics.md or topics/ and
+# lints none of the memory's kinds — the land shard's auto-fix in a land
+# worktree, which judges a commit the memory is not in (internal record of 2026-12-19 S2).
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
 SBCL=${SBCL:-sbcl}
@@ -42,7 +45,12 @@ MEMORY_KINDS="'(:unreachable :superseded-indexed :superseded-unmarked :reverses-
 
 case "${1:-}" in
   regen)
-    run "(let ((mem (layered-view:default-memory \"$ROOT/\")))
+    case "${2:-}" in
+      (--no-memory) mem=nil;;
+      ("") mem="(layered-view:default-memory \"$ROOT/\")";;
+      (*) sed -n '5,8p' "$0" >&2; exit 2;;
+    esac
+    run "(let ((mem $mem))
            (layered-view:generate :root \"$ROOT/\" :out \"$ROOT/docs/view/\" :l0 \"$ROOT/CLAUDE.md\" :memory mem :registries t)
            (layered-view:lint :root \"$ROOT/\" :memory mem :view \"$ROOT/docs/view/\"))" ;;
   topics)

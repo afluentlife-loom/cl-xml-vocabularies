@@ -34,6 +34,14 @@
    (CL-XML-VOCABULARIES/MAP::SAME-KEY-HASH), installed by the map package
    when it loads. SXHASH until then, which is consistent with EQUAL.")
 
+(defvar *map-key-canonical* 'identity
+  "A map key's canonical form, EQUAL exactly when *MAP-KEY-TEST* says the
+   keys are the same: op:same-key's, which is fn:atomic-equal's under 4.0
+   (CL-XML-VOCABULARIES/MAP::CANONICAL-KEY), installed by the map package
+   when it loads. For a caller below that package that keeps keys in its
+   own EQUAL table: XSLT 4.0's fn:key compares non-string keys by
+   atomic-equal (FN::KEY-VALUE-HASH-KEYS). IDENTITY until then.")
+
 (defconstant +bits+ 5)
 (defconstant +width+ 32)
 (defconstant +hash-bits+ 62

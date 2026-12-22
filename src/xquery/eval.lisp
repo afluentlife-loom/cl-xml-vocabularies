@@ -718,6 +718,13 @@
     (cond ((or (null name) (string= name "anyAtomicType")) nil)
           ((member name '("string" "anyURI" "untypedAtomic") :test #'string=) "string")
           ((member name '("decimal" "float" "double") :test #'string=) "numeric")
+          ;; XQuery 4.0's order by refuses a pair only `if fn:compare raises
+          ;; an error when applied to these two values', and fn:compare
+          ;; compares the two binary types together (FN::%COMPARE-FAMILY);
+          ;; under 3.1 they stay two primitive types (2026-12-15)
+          ((and (member name '("hexBinary" "base64Binary") :test #'string=)
+                (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0))
+           "binary")
           (t name))))
 
 (defun check-order-keys (specs stream)
@@ -1043,15 +1050,15 @@
    XQuery band for these sets), so the gate does not arbitrate it --
    the fix below is verified by direct probe instead.
 
-   Two dateTimes, dates or times order by instant since 2026-10-08
-   (FN::TEMPORAL-INSTANT-LESS-P, internal record of 2026-10-26 S12). STILL WRONG HERE, deliberately
-   out of scope: every OTHER non-string non-number type -- durations, QNames,
-   the Gregorian types -- falls to the PRINC-TO-STRING arm and is ordered by struct
-   printout. (xs:decimal and typed-value-wrapped numbers did too until
-   2026-10-02; the numeric arm now tests the unwrapped values.) That is
-   a pre-existing defect of this function's whole type model, wider than
-   the binary arc, and fixing it means routing order-by through the
-   engine's real comparison dispatch rather than a local cond."
+   Two dateTimes, dates or times ordered by instant from 2026-10-08. Every
+   OTHER non-string non-number type -- durations, QNames, the Gregorian
+   types -- fell to a PRINC-TO-STRING arm and was ordered by its printout
+   (of the WRAPPED value, so a let-bound duration and a literal one could
+   order differently) until 2026-12-15, when the binary, instant and
+   printout arms gave way to the one order fn:sort asks,
+   FN::ATOMIC-KEY-LESS-P. (xs:decimal and typed-value-wrapped numbers
+   reached the printout too until 2026-10-02; the numeric arm now tests
+   the unwrapped values.)"
   (let ((ua (xt:unwrap a))
         (ub (xt:unwrap b)))
     (cond
@@ -1090,26 +1097,27 @@
       ;; is an XPATH-DECIMAL struct around a ratio, which REALP refuses,
       ;; so decimal keys reached the PRINC-TO-STRING arm and ordered by
       ;; their digits — 129.95 before 39.95 (QT3 prolog-version-6/7,
-      ;; exposed once the driver checked assert-xml). The kernel's
-      ;; promoted pair keeps the struct, so it is unwrapped again.
+      ;; exposed once the driver checked assert-xml). The order itself
+      ;; is the kernel's, with the items as supplied (CK:NUMERIC-LESS-P),
+      ;; the one the sort family asks too.
       ((and (order-numeric-p ua) (order-numeric-p ub))
-       (multiple-value-bind (pa pb)
-           (cl-xml-vocabularies/coercion-kernel:compare-operands a b)
-         (xn:xnum< (xt:unwrap pa) (xt:unwrap pb))))
+       (cl-xml-vocabularies/coercion-kernel:numeric-less-p a b))
       ;; Under the collation in force: the orderspec's own (§3.12.8,
       ;; bound by CALL-WITH-ORDERSPEC-COLLATION) or the module's
       ;; default (§4.4). Codepoint is STRING<, as before.
       ;; Unwrapped, so an xs:untypedAtomic key (an atomized node) orders
       ;; as the xs:string it is cast to (§3.12.8).
       ((and (stringp ua) (stringp ub)) (cl-xml-vocabularies/collation:collation-less-p ua ub))
-      ((and (xt:hex-binary-p ua) (xt:hex-binary-p ub))
-       (fn:binary-octets-less-p (xt:binary-octets ua) (xt:binary-octets ub)))
-      ((and (xt:base64-binary-p ua) (xt:base64-binary-p ub))
-       (fn:binary-octets-less-p (xt:binary-octets ua) (xt:binary-octets ub)))
-      ;; two dateTimes, dates or times by instant (FN::TEMPORAL-INSTANT-LESS-P,
-      ;; shared with fn:sort; internal record of 2026-10-26 S12, 2026-10-08)
-      ((nth-value 1 (fn::temporal-instant-less-p ua ub)) (values (fn::temporal-instant-less-p ua ub)))
-      (t (string< (princ-to-string a) (princ-to-string b))))))
+      ;; Every other pair: the one order fn:sort asks (FN::ATOMIC-KEY-LESS-P,
+      ;; 2026-12-15) — binaries by octets, instants by instant, durations by
+      ;; months then seconds, a 4.0 Gregorian or QName pair by fn:compare's
+      ;; engine, and XPTY0004 for a pair the operator refuses. XQuery 3.1
+      ;; §3.12.8 orders by `If W gt V is true, then W greater-than V is
+      ;; true', and `gt' raises XPTY0004 on two xs:QName or two xs:gYear;
+      ;; XQuery 4.0's order by asks fn:compare: `If A1 and A2 are not
+      ;; comparable (that is, if fn:compare raises an error when applied to
+      ;; these two values), then a type error is raised [err:XPTY0004]'.
+      (t (fn::atomic-key-less-p ua ub)))))
 
 ;;; ===================================================================
 ;;; Constructor evaluator
@@ -2397,10 +2405,13 @@
   "Do two key vectors that share BUCKETS (GROUP-KEY-BUCKETS of one of them)
    name one group? Per key: an exact bucket already decides it; otherwise
    fn:deep-equal confirms (CL-XML-VOCABULARIES/FN::GROUPING-KEYS-EQUIVALENT-P).
-   Only numbers have inexact buckets, so no collation is needed here."
+   Only numbers have inexact buckets, so no collation is needed here. The
+   keys go over AS SUPPLIED: an xs:float infinity is typed only by its
+   wrapper, and unwrapped it read as xs:double's, so 10^39 and
+   xs:float('INF') — equal by B.1 — were two groups (internal record of 2026-12-15)."
   (every (lambda (b x y)
            (or (cdr b)
-               (cl-xml-vocabularies/fn::grouping-keys-equivalent-p (xt:unwrap x) (xt:unwrap y))))
+               (cl-xml-vocabularies/fn::grouping-keys-equivalent-p x y)))
          buckets a-vector b-vector))
 
 (defun apply-group-by-clause (clause stream &optional outer-env)
@@ -2808,12 +2819,18 @@
    Declaration raises first."
   ;; …and none may be an in-scope schema type's constructor (2026-10-08)
   (refuse-constructor-function-clashes keys)
-  (loop for (key . later) on keys
-        when (member key later :test #'equal)
-          do (destructuring-bind (uri local arity) key
-               (error 'xquery-error
-                      :message (format nil "XQST0034 — function ~:[~a~;Q{~a}~]~a#~d is declared more than once"
-                                       (stringp uri) uri local arity)))))
+  ;; Counted once in an EQUAL table, then the first key in KEYS that occurs
+  ;; more than once is the one refused: the key the earlier scan (MEMBER of
+  ;; each key in the rest, until 2026-12-18) named, at O(n) and not O(n^2) —
+  ;; a prolog of 50,000 declarations spent 69% of its 8.8 s here (internal record of 2026-12-18).
+  (let ((seen (make-hash-table :test #'equal :size (max 16 (length keys)))))
+    (dolist (key keys) (incf (gethash key seen 0)))
+    (loop for key in keys
+          when (> (gethash key seen) 1)
+            do (destructuring-bind (uri local arity) key
+                 (error 'xquery-error
+                        :message (format nil "XQST0034 — function ~:[~a~;Q{~a}~]~a#~d is declared more than once"
+                                         (stringp uri) uri local arity))))))
 
 (defun require-distinct-variable-names (names)
   "Refuse NAMES — the expanded names of a module's variables, its own and
@@ -4878,12 +4895,27 @@
          (strip (lambda (s) (cond ((eql 0 (search "file://" s)) (subseq s 7))
                                   ((eql 0 (search "file:" s)) (subseq s 5))
                                   (t s))))
-         (path (cond ((search "://" (funcall strip location)) nil)
+         ;; a file: hint or a network-path reference (//host/p) whose
+         ;; authority names another host is no local file (FN::LOCAL-FILE-
+         ;; URI-P); until then file://host/p was read as host/p under the base
+         (path (cond ((and (or (eql 0 (search "file:" location))
+                               (fn::network-path-reference-p location))
+                           (not (fn::local-file-uri-p location)))
+                      nil)
+                     ;; …and one with a local authority (file:///p,
+                     ;; file://localhost/p) names its absolute path, which
+                     ;; stripping `file://' made the relative localhost/p
+                     ((and (eql 0 (search "file:" location))
+                           (fn::file-uri-authority location))
+                      (fn::parse-file-uri location))
+                     ((search "://" (funcall strip location)) nil)
                      ((pathnamep base) (merge-pathnames (funcall strip location) base))
                      ((stringp base) (merge-pathnames (funcall strip location)
                                                       (pathname (funcall strip base))))
                      (t (pathname (funcall strip location))))))
-    (and path (fn::refuse-untrusted-file path "import module / import schema location"))))
+    (and path
+         (fn::network-path-admitted-p path)
+         (fn::refuse-untrusted-file path "import module / import schema location"))))
 
 (defun schema-location-vocabulary (ns location)
   "The vocabulary the `import schema' hint LOCATION for the namespace NS

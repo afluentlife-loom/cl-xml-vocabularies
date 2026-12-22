@@ -849,7 +849,7 @@
   (let ((rel (corpus-relative path)))
     (if rel
         (concatenate 'string +virtual-root+ rel)
-        (concatenate 'string "file://" (namestring path)))))
+        (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)))))
 
 (defun environment-namespaces (def)
   "The <namespace prefix uri> declarations of the environment element
@@ -2429,7 +2429,7 @@
           (tmp (namestring (uiop:temporary-directory))))
       (cl-ppcre:regex-replace-all
        "(?:file://)?(?:/private)?/tmp/[A-Za-z0-9._-]+/"
-       (swap (swap (swap text (concatenate 'string "file://" corpus) +virtual-root+)
+       (swap (swap (swap text (cl-xml-vocabularies/fn::path-to-file-uri corpus) +virtual-root+)
                    corpus +virtual-root+)
              tmp "{tmp}/")
        "{tmp}/{dir}/"))))

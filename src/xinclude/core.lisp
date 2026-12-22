@@ -277,18 +277,43 @@
     (declare (ignore include))
     t))
 
-;;; ── The include location
-
 (defun resolve-href-relative-to (href base-pathname)
   "Resolve HREF (a relative or absolute URI string) against
    BASE-PATHNAME (the containing document's source path).
-   Returns a pathname."
+   Returns a pathname.
+
+   A file: href, or a network-path reference (//host/p, which keeps its
+   authority when resolved), whose authority names another host is
+   refused, fatally like an unsupported remote scheme
+   (FN::LOCAL-FILE-URI-P); until then file://host/p read the local /p and
+   //host/p the local /host/p. On Windows a network path is refused
+   wherever it comes from (FN::NETWORK-PATH-ADMITTED-P)."
+  (when (and href
+             (or (alexandria:starts-with-subseq "file:" href)
+                 (cl-xml-vocabularies/fn::network-path-reference-p href))
+             (not (cl-xml-vocabularies/fn::local-file-uri-p href)))
+    (xinclude-error "xi:include of a file on another host is not read: ~A" href))
+  (let ((path (%resolve-href-relative-to href base-pathname)))
+    (unless (cl-xml-vocabularies/fn::network-path-admitted-p path)
+      (xinclude-error "xi:include of a network path is not read: ~A" path))
+    path))
+
+;;; ── The include location
+
+(defun %resolve-href-relative-to (href base-pathname)
+  "RESOLVE-HREF-RELATIVE-TO's reading of HREF (a relative or absolute URI
+   string) against BASE-PATHNAME (the containing document's source path),
+   once the authority rule has admitted it. Returns a pathname."
   (cond
     ((null href)
      (or base-pathname
          (xinclude-error "xi:include without href requires a base URI")))
+    ;; a file: href by internal record of 2026-12-16's rule's inverse (FN::PARSE-FILE-URI): the
+    ;; authority off, escapes decoded, and on Windows file:///C:/… the drive
+    ;; path C:/… — until internal record of 2026-12-17 (subseq href 5), ///C:/… on Windows and an
+    ;; undecoded %20 everywhere (measured on Windows: internal record of 2026-12-15's xi:include cell)
     ((alexandria:starts-with-subseq "file:" href)
-     (parse-namestring (subseq href 5)))
+     (cl-xml-vocabularies/fn::parse-file-uri href))
     ((or (alexandria:starts-with-subseq "http:" href)
          (alexandria:starts-with-subseq "https:" href))
      (xinclude-error "remote xi:include not yet supported: ~A" href))

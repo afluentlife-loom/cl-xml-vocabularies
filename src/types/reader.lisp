@@ -43,6 +43,12 @@
          (len (length s)))
     (when (zerop len)
       (return-from xpath-read-value (values "" :string)))
+    ;; The numeric digit cap, before any digit is read (PARSE-INTEGER is
+    ;; quadratic in them): this is the literal door, the lexer's and the
+    ;; XQuery reader's. spec:xpath-31#id-literals: `a dynamic error
+    ;; [err:FOAR0002] will generally be raised if the literal is outside
+    ;; the range of values supported by the implementation'.
+    (xn:check-numeral-digits s "FOAR0002" "FOAR0002" "a numeric literal")
     (let ((ch (char s 0)))
       (cond
         ;; Digits or sign+digit: numeric or date

@@ -293,24 +293,156 @@
    Strips the scheme + leading slashes per RFC 8089:
      file:///path/to/file → /path/to/file
      file://localhost/path → /path
-     file:/path           → /path  (legacy, also accepted)"
-  (let ((s uri))
-    ;; Strip scheme + colon
-    (when (alexandria:starts-with-subseq "file:" s)
-      (setf s (subseq s 5)))
-    ;; Strip authority (// or //host) — keep one leading slash
-    (when (alexandria:starts-with-subseq "//" s)
-      (setf s (subseq s 2))
-      (let ((slash (position #\/ s)))
-        (when slash
-          (setf s (subseq s slash)))))
-    ;; Drop query string for plain file lookups (collection
-    ;; handlers parse it themselves before reaching here)
-    (let ((q (position #\? s)))
-      (when q (setf s (subseq s 0 q))))
-    ;; RFC 3986 §2.1: a percent-encoded octet is the octet (`dir%20with
-    ;; %20space' is `dir with space'; PATH-TO-FILE-URI writes them)
-    (pathname (%percent-decode s))))
+     file:/path           → /path  (legacy, also accepted)
+
+   The rule's inverse whole, DOM:FILE-URI-NATIVE-PATH-STRING, as a
+   pathname: the authority and the query off (collection handlers parse
+   the query themselves before reaching here), every escape decoded (RFC
+   3986 §2.1: `dir%20with%20space' is `dir with space'; PATH-TO-FILE-URI
+   writes them), and on Windows a first segment that is a drive letter the
+   drive (file:///C:/d/a.txt and file://localhost/C:/d/a.txt are
+   C:/d/a.txt; until internal record of 2026-12-16 they were /C:/d/a.txt, which Windows reads
+   as \\C:\\d\\a.txt and never finds). One algorithm at the DOM layer since
+   internal record of 2026-12-17, so the XSD layer below this one reads a file: URI by it too."
+  (pathname (cl-xml-vocabularies/dom:file-uri-native-path-string uri)))
+
+(defun file-uri-authority (uri)
+  "The authority URI carries when it is read as a file: URI or a
+   network-path reference: the text after a leading `//' (following
+   `file:' when URI has that scheme) up to the next `/', `?' or `#' —
+   \"\" for file:///p, \"localhost\" for file://localhost/p, \"h\" for
+   file://h/p and for //h/p. NIL when there is no `//', so no authority
+   (file:/p, a relative reference). spec:rfc-3986#section-3.2 (implements)
+   “The authority component is preceded by a double slash (\"//\") and is
+   terminated by the next slash (\"/\"), question mark (\"?\"), or number
+   sign (\"#\") character, or by the end of the URI.”"
+  (let ((s (if (and (>= (length uri) 5) (string-equal "file:" uri :end2 5))
+               (subseq uri 5)
+               uri)))
+    (when (and (>= (length s) 2) (string= "//" s :end2 2))
+      (subseq s 2 (or (position-if (lambda (c) (find c "/?#")) s :start 2)
+                      (length s))))))
+
+(defun local-file-authority-p (authority)
+  "Does AUTHORITY (FILE-URI-AUTHORITY's answer) name this machine? Only
+   when it is absent, empty or `localhost' (any case: a host name is
+   case-insensitive). spec:rfc-3986#section-3.2.2 (implements) “the \"file\"
+   URI scheme is defined so that no authority, an empty host, and
+   \"localhost\" all mean the end-user's machine”; spec:rfc-8089#section-2
+   (implements) “As a special case, the \"file-auth\" rule can match the
+   string \"localhost\" that is interpreted as \"the machine from which the
+   URI is being interpreted,\" exactly as if no authority were present.”
+   Stricter than spec:rfc-8089#section-3 “or a fully qualified domain name
+   that resolves to the machine from which the URI is being interpreted”,
+   ON PURPOSE: no name is looked up, so no reference a document supplies
+   causes a name-resolution query, and every other host name is refused."
+  (or (null authority)
+      (string= authority "")
+      (string-equal authority "localhost")))
+
+(defun network-path-reference-p (uri)
+  "Is URI a network-path reference, `//host/…' with no scheme?
+   spec:rfc-3986#section-4.2 (implements) “A relative reference that begins
+   with two slash characters is termed a network-path reference”. Resolved
+   against a file: base it keeps its own authority, so a read door reads it
+   as the file: URI `file:' + URI, which meets the same rule
+   (REFUSE-REMOTE-FILE-URI)."
+  (and (>= (length uri) 2)
+       (char= (char uri 0) #\/)
+       (char= (char uri 1) #\/)))
+
+(defun refuse-remote-file-uri (uri code function)
+  "URI, a file: URI or a network-path reference a read door is about to turn
+   into a path, once its authority names this machine (LOCAL-FILE-AUTHORITY-P)
+   — else err:CODE, the door's own cannot-retrieve code, naming FUNCTION,
+   before any file-system call. Until this rule the authority was dropped,
+   so file://otherhost/p and //otherhost/p read the local /p. No reference
+   a document or query supplies opens another host's file; a host that
+   wants a network location names it itself (a directory root, a resolver)."
+  (let ((authority (file-uri-authority uri)))
+    (unless (local-file-authority-p authority)
+      (error "err:~a — ~a: cannot retrieve ~s: its authority ~s names another host; a file: URI is read only when its authority is empty or \"localhost\""
+             code function uri authority)))
+  uri)
+
+(defun local-file-uri-p (uri)
+  "True when URI, read as a file: URI or a network-path reference, names
+   this machine (no authority, an empty one, or `localhost'): the test the
+   file: handler's methods ask before they answer, so a refused URI is
+   NIL there and each door raises its own cannot-retrieve code."
+  (local-file-authority-p (file-uri-authority uri)))
+
+(defun unc-namestring-p (namestring)
+  "Does NAMESTRING begin with two separators, `/' or `\\' in any mix? On
+   Windows that is a UNC name — \\\\host\\share\\…, which the system resolves
+   through its network redirectors — or one of the device namespaces
+   (\\\\?\\…, \\\\.\\…): never a path on a local drive."
+  (and (>= (length namestring) 2)
+       (find (char namestring 0) "/\\")
+       (find (char namestring 1) "/\\")
+       t))
+
+(defun windows-network-path-p (path &optional (windows (uiop:os-windows-p)))
+  "Is PATH, about to be handed to the file system, a network path on Windows:
+   its pathname device :UNC (SBCL's reading of a leading pair of
+   separators) or its native namestring a UNC name (UNC-NAMESTRING-P)?
+   NIL wherever WINDOWS is false — elsewhere a leading `//' is the local
+   root. WINDOWS is a parameter, and PATH may be a native namestring, so a
+   cell can ask the Windows answer on any host (a POSIX SBCL reads
+   //host/share as /host/share: the pathname has lost what Windows sees)."
+  (and windows
+       (if (stringp path)
+           (unc-namestring-p path)
+           (or (eq (pathname-device path) :unc)
+               (unc-namestring-p (uiop:native-namestring path))))))
+
+(defun network-path-admitted-p (path &optional (windows (uiop:os-windows-p)))
+  "May PATH be handed to the file system? Always, unless it is a Windows
+   network path (WINDOWS-NETWORK-PATH-P); then only when the host has named
+   a directory root that contains it (DOM:*TRUST-LOCAL-FILES* a directory,
+   TRUST-ADMITS-PATH-P) — a network location is the host's to configure,
+   never a document's or a query's to name. The default T admits none."
+  (or (not (windows-network-path-p path windows))
+      (let ((trust cl-xml-vocabularies/dom:*trust-local-files*))
+        (and trust (not (eq trust t))
+             (cl-xml-vocabularies/dom:trust-admits-path-p trust path)))))
+
+(defun refuse-network-path (path code function)
+  "PATH once NETWORK-PATH-ADMITTED-P — else err:CODE, the door's own
+   cannot-retrieve code, naming FUNCTION, before the file system is asked.
+   It closes on Windows what the authority rule cannot see: a file: URI with
+   an empty authority whose path begins with two slashes
+   (file:////host/share/x) and any path spelt as a UNC name.
+   spec:rfc-8089#appendix-E.3.2 (implements) “It also further limits the
+   definition of a \"local file URI\" by excluding any file URI with a path
+   that encodes a UNC string.”"
+  (unless (network-path-admitted-p path)
+    (error "err:~a — ~a: cannot retrieve ~a: it is a network path, and no host-configured directory root contains it"
+           code function path))
+  path)
+
+(defun local-file-uri-path (uri code function)
+  "THE READ DOORS' reading of URI — a file: URI, or a network-path reference
+   read as `file:' + URI (NETWORK-PATH-REFERENCE-P) — as the local path it
+   names (PARSE-FILE-URI), once its authority names this machine
+   (REFUSE-REMOTE-FILE-URI) and the path is no Windows network path
+   (REFUSE-NETWORK-PATH); each refusal err:CODE naming FUNCTION, before any
+   file-system call. Resolve first, then read: a relative reference reaches
+   here already resolved."
+  (let ((u (if (network-path-reference-p uri) (concatenate 'string "file:" uri) uri)))
+    (refuse-network-path (parse-file-uri (refuse-remote-file-uri u code function))
+                         code function)))
+
+(defun %file-handler-path (uri)
+  "The local path the file: handler's methods read for URI, or NIL when the
+   authority rule (LOCAL-FILE-URI-P) or the network-path check
+   (NETWORK-PATH-ADMITTED-P) refuses it — a NIL each door turns into its own
+   cannot-retrieve code (FODC0002 for fn:doc and fn:collection, FOUT1170 for
+   the unparsed-text family) or false (fn:doc-available,
+   fn:unparsed-text-available)."
+  (when (local-file-uri-p uri)
+    (let ((path (parse-file-uri uri)))
+      (and (network-path-admitted-p path) path))))
 
 (defun refuse-untrusted-file (path function)
   "PATH, a local file a stylesheet or query asks to read, once
@@ -334,15 +466,16 @@
                             (subseq pair (1+ eq-pos)))))))
 
 (defmethod handle-doc ((h file-scheme-handler) uri)
-  (let ((path (refuse-untrusted-file (parse-file-uri uri) "fn:doc")))
-    (when (probe-file path)
+  (let ((path (let ((p (%file-handler-path uri))) (and p (refuse-untrusted-file p "fn:doc")))))
+    (when (and path (probe-file path))
       (cl-xml-vocabularies/dom:parse-file-with-base-uri path))))
 
 (defmethod handle-doc-available ((h file-scheme-handler) uri)
-  (let ((path (parse-file-uri uri)))
+  (let ((path (%file-handler-path uri)))
     ;; a path the read cell refuses is not available — fn:doc would raise
-    ;; FODC0016 — and is not probed (internal record of 2026-11-09)
-    (and (cl-xml-vocabularies/dom:trust-admits-path-p cl-xml-vocabularies/dom:*trust-local-files* path)
+    ;; FODC0016 — and is not probed (internal record of 2026-11-09); nor is one on another host
+    (and path
+         (cl-xml-vocabularies/dom:trust-admits-path-p cl-xml-vocabularies/dom:*trust-local-files* path)
          (probe-file path) t)))
 
 (defun read-file-octets (path)
@@ -360,28 +493,29 @@
       (error "err:FOUT1170 — cannot retrieve ~a" path))))
 
 (defmethod handle-resource ((h file-scheme-handler) uri)
-  (let ((path (refuse-untrusted-file (parse-file-uri uri) "file: retrieval")))
-    (when (probe-file path)
+  (let ((path (let ((p (%file-handler-path uri))) (and p (refuse-untrusted-file p "file: retrieval")))))
+    (when (and path (probe-file path))
       (make-resource (read-file-octets path) :uri uri))))
 
 (defmethod handle-unparsed-text ((h file-scheme-handler) uri encoding)
-  (let ((path (parse-file-uri uri)))
-    (when (probe-file path)
+  (let ((path (%file-handler-path uri)))
+    (when (and path (probe-file path))
       (with-open-file (s path :direction :input :element-type '(unsigned-byte 8))
         (let* ((bytes (make-array (file-length s) :element-type '(unsigned-byte 8))))
           (read-sequence bytes s)
           (unparsed-text-decode bytes path encoding))))))
 
 (defmethod handle-unparsed-binary ((h file-scheme-handler) uri)
-  (let ((path (parse-file-uri uri)))
-    (when (probe-file path)
+  (let ((path (%file-handler-path uri)))
+    (when (and path (probe-file path))
       (with-open-file (s path :direction :input :element-type '(unsigned-byte 8))
         (let ((bytes (make-array (file-length s) :element-type '(unsigned-byte 8))))
           (read-sequence bytes s)
           bytes)))))
 
 (defmethod handle-collection ((h file-scheme-handler) uri)
-  (let* ((path (refuse-untrusted-file (parse-file-uri uri) "fn:collection"))
+  (let* ((path (let ((p (%file-handler-path uri)))
+                 (and p (refuse-untrusted-file p "fn:collection"))))
          (params (parse-uri-query-params uri))
          (select (cdr (assoc "select" params :test #'string=)))
          (recursive (let ((r (cdr (assoc "recursive" params :test #'string=))))
@@ -400,8 +534,9 @@
         ;; Return list of file:// URIs — the caller doc()s each — and
         ;; FOUND: the directory exists, so an empty list is an empty
         ;; collection; a missing one answers NIL alone (internal record of 2026-11-27 F1)
-        (values (mapcar (lambda (p) (format nil "file://~A" (namestring p)))
-                        matched)
+        ;; (PATH-TO-FILE-URI, the one rendering: file:///C:/… on Windows,
+        ;; where `file://' + the namestring put the drive in the authority)
+        (values (mapcar #'path-to-file-uri matched)
                 t)))))
 
 ;;; ╔══════════════════════════════════════════════════════════════════╗
@@ -633,11 +768,19 @@
                (handler (and scheme (find-uri-scheme-handler scheme))))
           (cond
             (handler (handle-resource handler uri))
+            ;; a network-path reference keeps its authority when resolved
+            ;; against a file: base, so it is that file: URI, which the file:
+            ;; handler reads only when the authority names this machine
+            ;; (%FILE-HANDLER-PATH); until then //host/p merged as /host/p
+            ((network-path-reference-p uri)
+             (handle-resource (find-uri-scheme-handler "file")
+                              (concatenate 'string "file:" uri)))
             ((not (position #\: uri))
              (let ((base (static-base-local-path)))
                (when base
                  (let ((p (merge-pathnames (relative-reference-pathname uri) base)))
-                   (when (probe-file (refuse-untrusted-file p "file: retrieval"))
+                   (when (and (network-path-admitted-p p)
+                              (probe-file (refuse-untrusted-file p "file: retrieval")))
                      (make-resource (read-file-octets p) :uri uri))))))
             (t nil))))))
 
@@ -1629,9 +1772,13 @@
    read — and is re-labelled as before. Until 2026-12-07 a HANDLER-CASE on
    ERROR re-labelled the limit too: `try { parse-xml(…) } catch
    err:XPDY0130' did not catch, and the user was told the input was
-   malformed. HANDLER-BIND, so a declined condition keeps its frames."
+   malformed. HANDLER-BIND, so a declined condition keeps its frames. The
+   document depth limit's refusal (DOM:IMPLEMENTATION-LIMIT-EXCEEDED,
+   internal record of 2026-12-15) is declined the same way: a document deeper than the limit
+   is well-formed too."
   (handler-bind ((error (lambda (c)
-                          (unless (typep c 'cl-xml-vocabularies/dom:in-memory-tree-limit-exceeded)
+                          (unless (typep c '(or cl-xml-vocabularies/dom:in-memory-tree-limit-exceeded
+                                                cl-xml-vocabularies/dom:implementation-limit-exceeded))
                             (funcall relabel c)))))
     (funcall thunk)))
 
@@ -2026,12 +2173,16 @@
   (or (cdr (assoc uri *available-collections* :test #'string=))
       (dispatch-uri-collection uri)     ; the scheme's handler
       (let ((base (static-base-local-path)))
-        (when (and base (not (position #\: uri)))
+        ;; schemeless: no `:' — or a native absolute path, whose `C:' on
+        ;; Windows is a drive and not a scheme (internal record of 2026-12-17)
+        (when (and base (or (not (position #\: uri))
+                            (cl-xml-vocabularies/dom:native-absolute-path-string-p uri)))
           (let* ((q (position #\? uri))
                  (path (subseq uri 0 (or q (length uri))))
                  (dir (uiop:ensure-directory-pathname (merge-pathnames path base))))
             (dispatch-uri-collection
-             (concatenate 'string "file://" (namestring dir) (if q (subseq uri q) ""))))))))
+             ;; PATH-TO-FILE-URI: on Windows file:///C:/…, not file://C:/…
+             (concatenate 'string (path-to-file-uri dir) (if q (subseq uri q) ""))))))))
 
 (defun %as-any-uris (members)
   "MEMBERS with each string tagged xs:anyURI — fn:uri-collection is
@@ -2280,9 +2431,21 @@
                ;; (K2-SeqCollectionFunc-1 under any such handler)
                ((find-uri-scheme-handler (parse-uri-scheme source))
                 (multiple-value-bind (members found) (dispatch-uri-collection listed)
-                  (if found
-                      (%matching-members members opts)
-                      (error "err:FODC0002 — fn:collection: no collection is mapped to ~S" source))))
+                  (cond ((not found)
+                         (error "err:FODC0002 — fn:collection: no collection is mapped to ~S" source))
+                        ;; a file: directory is the directory its native
+                        ;; path names, and answers what that answers: its
+                        ;; documents (internal record of 2026-12-17; until then the file
+                        ;; handler's member URIs as strings, where the
+                        ;; native spelling of the same directory answered
+                        ;; documents — CLL1). spec:fn-40#func-collection
+                        ;; (implements) “This function takes an xs:anyURI
+                        ;; as argument and returns a sequence of items
+                        ;; obtained by resolving this URI according to the
+                        ;; mapping specified in available collections”
+                        ((equal (parse-uri-scheme source) "file")
+                         (%collection-member-nodes (%matching-members members opts) opts))
+                        (t (%matching-members members opts)))))
                ;; a schemeless URI naming a local directory (or a glob in
                ;; one), as fn:uri-collection resolves it — its documents
                (t (let ((members (%collection-member-uris listed)))
@@ -2890,12 +3053,17 @@
    and admitted; internal record of 2026-11-09) or that does not exist. Split from
    FN:|STREAM-AVAILABLE| when the trust check took it into the CC band."
   (let ((path (or (uri-override uri)
+                  ;; a file: URI on this machine (%FILE-HANDLER-PATH); one on
+                  ;; another host, or a network-path reference //host/p
+                  ;; (file://host/p once resolved), is NIL here and NIL from
+                  ;; RETRIEVE-RESOURCE, so false
                   (and (string= (or (parse-uri-scheme uri) "") "file")
-                       (parse-file-uri uri))
-                  (let ((base (static-base-local-path)))
-                    (if (and base (not (position #\: uri)))
-                        (merge-pathnames uri base)
-                        (and (not (position #\: uri)) (pathname uri)))))))
+                       (%file-handler-path uri))
+                  (and (not (network-path-reference-p uri))
+                       (let ((base (static-base-local-path)))
+                         (if (and base (not (position #\: uri)))
+                             (merge-pathnames uri base)
+                             (and (not (position #\: uri)) (pathname uri))))))))
     (values path
             (or (null path)
                 (and (or (uri-override uri)
@@ -3210,3 +3378,80 @@
   (%options-map-40 options "json-doc" "fn:json-doc")
   (when href
     (fn:|parse-json| (%unparsed-text href nil :json t) options)))
+
+(defvar *profile-closed-cells* '()
+  "Specials of layers that load after this file, each a capability the
+   transform-untrusted profile binds to NIL for its extent: the XSLT layer's
+   XSLT:*DYNAMIC-EVALUATION-ENABLED* (xsl:evaluate off, XTDE3175; internal record of 2026-12-17),
+   added there. A layer not loaded closes nothing.")
+
+;;; ===================================================================
+;;; The transform-untrusted profile
+;;; ===================================================================
+;;;
+;;; One call a host makes around code it does not trust — a stylesheet, a
+;;; query, an expression, and the documents they read — that binds every
+;;; cell the engine bounds untrusted input with, and nothing else: outside
+;;; it every default is as it was. It never loosens a cell the host has
+;;; already tightened.
+
+(defun call-with-transform-untrusted-profile
+    (thunk &key (trust-local-files nil)
+                (quota '(:deadline-ms 30000 :memory-bytes 1073741824))
+                (document-depth-limit 2000)
+                (picture-width-limit 10000)
+                (numeric-digit-limit 100000)
+                (document-new-namespace-limit 1000)
+                (document-new-name-limit 10000))
+  "Call THUNK under the transform-untrusted profile, and return its values:
+     - local files: DOM:*TRUST-LOCAL-FILES* is TRUST-LOCAL-FILES — NIL by
+       default, so no local file is read and no result delivered (FODC0016),
+       or a directory the host admits; DOM:*TRUST-EXPATH-FILE* and
+       DOM:*TRUST-EXTERNAL* are NIL (no EXPath File, no external entities);
+     - the environment and dynamic evaluation: DOM:*TRUST-ENVIRONMENT* is NIL
+       (fn:environment-variable and fn:available-environment-variables
+       answer none) and every cell of *PROFILE-CLOSED-CELLS* NIL —
+       xsl:evaluate disabled, XTDE3175, unless the host passes
+       :enable-dynamic-evaluation to a TRANSFORM inside (internal record of 2026-12-17);
+     - an evaluation quota, QUOTA (DOM:MAKE-EVALUATION-QUOTA's keys; 30 s of
+       wall time and a 1 GB ledger by default; NIL for none), unless the
+       host has already armed one, which then stands;
+     - DOM:*DOCUMENT-DEPTH-LIMIT*, FN:*PICTURE-WIDTH-LIMIT* and
+       XNUM:*NUMERIC-DIGIT-LIMIT* each at most the value given (by default
+       their own defaults: 2,000 levels, 10,000 characters, 100,000 digits),
+       or the host's when that is tighter;
+     - what one parsed document may leave in the image:
+       DOM:*DOCUMENT-NEW-NAMESPACE-LIMIT* and DOM:*DOCUMENT-NEW-NAME-LIMIT*
+       at most the value given (1,000 namespace names and 10,000 names new
+       to the image; no limit outside the profile; internal record of 2026-12-17).
+   Each limit refuses with its own code: XPDY0130 for the quota, the depth,
+   the width and the names, the numeric cap its door's
+   (XNUM:*NUMERIC-DIGIT-LIMIT*).
+   Opt-in: nothing outside the call changes."
+  (flet ((tighter (current given)
+           (cond ((null given) current)
+                 ((null current) given)
+                 (t (min current given)))))
+    (let ((cl-xml-vocabularies/dom:*trust-local-files* trust-local-files)
+          (cl-xml-vocabularies/dom:*trust-expath-file* nil)
+          (cl-xml-vocabularies/dom:*trust-external* nil)
+          (cl-xml-vocabularies/dom:*trust-environment* nil)
+          (cl-xml-vocabularies/dom:*evaluation-quota*
+            (or cl-xml-vocabularies/dom:*evaluation-quota*
+                (and quota (apply #'cl-xml-vocabularies/dom:make-evaluation-quota quota))))
+          (cl-xml-vocabularies/dom:*document-depth-limit*
+            (tighter cl-xml-vocabularies/dom:*document-depth-limit* document-depth-limit))
+          (*picture-width-limit* (tighter *picture-width-limit* picture-width-limit))
+          (xn:*numeric-digit-limit* (tighter xn:*numeric-digit-limit* numeric-digit-limit))
+          (cl-xml-vocabularies/dom:*document-new-namespace-limit*
+            (tighter cl-xml-vocabularies/dom:*document-new-namespace-limit*
+                     document-new-namespace-limit))
+          (cl-xml-vocabularies/dom:*document-new-name-limit*
+            (tighter cl-xml-vocabularies/dom:*document-new-name-limit* document-new-name-limit)))
+      (progv *profile-closed-cells* (make-list (length *profile-closed-cells*))
+        (funcall thunk)))))
+
+(defmacro with-transform-untrusted-profile ((&rest options) &body body)
+  "BODY under the transform-untrusted profile, OPTIONS being
+   CALL-WITH-TRANSFORM-UNTRUSTED-PROFILE's keys: the host's one opt-in."
+  `(call-with-transform-untrusted-profile (lambda () ,@body) ,@options))

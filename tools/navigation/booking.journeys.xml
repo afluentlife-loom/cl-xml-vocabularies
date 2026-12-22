@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- booking.journeys.xml — the LINES of the booking chart's transit map: what a user means to do,
+     each a sequence of stops (screens), each stop after the first reached by the event named. A
+     document of its own beside the chart (navigation.rnc), as a DITA map sits beside a statechart:
+     the chart stays plain SCXML that any interpreter reads, and one chart can carry several
+     journey sets (per persona, per device, from analytics). Their join is checked, not assumed:
+     every stop a state, every hop a transition of the chart (check-navigation.xsl).
+     MAX-STOPS is the length a journey is reported over; a line's colour is its drawing's. -->
+<journeys xmlns="urn:cl-xml-vocabularies:navigation" chart="booking.scxml" form="booking.xhtml" max-stops="8">
+  <journey id="book" name="Book a trip" colour="#d62728">
+    <stop state="home"/>
+    <stop state="search" event="book"/>
+    <stop state="results" event="search"/>
+    <stop state="fare" event="select"/>
+    <stop state="traveller" event="next"/>
+    <stop state="payment" event="next"/>
+    <stop state="confirmation" event="pay"/>
+  </journey>
+  <journey id="change" name="Change a booking's date" colour="#1f77b4">
+    <stop state="home"/>
+    <stop state="sign-in" event="manage"/>
+    <stop state="my-bookings" event="sign-in"/>
+    <stop state="booking-detail" event="open"/>
+    <stop state="change-dates" event="change"/>
+    <stop state="results" event="search"/>
+    <stop state="fare" event="select"/>
+    <stop state="payment" event="next"/>
+    <stop state="confirmation" event="pay"/>
+  </journey>
+  <journey id="cancel" name="Cancel a booking" colour="#2ca02c">
+    <stop state="home"/>
+    <stop state="sign-in" event="manage"/>
+    <stop state="my-bookings" event="sign-in"/>
+    <stop state="booking-detail" event="open"/>
+    <stop state="cancel-reason" event="cancel"/>
+    <stop state="cancel-confirm" event="next"/>
+    <stop state="cancelled" event="confirm"/>
+  </journey>
+</journeys>

@@ -1,0 +1,145 @@
+# data/gate-model.ttl — THE GATE'S MODEL (plan-1150 S5): one RDF graph, read
+# by the engine's Turtle reader and queried with its SPARQL, that holds the
+# landing machine's states and the gate's registries; their flat files become
+# VIEWS generated from it (tools/gate-model.lisp), and the invariants that tie
+# them are CONSTRAINTS in the graph itself — each a SPARQL SELECT whose every
+# row is a violation, run by tools/gate-model.lisp CHECK (the land-fix suite).
+#
+# Migrated so far (plan-1150's demonstrator): the generated-pages registry —
+# data/generated-pages.sexp is now this graph's view; edit the pages HERE,
+# then `tools/gate-model.sh render' (or (gate-model:write-views)). The rest of
+# plan-1150's inventory (docs/investigations/plan-1150-landing-statechart.xml,
+# S1 and S5) follows one registry at a time.
+
+@prefix gm:   <urn:cl-xml-vocabularies:gate-model#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------- the vocabulary
+
+gm:Registry      a rdfs:Class ; rdfs:comment "A registry of the gate's, held here; its flat file a view." .
+gm:View          a rdfs:Class ; rdfs:comment "A flat file generated from this graph: its path and its writer." .
+gm:GeneratedPage a rdfs:Class ; rdfs:comment "A page a writer renders (plan-0932): checked equal to its render at landing." .
+gm:Input         a rdfs:Class ; rdfs:comment "One input a generated page is rendered from, in its place." .
+gm:Chart         a rdfs:Class ; rdfs:comment "A statechart the engine runs (SCXML 1.0)." .
+gm:State         a rdfs:Class ; rdfs:comment "A state of a chart." .
+gm:Constraint    a rdfs:Class ; rdfs:comment "An invariant: a SPARQL SELECT over this graph whose every row is a violation." .
+
+gm:path      a rdf:Property ; rdfs:comment "A path from the repository root." .
+gm:order     a rdf:Property ; rdfs:range xsd:integer ; rdfs:comment "The place of an entry in its view." .
+gm:writer    a rdf:Property ; rdfs:domain gm:GeneratedPage ; rdfs:comment "The tool file that renders the page." .
+gm:package   a rdf:Property ; rdfs:domain gm:GeneratedPage ; rdfs:comment "The writer's package (the writer is loaded when it does not exist)." .
+gm:render    a rdf:Property ; rdfs:domain gm:GeneratedPage ; rdfs:comment "The form, read in CL-USER, that returns the page's text." .
+gm:footerMissing a rdf:Property ; rdfs:domain gm:GeneratedPage ; rdfs:comment "Why the page has no provenance footer yet (a mark that only falls)." .
+gm:input     a rdf:Property ; rdfs:domain gm:GeneratedPage ; rdfs:range gm:Input .
+gm:entry     a rdf:Property ; rdfs:domain gm:Registry ; rdfs:comment "An entry of the registry." .
+gm:view      a rdf:Property ; rdfs:domain gm:Registry ; rdfs:range gm:View .
+gm:document  a rdf:Property ; rdfs:domain gm:Chart ; rdfs:comment "The chart's SCXML document." .
+gm:state     a rdf:Property ; rdfs:domain gm:Chart ; rdfs:range gm:State .
+gm:stateId   a rdf:Property ; rdfs:domain gm:State ; rdfs:comment "The state's id in the chart's document." .
+gm:final     a rdf:Property ; rdfs:domain gm:State ; rdfs:range xsd:boolean .
+gm:query     a rdf:Property ; rdfs:domain gm:Constraint ; rdfs:comment "SPARQL SELECT: each row a violation." .
+
+# ---------------------------------------------------------------- the constraints
+
+gm:every-page-has-a-writer a gm:Constraint ;
+  rdfs:comment "Every generated page has a writer, a package and a render form (plan-0932; tools/regenerate.lisp refuses a writerless page)." ;
+  gm:query """PREFIX gm: <urn:cl-xml-vocabularies:gate-model#>
+SELECT ?page WHERE { ?p a gm:GeneratedPage ; gm:path ?page .
+  FILTER NOT EXISTS { ?p gm:writer ?w ; gm:package ?k ; gm:render ?r } }""" .
+
+gm:every-page-has-inputs a gm:Constraint ;
+  rdfs:comment "Every generated page names the inputs it is rendered from." ;
+  gm:query """PREFIX gm: <urn:cl-xml-vocabularies:gate-model#>
+SELECT ?page WHERE { ?p a gm:GeneratedPage ; gm:path ?page . FILTER NOT EXISTS { ?p gm:input ?i } }""" .
+
+gm:one-place-per-entry a gm:Constraint ;
+  rdfs:comment "Every page and every input has exactly one place, so its view is one order." ;
+  gm:query """PREFIX gm: <urn:cl-xml-vocabularies:gate-model#>
+SELECT ?x WHERE { { ?x a gm:GeneratedPage } UNION { ?x a gm:Input }
+  { FILTER NOT EXISTS { ?x gm:order ?o } } UNION { ?x gm:order ?o1 , ?o2 . FILTER (?o1 != ?o2) } }""" .
+
+gm:one-page-per-path a gm:Constraint ;
+  rdfs:comment "No page is registered twice." ;
+  gm:query """PREFIX gm: <urn:cl-xml-vocabularies:gate-model#>
+SELECT ?page WHERE { ?a a gm:GeneratedPage ; gm:path ?page . ?b a gm:GeneratedPage ; gm:path ?page . FILTER (?a != ?b) }""" .
+
+gm:landing-has-one-final-state a gm:Constraint ;
+  rdfs:comment "The landing chart has exactly one final state, landed (no landing without gated and sharded is the chart's own cell: tools/landing-machine.lisp CHECK)." ;
+  gm:query """PREFIX gm: <urn:cl-xml-vocabularies:gate-model#>
+SELECT ?id WHERE { gm:landing gm:state ?s . ?s gm:stateId ?id ; gm:final true . FILTER (?id != "landed") }""" .
+
+# ---------------------------------------------------------------- the landing machine
+
+gm:landing a gm:Chart ;
+  gm:document "data/landing-machine.scxml" ;
+  rdfs:comment "The landing as a statechart (plan-1150 S2); tools/land.sh is driven by it with LAND_MACHINE=on." ;
+  gm:state gm:building , gm:merged , gm:gated , gm:sharded , gm:waiting , gm:refused , gm:landed .
+gm:building a gm:State ; gm:stateId "building" ; gm:final false ; rdfs:comment "The worker's work; its own reds recorded here (worker.red)." .
+gm:merged   a gm:State ; gm:stateId "merged"   ; gm:final false ; rdfs:comment "X, main merged into the batch, presented: every round begins here." .
+gm:gated    a gm:State ; gm:stateId "gated"    ; gm:final false ; rdfs:comment "A GREEN qt3=yes ledger row covers X." .
+gm:sharded  a gm:State ; gm:stateId "sharded"  ; gm:final false ; rdfs:comment "The land-time shard GREEN on X (or X')." .
+gm:waiting  a gm:State ; gm:stateId "waiting"  ; gm:final false ; rdfs:comment "The primary's lease was held." .
+gm:refused  a gm:State ; gm:stateId "refused"  ; gm:final false ; rdfs:comment "Refused; the why is the event's name, refuse.WHY." .
+gm:landed   a gm:State ; gm:stateId "landed"   ; gm:final true  ; rdfs:comment "Main moved to X." .
+
+# ---------------------------------------------------------------- the generated pages (plan-0932, decision 1919)
+
+gm:generated-pages a gm:Registry ;
+  rdfs:comment "The generated pages: each written by its writer, checked equal to its render (the land-time label generated-pages), re-rendered after a merge (tools/regenerate.sh)." ;
+  gm:view [ a gm:View ; gm:path "data/generated-pages.sexp" ; gm:writer "tools/gate-model.lisp" ] ;
+  gm:entry gm:page-decisions-register , gm:page-specification-choices , gm:page-decisions-readme ,
+           gm:page-sbcl-dependence , gm:page-specials-census , gm:page-dynamism-census ,
+           gm:page-conformance-beyond .
+
+gm:page-decisions-register a gm:GeneratedPage ; gm:order 1 ;
+  gm:path "docs/decisions/register.md" ;
+  gm:writer "tools/decisions-register.lisp" ; gm:package "DECISIONS-REGISTER" ;
+  gm:render "(decisions-register::render-private)" ;
+  gm:input [ a gm:Input ; gm:order 1 ; gm:path "docs/decisions/register.xml" ] ,
+           [ a gm:Input ; gm:order 2 ; gm:path "docs/decisions/register-to-md.xsl" ] .
+
+gm:page-specification-choices a gm:GeneratedPage ; gm:order 2 ;
+  gm:path "docs/where-the-specifications-leave-a-choice.md" ;
+  gm:writer "tools/decisions-register.lisp" ; gm:package "DECISIONS-REGISTER" ;
+  gm:render "(decisions-register::render-public)" ;
+  gm:input [ a gm:Input ; gm:order 1 ; gm:path "docs/decisions/register.xml" ] ,
+           [ a gm:Input ; gm:order 2 ; gm:path "tools/decisions-register/readings-to-md.xsl" ] .
+
+gm:page-decisions-readme a gm:GeneratedPage ; gm:order 3 ;
+  gm:path "docs/decisions/README.md" ;
+  gm:writer "tools/register-render.lisp" ; gm:package "REGISTER-RENDER" ;
+  gm:render "(register-render:render-front)" ;
+  gm:input [ a gm:Input ; gm:order 1 ; gm:path "docs/decisions/register.xml" ] ,
+           [ a gm:Input ; gm:order 2 ; gm:path "tools/register-render-pages.lisp" ] .
+
+gm:page-sbcl-dependence a gm:GeneratedPage ; gm:order 4 ;
+  gm:path "docs/sbcl-dependence.md" ;
+  gm:writer "tools/sbcl-dependence.lisp" ; gm:package "CL-XML-VOCABULARIES/SBCL-DEPENDENCE" ;
+  gm:render "(cl-xml-vocabularies/sbcl-dependence::render (cl-xml-vocabularies/sbcl-dependence::read-census))" ;
+  gm:footerMissing "its provenance is stated at the top; the writer gains the footer when the page is next regenerated" ;
+  gm:input [ a gm:Input ; gm:order 1 ; gm:path "data/sbcl-dependence.sexp" ] .
+
+gm:page-specials-census a gm:GeneratedPage ; gm:order 5 ;
+  gm:path "docs/specials-census.md" ;
+  gm:writer "tools/specials-census.lisp" ; gm:package "SPECIALS-CENSUS" ;
+  gm:render "(specials-census::render-to-string)" ;
+  gm:footerMissing "its provenance is stated at the top; the writer gains the footer when the page is next regenerated" ;
+  gm:input [ a gm:Input ; gm:order 1 ; gm:path "src/" ] .
+
+gm:page-dynamism-census a gm:GeneratedPage ; gm:order 6 ;
+  gm:path "docs/dynamism-census.md" ;
+  gm:writer "tools/dynamism-census.lisp" ; gm:package "DYNAMISM-CENSUS" ;
+  gm:render "(dynamism-census::render-to-string)" ;
+  gm:footerMissing "its provenance is stated at the top; the writer gains the footer when the page is next regenerated" ;
+  gm:input [ a gm:Input ; gm:order 1 ; gm:path "src/eval/" ] ,
+           [ a gm:Input ; gm:order 2 ; gm:path "src/xslt/" ] ,
+           [ a gm:Input ; gm:order 3 ; gm:path "src/fn/" ] .
+
+gm:page-conformance-beyond a gm:GeneratedPage ; gm:order 7 ;
+  gm:path "docs/conformance-beyond-the-w3c-suites.md" ;
+  gm:writer "tools/conformance-catalogue-doc.lisp" ; gm:package "CONFORMANCE-CATALOGUE-DOC" ;
+  gm:render "(conformance-catalogue-doc::render (conformance-catalogue-doc::data))" ;
+  gm:input [ a gm:Input ; gm:order 1 ; gm:path "data/conformance-catalogue/" ] ,
+           [ a gm:Input ; gm:order 2 ; gm:path "tools/spec-test-edges.lisp" ] .

@@ -283,7 +283,13 @@
     "docs/specials-census.md"
     ;; Regenerated and compared by the gate's `dynamism-census` suite
     ;; (tools/dynamism-census.lisp), 2026-09-17.
-    "docs/dynamism-census.md")
+    "docs/dynamism-census.md"
+    ;; Written on every run by the net-* suites (internal record of 2026-12-17: Q1's
+    ;; CHECK-CITATIONS, src/net/quic/test/q1.lisp), which follow each
+    ;; citation to its RFC section and check the file as XLink; a tracked
+    ;; copy that drifts shows in the gate's tree check
+    "src/net/quic/citations.xml" "src/net/http/citations.xml"
+    "src/net/http2/citations.xml" "src/net/http3/citations.xml")
   "Generated docs whose freshness is asserted by ANOTHER suite — here the
    two census suites, which regenerate and compare exactly as this one
    does. Listed so the closure assertion
@@ -295,6 +301,27 @@
 (defparameter *unrenderable*
   '(("src/xquery/grammar-31.lisp"
      . "extracted from specs/xquery-rec31.xhtml, a GITIGNORED build output")
+    ;; internal record of 2026-12-15: the census cells, written by a Python generator beside them
+    ("docs/investigations/plan-1113/cells/order.cells"
+     . "written by internal record of 2026-12-15 (Python, which this check does not run); its answers are the record's cell tables")
+    ("docs/investigations/plan-1113/cells/keys.cells"
+     . "written by internal record of 2026-12-15 (Python, which this check does not run); its answers are the record's cell tables")
+    ("docs/investigations/plan-1113/cells/keys40.cells"
+     . "written by internal record of 2026-12-15 (Python, which this check does not run); its answers are the record's cell tables")
+    ("docs/investigations/plan-1121/cells/timeline.cells"
+     . "written by internal record of 2026-12-15 (Python, which this check does not run); test/implicit-timezone-doors.lisp runs it in the gate")
+    ("docs/investigations/plan-1121/cells/durations.cells"
+     . "written by internal record of 2026-12-15 (Python, which this check does not run); test/implicit-timezone-doors.lisp runs it in the gate")
+    ("docs/investigations/plan-1121/cells/numeric.cells"
+     . "written by internal record of 2026-12-15 (Python, which this check does not run); test/implicit-timezone-doors.lisp runs it in the gate")
+    ("docs/investigations/plan-1121/cells/timeline.xsl"
+     . "written by internal record of 2026-12-15 (Python, which this check does not run); test/implicit-timezone-doors.lisp runs it in the gate")
+    ("docs/investigations/plan-1121/cells/timeline40.xsl"
+     . "written by internal record of 2026-12-15 (Python, which this check does not run); test/implicit-timezone-doors.lisp runs it in the gate")
+    ;; internal record of 2026-12-19: the outside judges' expectations, written by a Python
+    ;; generator from the plan's kept runs of h2spec and h3spec
+    ("src/net/http3/test/judges-expected.sexp"
+     . "written by internal record of 2026-12-19 (Python, which this check does not run) from that plan's kept runs; net-h2spec judges every case against it in the gate")
     ;; afl-tiers D5, 2026-10-22: the map is measured, not derived — one cold
     ;; build of seven repositories under env -i with an empty FASL cache
     ("docs/dependency-map.md"

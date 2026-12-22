@@ -142,7 +142,7 @@
                               string-join(for $d in $t/*:dependency[@type='spec'] ~
                                           return string($d/@value),' ')), ~
                               '~a')"
-                       (namestring path) +field-separator+))))
+                       (cl-xml-vocabularies/fn::path-to-file-uri (namestring path)) +field-separator+))))
     (if (listp rows) rows (list rows))))
 
 (defun %split-row (row)

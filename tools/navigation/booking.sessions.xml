@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- booking.sessions.xml — SCRIPTED sessions on the booking chart, the source of the transit
+     map's TUNNELS (how often each transition is taken): each session a fresh form and chart, the
+     user's inputs (an instance leaf, by a path from the instance root, and its value) and the
+     events a screen's buttons send, in order. Run by tools/navigation/render.lisp; the chart's
+     own run trace (scxml-trace.rnc) is what is counted, never these scripts. Invented users, not
+     analytics: the tunnels are as real as these scripts and no more. -->
+<sessions xmlns="urn:cl-xml-vocabularies:navigation" chart="booking.scxml" form="booking.xhtml">
+  <session id="ana">
+    <event name="book"/>
+    <input ref="trip/from" value="Perth"/><input ref="trip/to" value="Hobart"/><input ref="trip/date" value="2027-01-20"/>
+    <event name="search"/><event name="select"/>
+    <input ref="fare/class" value="economy"/><event name="next"/>
+    <input ref="traveller/name" value="Ana"/><event name="next"/>
+    <input ref="payment/card" value="4111111111111111"/><event name="pay"/><event name="done"/>
+  </session>
+  <session id="ben">
+    <event name="book"/>
+    <input ref="trip/from" value="Perth"/><input ref="trip/to" value="Perth"/><input ref="trip/date" value="2027-02-02"/>
+    <event name="search"/>
+    <input ref="trip/to" value="Darwin"/><event name="search"/><event name="back"/><event name="search"/>
+    <event name="select"/><input ref="fare/class" value="first"/><event name="next"/>
+    <input ref="fare/class" value="business"/><event name="next"/>
+    <input ref="traveller/name" value="Ben"/><event name="next"/><event name="back"/><event name="next"/>
+    <input ref="payment/card" value="5500000000000004"/><event name="pay"/><event name="done"/>
+  </session>
+  <session id="cat">
+    <event name="help"/><event name="back"/><event name="book"/>
+    <input ref="trip/from" value="Sydney"/><input ref="trip/to" value="Cairns"/><input ref="trip/date" value="2027-03-14"/>
+    <event name="search"/><event name="select"/><event name="home"/>
+  </session>
+  <session id="dev">
+    <event name="manage"/><input ref="account/email" value="dev@example.org"/><event name="sign-in"/>
+    <input ref="existing/ref" value="QX7"/><input ref="existing/status" value="booked"/><event name="open"/>
+    <event name="change"/><input ref="trip/date" value="2027-04-01"/><event name="search"/>
+    <input ref="fare/class" value="economy"/><event name="select"/><event name="next"/>
+    <input ref="payment/card" value="4000056655665556"/><event name="pay"/><event name="done"/>
+    <event name="manage"/><event name="back"/>
+  </session>
+  <session id="eve">
+    <event name="manage"/><input ref="account/email" value="eve@example.org"/><event name="sign-in"/>
+    <input ref="existing/ref" value="KD2"/><input ref="existing/status" value="booked"/><event name="open"/>
+    <event name="cancel"/><input ref="cancel/reason" value="plans changed"/><event name="next"/><event name="confirm"/>
+    <event name="back"/><input ref="cancel/reason" value="Plans changed"/><event name="next"/><event name="confirm"/><event name="done"/>
+  </session>
+</sessions>

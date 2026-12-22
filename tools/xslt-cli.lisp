@@ -184,7 +184,8 @@ scenario can use either ${xml}/${xsl}/${out} or ${xmlu}/${xslu}/${outu}.
   -reading:SWITCH=VALUE  one switch set past the bundle; repeatable —
                 lower-version-stylesheets=honour-stylesheet-version|processor-level
                   |processor-level-except-version-keyed,
-                float-narrowing=nearest|truncate. A switch that decides an
+                float-narrowing=nearest|truncate,
+                lower-arity-coercion=expected-signature|letter. A switch that decides an
                 answer says so in a reading-applied notice, and an error it may
                 have chosen names it; system-property(
                 'Q{urn:cl-xml-vocabularies:readings}profile') answers them
@@ -241,22 +242,11 @@ exit codes:  0 ok   1 transform or input error   2 usage error"
    integration failure whose only symptom would be a file-not-found on
    a file that plainly exists. Percent-escapes are decoded because a
    URL from an editor routinely carries %20 for a space."
+  ;; the URL read by internal record of 2026-12-16's rule (FN::PARSE-FILE-URI): file:///p,
+  ;; file://localhost/p and file:/p, escapes decoded, and on Windows
+  ;; file:///C:/p the drive path C:/p (this function's own reading gave /C:/p)
   (if (or (starts-with "file://" s) (starts-with "file:/" s))
-      (let* ((rest (cond ((starts-with "file://localhost/" s) (subseq s 16))
-                         ((starts-with "file://" s) (subseq s 7))
-                         (t (subseq s 5))))
-             (decoded (with-output-to-string (o)
-                        (loop with i = 0
-                              while (< i (length rest))
-                              do (let ((c (char rest i)))
-                                   (if (and (char= c #\%) (< (+ i 2) (length rest)))
-                                       (progn (write-char (code-char
-                                                           (parse-integer rest :start (1+ i) :end (+ i 3)
-                                                                               :radix 16))
-                                                          o)
-                                              (incf i 3))
-                                       (progn (write-char c o) (incf i))))))))
-        (pathname (if (starts-with "/" decoded) decoded (concatenate 'string "/" decoded))))
+      (uiop:symbol-call "CL-XML-VOCABULARIES/FN" "PARSE-FILE-URI" s)
       (pathname s)))
 
 (defstruct (invocation (:conc-name inv-))

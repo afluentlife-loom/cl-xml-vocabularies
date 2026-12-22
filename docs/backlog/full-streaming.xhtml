@@ -1699,7 +1699,7 @@
       uses it); GR1 has no memory measurement. Unchanged since G15.</li>
       <li><strong>FV: 0 disagreements</strong> (<code>validated-stream-differential</code> 4 pass, 0 fail).</li>
       <li><strong>Runtime-crash retries since the child-process change: none seen.</strong> Two full gates on this host
-      (afluent-pc, WSL2, SBCL 2.6.9) carry it: the x86-64 Linux machine day9's at 9f2c59a2 (420,679 pass, 0 fail, GREEN) and day10's at
+      (an x86-64 Linux host, WSL2, SBCL 2.6.9) carry it: the x86-64 Linux machine day9's at 9f2c59a2 (420,679 pass, 0 fail, GREEN) and day10's at
       d9baa90e (420,718 pass, 0 fail, GREEN); streaming-memory 73 / 0 in each, no <code>RUNTIME-CRASH-RETRIED</code>
       line and no <code>&lt;runtime-crash&gt;</code> record (the only matches are the gate's own fixture checks of the
       retry). The w11 gate of 2026-10-22 ran before the change. Gates on the arm64 macOS host, where the
@@ -1994,7 +1994,7 @@
       (<code>:route :principal</code>), but no gate cell uses it. GR1 has no memory measurement.</li>
       <li><strong>FV: 0 disagreements</strong> (<code>validated-stream differential: 4 pass, 0 fail</code>; the two
       controls each show 19 disagreements on one broken stream frame).</li>
-      <li><strong>Runtime-crash retries: none seen.</strong> Three full gates on this host (afluent-pc, WSL2, SBCL
+      <li><strong>Runtime-crash retries: none seen.</strong> Three full gates on this host (an x86-64 Linux host, WSL2, SBCL
       2.6.9) since the last refresh: the x86-64 Linux machine day11's base 9ad2fa14 (pass 423,394, fail 5, RED) and tip 617049de (pass
       423,478, fail 5, RED), and day12's dcc5d150 (pass 423,641, fail 6, RED). None of their failures is in
       streaming-memory (73 / 0, 82 / 0, 82 / 0). No <code>RUNTIME-CRASH-RETRIED:</code> line, and the only
@@ -2308,13 +2308,13 @@
       <li><strong>Memory proofs of the drained constructs: not complete, unchanged.</strong> No cell for fn:outermost
       (F2's largest shape), none on the principal, validated route (GV, <code>:route :principal</code> is read by the
       runner but used by no gate cell), and no measurement for GR1. tools/streaming-memory.lisp's F2 / GV / GR1 cells
-      are afluentlife128's work in flight.</li>
+      are the Apple M4 Max machine's work in flight.</li>
       <li><strong>FV: 0 disagreements</strong> (<code>validated-stream differential: 4 pass, 0 fail</code>).</li>
-      <li><strong>Runtime-crash retries: none seen.</strong> Two full gates on this host (afluent-pc, WSL2, SBCL 2.6.9)
+      <li><strong>Runtime-crash retries: none seen.</strong> Two full gates on this host (an x86-64 Linux host, WSL2, SBCL 2.6.9)
       since the last refresh: the x86-64 Linux machine day13's tip f7ff22e1 (pass 426,302, fail 3, RED) and its base 6d17da06 (pass
       426,179, fail 3, RED; the same 3, literate-schema 2 and script-pins 1). streaming-memory is 94 / 0 and 82 / 0 in
       them. No <code>RUNTIME-CRASH-RETRIED:</code> line, and the only <code>&lt;runtime-crash&gt;</code> matches are the
-      gate's own fixture checks of the retry. The main gate on afluentlife128 (433,867 / 0) and the arm64 macOS host's
+      gate's own fixture checks of the retry. The main gate on the Apple M4 Max machine (433,867 / 0) and the arm64 macOS host's
       gates are not read from here.</li>
       <li><strong>XSLT 3.0 §27.5 Streaming Feature against the census.</strong> Unchanged in kind. The census
       contradicts a "yes": 347 requested and run cases hold the whole document as work. src/fn/context.lisp answers
@@ -3064,7 +3064,7 @@
     <h2>Distance to done (measured 2026-10-26 at 916719a3)</h2>
     <p><strong>It is not met: three of the four conditions hold (memory, FV, feature); the census does not.</strong>
     This supersedes the section measured at bd24bf92, which stays as history. The base is main e5b7e74f (the x86-64 Linux machine day16
-    landed, with afluentlife128's engine leads E1–E6), plus the x86-64 Linux machine day17's CS1 (eeb54786) and CS2 (916719a3). It was
+    landed, with the Apple M4 Max machine's engine leads E1–E6), plus the x86-64 Linux machine day17's CS1 (eeb54786) and CS2 (916719a3). It was
     measured cold at the tip with the gate's runtime options (3,072 MB), as the x86-64 Linux machine day16 item 03 did it: the census
     measured and judged against the booked one, the memory gate, the FV suite, and M3's
     <code>streaming-done-check</code> computed from those results. Every cold image compiled with 0 caught WARNING.

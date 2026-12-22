@@ -20,7 +20,7 @@ expressions may use the `fn` prefix without declaring it, for example, is
 settled by the text (the statically known namespaces are the namespace
 declarations in scope for the containing element, XSLT 3.0 §5.3.1), so it is not an entry here.
 
-8 entries.
+9 entries.
 
 - [An error in a global variable that xsl:assert's test reads](#assert-test-reads-a-failing-global-variable)
 - [An undeclared variable in xsl:evaluate's target expression](#undeclared-variable-in-an-evaluate-target)
@@ -30,6 +30,7 @@ declarations in scope for the containing element, XSLT 3.0 §5.3.1), so it is no
 - [A record field's default value: through coercion, or through the constructor](#record-field-default-coercion-or-constructor)
 - [Documents available to a static expression](#documents-available-to-a-static-expression)
 - [Which XML version's characters a run accepts](#xml-version-of-a-run)
+- [An annotation from a superseded draft: %constructor on a record declaration](#constructor-annotation-on-a-record)
 
 ## An error in a global variable that xsl:assert's test reads {#assert-test-reads-a-failing-global-variable}
 
@@ -359,6 +360,45 @@ Thirty cases, one for each route, each kind of error and each position of the tr
 **The engine code.** `RUN-XML-VERSION` in `src/fn/codepoints.lisp`; `*XML-CHARACTER-VERSION*` in `src/fn/codepoints.lisp`; `NODE-DECLARED-XML-VERSION` in `src/dom/scaffold.lisp`; `TRANSFORM` in `src/xslt/xslt.lisp`; `EVALUATE-XQUERY` in `src/xquery/reader.lisp`.
 
 **The W3C suite.** Agrees with this reading. Both suites state the version a test needs as a dependency (XML_1.1 in the XSLT 3.0 suite, xml-version in QT3), which a test harness passes to this engine as the explicit option; a test without one runs under XML 1.0. The fn-codepoints-to-string cases that ask for a C0 control all declare the XML 1.1 dependency.
+
+## An annotation from a superseded draft: %constructor on a record declaration {#constructor-annotation-on-a-record}
+
+*2026-12-15; read from [XQuery 4.0 §5.15 Annotations](https://qt4cg.org/specifications/xquery-40/xquery-40.html#id-annotations), [XQuery 4.0 §5.20 Labeled Record Types](https://qt4cg.org/specifications/xquery-40/xquery-40.html#id-named-record-types).*
+
+**The question.** The XQuery 4.0 draft of 13 October 2026 had record declarations create a constructor function only when they carried the annotation %constructor. The draft of 28 October dropped the annotation: every labeled record declaration now declares its constructor. What should a processor do with a query that still writes "declare %constructor record"?
+
+**What the text says.**
+
+> If the EQName of the annotation is a lexical QName then it is expanded using the default annotation namespace rule.
+>
+> — [XQuery 4.0 §5.15 Annotations](https://qt4cg.org/specifications/xquery-40/xquery-40.html#doc-xquery40-Annotation-Constant:~:text=If%20the%20EQName%20of,default%20annotation%20namespace%20rule.)
+
+> The default namespace is a reserved namespace, which means that unprefixed names cannot be used for implementation-defined or user-defined annotations.
+>
+> — [XQuery 4.0 §5.15 Annotations](https://qt4cg.org/specifications/xquery-40/xquery-40.html#doc-xquery40-Annotation-Constant:~:text=The%20default%20namespace%20is%20a,implementation%2Ddefined%20or%20user%2Ddefined%20annotations.)
+
+> Implementations must not define annotations, or allow users to define annotations, in reserved namespaces; it is a static error [err:XQST0045] for the name of an annotation to be in a reserved namespace.
+>
+> — [XQuery 4.0 §5.15 Annotations](https://qt4cg.org/specifications/xquery-40/xquery-40.html#doc-xquery40-Annotation-Constant:~:text=Implementations%20must%20not%20define%20annotations%2C,in%20a%20reserved%20namespace.)
+
+> The annotations that are recognized for a record declaration are %public and %private. They have the same meaning as for declared item types.
+>
+> — [XQuery 4.0 §5.20 Labeled Record Types](https://qt4cg.org/specifications/xquery-40/xquery-40.html#doc-xquery40-LabeledRecordTypeDecl-ExprSingle:~:text=The%20annotations%20that%20are,for%20declared%20item%20types.)
+
+**The readings.**
+
+- **Ours:** XQST0045, by default and in every bundle: the name is unprefixed, so it is in a reserved namespace, and the text gives no processor leave to accept it.
+- Read past it with a warning, and declare the constructor as every labeled record's is. Not conforming; chosen only by naming the reading constructor-annotation=read-past, and meant for moving queries written to the 13 October draft.
+
+**Why.** The text forbids it in so many words: XQuery 4.0 §5.15 says implementations must not allow users to define annotations in reserved namespaces, and an unprefixed annotation is in one. Reading past it is harmless to the answer, since the constructor exists either way, but a query that relies on it would not run on another processor. Keeping it as a named reading lets an old query run while it is updated. Until 2026-12-15 the engine read it past by default.
+
+**The cases that pin it.** In the conformance catalogue:
+
+- `recordTypeDecl-110` (qt/): the error XQST0045
+
+**The engine code.** `READ-CONSTRUCTOR-ANNOTATION` in `src/xquery/ast.lisp`; `REFUSE-ANNOTATIONS` in `src/xquery/ast.lisp`; `RECORD-DECLARATION-FORMS` in `src/xquery/actions.lisp`.
+
+**The W3C suite.** Agrees with this reading. QT4 recordTypeDecl-110 ("declare %constructor record local:point(x, y); 1") expects XQST0045; it passes under the default.
 
 ---
 

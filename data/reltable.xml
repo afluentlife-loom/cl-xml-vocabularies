@@ -58,7 +58,9 @@
     <definition xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/datetime)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
     <component xlink:type="locator" xlink:href="src/datetime/package.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/datetime/types.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/xnum)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
     <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
   </system>
   <system xlink:type="extended" name="cl-xml-vocabularies/collation">
     <definition xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/collation)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
@@ -842,6 +844,87 @@
     <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
     <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
   </system>
+  <system xlink:type="extended" name="cl-xml-vocabularies/net-quic">
+    <definition xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-quic)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/package.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/octets.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/varint.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/packet-number.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/crypto.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/protection.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/layout.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/frames.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/packets.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/params.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/tls.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/x509.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/rsa.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/pki.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/streams.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/connection.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/recovery.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/client.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:external-system" name="ironclad"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="external" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+  </system>
+  <system xlink:type="extended" name="cl-xml-vocabularies/net-quic-endpoint">
+    <definition xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-quic-endpoint)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/endpoint.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-quic)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:require-module" name="sb-bsd-sockets"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="external" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+  </system>
+  <system xlink:type="extended" name="cl-xml-vocabularies/net-http">
+    <definition xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <component xlink:type="locator" xlink:href="src/net/http/src/package.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http/src/messages.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http/src/structured.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http/src/priority.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+  </system>
+  <system xlink:type="extended" name="cl-xml-vocabularies/net-http2">
+    <definition xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http2)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/package.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/hpack.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/frames.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/connection.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/tls.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/client.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/apns.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-quic)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+  </system>
+  <system xlink:type="extended" name="cl-xml-vocabularies/net-http2-server">
+    <definition xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http2-server)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/server.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/link.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http2)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:require-module" name="sb-bsd-sockets"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="external" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+  </system>
+  <system xlink:type="extended" name="cl-xml-vocabularies/net-http3">
+    <definition xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http3)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/package.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/qpack.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/frames.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/fields.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/session.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/server.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/client.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-quic)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-quic-endpoint)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http2)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+  </system>
   <system xlink:type="extended" name="cl-xml-vocabularies/all">
     <definition xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/all)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
     <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
@@ -975,6 +1058,7 @@
     <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:external-system" name="quri"/>
     <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:external-system" name="bordeaux-threads"/>
     <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:external-system" name="cl-ppcre"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies-tools.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/harness-os)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
     <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
     <arc xlink:type="arc" xlink:from="system" xlink:to="static" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-static-file"/>
     <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
@@ -1233,6 +1317,91 @@
     <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
     <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
     <arc xlink:type="arc" xlink:from="system" xlink:to="external" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+  </system>
+  <system xlink:type="extended" name="cl-xml-vocabularies/harness-os">
+    <definition xlink:type="locator" xlink:href="cl-xml-vocabularies-tools.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/harness-os)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <component xlink:type="locator" xlink:href="tools/harness-os.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:external-system" name="uiop"/>
+    <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:require-module" name="sb-posix"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="external" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+  </system>
+  <system xlink:type="extended" name="cl-xml-vocabularies/net-quic-test">
+    <definition xlink:type="locator" xlink:href="cl-xml-vocabularies-tools.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-quic-test)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/specs.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/semantic.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q1.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/wycheproof.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q2.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q3.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/interop.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q4.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/recovery.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/flow.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/datagrams.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/relay.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q5.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q6.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q7.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q8.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-quic)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-quic-endpoint)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/xpath)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/dom-html5)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/xpointer)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/xlink)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/xslt)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies-tools.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/harness-os)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:external-system" name="cl-ppcre"/>
+    <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:external-system" name="cl-base64"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="external" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+  </system>
+  <system xlink:type="extended" name="cl-xml-vocabularies/net-http-test">
+    <definition xlink:type="locator" xlink:href="cl-xml-vocabularies-tools.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http-test)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <component xlink:type="locator" xlink:href="src/net/http/test/package.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http/test/m1.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http/test/m2.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies-tools.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-quic-test)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+  </system>
+  <system xlink:type="extended" name="cl-xml-vocabularies/net-http2-test">
+    <definition xlink:type="locator" xlink:href="cl-xml-vocabularies-tools.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http2-test)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/package.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h1.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h2.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h3.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h4.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h5.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h6.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h7.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h8.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http2)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http2-server)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies-tools.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-quic-test)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <external xlink:type="resource" xlink:label="external" xlink:role="urn:cl-xml-vocabularies:reltable:external-system" name="cl-xml-vocabularies-scxml"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="external" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
+  </system>
+  <system xlink:type="extended" name="cl-xml-vocabularies/net-http3-test">
+    <definition xlink:type="locator" xlink:href="cl-xml-vocabularies-tools.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http3-test)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/test/package.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/test/t1.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/test/t2.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/test/t3.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/test/names.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <static-file xlink:type="locator" xlink:href="src/net/http3/test/judges-expected.sexp" xlink:label="static" xlink:role="urn:cl-xml-vocabularies:reltable:static-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/test/judges.lisp" xlink:label="component" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http3)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies-tools.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-quic-test)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <dependency xlink:type="locator" xlink:href="cl-xml-vocabularies-tools.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies/net-http2-test)" xlink:label="dependency" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="component" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-component"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="static" xlink:arcrole="urn:cl-xml-vocabularies:reltable:has-static-file"/>
+    <arc xlink:type="arc" xlink:from="system" xlink:to="dependency" xlink:arcrole="urn:cl-xml-vocabularies:reltable:depends-on"/>
   </system>
   <system xlink:type="extended" name="cl-xml-vocabularies-contrib">
     <definition xlink:type="locator" xlink:href="cl-xml-vocabularies-contrib.asd#form(defsystem%20common-lisp-user::cl-xml-vocabularies-contrib)" xlink:label="system" xlink:role="urn:cl-xml-vocabularies:reltable:system"/>
@@ -2214,6 +2383,87 @@
     <component xlink:type="locator" xlink:href="src/source-parse/parse.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
   </load-order>
+  <load-order xlink:type="extended" system="cl-xml-vocabularies/net-quic">
+    <component xlink:type="locator" xlink:href="src/net/quic/src/package.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/octets.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/varint.lisp" xlink:label="n3" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/packet-number.lisp" xlink:label="n4" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/crypto.lisp" xlink:label="n5" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/protection.lisp" xlink:label="n6" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/layout.lisp" xlink:label="n7" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/frames.lisp" xlink:label="n8" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/packets.lisp" xlink:label="n9" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/params.lisp" xlink:label="n10" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/tls.lisp" xlink:label="n11" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/x509.lisp" xlink:label="n12" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/rsa.lisp" xlink:label="n13" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/pki.lisp" xlink:label="n14" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/streams.lisp" xlink:label="n15" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/connection.lisp" xlink:label="n16" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/recovery.lisp" xlink:label="n17" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/src/client.lisp" xlink:label="n18" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n3" xlink:to="n2" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n4" xlink:to="n3" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n5" xlink:to="n4" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n6" xlink:to="n5" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n7" xlink:to="n6" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n8" xlink:to="n7" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n9" xlink:to="n8" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n10" xlink:to="n9" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n11" xlink:to="n10" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n12" xlink:to="n11" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n13" xlink:to="n12" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n14" xlink:to="n13" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n15" xlink:to="n14" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n16" xlink:to="n15" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n17" xlink:to="n16" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n18" xlink:to="n17" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+  </load-order>
+  <load-order xlink:type="extended" system="cl-xml-vocabularies/net-http">
+    <component xlink:type="locator" xlink:href="src/net/http/src/package.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http/src/messages.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http/src/structured.lisp" xlink:label="n3" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http/src/priority.lisp" xlink:label="n4" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n3" xlink:to="n2" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n4" xlink:to="n3" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+  </load-order>
+  <load-order xlink:type="extended" system="cl-xml-vocabularies/net-http2">
+    <component xlink:type="locator" xlink:href="src/net/http2/src/package.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/hpack.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/frames.lisp" xlink:label="n3" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/connection.lisp" xlink:label="n4" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/tls.lisp" xlink:label="n5" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/client.lisp" xlink:label="n6" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/apns.lisp" xlink:label="n7" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n3" xlink:to="n2" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n4" xlink:to="n3" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n5" xlink:to="n4" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n6" xlink:to="n5" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n7" xlink:to="n6" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+  </load-order>
+  <load-order xlink:type="extended" system="cl-xml-vocabularies/net-http2-server">
+    <component xlink:type="locator" xlink:href="src/net/http2/src/server.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/src/link.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+  </load-order>
+  <load-order xlink:type="extended" system="cl-xml-vocabularies/net-http3">
+    <component xlink:type="locator" xlink:href="src/net/http3/src/package.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/qpack.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/frames.lisp" xlink:label="n3" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/fields.lisp" xlink:label="n4" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/session.lisp" xlink:label="n5" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/server.lisp" xlink:label="n6" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/src/client.lisp" xlink:label="n7" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n3" xlink:to="n2" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n4" xlink:to="n3" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n5" xlink:to="n4" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n6" xlink:to="n5" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n7" xlink:to="n6" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+  </load-order>
   <load-order xlink:type="extended" system="cl-xml-vocabularies/xsd-test">
     <component xlink:type="locator" xlink:href="test/xsd/package.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="test/xsd/builtins-tests.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
@@ -2441,6 +2691,80 @@
     <arc xlink:type="arc" xlink:from="n5" xlink:to="n4" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
     <arc xlink:type="arc" xlink:from="n6" xlink:to="n5" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
   </load-order>
+  <load-order xlink:type="extended" system="cl-xml-vocabularies/net-quic-test">
+    <component xlink:type="locator" xlink:href="src/net/quic/test/specs.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/semantic.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q1.lisp" xlink:label="n3" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/wycheproof.lisp" xlink:label="n4" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q2.lisp" xlink:label="n5" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q3.lisp" xlink:label="n6" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/interop.lisp" xlink:label="n7" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q4.lisp" xlink:label="n8" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/recovery.lisp" xlink:label="n9" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/flow.lisp" xlink:label="n10" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/datagrams.lisp" xlink:label="n11" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/relay.lisp" xlink:label="n12" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q5.lisp" xlink:label="n13" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q6.lisp" xlink:label="n14" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q7.lisp" xlink:label="n15" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/quic/test/q8.lisp" xlink:label="n16" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n3" xlink:to="n2" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n4" xlink:to="n3" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n5" xlink:to="n4" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n6" xlink:to="n5" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n7" xlink:to="n6" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n8" xlink:to="n7" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n9" xlink:to="n8" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n10" xlink:to="n9" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n11" xlink:to="n10" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n12" xlink:to="n11" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n13" xlink:to="n12" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n14" xlink:to="n13" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n15" xlink:to="n14" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n16" xlink:to="n15" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+  </load-order>
+  <load-order xlink:type="extended" system="cl-xml-vocabularies/net-http-test">
+    <component xlink:type="locator" xlink:href="src/net/http/test/package.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http/test/m1.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http/test/m2.lisp" xlink:label="n3" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n3" xlink:to="n2" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+  </load-order>
+  <load-order xlink:type="extended" system="cl-xml-vocabularies/net-http2-test">
+    <component xlink:type="locator" xlink:href="src/net/http2/test/package.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h1.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h2.lisp" xlink:label="n3" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h3.lisp" xlink:label="n4" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h4.lisp" xlink:label="n5" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h5.lisp" xlink:label="n6" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h6.lisp" xlink:label="n7" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h7.lisp" xlink:label="n8" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http2/test/h8.lisp" xlink:label="n9" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n3" xlink:to="n2" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n4" xlink:to="n3" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n5" xlink:to="n4" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n6" xlink:to="n5" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n7" xlink:to="n6" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n8" xlink:to="n7" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n9" xlink:to="n8" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+  </load-order>
+  <load-order xlink:type="extended" system="cl-xml-vocabularies/net-http3-test">
+    <component xlink:type="locator" xlink:href="src/net/http3/test/package.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/test/t1.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/test/t2.lisp" xlink:label="n3" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/test/t3.lisp" xlink:label="n4" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/test/names.lisp" xlink:label="n5" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <static-file xlink:type="locator" xlink:href="src/net/http3/test/judges-expected.sexp" xlink:label="n6" xlink:role="urn:cl-xml-vocabularies:reltable:static-file"/>
+    <component xlink:type="locator" xlink:href="src/net/http3/test/judges.lisp" xlink:label="n7" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <arc xlink:type="arc" xlink:from="n2" xlink:to="n1" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n3" xlink:to="n2" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n4" xlink:to="n3" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n5" xlink:to="n4" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n6" xlink:to="n5" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+    <arc xlink:type="arc" xlink:from="n7" xlink:to="n6" xlink:arcrole="urn:cl-xml-vocabularies:reltable:loads-after"/>
+  </load-order>
   <load-order xlink:type="extended" system="cl-xml-vocabularies-contrib/clos-navigator">
     <component xlink:type="locator" xlink:href="src/clos-navigator/package.lisp" xlink:label="n1" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <component xlink:type="locator" xlink:href="src/clos-navigator/reactive.lisp" xlink:label="n2" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
@@ -2523,6 +2847,87 @@
     <definition xlink:type="locator" xlink:href="tools/citation-hook.lisp#package(citation-hook)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
     <reader xlink:type="locator" xlink:href="tools/citation-hook.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <arc xlink:type="arc" xlink:from="reader" xlink:to="definition" xlink:arcrole="urn:cl-xml-vocabularies:reltable:read-in"/>
+  </package>
+  <package xlink:type="extended" name="cl-selvedge-http">
+    <reader xlink:type="locator" xlink:href="src/net/http/src/messages.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http/src/priority.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http/src/structured.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+  </package>
+  <package xlink:type="extended" name="cl-selvedge-http-test">
+    <reader xlink:type="locator" xlink:href="src/net/http/test/m1.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http/test/m2.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+  </package>
+  <package xlink:type="extended" name="cl-selvedge-http2">
+    <reader xlink:type="locator" xlink:href="src/net/http2/src/apns.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/src/client.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/src/connection.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/src/frames.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/src/hpack.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/src/link.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/src/server.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/src/tls.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+  </package>
+  <package xlink:type="extended" name="cl-selvedge-http2-test">
+    <reader xlink:type="locator" xlink:href="src/net/http2/test/h1.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/test/h2.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/test/h3.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/test/h4.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/test/h5.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/test/h6.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/test/h7.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http2/test/h8.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+  </package>
+  <package xlink:type="extended" name="cl-selvedge-http3">
+    <reader xlink:type="locator" xlink:href="src/net/http3/src/client.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http3/src/fields.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http3/src/frames.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http3/src/qpack.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http3/src/server.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http3/src/session.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+  </package>
+  <package xlink:type="extended" name="cl-selvedge-http3-test">
+    <reader xlink:type="locator" xlink:href="src/net/http3/test/names.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http3/test/t1.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http3/test/t2.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/http3/test/t3.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+  </package>
+  <package xlink:type="extended" name="cl-selvedge-quic">
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/client.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/connection.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/crypto.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/endpoint.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/frames.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/layout.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/octets.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/packet-number.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/packets.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/params.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/pki.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/protection.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/recovery.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/rsa.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/streams.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/tls.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/varint.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/src/x509.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+  </package>
+  <package xlink:type="extended" name="cl-selvedge-quic-test">
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/datagrams.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/flow.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/interop.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/q1.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/q2.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/q3.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/q4.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/q5.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/q6.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/q7.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/q8.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/recovery.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/relay.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/semantic.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/specs.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <reader xlink:type="locator" xlink:href="src/net/quic/test/wycheproof.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
   </package>
   <package xlink:type="extended" name="cl-xml-vocabularies/archive">
     <definition xlink:type="locator" xlink:href="src/archive/package.lisp#package(cl-xml-vocabularies/archive)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
@@ -2824,6 +3229,32 @@
     <definition xlink:type="locator" xlink:href="src/math/package.lisp#package(cl-xml-vocabularies/math)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
     <reader xlink:type="locator" xlink:href="src/math/functions.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <arc xlink:type="arc" xlink:from="reader" xlink:to="definition" xlink:arcrole="urn:cl-xml-vocabularies:reltable:read-in"/>
+  </package>
+  <package xlink:type="extended" name="cl-xml-vocabularies/net-http">
+    <definition xlink:type="locator" xlink:href="src/net/http/src/package.lisp#package(cl-xml-vocabularies/net-http)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
+  </package>
+  <package xlink:type="extended" name="cl-xml-vocabularies/net-http-test">
+    <definition xlink:type="locator" xlink:href="src/net/http/test/package.lisp#package(cl-xml-vocabularies/net-http-test)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
+  </package>
+  <package xlink:type="extended" name="cl-xml-vocabularies/net-http2">
+    <definition xlink:type="locator" xlink:href="src/net/http2/src/package.lisp#package(cl-xml-vocabularies/net-http2)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
+  </package>
+  <package xlink:type="extended" name="cl-xml-vocabularies/net-http2-test">
+    <definition xlink:type="locator" xlink:href="src/net/http2/test/package.lisp#package(cl-xml-vocabularies/net-http2-test)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
+  </package>
+  <package xlink:type="extended" name="cl-xml-vocabularies/net-http3">
+    <definition xlink:type="locator" xlink:href="src/net/http3/src/package.lisp#package(cl-xml-vocabularies/net-http3)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
+  </package>
+  <package xlink:type="extended" name="cl-xml-vocabularies/net-http3-test">
+    <definition xlink:type="locator" xlink:href="src/net/http3/test/package.lisp#package(cl-xml-vocabularies/net-http3-test)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
+    <reader xlink:type="locator" xlink:href="src/net/http3/test/judges.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <arc xlink:type="arc" xlink:from="reader" xlink:to="definition" xlink:arcrole="urn:cl-xml-vocabularies:reltable:read-in"/>
+  </package>
+  <package xlink:type="extended" name="cl-xml-vocabularies/net-quic">
+    <definition xlink:type="locator" xlink:href="src/net/quic/src/package.lisp#package(cl-xml-vocabularies/net-quic)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
+  </package>
+  <package xlink:type="extended" name="cl-xml-vocabularies/net-quic-test">
+    <definition xlink:type="locator" xlink:href="src/net/quic/test/specs.lisp#package(cl-xml-vocabularies/net-quic-test)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
   </package>
   <package xlink:type="extended" name="cl-xml-vocabularies/parser">
     <definition xlink:type="locator" xlink:href="src/parser/package.lisp#package(cl-xml-vocabularies/parser)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
@@ -3244,6 +3675,11 @@
   <package xlink:type="extended" name="form-address">
     <definition xlink:type="locator" xlink:href="tools/form-address.lisp#package(form-address)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
     <reader xlink:type="locator" xlink:href="tools/form-address.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
+    <arc xlink:type="arc" xlink:from="reader" xlink:to="definition" xlink:arcrole="urn:cl-xml-vocabularies:reltable:read-in"/>
+  </package>
+  <package xlink:type="extended" name="harness-os">
+    <definition xlink:type="locator" xlink:href="tools/harness-os.lisp#package(harness-os)" xlink:label="definition" xlink:role="urn:cl-xml-vocabularies:reltable:package-definition"/>
+    <reader xlink:type="locator" xlink:href="tools/harness-os.lisp" xlink:label="reader" xlink:role="urn:cl-xml-vocabularies:reltable:source-file"/>
     <arc xlink:type="arc" xlink:from="reader" xlink:to="definition" xlink:arcrole="urn:cl-xml-vocabularies:reltable:read-in"/>
   </package>
   <package xlink:type="extended" name="issue-collector">

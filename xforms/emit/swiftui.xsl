@@ -83,6 +83,12 @@
   <xsl:param name="type-prefix" as="xs:string" select="''"/>
 
   <xsl:variable name="ir" select="/compiled-form"/>
+
+  <!-- the row style (form-layout.xsl, one owner for every emitter): in a
+       Form, a short value stands beside its label as LabeledContent does
+       (the label leading, the value trailing, one list row); a long one
+       (a TextEditor) under it -->
+  <xsl:include href="form-layout.xsl"/>
   <xsl:variable name="prefix" as="xs:string"
       select="if ($type-prefix ne '') then $type-prefix
               else concat('XForm', substring-before(substring-after($ir/@source-hash, ':'), '-'))"/>
@@ -223,6 +229,7 @@
             <xsl:variable name="why" select="xfc:sw-unemitted(.)"/>
             <xsl:variable name="limits" select="xfc:sw-limitations(.)"/>
             <xsl:attribute name="status" select="if (exists($why)) then 'not-emitted' else if (exists($limits)) then 'limited' else 'emitted'"/>
+            <xsl:attribute name="row" select="xfc:fl-row(.)"/>
             <xsl:for-each select="($why, $limits)"><reason text="{.}"/></xsl:for-each>
           </element>
         </xsl:for-each>
@@ -565,11 +572,17 @@ extension FormView {
     <xsl:param name="item" tunnel="yes"/>
     <xsl:variable name="args" select="xfc:sw-args(@key, $item)"/>
     <xsl:variable name="incremental" select="@incremental eq 'true'"/>
+    <xsl:variable name="field" as="xs:string*"
+        select="(concat(if (xfc:sw-shape(.) eq 'secure') then 'SecureField(' else 'TextField(', xfc:sw-label(.),
+                        ', text: field(', $args, if ($incremental) then ', incremental: true' else '', ')).xformsValidity(states[', $args, '])'),
+                 xfc:sw-editable(., $item),
+                 concat('    .onSubmit(send(', $args, '))')[not($incremental)])"/>
+    <!-- beside: in a LabeledContent, so the label shows beside the field
+         (a TextField in a Form shows its title only as a placeholder) -->
     <xsl:sequence select="xfc:sw-relevant(., $indent, $item,
-      (concat(if (xfc:sw-shape(.) eq 'secure') then 'SecureField(' else 'TextField(', xfc:sw-label(.),
-              ', text: field(', $args, if ($incremental) then ', incremental: true' else '', ')).xformsValidity(states[', $args, '])'),
-       xfc:sw-editable(., $item),
-       concat('    .onSubmit(send(', $args, '))')[not($incremental)]))"/>
+      if (xfc:fl-row(.) eq 'beside')
+      then (concat('LabeledContent(', xfc:sw-label(.), ') {'), $field ! concat('    ', .), '}')
+      else $field)"/>
   </xsl:template>
 
   <xsl:template match="control[xfc:sw-shape(.) eq 'editor']" mode="row" as="xs:string">
@@ -590,7 +603,7 @@ extension FormView {
     <xsl:variable name="args" select="xfc:sw-args(@key, $item)"/>
     <xsl:variable name="value" select="concat('Text(value(', $args, ')).xformsValidity(states[', $args, '])')"/>
     <xsl:sequence select="xfc:sw-relevant(., $indent, $item,
-      if (label/@text) then ('HStack {', concat('    Text(', xfc:sw-label(.), ')'), concat('    ', $value), '}')
+      if (label/@text) then (concat('LabeledContent(', xfc:sw-label(.), ') {'), concat('    ', $value), '}')
       else $value)"/>
   </xsl:template>
 

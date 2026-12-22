@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- booking.xhtml — a small travel-booking form: the MODEL a navigation chart reads
+     (booking.scxml, the XForms-instance data model: its guards are XPath over this instance, its
+     assigns go through this form's write path). One group per screen; a screen's group is shown
+     when its node under screens/ is relevant, which is when ui/screen names it, and ui/screen is
+     written only by the chart (each state's onentry). Everything else in the instance is what a
+     user types or a server supplies (existing/: a booking already made). Written for the transit
+     map of the UI's navigation (docs/design/ui-navigation-transit-map.md); not a product form. -->
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns:xf="http://www.w3.org/2002/xforms"
+        xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <meta name="made" content="ai-drafted" xmlns="http://www.w3.org/1999/xhtml"/>
+    <meta name="audience" content="contributor" xmlns="http://www.w3.org/1999/xhtml"/>
+    <h:title>Booking</h:title>
+    <xf:model id="booking">
+      <xf:instance>
+        <booking xmlns="">
+          <ui><screen>home</screen></ui>
+          <account><signed-in>false</signed-in><email/></account>
+          <trip><from/><to/><date/><passengers>1</passengers></trip>
+          <fare><class/></fare>
+          <traveller><name/></traveller>
+          <payment><card/></payment>
+          <existing><ref/><status/></existing>
+          <cancel><reason/></cancel>
+          <status/>
+          <screens><home/><help/><sign-in/><search/><results/><fare/><traveller/><payment/><confirmation/><my-bookings/><booking-detail/><change-dates/><cancel-reason/><cancel-confirm/><cancelled/></screens>
+        </booking>
+      </xf:instance>
+      <xf:bind nodeset="screens/*" relevant="local-name() = /booking/ui/screen"/>
+      <xf:bind nodeset="trip/passengers" type="xs:integer" constraint=". &gt;= 1 and . &lt;= 9"/>
+    </xf:model>
+  </h:head>
+  <h:body>
+    <xf:group ref="screens/home"><xf:label>Home</xf:label>
+      <xf:output ref="/booking/account/signed-in"><xf:label>Signed in</xf:label></xf:output>
+    </xf:group>
+    <xf:group ref="screens/help"><xf:label>Help</xf:label>
+      <xf:output ref="/booking/ui/screen"><xf:label>You are on</xf:label></xf:output>
+    </xf:group>
+    <xf:group ref="screens/sign-in"><xf:label>Sign in</xf:label>
+      <xf:input ref="/booking/account/email"><xf:label>Email</xf:label></xf:input>
+    </xf:group>
+    <xf:group ref="screens/search"><xf:label>Search</xf:label>
+      <xf:input ref="/booking/trip/from"><xf:label>From</xf:label></xf:input>
+      <xf:input ref="/booking/trip/to"><xf:label>To</xf:label></xf:input>
+      <xf:input ref="/booking/trip/date"><xf:label>Date</xf:label></xf:input>
+      <xf:input ref="/booking/trip/passengers"><xf:label>Passengers</xf:label></xf:input>
+    </xf:group>
+    <xf:group ref="screens/results"><xf:label>Results</xf:label>
+      <xf:output ref="/booking/trip/from"><xf:label>From</xf:label></xf:output>
+      <xf:output ref="/booking/trip/to"><xf:label>To</xf:label></xf:output>
+      <xf:output ref="/booking/trip/date"><xf:label>Date</xf:label></xf:output>
+      <xf:output ref="/booking/trip/passengers"><xf:label>Passengers</xf:label></xf:output>
+    </xf:group>
+    <xf:group ref="screens/fare"><xf:label>Fare</xf:label>
+      <xf:input ref="/booking/fare/class"><xf:label>Class (economy or business)</xf:label></xf:input>
+    </xf:group>
+    <xf:group ref="screens/traveller"><xf:label>Traveller</xf:label>
+      <xf:input ref="/booking/traveller/name"><xf:label>Name</xf:label></xf:input>
+    </xf:group>
+    <xf:group ref="screens/payment"><xf:label>Payment</xf:label>
+      <xf:output ref="/booking/fare/class"><xf:label>Class</xf:label></xf:output>
+      <xf:input ref="/booking/payment/card"><xf:label>Card (16 characters)</xf:label></xf:input>
+    </xf:group>
+    <xf:group ref="screens/confirmation"><xf:label>Confirmation</xf:label>
+      <xf:output ref="/booking/trip/from"><xf:label>From</xf:label></xf:output>
+      <xf:output ref="/booking/trip/to"><xf:label>To</xf:label></xf:output>
+      <xf:output ref="/booking/trip/date"><xf:label>Date</xf:label></xf:output>
+      <xf:output ref="/booking/fare/class"><xf:label>Class</xf:label></xf:output>
+      <xf:output ref="/booking/traveller/name"><xf:label>Traveller</xf:label></xf:output>
+      <xf:output ref="/booking/status"><xf:label>Status</xf:label></xf:output>
+    </xf:group>
+    <xf:group ref="screens/my-bookings"><xf:label>My bookings</xf:label>
+      <xf:output ref="/booking/account/email"><xf:label>Signed in as</xf:label></xf:output>
+      <xf:input ref="/booking/existing/ref"><xf:label>Booking reference</xf:label></xf:input>
+    </xf:group>
+    <xf:group ref="screens/booking-detail"><xf:label>Booking</xf:label>
+      <xf:output ref="/booking/existing/ref"><xf:label>Reference</xf:label></xf:output>
+      <xf:output ref="/booking/existing/status"><xf:label>Status</xf:label></xf:output>
+    </xf:group>
+    <xf:group ref="screens/change-dates"><xf:label>Change dates</xf:label>
+      <xf:input ref="/booking/trip/date"><xf:label>New date</xf:label></xf:input>
+    </xf:group>
+    <xf:group ref="screens/cancel-reason"><xf:label>Why cancel?</xf:label>
+      <xf:input ref="/booking/cancel/reason"><xf:label>Reason</xf:label></xf:input>
+    </xf:group>
+    <xf:group ref="screens/cancel-confirm"><xf:label>Confirm cancellation</xf:label>
+      <xf:output ref="/booking/existing/ref"><xf:label>Reference</xf:label></xf:output>
+      <xf:output ref="/booking/cancel/reason"><xf:label>Reason</xf:label></xf:output>
+    </xf:group>
+    <xf:group ref="screens/cancelled"><xf:label>Cancelled</xf:label>
+      <xf:output ref="/booking/existing/ref"><xf:label>Reference</xf:label></xf:output>
+      <xf:output ref="/booking/status"><xf:label>Status</xf:label></xf:output>
+    </xf:group>
+  </h:body>
+</h:html>

@@ -1,7 +1,8 @@
-# tools/audience-lint.pl ledger: page<TAB>kind-1 prose hits
+# tools/audience-lint-scan.lisp ledger: page<TAB>kind-1 prose hits
 CONTRIBUTING.md	0
 README.md	2
 SECURITY.md	34
+WINDOWS-INSTALL.md	0
 data/doc-copies/joins.xhtml	5
 data/doc-copies/source-tree.xhtml	2
 data/doc-copies/streaming.xhtml	1

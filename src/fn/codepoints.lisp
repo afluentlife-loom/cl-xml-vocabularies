@@ -385,18 +385,11 @@
                                 1 0)))
        (%compare-ordered (as-integer a) (as-integer b))))
     (:binary
+     ;; the `lt' operator's octet order (BINARY-OCTETS-LESS-P), 2026-12-15
      (let ((x (%binary-octets a)) (y (%binary-octets b)))
-       (or (loop for i from 0 below (min (length x) (length y))
-                 for c = (%compare-ordered (aref x i) (aref y i))
-                 unless (zerop c) return c)
-           (%compare-ordered (length x) (length y)))))
-    (:duration
-     (let ((c (%compare-ordered (cl-xml-vocabularies/datetime::duration-total-months a)
-                                (cl-xml-vocabularies/datetime::duration-total-months b))))
-       (if (zerop c)
-           (%compare-ordered (cl-xml-vocabularies/datetime::duration-total-seconds a)
-                             (cl-xml-vocabularies/datetime::duration-total-seconds b))
-           c)))
+       (cond ((binary-octets-less-p x y) -1) ((binary-octets-less-p y x) 1) (t 0))))
+    ;; the one order of durations, the `lt' operator's too (2026-12-15)
+    (:duration (cl-xml-vocabularies/datetime:duration-order a b))
     ((:qname :notation)
      (let ((c (%compare-codepoints (xpath-qname-namespace a) (xpath-qname-namespace b))))
        (if (zerop c)

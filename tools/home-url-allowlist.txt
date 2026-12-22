@@ -7,6 +7,7 @@
 # One entry per line, TAB-separated: REPO  PATH-GLOB  URL-REGEX  REASON
 # (REPO: the primary .asd's name, or *; URL-REGEX: extended, case-insensitive)
 cl-xml-vocabularies	specs/*	.	the specifications themselves, verbatim: W3C and QT4 CG documents name their own repositories, issue trackers and examples
+cl-xml-vocabularies	src/net/quic/specs/*	.	the RFCs, their semantic forms and Wycheproof's vectors, verbatim (internal record of 2026-12-17, the network stack from selvedge): RFCs name their working groups' and authors' repositories, Wycheproof its upstreams
 cl-xml-vocabularies	data/corpora.sexp	github\.com/(w3c|qt4cg|saxonica|xspec|eggert|blake3-team)$	the corpus manifest: each pinned test suite's or data set's upstream is where it is fetched from
 cl-xml-vocabularies	tools/verify-everything.lisp	github\.com/(w3c|qt4cg|saxonica)$	the gate's message naming the upstream a missing corpus is cloned from
 cl-xml-vocabularies	test/xqueryx-tests.lisp	codeload\.github\.com/qt4cg$	pins on the corpus fetcher's URL for the QT4 test suite's upstream
@@ -41,6 +42,7 @@ heddle	NOTICE	github\.com/(fancy-regex|google|rust-lang)$	the regex engines hedd
 cl-xml-vocabularies	internal record of 2026-10-30*	((api\.)?github\.com/(qt4cg|repos)|raw\.githubusercontent\.com/qt4cg)$	a research record's sources: the qt4cg issues, pull requests and draft sources it cites, by URL (internal record of 2026-10-30)
 cl-xml-vocabularies	docs/xslt-40-draft-errata.md	github\.com/qt4cg$	the errata's Upstream blocks: the qt4cg issues and pull requests each reading is followed in, by URL (internal record of 2026-11-06)
 cl-xml-vocabularies	internal record docs/investigations/plan-010[23]*	github\.com/qt4cg$	the records of internal record of 2026-11-06's readings and internal record of 2026-11-06: the qt4cg threads they follow, by URL
+cl-xml-vocabularies	internal record of 2026-12-15*	github\.com/qt4cg$	internal record of 2026-12-15's record: the qt4cg pull requests and issue its unread discussion step and open recommendation name, by URL
 cl-xml-vocabularies	src/xslt/instructions.lisp	github\.com/qt4cg$	a reading's docstring names the qt4cg thread that decides it (internal record of 2026-11-06 S1)
 cl-xml-vocabularies	test/xqueryx-tests.lisp	github\.com/qt4cg$	a pinned check's docstring names the qt4cg thread its reading follows (internal record of 2026-11-06 S1)
 cl-xml-vocabularies	tools/upstream-threads/*	((api\.)?github\.com/(qt4cg|repos)|qt4cg\.org)$	the tracked upstream threads and the read-only GETs that re-check them (internal record of 2026-11-06 S2)
@@ -52,3 +54,5 @@ cl-xml-vocabularies	internal record of 2026-12-01	afluentlife[-]loom$	internal r
 cl-xml-vocabularies	internal record of 2026-12-01	github\.com/(BlueFlo0d|kchanqvq)$	internal record of 2026-12-01 S1's evidence for decision of 2026-11-30: the accounts lwcells' author publishes under, quoted from its .asd and the cloud bootstrap so README can say where contrib's GPLv3+ dependency comes from; internal record docs/investigations/ is NOT_PUBLISHED
 cl-xml-vocabularies	internal record of 2026-12-08	github\.com/vale-cli$	plan-0931's research, copied as internal record of 2026-12-08's evidence verbatim: the Google style package for Vale it cites by URL; internal record docs/investigations/ is NOT_PUBLISHED
 cl-xml-vocabularies	docs/decisions/register.*	github\.com/clozure$	decision of 2026-12-13, David's own words: the Clozure CL test suite's upstream, cloned read-only (the register quotes it)
+*	xforms/openui/fixtures/NOTICE	github\.com/thesysdev$	OpenUI, the upstream of the fixtures copied there (MIT): each file's source, as its licence asks
+cl-xml-vocabularies	internal record of 2026-12-19	github\.com/(summerwind|kazu-yamamoto)$	the outside judges' release pages, h2spec's and h3spec's, recorded as internal record of 2026-12-19 fetched them (URL, version, SHA-256)

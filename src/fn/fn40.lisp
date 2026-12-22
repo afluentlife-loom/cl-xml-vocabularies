@@ -1198,9 +1198,13 @@
    stripped, then an optional sign and one or more generalized digits of the
    alphabet 0123456789abcdefghijklmnopqrstuvwxyz (either case) below
    $radix. err:FORG0011 for a radix outside 2..36; err:FORG0012 for no
-   digits, or a character that is not a digit of the radix. The integer is
-   CL's, unbounded, so the draft's error for an integer beyond the
-   implementation's limit has no case to arise in."
+   digits, or a character that is not a digit of the radix. An integer
+   past XN:*NUMERIC-DIGIT-LIMIT* is err:FOCA0003, the draft's own code:
+   spec:fn-40#func-parse-integer “fn:parse-integer” `A dynamic error is
+   raised [err:FOCA0003] if the value of the resulting integer exceeds the
+   implementation-dependent limit on the size of an xs:integer.' A digit
+   run that cannot fit is refused unread, as PARSE-INTEGER is quadratic in
+   it; one that might is read and judged."
   (when value
     (let ((r (or (%slice-integer radix) 10))
           (s (remove-if (lambda (c) (member c '(#\Tab #\Newline #\Return #\Space #\_)))
@@ -1212,7 +1216,12 @@
         (unless (and (plusp (length digits))
                      (every (lambda (c) (digit-char-p c r)) digits))
           (error "err:FORG0012 — fn:parse-integer: ~S is not an integer in radix ~D" value r))
-        (let ((n (parse-integer digits :radix r)))
+        (let ((limit xn:*numeric-digit-limit*))
+          (when (and limit (> (* (length (string-left-trim "0" digits)) (log r 10))
+                              (+ limit 2)))
+            (xn:refuse-digits "FOCA0003" "fn:parse-integer: the integer")))
+        (let ((n (xn:within-digit-limit (parse-integer digits :radix r)
+                                        "FOCA0003" "fn:parse-integer: the integer")))
           (if (eql sign #\-) (- n) n))))))
 
 (defun fn:|divide-decimals| (value divisor &optional precision)

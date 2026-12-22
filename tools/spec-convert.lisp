@@ -78,6 +78,11 @@
 ;;;; three markup characters escaped. Not indented: the source's own
 ;;;; whitespace is the output's whitespace.
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:spec-convert
   (:use #:cl)
   (:export #:convert #:convert-file #:*documents* #:document-source
@@ -124,6 +129,10 @@
     ("xptr-framework-rec03" "https://www.w3.org/TR/2003/REC-xptr-framework-20030325/" :latin-1)
     ("xptr-xmlns-rec03"    "https://www.w3.org/TR/2003/REC-xptr-xmlns-20030325/"    :latin-1)
     ("rfc3986" "https://www.rfc-editor.org/rfc/rfc3986.html" :utf-8)
+    ;; RFC 8089, added 2026-12-15 (internal record of 2026-12-15): the same rfc-editor .html
+    ;; shape as RFC 3986 — sibling <pre>s, no DOCTYPE, nbsp the only HTML
+    ;; entity. The engine's file: authority rule cites it.
+    ("rfc8089" "https://www.rfc-editor.org/rfc/rfc8089.html" :utf-8)
     ;; RELAX NG, added 2026-09-30 (narrative schematron-relaxng-2026-09):
     ;; the four normative OASIS Committee Specifications, DocBook-XSL
     ;; output — the second non-W3C shape after RFC 3986, so like it they
@@ -585,12 +594,8 @@
          (recorded (and start (<= (+ start 64) (length header))
                         (string-downcase (subseq header start (+ start 64))))))
     (when (and recorded (probe-file path))
-      (let ((got (string-trim
-                  '(#\Space #\Newline)
-                  (with-output-to-string (s)
-                    (sb-ext:run-program "shasum" (list "-a" "256" (namestring path))
-                                        :search t :output s :error nil)))))
-        (setf got (subseq got 0 (min 64 (length got))))
+      ;; the digest in Lisp (HARNESS-OS, internal record of 2026-12-15), not shasum's
+      (let ((got (harness-os:file-sha256 path)))
         (unless (string= got recorded)
           (values got recorded))))))
 

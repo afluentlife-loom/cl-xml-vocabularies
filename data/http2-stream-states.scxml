@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- data/http2-stream-states.scxml — ONE HTTP/2 STREAM, AS ONE ENDPOINT SEES IT (plan-1177 S1).
+
+     Written from RFC 9113 §5.1 (Figure 2 and its prose) and its subsections §5.1.1 and §5.1.2, never from
+     src/net/http2 (decisions 927-929). The RFC is the tracked copy src/net/quic/specs/rfc9113.xml; every
+     transition carries h2:cite, the pn of the paragraph or list item it is written from, and h2:quote, words of
+     that paragraph verbatim (whitespace normalised) — src/net/http2/test/h8.lisp checks each quote against the
+     tracked copy. h2:figure="2" marks a transition Figure 2 draws; the others are the prose's.
+
+     ONE SESSION IS ONE STREAM. The engine runs it (scxml/, SCXML 1.0, the null data model); the census
+     (docs/census-targets/http2-stream-states.md) sends a path of events to reach a state, then one frame's
+     events, and reads where the stream is: a state of §5.1, or an OUTCOME (below) the frame caused.
+
+     THE EVENTS, each DIRECTION.TYPE, DIRECTION send or recv (Figure 2's "send:" and "recv:"), TYPE one of RFC
+     9113 §6's ten frame types by name — DATA HEADERS PRIORITY RST_STREAM SETTINGS PUSH_PROMISE PING GOAWAY
+     WINDOW_UPDATE CONTINUATION — or UNKNOWN, a type §6 does not define. A frame carrying END_STREAM is two
+     events, the frame's then DIRECTION.ES: "the END_STREAM flag is processed as a separate event to the frame
+     that bears it" (§5.1-4). And:
+       role.client.own  role.client.peer  role.server.own  role.server.peer
+                        which idle stream this is: the endpoint's role, and whether the stream is one its own
+                        side initiates (a client's odd, a server's even, §5.1.1-1) or its peer's. §5.1's idle
+                        paragraph depends on both ("Sending a HEADERS frame as a client, or receiving a HEADERS
+                        frame as a server"; "If this stream is initiated by the server").
+       promise.send  promise.recv
+                        a PUSH_PROMISE, sent or received ON ANOTHER STREAM, whose Promised Stream ID is THIS
+                        stream ("state transitions are for the promised stream", Figure 2's legend). A
+                        PUSH_PROMISE frame carried ON this stream is send.PUSH_PROMISE / recv.PUSH_PROMISE.
+       skip             a stream with a higher identifier was opened (§5.1-7.2.3.5, §5.1.1-3).
+       recv.HEADERS.atlimit   a HEADERS frame that would exceed this endpoint's advertised concurrency limit
+                        (§5.1.2-3): a resource bound, so a NAMED state (decision 928), never a crash.
+       send.HEADERS.exhausted a HEADERS frame for which no new stream identifier is left (§5.1.1-4): the other
+                        resource bound, named.
+     SCXML 1.0 §3.12.1: a descriptor matches by token prefix, so event="recv" takes every recv.TYPE and
+     recv.HEADERS takes recv.HEADERS.atlimit; and the first transition in document order wins within a state,
+     a child's before its parent's. So each state lists what its paragraph permits first and closes with what
+     it says of "any other" frame.
+
+     THE OUTCOMES (top-level states with no way out — the cell ends there):
+       conn-error-PROTOCOL_ERROR         a connection error of type PROTOCOL_ERROR the text says MUST be
+       stream-error-STREAM_CLOSED       a stream error of type STREAM_CLOSED (half-closed (remote))
+       closed-discretion                 a frame on a closed stream the text leaves to the endpoint: discard it
+                                         (minimal processing, §5.1-7.14.6), or a connection error STREAM_CLOSED
+                                         (§5.1-7.14.3), or, after a signal, PROTOCOL_ERROR (§5.1-7.14.6)
+       send-forbidden                    the text says the endpoint MUST NOT (or "cannot") send it here
+       send-invalid                      not among idle's valid transitions (§5.1-7.2.2), nor a stream it may
+                                         open or reserve (§5.1.1)
+       refused                           §5.1.2's bound: a stream error PROTOCOL_ERROR or REFUSED_STREAM
+       id-exhausted                      §5.1.1-4's bound: no new stream; a new connection (a client) or
+                                         GOAWAY (a server)
+     A targetless transition is a frame the state permits and that changes nothing.
+
+     §5.1-8's default ("In the absence of more specific rules, implementations SHOULD treat the receipt of a
+     frame that is not expressly permitted ... as a connection error of type PROTOCOL_ERROR") decides NO cell:
+     measured (plan-1177 S2), every state × frame × direction has a more specific sentence once §5.1.1-2 is
+     read with §5.1 ("An endpoint that receives an unexpected stream identifier MUST respond with a connection
+     error of type PROTOCOL_ERROR"). It had an outcome state of its own in the first draft that no cell reached;
+     it is cited below only for its second sentence, PRIORITY in any state. -->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" xmlns:h2="urn:cl-xml-vocabularies:http2-stream-states"
+       version="1.0" datamodel="null" name="http2-stream" initial="unbound">
+
+  <!-- before the census says which idle stream this is -->
+  <state id="unbound">
+    <transition event="role.client.own" target="idle-client-own"/>
+    <transition event="role.client.peer" target="idle-client-peer"/>
+    <transition event="role.server.own" target="idle-server-own"/>
+    <transition event="role.server.peer" target="idle-server-peer"/>
+  </state>
+
+  <state id="stream" initial="idle">
+
+    <!-- a PUSH_PROMISE naming this stream when it is not an idle stream the promising side may reserve -->
+    <transition event="promise.recv" target="conn-error-PROTOCOL_ERROR"
+                h2:cite="section-5.1.1-2" h2:quote="An endpoint that receives an unexpected stream identifier MUST respond with a connection error of type PROTOCOL_ERROR."/>
+    <transition event="promise.send" target="send-invalid"
+                h2:cite="section-5.1.1-2" h2:quote="The identifier of a newly established stream MUST be numerically greater than all streams that the initiating endpoint has opened or reserved."/>
+
+    <!-- ================================================================ idle -->
+    <state id="idle" initial="idle-server-peer"
+           h2:cite="section-5.1-7.2.1" h2:quote="All streams start in the &quot;idle&quot; state.">
+
+      <!-- a client's own (odd) stream -->
+      <state id="idle-client-own">
+        <transition event="send.HEADERS.exhausted" target="id-exhausted"
+                    h2:cite="section-5.1.1-4" h2:quote="A client that is unable to establish a new stream identifier can establish a new connection for new streams."/>
+        <transition event="send.HEADERS" target="open" h2:figure="2"
+                    h2:cite="section-5.1-7.2.3.1" h2:quote="Sending a HEADERS frame as a client, or receiving a HEADERS frame as a server, causes the stream to become &quot;open&quot;."/>
+        <transition event="recv.HEADERS" target="conn-error-PROTOCOL_ERROR"
+                    h2:cite="section-5.1.1-2" h2:quote="An endpoint that receives an unexpected stream identifier MUST respond with a connection error of type PROTOCOL_ERROR."/>
+      </state>
+
+      <!-- a server's (even) stream, as the client sees it -->
+      <state id="idle-client-peer">
+        <transition event="promise.recv" target="reserved-remote" h2:figure="2"
+                    h2:cite="section-5.1-7.2.3.3" h2:quote="Receiving a PUSH_PROMISE frame on another stream reserves an idle stream that is identified for later use. The stream state for the reserved stream transitions to &quot;reserved (remote)&quot;."/>
+        <transition event="recv.HEADERS" target="conn-error-PROTOCOL_ERROR"
+                    h2:cite="section-5.1-7.2.4" h2:quote="If this stream is initiated by the server, as described in , then receiving a HEADERS frame MUST also be treated as a connection error of type PROTOCOL_ERROR."/>
+      </state>
+
+      <!-- a server's own (even) stream -->
+      <state id="idle-server-own">
+        <transition event="send.HEADERS.exhausted" target="id-exhausted"
+                    h2:cite="section-5.1.1-4" h2:quote="A server that is unable to establish a new stream identifier can send a GOAWAY frame so that the client is forced to open a new connection for new streams."/>
+        <transition event="promise.send" target="reserved-local" h2:figure="2"
+                    h2:cite="section-5.1-7.2.3.2" h2:quote="Sending a PUSH_PROMISE frame on another stream reserves the idle stream that is identified for later use. The stream state for the reserved stream transitions to &quot;reserved (local)&quot;."/>
+        <transition event="recv.HEADERS" target="conn-error-PROTOCOL_ERROR"
+                    h2:cite="section-5.1-7.2.4" h2:quote="If this stream is initiated by the server, as described in , then receiving a HEADERS frame MUST also be treated as a connection error of type PROTOCOL_ERROR."/>
+      </state>
+
+      <!-- a client's (odd) stream, as the server sees it -->
+      <state id="idle-server-peer">
+        <transition event="recv.HEADERS.atlimit" target="refused"
+                    h2:cite="section-5.1.2-3" h2:quote="An endpoint that receives a HEADERS frame that causes its advertised concurrent stream limit to be exceeded MUST treat this as a stream error of type PROTOCOL_ERROR or REFUSED_STREAM."/>
+        <transition event="recv.HEADERS" target="open" h2:figure="2"
+                    h2:cite="section-5.1-7.2.3.1" h2:quote="Sending a HEADERS frame as a client, or receiving a HEADERS frame as a server, causes the stream to become &quot;open&quot;."/>
+      </state>
+
+      <transition event="skip" target="closed-skipped"
+                  h2:cite="section-5.1-7.2.3.5" h2:quote="Opening a stream with a higher-valued stream identifier causes the stream to transition immediately to a &quot;closed&quot; state"/>
+      <transition event="send.PRIORITY recv.PRIORITY"
+                  h2:cite="section-5.1-8" h2:quote="Note that PRIORITY can be sent and received in any stream state."/>
+      <transition event="send.UNKNOWN recv.UNKNOWN"
+                  h2:cite="section-5.1-9" h2:quote="The rules in this section only apply to frames defined in this document. Receipt of frames for which the semantics are unknown cannot be treated as an error"/>
+      <!-- a HEADERS frame received on a stream this side opens, or a PUSH_PROMISE received by a server -->
+      <transition event="promise.recv" target="conn-error-PROTOCOL_ERROR"
+                  h2:cite="section-5.1.1-2" h2:quote="An endpoint that receives an unexpected stream identifier MUST respond with a connection error of type PROTOCOL_ERROR."/>
+      <transition event="recv" target="conn-error-PROTOCOL_ERROR"
+                  h2:cite="section-5.1-7.2.4" h2:quote="Receiving any frame other than HEADERS or PRIORITY on a stream in this state MUST be treated as a connection error of type PROTOCOL_ERROR."/>
+      <transition event="send promise.send" target="send-invalid"
+                  h2:cite="section-5.1-7.2.2" h2:quote="The following transitions are valid from this state:"/>
+    </state>
+
+    <!-- ================================================================ reserved (local) -->
+    <state id="reserved-local"
+           h2:cite="section-5.1-7.4.1" h2:quote="A stream in the &quot;reserved (local)&quot; state is one that has been promised by sending a PUSH_PROMISE frame.">
+      <transition event="send.HEADERS" target="half-closed-remote" h2:figure="2"
+                  h2:cite="section-5.1-7.4.3.1" h2:quote="The endpoint can send a HEADERS frame. This causes the stream to open in a &quot;half-closed (remote)&quot; state."/>
+      <transition event="send.RST_STREAM" target="closed-rst-sent" h2:figure="2"
+                  h2:cite="section-5.1-7.4.3.2" h2:quote="Either endpoint can send a RST_STREAM frame to cause the stream to become &quot;closed&quot;."/>
+      <transition event="recv.RST_STREAM" target="closed-rst-received" h2:figure="2"
+                  h2:cite="section-5.1-7.4.3.2" h2:quote="Either endpoint can send a RST_STREAM frame to cause the stream to become &quot;closed&quot;."/>
+      <transition event="send.PRIORITY"
+                  h2:cite="section-5.1-7.4.4" h2:quote="An endpoint MUST NOT send any type of frame other than HEADERS, RST_STREAM, or PRIORITY in this state."/>
+      <transition event="recv.PRIORITY recv.WINDOW_UPDATE"
+                  h2:cite="section-5.1-7.4.5" h2:quote="A PRIORITY or WINDOW_UPDATE frame MAY be received in this state."/>
+      <transition event="send.UNKNOWN recv.UNKNOWN"
+                  h2:cite="section-5.1-9" h2:quote="The rules in this section only apply to frames defined in this document."/>
+      <transition event="send" target="send-forbidden"
+                  h2:cite="section-5.1-7.4.4" h2:quote="An endpoint MUST NOT send any type of frame other than HEADERS, RST_STREAM, or PRIORITY in this state."/>
+      <transition event="recv" target="conn-error-PROTOCOL_ERROR"
+                  h2:cite="section-5.1-7.4.5" h2:quote="Receiving any type of frame other than RST_STREAM, PRIORITY, or WINDOW_UPDATE on a stream in this state MUST be treated as a connection error of type PROTOCOL_ERROR."/>
+    </state>
+
+    <!-- ================================================================ reserved (remote) -->
+    <state id="reserved-remote"
+           h2:cite="section-5.1-7.6.1" h2:quote="A stream in the &quot;reserved (remote)&quot; state has been reserved by a remote peer.">
+      <transition event="recv.HEADERS" target="half-closed-local" h2:figure="2"
+                  h2:cite="section-5.1-7.6.3.1" h2:quote="Receiving a HEADERS frame causes the stream to transition to &quot;half-closed (local)&quot;."/>
+      <transition event="send.RST_STREAM" target="closed-rst-sent" h2:figure="2"
+                  h2:cite="section-5.1-7.6.3.2" h2:quote="Either endpoint can send a RST_STREAM frame to cause the stream to become &quot;closed&quot;."/>
+      <transition event="recv.RST_STREAM" target="closed-rst-received" h2:figure="2"
+                  h2:cite="section-5.1-7.6.3.2" h2:quote="Either endpoint can send a RST_STREAM frame to cause the stream to become &quot;closed&quot;."/>
+      <transition event="send.WINDOW_UPDATE send.PRIORITY"
+                  h2:cite="section-5.1-7.6.4" h2:quote="An endpoint MUST NOT send any type of frame other than RST_STREAM, WINDOW_UPDATE, or PRIORITY in this state."/>
+      <transition event="recv.PRIORITY"
+                  h2:cite="section-5.1-7.6.5" h2:quote="Receiving any type of frame other than HEADERS, RST_STREAM, or PRIORITY on a stream in this state MUST be treated as a connection error of type PROTOCOL_ERROR."/>
+      <transition event="send.UNKNOWN recv.UNKNOWN"
+                  h2:cite="section-5.1-9" h2:quote="The rules in this section only apply to frames defined in this document."/>
+      <transition event="send" target="send-forbidden"
+                  h2:cite="section-5.1-7.6.4" h2:quote="An endpoint MUST NOT send any type of frame other than RST_STREAM, WINDOW_UPDATE, or PRIORITY in this state."/>
+      <transition event="recv" target="conn-error-PROTOCOL_ERROR"
+                  h2:cite="section-5.1-7.6.5" h2:quote="Receiving any type of frame other than HEADERS, RST_STREAM, or PRIORITY on a stream in this state MUST be treated as a connection error of type PROTOCOL_ERROR."/>
+    </state>
+
+    <!-- ================================================================ open -->
+    <state id="open"
+           h2:cite="section-5.1-7.8.1" h2:quote="A stream in the &quot;open&quot; state may be used by both peers to send frames of any type.">
+      <transition event="send.ES" target="half-closed-local" h2:figure="2"
+                  h2:cite="section-5.1-7.8.2" h2:quote="An endpoint sending an END_STREAM flag causes the stream state to become &quot;half-closed (local)&quot;"/>
+      <transition event="recv.ES" target="half-closed-remote" h2:figure="2"
+                  h2:cite="section-5.1-7.8.2" h2:quote="an endpoint receiving an END_STREAM flag causes the stream state to become &quot;half-closed (remote)&quot;."/>
+      <transition event="send.RST_STREAM" target="closed-rst-sent" h2:figure="2"
+                  h2:cite="section-5.1-7.8.3" h2:quote="Either endpoint can send a RST_STREAM frame from this state, causing it to transition immediately to &quot;closed&quot;."/>
+      <transition event="recv.RST_STREAM" target="closed-rst-received" h2:figure="2"
+                  h2:cite="section-5.1-7.8.3" h2:quote="Either endpoint can send a RST_STREAM frame from this state, causing it to transition immediately to &quot;closed&quot;."/>
+      <transition event="send recv"
+                  h2:cite="section-5.1-7.8.1" h2:quote="A stream in the &quot;open&quot; state may be used by both peers to send frames of any type."/>
+    </state>
+
+    <!-- ================================================================ half-closed (local) -->
+    <state id="half-closed-local">
+      <transition event="recv.ES" target="closed-es" h2:figure="2"
+                  h2:cite="section-5.1-7.10.2" h2:quote="A stream transitions from this state to &quot;closed&quot; when a frame is received with the END_STREAM flag set or when either peer sends a RST_STREAM frame."/>
+      <transition event="send.RST_STREAM" target="closed-rst-sent" h2:figure="2"
+                  h2:cite="section-5.1-7.10.2" h2:quote="when either peer sends a RST_STREAM frame."/>
+      <transition event="recv.RST_STREAM" target="closed-rst-received" h2:figure="2"
+                  h2:cite="section-5.1-7.10.2" h2:quote="when either peer sends a RST_STREAM frame."/>
+      <transition event="send.WINDOW_UPDATE send.PRIORITY"
+                  h2:cite="section-5.1-7.10.1" h2:quote="A stream that is in the &quot;half-closed (local)&quot; state cannot be used for sending frames other than WINDOW_UPDATE, PRIORITY, and RST_STREAM."/>
+      <transition event="send.UNKNOWN"
+                  h2:cite="section-5.1-9" h2:quote="The rules in this section only apply to frames defined in this document."/>
+      <transition event="send" target="send-forbidden"
+                  h2:cite="section-5.1-7.10.1" h2:quote="A stream that is in the &quot;half-closed (local)&quot; state cannot be used for sending frames other than WINDOW_UPDATE, PRIORITY, and RST_STREAM."/>
+      <transition event="recv"
+                  h2:cite="section-5.1-7.10.3" h2:quote="An endpoint can receive any type of frame in this state."/>
+    </state>
+
+    <!-- ================================================================ half-closed (remote) -->
+    <state id="half-closed-remote">
+      <transition event="send.ES" target="closed-es" h2:figure="2"
+                  h2:cite="section-5.1-7.12.4" h2:quote="A stream can transition from this state to &quot;closed&quot; by sending a frame with the END_STREAM flag set or when either peer sends a RST_STREAM frame."/>
+      <transition event="send.RST_STREAM" target="closed-rst-sent" h2:figure="2"
+                  h2:cite="section-5.1-7.12.4" h2:quote="when either peer sends a RST_STREAM frame."/>
+      <transition event="recv.RST_STREAM" target="closed-rst-received" h2:figure="2"
+                  h2:cite="section-5.1-7.12.4" h2:quote="when either peer sends a RST_STREAM frame."/>
+      <transition event="recv.WINDOW_UPDATE recv.PRIORITY"
+                  h2:cite="section-5.1-7.12.2" h2:quote="If an endpoint receives additional frames, other than WINDOW_UPDATE, PRIORITY, or RST_STREAM, for a stream that is in this state, it MUST respond with a stream error of type STREAM_CLOSED."/>
+      <transition event="recv.UNKNOWN"
+                  h2:cite="section-5.1-9" h2:quote="Receipt of frames for which the semantics are unknown cannot be treated as an error"/>
+      <transition event="recv" target="stream-error-STREAM_CLOSED"
+                  h2:cite="section-5.1-7.12.2" h2:quote="If an endpoint receives additional frames, other than WINDOW_UPDATE, PRIORITY, or RST_STREAM, for a stream that is in this state, it MUST respond with a stream error of type STREAM_CLOSED."/>
+      <transition event="send"
+                  h2:cite="section-5.1-7.12.3" h2:quote="A stream that is &quot;half-closed (remote)&quot; can be used by the endpoint to send frames of any type."/>
+    </state>
+
+    <!-- ================================================================ closed, by how it was entered -->
+    <state id="closed" initial="closed-es"
+           h2:cite="section-5.1-7.14.1" h2:quote="The &quot;closed&quot; state is the terminal state.">
+
+      <!-- both END_STREAMs: this side sent one, so WINDOW_UPDATE and RST_STREAM may still come -->
+      <state id="closed-es"
+             h2:cite="section-5.1-7.14.2" h2:quote="A stream enters the &quot;closed&quot; state after an endpoint both sends and receives a frame with an END_STREAM flag set.">
+        <transition event="recv.WINDOW_UPDATE recv.RST_STREAM"
+                    h2:cite="section-5.1-7.14.4" h2:quote="An endpoint that sends a frame with the END_STREAM flag set or a RST_STREAM frame might receive a WINDOW_UPDATE or RST_STREAM frame from its peer in the time before the peer receives and processes the frame that closes the stream."/>
+      </state>
+
+      <!-- this side sent RST_STREAM: anything may still come, and is processed minimally and discarded -->
+      <state id="closed-rst-sent"
+             h2:cite="section-5.1-7.14.2" h2:quote="A stream also enters the &quot;closed&quot; state after an endpoint either sends or receives a RST_STREAM frame.">
+        <transition event="recv"
+                    h2:cite="section-5.1-7.14.5" h2:quote="An endpoint MUST minimally process and then discard any frames it receives in this state."/>
+      </state>
+
+      <!-- the peer sent RST_STREAM -->
+      <state id="closed-rst-received"
+             h2:cite="section-5.1-7.14.2" h2:quote="A stream also enters the &quot;closed&quot; state after an endpoint either sends or receives a RST_STREAM frame."/>
+
+      <!-- never opened: a higher identifier was -->
+      <state id="closed-skipped"
+             h2:cite="section-5.1.1-3" h2:quote="That is, an endpoint may skip a stream identifier, with the effect being that the skipped stream is immediately closed."/>
+
+      <transition event="send.PRIORITY recv.PRIORITY"
+                  h2:cite="section-5.1-7.14.3" h2:quote="An endpoint MUST NOT send frames other than PRIORITY on a closed stream."/>
+      <transition event="send.UNKNOWN recv.UNKNOWN"
+                  h2:cite="section-5.1-9" h2:quote="The rules in this section only apply to frames defined in this document."/>
+      <transition event="send" target="send-forbidden"
+                  h2:cite="section-5.1-7.14.3" h2:quote="An endpoint MUST NOT send frames other than PRIORITY on a closed stream."/>
+      <transition event="recv" target="closed-discretion"
+                  h2:cite="section-5.1-7.14.3" h2:quote="An endpoint MAY treat receipt of any other type of frame on a closed stream as a connection error of type STREAM_CLOSED, except as noted below."/>
+    </state>
+  </state>
+
+  <!-- ================================================================ the outcomes -->
+  <state id="conn-error-PROTOCOL_ERROR"/>
+  <state id="stream-error-STREAM_CLOSED"/>
+  <state id="closed-discretion"
+         h2:cite="section-5.1-7.14.6" h2:quote="An endpoint can perform this minimal processing for all streams that are in the &quot;closed&quot; state. Endpoints MAY use other signals to detect that a peer has received the frames that caused the stream to enter the &quot;closed&quot; state and treat receipt of any frame other than PRIORITY as a connection error of type PROTOCOL_ERROR."/>
+  <state id="send-forbidden"/>
+  <state id="send-invalid"/>
+  <state id="refused"/>
+  <state id="id-exhausted"/>
+</scxml>

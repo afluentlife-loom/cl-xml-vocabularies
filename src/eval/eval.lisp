@@ -3700,6 +3700,26 @@
     ("QName" . :qname)
     ("hexBinary" . :hex-binary) ("base64Binary" . :base64-binary)))
 
+(defvar *cast-target-family-table* nil
+  "(ALIST . TABLE): +CAST-TARGET-FAMILIES+ as an EQUAL hash table from a
+   type's local name to its family, built from the alist it names on
+   first use and again whenever +CAST-TARGET-FAMILIES+ is replaced. The
+   family is a fact about the NAME; the ASSOC with STRING= over the
+   alist it replaces ran on every cast and was 2.8% of an XSLT 3.0
+   slice's CPU (2026-12-15).")
+
+(defun %cast-target-family-table ()
+  "The EQUAL hash table of *CAST-TARGET-FAMILY-TABLE*, for the current
+   +CAST-TARGET-FAMILIES+. The alist's FIRST entry for a name wins, as
+   ASSOC's does."
+  (let ((cell *cast-target-family-table*))
+    (if (and cell (eq (car cell) +cast-target-families+))
+        (cdr cell)
+        (let ((table (make-hash-table :test 'equal)))
+          (dolist (entry (reverse +cast-target-families+))
+            (setf (gethash (car entry) table) (cdr entry)))
+          (cdr (setf *cast-target-family-table* (cons +cast-target-families+ table)))))))
+
 (defun cast-target-family (type-name)
   ;; xs:error (XSD 1.1, XPath 3.1 §2.5.5.4) denotes the empty type and
   ;; is its own family rather than falling to :OTHER: :OTHER shares
@@ -3710,7 +3730,11 @@
   ;; row) and given a hard override in CAST-ALLOWED-P below instead.
   (if (string= type-name "error")
       :error
-      (or (cdr (assoc type-name +cast-target-families+ :test #'string=))
+      ;; A string is looked up in the table built once from the alist; any
+      ;; other string designator (STRING= takes a symbol) by the alist.
+      (or (if (stringp type-name)
+              (values (gethash type-name (%cast-target-family-table)))
+              (cdr (assoc type-name +cast-target-families+ :test #'string=)))
           :other)))
 
 (defparameter +cast-matrix+
@@ -4184,6 +4208,10 @@
        (handler-case (progn ,@body)
          (xpath-evaluation-error (,c) (error ,c))
          (xpath-type-error (,c) (error ,c))
+         ;; the digit cap's refusal (XNUM:*NUMERIC-DIGIT-LIMIT*): a
+         ;; lexically perfect numeral is not FORG0001
+         (xn:numeric-digit-limit-exceeded (,c)
+           (refuse-cast-past-digit-limit ,c ,name))
          (error (,c)
            (declare (ignorable ,c))
            (eval-error :FORG0001
@@ -5316,6 +5344,21 @@
    census needed the same closed set at the second reader; a second copy
    of a domain this census had just PROVED closed is the near-copy the
    method exists to prevent.")
+
+(defun refuse-cast-past-digit-limit (condition type-name)
+  "The cast door's answer to the numeric digit cap's CONDITION
+   (XNUM:*NUMERIC-DIGIT-LIMIT*) on a cast to TYPE-NAME: to the xs:integer
+   family FOCA0003 whichever reader refused the numeral — the cast reads
+   through xs:double's, whose own code is XPDY0130 —
+   spec:fn-31#ERRFOCA0003 “Raised when casting to xs:integer if the
+   supplied value exceeds the implementation-defined limits for the
+   datatype.”; to any other type the reader's own code (FOCA0001 /
+   FOCA0006 for xs:decimal, XPDY0130 for xs:double and xs:float, FODT0001
+   / FODT0002 for the date, time and duration types)."
+  (if (member type-name +integer-family-type-names+ :test #'equal)
+      (xn:refuse-digits "FOCA0003" (format nil "cast as xs:~a: the numeral" type-name)
+                        (xn:numeric-digit-limit-digits condition))
+      (error condition)))
 
 (defun refuse-special-numeric-cast (source type-name)
   "FOCA0002 for the one closed corner of the cast door that F&O gives
@@ -6838,6 +6881,16 @@
     ;; inferred type survives is refused here too (internal record of 2026-11-05 S4)
     (static-check-builtin-arguments form env)))
 
+(defun comma-operand-items (value)
+  "VALUE, one operand of a comma, as the fresh list of items the sequence
+   splices (FLATTEN-XPATH-SEQUENCE): a list's copy asked of the host's ledger
+   first, 16 bytes an item (+LEDGER-ITEM+, defined below), so a sequence grown
+   by repeated concatenation meets the quota before the heap (internal record of 2026-12-17); a
+   range asks its own when it is materialized. With no ledger, one test."
+  (when (consp value)
+    (nav:meter-ask (* 16 (length value)) "a sequence"))
+  (flatten-xpath-sequence value))
+
 (DEFUN EVAL-XPATH-IR (IR ENV)
   "Evaluate an XPath IR s-expression in ENV.
    Every node is one step of the evaluation's meter (internal record of 2026-11-22)."
@@ -6956,10 +7009,13 @@
             ;; which shares the head (EVAL-AXIS-HEAD-FORM).
             (EVAL-AXIS-HEAD-FORM IR ENV))
            (:SEQUENCE
+            ;; the one place a comma builds a sequence: each operand's copy
+            ;; asked of the ledger before it is made (COMMA-OPERAND-ITEMS,
+            ;; internal record of 2026-12-17)
             (IF (NULL (CDR IR))
                 NIL
                 (MAPCAN (LAMBDA (E)
-                          (FLATTEN-XPATH-SEQUENCE (EVAL-XPATH-IR E ENV)))
+                          (COMMA-OPERAND-ITEMS (EVAL-XPATH-IR E ENV)))
                         (CDR IR))))
            ;; Arithmetic ops (XPath 2.0 §3.4 @arithmetic-ops). Wrap each arm in
            ;; `with-xpath-arith-error` so raw CL type-errors raised
@@ -12484,7 +12540,7 @@
                                (progn (write-char c out) (incf i))))
                          (progn (write-char c out) (incf i)))))))))
 
-(defun fn-seq-type-ir (type-string)
+(defun fn-seq-type-ir (type-string &optional parsed)
   "TYPE-STRING as the engine's own sequence-type IR.
 
    PARSED BY THE ENGINE'S OWN XPATH PARSER, through `instance of`,
@@ -12518,7 +12574,15 @@
    record. Expanding whatever the caller, not keying the memo by version:
    the 3.1 table declares no record type, and across QT3, QT4, XSLT 3.0
    and XSLT 4.0 no 3.1 caller asks for one (internal record of 2026-11-06 S2's census), so a
-   3.1 reading would only ever keep a tool reading F&O 4.0 unchecked."
+   3.1 reading would only ever keep a tool reading F&O 4.0 unchecked.
+
+   PARSED, when given, is TYPE-STRING's parse already made — the
+   (:SEQ-TYPE …) of `. instance of TYPE-STRING' — and is read in its place
+   when the memo has no entry: an XSLT as= declaration's one parse, which
+   its plan holds (internal record of 2026-12-16; the XSLT compiler's %CHECK-STATIC-AS-TYPE).
+   It is the same reading — a declaration's text has no parameter names to
+   drop, and its parse at its own version is the 4.0 parse — and it is
+   never modified (every step below copies)."
   (multiple-value-bind (memo found) (gethash type-string *fn-seq-type-memo*)
     (if found
         memo
@@ -12539,10 +12603,11 @@
                    (let ((ck:*language-version* :4.0))
                      (expand-builtin-record-types
                       (%engine-xsd-types
-                       (third (cl-xml-vocabularies/parser:parse-xpath
-                               (concatenate 'string "$fn-signature-probe instance of "
-                                            (%function-type-parameter-names-dropped
-                                             type-string)))))
+                       (or parsed
+                           (third (cl-xml-vocabularies/parser:parse-xpath
+                                   (concatenate 'string "$fn-signature-probe instance of "
+                                                (%function-type-parameter-names-dropped
+                                                 type-string))))))
                       #'%fn-prefix-resolver)))
                 ;; A DECLARED DISCHARGE (guard 5), not a silent one. A
                 ;; SequenceType F&O declares and this engine cannot parse
@@ -14181,7 +14246,20 @@
                    (list :qfunc prefix local)))
                 (t qname))
               arity)
-        (make-environment))
+        ;; The CALLER's context, not a fresh one: spec:fn-40#func-function-lookup
+        ;; “fn:function-lookup”, "The captured context of the returned
+        ;; function item (if it is context dependent) is the static and
+        ;; dynamic context of the call on fn:function-lookup". The
+        ;; expression's own environment (its variables and static context),
+        ;; its focus the one in force at the call — the runtime's, whose
+        ;; +ABSENT+ is the environment's NIL. A fresh environment had no
+        ;; focus, so a defaulted `$a := .' (QT4 fn-function-lookup-902) and
+        ;; `xs:hexBinary#0' (xs-hexBinary-403) found the context absent.
+        (env-with-context-item
+         *environment*
+         (let ((item (cl-xml-vocabularies/fn:xpath-runtime-context-item
+                      cl-xml-vocabularies/fn:*xpath-runtime*)))
+           (if (eq item cl-xml-vocabularies/fn::+absent+) nil item))))
     (error () (values nil nil))))
 
 (eval-when (:load-toplevel :execute)
@@ -16230,6 +16308,30 @@
                             (and (admits-count-from-p 2)
                                  (%item-types-overlap-p (second a) (second b) nil))))))))))))
 
+(nav:define-reading-switch :lower-arity-coercion
+  :languages (:xpath :xquery :xslt)
+  :values (:expected-signature :letter)
+  :bundles (:default :expected-signature :strict-text :letter :suite-compatible :expected-signature)
+  :departs (:expected-signature)
+  :sections ((:xpath-40 "id-function-coercion"))
+  :read-at :run
+  :sites ("CL-XML-VOCABULARIES/EVAL::REFUSE-SUBSTANTIVELY-DISJOINT-COERCION")
+  :governs "the six QT4 cases that supply a function of lower arity whose own parameter or result type is substantively disjoint from the expected one (fn-replace-117, fn-replace-270, fo-test-fn-replace-011, every-37, some-37, fn-regex-032)"
+  :doc "Function coercion, 4.0, of a function F of LOWER arity than the expected function type
+   T, at the refusal before any call. spec:xpath-40#id-function-coercion “Function Coercion”:
+   `If F has lower arity than T, then F is wrapped in a new function that declares and ignores
+   the additional argument; the following steps are then applied to this new function', its
+   example writing that new function with T's types (`fn($n as node(), $b as xs:boolean) as
+   xs:string { fn:name($n) }'), and then `A type error is raised [err:XPTY0004] if, for any
+   parameter type, or for the result type, the relevant type in the signature of the supplied
+   function and the relevant type in the expected function type are substantively disjoint'.
+   :EXPECTED-SIGNATURE (decision of 2026-12-14, David: `accept it and keep the literal as strict
+   meaning'): the new function carries T's signature, so the disjointness step compares T with T
+   and never refuses; F's own types are applied when the wrapper calls F. :LETTER, the strict-text
+   bundle's: the step compares F's own declared types with T's, and a disjoint pair is XPTY0004
+   before any call, as the engine answered before decision of 2026-12-14. A function of the SAME arity is
+   not governed: its disjoint pair is refused under every value (the decision of 2026-11-06).")
+
 (defun refuse-substantively-disjoint-coercion (item param-types return-type)
   "Function coercion's refusal before any call, under the 4.0 language
    version only: ITEM, the supplied function, coerced to the function type
@@ -16252,20 +16354,27 @@
    %BUILTIN-ITEM-SIGNATURE); a map's is function(xs:anyAtomicType?) as
    item()*, the section's own reading of the map in its fn:filter example,
    and an array's function(xs:integer) as item()* (spec:xpath-40#id-array-test
-   “Array Types”). An item whose signature is not known is not refused. A
-   function of LOWER arity has been widened by parameters of the expected
-   types, which are disjoint from nothing, so only its own are compared.
+   “Array Types”). An item whose signature is not known is not refused.
 
-   The definition is about instances, so a pair a call would bridge by
-   promotion or the untyped cast (xs:integer and xs:double, xs:untypedAtomic
-   and xs:boolean) is refused too. Six QT4 cases pass such a pair and expect
-   success (DynamicFunctionCall-140, fn-filter-405, every-37, some-37,
-   hof-919a, fn-regex-032), and three more do at fn:replace's choice-typed
-   $replacement, read by the door since internal record of 2026-11-07 S2 (fn-replace-117,
-   fn-replace-270 and fo-test-fn-replace-011, F&O 4.0's own non-normative
-   example); they are booked against the draft's definition,
-   and a reading that lets a coercion bridge the pair, measured, moves
-   choice-type-167 instead (internal record of 2026-11-05 S4, QUESTIONS.md Q1).
+   A function of LOWER arity is wrapped first (`the following steps are then
+   applied to this new function'), and which signature that new function has
+   is the reading :LOWER-ARITY-COERCION (decision of 2026-12-14): by default the
+   expected one, as the section's fn:name#1 example writes it, so it is not
+   refused here; under strict-text its own declared types, the added
+   parameters' being the expected ones and disjoint from nothing, so only
+   its own are compared. That moves every-37, some-37, fn-regex-032 and, at
+   fn:replace's choice-typed $replacement (read by the door since internal record of 2026-11-07
+   S2), fn-replace-117, fn-replace-270 and fo-test-fn-replace-011 (F&O 4.0's
+   own example) from booked to passing under the default.
+
+   The definition is about instances, so a SAME-arity pair a call would
+   bridge by promotion or the untyped cast (xs:integer and xs:double,
+   xs:float and xs:double) is refused under every reading. Three QT4 cases
+   pass such a pair and expect success (DynamicFunctionCall-140,
+   fn-filter-405, hof-919a); they are booked against the draft's definition
+   (the decision of 2026-11-06), and a reading that lets a coercion bridge
+   the pair, measured, moves choice-type-167 instead (internal record of 2026-11-05 S4,
+   QUESTIONS.md Q1).
    Called by COERCE-FUNCTION-ITEM, the one place every coercion door wraps a
    function (internal record of 2026-11-05 S1); added by internal record of 2026-11-05 S3."
   (when (and (eq ck:*language-version* :4.0) (listp param-types))
@@ -16278,7 +16387,19 @@
               ((cl-xml-vocabularies/fn:xpath-function-item-p item)
                (function-item-signature item (cl-xml-vocabularies/fn:xpath-function-item-arity item)))
               (t (values nil nil nil)))
-      (when known
+      ;; a function of LOWER arity: the reading :LOWER-ARITY-COERCION
+      ;; (decision of 2026-12-14) — under :EXPECTED-SIGNATURE, the default, the new
+      ;; function carries the expected types and nothing here refuses it;
+      ;; under :LETTER, strict-text's, its own types are compared below.
+      ;; Said only where the letter would refuse (READING-DECIDES)
+      (when (and known
+                 (not (and (< (length params) (length param-types))
+                           (nav:reading-decides :lower-arity-coercion :expected-signature
+                            (lambda ()
+                              (or (loop for have in params
+                                        for want in param-types
+                                        thereis (sequence-types-substantively-disjoint-p have want))
+                                  (sequence-types-substantively-disjoint-p result return-type)))))))
         (loop for have in params
               for want in param-types
               for i from 1
@@ -18890,9 +19011,10 @@
    xs:duration operand has no row and must raise XPTY0004, not
    silently combine.
 
-   `duration-add` itself will happily combine any two durations (it
-   has to, for callers building a lone duration value out of parts),
-   so the type question belongs at this call site — the CLOS
+   `duration-add` adds two durations of one subtype and nothing else
+   (its arms that inferred a subtype from a bare or mixed pair's values
+   were deleted on 2026-12-15: this refusal came first, so they had no
+   door), so the type question belongs at this call site — the CLOS
    method's SIGNATURE admits a pair the declared table does not,
    the same shape as the BINARY* catch-all fixed in 1f0d87e/5768d40.
    Mirrors the kind-check XPATH-DIV's duration÷duration method
@@ -19183,29 +19305,32 @@
 ;; --- DateTime ---
 (defmethod xpath-equal-p ((a cl-xml-vocabularies/datetime:xpath-datetime)
                           (b cl-xml-vocabularies/datetime:xpath-datetime))
-  (cl-xml-vocabularies/datetime:datetime-equal-p a b))
+  ;; `If either $arg1 or $arg2 has no timezone component, the effective value
+  ;; of the argument is obtained by substituting the implicit timezone'
+  ;; (spec:fn-31#func-dateTime-equal “op:dateTime-equal”); date and time alike
+  (cl-xml-vocabularies/fn:instant-equal-p a b))
 
 (defmethod xpath-less-p ((a cl-xml-vocabularies/datetime:xpath-datetime)
                          (b cl-xml-vocabularies/datetime:xpath-datetime))
-  (cl-xml-vocabularies/datetime:datetime-less-p a b))
+  (cl-xml-vocabularies/fn:instant-less-p a b))
 
 ;; --- Date ---
 (defmethod xpath-equal-p ((a cl-xml-vocabularies/datetime:xpath-date)
                           (b cl-xml-vocabularies/datetime:xpath-date))
-  (cl-xml-vocabularies/datetime:datetime-equal-p a b))
+  (cl-xml-vocabularies/fn:instant-equal-p a b))
 
 (defmethod xpath-less-p ((a cl-xml-vocabularies/datetime:xpath-date)
                          (b cl-xml-vocabularies/datetime:xpath-date))
-  (cl-xml-vocabularies/datetime:datetime-less-p a b))
+  (cl-xml-vocabularies/fn:instant-less-p a b))
 
 ;; --- Time ---
 (defmethod xpath-equal-p ((a cl-xml-vocabularies/datetime:xpath-time)
                           (b cl-xml-vocabularies/datetime:xpath-time))
-  (cl-xml-vocabularies/datetime:datetime-equal-p a b))
+  (cl-xml-vocabularies/fn:instant-equal-p a b))
 
 (defmethod xpath-less-p ((a cl-xml-vocabularies/datetime:xpath-time)
                          (b cl-xml-vocabularies/datetime:xpath-time))
-  (cl-xml-vocabularies/datetime:datetime-less-p a b))
+  (cl-xml-vocabularies/fn:instant-less-p a b))
 
 ;; --- String ---
 (defmethod xpath-equal-p ((a string) (b string))
@@ -19858,6 +19983,54 @@
         ((and (not (listp x)) (%jnode-coercion-due-p x)) (unwrap-singleton (atomize x)))
         (t x)))
 
+;; inline: asked at the head of every general comparison (internal record of 2026-12-16)
+(declaim (inline %integer-pair-comparison))
+
+(defun %integer-pair-comparison (op a b)
+  "(values ANSWER DECIDED) — OP between A and B when each is a CL INTEGER (an
+   xs:integer), bare or the one item of a list; otherwise DECIDED is NIL and
+   the comparison takes the general path. ANSWER is CL's own `=', `/=', `<',
+   `<=', `>' or `>=', which is exactly what that path answers for two
+   integers (internal record of 2026-12-16 H2, its cells):
+
+     - no special-eq shape is an integer, nor a node or a JNode to atomize,
+       nor an untypedAtomic or a boolean to promote (B.2's integer row needs
+       no promotion: %RANGE-GENERAL-COMPARE argues the same);
+     - PROMOTE-NUMERIC-PAIR hands two rationals back untouched, and an
+       integer is never an infinity, so internal record of 2026-12-15's INFINITY-AS-SUPPLIED
+       question cannot change the answer; the default collation reads
+       strings only;
+     - the (T T) XPATH-EQUAL-P / XPATH-LESS-P arms reach XN:XNUM= / XN:XNUM<,
+       which compare two rationals with `=' and `<' exactly, and the le / gt
+       / ge methods compose those.
+
+   NO CHECK IS SKIPPED: the comparison doors apply no digit cap (internal record of 2026-12-15's
+   XN:WITHIN-DIGIT-LIMIT refuses an arithmetic RESULT or a parsed numeral,
+   before the integer exists), and B2-COMPARABLE-P's answer is recorded and
+   ignored there (phase 1). An operator outside the six is not DECIDED, so
+   the general path's own ECASE refuses it as before.
+
+   WHY: an integer comparison spent ~1,900-2,570 instructions at these doors
+   on M5, CL's `=' 25 of them (internal record of 2026-12-16 S2), and xslt-params and xslt-vars
+   compare with `=' once an iteration.
+
+   ASKED BY XPATH-GENERAL-COMPARE ONLY. The value door (eq, lt, ...) does
+   not ask it: one more decision there put XPATH-VALUE-COMPARE at cc 41
+   against its ledger ceiling of 40 (tools/crap-cc-ledger.lisp), and a
+   raise is David's (internal record of 2026-12-16 S5)."
+  (let ((x (if (and (consp a) (null (cdr a))) (car a) a))
+        (y (if (and (consp b) (null (cdr b))) (car b) b)))
+    (if (and (integerp x) (integerp y))
+        (case op
+          (:eq (values (= x y) t))
+          (:ne (values (/= x y) t))
+          (:lt (values (< x y) t))
+          (:le (values (<= x y) t))
+          (:gt (values (> x y) t))
+          (:ge (values (>= x y) t))
+          (t (values nil nil)))
+        (values nil nil))))
+
 (defun xpath-value-compare (op a b &optional general)
   "XPath value comparison — unwraps singletons + typed values, atomizes
    nodes (XPath 2.0 §3.5.2 — all value comparisons atomize). Booleans
@@ -20093,7 +20266,14 @@
             (:eq special-eq2)
             (:ne (not special-eq2))
             ((:lt :le :gt :ge) (%special-order op a b))))))
-    (multiple-value-setq (a b) (promote-numeric-pair a b))
+    ;; An infinity is handed over AS SUPPLIED (A-RAW): unwrapped, an
+    ;; xs:float INF is the bare :+INF, which reads as xs:double, so
+    ;; xs:float('INF') eq 10^39 compared at double and answered false
+    ;; (CK:COMPARE-OPERANDS says why the wrapper decides it; internal record of 2026-12-15).
+    ;; Only while it is still A-RAW's own value: a converted operand is not.
+    (multiple-value-setq (a b)
+      (promote-numeric-pair (cl-xml-vocabularies/coercion-kernel:infinity-as-supplied a a-raw)
+                            (cl-xml-vocabularies/coercion-kernel:infinity-as-supplied b b-raw)))
     ;; THE DEFAULT COLLATION (XPath 3.1 §2.1.1) — see
     ;; %COMPARE-UNDER-DEFAULT-COLLATION. Inert unless a stylesheet or
     ;; prolog declared a non-codepoint default.
@@ -20348,6 +20528,13 @@
   ;; (import-schema-020).
   (when *xpath-1.0-compat*
     (return-from xpath-general-compare (bc-general-compare op a b a-atoms b-atoms)))
+  ;; two integers, neither handed in already atomized: the value door's
+  ;; answer for them, which is what the Cartesian product below reaches
+  ;; (%INTEGER-PAIR-COMPARISON; internal record of 2026-12-16). After the 1.0-compat arm, whose
+  ;; rules are its own.
+  (when (and (eq a-atoms :unknown) (eq b-atoms :unknown))
+    (multiple-value-bind (answer decided) (%integer-pair-comparison op a b)
+      (when decided (return-from xpath-general-compare answer))))
   ;; an integer against an unmaterialised range: decided by its bounds
   (multiple-value-bind (result decided) (%range-general-compare op a b)
     (when decided (return-from xpath-general-compare result)))

@@ -26,6 +26,14 @@
                             current() without navigation — XForms 1.1
                             Appendix C.1: "Vertex v is excluded from its own
                             depList to allow self-references")
+       <a p=""/>            a node path whose nodes the expression ATOMIZES
+                            (its VALUE READS): a <v> consumed by an
+                            operator, a function's argument, a predicate,
+                            a condition, a where or order by, or the
+                            expression's own result. Its string value
+                            is made from its descendants, so a change
+                            inside such a node is a change to it
+                            (form-model.lisp's change marking).
        <i repeat=""/>       index('repeat')
        <d why=""/>          something the walk cannot resolve statically:
                             the expression depends on everything (the
@@ -139,6 +147,15 @@
     </xsl:for-each>
   </xsl:function>
 
+  <!-- OUT with each value path <v> turned into a value read <a>: the
+       nodes OUT's expression may be are consumed here (atomized, or tested,
+       which is read as atomized: a superset is safe). -->
+  <xsl:function name="xfc:consume" as="element()*">
+    <xsl:param name="out" as="element()*"/>
+    <xsl:sequence select="$out[not(self::v)]"/>
+    <xsl:for-each select="$out/self::v"><a p="{@p}"/></xsl:for-each>
+  </xsl:function>
+
   <!-- The walk (see the header). CTX the context paths, ORIGIN the
        expression's own context (current()), VARS in-scope variables to
        paths, INSTANCES the model's instance table (instance elements with
@@ -181,11 +198,11 @@
       <xsl:when test="ends-with($name, 'Op')">
         <!-- arithmetic, comparison, logic: an atomic value; the operands'
              references -->
-        <xsl:sequence select="(for $o in $e/(xqx:firstOperand | xqx:secondOperand | xqx:operand)/*
-                               return xfc:walk($o, $ctx, $origin, $vars, $instances))[not(self::v)]"/>
+        <xsl:sequence select="xfc:consume(for $o in $e/(xqx:firstOperand | xqx:secondOperand | xqx:operand)/*
+                                          return xfc:walk($o, $ctx, $origin, $vars, $instances))"/>
       </xsl:when>
       <xsl:when test="$name eq 'ifThenElseExpr'">
-        <xsl:sequence select="xfc:walk($e/xqx:ifClause/*, $ctx, $origin, $vars, $instances)[not(self::v)],
+        <xsl:sequence select="xfc:consume(xfc:walk($e/xqx:ifClause/*, $ctx, $origin, $vars, $instances)),
                               for $o in $e/(xqx:thenClause | xqx:elseClause)/*
                               return xfc:walk($o, $ctx, $origin, $vars, $instances)"/>
       </xsl:when>
@@ -236,8 +253,18 @@
       </xsl:variable>
       <xsl:variable name="values" select="distinct-values($out/self::v/@p)"/>
       <xsl:sequence select="$out[not(self::v)]"/>
-      <xsl:for-each select="$step/xqx:predicates/*">
-        <xsl:sequence select="xfc:walk(., $values, $origin, $vars, $instances)[not(self::v)]"/>
+      <!-- An axis step's predicates are the children of ONE xqx:predicates;
+           a filter expression's ((p)[q], $v[q], f()[q], .[q]) are sibling
+           xqx:predicate elements after the xqx:filterExpr, one each, and
+           a lookup (?k) stands among them as an xqx:lookup — XQueryX 3.1's
+           stepExpr. Each predicate is walked as an axis step's is; any
+           other postfix is the floor: a lookup's key need not be a path,
+           and what follows it is not the base's nodes. -->
+      <xsl:for-each select="$step/xqx:filterExpr/following-sibling::*[not(self::xqx:predicate)]">
+        <d why="{local-name(.)}"/>
+      </xsl:for-each>
+      <xsl:for-each select="$step/(xqx:predicates/* | xqx:predicate/*)">
+        <xsl:sequence select="xfc:consume(xfc:walk(., $values, $origin, $vars, $instances))"/>
       </xsl:for-each>
       <xsl:next-iteration>
         <xsl:with-param name="cur" select="if (empty($values) and $out/self::d) then '?' else $values"/>
@@ -258,7 +285,7 @@
     <xsl:param name="instances" as="element()*"/>
     <xsl:variable name="f" select="normalize-space($e/xqx:functionName)"/>
     <xsl:variable name="args" select="$e/xqx:arguments/*"/>
-    <xsl:variable name="arg-reads" select="for $a in $args return xfc:walk($a, $ctx, $origin, $vars, $instances)[not(self::v)]"/>
+    <xsl:variable name="arg-reads" select="xfc:consume(for $a in $args return xfc:walk($a, $ctx, $origin, $vars, $instances))"/>
     <xsl:choose>
       <xsl:when test="$f eq 'instance'">
         <xsl:variable name="i" select="if (empty($args)) then $instances[@default = 'true']
@@ -322,8 +349,8 @@
       </xsl:when>
       <xsl:when test="$c/self::xqx:whereClause or $c/self::xqx:orderByClause">
         <!-- references only -->
-        <xsl:sequence select="(for $o in ($c/self::xqx:whereClause/*[1], $c/xqx:orderBySpec/xqx:orderByExpr/*[1])
-                               return xfc:walk($o, $ctx, $origin, $vars, $instances))[not(self::v)],
+        <xsl:sequence select="xfc:consume(for $o in ($c/self::xqx:whereClause/*[1], $c/xqx:orderBySpec/xqx:orderByExpr/*[1])
+                                          return xfc:walk($o, $ctx, $origin, $vars, $instances)),
                               xfc:walk-flwor($clauses[position() gt 1], $ctx, $origin, $vars, $instances)"/>
       </xsl:when>
       <xsl:otherwise>
@@ -347,7 +374,10 @@
                           else ()"/>
     <xsl:if test="empty($module)"><dynamic why="unparsed"/></xsl:if>
     <xsl:for-each select="distinct-values($out/self::d/@why)"><dynamic why="{.}"/></xsl:for-each>
-    <!-- a path read both as self and otherwise is read otherwise -->
+    <!-- a path read both as self and otherwise is read otherwise; a VALUE
+         read is one the expression atomizes somewhere (<a>), or its own
+         result (<v>: a calculate's string(), a property's boolean()) -->
+    <xsl:variable name="atomized" select="distinct-values($out/(self::a | self::v)/@p)"/>
     <xsl:for-each select="distinct-values($out/self::r/@p)">
       <xsl:sort select="."/>
       <xsl:variable name="p" select="."/>
@@ -355,6 +385,7 @@
         <xsl:if test="every $r in $out/self::r[@p = $p] satisfies $r/@self = 'true'">
           <xsl:attribute name="self" select="'true'"/>
         </xsl:if>
+        <xsl:if test="$p = $atomized"><xsl:attribute name="value" select="'true'"/></xsl:if>
       </read>
     </xsl:for-each>
     <xsl:for-each select="distinct-values($out/self::i/@repeat)"><index repeat="{.}"/></xsl:for-each>

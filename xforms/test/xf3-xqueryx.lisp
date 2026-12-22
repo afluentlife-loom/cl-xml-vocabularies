@@ -229,7 +229,9 @@
                         (guarded (lambda () (and (search (xf:xfc-xqueryx-text text) sidecar) t))))
                  (dolist (nested '(nil t))
                    (let ((where (if nested " (nested)" ""))
-                         (uri (format nil "file://~a" (namestring path))))
+                         ;; the engine's rendering (internal record of 2026-12-16): on Windows
+                         ;; file:///C:/…, never the drive as an authority
+                         (uri (cl-xml-vocabularies/fn::path-to-file-uri path)))
                      (check (format nil "xf3 fallback~a, xfc present: the function rung: ~a" where text)
                             (format nil "function|~a" names)
                             (xf3-xslt-outcome text +xf3-fallback-body+ :nested nested :sidecar uri)
@@ -243,5 +245,5 @@
         (check "xf3 fallback, xfc hidden, an expression not in the sidecar: no module" "sidecar|"
                (xf3-without-xfc
                 (lambda () (xf3-xslt-outcome "not/in/it" +xf3-fallback-body+
-                                             :sidecar (format nil "file://~a" (namestring path)))))
+                                             :sidecar (cl-xml-vocabularies/fn::path-to-file-uri path))))
                :test #'equal)))))

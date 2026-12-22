@@ -361,19 +361,22 @@
           (expect (equal (answer x y :3.1) (answer x y :4.0))
                   t (format nil "3.1 and 4.0 agree: ~a" label)))))
 
-    ;; A NON-FINITE VALUE DECLINES rather than signalling. CL:RATIONAL
-    ;; would error on it, and spec:xpath-40#id-value-comparisons “Value Comparisons” disposes of NaN in an earlier
+    ;; A NON-FINITE VALUE never signals. CL:RATIONAL would error on it,
+    ;; and spec:xpath-40#id-value-comparisons “Value Comparisons” disposes of NaN in an earlier
     ;; step. Note this engine represents the infinities as the KEYWORDS
-    ;; :+INF / :-INF, not as CL floats — %EXACT-RATIONAL declines them
-    ;; through its final `t' arm rather than through FINITE-P, and the
-    ;; cell asserts the value arrives UNCHANGED rather than asserting a
-    ;; float predicate that would not hold of a keyword.
+    ;; :+INF / :-INF, not as CL floats — %EXACT-RATIONAL has no value for
+    ;; them. An infinity against a decimal is KEPT beside the decimal's
+    ;; exact rational (internal record of 2026-12-15): 4.0 converts both to xs:decimal
+    ;; `Except for the special values NaN and positive and negative
+    ;; infinity', so the pair is unequal and the infinity orders outside
+    ;; it. Until internal record of 2026-12-15 it declined to the 3.1 widening, which at the
+    ;; overflow edge cast 10^39 to xs:float INF and answered equal.
     (let ((ck:*language-version* :4.0))
       (expect (multiple-value-bind (a b)
                   (ck:compare-operands dec xn:+positive-infinity+)
-                (list (typep a 'double-float) (eq b xn:+positive-infinity+)))
+                (list (rationalp a) (eq b xn:+positive-infinity+)))
               '(t t)
-              "4.0: an infinity declines exact conversion and passes through"))
+              "4.0: an infinity is kept beside the decimal's exact value, unconverted"))
 
     ;; --- THE REASON THE REC GIVES: TRANSITIVITY ----------------------
     ;; §H.1: `This change is made to ensure that comparison operations

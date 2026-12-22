@@ -67,6 +67,36 @@
                               (list (xf1-value fm "string-join(d:i, '')") (xf1-value fm "index('rep')") (xf12-inserted fm))))
                   :test #'equal)))
 
+(defun test-xf12-subtree-index ()
+  "XForms 1.1 §9.3.3's insert rule when the items are inside the node inserted
+   (a container with its items; a submission's instance replacement, §11.10,
+   is such an insert): the index is the last item added. A repeat the insert
+   creates inside a new item is initialized, not moved."
+  (loop for (label instance aux repeat insert read expected)
+          in '(("an empty repeat; a container of 2 items inserted"
+                "<d:r><d:box/></d:r>" "<d:p><d:rows><d:i>A</d:i><d:i>B</d:i></d:rows></d:p>"
+                "<xf:repeat id='rep' nodeset='d:box/d:rows/d:i'><xf:output ref='.'/></xf:repeat>"
+                "<xf:insert ev:event='DOMActivate' context='d:box' origin=\"instance('aux')/d:rows\"/>"
+                ("index('rep')" "count(d:box/d:rows/d:i)") ("2" "2"))
+               ("a repeat of 1; a container of 2 more inserted after it"
+                "<d:r><d:g><d:i>1</d:i></d:g></d:r>" "<d:p><d:g><d:i>A</d:i><d:i>B</d:i></d:g></d:p>"
+                "<xf:repeat id='rep' nodeset='d:g/d:i'><xf:output ref='.'/></xf:repeat>"
+                "<xf:insert ev:event='DOMActivate' nodeset='d:g' origin=\"instance('aux')/d:g\"/>"
+                ("index('rep')" "count(d:g/d:i)") ("3" "3"))
+               ("an outer item holding 2 inner items inserted: the outer index moves, the new inner repeat starts at 1"
+                "<d:r><d:o><d:i>x</d:i></d:o></d:r>" "<d:p><d:o><d:i>A</d:i><d:i>B</d:i></d:o></d:p>"
+                "<xf:repeat id='out' nodeset='d:o'><xf:repeat id='in' nodeset='d:i'><xf:output ref='.'/></xf:repeat></xf:repeat>"
+                "<xf:insert ev:event='DOMActivate' nodeset='d:o' origin=\"instance('aux')/d:o\"/>"
+                ("index('out')" "index('in')") ("2" "1")))
+        do (check (format nil "xf12 XForms 1.1 §9.3.3, \"the last node added by the insert\", the items inside the node inserted: ~a" label)
+                  expected
+                  (xf3c-run (format nil "<xf:model id='m'><xf:instance>~a</xf:instance><xf:instance id='aux'>~a</xf:instance></xf:model>" instance aux)
+                            (format nil "~a<xf:trigger><xf:label>go</xf:label>~a</xf:trigger>" repeat insert)
+                            (lambda (fm)
+                              (xf:form-model-activate fm :label "go")
+                              (mapcar (lambda (x) (xf1-value fm x)) read)))
+                  :test #'equal)))
+
 (defun xf12-record (kind path content)
   (format nil "{\"kind\":\"~a\",\"path\":[~{~d~^,~}],\"content\":\"<content>~a</content>\",\"merge\":false}" kind path content))
 
@@ -95,4 +125,5 @@
   (format t "~%--- XF12: the order of an insert's clones ---~%")
   (test-xf12-order)
   (test-xf12-repeat)
+  (test-xf12-subtree-index)
   (test-xf12-log))

@@ -34,6 +34,15 @@
            ;; spec:xpath-40#id-value-comparisons “Value Comparisons” and left spec:xpath-40#id-arithmetic “Arithmetic Expressions” alone, so one function could not
            ;; carry both.
            #:compare-operands
+           ;; op:numeric-equal over COMPARE-OPERANDS, for two numeric
+           ;; items as supplied (an xs:float infinity keeps its type only
+           ;; while it is wrapped)
+           #:numeric-equal-p #:numeric-less-p
+           #:numeric-value-p
+           ;; the equality doors' one test before NUMERIC-EQUAL-P, and the
+           ;; value comparison's operand as supplied (an infinity's wrapper)
+           #:numeric-pair-p
+           #:infinity-as-supplied
            #:language-version-for
            #:*implemented-40-rules*
            #:*language-version*

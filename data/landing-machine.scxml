@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- data/landing-machine.scxml — THE LANDING AS A MACHINE (plan-1150 S2).
+
+     One session of this chart is one BATCH (the orchestrator's gate name, iNNN): from the worker's
+     work to main moved. The engine runs it (scxml/, SCXML 1.0); tools/landing-machine.lisp replays a
+     batch's event log through it to know where the batch is, asks it whether an event is enabled
+     there (SCXML 1.0 Appendix D's selectTransitions, nothing taken), and records the event when it is.
+     tools/land.sh asks before each step and records each step's outcome (LAND_MACHINE=on).
+
+     The events, and who sends them:
+       worker.red       a worker's own red before landing (a suite, a cell), with its class   worker
+       merge            X, main merged into the batch, presented to land; every round begins here  land.sh
+       gate.green       a GREEN qt3=yes ledger row for the gate at X (or at G, gate-inert)    land.sh
+       shard.green      the land-time shard GREEN on X (or on X', formatting fixed)          land.sh
+       lease.held       the primary's lease held: wait, then retry                            land.sh
+       land             main moved to X by compare-and-swap                                  land.sh
+       refuse.WHY       a refusal, WHY its kind (gate-red, shard-red, main-moved, ...)        land.sh
+       repair           a person or worker repairs after a refusal                           worker
+     SCXML 1.0 §3.12.1: an event descriptor matches by prefix, so event="refuse" takes every
+     refuse.WHY. "No landing without gated and sharded" is the chart's shape: landed is entered only
+     from sharded, sharded only from gated, gated only from merged — and every merge (a new round)
+     starts again from merged. -->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="null" name="landing" initial="building">
+
+  <!-- the worker's work: its own reds are recorded here, before any landing -->
+  <state id="building">
+    <transition event="worker.red" target="building"/>
+    <transition event="merge" target="merged"/>
+    <transition event="refuse" target="refused"/>
+  </state>
+
+  <!-- X presented: main merged into the batch -->
+  <state id="merged">
+    <transition event="gate.green" target="gated"/>
+    <transition event="merge" target="merged"/>
+    <transition event="refuse" target="refused"/>
+  </state>
+
+  <!-- a GREEN gate covers X -->
+  <state id="gated">
+    <transition event="shard.green" target="sharded"/>
+    <transition event="merge" target="merged"/>
+    <transition event="refuse" target="refused"/>
+  </state>
+
+  <!-- the land-time shard GREEN on X: only the lease and main stand between it and landed -->
+  <state id="sharded">
+    <transition event="land" target="landed"/>
+    <transition event="lease.held" target="waiting"/>
+    <transition event="merge" target="merged"/>
+    <transition event="refuse" target="refused"/>
+  </state>
+
+  <!-- the lease was held: land.sh is run again, which presents X again -->
+  <state id="waiting">
+    <transition event="merge" target="merged"/>
+    <transition event="refuse" target="refused"/>
+  </state>
+
+  <!-- refused, the why in the event's name: repaired by the worker, or re-merged and re-gated (a new round);
+       refused again before a new round begins (a retry refused before X is presented) is recorded too -->
+  <state id="refused">
+    <transition event="repair" target="building"/>
+    <transition event="worker.red" target="building"/>
+    <transition event="merge" target="merged"/>
+    <transition event="refuse" target="refused"/>
+  </state>
+
+  <final id="landed"/>
+</scxml>

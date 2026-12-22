@@ -397,7 +397,10 @@
                      :accessor xslt-mode-policy-use-accumulators)
    (streamable :initarg :streamable :initform nil :accessor xslt-mode-policy-streamable)
    (copy-namespaces :initarg :copy-namespaces :initform t :accessor xslt-mode-policy-copy-namespaces)
-   (as-type :initarg :as-type :initform nil :accessor xslt-mode-policy-as-type))
+   (as-type :initarg :as-type :initform nil :accessor xslt-mode-policy-as-type)
+   ;; AS-TYPE's as= plan (internal record of 2026-12-16), set with it: the mode's result door
+   ;; reads it with no lookup by AS-TYPE
+   (as-plan :initarg :as-plan :initform nil :accessor xslt-mode-policy-as-plan))
   (:documentation
    "A compiled xsl:mode definition (XSLT 3.0 §6.6.1 — every
    declaration of one name folds into ONE definition). NAME = mode
@@ -718,6 +721,11 @@
   (prefix nil)
   (params nil :type list) ; list of (name . as-type) conses (in order)
   (return-type nil)       ; the function's own as= string, or NIL
+  ;; The as= PLANS of the declaration (internal record of 2026-12-16), held here so a call
+  ;; reads them with no lookup: one per param, in PARAMS' order, NIL for a
+  ;; param with no as=; and the result's, NIL for none.
+  (param-plans nil :type list)
+  (return-plan nil)
   ;; §3.5 @declaring-package: the compiled package this function was DECLARED in, set
   ;; when xsl:use-package carries it across a boundary. A component
   ;; keeps its home's static context: the body of a public function
@@ -796,6 +804,9 @@
   ;; docstring says so), so `as="schema-element(z:person)"' over an
   ;; unvalidated element bound it (XSLT30TS import-schema-135/138).
   (as-type nil)
+  ;; …and its as= PLAN (internal record of 2026-12-16), which the result's door reads with no
+  ;; lookup by AS-TYPE; NIL with it
+  (as-plan nil)
   ;; xsl:context-item (S1 remainder, 2026-08-21): CONTEXT-ITEM-TYPE is
   ;; a parsed sequence type (see PARSE-AS-SEQUENCE-TYPE) or NIL for no
   ;; declared `as`; CONTEXT-ITEM-USE is :REQUIRED (the default — a

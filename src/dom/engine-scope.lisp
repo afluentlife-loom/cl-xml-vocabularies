@@ -97,10 +97,11 @@
 ;;; fn:load-xquery-module is held to the outer evaluation's limits. Each
 ;;; limit reached is QUOTA-EXCEEDED: the code XPDY0130 (XPath 3.1's and
 ;;; XQuery 3.1's code for an implementation-dependent limit), its report led
-;;; by the quota's name as the port's message is. It is a SERIOUS-CONDITION
-;;; and not an ERROR, so no xsl:try, no XQuery try/catch and no engine
-;;; handler on ERROR catches it, and the meter remembers it: every later
-;;; step of that evaluation is refused too.
+;;; by the quota's name as the port's message is. It is an ERROR, so a host's
+;;; handler on ERROR sees it (internal record of 2026-12-17; a SERIOUS-CONDITION until then), yet
+;;; no xsl:try or XQuery try/catch catches it (%TRY-MAY-CATCH-P declines it),
+;;; and the meter remembers it: every later step of that evaluation is
+;;; refused too, and the outermost scope refuses again if it was swallowed.
 (defvar *evaluation-quota* nil
   "The host's limits on each evaluation it runs: an EVALUATION-QUOTA, or NIL
    (none — the default). Bound by WITH-EVALUATION-QUOTA, read where the
@@ -167,7 +168,7 @@
   `(let ((*evaluation-quota* (make-evaluation-quota ,@limits)))
      ,@body))
 
-(define-condition quota-exceeded (serious-condition)
+(define-condition quota-exceeded (error)
   ((quota :initarg :quota :reader quota-exceeded-quota
           :documentation "The quota's name: quota-steps, quota-deadline,
    quota-memory, quota-stack (the port's), or quota-fold.")
@@ -177,14 +178,35 @@
              (format stream "err:XPDY0130 — ~a: ~a"
                      (quota-exceeded-quota c) (quota-exceeded-detail c))))
   (:documentation "An evaluation's quota reached (internal record of 2026-11-22): XPDY0130, led by
-   the quota's name. A SERIOUS-CONDITION and not an ERROR, so no catch on
-   ERROR — xsl:try's, XQuery try/catch's, the engine's own — continues past
-   it; the evaluation's meter refuses every later step besides."))
+   the quota's name. An ERROR (internal record of 2026-12-17), so a host's handler on ERROR sees
+   it; yet no catch continues past it: the one door every xsl:try and XQuery
+   try/catch passes declines it (XSLT::%TRY-MAY-CATCH-P), the evaluation's
+   meter refuses every later step, and the outermost scope refuses again if
+   an engine handler on ERROR swallowed it (CALL-WITH-ENGINE-SCOPE)."))
 
 (defun quota-exceeded-code (condition)
   "The error code of every quota's refusal: XPDY0130."
   (declare (ignore condition))
   "XPDY0130")
+
+(define-condition implementation-limit-exceeded (error)
+  ((limit :initarg :limit :reader implementation-limit-exceeded-limit
+          :documentation "The limit's name, leading the report as a quota's does:
+   document-depth (*DOCUMENT-DEPTH-LIMIT*, a parse) or control-stack (a
+   recursion that met the end of its thread's stack).")
+   (detail :initarg :detail :reader implementation-limit-exceeded-detail
+           :documentation "What was refused, and the cell that bounds it."))
+  (:report (lambda (c stream)
+             (format stream "err:XPDY0130 — ~a: ~a"
+                     (implementation-limit-exceeded-limit c)
+                     (implementation-limit-exceeded-detail c))))
+  (:documentation "An implementation limit of the engine's own, met by the text:
+   XPath 3.1 §2.3.1 (spec:xpath-31#id-kinds-of-errors), `limitations may exist
+   on the maximum numbers or sizes of various objects. An error must be raised
+   if such a limitation is exceeded [err:XPDY0130]'. An ERROR, unlike
+   QUOTA-EXCEEDED (the host's limits): a host's ERROR handler, xsl:try and
+   XQuery try/catch catch it as err:XPDY0130, as they catch the in-memory
+   tree's limits (decision of 2026-12-07)."))
 
 ;;; THE HOST GUARD (internal record of 2026-11-24, decisions 824-829; internal record of 2026-11-24's design and
 ;;; prototype). The heap's level is the IMAGE's — another thread's holding,
@@ -219,7 +241,7 @@
   (:documentation "The host guard's refusal (internal record of 2026-11-24, decision of 2026-11-24): the
    image is past a line it can hold, so an armed evaluation is refused — a
    verdict on the machine, not on the text, and RETRYABLE. A
-   SERIOUS-CONDITION beside QUOTA-EXCEEDED, neither it nor an ERROR, with no
+   SERIOUS-CONDITION, not a QUOTA-EXCEEDED nor an ERROR, with no
    error code: XPath 3.1 §2.3.1's XPDY0130 is a limitation the evaluation
    exceeded, and this one exceeded none. So no runner takes it for an
    expected XPDY0130; no host's ERROR handler, XQuery try/catch (XQuery 3.1
@@ -404,6 +426,11 @@
    (tripped :initform nil :accessor meter-tripped
             :documentation "The quota that refused, once one has: every later
    step is refused by it.")
+   (refusal :initform nil :accessor meter-refusal
+            :documentation "The QUOTA-EXCEEDED that refused first, as made: the
+   outermost scope signals it again when an engine handler took it for an
+   ordinary error (CALL-WITH-ENGINE-SCOPE, internal record of 2026-12-17), so its detail —
+   what asked, and how much — reaches the host.")
    (outer :initarg :outer :initform nil :reader meter-outer
           :documentation "The meter this one was armed under — a compilation's
    meter inside an evaluation's — or NIL: each step and each ask is that
@@ -529,10 +556,16 @@
 
 (defun %meter-trip (meter quota detail)
   "Refuse METER's evaluation by QUOTA (a name), remembering it: every later
-   step is refused by the same name."
+   step is refused by the same name, and the refusal itself is kept, on METER
+   and each meter it was armed under that has none (METER-REFUSAL)."
   (setf (meter-tripped meter) quota
         (meter-countdown meter) 0)
-  (error 'quota-exceeded :quota quota :detail detail))
+  (let ((refusal (make-condition 'quota-exceeded :quota quota :detail detail)))
+    (loop for m = meter then (meter-outer m)
+          while m
+          unless (meter-refusal m)
+            do (setf (meter-refusal m) refusal))
+    (error refusal)))
 
 (defun %meter-host-trip (meter detail)
   "Refuse METER's evaluation by the host guard (quota-host, DETAIL),
@@ -820,13 +853,35 @@
   (unwind-protect (funcall thunk)
     (%host-guard-unregister meter)))
 
+(defun call-converting-stack-exhaustion (thunk)
+  "THUNK's values; a control-stack exhaustion it lets escape
+   (HOST:CONTROL-STACK-EXHAUSTED, a STORAGE-CONDITION no ERROR handler sees)
+   is caught, its frames unwound, and raised again as
+   IMPLEMENTATION-LIMIT-EXCEEDED, an ERROR carrying err:XPDY0130, so a host's
+   ERROR handler sees it. Asked at the outermost engine scope, and by the
+   Turtle and SPARQL readers' entries, which enter none: inside it
+   the storage condition passes every xsl:try, try/catch and engine handler on
+   ERROR as it always did. What this cannot reach: an exhaustion met while
+   allocating is fatal before any handler runs; the parse doors' depth limit
+   (*DOCUMENT-DEPTH-LIMIT*) keeps a parsed document from meeting it."
+  (handler-case (funcall thunk)
+    (host:control-stack-exhausted ()
+      (error 'implementation-limit-exceeded
+             :limit "control-stack"
+             :detail "a recursion ran out of this thread's control stack (a document, stylesheet or expression nested more deeply than the stack holds) and was abandoned"))))
+
 (defun call-with-engine-scope (thunk)
   "THUNK's values, called with every special of *ENGINE-SCOPE-SPECIALS*
    bound to a fresh value, and under the host's quota's meter when one is
    bound (ARM-EVALUATION-METER, internal record of 2026-11-22), *LEDGER* that meter when it
    keeps a ledger — a meter armed here among the host guard's candidates
-   while THUNK runs (%CALL-GUARDED, internal record of 2026-11-24) — or, inside a scope already,
-   called as it is."
+   while THUNK runs (%CALL-GUARDED, internal record of 2026-11-24), a control-stack exhaustion
+   it lets escape raised again as an ERROR (CALL-CONVERTING-STACK-EXHAUSTION,
+   internal record of 2026-12-15) — or, inside a scope already, called as it is. A meter armed
+   here that tripped refuses again (%METER-REFUSED-AGAIN) when THUNK returns
+   and when any other ERROR leaves it: an engine handler on ERROR that took
+   the quota's refusal for an ordinary error never turns it into a value or
+   into an error of its own (internal record of 2026-12-17)."
   (if *in-engine-scope*
       (funcall thunk)
       (let* ((symbols (engine-scope-symbols))
@@ -837,9 +892,26 @@
         (flet ((run ()
                  (progv symbols (mapcar (lambda (s) (engine-scope-fresh-value (symbol-value s))) symbols)
                    (funcall thunk))))
-          (if armed
-              (%call-guarded *meter* #'run)
-              (run))))))
+          (call-converting-stack-exhaustion
+           (lambda ()
+             (if armed
+                 (let ((meter *meter*))
+                   (flet ((refuse-again ()
+                            ;; the first refusal as made, its detail intact
+                            (if (meter-refusal meter)
+                                (error (meter-refusal meter))
+                                (%meter-refused-again meter))))
+                     ;; an engine handler that turned the refusal into an
+                     ;; error of its own (xsl:message's, xsl:assert's) is
+                     ;; answered by the refusal too
+                     (handler-bind ((error (lambda (c)
+                                             (when (and (meter-tripped meter)
+                                                        (not (typep c 'quota-exceeded)))
+                                               (refuse-again)))))
+                       (multiple-value-prog1 (%call-guarded meter #'run)
+                         (when (meter-tripped meter)
+                           (refuse-again))))))
+                 (run))))))))
 
 (defmacro with-engine-scope (&body body)
   "BODY in the engine's run-state scope (CALL-WITH-ENGINE-SCOPE): at an

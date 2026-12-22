@@ -146,7 +146,7 @@
     ("current" . 2097152) ; 1.0 MB measured
     ("current-output-uri" . 5242880) ; 3.2 MB measured
     ("data-manipulation" . 6291456) ; 4.0 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 8.0 MB)
-    ("date" . 737148928) ; 468.6 MB in gate i392 (plans 0702, 0703), 1.5x up to the MB; re-booked 2026-12-02 from 952.0 MB, lowering only (decision of 2026-12-01)
+    ("date" . 522190848) ; 331.8 MB in gate order (the x86-64 Linux machine, bf1c4ffd1), 1.5x up to the MB; re-booked 2026-12-17 from 703.0 MB, lowering only (internal record of 2026-12-17)
     ("declared-modes" . 3145728) ; 1.7 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 4.0 MB)
     ("deep-equal" . 2097152) ; 1.1 MB measured
     ;; Re-booked 2026-10-06 by hand: disabling_output_escaping left
@@ -236,9 +236,9 @@
     ("sf-codepoints-to-string" . 5242880) ; 3.0 MB measured
     ("sf-copy-of" . 131072000) ; 83.2 MB in gate i428a (internal record of 2026-12-10's streamed decode through TEXT:DECODE-OCTETS), 1.5x up to the MB; re-booked 2026-12-10 from 210.0 MB, lowering only
     ("sf-current" . 11534336) ; 7.3 MB measured
-    ("sf-empty" . 2968518656) ; 1887.0 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 2837.0 MB)
+    ("sf-empty" . 2236612608) ; 1422.0 MB in gate internal record of 2026-12-17, 1.5x up to the MB; re-booked 2026-12-18 from 2831.0 MB, lowering only
     ("sf-exactly-one" . 12582912) ; 7.5 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 13.0 MB)
-    ("sf-exists" . 2969567232) ; 1887.5 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 2837.0 MB)
+    ("sf-exists" . 2237661184) ; 1422.3 MB in gate internal record of 2026-12-17, 1.5x up to the MB; re-booked 2026-12-18 from 2832.0 MB, lowering only
     ("sf-filter" . 4194304) ; 2.5 MB measured
     ("sf-fold-right" . 2097152) ; 1.3 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 3.0 MB)
     ("sf-has-children" . 3145728) ; 1.5 MB measured
@@ -262,25 +262,25 @@
     ;; that stopped. All seven are expand-text stylesheets, so the likely
     ;; cause is a text value template becoming one text node — inferred,
     ;; not traced to the case.
-    ("sf-xml-to-json" . 8388608)
+    ("sf-xml-to-json" . 7340032) ; 4.1 MB in gate internal record of 2026-12-17, 1.5x up to the MB; re-booked 2026-12-18 from 8.0 MB, lowering only
     ("sf-zero-or-one" . 10485760) ; 6.0 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 11.0 MB)
     ("shadow" . 3145728) ; 2.0 MB measured
-    ("si-LRE" . 4198498304) ; 2668.9 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 4442.0 MB)
+    ("si-LRE" . 3145728000) ; 1999.9 MB in gate order 2026-12-15, after the per-call type facts were read once, 1.5x up to the MB; re-booked from 4004.0 MB, lowering only
     ("si-apply-imports" . 322961408) ; 205.2 MB in gate i428a (internal record of 2026-12-10's streamed decode through TEXT:DECODE-OCTETS), 1.5x up to the MB; re-booked 2026-12-10 from 495.0 MB, lowering only
     ("si-apply-templates" . 18874368) ; 11.9 MB measured
     ;; 2026-09-28 (assert-parse-uri): runs whole since the cast/castable rule.
     ("si-assert" . 24117248) ; 15.1 MB measured
-    ("si-attribute" . 2566914048) ; 1631.7 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 2578.0 MB)
+    ("si-attribute" . 1890582528) ; 1201.5 MB in gate internal record of 2026-12-17, 1.5x up to the MB; re-booked 2026-12-17 from 2448.0 MB, lowering only
     ("si-call-template" . 4194304) ; 2.4 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 5.0 MB)
-    ("si-choose" . 1056964608) ; 671.4 MB measured
+    ("si-choose" . 785383424) ; 498.7 MB in gate order (the x86-64 Linux machine, bf1c4ffd1); re-booked 2026-12-17 from 1008.0 MB, lowering only (internal record of 2026-12-17)
     ("si-copy" . 1194328064) ; 759.0 MB in gate i428a (internal record of 2026-12-10's streamed decode through TEXT:DECODE-OCTETS), 1.5x up to the MB; re-booked 2026-12-10 from 1769.0 MB, lowering only
     ("si-copy-of" . 607125504) ; 385.9 MB in gate i428a (internal record of 2026-12-10's streamed decode through TEXT:DECODE-OCTETS), 1.5x up to the MB; re-booked 2026-12-10 from 961.0 MB, lowering only
     ("si-document" . 477102080) ; 303.2 MB measured
-    ("si-element" . 4047503360) ; 2572.8 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 4264.0 MB)
+    ("si-element" . 2908749824) ; 1848.8 MB in gate internal record of 2026-12-17, 1.5x up to the MB; re-booked 2026-12-17 from 3860.0 MB, lowering only
     ("si-for-each" . 30408704) ; 18.7 MB measured
     ("si-for-each-group" . 134217728) ; 84.7 MB measured
     ("si-fork" . 123731968) ; 78.5 MB measured
-    ("si-iterate" . 2447376384) ; 1555.4 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 2336.0 MB)
+    ("si-iterate" . 1880096768) ; 1194.8 MB in gate internal record of 2026-12-17, 1.5x up to the MB; re-booked 2026-12-18 from 2334.0 MB, lowering only
     ("si-map" . 50331648) ; 31.5 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 49.0 MB)
     ("si-message" . 20971520) ; 13.2 MB measured
     ("si-next-match" . 111149056) ; 70.6 MB in gate i428a (internal record of 2026-12-10's streamed decode through TEXT:DECODE-OCTETS), 1.5x up to the MB; re-booked 2026-12-10 from 168.0 MB, lowering only
@@ -288,12 +288,12 @@
     ("si-on-non-empty" . 183500800) ; 116.3 MB measured
     ("si-perform-sort" . 3145728) ; 1.6 MB measured
     ("si-result-document" . 472907776) ; 300.3 MB measured
-    ("si-value-of" . 2498756608) ; 1588.6 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 2538.0 MB)
+    ("si-value-of" . 1820327936) ; 1157.1 MB in gate internal record of 2026-12-17, 1.5x up to the MB; re-booked 2026-12-17 from 2383.0 MB, lowering only
     ("si-where-populated" . 62914560) ; 39.7 MB measured
     ;; rebooked 2026-10-05 at 1.5 x 27.3 MB (in-gate): snapshot() of a
     ;; namespace node now copies one, and 0102a/0104 run their whole
     ;; comparison instead of stopping at an early error — real work
-    ("snapshot" . 37748736) ; 23.5 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 41.0 MB)
+    ("snapshot" . 29360128) ; 18.2 MB in gate internal record of 2026-12-17, 1.5x up to the MB; re-booked 2026-12-18 from 36.0 MB, lowering only
     ("sort" . 32505856) ; 20.6 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 38.0 MB)
     ("source-document" . 165675008) ; 104.7 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 161.0 MB)
     ("static" . 13631488) ; 8.5 MB measured
@@ -310,23 +310,23 @@
     ("sx-ArithmeticExpr" . 13631488) ; 8.4 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 14.0 MB)
     ("sx-CommaExpr" . 165675008) ; 104.7 MB measured
     ("sx-ExceptExpr" . 170917888) ; 108.2 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 167.0 MB)
-    ("sx-ForExpr" . 9437184) ; 5.7 MB measured
+    ("sx-ForExpr" . 7340032) ; 4.5 MB in gate order (the x86-64 Linux machine, bf1c4ffd1); re-booked 2026-12-17 from 9.0 MB, lowering only (internal record of 2026-12-17)
     ;; Booked 2026-11-09 (internal record of 2026-11-09, review H5): the set that conses most
     ;; was printed UNBOOKED in every gate, which passed. 1.5 x gate i70a's
     ;; 4,233.8 MB, read to the next 0.1 MB.
-    ("sx-GeneralComp-eq" . 6645874688) ; 4225.2 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 6351.0 MB)
+    ("sx-GeneralComp-eq" . 5062524928) ; 3218.6 MB in gate internal record of 2026-12-17, 1.5x up to the MB; re-booked 2026-12-18 from 6338.0 MB, lowering only
     ;; Booked 2026-11-23 (internal record of 2026-11-23, decision of 2026-11-23): sf-avg and these five
     ;; joined *XSLT30-CEILING-SETS* and were printed UNBOOKED, a failure each;
     ;; 1.5 x the xslt30 labels' gate-order reading at the repair, rounded up
     ;; to the MB.
-    ("sx-GeneralComp-ge" . 6440353792) ; 4094.6 MB measured in gate order, internal record of 2026-11-23
+    ("sx-GeneralComp-ge" . 5059379200) ; 3216.4 MB in gate internal record of 2026-12-17, 1.5x up to the MB; re-booked 2026-12-18 from 6142.0 MB, lowering only; was: 4094.6 MB measured in gate order, internal record of 2026-11-23
     ("sx-GeneralComp-gt" . 6441402368) ; 4094.8 MB measured in gate order, internal record of 2026-11-23
     ("sx-GeneralComp-le" . 6440353792) ; 4094.6 MB measured in gate order, internal record of 2026-11-23
     ("sx-GeneralComp-lt" . 6440353792) ; 4094.6 MB measured in gate order, internal record of 2026-11-23
     ("sx-GeneralComp-ne" . 6440353792) ; 4094.2 MB measured in gate order, internal record of 2026-11-23
     ("sx-FunctionCall" . 2097152) ; 1.0 MB measured
     ("sx-IfExpr" . 174063616) ; 110.6 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 170.0 MB)
-    ("sx-InstanceofExpr" . 3115319296) ; 1980.3 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 2979.0 MB)
+    ("sx-InstanceofExpr" . 2369781760) ; 1506.5 MB in gate internal record of 2026-12-17, 1.5x up to the MB; re-booked 2026-12-18 from 2971.0 MB, lowering only
     ("sx-IntersectExpr" . 162529280) ; 103.0 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 161.0 MB)
     ;; 2026-09-28 (assert-parse-uri): parses since QName adjacency.
     ("sx-MapExpr" . 29360128) ; 18.4 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 29.0 MB)
@@ -350,7 +350,7 @@
     ("use-package" . 49283072) ; 30.7 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 53.2 MB)
     ("use-when" . 25165824) ; 15.8 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 32.0 MB)
     ("validation" . 2265972736) ; 1440.1 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 2164.0 MB)
-    ("variable" . 1104150528) ; 701.7 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 1072.0 MB)
+    ("variable" . 779091968) ; 494.7 MB in gate order 2026-12-15, after the per-call type facts were read once, 1.5x up to the MB; re-booked from 1053.0 MB, lowering only
     ("version" . 8388608) ; 5.0 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 10.0 MB)
     ("where-populated" . 67108864) ; 42.3 MB measured
     ("whitespace" . 6291456) ; 3.9 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 7.0 MB)
@@ -631,7 +631,7 @@
     ("fn/translate.xml" . 2097152) ; 1.2 MB measured in gate i71a
     ("fn/unparsed-text-available.xml" . 2097152) ; 1.2 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 3.0 MB)
     ("fn/unparsed-text-lines.xml" . 3145728) ; 1.8 MB measured in gate i71a
-    ("fn/xml-to-json.xml" . 9437184) ; 5.5 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 10.0 MB)
+    ("fn/xml-to-json.xml" . 7340032) ; 4.4 MB in gate order (the x86-64 Linux machine, bf1c4ffd1); re-booked 2026-12-17 from 9.0 MB, lowering only (internal record of 2026-12-17)
     ("map/call.xml" . 5242880) ; 3.1 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 6.0 MB)
     ("misc/UCACollation.xml" . 4194304) ; 2.6 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 6.0 MB)
     ("op/QName-equal.xml" . 2097152) ; 1.2 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 3.0 MB)
@@ -675,7 +675,7 @@
     ("prod/EQName.xml" . 2097152) ; 1.2 MB measured in gate i71a
     ("prod/ExtensionExpr.xml" . 5242880) ; 3.1 MB measured in gate i71a
     ("prod/FunctionCall.xml" . 5242880) ; 3.1 MB measured in gate i71a
-    ("prod/GeneralComp.eq.xml" . 139460608) ; 88.4 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 135.0 MB)
+    ("prod/GeneralComp.eq.xml" . 57671680) ; 36.5 MB in gate order 2026-12-15, after the comparison table was read once, 1.5x up to the MB; re-booked from 133.0 MB, lowering only
     ("prod/GeneralComp.ge.xml" . 10485760) ; 6.1 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 11.0 MB)
     ("prod/GeneralComp.gt.xml" . 9437184) ; 5.6 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 10.0 MB)
     ("prod/GeneralComp.le.xml" . 9437184) ; 5.5 MB measured in gate order, internal record of 2026-11-10 (re-booked 2026-11-10 from 10.0 MB)

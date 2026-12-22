@@ -10,6 +10,11 @@
 ;;;; The first dev child compiles dom into the dev cache (~40 s); later
 ;;;; ones load from it.
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "../tools/load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:records-dev-mode-tests
   (:use #:cl)
   (:export #:run))
@@ -22,7 +27,9 @@
   "Run FORMS (strings) in a fresh pinned SBCL — this image's own runtime and
    core, whatever PATH holds; (values exit-code output).
    DEV sets CL_XML_VOCABULARIES_DEV_RECORDS=1 and nothing else."
-  (let ((env (append (list (format nil "CL_SOURCE_REGISTRY=~a/:" (string-right-trim "/" (root))))
+  (let ((env (append (list (format nil "CL_SOURCE_REGISTRY=~a/~a" (string-right-trim "/" (root))
+                                     ;; the host's search-path separator: ASDF reads `;' on Windows
+                                     (uiop:inter-directory-separator)))
                      (when dev (list "CL_XML_VOCABULARIES_DEV_RECORDS=1")))))
     (unless (find-package "CL-XML-VOCABULARIES/VERIFY")
       (let ((*standard-output* (make-broadcast-stream)))
@@ -36,14 +43,15 @@
        (declare (ignore scratch))
        (multiple-value-bind (out err code)
            (uiop:run-program
-            (append (list "env") env
-                    ;; the RUNNING runtime and core, never a PATH sbcl (internal record of 2026-12-08, decision of 2026-12-08)
-                    (list (namestring sb-ext:*runtime-pathname*) "--core" (namestring sb-ext:*core-pathname*)
-                          "--dynamic-space-size" "2048" "--non-interactive"
-                          "--load" (namestring (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))
-                    (loop for f in forms append (list "--eval" f)))
+            (append
+             ;; the RUNNING runtime and core, never a PATH sbcl (internal record of 2026-12-08, decision of 2026-12-08)
+             (list (namestring sb-ext:*runtime-pathname*) "--core" (namestring sb-ext:*core-pathname*)
+                   "--dynamic-space-size" "2048" "--non-interactive"
+                   "--load" (namestring (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))
+             (loop for f in forms append (list "--eval" f)))
             :output :string :error-output :string :ignore-error-status t
-            :environment environment)
+            ;; ENV put in the scratch's environment here, not by env(1) (internal record of 2026-12-15)
+            :environment (harness-os:environment-with env environment))
          (values code (concatenate 'string out err)))))))
 
 (defun squash (s)

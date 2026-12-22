@@ -1,0 +1,61 @@
+# xforms/data/layout-metrics.rnc — the grammar of the pre-flight layout
+# estimate's metrics (layout-metrics.xml), and of a device's report that
+# replaces them (an overlay document of the same shape, every source of kind
+# device-report). Internal: no namespace, not a published contract.
+
+default namespace = ""
+
+start = layout-metrics
+
+layout-metrics = element layout-metrics {
+  attribute version { "1" },
+  source*,
+  (device | inset | navigation-bar | keyboard | target)*
+}
+
+## how a value was got; every value names one
+source = element source {
+  attribute id { xsd:NCName },
+  attribute kind { "device-report" | "measured" | "guidance" | "emitted" | "estimate" },
+  attribute date { xsd:date }?,
+  ## for a device report: the client build and device model that measured it
+  attribute reported-by { text }?,
+  text
+}
+
+class-id = xsd:NCName
+orientation = "portrait" | "landscape"
+points = xsd:decimal { minInclusive = "0" }
+cited = attribute source { xsd:NCName }
+
+## a device class: its screen (or window) in points, portrait
+device = element device {
+  attribute class { class-id },
+  attribute name { text },
+  attribute width { points },
+  attribute height { points },
+  ## a resizable window, not a screen: one orientation, landscape
+  attribute window { "true" }?,
+  cited
+}
+
+inset = element inset {
+  attribute class { class-id }, attribute orientation { orientation },
+  attribute top { points }, attribute bottom { points }, cited
+}
+navigation-bar = element navigation-bar {
+  attribute class { class-id }, attribute orientation { orientation },
+  attribute height { points }, cited
+}
+keyboard = element keyboard {
+  attribute class { class-id }, attribute orientation { orientation },
+  attribute height { points }, cited
+}
+
+## a target: the classes it is estimated at, the orientation each must fit
+## by default, and its metrics by name
+target = element target {
+  attribute name { "uikit" | "swiftui" | "html" | "appkit" },
+  element class { attribute ref { class-id }, attribute fit { orientation } }*,
+  element metric { attribute name { xsd:NCName }, attribute value { points }, cited }*
+}

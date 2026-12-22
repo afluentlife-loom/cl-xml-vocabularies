@@ -3,9 +3,11 @@
 # primary tree or its FASL cache: the protective frame for PLAY work,
 # where breakage is the output and nothing lands without the gate.
 #
-#   tools/play-worktree.sh new  NAME [REF] [--plan P] [--owner O] [--note T]  # worktree on branch play/NAME
-#                                               #   (REF default HEAD); registers NAME active (THE REGISTER)
+#   tools/play-worktree.sh new  NAME [REF] [--plan P] [--owner O] [--note T] [--no-worker]  # worktree on branch
+#                                               #   play/NAME (REF default HEAD); registers NAME active (THE REGISTER);
+#                                               #   --no-worker: a batch's or a tool's worktree, kept out of the worker store
 #   tools/play-worktree.sh mark NAME active|harvested|infrastructure [--dependents A,B] [--note T] [--reason T]
+#   tools/play-worktree.sh report NAME          # the worker's `report' event, when its REPORT.md is written
 #   tools/play-worktree.sh register [-h]        # the register (and, with -h, its history's tail)
 #   tools/play-worktree.sh seed --into REF [--quiet-hours H] [--dry-run] [--infrastructure NAME NOTE]...
 #                                               #   rows for existing worktrees of a root that predates it
@@ -13,6 +15,9 @@
 #   tools/play-worktree.sh sbcl NAME [RUNTIME-OPTS] [ARGS...]  # pinned cold sbcl in it, PIN-asserted, leak-checked
 #                                               #   (leading runtime options, e.g. --dynamic-space-size 2048, go first)
 #   tools/play-worktree.sh gate NAME [KEYS...]  # full run-all there; KEYS go to run-all, e.g. :include-qt3 t
+#   tools/play-worktree.sh gate NAME --scoped [--base REV] [--also L1,L2] [KEYS...]  # only the labels
+#                                               #   REV..HEAD reaches (internal record of 2026-12-18; REV default play/NAME-base),
+#                                               #   and L1,L2 (red on the base, or named by the brief)
 #   tools/play-worktree.sh rm   NAME [--drop-branch] [--keep-state] [--force --reason T]  # stops its server first;
 #                                               #   prints what it deletes; refuses what THE REGISTER protects
 #   tools/play-worktree.sh ls                   # each worktree, its status and dependents; rows with no worktree
@@ -195,8 +200,12 @@ LINK_MIN=${PLAY_LINK_MIN:-200}
 CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/common-lisp
 
 die() { echo "play-worktree: $*" >&2; exit 2; }
-usage() { sed -n '5,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '5,29p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 
+# A WORKER'S LIFECYCLE (internal record of 2026-12-17 S6): new, mark harvested and gate write the
+# worker's events to the worker store (tools/worker-events.sh: best effort,
+# silent, WORKER_EVENTS=off for none).
+if [ -f "$(dirname "$0")/worker-events.sh" ]; then . "$(dirname "$0")/worker-events.sh"; else worker_event() { :; }; not_a_worker() { :; }; fi
 cmd=${1:-}; [ -n "$cmd" ] || usage; shift
 name=""
 case "$cmd" in ls|register|seed) ;; *) name=${1:-}; [ -n "$name" ] || usage; shift;; esac
@@ -458,13 +467,18 @@ case "$cmd" in
     # `git -C "$PRIMARY"` below would read it against the primary.
     # plan and owner for the register's row: --plan / --owner, else
     # PLAY_PLAN / PLAY_OWNER (else the session id, else user@host)
-    ref_arg=""; plan=${PLAY_PLAN:-}; note=""
+    # --no-worker (internal record of 2026-12-18 S3): a batch's worktree, a land shard's, a
+    # targeted re-gate's — not a worker, so the worker store never hears of
+    # it (tools/worker-events.sh, NOT WORKERS). Without it a name the list
+    # holds is taken off it: the name is a worker's again.
+    ref_arg=""; plan=${PLAY_PLAN:-}; note=""; noworker=no
     while [ $# -gt 0 ]; do
       case "$1" in
+        --no-worker) noworker=yes; shift;;
         --plan|--owner|--note) [ $# -ge 2 ] || die "new: $1 needs a value"
           case "$1" in --plan) plan=$2;; --owner) OWNER=$2;; --note) note=$2;; esac; shift 2;;
         -*) die "new: unknown option $1";;
-        *) [ -z "$ref_arg" ] || die "new NAME [REF] [--plan P] [--owner O] [--note TEXT]: one REF"
+        *) [ -z "$ref_arg" ] || die "new NAME [REF] [--plan P] [--owner O] [--note TEXT] [--no-worker]: one REF"
            ref_arg=$1; shift;;
       esac
     done
@@ -536,6 +550,13 @@ case "$cmd" in
     hc=$(hook_config)
     [ -z "$hc" ] || echo "  hooks: that line exports XDG_CONFIG_HOME=$hc (the shipped closure), so a commit's pre-commit checks run"
     echo "  registered active in $REG (owner $OWNER${plan:+, plan $plan}); when harvested: tools/play-worktree.sh mark $name harvested"
+    not_a_worker "$name" "$noworker"
+    if [ "$noworker" = yes ]; then
+      echo "  not a worker (--no-worker): the worker store hears nothing of $name"
+    else
+      echo "  when REPORT.md is written, run tools/play-worktree.sh report $name"
+    fi
+    worker_event "$name" launch "sha=$(git -C "$WT" rev-parse --short HEAD)" ${plan:+"plan=$plan"}
     ;;
   mark)
     st=${1:-}; [ $# -gt 0 ] && shift
@@ -572,7 +593,26 @@ case "$cmd" in
     reg_unlock
     deps=$(printf '%s' "$deps" | tr -d ' '); from=$(reg_field "$prev" 5)
     echo "$name: ${from:-unregistered} -> $st${deps:+ (dependents: $deps)} in $REG"
+    if [ "$st" = harvested ]; then worker_event "$name" harvest; fi
     ;;
+  report)
+    # A WORKER SAYS `report' (internal record of 2026-12-18 S2; internal record of 2026-12-17 Q2) when its REPORT.md
+    # is written — the brief's line: "when REPORT.md is written, run
+    # tools/play-worktree.sh report NAME". The full-gate guard (internal record of 2026-12-17
+    # S7) reads the WORKER's diff, so repo=, base= (the merge-base of its
+    # HEAD with WORKER_BASE, default main) and tip= are the worktree's,
+    # wherever this is run from — never the caller's checkout. KEY=VALUE
+    # arguments go with the event. Prints the machine's answer; exits 0
+    # when it took the event (or had: a duplicate), 1 otherwise (GUARDED
+    # names the gate it wants).
+    [ -d "$WT" ] || die "report: no worktree $WT"
+    rtip=$(git -C "$WT" rev-parse HEAD) || die "report: no HEAD in $WT"
+    rbase=$(git -C "$WT" merge-base HEAD "${WORKER_BASE:-main}") ||
+      die "report: no merge-base of HEAD in $WT with ${WORKER_BASE:-main}"
+    WORKER_EVENTS_BY=${WORKER_EVENTS_BY:-play-worktree.sh} \
+      worker_event "$name" report "repo=$WT" "base=$rbase" "tip=$rtip" "$@"
+    echo "${WORKER_SAID:-no event (WORKER_EVENTS=off, a --no-worker worktree, or no tools/worker-machine.lisp in WORKER_MACHINE_ROOT)}"
+    case "$WORKER_SAID" in "WORKER-MACHINE TAKEN "*|"WORKER-MACHINE DUPLICATE "*) exit 0;; *) exit 1;; esac;;
   seed)
     # THE SEED (internal record of 2026-12-08 S5): rows for the worktrees that exist, from git
     # worktree list (those directly under this root), for a play root that
@@ -662,7 +702,44 @@ case "$cmd" in
     ;;
   sbcl|gate)
     need_wt
+    # THE SCOPED GATE (internal record of 2026-12-18, David #60): `gate NAME --scoped [--base REV]'
+    # selects the labels the diff BASE..HEAD can reach (tools/gate-scope.lisp,
+    # rule data/gate-scope.sexp, both from THIS script's tree, so a tree from
+    # before the rule is judged by it), prints them with why, and gates them as
+    # run-all's targeted shard (internal record of 2026-12-15); FULL runs the full gate. BASE
+    # defaults to the branch play/NAME-base. The land shard is not in it: run
+    # tools/land-shard.sh as before.
+    scoped=""; scope_base=""; scope_also=""
+    if [ "$cmd" = gate ]; then
+      rest=""
+      while [ $# -gt 0 ]; do
+        case "$1" in
+          --scoped) scoped=yes; shift ;;
+          --base) [ $# -ge 2 ] || die "gate: --base needs a revision"; scope_base=$2; shift 2 ;;
+          --also) [ $# -ge 2 ] || die "gate: --also needs labels, comma-separated"; scope_also=$2; shift 2 ;;
+          *) rest="$rest $1"; shift ;;
+        esac
+      done
+      # $rest is word-split on purpose: run-all keys, as before
+      set -- $rest
+    fi
     reg=$(asd_registry "$WT")
+    if [ -n "$scoped" ]; then
+      here=$(cd "$(dirname "$0")/.." && pwd -P)
+      [ -n "$scope_base" ] || scope_base=$(git -C "$WT" rev-parse --verify -q "play/$name-base") \
+        || die "gate --scoped: no --base and no branch play/$name-base"
+      spec="$STATE/scope.spec"; rm -f "$spec"
+      CL_SOURCE_REGISTRY="$reg" sbcl --dynamic-space-size 4096 --non-interactive \
+        --eval '(asdf:load-system "cl-xml-vocabularies/test")' \
+        --eval "(load \"$here/tools/gate-scope.lisp\")" \
+        --eval "(gate-scope::main \"$(cd "$WT" && pwd -P)/\" \"$scope_base\" \"$spec\" :rule-file \"$here/data/gate-scope.sexp\" :also (list $(printf '%s' "$scope_also" | tr ',' '\n' | sed '/^$/d; s/.*/"&"/' | tr '\n' ' ')))" \
+        > "$STATE/scope.log" 2>&1 || die "gate --scoped: the selection failed (log $STATE/scope.log)"
+      grep -a -E '^SCOPE|^  [a-z]' "$STATE/scope.log"
+      [ -s "$spec" ] || die "gate --scoped: no selection written (log $STATE/scope.log)"
+      if [ "$(cat "$spec")" != FULL ]; then
+        set -- "$@" :shard "\"$(cat "$spec")\""
+      fi
+    fi
     WT_REAL=$(cd "$WT" && pwd -P)/
     marker="$STATE/marker"; touch "$marker"
     attr="$STATE/primary-systems"; rm -f "$attr"
@@ -714,6 +791,10 @@ case "$cmd" in
       # book it GREEN under HEAD. Its own entries, linked inputs excluded.
       dirty0=$(own_porcelain "$STATE/porcelain.t0")
       t0=$(date +%s)
+      case " $* " in *" :include-qt3 t "*) wfull=yes;; *) wfull=no;; esac
+      # a scoped gate is never a full one, whatever labels it ran (internal record of 2026-12-18)
+      [ -n "$scoped" ] && wfull=no
+      worker_event "$name" gate.run "sha=$(git -C "$WT" rev-parse --short "$head0")" "full=$wfull" pinned=yes ${scoped:+scoped=yes}
       CL_SOURCE_REGISTRY="$reg" /usr/bin/time $TIME_VERBOSE sbcl --dynamic-space-size 3072 --non-interactive \
         --eval "$pin" \
         --eval '(load "tools/verify-everything.lisp")' \
@@ -742,6 +823,10 @@ case "$cmd" in
       echo "log: $log"
       [ -f "$results" ] && echo "results: $results"
       ledger=${PLAY_LEDGER:-$HOME/play/gate-ledger.tsv}
+      # A SCOPED gate books to a ledger of its own (internal record of 2026-12-18): tools/land.sh
+      # lands on a GREEN row with qt3=yes, and a scoped run that ran the QT3
+      # labels would read as a full gate there.
+      [ -n "$scoped" ] && ledger=${PLAY_SCOPED_LEDGER:-$HOME/play/gate-ledger-scoped.tsv}
       [ -f "$ledger" ] || printf 'date\thost\tchip\tsbcl\tname\tsha\twall_s\tpeak_rss_mb\thost_mem_gb\tconcurrent_gates\tpass\tfail\tskip\tstatus\tdeps_escapes\tqt3\tpeak_dynamic_mb\tlower_limit_causes\tlower_limit_cases\tdeps_escaped\tbooked\n' > "$ledger"
       # qt3 (column 16, appended so every earlier index holds): did THIS run
       # reach the QT3 suites — read from this run's log as its row is
@@ -749,6 +834,8 @@ case "$cmd" in
       # carries it (tools/land.sh refuses a row without qt3=yes; the gap
       # found by the literate session's review, 2026-10-04)
       qt3=no; LC_ALL=C grep -a -q 'qt3-implemented' "$log" && qt3=yes
+      # a scoped gate's row never says it reached QT3: it is no full gate (internal record of 2026-12-18)
+      [ -n "$scoped" ] && qt3=no
       # peak_dynamic_mb (column 17, appended for the same reason): run-all's
       # `  PEAK: dynamic N MB of H MB (P%)' line, N (afl-fd FD2, 2026-10-16;
       # its shape is pinned by test/gate-results-tests.lisp, which runs this
@@ -781,6 +868,11 @@ case "$cmd" in
         "$(sed -n 's/^DEPS \([0-9]*\) system.*/\1/p' "$log" | tail -1)" "$qt3" "$peak_dynamic_mb" \
         "$lower_limit_causes" "$lower_limit_cases" "$deps_escaped" "$(ledger_booked "$log")" >> "$ledger"
       echo "ledger: $ledger"
+      # the verdict, as the row books it (a MOVED or DIRTY tree is not GREEN);
+      # full= is whether THIS run reached QT3, as the row's qt3 column says
+      wst=$(printf '%s\n' "$counts" | cut -f4)
+      if [ "$wst" = GREEN ]; then wev=gate.green; else wev=gate.red; fi
+      worker_event "$name" "$wev" "sha=$(git -C "$WT" rev-parse --short "$head0")" "full=$qt3" pinned=yes "status=$wst" ${scoped:+scoped=yes}
     else
       # SBCL takes its RUNTIME options before any Lisp option, so the leading
       # ones in ARGS are peeled off and put first. Passed through as they

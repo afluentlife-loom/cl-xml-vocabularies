@@ -294,16 +294,19 @@
   :quotes ("For xs:decimal values the number of digits of precision
             returned by the numeric operators is · implementation-defined ·")
   :options (:bounded-digits :unbounded)
-  :ours :unbounded
-  :entails ((:code-unowed "FOCA0006")
+  :ours :bounded-digits
+  :entails ((:code-owed "FOCA0006")
             (:evaluates "string(xs:decimal('1.00000000000000000000000000001'))"
                         "1.00000000000000000000000000001"))
-  :implemented-by cl-xml-vocabularies/xnum:make-xpath-decimal
+  :implemented-by cl-xml-vocabularies/xnum:check-numeral-digits
   :notes
-  "xs:decimal is a CL rational with a scale, so there is no digit limit
-   to exceed. The 29-significant-digit round trip in the entailment is
-   the cheapest observable that separates :UNBOUNDED from XSD's
-   minimally-conforming 18.")
+  "xs:decimal is a CL rational with a scale, bounded since 2026-12-15 by
+   the numeric digit cap (XNUM:*NUMERIC-DIGIT-LIMIT*, 100,000 digits in
+   the integer part and in the fraction, raisable by the host). Until then
+   :UNBOUNDED, and the cap was added because an unbounded numeral is read
+   in quadratic time. The 29-significant-digit round trip in the
+   entailment still separates this bound from XSD's minimally-conforming
+   18.")
 
 (define-spec-rule :fo30-D-decimal-rounding-or-error
   :spec :fo30
@@ -313,15 +316,17 @@
            "The choice of rounding algorithm and the choice between
             rounding and error behavior and is · implementation-defined ·")
   :options (:round :raise-foca0006)
-  :ours :neither-arises
-  :entails ((:code-unowed "FOCA0006"))
-  :implemented-by cl-xml-vocabularies/xnum:make-xpath-decimal
+  :ours :raise-foca0006
+  :entails ((:code-owed "FOCA0006"))
+  :implemented-by cl-xml-vocabularies/xnum:check-numeral-digits
   :notes
-  "A THIRD ANSWER TO A TWO-WAY CHOICE, and it is honest rather than
-   evasive: both options are conditioned on a value that 'cannot be
-   represented accurately with the number of decimal digits available',
-   and :UNBOUNDED above means no such value exists. The antecedent is
-   empty, so neither branch is ever taken.
+  "RAISE, since the numeric digit cap (2026-12-15): a string whose
+   fraction has more digits than XNUM:*NUMERIC-DIGIT-LIMIT* is refused
+   with FOCA0006 before it is read. Rounding it instead would still read
+   every digit, which is the cost the cap exists to refuse. Until then
+   this entry answered :NEITHER-ARISES — both options are conditioned on
+   a value that 'cannot be represented accurately with the number of
+   decimal digits available', and an unbounded precision had none.
 
    Note this entails the same obligation as
    :FO30-D-DECIMAL-PRECISION. Two independent choices discharging one
@@ -342,13 +347,16 @@
             · implementation-defined · limits on numeric values) a
             dynamic error is raised")
   :options (:has-limit :no-limit)
-  :ours :no-limit
-  :entails ((:code-unowed "FOCA0001")
+  :ours :has-limit
+  :entails ((:code-owed "FOCA0001")
             (:evaluates "string(xs:decimal(xs:double('1e30')))"
                         "1000000000000000019884624838656"))
-  :implemented-by float-to-exact-decimal
+  :implemented-by cl-xml-vocabularies/xnum:check-numeral-digits
   :notes
-  "SaxonC answers FOCA0002 rather than FOCA0001 for
+  "The limit is the numeric digit cap (XNUM:*NUMERIC-DIGIT-LIMIT*,
+   100,000 integer digits by default, since 2026-12-15): a string past it
+   is FOCA0001 at the cast door. No finite xs:double reaches it (the
+   largest has 309 integer digits). SaxonC answers FOCA0002 rather than FOCA0001 for
    `xs:decimal(xs:double('1e400'))`, because 1e400 is already INF as a
    double and never reaches the magnitude test — which is how this was
    established without a limit to compare against.")
@@ -361,13 +369,16 @@
             · implementation-defined · limits on numeric values) a
             dynamic error is raised")
   :options (:has-limit :no-limit)
-  :ours :no-limit
-  :entails ((:code-unowed "FOCA0003")
+  :ours :has-limit
+  :entails ((:code-owed "FOCA0003")
             (:evaluates "string(xs:integer(xs:double('1e30')))"
                         "1000000000000000019884624838656"))
-  :implemented-by numeric-cast-to-integer
+  :implemented-by refuse-cast-past-digit-limit
   :notes
-  "xs:integer is a CL bignum. The entailed value is the double's EXACT
+  "xs:integer is a CL bignum, limited since 2026-12-15 by the numeric
+   digit cap (XNUM:*NUMERIC-DIGIT-LIMIT*, 100,000 digits by default): a
+   numeral past it cast to the integer family is FOCA0003
+   (REFUSE-CAST-PAST-DIGIT-LIMIT). The entailed value is the double's EXACT
    expansion (David, 2026-10-28, internal record of 2026-10-28; the shortest round-trip
    representative 10^30 until then) — which integer is F&O §19.1.2.4's @separate-silence separate
    question, not this choice, and the two are kept apart deliberately:
@@ -382,14 +393,18 @@
             integer value")
   :options (:offer-modulo-mechanism :no-mechanism)
   :ours :no-mechanism
-  :entails ((:evaluates "string(xs:integer('9999999999999999999999') + 1)"
+  :entails ((:code-owed "FOAR0002")
+            (:evaluates "string(xs:integer('9999999999999999999999') + 1)"
                         "10000000000000000000000"))
-  :implemented-by xpath-add
+  :implemented-by cl-xml-vocabularies/xnum:within-digit-limit
   :notes
   "The sentence is conditioned on 'implementations that support limited-
-   precision integer operations'. This one does not, so there is no
-   choice for a user to be offered — the entailment demonstrates it by
-   carrying past 10^22 rather than wrapping or erroring.")
+   precision integer operations'. Since 2026-12-15 this one does — at
+   XNUM:*NUMERIC-DIGIT-LIMIT* digits, 100,000 by default — and it takes
+   the option the same paragraph gives first, `They may choose to always
+   raise a dynamic error [err:FOAR0002]', offering no modulo mechanism.
+   The entailment shows that the limit is far away: an addition carries
+   past 10^22 rather than wrapping or erroring.")
 
 (define-spec-rule :fo30-D-ieee-exceptions-return-nan
   :spec :fo30
@@ -1532,20 +1547,25 @@
   :quotes ("Limits on the value space of primitive datatypes, where not
              fixed by")
   :options (:has-limits :no-limits)
-  :ours :no-limits
-  :entails ((:evaluates "string(xs:integer('123456789012345678901234567890') + 1)"
+  :ours :has-limits
+  :entails ((:code-owed "FOAR0002")
+            (:evaluates "string(xs:integer('123456789012345678901234567890') + 1)"
                         "123456789012345678901234567891")
             ;; The decimal half of the same choice: 29 significant
             ;; digits survive, which separates an unbounded rational
             ;; from XSD's minimally-conforming 18.
             (:evaluates "string(xs:decimal('1.00000000000000000000000000001'))"
                         "1.00000000000000000000000000001"))
-  :implemented-by cl-xml-vocabularies/xnum:make-xpath-decimal
+  :implemented-by cl-xml-vocabularies/xnum:within-digit-limit
   :notes
   "The XSLT restatement of F&O appendix D entries 47 and 48, and it
-   entails the same obligation from the other side: xs:integer is a CL
-   bignum and xs:decimal an unbounded rational, so there is no limit to
-   exceed and FOAR0002 (overflow/underflow) is unowed.
+   entails the same obligation from the other side. Since 2026-12-15
+   xs:integer and xs:decimal are limited by the numeric digit cap
+   (XNUM:*NUMERIC-DIGIT-LIMIT*, 100,000 digits by default, the host's to
+   raise): an arithmetic result past it is FOAR0002, a cast past it
+   FOCA0001 / FOCA0003 / FOCA0006. Until then this entry was :NO-LIMITS,
+   with no limit to exceed. The entailments show how far away the limit
+   is.
 
    TWO RULES, TWO SPECS, ONE OBLIGATION — which is a consistency check
    rather than duplication, exactly as :FO30-D-DECIMAL-ROUNDING-OR-ERROR

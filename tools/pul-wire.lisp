@@ -463,7 +463,7 @@
                  for uri = (and (equal (jget p "kind") "put") (jget p "value"))
                  always (or (null uri)
                             (eql 0 (search value uri))
-                            (eql 0 (search (concatenate 'string "file://" value) uri)))))))
+                            (eql 0 (search (cl-xml-vocabularies/fn::path-to-file-uri value) uri)))))))
 
 (defun fault-message (condition)
   "CONDITION's message when it names no error code (the eight characters

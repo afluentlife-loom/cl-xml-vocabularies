@@ -1116,7 +1116,7 @@
                   (%static-items-necessarily-disjoint-p
                    (st-item-type inferred) (st-item-type required)))))))))
 
-(defun static-type-necessarily-fails-p (ir required-type)
+(defun static-type-necessarily-fails-p (ir required-type &optional required-parse)
   "Would conversion of IR's value to REQUIRED-TYPE — a SequenceType
    string, parsed by the engine's own grammar — fail for EVERY value IR
    can produce? This is XPath 3.1 §4.1's MAY clause (an error the
@@ -1140,12 +1140,16 @@
    (XSLT30TS accumulator-038: `$value, name(.)` under xs:integer*), as
    does a guaranteed count above the allowed maximum; and a conditional
    whose both branches fail. Returns (values FAILS-P INFERRED), INFERRED
-   the whole expression's static type for the diagnostic."
+   the whole expression's static type for the diagnostic.
+
+   REQUIRED-PARSE, when the host has REQUIRED-TYPE's parse already (an
+   XSLT as= declaration's, internal record of 2026-12-16), is read in place of parsing the
+   string again (FN-SEQ-TYPE-IR's PARSED)."
   (multiple-value-bind (ir namespaces) (%static-unstamped ir)
     (let* ((*static-in-scope-namespaces*
              (or namespaces *static-in-scope-namespaces*))
            (required (and (stringp required-type)
-                          (ignore-errors (fn-seq-type-ir required-type))))
+                          (ignore-errors (fn-seq-type-ir required-type required-parse))))
            (inferred (static-type-of ir)))
       (values
        (and required
@@ -1164,8 +1168,8 @@
                            (let ((rmax (nth-value 1 (%static-occ-bounds (st-occ required)))))
                              (and (not (eq rmax :inf)) (> guaranteed rmax))))))
                 (and (consp ir) (eq (first ir) :if)
-                     (static-type-necessarily-fails-p (third ir) required-type)
-                     (static-type-necessarily-fails-p (fourth ir) required-type)
+                     (static-type-necessarily-fails-p (third ir) required-type required-parse)
+                     (static-type-necessarily-fails-p (fourth ir) required-type required-parse)
                      t)))
        inferred))))
 

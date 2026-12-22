@@ -245,7 +245,14 @@ without the lease. Then one question is asked under it: is main still the
 commit this was built on? If yes, main moves to exactly the commit that was
 gated; if not, nothing moves. The lease is held for under a second. The landing
 also requires a logged green run that included the QT3 suites, because a run
-without them once passed silently.
+without them once passed silently. That run may be of an earlier commit of the
+same branch when everything changed since is invisible to the blocking gate:
+a Lisp comment reworded, or one of the few files that only the checks at
+landing read. Each such file is named, and the checks at landing still run on
+the commit that lands. Most documentation is not on that list, because
+blocking suites read it; a fix to it is re-gated by only the suites that read
+the files it changes, taken from a checked map of which suites read which
+files, and the whole gate runs only for a file the map does not cover.
 
 ## 10. Parallel machines, written briefs, gated merges
 
@@ -290,7 +297,13 @@ far. Each one carries forward the rules the last ones learned.
   whose state holds a repository with worktrees elsewhere, unless forced with a
   written reason; `--keep-state` removes only the worktree. The remote hosts
   keep the same register beside their worktrees (`tools/remote-gate.sh`'s
-  header gives their layout).
+  header gives their layout). There, a finished gate retires itself:
+  `tools/remote-gate.sh wait` fetches its log, results and ledger row, then
+  marks it harvested and removes its worktree, keeping its state (`--keep`
+  keeps the worktree for a probe). `retire` does the same for one gate and
+  `prune` for the leftovers (a dry run unless `--apply`). All three refuse,
+  removing nothing, a gate that is still running, dirty, unregistered, or
+  whose results were not fetched.
 
 ## 11. Decisions recorded in the person's own words
 

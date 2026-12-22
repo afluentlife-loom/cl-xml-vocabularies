@@ -9,7 +9,7 @@ Each rule says whether a check enforces it (CHECKABLE, naming the check) or a pe
 
 ## Scope
 
-A **published page** is one `tools/audience-lint.pl` counts: a tracked `.md`, `.html` or `.xhtml`
+A **published page** is one `tools/audience-lint-scan.lisp` counts: a tracked `.md`, `.html` or `.xhtml`
 file that `tools/public-snapshot.sh` does not leave out (its `NOT_PUBLISHED` list), less test
 fixtures. A **generated page** is one a tool writes from data. The standard was adopted on
 2026-12-08.

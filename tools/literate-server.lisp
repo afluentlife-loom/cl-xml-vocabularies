@@ -49,6 +49,11 @@
 ;;;;   (asdf:load-system "cl-xml-vocabularies/literate-server")
 ;;;;   (literate-server:start)            ; http://127.0.0.1:5074/
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:literate-server
   (:use #:cl)
   (:local-nicknames (#:sp #:cl-xml-vocabularies/source-parse)
@@ -792,16 +797,20 @@
       row)))
 
 (defun sha256 (path)
-  "PATH's SHA-256, lower-case hex (shasum, as the corpus cache digests)."
-  (subseq (uiop:run-program (list "shasum" "-a" "256" (namestring path)) :output :string) 0 64))
+  "PATH's SHA-256, lower-case hex (shasum's digest, as the corpus cache
+   digests; computed in Lisp since internal record of 2026-12-15, HARNESS-OS:FILE-SHA256)."
+  (harness-os:file-sha256 path))
 
 (defun writable-p (path)
-  (zerop (nth-value 2 (uiop:run-program (list "test" "-w" (namestring path)) :ignore-error-status t))))
+  "test -w PATH, in Lisp (HARNESS-OS, internal record of 2026-12-15)."
+  (harness-os:writable-p path))
 
 (defun make-writable (path)
   "Give PATH (a file, or a directory and everything under it) its owner's
-   write permission back: only to remove or deliberately plant a cache entry."
-  (uiop:run-program (list "chmod" "-R" "u+w" (namestring path)) :ignore-error-status t))
+   write permission back: only to remove or deliberately plant a cache entry.
+   chmod -R u+w, in Lisp (HARNESS-OS, internal record of 2026-12-15); a failure ignored, as it
+   was."
+  (ignore-errors (harness-os:set-tree-writable path t)))
 
 (defun spec-manifest (&key (path (merge-pathnames "data/spec-cache.sexp" (here))))
   "PATH's rows (data/spec-cache.sexp's by default), each a plist :KEY :FILE
@@ -858,7 +867,7 @@
            (push (list (getf row :file) "specs/ copy's digest is not the manifest's") refused))
           (t (ensure-directories-exist copy)
              (uiop:copy-file seed copy)
-             (uiop:run-program (list "chmod" "-R" "a-w" (namestring dir)))
+             (harness-os:set-tree-writable dir nil)
              (push row filled)))))
     (values (nreverse filled) (nreverse refused))))
 
@@ -888,7 +897,7 @@
         (error "literate-server: ~a's digest is not its row's ~a" staged (getf row :sha256)))
       (ensure-directories-exist copy)
       (uiop:copy-file staged copy)
-      (uiop:run-program (list "chmod" "-R" "a-w" (namestring dir))))
+      (harness-os:set-tree-writable dir nil))
     copy))
 
 (defun same-host-p (url location)

@@ -32,6 +32,11 @@
 ;;;;
 ;;;; RUN returns (values PASS FAIL SKIP).
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "../tools/load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:ccl-smoke-tests
   (:use #:cl)
   (:export #:run))
@@ -336,12 +341,14 @@
                                (namestring (merge-pathnames "fasl/" directory))))
          (started (get-internal-real-time))
          (process (uiop:launch-program
-                   (list "/usr/bin/env"
-                         (format nil "CL_SOURCE_REGISTRY=~a" registry)
-                         (format nil "ASDF_OUTPUT_TRANSLATIONS=~a" translations)
-                         (format nil "CCL_SMOKE_ROOT=~a" root)
-                         (format nil "CCL_SMOKE_DIRECTORIES=~{~a~^~%~}" dirs)
-                         ccl "-n" "-b" "-l" (namestring (merge-pathnames "test/ccl-smoke-child.lisp" root)))
+                   (list ccl "-n" "-b" "-l" (namestring (merge-pathnames "test/ccl-smoke-child.lisp" root)))
+                   ;; the child's variables put in its environment here, not
+                   ;; by env(1) (internal record of 2026-12-15)
+                   :environment (harness-os:environment-with
+                                 (list (format nil "CL_SOURCE_REGISTRY=~a" registry)
+                                       (format nil "ASDF_OUTPUT_TRANSLATIONS=~a" translations)
+                                       (format nil "CCL_SMOKE_ROOT=~a" root)
+                                       (format nil "CCL_SMOKE_DIRECTORIES=~{~a~^~%~}" dirs)))
                    :input nil :output log :error-output :output :if-output-exists :supersede)))
     (loop while (and (uiop:process-alive-p process)
                      (< (- (get-internal-real-time) started) (* *child-seconds* internal-time-units-per-second)))

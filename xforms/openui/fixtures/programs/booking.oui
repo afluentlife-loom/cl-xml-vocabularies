@@ -1,0 +1,7 @@
+root = Card([CardHeader("Booking"), nameField, nightsField, totalOut, totalNote, notesField, oneNight])
+nameField = FormControl("Name", Input("name", "Your name", "text", {required: true}, $name))
+nightsField = FormControl("Nights", Input("nights", null, "number", null, $nights))
+totalOut = TextContent($total)
+totalNote = TextContent("Total: " + $total)
+notesField = FormControl("Notes for a long stay", TextArea("notes", null, 4, null, $notes))
+oneNight = Button("One night", @Set($nights, 1), "secondary")

@@ -240,10 +240,15 @@
 ;;; ---------------------------------------------------------------
 
 (defun sa-seq-type (as-string)
-  "AS-STRING (an `as' attribute, canonicalised) as the engine's
-   sequence-type IR, or NIL when absent or unparsed."
-  (and (stringp as-string) (plusp (length as-string))
-       (ignore-errors (xeval::fn-seq-type-ir as-string))))
+  "AS-STRING (an `as' attribute, canonicalised — or the declaration's
+   AS-PLAN, which a run-time door may hold in its place since internal record of 2026-12-16) as
+   the engine's sequence-type IR, or NIL when absent or unparsed. A plan's
+   reading is made from its own parse, not by parsing its text again."
+  (cond ((typep as-string 'as-plan)
+         (ignore-errors (xeval::fn-seq-type-ir (as-plan-text as-string)
+                                               (as-plan-sequence-type as-string))))
+        ((and (stringp as-string) (plusp (length as-string)))
+         (ignore-errors (xeval::fn-seq-type-ir as-string)))))
 
 (defun sa-type-usage (as-string)
   "XSLT 3.0 §19.8.4's type-determined usage of a declared type; an
@@ -316,10 +321,12 @@
    type-determined usage of the with-param's own `as', else the target
    parameter's (PARAM-TYPES: name → as), else item()*."
   (loop for wp in with-params
-        collect (destructuring-bind (name source &optional tunnel as) wp
+        collect (destructuring-bind (name source &optional tunnel as as-plan) wp
                   (declare (ignore tunnel))
+                  ;; the with-param's plan when it has one (internal record of 2026-12-16), so its
+                  ;; type is read from the parse it holds
                   (sa-source-operand
-                   source (sa-type-usage (or as (cdr (assoc name param-types))))))))
+                   source (sa-type-usage (or as-plan as (cdr (assoc name param-types))))))))
 
 (defun sa-sort-operands (sorts &key (posture :grounded)
                                     (type xeval::*stream-context-type*)

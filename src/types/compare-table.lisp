@@ -125,13 +125,14 @@
            ((:string :anyURI :untypedAtomic) :string)
            (t partner))))))
 
-(defun b2-defined-p (op-class family-a family-b &optional version)
-  "T iff B.2 defines OP-CLASS (:eq or :ord) between FAMILY-A and
-   FAMILY-B. The families must already be EFFECTIVE (untypedAtomic
-   resolved) — this function reads the table and nothing else. VERSION
-   :4.0 also reads +B2-40-ADDITIONS+ (an ORDER row is an eq row too, as
-   +B2-ORD+ ⊆ +B2-EQ+ holds for the 3.1 tables); any other VERSION, and
-   the default, is the 3.1 table alone (afl-fl C5, 2026-10-12)."
+(defun %b2-defined-p-by-search (op-class family-a family-b version)
+  "B2-DEFINED-P's answer read off the tables by search: the DEFINITION.
+   B2-DEFINED-P reads the matrix %B2-MATRIX builds from this function,
+   and falls back to it for a family outside +B2-FAMILIES+, so the two
+   cannot disagree. Called per comparison before 2026-12-15, it was
+   6.8% of the CPU of a QT3 slice (two conses and up to four MEMBER
+   :TEST EQUAL scans per pair): a fact about two families and a
+   language version, re-derived for every pair of values."
   (flet ((in (table)
            (or (member (list family-a family-b) table :test #'equal)
                (member (list family-b family-a) table :test #'equal))))
@@ -143,6 +144,77 @@
                         (and (eq op-class :eq)
                              (in (cdr (assoc :eq +b2-40-additions+)))))))
            t))))
+
+(defvar *b2-matrix* nil
+  "B2-DEFINED-P's answers for every (class, version, family, family) over
+   +B2-FAMILIES+, built once by %BUILD-B2-MATRIX: a SIMPLE-VECTOR of the
+   four tables it was built from and the bits. %B2-MATRIX rebuilds it
+   when any of those tables is no longer the object it was built from (a
+   reload of this file), so it can never answer from a stale table.")
+
+(declaim (inline %b2-matrix-index %b2-matrix))
+
+(defun %b2-matrix-index (class-bit v4 ia ib n)
+  "The bit for (CLASS-BIT 0 eq / 1 ord, V4 true under 4.0, family index
+   IA, family index IB) in a matrix over N families. Inline (declaimed
+   above): it is on every general comparison."
+  (declare (type (integer 0 1) class-bit) (type (integer 0 1024) ia ib n))
+  (+ (* (+ (* 2 class-bit) (if v4 1 0)) n n) (* ia n) ib))
+
+(defun %build-b2-matrix ()
+  "The matrix *B2-MATRIX* holds, every bit asked of %B2-DEFINED-P-BY-SEARCH:
+   plane 0 eq 3.1, 1 eq 4.0, 2 ord 3.1, 3 ord 4.0. Slot 5 is the family
+   count, so a reader never walks +B2-FAMILIES+ for it."
+  (let* ((n (length +b2-families+))
+         (bits (make-array (* 4 n n) :element-type 'bit :initial-element 0)))
+    (dotimes (i (length bits))
+      (multiple-value-bind (plane cell) (floor i (* n n))
+        (multiple-value-bind (ia ib) (floor cell n)
+          (when (%b2-defined-p-by-search (if (< plane 2) :eq :ord)
+                                         (nth ia +b2-families+) (nth ib +b2-families+)
+                                         (and (oddp plane) :4.0))
+            (setf (sbit bits i) 1)))))
+    (vector +b2-eq+ +b2-ord+ +b2-40-additions+ +b2-families+ bits n)))
+
+(defun %b2-matrix ()
+  "*B2-MATRIX* (tables, bits in slot 4, family count in slot 5), built on
+   first use and again whenever a table it was built from has been
+   replaced. Inline (declaimed above)."
+  (let ((m *b2-matrix*))
+    (if (and m (eq (svref m 0) +b2-eq+) (eq (svref m 1) +b2-ord+)
+             (eq (svref m 2) +b2-40-additions+) (eq (svref m 3) +b2-families+))
+        m
+        (setf *b2-matrix* (%build-b2-matrix)))))
+
+(defun b2-defined-p (op-class family-a family-b &optional version)
+  "T iff B.2 defines OP-CLASS (:eq or :ord) between FAMILY-A and
+   FAMILY-B. The families must already be EFFECTIVE (untypedAtomic
+   resolved) — this function reads the table and nothing else. VERSION
+   :4.0 also reads +B2-40-ADDITIONS+ (an ORDER row is an eq row too, as
+   +B2-ORD+ ⊆ +B2-EQ+ holds for the 3.1 tables); any other VERSION, and
+   the default, is the 3.1 table alone (afl-fl C5, 2026-10-12).
+
+   The answer is a fact about two families and a version, not about the
+   values compared, so it is read from a matrix built once from the
+   tables (%B2-MATRIX) by their definition, %B2-DEFINED-P-BY-SEARCH; a
+   family outside +B2-FAMILIES+ is asked of the definition directly."
+  ;; The family index by an open-coded EQ walk of the list the matrix was
+  ;; built over (POSITION with :TEST is a generic call, and on the
+  ;; commonest pair, numeric against numeric, it cost more than the old
+  ;; search's first-row hit: perf-ratchet xslt-vars +3.1% in instructions).
+  (let ((class-bit (ecase op-class (:eq 0) (:ord 1))))
+    (when (and family-a family-b)
+      (let* ((m (%b2-matrix))
+             (families (svref m 3))
+             (ia (loop for f in families for i of-type fixnum from 0
+                       when (eq f family-a) return i))
+             (ib (loop for f in families for i of-type fixnum from 0
+                       when (eq f family-b) return i)))
+        (if (and ia ib)
+            (= 1 (sbit (the simple-bit-vector (svref m 4))
+                       (%b2-matrix-index class-bit (eq version :4.0) ia ib
+                                         (the (integer 0 1024) (svref m 5)))))
+            (%b2-defined-p-by-search op-class family-a family-b version))))))
 
 (defun b2-op-class (op)
   "The B.2 row class of a comparison operator keyword."

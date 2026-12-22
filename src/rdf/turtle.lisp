@@ -1158,27 +1158,43 @@
                                 (tl-error (turtle-parser-lexer p) "~A" (rdf-error-message e)))))))
       (t (plain-literal lex)))))
 
+(defvar *turtle-nesting* 0
+  "How many blank-node property lists and collections enclose the one being
+   read: the reader descends once a level, so the nesting is held to the
+   parse doors' depth limit (NAV:*DOCUMENT-DEPTH-LIMIT*, err:XPDY0130,
+   internal record of 2026-12-15) before the descent can run out of stack.")
+
+(defmacro with-turtle-nesting (&body body)
+  "BODY one level deeper in *TURTLE-NESTING*, refused past the depth limit."
+  `(let ((*turtle-nesting* (1+ *turtle-nesting*)))
+     (nav:refuse-past-document-depth *turtle-nesting* "a blank-node property list or collection")
+     ,@body))
+
 (defun tp-parse-anon-bnode (p)
   "[ predicate-object-list? ] — produces a fresh bnode. The
-   bnode also acts as subject for the inner predicate-object-list."
+   bnode also acts as subject for the inner predicate-object-list. Nested
+   at most the depth limit deep (WITH-TURTLE-NESTING)."
   (tp-expect p :anon-open)
-  (let ((b (new-blank-node "anon")))
-    ;; Empty form [ ]?
-    (let ((tok (tp-peek-token p)))
-      (cond
-        ((eq (car tok) :anon-close)
-         (tp-consume-token p))
-        (t
-         (tp-parse-predicate-object-list p b)
-         (tp-expect p :anon-close))))
-    b))
+  (with-turtle-nesting
+    (let ((b (new-blank-node "anon")))
+      ;; Empty form [ ]?
+      (let ((tok (tp-peek-token p)))
+        (cond
+          ((eq (car tok) :anon-close)
+           (tp-consume-token p))
+          (t
+           (tp-parse-predicate-object-list p b)
+           (tp-expect p :anon-close))))
+      b)))
 
 (defun tp-parse-collection (p)
-  "( a b c ) → linked list of rdf:first / rdf:rest / rdf:nil."
+  "( a b c ) → linked list of rdf:first / rdf:rest / rdf:nil. Nested at most
+   the depth limit deep (WITH-TURTLE-NESTING)."
   (tp-expect p :coll-open)
   (let ((items nil))
-    (loop until (eq (car (tp-peek-token p)) :coll-close)
-          do (push (tp-parse-object p) items))
+    (with-turtle-nesting
+      (loop until (eq (car (tp-peek-token p)) :coll-close)
+            do (push (tp-parse-object p) items)))
     (tp-expect p :coll-close)
     (let ((nil-iri (concatenate 'string +rdf-namespace+ "nil"))
           (first-iri (concatenate 'string +rdf-namespace+ "first"))
@@ -1338,7 +1354,8 @@
                   :lexer (make-turtle-lexer :buffer buffer)
                   :base-iri base-iri
                   :graph (make-graph nil))))
-    (tp-parse-document parser)
+    ;; a descent that runs out of stack is an ERROR, XPDY0130 (internal record of 2026-12-15)
+    (nav:call-converting-stack-exhaustion (lambda () (tp-parse-document parser)))
     (tp-graph parser)))
 
 (defun read-turtle-from-string (str &key base-iri)
@@ -1363,7 +1380,9 @@
                   :graph default
                   :default default
                   :trig t)))
-    (tp-parse-document parser)
+    ;; a descent that runs out of stack is an ERROR, XPDY0130, as at
+    ;; READ-TURTLE (internal record of 2026-12-15, internal record of 2026-12-17)
+    (nav:call-converting-stack-exhaustion (lambda () (tp-parse-document parser)))
     (make-dataset :default-graph default :named-graphs (tp-named parser))))
 
 ;;; ===================================================================

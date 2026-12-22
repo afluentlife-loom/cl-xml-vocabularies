@@ -24,6 +24,12 @@
   (unless (find-package "PORT-CITATIONS")
     (load (merge-pathnames "tools/port-citations.lisp" (asdf:system-source-directory :cl-xml-vocabularies)))))
 
+;; HARNESS-OS (internal record of 2026-12-15): rm -rf of a scratch repository, read-only git
+;; objects too, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "../tools/load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:port-citations-tests
   (:use #:cl)
   (:local-nicknames (#:pc #:port-citations))
@@ -141,7 +147,7 @@
              (git "init" "-q")
              (git "add" "-A")
              (funcall function (truename root)))
-        (uiop:delete-directory-tree root :validate t :if-does-not-exist :ignore)))))
+        (harness-os:delete-tree root)))))
 
 (defun line-problems (judgements)
   "How JUDGEMENTS differ from +LINES+, a string a line."

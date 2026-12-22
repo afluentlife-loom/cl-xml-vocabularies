@@ -83,7 +83,7 @@
 (defun made-verdict (entry text)
   "(values OK MESSAGE): ENTRY's page TEXT says `<!-- made: generated -->' in
    its first lines (decision of 2026-12-08, internal record of 2026-12-08): its writer emits the marker
-   that tools/audience-lint.pl's check requires of every published page."
+   that tools/audience-lint-scan.lisp's check requires of every published page."
   (if (search "<!-- made: generated -->" text :end2 (min 2000 (length text)))
       (values t (format nil "~a says made: generated" (getf entry :page)))
       (values nil (format nil "~a has no `made: generated' marker in its first lines: ~a must emit it"

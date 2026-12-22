@@ -833,6 +833,14 @@ A boot change — CLAUDE.md, MEMORY.md, the hooks, the skills listed at boot —
           (and slug (probe-file (merge-pathnames (format nil ".claude/projects/~a/memory/" slug)
                                                  (user-homedir-pathname))))))))
 
+(defun memory-derived-p (relative)
+  "True when RELATIVE, a path under the view (internal record docs/view/), names a
+   memory-derived page: topics.md or a group page under topics/. They are
+   generated where the memory is and never committed, so nothing that judges
+   the tree reads them (VIEW-FILES, LINT's tree kinds; internal record of 2026-12-19 S2)."
+  (let ((r (namestring relative)))
+    (or (string= r "topics.md") (eql 0 (search "topics/" r)))))
+
 (defun lint (&key root memory view (settings (merge-pathnames ".claude/settings.json" (uiop:ensure-directory-pathname root)))
                   aim-root)
   "The view's findings, (KIND SUBJECT DETAIL) each (see the file header),
@@ -854,7 +862,10 @@ A boot change — CLAUDE.md, MEMORY.md, the hooks, the skills listed at boot —
         (dolist (p (bad-prefixes (format nil "~{~a~%~}" (getf i :usage)) known))
           (finding :bad-prefix (or (getf i :file) (getf i :name))
                    (format nil "its USAGE block names ~a:, which no package of the tree defines" p))))
-      (dolist (page (directory (merge-pathnames "**/*.md" view)))
+      ;; the memory-derived pages are not the tree's: never read here (internal record of 2026-12-19
+      ;; S2). DIRECTORY answers truenames (/var/... is /private/var/... on macOS)
+      (dolist (page (remove-if (lambda (p) (memory-derived-p (enough-namestring p (or (probe-file view) view))))
+                               (directory (merge-pathnames "**/*.md" view))))
         (dolist (p (bad-prefixes (uiop:read-file-string page :external-format :utf-8) known))
           (finding :bad-prefix (enough-namestring page view)
                    (format nil "the page names ~a:, which no package of the tree defines" p))))
@@ -961,7 +972,7 @@ The topic index is GENERATED from each topic file's front matter: ~ainternal rec
    memory-derived pages, topics.md and topics/*, left out."
   ;; DIRECTORY answers truenames: /var/... is /private/var/... on macOS
   (let ((dir (truename (uiop:ensure-directory-pathname dir))))
-    (sort (remove-if (lambda (f) (or (string= f "topics.md") (eql 0 (search "topics/" f))))
+    (sort (remove-if #'memory-derived-p
                      (mapcar (lambda (p) (enough-namestring p dir))
                              (remove-if #'uiop:directory-pathname-p (directory (merge-pathnames "**/*.*" dir)))))
           #'string<)))
@@ -1106,6 +1117,13 @@ The topic index is GENERATED from each topic file's front matter: ~ainternal rec
       (with-open-file (o (merge-pathnames "instruments/clgrep.md" view) :direction :output :if-exists :append)
         (format o "~%Describe a symbol: (ai:describe-symbol 'foo)~%"))
       (cell "a page names ai:" '(:bad-prefix) (lint-kinds))
+      ;; internal record of 2026-12-19 S2: the memory-derived pages are the memory's, not the
+      ;; tree's — a land worktree has the host's (cloned, or regenerated)
+      (fresh-tree)
+      (dolist (page '("topics.md" "topics/project.md"))
+        (with-open-file (o (merge-pathnames page view) :direction :output :if-exists :append :external-format :utf-8)
+          (format o "~%A planted line: (zzq:frob 1)~%")))
+      (cell "a memory-derived page names zzq: (not the tree's, not read)" '() (lint-kinds))
       (fresh-tree (lambda () (copy-file* (merge-pathnames "tools/type-graph.lisp" real)
                                          (merge-pathnames "tools/type-graph.lisp" tree)
                                          (lambda (s) (cl-ppcre:regex-replace "\\(tgraph:" s "(tg:")))))

@@ -159,6 +159,9 @@
     (:xpath-20     . "xpath-rec20-2e.xml")
     (:sparql-update . "sparql-update-rec11.xml")
     (:rfc-3986     . "rfc3986.xml")
+    ;; 2026-12-15 (internal record of 2026-12-15): RFC 8089, the "file" URI scheme, which the
+    ;; engine's file: authority rule cites; raised like RFC 3986
+    (:rfc-8089     . "rfc8089.xml")
     ;; 2026-11-11 (internal record of 2026-11-11, decision of 2026-11-11): Namespaces in XML 1.1, keyed
     ;; with spec-cohesion's :xml-names-11, so spec:xml-names-11#scoping
     ;; (the undeclaration, §6.1) and #nsc-NSDeclared (Prefix Declared, §5)
@@ -318,6 +321,7 @@
 
 (defparameter *semantic-stylesheets*
   '((:rfc-3986 . "to-semantic-rfc.xsl")
+    (:rfc-8089 . "to-semantic-rfc.xsl")
     ;; internal record of 2026-12-09 (decision of 2026-12-09): the RELAX NG documents are DocBook-XSL
     ;; output, which to-semantic-xhtml.xsl sections nothing of — their
     ;; census read 0 sections (internal record of 2026-12-08's F1) — and the derived section

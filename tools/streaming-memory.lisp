@@ -71,11 +71,15 @@
      xmlns:xs='http://www.w3.org/2001/XMLSchema'>
   <xsl:output method='text'/>~a
   <xsl:template name='main'>
-    <xsl:source-document streamable='yes' use-accumulators='#all' href='file://~a'>~a</xsl:source-document>
+    <xsl:source-document streamable='yes' use-accumulators='#all' href='~a'>~a</xsl:source-document>
   </xsl:template></xsl:stylesheet>"
-            decls href (if (eql 0 (search "<xsl:" body))
-                           body
-                           (format nil "<xsl:value-of select=\"~a\"/>" body)))))
+            ;; HREF as a URI by the engine's one rule (internal record of 2026-12-16): `file://'
+            ;; + a namestring put a Windows drive in the authority, refused
+            ;; (internal record of 2026-12-15 R6) — streaming-memory's child died on it
+            decls (cl-xml-vocabularies/fn::path-to-file-uri href)
+            (if (eql 0 (search "<xsl:" body))
+                body
+                (format nil "<xsl:value-of select=\"~a\"/>" body)))))
 
 (defun write-schema (path)
   "PATH: the schema WRITE-DOCUMENT's rows are valid against — @v
@@ -96,10 +100,12 @@
    template, SCHEMA imported (GV, 2026-10-21)."
   (format nil "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'
      xmlns:xs='http://www.w3.org/2001/XMLSchema'>
-  <xsl:import-schema schema-location='file://~a'/>
+  <xsl:import-schema schema-location='~a'/>
   <xsl:output method='text'/>
   <xsl:mode streamable='yes'/>
-  <xsl:template match='/'><xsl:value-of select=\"~a\"/></xsl:template></xsl:stylesheet>" schema select))
+  <xsl:template match='/'><xsl:value-of select=\"~a\"/></xsl:template></xsl:stylesheet>"
+          ;; SCHEMA as a URI by the engine's one rule (internal record of 2026-12-16)
+          (cl-xml-vocabularies/fn::path-to-file-uri schema) select))
 
 (defun %peak-during (thunk &key (live-every 0.25))
   "(values VALUE PEAK LIVE): THUNK's value; the most dynamic usage seen

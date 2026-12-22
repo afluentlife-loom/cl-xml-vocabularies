@@ -1,1 +1,2 @@
 ^experiments/
+^src/net/[a-z0-9]+/(cl-)?selvedge-

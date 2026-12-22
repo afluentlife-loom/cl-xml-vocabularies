@@ -212,7 +212,12 @@
   "The ledger-base cells (decision of 2026-12-08), the gate's `land-fix' suite:
    STALE-BEFORE-VALUES over main's 21 for SL-READ-STRING, then the planted
    branch of internal record of 2026-12-08 (25 -> 22 against main's 21, main merged in) in a
-   throwaway repository through LEDGER-BASE-CHECK. (values PASS FAIL)."
+   throwaway repository through LEDGER-BASE-CHECK; the readers map's check
+   and the comment scanners' (internal record of 2026-12-15), the re-render after a merge and
+   the process measure (internal record of 2026-12-16), the landing machine and the gate's model
+   (internal record of 2026-12-16), one cell each; then tools/land.sh's
+   own cells, tools/land-cells.sh (internal record of 2026-12-15), one per LANDCELL line. (values
+   PASS FAIL)."
   (let ((pass 0) (fail 0)
         (main '(("f SL-READ-STRING" . 21) ("f UNTOUCHED" . 30) ("f SEQ" . 25))))
     (flet ((cell (name ok)
@@ -284,5 +289,43 @@
                        (null (ledger-base-check :main "main" :x "stale" :root dir :stream quiet)))
                  (cell "a planted honest lowering passes"
                        (ledger-base-check :main "main" :x "honest" :root dir :stream quiet))))
-          (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore))))
+          (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore)))
+      ;; internal record of 2026-12-15: the readers map against its evidence and the shard table
+      ;; (tools/gate-readers.lisp CHECK), and every comment-reading scanner's
+      ;; own pattern list against the gate-inert judge's shapes
+      ;; (tools/gate-inert.lisp SCANNER-CHECK) — one cell per check, its
+      ;; failures printed by the check
+      (let ((root (asdf:system-source-directory :cl-xml-vocabularies)))
+        (dolist (spec '(("tools/gate-readers.lisp" "GATE-READERS" "CHECK" "the readers map")
+                        ("tools/gate-inert.lisp" "GATE-INERT" "SCANNER-CHECK" "the comment scanners' patterns")
+                        ;; internal record of 2026-12-16: the re-render after a merge, and the
+                        ;; process measure over internal record of 2026-12-16's window
+                        ("tools/regenerate.lisp" "REGENERATE" "CHECK" "the re-render after a merge")
+                        ("tools/process-measure.lisp" "PROCESS-MEASURE" "CHECK" "the process measure")
+                        ;; internal record of 2026-12-16: the landing machine — its chart, log and measure
+                        ("tools/landing-machine.lisp" "LANDING-MACHINE" "CHECK" "the landing machine")
+                        ;; and the gate's model, whose view generated-pages.sexp is
+                        ("tools/gate-model.lisp" "GATE-MODEL" "CHECK" "the gate's model")))
+          (destructuring-bind (file package fn what) spec
+            (multiple-value-bind (p f)
+                (handler-case (progn (load (merge-pathnames file root))
+                                     (funcall (find-symbol fn package) :root root :stream stream))
+                  (error (e) (format stream "~&  [land-fix] ~a: ~a~%" file e) (values 0 1)))
+              (cell (format nil "~a: ~a pass ~d fail ~d" what file p f) (and (eql f 0) (plusp p)))))))
+      ;; tools/land.sh's own cells (internal record of 2026-12-15): its landing paths and the
+      ;; gate-inert rule, in a scratch repository with a throwaway ref; one
+      ;; cell per LANDCELL line, and the script's own verdict
+      (let ((script (merge-pathnames "tools/land-cells.sh"
+                                     (asdf:system-source-directory :cl-xml-vocabularies))))
+        (when (probe-file script)
+          (multiple-value-bind (out err code)
+              (uiop:run-program (list "sh" (namestring script)) :output :string
+                                :error-output :string :ignore-error-status t)
+            (let ((lines (uiop:split-string out :separator '(#\Newline))))
+              (dolist (line lines)
+                (cond ((eql 0 (search "LANDCELL ok " line)) (cell line t))
+                      ((eql 0 (search "LANDCELL FAIL " line)) (cell line nil))))
+              (cell (format nil "tools/land-cells.sh exits 0 with LAND-CELLS fail 0~@[: ~a~]"
+                            (and (not (eql code 0)) (string-trim '(#\Newline) err)))
+                    (and (eql code 0) (find-if (lambda (l) (search "LAND-CELLS pass" l)) lines))))))))
     (values pass fail)))

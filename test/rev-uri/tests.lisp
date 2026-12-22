@@ -10,6 +10,12 @@
 ;;;;   AGES     definition-history and definition-ages on a throwaway
 ;;;;            repository whose commits are known.
 
+;; HARNESS-OS (internal record of 2026-12-15): rm -rf of a scratch repository, read-only git
+;; objects too, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "../../tools/load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:rev-uri-tests
   (:use #:cl)
   (:export #:run))
@@ -332,7 +338,7 @@
                                                                 (format nil "rev:hist@~a/b.lisp#~a" c5 (getf a :pointer))
                                                                 :compare compare))))
                                     ages)))))))
-      (uiop:delete-directory-tree dir :validate t))))
+      (harness-os:delete-tree dir))))
 
 ;;; the memo: by blob, on disk, keyed by the scanner's own text
 
@@ -388,8 +394,8 @@
                       (string/= key (rev-uri:scanner-key (concatenate 'string (subseq src 0 (+ in-scanner 1)) " " (subseq src (+ in-scanner 1))))))
                (check "… and not when another definition's does"
                       (string= key (rev-uri:scanner-key (concatenate 'string (subseq src 0 (+ elsewhere 1)) " " (subseq src (+ elsewhere 1))))))))
-        (uiop:delete-directory-tree dir :validate t)
-        (when (probe-file cache) (uiop:delete-directory-tree cache :validate t))
+        (harness-os:delete-tree dir)
+        (when (probe-file cache) (harness-os:delete-tree cache))
         (clrhash rev-uri::*blob-memo*) (clrhash rev-uri::*ages-memo*)))))
 
 (defun clause-churn-checks ()
@@ -441,7 +447,7 @@
                           (and (equal (getf (nth 2 v2) :changed) '("cond"))
                                (eql 4 (getf (find "cond" r2 :key (lambda (r) (getf r :path)) :test #'string=) :own)))
                           (format nil "~s" (mapcar (lambda (v) (getf v :changed)) v2))))))))
-      (uiop:delete-directory-tree dir :validate t))))
+      (harness-os:delete-tree dir))))
 
 (defun moved-from-checks ()
   "A definition extracted from a local function, its move declared: c1 the
@@ -490,7 +496,7 @@
                  (declare (ignorable h))
                  (check "a LIMITed walk does not follow (it is not a complete history)"
                         (not (member :moved (mapcar (lambda (e) (getf e :event)) (getf h :history)))))))))
-      (uiop:delete-directory-tree dir :validate t))))
+      (harness-os:delete-tree dir))))
 
 (defun xmlns-checks ()
   "Names compare EXPANDED (2026-10-03: fn:|dateTime| could be addressed only
@@ -540,7 +546,7 @@
                         (and (equal (getf h :pointer) "function(ns::|thing|)") (= 2 (getf h :changes))
                              (equal (subseq (getf (getf h :born) :commit) 0 7) (subseq c1 0 7)))
                         (format nil "~s ~s" (getf h :pointer) (getf h :changes)))))))
-      (uiop:delete-directory-tree dir :validate t)))
+      (harness-os:delete-tree dir)))
   ;; the reported case, on this repository
   (let ((u "rev:cl-xml-vocabularies@d6374bff/src/fn/datetime.lisp#"))
     (check "fn:|dateTime| by its namespace package's full name (the reported case)"
@@ -576,7 +582,7 @@
                (check "… so definition-ages over that file answers (its key is a hash)"
                       (handler-case (consp (rev-uri:definition-ages (format nil "rev:merged@~a/m.lisp" (subseq merge 0 7))))
                         (error () nil))))))
-      (uiop:delete-directory-tree dir :validate t))))
+      (harness-os:delete-tree dir))))
 
 (defun shorthand-checks ()
   "A shorthand pointer (#name) into an XML file identifies the element whose
@@ -599,7 +605,7 @@
                       (let ((n (at "known"))) (and n (not (stringp n)) (equal (cl-xml-vocabularies/dom:local-name n) "a"))))
                (check "#plain: a plain id attribute (no DTD) is not an ID — nothing identified, refused"
                       (null (at "plain"))))))
-      (uiop:delete-directory-tree dir :validate t))))
+      (harness-os:delete-tree dir))))
 
 (defun identity-checks ()
   "A typed identity names ONE definition. Two holes let several share one

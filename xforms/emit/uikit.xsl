@@ -93,7 +93,25 @@
                       when it is bound
      Every other UI element is NOT emitted, and the storyboard says so in a
      comment where it would have been, with its reason (a form is never
-     silently thinned, as appkit.xsl's manifest says). -->
+     silently thinned, as appkit.xsl's manifest says).
+
+     THE ROW STYLE (form-layout.xsl decides it; the IR does not change).
+     A "row" above is one of:
+       beside   one line, at least 44 points tall (xf-KEY-line): the label
+                (Body) leading, the value trailing; then the hint. For a
+                short value: an input or secret with a label of 20
+                characters or fewer, a labelled output, a segmented
+                select1 of at most 3 short items
+       value    an unlabeled output: the value alone on that line (the
+                old layout showed its key as a label)
+       above    the label (Headline) over the value, then the hint. For a
+                long value: a textarea, a range, a long label, a segmented
+                select1 too wide to share a line
+     The author's appearance xfl:above or xfl:beside on a control wins
+     (urn:cl-xml-vocabularies:xforms-layout). A button is at least 44
+     points tall; a group's rows are 8 points apart (16 before). Why each
+     choice, citing the catalogue or Apple's guidance, is form-layout.xsl's
+     header. -->
 <xsl:stylesheet version="3.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:xs="http://www.w3.org/2001/XMLSchema"
@@ -138,6 +156,11 @@
        2026-10-26: moved there unchanged, one owner for both native
        emitters). -->
   <xsl:include href="selvedge-rendering.xsl"/>
+
+  <!-- The row style (form-layout.xsl, one owner for every emitter and the
+       pre-flight estimate): a short value beside its label, a long one
+       below it. -->
+  <xsl:include href="form-layout.xsl"/>
 
   <!-- A select1 shown as a segmented control (xfc:sr-segmented-p). -->
   <xsl:function name="xfc:uk-segmented-p" as="xs:boolean">
@@ -259,6 +282,7 @@
           <xsl:variable name="why" select="xfc:uk-unemitted(.)"/>
           <xsl:variable name="limits" select="xfc:uk-limitations(.)"/>
           <xsl:attribute name="status" select="if (exists($why)) then 'not-emitted' else if (exists($limits)) then 'limited' else 'emitted'"/>
+          <xsl:attribute name="row" select="xfc:fl-row(.)"/>
           <xsl:for-each select="($why, $limits)"><reason text="{.}"/></xsl:for-each>
         </element>
       </xsl:for-each>
@@ -606,17 +630,12 @@
     </xsl:if>
   </xsl:template>
 
-  <!-- input, secret, textarea: label, field, hint -->
+  <!-- input, secret, textarea: label, field, hint; the field beside its
+       label when the row style is beside (form-layout.xsl), below it
+       otherwise -->
   <xsl:template match="control[@kind = ('input', 'secret', 'textarea')]">
     <xsl:variable name="k" select="xfc:uk-key(@key)"/>
-    <xsl:call-template name="row">
-      <xsl:with-param name="content">
-        <xsl:call-template name="label">
-          <xsl:with-param name="id" select="xfc:uk-id(@key, 'label')"/>
-          <xsl:with-param name="text" select="xfc:uk-label(.)"/>
-          <xsl:with-param name="key" select="xfc:uk-label-key(.)"/>
-          <xsl:with-param name="style" select="'UICTFontTextStyleHeadline'"/>
-        </xsl:call-template>
+    <xsl:variable name="field" as="element()">
         <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248"
                    contentHorizontalAlignment="left" contentVerticalAlignment="center"
                    borderStyle="roundedRect" textAlignment="natural" minimumFontSize="17"
@@ -653,13 +672,10 @@
             <xsl:with-param name="id" select="xfc:uk-id(@key, 'field')"/>
           </xsl:call-template>
         </textField>
-        <xsl:call-template name="label">
-          <xsl:with-param name="id" select="xfc:uk-id(@key, 'hint')"/>
-          <xsl:with-param name="style" select="'UICTFontTextStyleFootnote'"/>
-          <xsl:with-param name="secondary" select="true()"/>
-          <xsl:with-param name="key" select="concat($k, 'Hint')"/>
-        </xsl:call-template>
-      </xsl:with-param>
+    </xsl:variable>
+    <xsl:call-template name="labelled-row">
+      <xsl:with-param name="value" select="$field"/>
+      <xsl:with-param name="hint" select="concat($k, 'Hint')"/>
     </xsl:call-template>
   </xsl:template>
 
@@ -669,14 +685,7 @@
        value), enabled unless readonly; hint -->
   <xsl:template match="control[@kind eq 'select1'][xfc:uk-segmented-p(.)]">
     <xsl:variable name="k" select="xfc:uk-key(@key)"/>
-    <xsl:call-template name="row">
-      <xsl:with-param name="content">
-        <xsl:call-template name="label">
-          <xsl:with-param name="id" select="xfc:uk-id(@key, 'label')"/>
-          <xsl:with-param name="text" select="xfc:uk-label(.)"/>
-          <xsl:with-param name="key" select="xfc:uk-label-key(.)"/>
-          <xsl:with-param name="style" select="'UICTFontTextStyleHeadline'"/>
-        </xsl:call-template>
+    <xsl:variable name="segments" as="element()">
         <segmentedControl opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left"
                           contentVerticalAlignment="top" segmentControlStyle="plain" selectedSegmentIndex="0"
                           translatesAutoresizingMaskIntoConstraints="NO" id="{xfc:uk-id(@key, 'segments')}">
@@ -694,32 +703,28 @@
             <xsl:with-param name="id" select="xfc:uk-id(@key, 'segments')"/>
           </xsl:call-template>
         </segmentedControl>
-        <xsl:call-template name="label">
-          <xsl:with-param name="id" select="xfc:uk-id(@key, 'hint')"/>
-          <xsl:with-param name="style" select="'UICTFontTextStyleFootnote'"/>
-          <xsl:with-param name="secondary" select="true()"/>
-          <xsl:with-param name="key" select="concat($k, 'Hint')"/>
-        </xsl:call-template>
-      </xsl:with-param>
+    </xsl:variable>
+    <xsl:call-template name="labelled-row">
+      <xsl:with-param name="value" select="$segments"/>
+      <xsl:with-param name="hint" select="concat($k, 'Hint')"/>
     </xsl:call-template>
   </xsl:template>
 
-  <!-- output: label, value -->
+  <!-- output: label, value; the value beside its label (row style
+       beside), or alone on its line when the output has no label (value) —
+       not its key standing in for a label, as before the compact layout;
+       below its label only when the author asks (xfl:above) -->
   <xsl:template match="control[@kind eq 'output']">
     <xsl:variable name="k" select="xfc:uk-key(@key)"/>
-    <xsl:call-template name="row">
-      <xsl:with-param name="content">
-        <xsl:call-template name="label">
-          <xsl:with-param name="id" select="xfc:uk-id(@key, 'label')"/>
-          <xsl:with-param name="text" select="xfc:uk-label(.)"/>
-          <xsl:with-param name="key" select="xfc:uk-label-key(.)"/>
-          <xsl:with-param name="style" select="'UICTFontTextStyleHeadline'"/>
-        </xsl:call-template>
+    <xsl:variable name="style" select="xfc:fl-row(.)"/>
+    <xsl:call-template name="labelled-row">
+      <xsl:with-param name="value" as="element()">
         <xsl:call-template name="label">
           <xsl:with-param name="id" select="xfc:uk-id(@key, 'value')"/>
-          <xsl:with-param name="style" select="'UICTFontTextStyleTitle2'"/>
+          <xsl:with-param name="style" select="if ($style eq 'above') then 'UICTFontTextStyleTitle2' else 'UICTFontTextStyleBody'"/>
           <xsl:with-param name="key" select="$k"/>
           <xsl:with-param name="validity" select="concat($k, 'Validity')"/>
+          <xsl:with-param name="hugging" select="if ($style eq 'beside') then 750 else 251"/>
         </xsl:call-template>
       </xsl:with-param>
     </xsl:call-template>
@@ -932,8 +937,10 @@
 
   <!-- group: its label, then its controls, in a row of their own -->
   <xsl:template match="group">
+    <!-- its rows 8 points apart: each is already a 44-point line (a list's
+         rhythm, Lists and tables' grouped style; form-layout.xsl) -->
     <xsl:call-template name="row">
-      <xsl:with-param name="spacing" select="16"/>
+      <xsl:with-param name="spacing" select="8"/>
       <xsl:with-param name="relevant" select="exists(@bind | @ref)"/>
       <xsl:with-param name="content">
         <xsl:if test="label">
@@ -953,6 +960,60 @@
   <xsl:template match="label | path | state | action | hint | help | alert | listen" priority="1"/>
 
   <!-- ===================================================== PARTS -->
+
+  <!-- One control's row in its row style (form-layout.xsl): BESIDE, its
+       label and VALUE on one line of at least 44 points (Apple's Human
+       Interface Guidelines' hit region), the label in Body at the leading
+       edge and the value taking the rest, trailing; VALUE, the value alone
+       on such a line; ABOVE, the label (Headline) on a line of its own and
+       VALUE under it, as every row was before the compact layout. Then, in
+       either, the HINT caption (when the control has one) and the row's
+       own. -->
+  <xsl:template name="labelled-row">
+    <xsl:param name="value" as="element()"/>
+    <xsl:param name="hint" as="xs:string?" select="()"/>
+    <xsl:variable name="style" select="xfc:fl-row(.)"/>
+    <xsl:variable name="label" as="element()?">
+      <xsl:if test="$style ne 'value'">
+        <xsl:call-template name="label">
+          <xsl:with-param name="id" select="xfc:uk-id(@key, 'label')"/>
+          <xsl:with-param name="text" select="xfc:uk-label(.)"/>
+          <xsl:with-param name="key" select="xfc:uk-label-key(.)"/>
+          <xsl:with-param name="style" select="if ($style eq 'above') then 'UICTFontTextStyleHeadline' else 'UICTFontTextStyleBody'"/>
+        </xsl:call-template>
+      </xsl:if>
+    </xsl:variable>
+    <xsl:call-template name="row">
+      <xsl:with-param name="spacing" select="if ($style eq 'above') then 6 else 2"/>
+      <xsl:with-param name="content">
+        <xsl:choose>
+          <xsl:when test="$style eq 'above'">
+            <xsl:sequence select="$label, $value"/>
+          </xsl:when>
+          <xsl:otherwise>
+            <stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" alignment="center" spacing="12"
+                       translatesAutoresizingMaskIntoConstraints="NO" id="{xfc:uk-id(@key, 'line')}">
+              <rect key="frame" x="0.0" y="0.0" width="560" height="44"/>
+              <subviews>
+                <xsl:sequence select="$label, $value"/>
+              </subviews>
+              <constraints>
+                <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="{xfc:uk-id(@key, 'line-height')}"/>
+              </constraints>
+            </stackView>
+          </xsl:otherwise>
+        </xsl:choose>
+        <xsl:if test="exists($hint)">
+          <xsl:call-template name="label">
+            <xsl:with-param name="id" select="xfc:uk-id(@key, 'hint')"/>
+            <xsl:with-param name="style" select="'UICTFontTextStyleFootnote'"/>
+            <xsl:with-param name="secondary" select="true()"/>
+            <xsl:with-param name="key" select="$hint"/>
+          </xsl:call-template>
+        </xsl:if>
+      </xsl:with-param>
+    </xsl:call-template>
+  </xsl:template>
 
   <!-- A vertical stack for one control, hidden while it is not relevant. -->
   <xsl:template name="row">
@@ -1133,7 +1194,10 @@
     <xsl:param name="controller" as="xs:string" select="$model-id"/>
     <!-- code: in a fixed-width face, wrapped by character -->
     <xsl:param name="code" as="xs:boolean" select="false()"/>
-    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251"
+    <!-- 750: the label keeps its own width in a line, so the other view
+         (a label beside it) takes the rest -->
+    <xsl:param name="hugging" as="xs:integer" select="251"/>
+    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="{$hugging}"
            verticalHuggingPriority="251" text="{$text}" textAlignment="natural"
            lineBreakMode="{if ($code) then 'characterWrap' else 'tailTruncation'}"
            numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO"
@@ -1173,6 +1237,10 @@
             contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation"
             translatesAutoresizingMaskIntoConstraints="NO" id="{$id}">
       <rect key="frame" x="0.0" y="0.0" width="560" height="44"/>
+      <!-- at least the hit region (Human Interface Guidelines, Buttons) -->
+      <constraints>
+        <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="{$id}-height"/>
+      </constraints>
       <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
       <state key="normal" title="{xfc:uk-label(.)}"/>
       <userDefinedRuntimeAttributes>

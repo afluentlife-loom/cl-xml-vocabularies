@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The booking form's business logic, owned apart from any interface: the
+     xf:model of selvedge-remote's forms/booking.xhtml, its instance and its
+     four binds as written there (a required name; nights an integer from 1
+     to 14; the total calculated, so read only; notes relevant only for a
+     long stay). The namespaces the document declared on its root are
+     declared here. -->
+<xf:model xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+      <xf:instance>
+        <booking xmlns="">
+          <name/>
+          <nights>2</nights>
+          <rate>120</rate>
+          <total/>
+          <notes/>
+        </booking>
+      </xf:instance>
+      <xf:bind id="name" nodeset="name" required="true()"/>
+      <xf:bind id="nights" nodeset="nights" type="xsd:integer"
+               constraint=". &gt;= 1 and . &lt;= 14"/>
+      <xf:bind id="total" nodeset="total" calculate="../nights * ../rate"/>
+      <xf:bind id="notes" nodeset="notes" relevant="../nights &gt; 7"/>
+</xf:model>

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- data/worker-machine.scxml — A WORKER'S LIFECYCLE AS A MACHINE (plan-1158 S6).
+
+     One session of this chart is one WORKER (a play worktree, NAME): from proposed to landed. The engine runs
+     it (scxml/); tools/worker-machine.lisp replays the worker's stream of the event store (tools/event-store.lisp,
+     stream worker/NAME) through it, asks whether an event is enabled there, and appends the event — with the
+     state it moves the worker to as its `to' field, which the store's LIFECYCLE projection folds — only when it is.
+     Beside data/landing-machine.scxml: the landing machine's batch is many workers' merge; a worker's `merge'
+     and `land' here are that batch's events seen from the worker.
+
+     The events, and the tool that sends each (tools/worker-events.sh):
+       brief          the brief written                                         the orchestrator
+       launch         the worktree made                                         play-worktree.sh new
+       work           work goes on (after a gate, a review, a refusal)           the worker
+       gate.run       a gate started at the tip (full=yes|no pinned=yes|no)      play-worktree.sh gate, remote-gate.sh run
+       gate.green     that gate GREEN at sha=TIP                                 play-worktree.sh gate, remote-gate.sh wait
+       gate.red       that gate RED                                             play-worktree.sh gate, remote-gate.sh wait
+       shard.green    the land-time shard GREEN on the tip (evidence; no move)  land-shard.sh
+       shard.red      the land-time shard RED (evidence; no move)               land-shard.sh
+       report         the REPORT written: GUARDED (plan-1158 S7)                the worker: tools/worker-events.sh NAME report
+       harvest        the orchestrator took the branch                          play-worktree.sh mark harvested
+                      (after a landing: refused there, landed is final, and nothing is written)
+       merge          the branch merged into a batch presented to land          land.sh
+       land           main moved to a batch holding the branch                  land.sh
+       refuse.WHY     the batch holding the branch refused                      land.sh
+       degrade        the host is not fit to go on (load, a crash)               remote-gate.sh, the orchestrator
+       abandon        the work is dropped                                       the orchestrator
+       guard.refused  a guarded event refused (no move; the why recorded)       tools/worker-machine.lisp
+     SCXML 1.0 §3.12.1's prefix match: event="refuse" takes every refuse.WHY. -->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="null" name="worker" initial="proposed">
+
+  <state id="proposed">
+    <transition event="brief" target="briefed"/>
+    <transition event="launch" target="launched"/>
+    <transition event="abandon" target="abandoned"/>
+    <transition event="guard.refused"/>
+  </state>
+
+  <state id="briefed">
+    <transition event="launch" target="launched"/>
+    <transition event="abandon" target="abandoned"/>
+    <transition event="guard.refused"/>
+  </state>
+
+  <!-- the worktree exists: nothing done in it yet -->
+  <state id="launched">
+    <transition event="work" target="working"/>
+    <transition event="gate.run" target="gating"/>
+    <transition event="degrade" target="degraded"/>
+    <transition event="abandon" target="abandoned"/>
+    <transition event="guard.refused"/>
+  </state>
+
+  <state id="working">
+    <transition event="work"/>
+    <transition event="gate.run" target="gating"/>
+    <transition event="shard.green"/>
+    <transition event="shard.red"/>
+    <transition event="report" target="reported"/>
+    <transition event="degrade" target="degraded"/>
+    <transition event="abandon" target="abandoned"/>
+    <transition event="guard.refused"/>
+  </state>
+
+  <!-- a gate running at the tip: its verdict returns the worker to its work -->
+  <state id="gating">
+    <transition event="gate.green" target="working"/>
+    <transition event="gate.red" target="working"/>
+    <transition event="gate.run"/>
+    <transition event="shard.green"/>
+    <transition event="shard.red"/>
+    <transition event="degrade" target="degraded"/>
+    <transition event="abandon" target="abandoned"/>
+    <transition event="guard.refused"/>
+  </state>
+
+  <!-- the REPORT written (the guard held): the orchestrator's to take (harvest, or merge straight into a batch), or
+       back to work on review -->
+  <state id="reported">
+    <transition event="harvest" target="harvested"/>
+    <transition event="merge" target="merged"/>
+    <transition event="work" target="working"/>
+    <transition event="gate.run" target="gating"/>
+    <transition event="shard.green"/>
+    <transition event="shard.red"/>
+    <transition event="abandon" target="abandoned"/>
+    <transition event="guard.refused"/>
+  </state>
+
+  <state id="harvested">
+    <transition event="merge" target="merged"/>
+    <transition event="work" target="working"/>
+    <transition event="shard.green"/>
+    <transition event="shard.red"/>
+    <transition event="abandon" target="abandoned"/>
+    <transition event="guard.refused"/>
+  </state>
+
+  <!-- in a batch presented to land -->
+  <state id="merged">
+    <transition event="merge"/>
+    <transition event="shard.green"/>
+    <transition event="shard.red"/>
+    <transition event="land" target="landed"/>
+    <transition event="refuse" target="refused"/>
+    <transition event="abandon" target="abandoned"/>
+    <transition event="guard.refused"/>
+  </state>
+
+  <!-- its batch refused: re-merged into a batch, or back to work -->
+  <state id="refused">
+    <transition event="merge" target="merged"/>
+    <transition event="work" target="working"/>
+    <transition event="refuse"/>
+    <transition event="abandon" target="abandoned"/>
+    <transition event="guard.refused"/>
+  </state>
+
+  <!-- the host could not go on: relaunched (a new worktree, or the same on a fit host), or dropped -->
+  <state id="degraded">
+    <transition event="launch" target="launched"/>
+    <transition event="work" target="working"/>
+    <transition event="abandon" target="abandoned"/>
+    <transition event="guard.refused"/>
+  </state>
+
+  <final id="landed"/>
+  <final id="abandoned"/>
+</scxml>

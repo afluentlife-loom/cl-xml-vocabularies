@@ -478,21 +478,7 @@
       ;; xs:dateTime vs xs:date is an INCOMP (no implicit promotion)
       ;; per §17.4.1.6/7 (and W3C date-2 @same-kind-pairs). Each pair of same-kind
       ;; date types compares value-equal via xpath-datetime.
-      ((and (typep a 'cl-xml-vocabularies/datetime:xpath-datetime)
-            (typep b 'cl-xml-vocabularies/datetime:xpath-datetime))
-       (cond ((cl-xml-vocabularies/datetime:datetime-equal-p a b) :equal)
-             ((cl-xml-vocabularies/datetime:datetime-less-p a b) :less)
-             (t :greater)))
-      ((and (typep a 'cl-xml-vocabularies/datetime:xpath-date)
-            (typep b 'cl-xml-vocabularies/datetime:xpath-date))
-       (cond ((cl-xml-vocabularies/datetime:datetime-equal-p a b) :equal)
-             ((cl-xml-vocabularies/datetime:datetime-less-p a b) :less)
-             (t :greater)))
-      ((and (typep a 'cl-xml-vocabularies/datetime:xpath-time)
-            (typep b 'cl-xml-vocabularies/datetime:xpath-time))
-       (cond ((cl-xml-vocabularies/datetime:datetime-equal-p a b) :equal)
-             ((cl-xml-vocabularies/datetime:datetime-less-p a b) :less)
-             (t :greater)))
+      ((cl-xml-vocabularies/fn:instant-pair-p a b) (rdf--datetime-order a b))
       ;; -------- Cross-kind date/dateTime/time -------------------------
       ;; xs:dateTime vs xs:date (or time vs date, etc.): no operator
       ;; mapping → RDFterm-fallback says they're definitively-different

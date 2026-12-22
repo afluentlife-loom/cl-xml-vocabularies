@@ -206,7 +206,15 @@
   "Full SHA -> the paths its commit changed, for each of FULLS (ROOT's git)."
   (let ((table (make-hash-table :test 'equal)) (current nil))
     (when fulls
-      (dolist (line (apply #'git-lines "-C" (namestring root) "log" "--no-walk=unsorted" "--format=@%H" "--name-only" fulls))
+      ;; the commits on git's stdin, as FULL-COMMITS gives them: on its command
+      ;; line they passed Windows' 32,767-character limit (internal record of 2026-12-15, internal record of 2026-12-17)
+      (dolist (line (remove "" (uiop:split-string
+                                (uiop:run-program (list "git" "-C" (namestring root) "log" "--no-walk=unsorted"
+                                                        "--format=@%H" "--name-only" "--stdin")
+                                                  :input (make-string-input-stream (format nil "~{~a~%~}" fulls))
+                                                  :output :string :ignore-error-status t)
+                                :separator '(#\Newline))
+                            :test #'string=))
         (if (char= (char line 0) #\@)
             (setf current (subseq line 1))
             (push line (gethash current table)))))

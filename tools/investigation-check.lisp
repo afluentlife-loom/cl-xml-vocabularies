@@ -50,6 +50,9 @@
 
 (load-without-reload:load-without-reload "cl-xml-vocabularies/relaxng")
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(load-without-reload:load-without-reload "cl-xml-vocabularies/harness-os")
+
 (defpackage #:investigation-check
   (:use #:cl)
   (:local-nicknames (#:dom #:cl-xml-vocabularies/dom)
@@ -213,25 +216,13 @@
 
 (defun derive-table (base-octets diff-path)
   "The table re-derived from git alone: DIFF-PATH (a unified diff) applied
-   to BASE-OCTETS by patch(1), as octets; NIL when patch refuses. An empty
-   diff is the base itself."
+   to BASE-OCTETS, as octets; NIL when it does not apply. An empty diff is
+   the base itself. Applied in Lisp (HARNESS-OS:APPLY-UNIFIED-DIFF, internal record of 2026-12-15),
+   not by patch(1): strictly, each hunk where its header says — a diff made
+   from its base, as every table's is, needs no fuzz."
   (if (zerop (with-open-file (s diff-path) (file-length s)))
       base-octets
-      (let* ((tmp (uiop:temporary-directory))
-             (base (uiop:tmpize-pathname (merge-pathnames "table-base.tsv" tmp)))
-             (out (uiop:tmpize-pathname (merge-pathnames "table-derived.tsv" tmp))))
-        (unwind-protect
-             (progn
-               (with-open-file (s base :direction :output :element-type '(unsigned-byte 8)
-                                       :if-exists :supersede)
-                 (write-sequence base-octets s))
-               (and (zerop (nth-value 2 (uiop:run-program
-                                         (list "patch" "-s" "-o" (namestring out)
-                                               (namestring base) (namestring diff-path))
-                                         :output nil :error-output nil :ignore-error-status t)))
-                    (read-octets out)))
-          (ignore-errors (delete-file base))
-          (ignore-errors (delete-file out))))))
+      (harness-os:apply-unified-diff base-octets (read-octets diff-path))))
 
 (defun table-findings (repo relative record)
   "The table defects of RECORD at RELATIVE (internal record of 2026-11-18, decision of 2026-11-18): each

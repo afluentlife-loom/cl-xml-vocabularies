@@ -238,9 +238,12 @@
    warnings; tools/spec-convert.lisp records the measurement). The
    document's base URI is BASE-URI, or the file's own name, so that
    fn:base-uri, fn:doc and xsl:include resolve against it like any
-   other backend's document."
+   other backend's document. A parse that runs out of control stack is an
+   ERROR carrying XPDY0130 (CALL-CONVERTING-STACK-EXHAUSTION), as at
+   HTML-PARSER-PARSE (internal record of 2026-12-15, internal record of 2026-12-17)."
   (let* ((text (if (stringp source) source (%html5-read-file source encoding)))
-         (doc (html5-parser:parse-html5 text)))
+         (doc (call-converting-stack-exhaustion
+               (lambda () (html5-parser:parse-html5 text)))))
     (setf (base-uri doc) (or base-uri (and (not (stringp source))
                                            (namestring (merge-pathnames source)))))
     doc))

@@ -302,7 +302,7 @@
         (handler-case
             (let ((out (funcall (sym "TRANSFORM-TO-STRING" "CL-XML-VOCABULARIES/XSLT")
                                 (funcall parse main-path) (funcall parse "<r/>")
-                                :base-uri (format nil "file://~A" (namestring main-path)))))
+                                :base-uri (cl-xml-vocabularies/fn::path-to-file-uri (namestring main-path)))))
               (format nil "OK ~S" (string-trim '(#\Space #\Newline) (subseq out (let ((p (search "?>" out))) (if p (+ p 2) 0))))))
           (error (e)
             (let* ((text (princ-to-string e))

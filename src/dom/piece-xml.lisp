@@ -571,6 +571,17 @@
                       (char-code c))))
   (%put-utf8 out string))
 
+(defun %ask-character-map (text table)
+  "Ask the host's ledger (METER-ASK) for the characters character map TABLE's
+   replacements expand TEXT to, 4 bytes each, before any is written: a map
+   may replace one character by many, so the output a serialization's own
+   bound sees (6 characters for each of its input's) is not this one's
+   (internal record of 2026-12-17). With no ledger, one test. %PUT-MAPPED and %O-ESCAPED ask it."
+  (meter-ask (* 4 (loop for c across text
+                        for r = (gethash c table)
+                        when r sum (length r)))
+             "a character map"))
+
 (defun %put-mapped (out text table attributep opts escape-p)
   "TEXT under character map TABLE, in Serialization 3.1 §11's order:
    `Character mapping is applied to the characters that actually
@@ -585,6 +596,7 @@
   (let ((repertoire (and opts (so-repertoire opts)))
         (form (and opts (so-normalization opts)))
         (start 0))
+    (%ask-character-map text table)
     (flet ((flush (end)
              (when (< start end)
                (let ((run (subseq text start end)))

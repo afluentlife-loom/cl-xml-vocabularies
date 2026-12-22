@@ -74,20 +74,36 @@
 ;;;; listed (GATE-LOADED-TOOLS): every "tools/….lisp" literal in the gate's
 ;;;; sources whose value reaches a load call, followed to a fixed point —
 ;;;; 107 files on 2026-11-09. Each is LOADed (source, form by form: the
-;;;; per-form oracle of internal record of 2026-11-09) in a FORK of the cold child, so each
-;;;; meets a fresh copy of an image holding every system, and every
-;;;; WARNING is recorded with the file being loaded when it was signalled.
-;;;; A full WARNING is red, and so is a file whose LOAD errors or whose
-;;;; fork reports nothing: a bare cold COMPILE-FILE of most of these files
+;;;; per-form oracle of internal record of 2026-11-09) in a fresh SBCL started from a core of
+;;;; every system, saved from the FASLs the cold child compiled, so each
+;;;; meets a fresh image holding every system, and every WARNING is
+;;;; recorded with the file being loaded when it was signalled. A full
+;;;; WARNING is red, and so is a file whose LOAD errors or whose child
+;;;; reports nothing: a bare cold COMPILE-FILE of most of these files
 ;;;; aborts at the first package its own LOAD makes, with no warning to
 ;;;; count (internal record of 2026-11-09), and that must never read as clean.
+;;;;
+;;;; NOT FORKS (internal record of 2026-12-17, 2026-12-17). Until then each cell was a FORK of
+;;;; the cold child. On the Apple M5 Max machine (macOS 27, SBCL 2.6.9) fork() did not always
+;;;; give the child its parent's address space: 7.1% of 1,547 forks were
+;;;; born missing VM entries of the dynamic space, and one that touched a
+;;;; missing range died of "misuse of mprotect() on dynamic space" — SBCL's
+;;;; soft-card-marks runtime says that of every memory fault there. 0.73%
+;;;; of 7,760 forks died; it reddened eight M5 gates. A fresh child does
+;;;; not inherit the heap. Nor is it started by a fork: RUN-PROGRAM's own
+;;;; spawn() forks this image and execs in the fork, and on the Apple M5 Max machine that exec
+;;;; failed on its own arguments ("Couldn't execute …: Bad address") in a
+;;;; gate-sized image, so every child of the guard is made by posix_spawn
+;;;; (%START-CHILD), which copies no map.
 ;;;;
 ;;;; COST. The 2026-08-22 and 08-30 figures above were the guard's first
 ;;;; two checks when it was new. Measured in the gate since: 238 s of a
 ;;;; 3,938 s gate (the review of 2026-11-09), the cold compile of every
 ;;;; system and the 53 isolation children being nearly all of it. The
 ;;;; third check adds what internal record of 2026-11-09 S2 records (derivation ~25 s, the
-;;;; forks ~15 s at *TOOLS-PARALLELISM* 2). The lexical binding
+;;;; forks ~15 s at *TOOLS-PARALLELISM* 2); its fresh children (internal record of 2026-12-17)
+;;;; add the core, 20-28 s on the Apple M5 Max machine, and a pass over 156 files in about
+;;;; what the forks took (43 s against 39-52 s, load 200-300). The lexical binding
 ;;;; (internal record of 2026-11-09) adds nothing measurable: a TYPEP per warning already
 ;;;; handled; 750.8 s against 750.8 s for the guard before it, the two run
 ;;;; side by side on the x86-64 Intel Mac.
@@ -243,9 +259,11 @@
    a loader, then three hundred callers of it).")
 
 (defparameter *tools-parallelism* 2
-  "How many forks of the cold child LOAD tools/ files at once. Two:
-   measured 2026-11-09 on the x86-64 Intel Mac, the 107 files take 14.9 s at two, and
-   two is what a host running a sibling's images can spare.")
+  "How many of check 3's children LOAD tools/ files at once. Two:
+   measured 2026-11-09 on the x86-64 Intel Mac, the 107 files take 14.9 s at two (as
+   forks), and two is what a host running a sibling's images can spare. As
+   fresh children of a saved core (internal record of 2026-12-17), 156 files took 43 s a pass
+   on the Apple M5 Max machine under load 200-300, the forks 39-52 s.")
 
 (defvar *loaders* *base-loaders*
   "The loader names in force while GATE-LOADED-TOOLS walks: the base
@@ -490,129 +508,11 @@
                   (format t "~&~A broken ~A | ~A~%" ,*marker* s
                           (substitute #\Space #\Newline (princ-to-string e)))
                   (finish-output))))
-            ;; The tools/ files the gate LOADs (internal record of 2026-11-09), each LOADed in
-            ;; a FORK of this image: a fresh copy of it in a millisecond,
-            ;; where a new SBCL is a 30 s load of the systems. This image
-            ;; never loads the guard file (it is in the set, and a second
-            ;; LOAD of a file hides its own forward references): fork 0
-            ;; LOADs it as its cell, then derives the set.
-            (require :sb-posix)
-            ;; Every fork is a copy of this heap. Having compiled every system
-            ;; this image holds up to 1.8 GB, 187 MB of it alive, and a fork
-            ;; whose own collection had to copy that died of it (`Heap
-            ;; exhausted', or `misuse of mprotect()'; internal record of 2026-12-04 S4): collected
-            ;; here, once, for all of them.
-            (sb-ext:gc :full t)
-            (let ((t0 (get-internal-real-time))
-                  (heap (sb-kernel:dynamic-usage))
-                  (ends '())
-                  (guard-file "tools/cold-compile-guard.lisp"))
-              (labels ((result-path (id) (format nil "~Atool-~D.sexp" ,scratch id))
-                       (cell (file)
-                         ;; (ERROR WARNINGS), a warning (RED-P FROM TEXT),
-                         ;; FROM the file being loaded when it was signalled;
-                         ;; red, a full WARNING or the lexical binding of a
-                         ;; special (internal record of 2026-11-09)
-                         (let ((ws '()) (err nil))
-                           (handler-case
-                               (handler-bind
-                                   ((warning
-                                      (lambda (w)
-                                        (push (list (or (not (typep w 'style-warning))
-                                                        (typep w 'sb-kernel:asterisks-around-lexical-variable-name))
-                                                    (if *load-truename*
-                                                        (enough-namestring *load-truename* ,src)
-                                                        file)
-                                                    (substitute #\Space #\Newline (princ-to-string w)))
-                                              ws)
-                                        (muffle-warning w))))
-                                 (let ((*standard-output* (make-broadcast-stream))
-                                       (*error-output* (make-broadcast-stream)))
-                                   (load (merge-pathnames file ,src))))
-                             (error (e)
-                               (setf err (substitute #\Space #\Newline (princ-to-string e)))))
-                           (list err (nreverse ws))))
-                       (fetch (id)
-                         (let ((p (result-path id)))
-                           (and (probe-file p)
-                                (with-open-file (in p)
-                                  (with-standard-io-syntax
-                                    (let ((*read-eval* nil)) (read in nil)))))))
-                       (run-forks (jobs work)
-                         ;; JOBS (ID . ARG): WORK's value on ARG, in a fork,
-                         ;; written for FETCH; ,*tools-parallelism* at a time
-                         (let ((pending jobs) (running '())
-                               (wnohang (symbol-value (find-symbol "WNOHANG" "SB-POSIX"))))
-                           (loop while (or pending running)
-                                 do (loop while (and pending (< (length running) ,*tools-parallelism*))
-                                          do (let ((job (pop pending)))
-                                               (finish-output) (finish-output *error-output*)
-                                               (let ((pid (uiop:symbol-call :sb-posix :fork)))
-                                                 (when (zerop pid)
-                                                   (ignore-errors
-                                                    (let ((value (funcall work (cdr job))))
-                                                      (with-open-file (o (result-path (car job))
-                                                                         :direction :output
-                                                                         :if-exists :supersede)
-                                                        (with-standard-io-syntax (prin1 value o)))))
-                                                   (sb-ext:exit :code 0 :abort t))
-                                                 (push (list pid (get-internal-real-time) (car job)) running))))
-                                    (sleep 0.05)
-                                    (dolist (r running)
-                                      (cond ((multiple-value-bind (pid status)
-                                                 (uiop:symbol-call :sb-posix :waitpid (first r) wnohang)
-                                               (when (plusp pid)
-                                                 ;; waitpid's word: a signal's number, or 256 times the exit code
-                                                 (push (cons (third r) (if (zerop (logand status 127))
-                                                                           (format nil "exit ~D" (ash status -8))
-                                                                           (format nil "signal ~D" (logand status 127))))
-                                                       ends)))
-                                             (setf running (remove r running)))
-                                            ((> (- (get-internal-real-time) (second r))
-                                                (* 600 internal-time-units-per-second))
-                                             (uiop:symbol-call :sb-posix :kill (first r) 9))))))))
-                (run-forks (list (cons 0 guard-file))
-                           (lambda (f)
-                             (list (cell f)
-                                   (let ((*standard-output* (make-broadcast-stream))
-                                         (*error-output* (make-broadcast-stream)))
-                                     (handler-bind ((warning #'muffle-warning))
-                                       (ignore-errors
-                                        (uiop:symbol-call "COLD-COMPILE-GUARD" "GATE-LOADED-TOOLS" ,src)))))))
-                (let* ((head (fetch 0))
-                       (files (second head))
-                       (jobs (loop for f in (remove guard-file files :test #'string=)
-                                   for i from 1 collect (cons i f))))
-                  (if (null files)
-                      (format t "~&~A tools-failed the set of tools/ files the gate LOADs was not derived (fork 0: ~A)~%"
-                              ,*marker* (if head
-                                            (or (first (first head)) "no set")
-                                            (format nil "reported nothing, ~A" (cdr (assoc 0 ends)))))
-                      (progn
-                        (format t "~&~A tools ~D~%" ,*marker* (length files))
-                        (finish-output)
-                        (run-forks jobs #'cell)
-                        (dolist (job (if (member guard-file files :test #'string=)
-                                         (cons (cons 0 guard-file) jobs)
-                                         jobs))
-                          (let ((c (if (zerop (car job)) (first head) (fetch (car job)))))
-                            (format t "~&~A tool ~A~%" ,*marker* (cdr job))
-                            (cond ((null c)
-                                   (format t "~&~A tool-broken ~A | its fork reported nothing (~A; signal 9 is this guard's, at 600 s)~%"
-                                           ,*marker* (cdr job) (cdr (assoc (car job) ends))))
-                                  ((first c)
-                                   (format t "~&~A tool-broken ~A | ~A~%" ,*marker* (cdr job) (first c))))
-                            (dolist (w (and c (second c)))
-                              (when (first w)
-                                (format t "~&~A tool-warning ~A | ~A | ~A~%"
-                                        ,*marker* (cdr job) (second w) (third w))))))))
-                  (format t "~&~A tools-done ~,1F~%" ,*marker*
-                          (/ (float (- (get-internal-real-time) t0)) internal-time-units-per-second))
-                  ;; what the forks were given, and what a collection leaves
-                  (sb-ext:gc :full t)
-                  (format t "~&~A fork-heap ~D | ~D~%" ,*marker*
-                          (round heap 1048576) (round (sb-kernel:dynamic-usage) 1048576))
-                  (finish-output))))
+            ;; The tools/ files the gate LOADs (internal record of 2026-11-09) are no longer
+            ;; LOADed here, in forks of this image: on the Apple M5 Max machine a fork was
+            ;; born without parts of this heap's address space and died
+            ;; touching them (internal record of 2026-12-17). RUN-TOOLS LOADs each in a fresh
+            ;; SBCL started from a core of the FASLs this child compiles.
             ;; System-less instrument sources, compiled (not merely
             ;; loaded) so the undefined-variable analysis actually runs.
             (dolist (f ',standalone-files)
@@ -647,30 +547,249 @@
                   (list "--eval"
                         (format nil "(unless (find-package \"QUICKLISP\") (load ~S))" ql)))
                 (list "--eval" (child-form src scratch systems *standalone-files*)))))
-    (multiple-value-bind (out err code)
-        (uiop:run-program (cons (namestring sb-ext:*runtime-pathname*) args)
-                          :output :string :error-output :output
-                          :ignore-error-status t
-                          ;; every FASL into SCRATCH (decision of 2026-11-09, internal record of 2026-11-14)
-                          :environment (uiop:symbol-call "CL-XML-VOCABULARIES/VERIFY"
-                                                         "CHILD-FASL-ENVIRONMENT" scratch))
-      (declare (ignore err))
-      (values out code))))
+    ;; by posix_spawn, not a fork of this image (%START-CHILD, internal record of 2026-12-17)
+    (%run-to-string args
+                    ;; every FASL into SCRATCH (decision of 2026-11-09, internal record of 2026-11-14)
+                    (uiop:symbol-call "CL-XML-VOCABULARIES/VERIFY" "CHILD-FASL-ENVIRONMENT" scratch)
+                    (format nil "~Acold-child.log" scratch))))
+
+;;; ── check 3's children (internal record of 2026-12-17)
+;;;
+;;; Check 3 LOADed each tools/ file in a FORK of the cold child (internal record of 2026-11-09): a copy of an image
+;;; holding every system in a millisecond. On the Apple M5 Max machine (macOS 27, SBCL 2.6.9) fork() did not
+;;; always give the child its parent's address space: 7.1% of 1,547 forks were born without
+;;; one or more of the ~1,400 VM entries of the parent's dynamic space (read by mach_vm_region
+;;; on both sides of the fork), and those that touched a missing range died of SBCL's
+;;; "misuse of mprotect() on dynamic space" — the message its soft-card-marks runtime gives
+;;; every memory fault there (internal record of 2026-12-17 records the evidence). So no cell runs in a forked
+;;; heap: one fresh SBCL loads every system from the FASLs the cold child compiled and saves
+;;; a core, and each cell is a fresh SBCL started from that core, by posix_spawn: RUN-PROGRAM's
+;;; default spawn() is a fork of this image too, and its exec failed with "Bad address" in a
+;;; gate-sized image on the Apple M5 Max machine (%START-CHILD).
+
+(defun tools-core-form (src systems core)
+  "The form a fresh SBCL evaluates to save CORE: SYSTEMS loaded from SRC's FASLs in the
+   scratch its environment names (the cold child compiled them; a system that would not
+   load is the cold child's report, not this one's), collected, saved."
+  (let ((*package* (symbol-package 'child-form))
+        (*print-case* :downcase)
+        (*print-pretty* nil))
+    (prin1-to-string
+     `(progn
+        (asdf:initialize-source-registry
+         '(:source-registry (:tree ,src) :inherit-configuration))
+        (let ((*standard-output* (make-broadcast-stream)))
+          (handler-bind ((warning #'muffle-warning))
+            (dolist (s ',systems)
+              (handler-case (asdf:load-system s) (error () nil)))))
+        (sb-ext:gc :full t)
+        (sb-ext:save-lisp-and-die ,core)))))
+
+(defun tools-cell-form (src file result &key derive)
+  "The form a child of the core evaluates: FILE LOADed from SRC (source, form by form) and
+   its cell written to RESULT, (ERROR WARNINGS), a warning (RED-P FROM TEXT), FROM the file
+   being loaded when it was signalled; red, a full WARNING or the lexical binding of a
+   special (internal record of 2026-11-09). DERIVE: the guard's own file, whose cell then also derives the set
+   (GATE-LOADED-TOOLS, in the image that has just LOADed it) and writes (CELL SET). The
+   guard's image never LOADs the guard file a second time: a second LOAD hides its own
+   forward references."
+  (let ((*package* (symbol-package 'child-form))
+        (*print-case* :downcase)
+        (*print-pretty* nil))
+    (prin1-to-string
+     `(let* ((ws '()) (err nil)
+             (cell (progn
+                     (handler-case
+                         (handler-bind
+                             ((warning
+                                (lambda (w)
+                                  (push (list (or (not (typep w 'style-warning))
+                                                  (typep w 'sb-kernel:asterisks-around-lexical-variable-name))
+                                              (if *load-truename*
+                                                  (enough-namestring *load-truename* ,src)
+                                                  ,file)
+                                              (substitute #\Space #\Newline (princ-to-string w)))
+                                        ws)
+                                  (muffle-warning w))))
+                           (let ((*standard-output* (make-broadcast-stream))
+                                 (*error-output* (make-broadcast-stream)))
+                             (load (merge-pathnames ,file ,src))))
+                       (error (e)
+                         (setf err (substitute #\Space #\Newline (princ-to-string e)))))
+                     (list err (nreverse ws)))))
+        (with-open-file (o ,result :direction :output :if-exists :supersede)
+          (with-standard-io-syntax
+            (prin1 ,(if derive
+                        `(list cell
+                               (let ((*standard-output* (make-broadcast-stream))
+                                     (*error-output* (make-broadcast-stream)))
+                                 (handler-bind ((warning #'muffle-warning))
+                                   (ignore-errors
+                                    (uiop:symbol-call "COLD-COMPILE-GUARD" "GATE-LOADED-TOOLS" ,src)))))
+                        'cell)
+                   o)))))))
+
+(defun %start-child (args environment log)
+  "A fresh SBCL (this image's runtime) on ARGS in ENVIRONMENT, its output and errors to LOG;
+   not waited for. → the process, or (values NIL WHY) when it could not be started.
+   ENVIRONMENT is always the owner's, CHILD-FASL-ENVIRONMENT of the guard's scratch (decision
+   355, internal record of 2026-11-14): every caller passes it, so each child's FASLs go to the scratch.
+   By posix_spawn where the runtime has it (RUN-PROGRAM's :USE-POSIX-SPAWN), not by the
+   runtime's spawn(), which forks this image and execs in the fork: on the Apple M5 Max machine a fork can lack
+   ranges of its parent's map, and exec then fails on its own arguments (\"Couldn't execute
+   …: Bad address\", internal record of 2026-12-17 S5). posix_spawn makes the child without copying this image."
+  (handler-case
+      (sb-ext:run-program (namestring sb-ext:*runtime-pathname*) args
+                          :search nil :wait nil :input nil
+                          :output log :if-output-exists :supersede :error :output
+                          :environment environment
+                          ;; a runtime without :OS-PROVIDES-POSIX-SPAWN has no such key
+                          ;; and, allowed, ignores it: spawn() there, as before
+                          :use-posix-spawn t :allow-other-keys t)
+    (error (e) (values nil (princ-to-string e)))))
+
+(defun %child-end (process)
+  "NIL while PROCESS runs; once it has ended, how: \"exit N\" or \"signal N\". Polled (the
+   portable wait, internal record of 2026-12-15): no SIGCHLD handler needed."
+  (case (sb-ext:process-status process)
+    ((:running :stopped) nil)
+    (:signaled (format nil "signal ~D" (sb-ext:process-exit-code process)))
+    (t (format nil "exit ~D" (sb-ext:process-exit-code process)))))
+
+(defun %fatal-line (log)
+  "SBCL's own fatal line in LOG (a dead child's output) with the line after it, or NIL."
+  (with-open-file (in log :if-does-not-exist nil)
+    (and in
+         (loop for line = (read-line in nil) while line
+               when (search "fatal error encountered in SBCL" line)
+                 return (format nil "~A ~A" (string-trim " " line)
+                                (string-trim " " (or (read-line in nil) "")))))))
+
+(defun %run-to-string (args environment log)
+  "%START-CHILD on ARGS in ENVIRONMENT, waited for: → (values OUTPUT CODE), OUTPUT its
+   stdout and stderr together (kept in LOG), CODE its exit code or, if a signal ended it, the
+   signal's number. A child that could not be started: (values \"could not start: WHY\" -1)."
+  (ensure-directories-exist log)
+  (multiple-value-bind (process why) (%start-child args environment log)
+    (if (null process)
+        (values (format nil "could not start: ~A" why) -1)
+        (progn
+          (loop until (%child-end process) do (sleep 0.05))
+          (let ((code (sb-ext:process-exit-code process)))
+            (sb-ext:process-close process)
+            (values (or (ignore-errors (uiop:read-file-string log)) "") code))))))
+
+(defun run-tools (src scratch systems)
+  "Check 3 (internal record of 2026-11-09), its cells in fresh children (internal record of 2026-12-17): a core of SYSTEMS saved by a
+   fresh SBCL from the FASLs the cold child compiled into SCRATCH, then each tools/ file the
+   gate LOADs LOADed in a child of that core, *TOOLS-PARALLELISM* at a time — cell 0 the
+   guard's own file, which also derives the set. → a plist: :COUNT (the derived set's size,
+   absent if it was not derived), :FILES (those reported), :WARNINGS ((FILE FROM TEXT) per red
+   warning), :BROKEN ((FILE . MESSAGE)), :FAILED (why the set was not derived, or the core not
+   saved), :SECONDS, :CORE (true when the core was saved) and :DEATHS (SBCL's fatal line in the
+   output of each child that reported nothing)."
+  (let* ((t0 (get-internal-real-time))
+         (ql (quicklisp-setup))
+         (heap (princ-to-string (round (sb-ext:dynamic-space-size) (* 1024 1024))))
+         ;; every FASL into SCRATCH (decision of 2026-11-09, internal record of 2026-11-14)
+         (environment (uiop:symbol-call "CL-XML-VOCABULARIES/VERIFY" "CHILD-FASL-ENVIRONMENT" scratch))
+         (core (format nil "~Atools.core" scratch))
+         (core-log (format nil "~Atools-core.log" scratch))
+         (guard-file "tools/cold-compile-guard.lisp")
+         (ends (make-hash-table))
+         (deaths '()))
+    (labels ((log-path (id) (format nil "~Atool-~D.log" scratch id))
+             (result-path (id) (format nil "~Atool-~D.sexp" scratch id))
+             (fetch (id)
+               (let ((p (result-path id)))
+                 (and (probe-file p)
+                      (ignore-errors
+                       (with-open-file (in p)
+                         (with-standard-io-syntax
+                           (let ((*read-eval* nil)) (read in nil))))))))
+             (run-cells (jobs)
+               ;; JOBS (ID FILE DERIVE), each in a child of CORE
+               (let ((pending jobs) (running '()))
+                 (loop while (or pending running)
+                       do (loop while (and pending (< (length running) *tools-parallelism*))
+                                do (destructuring-bind (id file derive) (pop pending)
+                                     (multiple-value-bind (process why)
+                                         (%start-child
+                                          (list "--core" core "--dynamic-space-size" heap
+                                                "--noinform" "--non-interactive"
+                                                "--no-sysinit" "--no-userinit"
+                                                "--eval" (tools-cell-form src file (result-path id)
+                                                                          :derive derive))
+                                          environment (log-path id))
+                                       ;; not started: its cell reports nothing, and says why
+                                       (if process
+                                           (push (list process (get-internal-real-time) id) running)
+                                           (setf (gethash id ends) (format nil "not started: ~A" why))))))
+                          (sleep 0.05)
+                          (dolist (r running)
+                            (let ((end (%child-end (first r))))
+                              (cond (end
+                                     (setf (gethash (third r) ends) end)
+                                     (unless (fetch (third r))
+                                       (let ((fatal (%fatal-line (log-path (third r)))))
+                                         (when fatal (push fatal deaths))))
+                                     (sb-ext:process-close (first r))
+                                     (setf running (remove r running)))
+                                    ((> (- (get-internal-real-time) (second r))
+                                        (* 600 internal-time-units-per-second))
+                                     (sb-ext:process-kill (first r) 9)))))))))
+      (multiple-value-bind (out code)
+          (%run-to-string (append (list "--dynamic-space-size" heap "--non-interactive")
+                                  (when ql
+                                    (list "--eval"
+                                          (format nil "(unless (find-package \"QUICKLISP\") (load ~S))" ql)))
+                                  (list "--eval" (tools-core-form src systems core)))
+                          environment core-log)
+        (let ((end (if (minusp code) out (format nil "exit ~D" code))))
+          (unless (probe-file core)
+            (return-from run-tools
+              (list :failed (format nil "the core the cells start from was not saved (~A~@[; ~A~])"
+                                    end (%fatal-line core-log))
+                    :core nil :deaths deaths)))))
+      (run-cells (list (list 0 guard-file t)))
+      (let* ((head (fetch 0))
+             (files (second head))
+             (jobs (loop for f in (remove guard-file files :test #'string=)
+                         for i from 1 collect (list i f nil))))
+        (if (null files)
+            (list :failed (format nil "the set of tools/ files the gate LOADs was not derived (cell 0: ~A)"
+                                  (if head
+                                      (or (first (first head)) "no set")
+                                      (format nil "reported nothing, ~A" (gethash 0 ends))))
+                  :core t :deaths (reverse deaths))
+            (progn
+              (run-cells jobs)
+              (let ((reported '()) (warnings '()) (broken '()))
+                (dolist (job (if (member guard-file files :test #'string=)
+                                 (cons (list 0 guard-file t) jobs)
+                                 jobs))
+                  (destructuring-bind (id file derive) job
+                    (let ((c (if derive (first head) (fetch id))))
+                      (push file reported)
+                      (cond ((null c)
+                             (push (cons file (format nil "its child reported nothing (~A; signal 9 is this guard's, at 600 s)"
+                                                      (gethash id ends)))
+                                   broken))
+                            ((first c) (push (cons file (first c)) broken)))
+                      (dolist (w (and c (second c)))
+                        (when (first w) (push (list file (second w) (third w)) warnings))))))
+                (list :count (length files) :files (nreverse reported)
+                      :warnings (nreverse warnings) :broken (nreverse broken)
+                      :seconds (/ (float (- (get-internal-real-time) t0)) internal-time-units-per-second)
+                      :core t :deaths (reverse deaths)))))))))
 
 (defun parse-child-output (out)
-  "→ (values PIN WARNINGS DONE-COUNT BROKEN TOOLS LEXICALS), WARNINGS a
-   list of (SYSTEM . NAME) in order of appearance, SYSTEM being the system
-   whose load was in progress; BROKEN the systems whose load signalled.
-   LEXICALS, (SYSTEM . NAME) the same way, a special LET-bound lexically
-   before its DEFVAR (internal record of 2026-11-09).
-   TOOLS, the third check's report: a plist of :COUNT (the derived set's
-   size, NIL if it was not derived), :FILES (those reported), :WARNINGS
-   ((FILE FROM TEXT) per full WARNING), :BROKEN ((FILE . MESSAGE)),
-   :FAILED (why the set was not derived), :SECONDS and :HEAP, (GIVEN LEFT) in
-   MB: what the forks inherited and what a full collection then left."
-  (let ((pin nil) (warnings '()) (lexicals '()) (broken '()) (done nil) (current nil)
-        (tool-count nil) (tool-files '()) (tool-warnings '()) (tool-broken '())
-        (tool-failed nil) (tool-seconds nil) (fork-heap nil))
+  "→ (values PIN WARNINGS DONE-COUNT BROKEN LEXICALS), WARNINGS a list of (SYSTEM . NAME) in
+   order of appearance, SYSTEM being the system whose load was in progress; BROKEN the
+   systems whose load signalled. LEXICALS, (SYSTEM . NAME) the same way, a special LET-bound
+   lexically before its DEFVAR (internal record of 2026-11-09). Check 3 is RUN-TOOLS's (internal record of 2026-12-17), not the
+   cold child's."
+  (let ((pin nil) (warnings '()) (lexicals '()) (broken '()) (done nil) (current nil))
     (with-input-from-string (in out)
       (loop for line = (read-line in nil) while line
             do (let ((p (search *marker* line)))
@@ -678,37 +797,15 @@
                    (let* ((rest (string-trim " " (subseq line (+ p (length *marker*)))))
                           (space (position #\Space rest))
                           (kind (subseq rest 0 space))
-                          (arg (if space (string-trim " " (subseq rest space)) ""))
-                          (fields (mapcar (lambda (s) (string-trim " " s))
-                                          (uiop:split-string arg :separator "|"))))
+                          (arg (if space (string-trim " " (subseq rest space)) "")))
                      (cond ((string= kind "pin") (setf pin arg))
                            ((string= kind "system") (setf current arg))
                            ((string= kind "warning") (push (cons current arg) warnings))
                            ((string= kind "lexical") (push (cons current arg) lexicals))
                            ((string= kind "broken") (push arg broken))
-                           ((string= kind "tools") (setf tool-count (parse-integer arg :junk-allowed t)))
-                           ((string= kind "tools-failed") (setf tool-failed arg))
-                           ((string= kind "tools-done")
-                            (setf tool-seconds (ignore-errors
-                                                (let ((*read-eval* nil)) (read-from-string arg)))))
-                           ((string= kind "fork-heap")
-                            (setf fork-heap (mapcar (lambda (f) (parse-integer f :junk-allowed t)) fields)))
-                           ((string= kind "tool") (push arg tool-files))
-                           ((string= kind "tool-broken")
-                            (push (cons (first fields) (format nil "~{~A~^ | ~}" (rest fields)))
-                                  tool-broken))
-                           ((string= kind "tool-warning")
-                            ;; FILE | FROM | TEXT, the text possibly holding a | of its own
-                            (push (list (first fields) (second fields)
-                                        (format nil "~{~A~^ | ~}" (cddr fields)))
-                                  tool-warnings))
                            ((string= kind "done")
                             (setf done (parse-integer arg :junk-allowed t)))))))))
-    (values pin (nreverse warnings) done (nreverse broken)
-            (list :count tool-count :files (nreverse tool-files)
-                  :warnings (nreverse tool-warnings) :broken (nreverse tool-broken)
-                  :failed tool-failed :seconds tool-seconds :heap fork-heap)
-            (nreverse lexicals))))
+    (values pin (nreverse warnings) done (nreverse broken) (nreverse lexicals))))
 
 (defun warning-contexts (out)
   "NAME → list of (FILE . DEFINITION) strings, from SBCL's own
@@ -785,13 +882,13 @@
                       (list "--eval"
                             (format nil "(unless (find-package \"QUICKLISP\") (load ~S))" ql)))
                     (list "--eval" (isolation-child-form src system))))
-             (out (nth-value 0 (uiop:run-program
-                                (cons (namestring sb-ext:*runtime-pathname*) args)
-                                :output :string :error-output :output
-                                :ignore-error-status t
+             ;; by posix_spawn, not a fork of this image (%START-CHILD, internal record of 2026-12-17)
+             (out (nth-value 0 (%run-to-string
+                                args
                                 ;; every FASL into SCRATCH (decision of 2026-11-09, internal record of 2026-11-14)
-                                :environment (uiop:symbol-call "CL-XML-VOCABULARIES/VERIFY"
-                                                               "CHILD-FASL-ENVIRONMENT" scratch))))
+                                (uiop:symbol-call "CL-XML-VOCABULARIES/VERIFY"
+                                                  "CHILD-FASL-ENVIRONMENT" scratch)
+                                (format nil "~Aisolation.log" scratch))))
              (hit nil))
         (with-input-from-string (in out)
           (loop for line = (read-line in nil) while line
@@ -825,22 +922,25 @@
    that do not.
 
    Check 3 (tools, internal record of 2026-11-09): PASS counts the tools/ files the gate
-   LOADs (GATE-LOADED-TOOLS) that LOADed cold, each in a fork of the cold
-   child, with no full WARNING and no lexical binding of a special; FAIL
-   counts each distinct full WARNING or lexical-binding style warning, by
-   the file it came from and its text, however many cells met it (an
-   undefined variable in *ALLOWLIST* excepted), each file whose LOAD
-   signalled or whose fork reported nothing, plus one if the set was not
-   derived or not every file of it was reported. One cell more: the heap the
-   forks inherit was collected first (internal record of 2026-12-04 S4)."
+   LOADs (GATE-LOADED-TOOLS) that LOADed cold, each in a fresh child of a
+   core saved from the cold child's FASLs (RUN-TOOLS; forks of the cold
+   child until internal record of 2026-12-17), with no full WARNING and no lexical binding of a
+   special; FAIL counts each distinct full WARNING or lexical-binding style
+   warning, by the file it came from and its text, however many cells met
+   it (an undefined variable in *ALLOWLIST* excepted), each file whose LOAD
+   signalled or whose child reported nothing, plus one if the set was not
+   derived or not every file of it was reported. One cell more: the core the
+   cells start from was saved (internal record of 2026-12-17; before it, internal record of 2026-12-04 S4's cell, the
+   heap the forks inherited collected first)."
   (let* ((systems (resolved-systems systems))
          (src (source-directory))
          (scratch (scratch-directory))
          (start (get-internal-real-time)))
     (unwind-protect
          (multiple-value-bind (out code) (run-child src scratch systems)
-           (multiple-value-bind (pin warnings done broken tools lexicals) (parse-child-output out)
-             (let* ((pin-ok (and pin
+           (multiple-value-bind (pin warnings done broken lexicals) (parse-child-output out)
+             (let* ((tools (run-tools src scratch systems))
+                    (pin-ok (and pin
                                  (string= (namestring (uiop:ensure-directory-pathname pin))
                                           src)))
                     (finished (and done pin-ok (zerop code)))
@@ -893,20 +993,18 @@
                                                      :test #'equal :from-end t))
                     (tool-lexical (count-if (lambda (d) (lexical-binding-text-p (second d)))
                                             tool-defects))
-                    ;; a quarter over what a collection leaves; uncollected it
-                    ;; was 1.6 to 9.7 times that (internal record of 2026-12-04 S4)
-                    (heap-ok (destructuring-bind (&optional given left) (getf tools :heap)
-                               (and given left (<= given (* 5/4 left)))))
+                    ;; the core the cells start from was saved (internal record of 2026-12-17)
+                    (core-ok (getf tools :core))
                     (tool-fail (+ (length tool-defects) (length tool-broken)
                                   (if tool-complete 0 1)
-                                  (if heap-ok 0 1)))
+                                  (if core-ok 0 1)))
                     ;; After the cold child, which is what leaves the
                     ;; scratch cache warm enough for this to cost seconds.
                     (isolation (multiple-value-list
                                 (run-isolation src scratch systems)))
                     (iso-ok (first isolation))
                     (iso-failures (second isolation))
-                    (pass (+ cold-pass iso-ok tool-pass (if heap-ok 1 0)))
+                    (pass (+ cold-pass iso-ok tool-pass (if core-ok 1 0)))
                     (fail (+ cold-fail (length iso-failures) tool-fail))
                     (seconds (/ (float (- (get-internal-real-time) start))
                                 internal-time-units-per-second)))
@@ -946,15 +1044,13 @@
                (dolist (f iso-failures)
                  (format t "~&  does not compile from its own declared dependencies: ~A~%    ~A~%"
                          (car f) (cdr f)))
-               (unless heap-ok
-                 (format t "~&  the forks were given a heap not collected first: ~{~A MB, and a full collection leaves ~A MB~}~%"
-                         (or (getf tools :heap) '("not reported" "?"))))
-               ;; a fork the runtime killed: what the runtime said, wherever in
-               ;; the child's output it fell
-               (when (or tool-broken (getf tools :failed))
-                 (loop for (line next) on (uiop:split-string out :separator '(#\Newline))
-                       when (search "fatal error encountered in SBCL" line)
-                         do (format t "~&  ~A ~A~%" line next)))
+               (unless core-ok
+                 (format t "~&  check 3's cells had no core to start from: ~A~%"
+                         (or (getf tools :failed) "not reported")))
+               ;; a cell child the runtime killed: what the runtime said, from
+               ;; that child's own output
+               (dolist (d (getf tools :deaths))
+                 (format t "~&  ~A~%" d))
                (unless tool-complete
                  (format t "~&  tools/ files the gate LOADs: ~:[~D derived, ~D reported~;not derived~2*~]~@[ — ~A~]~%"
                          (null tool-count) tool-count (length tool-files) (getf tools :failed)))

@@ -1846,8 +1846,12 @@ validation every door asks. Read into fn:serialize's keyword plist."
                    (t uri))))
     (if (cl-xml-vocabularies/fn::parse-uri-scheme abs)
         (cl-xml-vocabularies/fn::dispatch-uri-doc abs)
-        ;; a local path, once the read cell admits it (internal record of 2026-11-09)
-        (and (probe-file (cl-xml-vocabularies/fn::refuse-untrusted-file abs "xsl:output parameter-document"))
+        ;; a local path, once the read cell admits it (internal record of 2026-11-09); a
+        ;; network-path reference //host/p (file://host/p resolved) or a
+        ;; Windows network path is no document found here
+        (and (not (cl-xml-vocabularies/fn::network-path-reference-p abs))
+             (cl-xml-vocabularies/fn::network-path-admitted-p (pathname abs))
+             (probe-file (cl-xml-vocabularies/fn::refuse-untrusted-file abs "xsl:output parameter-document"))
              (nav:parse-file-with-base-uri abs)))))
 
 (defun apply-parameter-document (spec uri base name-resolver)
@@ -2397,10 +2401,13 @@ validation every door asks. Read into fn:serialize's keyword plist."
    return, outside that binding — so a version=\"4.0\" stylesheet's output
    was serialized under 3.1's rules (XSLT 4.0 output-0800..0814). The same
    owner is asked here, and a 3.0 stylesheet keeps the version in force
-   (X48c, 2026-10-18)."
+   (X48c, 2026-10-18). The serializer recurses on depth, outside any engine
+   scope, so a control stack it runs out of is XPDY0130 here, an ERROR
+   (NAV:CALL-CONVERTING-STACK-EXHAUSTION, internal record of 2026-12-15)."
   (let ((ck:*language-version*
           (ck:language-version-for nil (and stylesheet (stylesheet-language-version stylesheet)))))
-    (%serialize-result result-doc output-spec stylesheet)))
+    (nav:call-converting-stack-exhaustion
+     (lambda () (%serialize-result result-doc output-spec stylesheet)))))
 
 (defmacro ask-result-tree (bytes)
   "Ask the evaluation's ledger for BYTES an XSLT result tree is about to

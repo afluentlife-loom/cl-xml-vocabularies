@@ -81,7 +81,7 @@
                                                 :file-write-date (get-universal-time))))))
 
 (defun check-files (dir)
-  (let ((base (format nil "file://~a" (namestring dir))))
+  (let ((base (cl-xml-vocabularies/fn::path-to-file-uri (namestring dir))))
     (run (ss "<xsl:result-document href='out/a.xml' omit-xml-declaration='yes'><xsl:element name='a'>x</xsl:element></xsl:result-document>"
              "<xsl:result-document href='b.txt' method='text'>hello</xsl:result-document>"
              "<xsl:result-document href='l.txt' method='text' encoding='iso-8859-1'>&#xE1;</xsl:result-document>")
@@ -175,7 +175,7 @@
              ;; e.xml < f.xml, and the eager-write variant passed).
              (lambda () (run (ss "<xsl:result-document href='a.xml'><x/></xsl:result-document>"
                                  "<xsl:result-document href='z.xml' encoding='no-such-encoding'><x/></xsl:result-document>")
-                             :base-output-uri (format nil "file://~a" (namestring dir)))))
+                             :base-output-uri (cl-xml-vocabularies/fn::path-to-file-uri (namestring dir)))))
     (note "refuse: nothing was written by the refused transform, not even its first result"
           (and (null (probe-file (merge-pathnames "z.xml" dir)))
                (null (probe-file (merge-pathnames "a.xml" dir)))))))

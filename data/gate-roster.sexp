@@ -71,7 +71,8 @@
  "escape-doors"
  "expected-file-ratchet"   ; internal record of 2026-11-05 S3, 2026-11-05: an unreadable expected file counts against the gate; ceiling 0
  "evaluate-guard"
- "falsify"   ; internal record of 2026-11-17, 2026-11-17: the falsification helper proves it holds a removal past a later load
+ "external-programs"   ; internal record of 2026-12-15, 2026-12-15: every program the project's Lisp starts is declared in data/harness-platform.sexp with its class and why; a new one outside the list is red
+ "falsify"  ; internal record of 2026-11-17, 2026-11-17: the falsification helper proves it holds a removal past a later load
  "fn-conversion-census"
  "fn-signature-conformance"
  "fn40"
@@ -242,6 +243,17 @@
  "xslt30-consing-ceilings"
  "xslt30-ir-shape-conformance"
  "xslt30-skip-ceilings"   ; internal record of 2026-11-09 (review G3): unconditional, as xslt30-ceilings is
+ "year-zero-timeline"   ; internal record of 2026-12-15, 2026-12-15: years before 1 as XSD 1.1 numbers them, at every timeline door
+ "implicit-timezone-doors"   ; internal record of 2026-12-15, 2026-12-15: one instant under every implicit timezone at every timeline door, and every host reading the one setting
+ "event-store"   ; internal record of 2026-12-17, 2026-12-17: the append-only XML event store: torn tail, concurrency, retries, checkpoints, follow, URI views, the streamed lifecycle fold
+ "worker-machine"   ; internal record of 2026-12-17, 2026-12-17: a worker's lifecycle statechart over the event store, and the full-gate guard on report (land-time)
+ "landing-baseline"   ; internal record of 2026-12-17, 2026-12-17: landings rebuilt from git and the ledger, checked by the landing chart (land-time)
+ "hostile-input-corpus"   ; internal record of 2026-12-16, 2026-12-16: one hostile input per cell at every door, each in its own child image under its profile; open findings booked
+ "net-quic"   ; internal record of 2026-12-17, 2026-12-17: QUIC, TLS 1.3, X.509 and PKI from selvedge, against the RFCs' own text and Wycheproof; absent programs counted skips
+ "net-http"   ; internal record of 2026-12-17: HTTP's semantics (RFC 9110), priorities and Structured Fields
+ "net-http2"   ; internal record of 2026-12-17: HTTP/2 and HPACK, TLS 1.3 over TCP; curl and OpenSSL where found
+ "net-http3"   ; internal record of 2026-12-17: HTTP/3 and QPACK over QUIC; and the cl-selvedge-* and selvedge-* names as transition systems
+ "net-h2spec"   ; internal record of 2026-12-19, 2026-12-19: h2spec and h3spec, outside judges of the HTTP/2 and HTTP/3 servers; absent judges counted skips, failures booked to internal record of 2026-12-19's findings
  "case-register-xslt30"   ; internal record of 2026-11-29: the XSLT 3.0 suites' rows of the register
  ("graph-differential" :when :include-graph-differential)
  ("rust-emit-drift" :when :include-rust)

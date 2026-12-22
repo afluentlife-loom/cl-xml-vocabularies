@@ -461,12 +461,18 @@ spec:fn-40#id-function-signatures-examples says "Where the proforma includes a s
 non-normative." So the rule decides. The example is the kind of pair, bridged at the call by the untyped cast, that
 six QT4 test cases were found to expect to pass.
 
-Engine reading: the rule, read literally, as the project maintainer decided for those six QT4 cases.
-EVAL::%FN-40-CHECKABLE-TYPE reads a choice with a function type in it, so the call coerces a supplied function to it
-(COERCE-ITEM-TO-CHOICE). QT4 fn-replace-117, fn-replace-270 and fo-test-fn-replace-011 (the example, generated from
-F&O) are recorded as expected failures against the draft (+FUNCTION-COERCION-DISJOINT-BOOKINGS+). Whether this
-reading also holds here is a question still open to the project maintainer, because here the draft contradicts
-itself rather than a test.
+Engine reading (the project maintainer, 2026-12-14): the example's, by default. upper-case#1 has LOWER arity than the
+expected function type, and the same section says "If F has lower arity than T, then F is wrapped in a new function
+that declares and ignores the additional argument; the following steps are then applied to this new function", with
+an example that writes the new function with T's types. Read that way, the disjointness step compares the expected
+signature with itself and never refuses; upper-case#1's own `xs:string?` is applied when the wrapper calls it, and
+the untyped cast carries the match across. EVAL::%FN-40-CHECKABLE-TYPE reads a choice with a function type in it, so
+the call coerces a supplied function to it (COERCE-ITEM-TO-CHOICE). QT4 fn-replace-117, fn-replace-270 and
+fo-test-fn-replace-011 (the example, generated from F&O) pass, as do every-37, some-37 and fn-regex-032, which supply
+lower-arity functions too. The literal reading, which compares upper-case#1's own parameter type and refuses, is kept
+as the strict-text reading (the reading switch `lower-arity-coercion=letter`). A function of the SAME arity whose
+type is disjoint from the expected one is still refused under every reading, and three QT4 cases that expect such a
+pair to pass stay recorded as expected failures against the draft (+FUNCTION-COERCION-DISJOINT-BOOKINGS+).
 
 **Upstream** (checked 2026-11-07):
 - Thread: none raises it. A search of qt4cg/qtspecs issues for "substantively disjoint", "upper-case#1" and fn:replace's

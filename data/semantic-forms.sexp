@@ -115,6 +115,9 @@
  (:key :rfc-3986 :sheet "to-semantic-rfc.xsl" :bytes 5302
   :sha256 "a39dcb14bfdcedfbaa926f34e1ca6867a625b37982dd3b14f144ebe7c44e8811"
   :changed-by "plan-0965#regression-label")
+ (:key :rfc-8089 :sheet "to-semantic-rfc.xsl" :bytes 2151
+  :sha256 "56cbb7c66c6853a4db4c134bc43d5c1107980100685587eb97661c1b372b086a"
+  :changed-by "plan-1124#rfc8089")
  (:key :xml-names-11 :sheet "to-semantic-xhtml.xsl" :bytes 53197
   :sha256 "daf15091636412be8777c358dc3571ea9276319713d7770231577d0850591736"
   :changed-by "plan-0965#regression-label")

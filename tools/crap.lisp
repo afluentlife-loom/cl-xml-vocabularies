@@ -1798,7 +1798,7 @@
                               (system "cl-xml-vocabularies/impl")
                               (subdir "src/")
                               (out *default-artifact*)
-                              (fasl-cache "/tmp/crap-cov-fasls/"))
+                              (fasl-cache (namestring (merge-pathnames "crap-cov-fasls/" (uiop:temporary-directory)))))
   "STAGE 2a. Load SYSTEM under sb-cover's policy in a COLD image, run
    WORKLOAD, and write one artifact holding the coverage map, the
    complexity of every definition, and the verified top-level-form

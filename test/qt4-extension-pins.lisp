@@ -187,6 +187,8 @@
     cl-xml-vocabularies/test::test-plan-0523-temp-name-per-thread
     ;; internal record of 2026-11-25: temporary names created exclusively (loads expath-file)
     cl-xml-vocabularies/test::test-plan-0528-temp-exclusive
+    ;; internal record of 2026-12-15: EXPath File meets the file: authority rule (loads expath-file)
+    cl-xml-vocabularies/test::test-plan-1124-expath-file-authority
     ;; internal record of 2026-12-05: the Update Facility's insert and the target's prefixes
     ;; (PLAN-0761-CHECK-PINS: ENSURE-QT4-OPTIONAL-EXTENSIONS)
     cl-xml-vocabularies/test::test-plan-0761-xquf-insert

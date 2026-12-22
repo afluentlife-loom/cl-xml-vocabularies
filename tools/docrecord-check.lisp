@@ -78,7 +78,6 @@
    ("src/xslt/compiler.lisp" "last-declaration-wins" 1)
    ("src/xslt/compiler.lisp" "use-attribute-sets" 1)
    ("src/xslt/compiler.lisp" "xmlns:foo" 2)
-   ("src/xslt/compiler.lisp" "xpath-default-namespace" 1)
    ("src/xslt/instructions.lisp" "case-order" 1)
    ("src/xslt/instructions.lisp" "use-attribute-sets" 1)
    ("src/xslt/static-exclusion.lisp" "use-when" 1)

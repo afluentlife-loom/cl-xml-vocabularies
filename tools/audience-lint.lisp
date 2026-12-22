@@ -1,12 +1,14 @@
 ;;;; tools/audience-lint.lisp — the gate label `audience-lint' (internal record of 2026-12-08,
-;;;; decision of 2026-12-06; internal record of 2026-12-06 design b): tools/audience-lint.pl run over the
-;;;; published pages of this tree, judged by GROWTH only. Each page's kind-1
-;;;; count (internal identifiers in prose: record ids, decision numbers, host,
-;;;; worker, agent and branch names, unpublished paths, the maintainer's name)
-;;;; may not rise past its row in data/audience-ledger.tsv; a new page's row
-;;;; is 0. The ledger falls by being written again
-;;;; (`perl tools/audience-lint.pl ledger . > data/audience-ledger.tsv'), as
-;;;; pages are cleaned; it is never raised to admit a new identifier.
+;;;; decision of 2026-12-06; internal record of 2026-12-06 design b): the lint (tools/audience-lint-scan.lisp,
+;;;; run in-process; a Perl script until internal record of 2026-12-16) over the published pages
+;;;; of this tree, judged by GROWTH only. Each page's kind-1 count (internal
+;;;; identifiers in prose: record ids, decision numbers, host, worker, agent
+;;;; and branch names, unpublished paths, the maintainer's name) may not rise
+;;;; past its row in data/audience-ledger.tsv; a new page's row is 0. The
+;;;; ledger falls by being written again (`sbcl --noinform --non-interactive
+;;;; --load tools/audience-lint-scan.lisp --eval '(audience-lint-scan:main)'
+;;;; --end-toplevel-options ledger . > data/audience-ledger.tsv'), as pages
+;;;; are cleaned; it is never raised to admit a new identifier.
 ;;;;
 ;;;; Before the tree, the lint proves itself on a scratch tree: a host and a
 ;;;; decision number in prose are counted, a case name in a code span is not,
@@ -37,7 +39,7 @@
   (asdf:system-source-directory :cl-xml-vocabularies))
 
 (defun script (name)
-  "The path of the tool NAME (\"tools/audience-lint.pl\") the cells run."
+  "The path of the tool NAME (\"tools/audience-lint-scan.lisp\") the cells run."
   (namestring (merge-pathnames name (root))))
 
 (defun run (&rest argv)
@@ -47,8 +49,13 @@
     (values (concatenate 'string out err) code)))
 
 (defun lint (&rest args)
-  "Run tools/audience-lint.pl with ARGS (strings); its output and exit code."
-  (apply #'run "perl" (script "tools/audience-lint.pl") args))
+  "Run the lint (tools/audience-lint-scan.lisp, in-process) with ARGS
+   (strings): its output and error output, and its exit code — as its
+   command line gives them."
+  (unless (find-package "AUDIENCE-LINT-SCAN")
+    (load (script "tools/audience-lint-scan.lisp")))
+  (multiple-value-bind (code out err) (uiop:symbol-call :audience-lint-scan :run args)
+    (values (concatenate 'string out err) code)))
 
 (defun row (report page)
   "PAGE's row of REPORT (a report's output) as a list of its fields, or NIL."

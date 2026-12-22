@@ -1,5 +1,5 @@
 # data/made-unmarked.tsv — internal record of 2026-12-08 (decision of 2026-12-08; the writing standard's rule 15): the published
-# pages that carried no made: marker when the rule came (2026-12-08), one a line. tools/audience-lint.pl
+# pages that carried no made: marker when the rule came (2026-12-08), one a line. tools/audience-lint-scan.lisp
 # check allows each until it is marked, and refuses a listed page that carries one (stale): the list
 # only falls. None was marked hand: no page's history shows a person wrote it (each page's creating
 # commit carries an AI co-author trailer), so authorship is not guessed (internal record of 2026-12-08).

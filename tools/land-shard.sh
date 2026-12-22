@@ -13,7 +13,7 @@
 # one is process, not engine: internal record of 2026-11-18.
 #
 # WHAT IT FIXES — formatting only, and only when every red suite is one of:
-#   layered-view                   tools/layered-view.sh regen (CLAUDE.md and
+#   layered-view                   tools/layered-view.sh regen --no-memory (CLAUDE.md and
 #                                  internal record docs/view/ are generated from internal record docs/rules.md
 #                                  and the tools; a stale copy is bytes, not a rule)
 #   crap-cc-ratchet,               (land-fix:tighten), tools/land-fix.lisp: the
@@ -47,7 +47,13 @@ PLAY=${PLAY_WORKTREE:-$ROOT/tools/play-worktree.sh}
 STATE_ROOT=${PLAY_ROOT:-$HOME/play/cl-xml-vocabularies}/.state
 name="land-$XS"
 
-red() { echo "LAND-SHARD RED $*"; exit 1; }
+# A WORKER'S LIFECYCLE (internal record of 2026-12-17 S6): the verdict is BRANCH's shard.green or
+# shard.red (tools/worker-events.sh, best effort); the shard's own worktree
+# land-<X> is not a worker, so what this script runs is told WORKER_EVENTS=off.
+if [ -f "$ROOT/tools/worker-events.sh" ]; then . "$ROOT/tools/worker-events.sh"; else worker_event() { :; }; fi
+WE_SELF=${WORKER_EVENTS:-on}; WORKER_EVENTS=off; export WORKER_EVENTS
+shard_event() { WORKER_EVENTS=$WE_SELF; worker_event "$BRANCH" "$@"; WORKER_EVENTS=off; }
+red() { shard_event shard.red "sha=$XS" "reason=$*"; echo "LAND-SHARD RED $*"; exit 1; }
 # the labels of a results stream's suites with fail > 0
 failing() {
   tr '<' '\n' < "$1" | awk '
@@ -81,7 +87,7 @@ if [ -n "${LAND_SHARD_HOST:-}" ]; then
   GATE_HOST=$LAND_SHARD_HOST GATE_PORT=${LAND_SHARD_PORT:-22} "$ROOT/tools/remote-gate.sh" wait "$name" || true
   res=${TMPDIR:-/tmp}/remote-gate/$name-results.xml
   [ -f "$res" ] || red "the remote shard left no results stream ($res)"
-  grep -q 'status="GREEN"' "$res" && { echo "LAND-SHARD GREEN $X"; exit 0; }
+  grep -q 'status="GREEN"' "$res" && { shard_event shard.green "sha=$XS"; echo "LAND-SHARD GREEN $X"; exit 0; }
   red "on $LAND_SHARD_HOST: $(failing "$res" | tr '\n' ' ')(remote: verify only — rerun without LAND_SHARD_HOST to fix formatting)"
 fi
 
@@ -91,7 +97,10 @@ if [ -e "${PLAY_ROOT:-$HOME/play/cl-xml-vocabularies}/$name" ]; then
   { "$PLAY" mark "$name" harvested --reason "land-shard: a previous attempt's worktree" &&
     "$PLAY" rm "$name" --drop-branch; } > /dev/null 2>&1 || true
 fi
-PLAY_PLAN="land-shard $XS" "$PLAY" new "$name" "$X" > /dev/null
+# --no-worker (internal record of 2026-12-18 S3) lists land-<X> as not a worker, so land.sh's
+# events for the branches X brings in skip it too: that one call is made
+# with the caller's WORKER_EVENTS, which the list follows
+WORKER_EVENTS=$WE_SELF PLAY_PLAN="land-shard $XS" "$PLAY" new "$name" "$X" --no-worker > /dev/null
 WT=$(cd "${PLAY_ROOT:-$HOME/play/cl-xml-vocabularies}/$name" && pwd -P)
 S=$STATE_ROOT/$name
 # the evidence outlives the worktree: `rm' removes $S with it, so each run's
@@ -117,17 +126,27 @@ case "$lb" in ("LAND-FIX LEDGER-BASE OK") ;; (*) red "ledger-base: ${lb:-no LAND
 "$PLAY" gate "$name" :shard :land.process || { rc=$?; keep run1; red "the shard's run exited $rc (3: it leaked into the primary cache)"; }
 keep run1
 st=$(status_of "$KEEP/run1.log")
-[ "$st" = GREEN ] && { promise_lines "$KEEP/run1.log" "$XS"; echo "LAND-SHARD GREEN $X"; exit 0; }
+[ "$st" = GREEN ] && { promise_lines "$KEEP/run1.log" "$XS"; shard_event shard.green "sha=$XS"; echo "LAND-SHARD GREEN $X"; exit 0; }
 [ "$st" = RED ] || red "the shard did not finish (no STATUS in $KEEP/run1.log)"
 bad=$(failing "$KEEP/run1-results.xml")
 [ -n "$bad" ] || red "STATUS RED with no failing suite in $KEEP/run1-results.xml"
+# generated-pages is NOT fixed here (internal record of 2026-12-16): its pages are read by
+# blocking suites, so a re-render must be gated; the red names the writer run
+# that fixes it, on the branch, before the gate (tools/regenerate.sh)
 for b in $bad; do
-  case " $FIXABLE " in (*" $b "*) ;; (*) red "$(echo $bad | tr '\n' ' ')— $b is a judgement, not formatting";; esac
+  case " $FIXABLE " in (*" $b "*) ;;
+    (*) case "$b" in
+          (generated-pages) red "$(echo $bad | tr '\n' ' ')— generated-pages: a page is not its writer's render; run tools/regenerate.sh --commit on play/$BRANCH (a refusal names a page with no writer), then gate again";;
+          (*) red "$(echo $bad | tr '\n' ' ')— $b is a judgement, not formatting";;
+        esac;;
+  esac
 done
 
 # ---- the fixers ----
 case " $(echo $bad) " in (*" layered-view "*)
-  (cd "$WT" && tools/layered-view.sh regen) || red "tools/layered-view.sh regen failed";;
+  # --no-memory (internal record of 2026-12-19 S2): the host's memory-derived pages are not
+  # the commit's; the regen neither writes them nor lints the memory here
+  (cd "$WT" && tools/layered-view.sh regen --no-memory) || red "tools/layered-view.sh regen --no-memory failed";;
 esac
 case " $(echo $bad) " in (*" crap-cc-"*)
   "$PLAY" sbcl "$name" --dynamic-space-size 3072 --non-interactive \
@@ -162,4 +181,5 @@ keep run2
   || red "still RED after the fix: $(failing "$KEEP/run2-results.xml" | tr '\n' ' ')"
 # the worktree goes; its branch play/$name keeps X' for tools/land.sh
 promise_lines "$KEEP/run2.log" "$(git -C "$ROOT" rev-parse --short=8 "$X2" 2>/dev/null || echo "$XS")"
+shard_event shard.green "sha=$(git -C "$ROOT" rev-parse --short=8 "$X2")" "fixed=$XS"
 echo "LAND-SHARD GREEN $X2"

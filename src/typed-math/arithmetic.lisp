@@ -368,9 +368,10 @@
     ((and (eq a :-inf) (eq b :+inf)) :nan)
     ((or (eq a :+inf) (eq b :+inf)) :+inf)
     ((or (eq a :-inf) (eq b :-inf)) :-inf)
+    ;; a result past XN:*NUMERIC-DIGIT-LIMIT* is FOAR0002 (XN:WITHIN-DIGIT-LIMIT)
     ((decimal-shaped-p a b)
-     (wrap-decimal-result (cl:+ (unwrap-num a) (unwrap-num b))))
-    (t (on-promoted-pair (a b) binary+ cl:+))))
+     (xn:within-digit-limit (wrap-decimal-result (cl:+ (unwrap-num a) (unwrap-num b)))))
+    (t (xn:within-digit-limit (on-promoted-pair (a b) binary+ cl:+)))))
 
 (defun + (&rest args)
   "XPath F&O numeric addition. Variadic per CL convention:
@@ -400,9 +401,10 @@
     ((and (eq a :-inf) (eq b :-inf)) :nan)
     ((or (eq a :+inf) (eq b :-inf)) :+inf)
     ((or (eq a :-inf) (eq b :+inf)) :-inf)
+    ;; a result past XN:*NUMERIC-DIGIT-LIMIT* is FOAR0002 (XN:WITHIN-DIGIT-LIMIT)
     ((decimal-shaped-p a b)
-     (wrap-decimal-result (cl:- (unwrap-num a) (unwrap-num b))))
-    (t (on-promoted-pair (a b) binary- cl:-))))
+     (xn:within-digit-limit (wrap-decimal-result (cl:- (unwrap-num a) (unwrap-num b)))))
+    (t (xn:within-digit-limit (on-promoted-pair (a b) binary- cl:-)))))
 
 (defun - (a &rest more)
   "XPath F&O subtraction; variadic per CL.
@@ -425,9 +427,14 @@
     ((and (xn:infinite-p a) (and (numberp b) (zerop b))) :nan)
     ((and (and (numberp a) (zerop a)) (xn:infinite-p b)) :nan)
     ((and (xn:finite-p a) (xn:finite-p b))
-     (cond ((decimal-shaped-p a b)
-            (wrap-decimal-result (cl:* (unwrap-num a) (unwrap-num b))))
-           (t (on-promoted-pair (a b) binary* cl:*))))
+     ;; a result past XN:*NUMERIC-DIGIT-LIMIT* is FOAR0002: checked on
+     ;; each product, so a loop of them (an exponentiation by repeated
+     ;; multiplication) stops at the first that passes it, each step's
+     ;; operands within it
+     (xn:within-digit-limit
+      (cond ((decimal-shaped-p a b)
+             (wrap-decimal-result (cl:* (unwrap-num a) (unwrap-num b))))
+            (t (on-promoted-pair (a b) binary* cl:*)))))
     ((or (xn:infinite-p a) (xn:infinite-p b))
      (if (or (and (%sign-positive-p a) (%sign-positive-p b))
              (and (%sign-negative-p a) (%sign-negative-p b)))
@@ -520,8 +527,9 @@
               (with-ieee-arithmetic (cl:/ pa pb)))))
        ;; decimal or integer / integer → an xs:decimal, quantized
        ;; (%DECIMAL-QUOTIENT) so that it IS a decimal value.
+       ;; a quotient past XN:*NUMERIC-DIGIT-LIMIT* is FOAR0002
        (t (multiple-value-bind (value scale) (%decimal-quotient a b)
-            (xn:make-xpath-decimal value scale)))))))
+            (xn:within-digit-limit (xn:make-xpath-decimal value scale))))))))
 
 (defun / (a &rest more)
   "XPath F&O division; variadic per CL: `(/ x)` → reciprocal;

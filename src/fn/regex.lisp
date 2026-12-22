@@ -341,6 +341,63 @@
 
 (setf cl-xml-vocabularies/text::*pattern-memo-clearer* 'clear-compile-pattern-memo)
 
+(defvar *regex-pattern-length-limit* 10000
+  "The longest regular expression, in characters, COMPILE-PATTERN hands the
+   regex library: 10,000 by default, a cell the host may raise (or lower), NIL
+   for none. F&O 3.1 §5.6.1 (spec:fn-31#regex-syntax) states no bound, so the
+   bound is the processor's; XPath 3.1 §2.3.1
+   (spec:xpath-31#id-kinds-of-errors): `limitations may exist on the maximum
+   numbers or sizes of various objects. An error must be raised if such a
+   limitation is exceeded [err:XPDY0130]'. A pattern's compilation grows
+   faster than its length (internal record of 2026-12-17: 10,000 characters 0.3 s, 40,000 4.3 s).")
+
+(defvar *regex-capture-group-limit* 1000
+  "The most capturing groups a regular expression COMPILE-PATTERN hands the
+   regex library may hold: 1,000 by default, a cell the host may raise (or
+   lower), NIL for none; past it XPDY0130, as *REGEX-PATTERN-LENGTH-LIMIT*.
+   A match keeps each group's span at every point it may return to, so its
+   memory grows with the groups times the input (internal record of 2026-12-17).")
+
+(defun %regex-capture-group-count (pattern flags)
+  "The capturing groups PATTERN holds, counted on its text: an unescaped `('
+   outside a character class not followed by `?', and XPath 4.0's named group
+   `(?<name' (not a look-behind's `(?<=' or `(?<!'). None under the q flag,
+   where every character is itself. A `(?' the x flag spreads as `( ?' and a
+   `(' inside a c flag's comment are counted too: the count is never below the
+   groups, which is the safe side for a limit."
+  (if (find #\q flags)
+      0
+      (let ((n 0) (depth 0) (i 0) (len (length pattern)))
+        (flet ((at (k) (and (< k len) (char pattern k))))
+          (loop while (< i len)
+                do (let ((c (char pattern i)))
+                     (cond ((char= c #\\) (incf i))
+                           ((plusp depth) (case c (#\[ (incf depth)) (#\] (decf depth))))
+                           ((char= c #\[) (setf depth 1))
+                           ((and (char= c #\()
+                                 (or (not (eql (at (1+ i)) #\?))
+                                     (and (eql (at (+ i 2)) #\<)
+                                          (not (member (at (+ i 3)) '(#\= #\!))))))
+                            (incf n))))
+                   (incf i)))
+        n)))
+
+(defun %refuse-past-regex-limits (pattern flags)
+  "Refuse PATTERN, err:XPDY0130, when it is longer than
+   *REGEX-PATTERN-LENGTH-LIMIT* or holds more capturing groups than
+   *REGEX-CAPTURE-GROUP-LIMIT* (%REGEX-CAPTURE-GROUP-COUNT): before the regex
+   library compiles it (internal record of 2026-12-17). COMPILE-PATTERN asks it once a pattern."
+  (let ((length-limit *regex-pattern-length-limit*)
+        (group-limit *regex-capture-group-limit*))
+    (when (and length-limit (> (length pattern) length-limit))
+      (coded-error "err:XPDY0130 — regular expression of ~:d characters exceeds the implementation limit of ~:d (*REGEX-PATTERN-LENGTH-LIMIT*)"
+                   (length pattern) length-limit))
+    (when group-limit
+      (let ((groups (%regex-capture-group-count pattern flags)))
+        (when (> groups group-limit)
+          (coded-error "err:XPDY0130 — regular expression of ~:d capturing groups exceeds the implementation limit of ~:d (*REGEX-CAPTURE-GROUP-LIMIT*)"
+                       groups group-limit))))))
+
 (defun compile-pattern (pattern flags &key (captures t))
   "Compile an XPath regex pattern with flags string.
 
@@ -407,7 +464,9 @@
                                         (equal (nth 5 e) unicode)))
                        (gethash pattern *compile-pattern-memo*))))
     (when hit (return-from compile-pattern (nthcdr 6 hit)))
-    (let* ((opts (parse-xpath-flags flags))
+    (let* ((opts (prog1 (parse-xpath-flags flags)
+                   ;; the engine's own limits, before the library sees it (internal record of 2026-12-17)
+                   (%refuse-past-regex-limits pattern flags)))
            (comments (regex-comments-arguments pattern opts))
            (compiled
              (handler-case

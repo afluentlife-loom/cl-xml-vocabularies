@@ -325,7 +325,8 @@
          (root-path (namestring (truename root)))
          (iri (if (and (>= (length iri) 7)
                        (string= "file://" (subseq iri 0 7)))
-                  (subseq iri 7)
+                  ;; the rule's inverse: on Windows file:///C:/… is C:/…, as ROOT-PATH is
+                  (namestring (cl-xml-vocabularies/fn::parse-file-uri iri))
                   iri)))
     (cond
       ((and (>= (length iri) (length root-path))

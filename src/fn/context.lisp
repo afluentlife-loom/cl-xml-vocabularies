@@ -1456,19 +1456,37 @@
     ((xn:xpath-decimal-p v) (xn:xpath-decimal-value v))
     (t nil)))
 
+(defun %key-number (x)
+  "X, a number as CK:COMPARE-OPERANDS answers it, as an EQUAL-hashable exact
+   value: a rational (-0 is 0), or :+INF / :-INF."
+  (let ((x (xt:unwrap x)))
+    (cond ((xn:xpath-decimal-p x) (xn:xpath-decimal-value x))
+          ((keywordp x) x)
+          ;; an infinity is the one float past the largest double (NaN
+          ;; never reaches here: KEY-VALUE-HASH-KEYS keys it first)
+          ((and (floatp x) (> (abs x) most-positive-double-float)) (if (plusp x) :+inf :-inf))
+          ((floatp x) (rational x))
+          (t x))))
+
+(defun %numeric-key-class (num v)
+  "The B.2 promotion class of the number NUM (V, the value it was unwrapped
+   from, for an infinity keyword's type): :FLOAT, :DOUBLE or :DECIMAL (an
+   xs:integer is an xs:decimal here, as B.2 compares them exactly)."
+  (typecase num
+    (single-float :float)
+    (double-float :double)
+    (keyword (if (cl-xml-vocabularies/types:xpath-subtype-p (xt:xpath-type-of v) :float) :float :double))
+    (t :decimal)))
+
 (defun stringify-key-value (v)
   "V normalised to a value FN:|key|'s hash table can compare by
-   EQUAL. Despite the name, a numeric V does NOT go through PRINC —
-   see the bug this replaced.
+   EQUAL — V's ONE key, for every value but a number, whose keys are
+   KEY-VALUE-HASH-KEYS's (more than one: `eq' on numbers is not transitive).
 
-   Numbers get a TAGGED, COERCED cons — (:num . double-float) — not a
-   string. Two representations of the same number must produce equal
-   keys regardless of Lisp type (XPath 2.0 SS3.5.1: numeric equality
-   compares magnitude, not representation), and canonicalising to
-   DOUBLE-FLOAT before comparing is the exact convention this project
-   already uses for the identical problem in grouping keys
-   (INSTRUCTIONS.LISP's KEY-TO-HASH-KEY). Stringifying via PRINC was
-   the defect: an integer LOOKUP argument printed as the digit 1
+   Numbers keyed as a TAGGED cons of their double rounding from 2026-08-19
+   until 2026-12-15, when that rounding, compared exactly, was found
+   disagreeing with `eq' both ways. Before that they went through PRINC,
+   the first defect: an integer LOOKUP argument printed as the digit 1
    alone, a `number(...)`-typed INDEX value as 1.0d0, an xs:decimal
    LITERAL as its struct's print-object — three spellings of one
    number, none equal to either of the others, so every numeric
@@ -1495,30 +1513,11 @@
                 v))
          (num (canonical-key-numeric-value v)))
     (cond
-      ;; NaN equals NOTHING under `eq` (XSLT 3.0 §20.2.2), itself
-      ;; included — a fresh key per call, which EQUAL never matches.
-      ;; Until 2026-09-18 NaN keyed as (:num . NaN), EQUAL to itself, so
-      ;; `key('i', xs:double('NaN'))` found every NaN-valued node
-      ;; (XSLT30TS key-070 expects none).
-      ((or (and num (cl-xml-vocabularies/xnum:nan-p num))
-           (and (null num) (cl-xml-vocabularies/xnum:nan-p (xt:unwrap v))))
-       (list :nan (gensym)))
-      (num (cons :num (xn:promote-to-float num 'double-float))) ; internal record of 2026-12-08
-      ;; An INSTANT keys by its place on the timeline (a timezone-less
-      ;; one under the implicit timezone), per kind — `eq` on dates and
-      ;; times. Until 2026-09-18 these fell to PRINC-TO-STRING, so two
-      ;; equal dateTimes in different timezones never matched (key-069:
-      ;; three items equal to 2002-10-05T22:00:00-05:00, none found).
-      ((typep (xt:unwrap v) 'cl-xml-vocabularies/datetime:xpath-datetime)
-       (list :instant :dateTime (datetime-to-seconds-with-implicit-tz (xt:unwrap v))))
-      ((typep (xt:unwrap v) 'cl-xml-vocabularies/datetime:xpath-date)
-       (list :instant :date (datetime-to-seconds-with-implicit-tz (xt:unwrap v))))
-      ((typep (xt:unwrap v) 'cl-xml-vocabularies/datetime:xpath-time)
-       (list :instant :time (datetime-to-seconds-with-implicit-tz (xt:unwrap v))))
-      ((typep (xt:unwrap v) 'cl-xml-vocabularies/datetime:xpath-duration)
-       (list :duration
-             (cl-xml-vocabularies/datetime:duration-total-months (xt:unwrap v))
-             (cl-xml-vocabularies/datetime:duration-total-seconds (xt:unwrap v))))
+      ;; a number has more than one key: KEY-VALUE-HASH-KEYS, which also
+      ;; gives NaN its fresh one; asked here, a number keys as its exact
+      ;; value (the backwards-compatible and composite callers ask
+      ;; KEY-VALUE-HASH-KEYS too, so none reaches this arm but by mistake)
+      (num (list :num (%key-number num)))
       ;; Strings and nodes (their string values) hash through the
       ;; COLLATION KEY of the collation in force — the xsl:key's own
       ;; (XSLT 3.0 §20.2 @shared-by-index-and-lookup), bound by BUILD-KEY-INDEX and FN:|key| alike,
@@ -1527,13 +1526,107 @@
       ;; a typed value keys by what it wraps: an xs:untypedAtomic by
       ;; its string, a qualified name by its parts
       ((xt:typed-value-p v) (stringify-key-value (xt:tv-value v)))
-      ((xpath-qname-p v)
-       (list :qname (xpath-qname-namespace v) (xpath-qname-local-name v)))
       ((stringp v) (cl-xml-vocabularies/collation:collation-key-string v))
       ((cl-xml-vocabularies/dom:node-p v)
        (cl-xml-vocabularies/collation:collation-key-string
         (cl-xml-vocabularies/dom:string-value v)))
-      (t (princ-to-string v)))))
+      ;; Every other value: its ONE bucket from GROUPING-KEY-BUCKETS, the
+      ;; owner xsl:for-each-group and XQuery's group by key with, exact for
+      ;; everything that is not a number — an instant by its type and its
+      ;; place on the timeline under the implicit timezone (key-069, and
+      ;; xs:gYear('2015') against xs:gYear('2015Z') under an implicit Z), a
+      ;; duration by months and seconds, a QName by its expanded name, a
+      ;; boolean and a binary TAGGED. Until internal record of 2026-12-18 the last arm here was
+      ;; PRINC-TO-STRING, which put a boolean and a binary in the STRING key
+      ;; space — a string keys as its collation key, also a string — so
+      ;; key('k', 'TRUE') found a node keyed by xs:boolean true, and
+      ;; key('k', '#S(HEX-BINARY :OCTETS #(255))') one keyed by
+      ;; xs:hexBinary('ff'): `under the rules of the eq operator'
+      ;; (spec:xslt-30#func-key “fn:key”), and true eq 'TRUE' is not equal.
+      ;; A cons never collides with a string key.
+      (t (first (grouping-key-buckets v))))))
+
+(defun %atomic-equal-key (v)
+  "Under XSLT 4.0, the ONE index key of the atomized key value V when V is
+   not a string, an xs:untypedAtomic or an xs:anyURI; else NIL.
+   spec:xslt-40#func-key “fn:key”: `If both K1 and K2 are of type xs:string,
+   xs:untypedAtomic, or xs:anyURI, then they are deemed equal if compare(K1,
+   K2, $collation) returns zero ... Otherwise, they are deemed equal if
+   atomic-equal(K1, K2) returns true' — so a number is found only by a number
+   exactly equal to it (a decimal and a double no longer meet at the
+   double's rounding), NaN by NaN, and a date or time with a timezone never
+   by one without (`The implicit timezone is no longer used'). The key is
+   op:same-key's canonical form, the one fn:atomic-equal and every map key
+   use (XM:*MAP-KEY-CANONICAL*), so the three cannot drift apart. A string
+   keeps STRINGIFY-KEY-VALUE's collation key, as the rule says; under 3.1
+   every value keys as KEY-VALUE-HASH-KEYS says. David, 2026-12-15:
+   key() follows the draft; xslt40-test key-004, which expects the 3.1
+   reading, is booked corpus against draft."
+  (let ((u (xt:unwrap v)))
+    (when (and (eq cl-xml-vocabularies/coercion-kernel:*language-version* :4.0)
+               u (atom u) (not (stringp u)) (not (cl-xml-vocabularies/dom:node-p u)))
+      (list :same-key (funcall xm:*map-key-canonical* v)))))
+
+(defun key-value-hash-keys (v role)
+  "The index keys of the atomic key value V (a node: its atomized value) for
+   ROLE — :INDEX for a value of an xsl:key's key specifier, :LOOKUP for a value
+   requested of fn:key. A requested value finds an indexed one exactly when
+   the two share a key, and they share one exactly when `eq' says they are
+   equal: XSLT 3.0 §20.2.2 fn:key, `equal to one of these requested key
+   values, under the rules appropriate to the XPath eq operator for the two
+   values in question'.
+
+   A NUMBER cannot have ONE such key, because `eq' on numbers is not
+   transitive under 3.1's promotion (xs:float('0.1') eq 0.1 and 0.1 eq
+   0.1e0, while xs:float('0.1') ne 0.1e0 — XSLT 3.0 §14.5 names the same
+   thing for grouping). It has one key per pair of B.2 classes (decimal,
+   float, double): an indexed value W of class U keys (T U W') for each class
+   T, a requested value V of class T keys (T U V') for each class U, where W'
+   and V' are the two values as CK:COMPARE-OPERANDS — the promotion `eq'
+   itself asks (EVAL::PROMOTE-NUMERIC-PAIR, FN:XPATH-VALUES-EQUAL) — puts
+   them against a value of the other class. So V and W share the key (T U
+   ...) exactly when eq, promoting the pair to the wider of T and U, finds
+   them equal. Under XSLT 4.0 a value that is not a string has ONE key
+   instead, atomic-equal's (%ATOMIC-EQUAL-KEY): exact numeric equality is
+   transitive. A value past a class's range keys INF there, as eq
+   promotes it (the decimal-to-INF edge is eq's, decided in
+   CK:COMPARE-OPERANDS).
+   Under eq NaN equals nothing: a fresh key per call (under 4.0 it took
+   atomic-equal's key above).
+
+   Every other value has one key, STRINGIFY-KEY-VALUE's.
+
+   Until 2026-12-15 a number keyed as its double rounding compared exactly:
+   -0 and xs:float('0.1') were not found by 0 and 0.1 (`eq' says equal),
+   and 9007199254740993 was found by 9007199254740992 (`eq' says not)."
+  (let* ((v (if (and v (cl-xml-vocabularies/dom:node-p v))
+                (if *node-atomizer*
+                    (funcall *node-atomizer* v)
+                    (cl-xml-vocabularies/dom:string-value v))
+                v))
+         (num (or (canonical-key-numeric-value v)
+                  (car (member (xt:unwrap v) '(:+inf :-inf)))))
+         (same-key (%atomic-equal-key v)))
+    (cond
+      ;; XSLT 4.0: one key, atomic-equal's, for every value but a string
+      (same-key (list same-key))
+      ;; NaN equals NOTHING under `eq' (XSLT 3.0 §20.2.2), itself
+      ;; included — a fresh key per call, which EQUAL never matches.
+      ;; Until 2026-09-18 NaN found every NaN-valued node (XSLT30TS key-070
+      ;; expects none).
+      ((or (and num (cl-xml-vocabularies/xnum:nan-p num))
+           (and (null num) (cl-xml-vocabularies/xnum:nan-p (xt:unwrap v))))
+       (list (list :nan (gensym))))
+      ((null num) (list (stringify-key-value v)))
+      ;; 3.1's promotion, bound here: a 4.0 number took the arm above
+      (t (let ((class (%numeric-key-class num v))
+               (cl-xml-vocabularies/coercion-kernel:*language-version* :3.1))
+           (loop for (other exemplar) in '((:decimal 0) (:float 0.0f0) (:double 0.0d0))
+                 for promoted = (%key-number
+                                 (cl-xml-vocabularies/coercion-kernel:compare-operands num exemplar))
+                 collect (if (eq role :index)
+                             (list :num other class promoted)
+                             (list :num class other promoted))))))))
 
 (defun call-with-key-collation (key thunk)
   "Run THUNK under the collation an xsl:key declaration KEY compares
@@ -1583,22 +1676,27 @@
                       t)
                  (%ncname-p name))))))
 
-(defun %key-hash-keys (decl items)
-  "The index keys ITEMS (a key specifier's value, or key()'s $key-value)
-   stand for under the xsl:key DECL: one per item, each normalised by
-   STRINGIFY-KEY-VALUE — or, when DECL is composite=\"yes\", ONE key for
-   the whole sequence, (:COMPOSITE k1 k2 ...). XSLT 3.0 §20.2.2: under a
-   composite key a node is selected when its key value and the requested
-   one are equal item by item, the same length — so `key('k',
-   tokenize('Hot July brings cooling showers'))' finds the verse whose
-   first line tokenizes to exactly that (key-096), not every verse that
+(defun %key-hash-keys (decl items &optional (role :lookup))
+  "The index keys ITEMS (a key specifier's value, ROLE :INDEX, or key()'s
+   $key-value, ROLE :LOOKUP) stand for under the xsl:key DECL: each item's
+   keys, KEY-VALUE-HASH-KEYS (one for most values, one per pair of numeric
+   classes for a number) — or, when DECL is composite=\"yes\", keys for the
+   whole sequence, (:COMPOSITE k1 k2 ...), one per choice of a key for each
+   item. XSLT 3.0 §20.2.2: under a composite key a node is selected when its
+   key value and the requested one are equal item by item, the same length —
+   so `key('k', tokenize('Hot July brings cooling showers'))' finds the verse
+   whose first line tokenizes to exactly that (key-096), not every verse that
    holds one of the words."
   (let ((items (cond ((null items) nil)
                      ((listp items) items)
                      (t (list items)))))
     (cond
       ((and decl (key-declaration-composite-p decl))
-       (list (cons :composite (mapcar #'stringify-key-value items))))
+       (mapcar (lambda (ks) (cons :composite ks))
+               (reduce (lambda (item tails)
+                         (loop for k in (key-value-hash-keys item role)
+                               nconc (mapcar (lambda (tail) (cons k tail)) tails)))
+                       items :from-end t :initial-value (list nil))))
       ;; XSLT 3.0 §20.2.2 backwards-compatible mode: "converted after
       ;; atomization to a sequence of strings, by applying a cast to each
       ;; item … The values are then compared as strings" — so key('k',
@@ -1607,31 +1705,39 @@
       ;; PROPAGATE-KEY-BACKWARDS (backwards-039/043, mixed modes).
       ((and decl (key-declaration-backwards-p decl))
        (mapcar (lambda (item) (stringify-key-value (fn:|string| item))) items))
-      (t (mapcar #'stringify-key-value items)))))
+      (t (loop for item in items append (key-value-hash-keys item role))))))
 
 (defun %index-key-values (idx decl val node)
-  "Index NODE in IDX under the key values VAL of the xsl:key DECL — one
-   index key per value (%KEY-HASH-KEYS) — and note, the first time an
-   index key is seen, the atomic item it stands for
-   (*KEY-INDEX-REPRESENTATIVES*): the value atomized, or its string under
-   backwards-compatible mode (`the keys will all be strings'). A composite
-   key has no single-item representative, and NaN equals nothing
-   (XSLT 3.0 §20.2.2), so neither is noted. Out of BUILD-KEY-INDEX."
+  "Index NODE in IDX under the key values VAL of the xsl:key DECL — under
+   each index key of each value (%KEY-HASH-KEYS, ROLE :INDEX) — and note,
+   the first time a value's FIRST index key is seen, the atomic item it
+   stands for (*KEY-INDEX-REPRESENTATIVES*): the value atomized, or its
+   string under backwards-compatible mode (`the keys will all be strings').
+   A composite key has no single-item representative, and under eq NaN
+   equals nothing (XSLT 3.0 §20.2.2), so neither is noted; under XSLT 4.0 a
+   NaN key is atomic-equal's, NaN finding NaN, and is noted as any other. Only a number has more than one
+   key, and only under 3.1, where fn:map-for-key is not. Out of
+   BUILD-KEY-INDEX."
   (let* ((reps (or (gethash idx *key-index-representatives*)
                    (setf (gethash idx *key-index-representatives*) (make-hash-table :test 'equal))))
          (composite (key-declaration-composite-p decl))
          (backwards (key-declaration-backwards-p decl))
          (items (cond ((null val) nil) ((listp val) val) (t (list val)))))
-    (loop for k in (%key-hash-keys decl val)
-          for item in (if composite (list nil) items)
-          do (push node (gethash k idx))
-             (unless (or composite (and (consp k) (eq (car k) :nan)) (nth-value 1 (gethash k reps)))
-               (setf (gethash k reps)
-                     (let ((atomic (if (cl-xml-vocabularies/dom:node-p item)
-                                       (let ((a (funcall *node-atomizer* item)))
-                                         (if (consp a) (first a) a))
-                                       item)))
-                       (if backwards (fn:|string| atomic) atomic)))))))
+    (if composite
+        (dolist (k (%key-hash-keys decl val :index))
+          (push node (gethash k idx)))
+        (dolist (item items)
+          (let ((keys (%key-hash-keys decl (list item) :index)))
+            (dolist (k keys)
+              (push node (gethash k idx)))
+            (let ((k (first keys)))
+              (unless (or (and (consp k) (eq (car k) :nan)) (nth-value 1 (gethash k reps)))
+                (setf (gethash k reps)
+                      (let ((atomic (if (cl-xml-vocabularies/dom:node-p item)
+                                        (let ((a (funcall *node-atomizer* item)))
+                                          (if (consp a) (first a) a))
+                                        item)))
+                        (if backwards (fn:|string| atomic) atomic))))))))))
 
 (defun build-key-index (name doc-root)
   "Build the (key-value → nodes) map for key NAME over DOC-ROOT.
@@ -2162,16 +2268,23 @@
    once DOM:*TRUST-LOCAL-FILES* admits it (REFUSE-UNTRUSTED-FILE: FODC0016
    otherwise, before the file is probed; internal record of 2026-11-09). Every caller is about
    to touch the path: RESOLVE-AND-PARSE-DOCUMENT, fn:document's cache key,
-   dtd-validation's re-parse."
+   dtd-validation's re-parse. A file: URI or a network-path reference
+   (//host/…) is read only when its authority names this machine
+   (LOCAL-FILE-URI-PATH: FODC0002 otherwise, fn:doc's code for a resource
+   that cannot be retrieved); until then //host/p was read as the local
+   /host/p."
   (refuse-untrusted-file
-   (if (and (>= (length uri) 5) (string-equal "file:" uri :end2 5))
-       (parse-file-uri uri)
-       (let ((base (static-base-local-path)))
-         (if (and base
-                  (not (search ":" uri))
-                  (not (char= (char uri 0) #\/)))
-             (merge-pathnames uri base)
-             (pathname uri))))
+   (if (or (and (>= (length uri) 5) (string-equal "file:" uri :end2 5))
+           (network-path-reference-p uri))
+       (local-file-uri-path uri "FODC0002" "document retrieval (fn:doc, fn:document)")
+       (refuse-network-path
+        (let ((base (static-base-local-path)))
+          (if (and base
+                   (not (search ":" uri))
+                   (not (char= (char uri 0) #\/)))
+              (merge-pathnames uri base)
+              (pathname uri)))
+        "FODC0002" "document retrieval (fn:doc, fn:document)"))
    "document retrieval (fn:doc, fn:document)"))
 
 (defun %refuse-unread-scheme (uri)
@@ -3382,6 +3495,16 @@
    trusted code: untrusted code sees no environment at all
    (DOM:*TRUST-ENVIRONMENT*; decision of 2026-11-15, internal record of 2026-11-15).")
 
+(defun process-environment-value (name &optional (environ (host:posix-environ)))
+  "The value ENVIRON (`NAME=VALUE' strings, HOST:POSIX-ENVIRON's answer)
+   holds for NAME, compared exactly (STRING=), or NIL: the lookup that agrees
+   with the list fn:available-environment-variables makes of the same
+   entries on every system. An entry without `=' has the empty value."
+  (dolist (entry environ nil)
+    (let ((sep (position #\= entry)))
+      (when (string= name entry :end2 (or sep (length entry)))
+        (return (if sep (subseq entry (1+ sep)) ""))))))
+
 (defun fn:|environment-variable| (name)
   "fn:environment-variable($name as xs:string) => xs:string?
    The value *ENVIRONMENT-VARIABLES* holds for NAME, as a string — an
@@ -3390,10 +3513,15 @@
    variables listed came back as the empty sequence (QT3 fn-available-
    environment-variables-006/007, 2026-10-07). Untrusted code
    (DOM:*TRUST-ENVIRONMENT* NIL) sees none: the empty sequence for every
-   name (decision of 2026-11-15, internal record of 2026-11-15)."
+   name (decision of 2026-11-15, internal record of 2026-11-15). The process's value is read from the
+   SAME list fn:available-environment-variables names (HOST:POSIX-ENVIRON),
+   by the name exactly as listed (PROCESS-ENVIRONMENT-VALUE): on Windows,
+   whose own lookup ignores case, getenv answered `PATH' where only `Path'
+   is listed, and the two functions disagreed (XSLT function-1501;
+   internal record of 2026-12-15 E5, internal record of 2026-12-16)."
   (let ((n (to-xpath-string name)))
     (cond ((not cl-xml-vocabularies/dom:*trust-environment*) nil)
-          ((eq *environment-variables* :process) (uiop:getenv n))
+          ((eq *environment-variables* :process) (process-environment-value n))
           (t (cdr (assoc n *environment-variables* :test #'string=))))))
 
 (defun fn:|available-environment-variables| ()
@@ -3441,7 +3569,7 @@
     ("vendor-url"                       . ,(asdf:system-homepage
                                              (asdf:find-system "cl-xml-vocabularies")))
     ("product-name"                     . "cl-xml-vocabularies")
-    ("product-version"                  . "0.2.0")
+    ("product-version"                  . "0.3.0")
     ;; Answered `yes` on 2026-08-14, the day xsl:import-schema started
     ;; LOADING schemas into the XSD registry (schema-aware slice 2 —
     ;; narrative/schema-aware-2026-08). The claim is ahead of the

@@ -32,9 +32,10 @@
 ;;;;     (EVAL::DEFAULT-PLACE-UTC-READING, src/eval/tz.lisp; TZ-F6);
 ;;;;   - XQuery's %constructor on a record declaration, the draft of 13
 ;;;;     October 2026's annotation, read past now that every labeled record
-;;;;     declares its constructor; strict, XQST0045
-;;;;     (XQ::CONSTRUCTOR-ANNOTATION-READING, src/xquery/ast.lisp; internal record of 2026-11-05
-;;;;     S1).
+;;;;     declares its constructor (XQ::CONSTRUCTOR-ANNOTATION-READING,
+;;;;     src/xquery/ast.lisp; internal record of 2026-11-05 S1) — since internal record of 2026-12-15 ONLY when the
+;;;;     reading switch constructor-annotation=read-past is named (opt-in,
+;;;;     and not conforming); by default, and in every bundle, XQST0045.
 ;;;;
 ;;;; THE OTHER KIND (decision #3, 2026-10-19: "under *strict-readings* every
 ;;;; answer is one the REC endorses, or a refusal"): a REC feature the engine

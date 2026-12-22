@@ -576,7 +576,10 @@
    arity, a lookup's integer key: the last two parsed the text themselves
    until 2026-10-12 (Z3), so `[10, 20]?1_0' signalled `junk in string'
    the moment the 4.0 Digits was read."
-  (parse-integer (cl-xml-vocabularies/parser:numeric-literal-digits (op-text n))))
+  (parse-integer (cl-xml-vocabularies/xnum:check-numeral-digits
+                  (cl-xml-vocabularies/parser:numeric-literal-digits (op-text n))
+                  ;; the literal door's code (XT:XPATH-READ-VALUE's note)
+                  "FOAR0002" "FOAR0002" "a numeric literal")))
 
 (define-action (219 "IntegerLiteral") (n)
   (list :number (integer-literal-value n)))
@@ -630,7 +633,10 @@
    the reader handed the text to the Lisp reader, which signalled
    READER-IMPOSSIBLE-NUMBER-ERROR on `2e308' (QT3 FOAR0002_1,
    K2-Literals-8/-9): an internal error where the value is INF."
-  (xn:parse-xnum text))
+  ;; a literal past the digit cap is the literal door's FOAR0002
+  ;; (XT:XPATH-READ-VALUE's note), not the reader's XPDY0130
+  (xn:with-digit-limit-code ("FOAR0002")
+    (xn:parse-xnum text)))
 
 ;;; [222] StringLiteral ::= ('"' (… | EscapeQuot | [^"&])* '"')
 ;;;                       | ("'" (… | EscapeApos | [^'&])* "'")
@@ -3236,8 +3242,8 @@
              (mapcar #'third fields)
              ;; spec:xquery-40#named-records-as-functions “Constructor Functions for Labeled Record Types”: `A labeled record
              ;; declaration implicitly declares a constructor function of the
-             ;; same name' (always, since 28 October 2026; %constructor is read
-             ;; past by RECORD-DECLARATION-FORMS)
+             ;; same name' (always, since 28 October 2026; %constructor is
+             ;; judged by RECORD-DECLARATION-FORMS: XQST0045 by default)
              :constructor t
              :fixed (mapcar #'fourth fields)
              ;; its bases' constraints and its own, all to be satisfied
@@ -3421,15 +3427,22 @@
    PROLOG-ITEM-TYPES has read it. Split out of PROLOG-DECLARATIONS
    2026-10-19 (afl-i82 I5), unchanged, to take that function back out of
    the complexity band. The one place a module reads each declaration
-   once, so the one place %constructor, the 13 October 2026 draft's
-   annotation, is read past (XQ:READ-CONSTRUCTOR-ANNOTATION, internal record of 2026-11-05 S1).
+   once, so the one place its annotations are judged: %constructor, the
+   13 October 2026 draft's annotation, by XQ:READ-CONSTRUCTOR-ANNOTATION
+   (XQST0045 unless the opt-in reading constructor-annotation=read-past
+   is named; internal record of 2026-12-15), then all of them by XQ:REFUSE-ANNOTATIONS.
    BASES as RECORD-DECLARATION-NODE's (internal record of 2026-11-16)."
   (multiple-value-bind (type constructor defaults)
       (record-declaration-node node default-element-namespace bases)
-    (when (member '("http://www.w3.org/2012/xquery" . "constructor")
-                  (mapcar #'annotation-name (children node "Annotation"))
-                  :test #'equal)
-      (read-constructor-annotation (car type)))
+    ;; its annotations judged as a declared item type's (spec:xquery-40#id-named-record-types
+    ;; “Labeled Record Types”: `The annotations that are recognized for a record declaration
+    ;; are %public and %private. They have the same meaning as for declared item types'):
+    ;; XQST0045 for a name in a reserved namespace, XQST0106 for more than one %public or
+    ;; %private — once %constructor has been through its door (internal record of 2026-12-15; until then nothing
+    ;; but %constructor was asked of a record declaration's annotations)
+    (refuse-annotations :item-type
+                        (read-constructor-annotation
+                         (car type) (mapcar #'annotation-name (children node "Annotation"))))
     ;; …and its %private reaches the constructor: spec:xquery-40#id-named-record-types
     ;; “Labeled Record Types”, `The annotations that are recognized for a
     ;; record declaration are %public and %private. They have the same

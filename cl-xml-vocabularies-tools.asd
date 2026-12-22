@@ -66,7 +66,7 @@
   :description "Swift Code DOM — swift-syntax's lossless tree as XML, XPath over it, and a lossless structural editor (NodeIDs, splices, re-read check, undo, change feed)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/dom     ; nav: parse-xml, the scaffold
                #:cl-xml-vocabularies/xpath)  ; xeval: swift-query
@@ -202,7 +202,9 @@
                #:cl-xml-vocabularies/xlink
                ;; the projection's identities and segments: the literate weave's scan
                #:cl-xml-vocabularies/literate
-               #:quri #:bordeaux-threads #:cl-ppcre)
+               #:quri #:bordeaux-threads #:cl-ppcre
+               ;; the cache's digests and modes in Lisp (internal record of 2026-12-15)
+               #:cl-xml-vocabularies/harness-os)
   :components ((:module "tools"
                 :components ((:file "literate-server")
                              (:static-file "literate-server/common.xsl")
@@ -391,7 +393,7 @@
   :description "Docstring records — the sigils a docstring already uses (backtick = definition, UPPER = parameter, § = citation, [[x]] = memory link, docs/x.md, Measured <date>), read from the form via the code DOM into one typed record; resolution against the image and the source; the read API the gate ratchet and the write API build on."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-ppcre
                #:cl-xml-vocabularies/code-dom       ; the form-level reader
@@ -440,7 +442,7 @@
   :description "Spec↔code cohesion graph extractor + query + emitter"
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   ;; section and citation IRIs are minted by the one minting module
   :depends-on (#:cl-xml-vocabularies/iri
@@ -674,7 +676,7 @@
   :description "Layered data and layered procedures (SDF ch.6): annotation layers that propagate through dispatch over an arbitrary base procedure."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:closer-mop)               ; portable MOP — funcallable procedures
   :components ((:module "src/layered"
@@ -695,7 +697,7 @@
   :description "Property-graph base model over the layered-datum substrate, with pluggable LPG/Cypher/RDF projections (ADR-0001)."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/layered)
   :components ((:module "src/graph"
@@ -731,9 +733,154 @@
   :description "Differential-test harness: native pgraph queries vs a Neo4j Cypher oracle."
   :author "David Hart <david@afluentlife.com>"
   :license "MIT"
-  :version "0.2.0"
+  :version "0.3.0"
   :serial t
   :depends-on (#:cl-xml-vocabularies/graph #:uiop)
   :components ((:module "src/graph"
                 :serial t
                 :components ((:file "oracle")))))
+
+;;; What the gate's harness asks of its operating system, answered in Lisp
+;;; (internal record of 2026-12-15): deleting and copying trees, links, modes, a temporary
+;;; directory, the environment, SHA-256, a unified diff, a child's exit —
+;;; so the suites start no rm, cp, ln, chmod, env, mktemp, shasum or patch,
+;;; and read and run on SBCL for Windows. Needs only UIOP and sb-posix.
+(asdf:defsystem #:cl-xml-vocabularies/harness-os
+  :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :description "The harness's operating-system needs in Lisp: rm -rf, cp -R -p, ln -s, chmod, test -w, mktemp -d, env, command -v, shasum -a 256, patch, ls -A, and a portable child wait."
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :version "0.3.0"
+  :depends-on (#:uiop (:require "sb-posix"))
+  :components ((:module "tools"
+                :components ((:file "harness-os")))))
+
+;;; THE NETWORK STACK'S TESTS (internal record of 2026-12-17). Each takes its vectors from the
+;;; RFCs' own text in src/net/quic/specs/, read by this engine's XPath, HTML
+;;; parser, XPointer, XLink and XSLT, so the specification is the oracle; and
+;;; Wycheproof's vectors from specs/wycheproof/. Interoperation with programs
+;;; (Network.framework and URLSession through swiftc on a Mac; curl, OpenSSL,
+;;; nghttp2's tools and caddy where found) is a counted, named skip where the
+;;; program is absent, and the cells that reach Apple's own servers run only
+;;; with CXV_NET_LIVE set, so no gate run touches the network. The gate's
+;;; suites: net-quic, net-http, net-http2, net-http3.
+(asdf:defsystem #:cl-xml-vocabularies/net-quic-test
+  :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :description "QUIC, TLS 1.3, X.509 and PKI against the RFCs' own examples and Wycheproof's vectors; every RFC section the source cites exists."
+  :pathname "src/net/quic"
+  :depends-on (#:cl-xml-vocabularies/net-quic #:cl-xml-vocabularies/net-quic-endpoint
+               #:cl-xml-vocabularies/xpath #:cl-xml-vocabularies/dom-html5
+               #:cl-xml-vocabularies/xpointer #:cl-xml-vocabularies/xlink #:cl-xml-vocabularies/xslt
+               #:cl-xml-vocabularies/harness-os
+               #:cl-ppcre
+               ;; Q7 writes PEM for OpenSSL to judge certificates by
+               #:cl-base64)
+  :components ((:module "test"
+                :serial t
+                :components
+                ((:file "specs")
+                 (:file "semantic")
+                 (:file "q1")
+                 ;; Wycheproof's vectors (specs/wycheproof/)
+                 (:file "wycheproof")
+                 ;; Q2: frames and packets
+                 (:file "q2")
+                 ;; Q3: TLS 1.3 against RFC 8448
+                 (:file "q3")
+                 ;; Q3: against the Mac's own QUIC
+                 (:file "interop")
+                 ;; Q4: streams, recovery, flow control, datagrams
+                 (:file "q4")
+                 ;; Q4: loss recovery against RFC 9002
+                 (:file "recovery")
+                 ;; Q4: flow control
+                 (:file "flow")
+                 ;; Q4: DATAGRAM frames
+                 (:file "datagrams")
+                 ;; Q5: a lossy relay, and recovery, congestion control and
+                 ;; key updates seen through it
+                 (:file "relay")
+                 (:file "q5")
+                 ;; Q6: Version Negotiation, the amplification limit,
+                 ;; closing and draining, MAX_STREAMS
+                 (:file "q6")
+                 ;; Q7: RSA, certificates and their paths, a server's name
+                 (:file "q7")
+                 ;; Q8: the client against the server, ALPN, an
+                 ;; application's streams, resets and closes
+                 (:file "q8")))))
+
+(asdf:defsystem #:cl-xml-vocabularies/net-http-test
+  :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :description "M1, M2: HTTP's semantics layer against RFC 9110's own text, priorities and Structured Fields, read from src/net/quic/specs/."
+  :pathname "src/net/http"
+  :depends-on (#:cl-xml-vocabularies/net-http #:cl-xml-vocabularies/net-quic-test)
+  :components ((:module "test"
+                :serial t
+                :components
+                ((:file "package")
+                 ;; M1: messages
+                 (:file "m1")
+                 ;; M2: priorities and Structured Fields
+                 (:file "m2")))))
+
+(asdf:defsystem #:cl-xml-vocabularies/net-http2-test
+  :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :description "H1-H8: HPACK, frames, the connection, TLS 1.3 over TCP, the client and APNs, interoperation, priorities, and one stream's states as a statechart censused against the server and client — against RFC 7541's, 9113's, 8446's and 9218's own text."
+  :pathname "src/net/http2"
+  ;; the engine's SCXML for H8, which runs data/http2-stream-states.scxml (internal record of 2026-12-19)
+  :depends-on (#:cl-xml-vocabularies/net-http2 #:cl-xml-vocabularies/net-http2-server
+               #:cl-xml-vocabularies/net-quic-test #:cl-xml-vocabularies-scxml)
+  :components ((:module "test"
+                :serial t
+                :components
+                ((:file "package")
+                 ;; H1: HPACK
+                 (:file "h1")
+                 ;; H2: frames
+                 (:file "h2")
+                 ;; H3: the connection, driven and against curl
+                 (:file "h3")
+                 ;; H4: TLS 1.3 over TCP, against RFC 8448 and three clients
+                 (:file "h4")
+                 ;; H5: the client's side, and APNs
+                 (:file "h5")
+                 ;; H6: against nghttp2's tools, curl and caddy
+                 (:file "h6")
+                 ;; H7: RFC 9218's priorities
+                 (:file "h7")
+                 ;; H8: RFC 9113 §5.1's stream states, a statechart, and the census held to it
+                 (:file "h8")))))
+
+(asdf:defsystem #:cl-xml-vocabularies/net-http3-test
+  :source-file #.(merge-pathnames "cl-xml-vocabularies.asd" *load-truename*)
+  :author "David Hart <david@afluentlife.com>"
+  :license "MIT"
+  :description "T1: QPACK against RFC 9204's own tables and examples; T2: HTTP/3 against RFC 9114's registries, then its server and client on loopback; T3: the server against curl, the client against caddy; and the old names, each an alias of its new one; the outside judges, h2spec and h3spec, against the HTTP/2 and HTTP/3 servers (internal record of 2026-12-19)."
+  :pathname "src/net/http3"
+  ;; net-http2-test for H6's tools (the programs found, a scratch
+  ;; certificate, caddy run in a directory of its own) and its echo handler
+  :depends-on (#:cl-xml-vocabularies/net-http3 #:cl-xml-vocabularies/net-quic-test
+               #:cl-xml-vocabularies/net-http2-test)
+  :components ((:module "test"
+                :serial t
+                :components
+                ((:file "package")
+                 ;; T1: QPACK
+                 (:file "t1")
+                 ;; T2: HTTP/3, its registries, then a server and a client
+                 (:file "t2")
+                 ;; T3: interoperation, with curl and caddy
+                 (:file "t3")
+                 ;; the old names, as aliases of the new
+                 (:file "names")
+                 ;; the outside judges, h2spec and h3spec (internal record of 2026-12-19), and
+                 ;; what they are expected to find
+                 (:static-file "judges-expected.sexp")
+                 (:file "judges")))))

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An order's business logic, owned apart from any interface, with host data
+     in it: the order (the default instance) and its rules; the price list,
+     which the model DECLARES host-filled (oui:filled-by="host": an interface's
+     Query may replace it, and may read it by path); and the limits, which it
+     does not (no interface may fill them). The order's price is calculated
+     from the price list, so the host's data feeds the business rules and the
+     interface cannot reach either except as the model allows. -->
+<xf:model xmlns:xf="http://www.w3.org/2002/xforms" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+          xmlns:oui="urn:cl-xml-vocabularies:openui">
+      <xf:instance>
+        <order xmlns="">
+          <item>tea</item>
+          <qty>2</qty>
+          <price/>
+          <total/>
+        </order>
+      </xf:instance>
+      <xf:instance id="prices" oui:filled-by="host">
+        <prices xmlns=""><rows/></prices>
+      </xf:instance>
+      <xf:instance id="limits">
+        <limits xmlns=""><maxqty>10</maxqty></limits>
+      </xf:instance>
+      <xf:bind id="item" nodeset="item" required="true()"/>
+      <xf:bind id="qty" nodeset="qty" type="xsd:integer"
+               constraint=". &gt;= 1 and . &lt;= number(instance('limits')/maxqty)"/>
+      <xf:bind id="price" nodeset="price"
+               calculate="number(instance('prices')/rows/item[code = current()/../item]/price)"/>
+      <xf:bind id="total" nodeset="total" calculate="../qty * ../price"/>
+</xf:model>

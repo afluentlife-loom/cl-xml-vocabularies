@@ -29,7 +29,8 @@
         ("src/xsd/s-xml-emit.lisp GATHER-NAMESPACES" . 24)
         ("src/rdf/rdfxml.lisp EMIT-LITERAL-ELEMENT-INTO" . 22)
         ("src/sparql/eval/update.lisp OP-MODIFY" . 22)
-        ("src/sparql/parser/main.lisp SP-PARSE-GROUP-PATTERN" . 22)
+        ;; MOVED (internal record of 2026-12-15): the body renamed %SP-PARSE-GROUP-PATTERN-1
+        ("src/sparql/parser/main.lisp %SP-PARSE-GROUP-PATTERN-1" . 22)
         ("src/sparql/parser/main.lisp SP-PARSE-TERM" . 22)
         ("src/sparql/parser/main.lisp REWRITE-PROJECTION-EXPR-AGGREGATES" . 21)
         ("src/xslt/patterns.lisp WALK-UP-MATCHING" . 21)))

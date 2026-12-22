@@ -1,0 +1,31 @@
+#!/bin/sh
+# tools/githooks/post-merge — after a merge git committed by itself (no
+# conflict), every registered generated page written again by its writer and
+# the re-renders committed as ONE housekeeping commit (tools/regenerate.sh
+# --commit; plan-1148). A merge that stopped on a conflict never reaches this
+# hook: resolve it with tools/regenerate.sh (see its header).
+#
+# Only on a real merge commit (two parents) on a branch that is not main —
+# never a fast-forward, a pull of main, or main itself — and only when the
+# merge changed a path data/generated-pages.sexp names as a page, a writer or
+# an input (a prefix: `src/' is every file under it). FAILS OPEN: a run that
+# cannot finish says so and the merge stands; the land-time shard's
+# generated-pages label still judges the pages. REGENERATE_SKIP=1 skips it.
+[ -z "${REGENERATE_SKIP:-}" ] || exit 0
+git rev-parse -q --verify HEAD^2 > /dev/null || exit 0
+case "$(git symbolic-ref -q --short HEAD || true)" in (main|"") exit 0;; esac
+root=$(git rev-parse --show-toplevel)
+reg=$root/data/generated-pages.sexp
+[ -x "$root/tools/regenerate.sh" ] && [ -f "$reg" ] || exit 0
+# the registry's paths: every quoted string on a :page, :writer or :inputs
+# line but a render form and a package name (upper case)
+names=$(grep -E '^[[:space:]]*\(?:page |:writer |:inputs ' "$reg" | grep -o '"[^"]*"' | tr -d '"' | grep -v -E '^\(|^[A-Z0-9/.-]+$' | sort -u)
+hit=no
+for p in $(git diff --name-only HEAD^1 HEAD); do
+  for n in $names; do case "$p" in ("$n"|"$n"*) hit=yes; break 2;; esac; done
+done
+[ $hit = yes ] || exit 0
+echo "post-merge: the merge changed what a generated page is rendered from — tools/regenerate.sh --commit"
+"$root/tools/regenerate.sh" --commit \
+  || echo "post-merge: tools/regenerate.sh did not finish (above); the merge stands — run it by hand before the gate" >&2
+exit 0

@@ -174,8 +174,10 @@
          (p (xf:make-scene-producer fm))
          (player (xsc1-player))
          (trace (xeval:evaluate-xpath
-                 (format nil "json-to-xml(unparsed-text('file://~a'))"
-                         (namestring (asdf:system-relative-pathname "cl-xml-vocabularies-xforms" "data/address-trace.json")))))
+                 ;; the trace's URI as the engine writes it (internal record of 2026-12-16)
+                 (format nil "json-to-xml(unparsed-text('~a'))"
+                         (cl-xml-vocabularies/fn::path-to-file-uri
+                          (asdf:system-relative-pathname "cl-xml-vocabularies-xforms" "data/address-trace.json")))))
          (n (xeval:evaluate-xpath "count(/*/*)" :environment (xeval:make-environment :context-item trace)))
          (frames (list (xf:scene-first-frame p)))
          (verdicts '()))

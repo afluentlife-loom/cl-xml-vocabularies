@@ -15,13 +15,13 @@ Every top-level form in `src/eval/`, `src/xslt/`, `src/fn/` that mentions one of
 | class | forms | door mentions |
 |---|---|---|
 | name-to-function | 14 | 16 |
-| enum-from-string | 18 | 23 |
+| enum-from-string | 17 | 22 |
 | name-to-symbol | 7 | 8 |
 | layer-hook | 6 | 7 |
 | accessor-by-name | 1 | 1 |
 | macro-time | 2 | 3 |
 | **unclassified** | **0** | 0 |
-| **total** | **48** | **58** |
+| **total** | **47** | **57** |
 
 The `name-to-function` rows are the function-call door a compiled tier closes with a `(:call …)` head; the run-time half of `enum-from-string` is what AVTs reach; `layer-hook` rows are load-order artefacts that static linkage removes.
 
@@ -46,7 +46,7 @@ The `name-to-function` rows are the function-call door a compiled tier closes wi
              (cl-xml-vocabularies/eqname:fn-home))` | fn:exactly-one / one-or-more / zero-or-one over a walked operand: FINISH raises through the fn: function itself, the one owner of FORG0003-5, named by the call's local name (intel-fs F2). |
 | streamed | `%stream-trace-consumer` | `(find-symbol "trace" (cl-xml-vocabularies/eqname:fn-home))` | fn:trace over a walked operand: FINISH traces through fn:trace itself, named in its namespace package (intel-fs F2). |
 
-## enum-from-string (18)
+## enum-from-string (17)
 
 | file | form | doors | reason |
 |---|---|---|---|
@@ -69,7 +69,6 @@ The `name-to-function` rows are the function-call door a compiled tier closes wi
 | eval | `xpath-error-code` | `(intern (nav:skipped-rec-feature-refused-code c) :keyword)` | An error code string to its keyword (the raise-set's spelling). |
 | eval | `xpath-error-code` | `(intern (xpath-fn-error-spec-code c) :keyword)` | An error code string to its keyword (the raise-set's spelling). |
 | instructions | `%resolve-one-sort-attributes` | `(intern (string-upcase cl-xml-vocabularies/xslt::value) :keyword)` | The same three sort attributes when they ARE AVTs — the run-time half. |
-| instructions | `as-item-type-plan` | `(intern (string-upcase (second cl-xml-vocabularies/xslt::parsed)) :keyword)` | An as= item type's atomic name to its keyword. |
 | json | `%serialization-params` | `(intern
  (string-upcase
   (cl-xml-vocabularies/fn:to-xpath-string cl-xml-vocabularies/fn::m))

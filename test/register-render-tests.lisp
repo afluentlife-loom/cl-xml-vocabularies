@@ -20,6 +20,11 @@
   (unless (find-package "REGISTER-RENDER")
     (load (merge-pathnames "tools/register-render.lisp" (asdf:system-source-directory :cl-xml-vocabularies)))))
 
+;; HARNESS-OS (internal record of 2026-12-15): the harness's operating-system needs, in Lisp
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (cl:load (cl:merge-pathnames "../tools/load-without-reload.lisp" #.(cl:or cl:*compile-file-truename* cl:*load-truename*)))
+  (cl:funcall (cl:find-symbol "LOAD-WITHOUT-RELOAD" "LOAD-WITHOUT-RELOAD") "cl-xml-vocabularies/harness-os"))
+
 (defpackage #:register-render-tests
   (:use #:cl)
   (:local-nicknames (#:rr #:register-render) (#:dr #:decisions-register))
@@ -63,7 +68,8 @@
                 (merge-pathnames (format nil "register-render-~d-~d/" (get-universal-time) (random 1000000))
                                  (uiop:temporary-directory)))))
      (unwind-protect (progn (ensure-directories-exist ,dir) ,@body)
-       (uiop:delete-directory-tree ,dir :validate t :if-does-not-exist :ignore))))
+       ;; rm -rf's removal, read-only git objects too (HARNESS-OS, internal record of 2026-12-15)
+       (harness-os:delete-tree ,dir))))
 
 (defparameter +secret+ "frobnitz-host"
   "The invented private word the cells plant (no real pattern).")
@@ -150,11 +156,11 @@
              (lint (merge-pathnames "lint/" dir))
              (ledger (put dir "ledger.tsv" (format nil "# empty~%"))))
         (put lint "docs/decisions/README.md" front)
-        (multiple-value-bind (out err code)
-            (uiop:run-program (list "perl" (namestring (merge-pathnames "tools/audience-lint.pl" (tree)))
-                                    "check" (string-right-trim "/" (namestring lint)) (namestring ledger))
-                              :output :string :error-output :output :ignore-error-status t)
-          (declare (ignore err))
+        (unless (find-package "AUDIENCE-LINT-SCAN")
+          (load (merge-pathnames "tools/audience-lint-scan.lisp" (tree))))
+        (multiple-value-bind (code out)
+            (uiop:symbol-call :audience-lint-scan :run
+                              (list "check" (string-right-trim "/" (namestring lint)) (namestring ledger)))
           (funcall note (and (eql code 0) (search "5 rows; 4 published here, 1 withheld" front) (search "| `decided` | 3 |" front)
                              (search "## One-way and two-way doors" front) (search "Force-push is forbidden" front)
                              (search "[2](2.md)" front))
@@ -186,17 +192,29 @@
    files, with the decision sharing them; one with none after; and one with
    no snapshot at all — each says so."
   (with-scratch (dir)
-    (flet ((sh (script)
-             (uiop:run-program (list "sh" "-c" script) :directory (namestring dir) :output :string :error-output :output)))
-      (sh "set -e; C='-c user.name=check -c user.email=check@invalid'
-git init -q src; cd src; mkdir -p src; echo 1 > src/a.lisp; git add -A
-GIT_COMMITTER_DATE=2026-12-03T12:00:00 GIT_AUTHOR_DATE=2026-12-03T12:00:00 git $C commit -q -m one
-echo 2 > src/a.lisp; echo 1 > src/b.lisp; git add -A
-GIT_COMMITTER_DATE=2026-12-08T12:00:00 GIT_AUTHOR_DATE=2026-12-08T12:00:00 git $C commit -q -m two; cd ..
-for s in a:2026-12-02 b:2026-12-07; do n=${s%%:*}; d=${s#*:}
-  git init -q w$n; cd w$n; mkdir src; echo $n > src/a.lisp; git add -A
-  GIT_COMMITTER_DATE=${d}T12:00:00 GIT_AUTHOR_DATE=${d}T12:00:00 git $C commit -q -m $n; cd ..
-  git clone -q --bare w$n snap-$n.git; done")
+    ;; the planted history made by git alone, run directly (internal record of 2026-12-15: it
+    ;; was one sh -c script); each commit's dates in its environment
+    (labels ((git (where date &rest args)
+               (uiop:run-program (list* "git" "-C" (namestring where) "-c" "user.name=check" "-c" "user.email=check@invalid" args)
+                                 :environment (harness-os:environment-with
+                                               (and date (list (format nil "GIT_COMMITTER_DATE=~aT12:00:00" date)
+                                                               (format nil "GIT_AUTHOR_DATE=~aT12:00:00" date))))
+                                 :output :string :error-output :output))
+             (line (rel text) (put dir rel (format nil "~a~%" text))))
+      (git dir nil "init" "-q" "src")
+      (line "src/src/a.lisp" 1)
+      (git (merge-pathnames "src/" dir) nil "add" "-A")
+      (git (merge-pathnames "src/" dir) "2026-12-03" "commit" "-q" "-m" "one")
+      (line "src/src/a.lisp" 2) (line "src/src/b.lisp" 1)
+      (git (merge-pathnames "src/" dir) nil "add" "-A")
+      (git (merge-pathnames "src/" dir) "2026-12-08" "commit" "-q" "-m" "two")
+      (loop for (n d) in '(("a" "2026-12-02") ("b" "2026-12-07"))
+            for w = (merge-pathnames (format nil "w~a/" n) dir)
+            do (git dir nil "init" "-q" (format nil "w~a" n))
+               (line (format nil "w~a/src/a.lisp" n) n)
+               (git w nil "add" "-A")
+               (git w d "commit" "-q" "-m" n)
+               (git dir nil "clone" "-q" "--bare" (format nil "w~a" n) (format nil "snap-~a.git" n)))
       (let* ((src (merge-pathnames "src/" dir))
              (git (lambda (&rest args) (string-trim '(#\Newline) (uiop:run-program (list* "git" "-C" (namestring src) args) :output :string))))
              (c1 (funcall git "rev-parse" "HEAD~1"))

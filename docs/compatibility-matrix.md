@@ -82,11 +82,11 @@ turns the gate red.
 
 | booking file | judged by | corpus | measured | sets | sets with failures | booked failures | skip ceilings |
 |---|---|---|---|---:|---:|---:|---:|
-| test/qt4-gate.sexp | qt4-gate | qt4tests | 2026-11-23, Intel, play/intel-dvm: internal record of 2026-11-23 (decision of 2026-11-23) on main f098de17 | 749 | 88 | 257 | 1,656 |
+| test/qt4-gate.sexp | qt4-gate | qt4tests | 2026-11-23, Intel, play/intel-dvm: internal record of 2026-11-23 (decision of 2026-11-23) on main f098de17 | 749 | 82 | 247 | 1,656 |
 | test/qt4-31-band.sexp | qt4-31-band | qt4 | 2026-11-29, the x86-64 Intel Mac, play/intel-x1b: base 5d7b799e + internal record of 2026-11-29 S2 | 129 | 2 | 2 | 507 |
 | test/xslt30-10-band.sexp | xslt30-10-band | xslt30 | 2026-11-29, the x86-64 Intel Mac, play/intel-bcg: base ee67290e + internal record of 2026-11-29 S2 | 7 | 7 | 12 | 0 |
-| test/xslt40-gate.sexp | xslt40-gate | xslt40-test | 2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b | 250 | 61 | 170 | 1,292 |
-| test/xslt40-30-band.sexp | xslt40-30-band | xslt40 | 2026-12-01, the x86-64 Intel Mac, play/intel-fwc: base 92b92ab4 + internal record of 2026-12-01 S2 | 30 | 3 | 4 | 0 |
+| test/xslt40-gate.sexp | xslt40-gate | xslt40-test | 2026-11-10, M4 Max, play/m4-in integration i75: the seven queues merged onto fe2fe74b | 250 | 58 | 161 | 1,292 |
+| test/xslt40-30-band.sexp | xslt40-30-band | xslt40 | 2026-12-01, the x86-64 Intel Mac, play/intel-fwc: base 92b92ab4 + internal record of 2026-12-01 S2 | 30 | 2 | 2 | 0 |
 | test/xslt40-regex20-band.sexp | xslt40-regex20-band | xslt40 | 2026-11-28, the x86-64 Intel Mac, play/intel-vbt: base 80cac50c + internal record of 2026-11-28 S2 | 1 | 1 | 2 | 4 |
 
 ### test/qt4-gate.sexp
@@ -99,10 +99,8 @@ turns the gate red.
 | fn/doc-available.xml | 1 | 1 another error raised |
 | fn/duration-to-seconds.xml | 2 | 2 a dynamic error raised |
 | fn/element-to-map.xml | 2 | 2 a wrong answer |
-| fn/every.xml | 1 | 1 a dynamic error raised |
 | fn/filter.xml | 1 | 1 a dynamic error raised |
 | fn/format-date.xml | 1 | 1 a wrong answer |
-| fn/function-lookup.xml | 1 | 1 a dynamic error raised |
 | fn/html-doc.xml | 1 | 1 an error the case expects is not raised |
 | fn/invisible-xml.xml | 16 | 10 a function does not resolve |
 | fn/json-to-xml.xml | 1 | 1 a wrong answer |
@@ -113,11 +111,8 @@ turns the gate red.
 | fn/op.xml | 2 | 2 a dynamic error raised |
 | fn/parse-QName.xml | 1 | 1 a dynamic error raised |
 | fn/parse-xml.xml | 1 | 1 a wrong answer |
-| fn/regex.xml | 1 | 1 a dynamic error raised |
-| fn/replace.xml | 2 | 2 a dynamic error raised |
 | fn/resolve-uri.xml | 1 | 1 an error the case expects is not raised |
 | fn/serialize.xml | 4 | 3 a wrong answer |
-| fn/some.xml | 1 | 1 a dynamic error raised |
 | fn/string-length.xml | 1 | 1 a wrong answer |
 | fn/system-properties.xml | 1 | 1 a wrong answer |
 | fn/transform.xml | 4 | 3 a dynamic error raised |
@@ -125,7 +120,6 @@ turns the gate red.
 | fn/uri-collection.xml | 3 | 2 a dynamic error raised |
 | fn/xml-to-json.xml | 1 | 1 a dynamic error raised |
 | fn/xsd-validator.xml | 2 | 1 an error the case expects is not raised |
-| xs/hexBinary.xml | 1 | 1 a wrong answer |
 | prod/AxisStep.J.xml | 1 | 1 syntax refused |
 | prod/CompAttrConstructor.xml | 1 | 1 syntax refused |
 | prod/CompElemConstructor.xml | 1 | 1 syntax refused |
@@ -137,7 +131,7 @@ turns the gate red.
 | prod/GroupByClause.xml | 1 | 1 a dynamic error raised |
 | prod/ItemTypeDecl.xml | 2 | 1 another error raised |
 | prod/Literal.xml | 2 | 2 syntax refused |
-| prod/NamedRecordTypeDecl.xml | 4 | 2 an error the case expects is not raised |
+| prod/NamedRecordTypeDecl.xml | 2 | 1 an error the case expects is not raised |
 | prod/OrderByClause.xml | 1 | 1 a wrong answer |
 | prod/PathExpr.J.xml | 1 | 1 a dynamic error raised |
 | prod/SequenceType.xml | 1 | 1 syntax refused |
@@ -153,7 +147,7 @@ turns the gate red.
 | app/CatalogCheck.xml | 2 | 2 a wrong answer |
 | app/Demos.xml | 1 | 1 a dynamic error raised |
 | app/Walmsley.xml | 1 | 1 a wrong answer |
-| app/fo-spec-examples.xml | 5 | 2 a function does not resolve |
+| app/fo-spec-examples.xml | 4 | 2 a function does not resolve |
 | bin/from-octets.xml | 4 | 4 another error raised |
 | bin/pack-double.xml | 2 | 2 another error raised |
 | bin/pack-float.xml | 1 | 1 another error raised |
@@ -215,29 +209,26 @@ turns the gate red.
 | context-item | 1 | 1 another error raised |
 | expose | 1 | 1 another error raised |
 | function | 3 | 2 another error raised |
-| import | 1 | 1 a wrong answer |
 | import-schema | 2 | 2 other |
-| include | 3 | 2 a static error raised |
 | output | 1 | 1 a wrong answer |
 | override | 1 | 1 another error raised |
 | package | 1 | 1 another error raised |
 | package-location | 6 | 5 a static error raised |
 | strip-space | 1 | 1 a wrong answer |
 | variable | 2 | 1 a static error raised |
-| higher-order-functions | 3 | 2 a dynamic error raised |
+| higher-order-functions | 2 | 1 a function does not resolve |
 | base-uri | 2 | 2 a dynamic error raised |
 | current-output-uri | 1 | 1 a wrong answer |
 | document | 4 | 4 failing when re-booked (2026-11-09, M4 Max, play/m4-gh internal record of 2026-11-09 S2), stably — corpus against the draft, none an engine gap. -4012 names bib-invalid.xml, which the corpus does not ship: FODC0002 before any DTD is read, corpus (internal record of 2026-10-29 S4). -4045, strict validation with no schema imported: XTTE1512, as the xsl:copy-of the draft defines it by gives (`there is no matching top-level declaration in the schema'). -4066 expects FODC0002 where strict validation against the imported bib.xsd succeeds: F&O 4.0 §17.1.1, use-xsi-schema-location false, `Any xsi:schemaLocation and xsi:noNamespaceSchemaLocation attributes in the document are ignored', so spec-correct (internal record of 2026-10-29 S4). -4067's catalogue asserts '4' of a type-annotation name while its stylesheet's own result block says FODC0002. Until internal record of 2026-11-09 this reason said 12 and that this processor has no DTD validation |
 | extension-functions | 1 | 1 another error raised |
 | format-date-en | 1 | 1 a wrong answer |
 | format-number | 1 | 1 a wrong answer |
-| key | 1 | 1 a wrong answer |
+| key | 2 | 2 a wrong answer |
 | load-xquery-module | 1 | 1 another error raised |
 | system-property | 1 | 1 a wrong answer |
 | transform | 1 | 1 a wrong answer |
 | unparsed-text | 1 | 1 syntax refused |
 | analyze-string | 4 | 2 a function does not resolve |
-| apply-templates | 1 | 1 an error the case expects is not raised |
 | array | 6 | 6 failing when re-booked on 2026-12-11, stably: array-024 and array-026 pass now that a lower-version stylesheet takes the processor's own version by default, and array-025 still fails under it, its cause there not yet classified. Until then 8 failing when re-booked (2026-11-09, M4 Max, play/m4-gh internal record of 2026-11-09 S2), stably — none an engine gap: corpus vs draft (David 2026-10-17: follow the draft), array-013, -015, -020 and -022 read ?value on array:members' results, an earlier draft's map shape where the current one returns JNodes (F&O 4.0 §15.2.18, `Delivers the contents of an array as a sequence of JNodes' |
 | call-template-ext | 1 | 1 a dynamic error raised |
 | choose | 2 | 2 another error raised |
@@ -245,7 +236,7 @@ turns the gate red.
 | for-each | 3 | 3 a dynamic error raised |
 | merge | 11 | 5 a dynamic error raised |
 | message | 1 | 1 another error raised |
-| next-match | 5 | 4 a wrong answer |
+| next-match | 1 | 1 another error raised |
 | number | 1 | 1 a wrong answer |
 | result-document | 1 | 1 a wrong answer |
 | text | 1 | 1 failing when re-booked on 2026-12-11, stably: text-008 passes now that a lower-version stylesheet takes the processor's own version by default, and text-007 still fails under it, its cause there not yet classified. Until then 2 failing when re-booked (2026-10-17, the x86-64 Linux machine, play/wsl-x42 X42a |
@@ -271,7 +262,6 @@ turns the gate red.
 
 | set | booked failures | how they fail |
 |---|---:|---|
-| include | 2 | 2 an error the case expects is not raised |
 | variable | 1 | 1 another error raised |
 | type-alias | 1 | 1 another error raised |
 
@@ -280,3 +270,15 @@ turns the gate red.
 | set | booked failures | how they fail |
 |---|---:|---|
 | regex-syntax-xslt20 | 2 | 2 a wrong answer |
+
+## Text and corpus in dispute
+
+Cases that PASS because the engine follows the test corpus where the
+tracked specification text says otherwise, by a decision resting on public
+evidence that the corpus is the agreed intent. Each table's own
+documentation quotes both texts and links the evidence
+(test/cause-classes.lisp, class in-dispute).
+
+| table | cause | cases |
+|---|---|---|
+| +UNION-PRIORITY-IN-DISPUTE-BOOKINGS+ | union-priority-maximum | next-match next-match-025a, next-match next-match-026a, apply-templates conflict-resolution-1901a, match match-247 |

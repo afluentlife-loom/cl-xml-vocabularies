@@ -1,0 +1,1033 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Every RFC section the source of cl-xml-vocabularies/net-quic cites, as a link to its text: written by
+     Q1's CHECK-CITATIONS (quic/test/q1.lisp), which follows every href. Do not edit. -->
+<citations xmlns:xlink="http://www.w3.org/1999/xlink">
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.1.4'])" xlink:title="RFC 9001 §4.1.4 Encryption Level Changes"
+            file="src/client.lisp" line="5" rfc="9001" section="4.1.4" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.1.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9001 §5.2 Initial Secrets"
+            file="src/client.lisp" line="7" rfc="9001" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-2'])" xlink:title="RFC 8446 §2 Protocol Overview"
+            file="src/client.lisp" line="9" rfc="8446" section="2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.1.1'])" xlink:title="RFC 9001 §4.1.1 Handshake Complete"
+            file="src/client.lisp" line="11" rfc="9001" section="4.1.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.1.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9001 §4.1.2 Handshake Confirmed"
+            file="src/client.lisp" line="12" rfc="9001" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.3'])" xlink:title="RFC 8446 §4.2.3 Signature Algorithms"
+            file="src/client.lisp" line="20" rfc="8446" section="4.2.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.3'])" xlink:title="RFC 8446 §4.2.3 Signature Algorithms"
+            file="src/client.lisp" line="22" rfc="8446" section="4.2.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.4.3'])" xlink:title="RFC 8446 §4.4.3 Certificate Verify"
+            file="src/client.lisp" line="26" rfc="8446" section="4.4.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.1.2'])" xlink:title="RFC 8446 §4.1.2 Client Hello"
+            file="src/client.lisp" line="43" rfc="8446" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.4'])" xlink:title="RFC 9001 §8.4 Prohibit TLS Middlebox Compatibility Mode"
+            file="src/client.lisp" line="44" rfc="9001" section="8.4" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc6066.html#xpointer(//*:a[@id='section-3'])" xlink:title="RFC 6066 §3 Server Name Indication"
+            file="src/client.lisp" line="45" rfc="6066" section="3" web="https://www.rfc-editor.org/rfc/rfc6066.html#section-3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9001 §8.1 Protocol Negotiation"
+            file="src/client.lisp" line="47" rfc="9001" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.2'])" xlink:title="RFC 9001 §8.2 QUIC Transport Parameters Extension"
+            file="src/client.lisp" line="48" rfc="9001" section="8.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9001 §5.2 Initial Secrets"
+            file="src/client.lisp" line="76" rfc="9001" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9000 §8.1 Address Validation during Connection Establishment"
+            file="src/client.lisp" line="78" rfc="9000" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-7.3'])" xlink:title="RFC 9000 §7.3 Authenticating Connection IDs"
+            file="src/client.lisp" line="98" rfc="9000" section="7.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-7.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.2'])" xlink:title="RFC 9001 §8.2 QUIC Transport Parameters Extension"
+            file="src/client.lisp" line="104" rfc="9001" section="8.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-7.3'])" xlink:title="RFC 9000 §7.3 Authenticating Connection IDs"
+            file="src/client.lisp" line="109" rfc="9000" section="7.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-7.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-2'])" xlink:title="RFC 8446 §2 Protocol Overview"
+            file="src/client.lisp" line="118" rfc="8446" section="2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.1.4'])" xlink:title="RFC 9001 §4.1.4 Encryption Level Changes"
+            file="src/client.lisp" line="119" rfc="9001" section="4.1.4" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.1.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9001 §8.1 Protocol Negotiation"
+            file="src/client.lisp" line="123" rfc="9001" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.4.3'])" xlink:title="RFC 8446 §4.4.3 Certificate Verify"
+            file="src/client.lisp" line="125" rfc="8446" section="4.4.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.4.4'])" xlink:title="RFC 8446 §4.4.4 Finished"
+            file="src/client.lisp" line="126" rfc="8446" section="4.4.4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9001 §6 Key Update"
+            file="src/client.lisp" line="129" rfc="9001" section="6" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.1.4'])" xlink:title="RFC 9001 §4.1.4 Encryption Level Changes"
+            file="src/client.lisp" line="134" rfc="9001" section="4.1.4" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.1.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.1.3'])" xlink:title="RFC 8446 §4.1.3 Server Hello"
+            file="src/client.lisp" line="150" rfc="8446" section="4.1.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9001 §8.1 Protocol Negotiation"
+            file="src/client.lisp" line="169" rfc="9001" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.4.2.4'])" xlink:title="RFC 8446 §4.4.2.4 Receiving a Certificate Message"
+            file="src/client.lisp" line="184" rfc="8446" section="4.4.2.4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.2.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-6.2'])" xlink:title="RFC 8446 §6.2 Error Alerts"
+            file="src/client.lisp" line="187" rfc="8446" section="6.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.4.2'])" xlink:title="RFC 8446 §4.4.2 Certificate"
+            file="src/client.lisp" line="214" rfc="8446" section="4.4.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9001 §6 Key Update"
+            file="src/client.lisp" line="231" rfc="9001" section="6" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.1.4'])" xlink:title="RFC 9001 §4.1.4 Encryption Level Changes"
+            file="src/connection.lisp" line="9" rfc="9001" section="4.1.4" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.1.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9001 §4.1.2 Handshake Confirmed"
+            file="src/connection.lisp" line="11" rfc="9001" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9001 §8.1 Protocol Negotiation"
+            file="src/connection.lisp" line="18" rfc="9001" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9000 §4.1 Data Flow Control"
+            file="src/connection.lisp" line="23" rfc="9000" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.3'])" xlink:title="RFC 9000 §12.3 Packet Numbers"
+            file="src/connection.lisp" line="29" rfc="9000" section="12.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.1'])" xlink:title="RFC 9002 §A.1 Tracking Sent Packets"
+            file="src/connection.lisp" line="35" rfc="9002" section="A.1" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9000 §4.1 Data Flow Control"
+            file="src/connection.lisp" line="54" rfc="9000" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.1'])" xlink:title="RFC 9000 §10.1 Idle Timeout"
+            file="src/connection.lisp" line="64" rfc="9000" section="10.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7'])" xlink:title="RFC 9002 §7 Congestion Control"
+            file="src/connection.lisp" line="69" rfc="9002" section="7" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9001 §6 Key Update"
+            file="src/connection.lisp" line="71" rfc="9001" section="6" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.5'])" xlink:title="RFC 9001 §6.5 Receiving with Different Keys"
+            file="src/connection.lisp" line="72" rfc="9001" section="6.5" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9001 §6.1 Initiating a Key Update"
+            file="src/connection.lisp" line="74" rfc="9001" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.3'])" xlink:title="RFC 9000 §10.3 Stateless Reset"
+            file="src/connection.lisp" line="76" rfc="9000" section="10.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9000 §8.1 Address Validation during Connection Establishment"
+            file="src/connection.lisp" line="79" rfc="9000" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.6'])" xlink:title="RFC 9000 §4.6 Controlling Concurrency"
+            file="src/connection.lisp" line="83" rfc="9000" section="4.6" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.2'])" xlink:title="RFC 9000 §10.2 Immediate Close"
+            file="src/connection.lisp" line="88" rfc="9000" section="10.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.1.4'])" xlink:title="RFC 8446 §4.1.4 Hello Retry Request"
+            file="src/connection.lisp" line="93" rfc="8446" section="4.1.4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9000 §7.2 Negotiating Connection IDs"
+            file="src/connection.lisp" line="98" rfc="9000" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9001 §8.1 Protocol Negotiation"
+            file="src/connection.lisp" line="101" rfc="9001" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.19'])" xlink:title="RFC 9000 §19.19 CONNECTION_CLOSE Frames"
+            file="src/connection.lisp" line="106" rfc="9000" section="19.19" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.19"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.4'])" xlink:title="RFC 9000 §19.4 RESET_STREAM Frames"
+            file="src/connection.lisp" line="110" rfc="9000" section="19.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.6'])" xlink:title="RFC 9000 §4.6 Controlling Concurrency"
+            file="src/connection.lisp" line="112" rfc="9000" section="4.6" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9218.xml#xpointer(//section[@pn='section-10'])" xlink:title="RFC 9218 §10 Server Scheduling"
+            file="src/connection.lisp" line="126" rfc="9218" section="10" web="https://www.rfc-editor.org/rfc/rfc9218.html#section-10"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9114.xml#xpointer(//section[@pn='section-7.2.4.2'])" xlink:title="RFC 9114 §7.2.4.2 Initialization"
+            file="src/connection.lisp" line="130" rfc="9114" section="7.2.4.2" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-7.2.4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7'])" xlink:title="RFC 9002 §7 Congestion Control"
+            file="src/connection.lisp" line="152" rfc="9002" section="7" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9000 §7.2 Negotiating Connection IDs"
+            file="src/connection.lisp" line="167" rfc="9000" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9001 §5.2 Initial Secrets"
+            file="src/connection.lisp" line="179" rfc="9001" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.2'])" xlink:title="RFC 9001 §6.2 Responding to a Key Update"
+            file="src/connection.lisp" line="190" rfc="9001" section="6.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.3'])" xlink:title="RFC 9001 §6.3 Timing of Receive Key Generation"
+            file="src/connection.lisp" line="190" rfc="9001" section="6.3" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.5'])" xlink:title="RFC 9001 §6.5 Receiving with Different Keys"
+            file="src/connection.lisp" line="192" rfc="9001" section="6.5" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.2'])" xlink:title="RFC 9001 §6.2 Responding to a Key Update"
+            file="src/connection.lisp" line="193" rfc="9001" section="6.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9001 §6.1 Initiating a Key Update"
+            file="src/connection.lisp" line="208" rfc="9001" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9001 §6.1 Initiating a Key Update"
+            file="src/connection.lisp" line="211" rfc="9001" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.5'])" xlink:title="RFC 9001 §6.5 Receiving with Different Keys"
+            file="src/connection.lisp" line="211" rfc="9001" section="6.5" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.3'])" xlink:title="RFC 9001 §6.3 Timing of Receive Key Generation"
+            file="src/connection.lisp" line="221" rfc="9001" section="6.3" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.5'])" xlink:title="RFC 9001 §6.5 Receiving with Different Keys"
+            file="src/connection.lisp" line="223" rfc="9001" section="6.5" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.9.1'])" xlink:title="RFC 9001 §4.9.1 Discarding Initial Keys"
+            file="src/connection.lisp" line="258" rfc="9001" section="4.9.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.9.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9000 §8.1 Address Validation during Connection Establishment"
+            file="src/connection.lisp" line="263" rfc="9000" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.2.2'])" xlink:title="RFC 9000 §10.2.2 Draining Connection State"
+            file="src/connection.lisp" line="288" rfc="9000" section="10.2.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-3.5'])" xlink:title="RFC 9000 §3.5 Solicited State Transitions"
+            file="src/connection.lisp" line="303" rfc="9000" section="3.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-3.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9000 §4.1 Data Flow Control"
+            file="src/connection.lisp" line="311" rfc="9000" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.11'])" xlink:title="RFC 9000 §19.11 MAX_STREAMS Frames"
+            file="src/connection.lisp" line="318" rfc="9000" section="19.11" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.11"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.1.2'])" xlink:title="RFC 9001 §4.1.2 Handshake Confirmed"
+            file="src/connection.lisp" line="324" rfc="9001" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.20'])" xlink:title="RFC 9000 §19.20 HANDSHAKE_DONE Frames"
+            file="src/connection.lisp" line="325" rfc="9000" section="19.20" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.20"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.20'])" xlink:title="RFC 9000 §19.20 HANDSHAKE_DONE Frames"
+            file="src/connection.lisp" line="329" rfc="9000" section="19.20" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.20"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.9.2'])" xlink:title="RFC 9001 §4.9.2 Discarding Handshake Keys"
+            file="src/connection.lisp" line="332" rfc="9001" section="4.9.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.9.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18.2'])" xlink:title="RFC 9000 §18.2 Transport Parameter Definitions"
+            file="src/connection.lisp" line="346" rfc="9000" section="18.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.8'])" xlink:title="RFC 9000 §19.8 STREAM Frames"
+            file="src/connection.lisp" line="360" rfc="9000" section="19.8" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.6'])" xlink:title="RFC 9000 §4.6 Controlling Concurrency"
+            file="src/connection.lisp" line="362" rfc="9000" section="4.6" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.11'])" xlink:title="RFC 9000 §19.11 MAX_STREAMS Frames"
+            file="src/connection.lisp" line="366" rfc="9000" section="19.11" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.11"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.8'])" xlink:title="RFC 9000 §19.8 STREAM Frames"
+            file="src/connection.lisp" line="373" rfc="9000" section="19.8" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.6'])" xlink:title="RFC 9000 §4.6 Controlling Concurrency"
+            file="src/connection.lisp" line="376" rfc="9000" section="4.6" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.6'])" xlink:title="RFC 9000 §4.6 Controlling Concurrency"
+            file="src/connection.lisp" line="389" rfc="9000" section="4.6" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-2.1'])" xlink:title="RFC 9000 §2.1 Stream Types and Identifiers"
+            file="src/connection.lisp" line="399" rfc="9000" section="2.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.6'])" xlink:title="RFC 9000 §4.6 Controlling Concurrency"
+            file="src/connection.lisp" line="401" rfc="9000" section="4.6" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.14'])" xlink:title="RFC 9000 §19.14 STREAMS_BLOCKED Frames"
+            file="src/connection.lisp" line="402" rfc="9000" section="19.14" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.14"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9001 §4.1 Interface to TLS"
+            file="src/connection.lisp" line="418" rfc="9001" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9000 §4.1 Data Flow Control"
+            file="src/connection.lisp" line="425" rfc="9000" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9000 §4.1 Data Flow Control"
+            file="src/connection.lisp" line="429" rfc="9000" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.2'])" xlink:title="RFC 9000 §4.2 Increasing Flow Control Limits"
+            file="src/connection.lisp" line="444" rfc="9000" section="4.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-3.2'])" xlink:title="RFC 9000 §3.2 Receiving Stream States"
+            file="src/connection.lisp" line="468" rfc="9000" section="3.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-3.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.4'])" xlink:title="RFC 9000 §19.4 RESET_STREAM Frames"
+            file="src/connection.lisp" line="468" rfc="9000" section="19.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-3.5'])" xlink:title="RFC 9000 §3.5 Solicited State Transitions"
+            file="src/connection.lisp" line="480" rfc="9000" section="3.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-3.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.5'])" xlink:title="RFC 9000 §19.5 STOP_SENDING Frames"
+            file="src/connection.lisp" line="480" rfc="9000" section="19.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9221.xml#xpointer(//section[@pn='section-3'])" xlink:title="RFC 9221 §3 Transport Parameter"
+            file="src/connection.lisp" line="491" rfc="9221" section="3" web="https://www.rfc-editor.org/rfc/rfc9221.html#section-3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9221.xml#xpointer(//section[@pn='section-3'])" xlink:title="RFC 9221 §3 Transport Parameter"
+            file="src/connection.lisp" line="499" rfc="9221" section="3" web="https://www.rfc-editor.org/rfc/rfc9221.html#section-3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-3'])" xlink:title="RFC 9001 §3 Protocol Overview"
+            file="src/connection.lisp" line="506" rfc="9001" section="3" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.6'])" xlink:title="RFC 9000 §19.6 CRYPTO Frames"
+            file="src/connection.lisp" line="519" rfc="9000" section="19.6" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.3.2'])" xlink:title="RFC 9000 §10.3.2 Calculating a Stateless Reset Token"
+            file="src/connection.lisp" line="549" rfc="9000" section="10.3.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.3.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.3'])" xlink:title="RFC 9000 §10.3 Stateless Reset"
+            file="src/connection.lisp" line="556" rfc="9000" section="10.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.3.3'])" xlink:title="RFC 9000 §10.3.3 Looping"
+            file="src/connection.lisp" line="560" rfc="9000" section="10.3.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.3.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9001 §6.1 Initiating a Key Update"
+            file="src/connection.lisp" line="572" rfc="9001" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-5.2.2'])" xlink:title="RFC 9000 §5.2.2 Server Packet Handling"
+            file="src/connection.lisp" line="574" rfc="9000" section="5.2.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-5.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-14.1'])" xlink:title="RFC 9000 §14.1 Initial Datagram Size"
+            file="src/connection.lisp" line="574" rfc="9000" section="14.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-14.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9000 §6.1 Sending Version Negotiation Packets"
+            file="src/connection.lisp" line="575" rfc="9000" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18.2'])" xlink:title="RFC 9000 §18.2 Transport Parameter Definitions"
+            file="src/connection.lisp" line="586" rfc="9000" section="18.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-7.3'])" xlink:title="RFC 9000 §7.3 Authenticating Connection IDs"
+            file="src/connection.lisp" line="588" rfc="9000" section="7.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-7.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.3'])" xlink:title="RFC 9000 §10.3 Stateless Reset"
+            file="src/connection.lisp" line="590" rfc="9000" section="10.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18.2'])" xlink:title="RFC 9000 §18.2 Transport Parameter Definitions"
+            file="src/connection.lisp" line="609" rfc="9000" section="18.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-7.3'])" xlink:title="RFC 9000 §7.3 Authenticating Connection IDs"
+            file="src/connection.lisp" line="610" rfc="9000" section="7.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-7.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.9.2'])" xlink:title="RFC 9001 §4.9.2 Discarding Handshake Keys"
+            file="src/connection.lisp" line="645" rfc="9001" section="4.9.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.9.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.1.2'])" xlink:title="RFC 8446 §4.1.2 Client Hello"
+            file="src/connection.lisp" line="650" rfc="8446" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9001 §4.1 Interface to TLS"
+            file="src/connection.lisp" line="650" rfc="9001" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc7301.html#xpointer(//*:a[@id='section-3.2'])" xlink:title="RFC 7301 §3.2 Protocol Selection"
+            file="src/connection.lisp" line="664" rfc="7301" section="3.2" web="https://www.rfc-editor.org/rfc/rfc7301.html#section-3.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9001 §8.1 Protocol Negotiation"
+            file="src/connection.lisp" line="668" rfc="9001" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.2'])" xlink:title="RFC 9001 §8.2 QUIC Transport Parameters Extension"
+            file="src/connection.lisp" line="670" rfc="9001" section="8.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.1.4'])" xlink:title="RFC 8446 §4.1.4 Hello Retry Request"
+            file="src/connection.lisp" line="672" rfc="8446" section="4.1.4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.4.1'])" xlink:title="RFC 8446 §4.4.1 The Transcript Hash"
+            file="src/connection.lisp" line="675" rfc="8446" section="4.4.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7'])" xlink:title="RFC 9002 §7 Congestion Control"
+            file="src/connection.lisp" line="747" rfc="9002" section="7" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.1.1'])" xlink:title="RFC 9001 §4.1.1 Handshake Complete"
+            file="src/connection.lisp" line="766" rfc="9001" section="4.1.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.1.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9221.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9221 §5 Behavior and Usage"
+            file="src/connection.lisp" line="771" rfc="9221" section="5" web="https://www.rfc-editor.org/rfc/rfc9221.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9000 §4.1 Data Flow Control"
+            file="src/connection.lisp" line="777" rfc="9000" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9001 §4.1 Interface to TLS"
+            file="src/connection.lisp" line="807" rfc="9001" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.2'])" xlink:title="RFC 9000 §12.2 Coalescing Packets"
+            file="src/connection.lisp" line="844" rfc="9000" section="12.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-14.1'])" xlink:title="RFC 9000 §14.1 Initial Datagram Size"
+            file="src/connection.lisp" line="845" rfc="9000" section="14.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-14.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7'])" xlink:title="RFC 9002 §7 Congestion Control"
+            file="src/connection.lisp" line="847" rfc="9002" section="7" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.5'])" xlink:title="RFC 9002 §7.5 Probe Timeout"
+            file="src/connection.lisp" line="848" rfc="9002" section="7.5" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9000 §8.1 Address Validation during Connection Establishment"
+            file="src/connection.lisp" line="849" rfc="9000" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9000 §8.1 Address Validation during Connection Establishment"
+            file="src/connection.lisp" line="858" rfc="9000" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.8'])" xlink:title="RFC 9002 §7.8 Underutilizing the Congestion Window"
+            file="src/connection.lisp" line="869" rfc="9002" section="7.8" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-14.1'])" xlink:title="RFC 9000 §14.1 Initial Datagram Size"
+            file="src/connection.lisp" line="885" rfc="9000" section="14.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-14.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.9.1'])" xlink:title="RFC 9001 §4.9.1 Discarding Initial Keys"
+            file="src/connection.lisp" line="910" rfc="9001" section="4.9.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.9.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-20.2'])" xlink:title="RFC 9000 §20.2 Application Protocol Error Codes"
+            file="src/connection.lisp" line="921" rfc="9000" section="20.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-20.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.19'])" xlink:title="RFC 9000 §19.19 CONNECTION_CLOSE Frames"
+            file="src/connection.lisp" line="922" rfc="9000" section="19.19" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.19"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.2'])" xlink:title="RFC 9000 §10.2 Immediate Close"
+            file="src/connection.lisp" line="927" rfc="9000" section="10.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.19'])" xlink:title="RFC 9000 §19.19 CONNECTION_CLOSE Frames"
+            file="src/connection.lisp" line="928" rfc="9000" section="19.19" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.19"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.2.3'])" xlink:title="RFC 9000 §10.2.3 Immediate Close during the Handshake"
+            file="src/connection.lisp" line="930" rfc="9000" section="10.2.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.2.3'])" xlink:title="RFC 9000 §10.2.3 Immediate Close during the Handshake"
+            file="src/connection.lisp" line="934" rfc="9000" section="10.2.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.2.1'])" xlink:title="RFC 9000 §10.2.1 Closing Connection State"
+            file="src/connection.lisp" line="935" rfc="9000" section="10.2.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-7.1'])" xlink:title="RFC 8446 §7.1 Key Schedule"
+            file="src/crypto.lisp" line="2" rfc="8446" section="7.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8439.html#xpointer(//*:a[@id='section-2.3'])" xlink:title="RFC 8439 §2.3 The ChaCha20 Block Function"
+            file="src/crypto.lisp" line="6" rfc="8439" section="2.3" web="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.4.4'])" xlink:title="RFC 9001 §5.4.4 ChaCha20-Based Header Protection"
+            file="src/crypto.lisp" line="7" rfc="9001" section="5.4.4" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.4.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5869.html#xpointer(//*:a[@id='section-2.2'])" xlink:title="RFC 5869 §2.2 Step 1: Extract"
+            file="src/crypto.lisp" line="20" rfc="5869" section="2.2" web="https://www.rfc-editor.org/rfc/rfc5869.html#section-2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5869.html#xpointer(//*:a[@id='section-2.3'])" xlink:title="RFC 5869 §2.3 Step 2: Expand"
+            file="src/crypto.lisp" line="24" rfc="5869" section="2.3" web="https://www.rfc-editor.org/rfc/rfc5869.html#section-2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5869.html#xpointer(//*:a[@id='section-2.3'])" xlink:title="RFC 5869 §2.3 Step 2: Expand"
+            file="src/crypto.lisp" line="26" rfc="5869" section="2.3" web="https://www.rfc-editor.org/rfc/rfc5869.html#section-2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5869.html#xpointer(//*:a[@id='section-2.3'])" xlink:title="RFC 5869 §2.3 Step 2: Expand"
+            file="src/crypto.lisp" line="29" rfc="5869" section="2.3" web="https://www.rfc-editor.org/rfc/rfc5869.html#section-2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-7.1'])" xlink:title="RFC 8446 §7.1 Key Schedule"
+            file="src/crypto.lisp" line="39" rfc="8446" section="7.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8439.html#xpointer(//*:a[@id='section-2.3'])" xlink:title="RFC 8439 §2.3 The ChaCha20 Block Function"
+            file="src/crypto.lisp" line="50" rfc="8439" section="2.3" web="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8439.html#xpointer(//*:a[@id='section-2.1'])" xlink:title="RFC 8439 §2.1 The ChaCha Quarter Round"
+            file="src/crypto.lisp" line="57" rfc="8439" section="2.1" web="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8439.html#xpointer(//*:a[@id='section-2.2'])" xlink:title="RFC 8439 §2.2 A Quarter Round on the ChaCha State"
+            file="src/crypto.lisp" line="57" rfc="8439" section="2.2" web="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8439.html#xpointer(//*:a[@id='section-2.3'])" xlink:title="RFC 8439 §2.3 The ChaCha20 Block Function"
+            file="src/crypto.lisp" line="73" rfc="8439" section="2.3" web="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8439.html#xpointer(//*:a[@id='section-2.3'])" xlink:title="RFC 8439 §2.3 The ChaCha20 Block Function"
+            file="src/crypto.lisp" line="83" rfc="8439" section="2.3" web="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8439.html#xpointer(//*:a[@id='section-2.3'])" xlink:title="RFC 8439 §2.3 The ChaCha20 Block Function"
+            file="src/crypto.lisp" line="92" rfc="8439" section="2.3" web="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8439.html#xpointer(//*:a[@id='section-2.4'])" xlink:title="RFC 8439 §2.4 The ChaCha20 Encryption Algorithm"
+            file="src/crypto.lisp" line="104" rfc="8439" section="2.4" web="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8439.html#xpointer(//*:a[@id='section-2.8'])" xlink:title="RFC 8439 §2.8 AEAD Construction"
+            file="src/crypto.lisp" line="123" rfc="8439" section="2.8" web="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8439.html#xpointer(//*:a[@id='section-2.6'])" xlink:title="RFC 8439 §2.6 Generating the Poly1305 Key Using ChaCha20"
+            file="src/crypto.lisp" line="124" rfc="8439" section="2.6" web="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8439.html#xpointer(//*:a[@id='section-2.8'])" xlink:title="RFC 8439 §2.8 AEAD Construction"
+            file="src/crypto.lisp" line="144" rfc="8439" section="2.8" web="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9000 §5.2 Matching Packets to Connections"
+            file="src/endpoint.lisp" line="4" rfc="9000" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9001 §8.1 Protocol Negotiation"
+            file="src/endpoint.lisp" line="18" rfc="9001" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9114.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9114 §6.1 Bidirectional Streams"
+            file="src/endpoint.lisp" line="28" rfc="9114" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9114.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.6'])" xlink:title="RFC 9000 §4.6 Controlling Concurrency"
+            file="src/endpoint.lisp" line="49" rfc="9000" section="4.6" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.3'])" xlink:title="RFC 9000 §10.3 Stateless Reset"
+            file="src/endpoint.lisp" line="70" rfc="9000" section="10.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.2'])" xlink:title="RFC 9000 §12.2 Coalescing Packets"
+            file="src/endpoint.lisp" line="118" rfc="9000" section="12.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.2.1'])" xlink:title="RFC 9000 §10.2.1 Closing Connection State"
+            file="src/endpoint.lisp" line="129" rfc="9000" section="10.2.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.2.2'])" xlink:title="RFC 9000 §10.2.2 Draining Connection State"
+            file="src/endpoint.lisp" line="130" rfc="9000" section="10.2.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.3'])" xlink:title="RFC 9000 §10.3 Stateless Reset"
+            file="src/endpoint.lisp" line="143" rfc="9000" section="10.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9000 §6.1 Sending Version Negotiation Packets"
+            file="src/endpoint.lisp" line="151" rfc="9000" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-5.2.2'])" xlink:title="RFC 9000 §5.2.2 Server Packet Handling"
+            file="src/endpoint.lisp" line="153" rfc="9000" section="5.2.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-5.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.2'])" xlink:title="RFC 9000 §10.2 Immediate Close"
+            file="src/endpoint.lisp" line="163" rfc="9000" section="10.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-5.2.2'])" xlink:title="RFC 9000 §5.2.2 Server Packet Handling"
+            file="src/endpoint.lisp" line="164" rfc="9000" section="5.2.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-5.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.2'])" xlink:title="RFC 9000 §10.2 Immediate Close"
+            file="src/endpoint.lisp" line="186" rfc="9000" section="10.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.2'])" xlink:title="RFC 9000 §10.2 Immediate Close"
+            file="src/endpoint.lisp" line="252" rfc="9000" section="10.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.19'])" xlink:title="RFC 9000 §19.19 CONNECTION_CLOSE Frames"
+            file="src/endpoint.lisp" line="253" rfc="9000" section="19.19" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.19"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.2'])" xlink:title="RFC 9000 §10.2 Immediate Close"
+            file="src/endpoint.lisp" line="273" rfc="9000" section="10.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/frames.lisp" line="1" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19'])" xlink:title="RFC 9000 §19 Frame Types and Formats"
+            file="src/frames.lisp" line="1" rfc="9000" section="19" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19'])" xlink:title="RFC 9000 §19 Frame Types and Formats"
+            file="src/frames.lisp" line="4" rfc="9000" section="19" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/frames.lisp" line="5" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.3.1'])" xlink:title="RFC 9000 §19.3.1 ACK Ranges"
+            file="src/frames.lisp" line="24" rfc="9000" section="19.3.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.3.2'])" xlink:title="RFC 9000 §19.3.2 ECN Counts"
+            file="src/frames.lisp" line="28" rfc="9000" section="19.3.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.3.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.3'])" xlink:title="RFC 9000 §19.3 ACK Frames"
+            file="src/frames.lisp" line="39" rfc="9000" section="19.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.8'])" xlink:title="RFC 9000 §19.8 STREAM Frames"
+            file="src/frames.lisp" line="57" rfc="9000" section="19.8" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.19'])" xlink:title="RFC 9000 §19.19 CONNECTION_CLOSE Frames"
+            file="src/frames.lisp" line="92" rfc="9000" section="19.19" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.19"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9221.xml#xpointer(//section[@pn='section-4'])" xlink:title="RFC 9221 §4 Datagram Frame Types"
+            file="src/frames.lisp" line="99" rfc="9221" section="4" web="https://www.rfc-editor.org/rfc/rfc9221.html#section-4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19'])" xlink:title="RFC 9000 §19 Frame Types and Formats"
+            file="src/frames.lisp" line="105" rfc="9000" section="19" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9221.xml#xpointer(//section[@pn='section-4'])" xlink:title="RFC 9221 §4 Datagram Frame Types"
+            file="src/frames.lisp" line="105" rfc="9221" section="4" web="https://www.rfc-editor.org/rfc/rfc9221.html#section-4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/frames.lisp" line="128" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9221.xml#xpointer(//section[@pn='section-4'])" xlink:title="RFC 9221 §4 Datagram Frame Types"
+            file="src/frames.lisp" line="136" rfc="9221" section="4" web="https://www.rfc-editor.org/rfc/rfc9221.html#section-4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9000 §5 Connections"
+            file="src/frames.lisp" line="138" rfc="9000" section="5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/frames.lisp" line="166" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19'])" xlink:title="RFC 9000 §19 Frame Types and Formats"
+            file="src/frames.lisp" line="166" rfc="9000" section="19" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/frames.lisp" line="169" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/frames.lisp" line="171" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19'])" xlink:title="RFC 9000 §19 Frame Types and Formats"
+            file="src/frames.lisp" line="187" rfc="9000" section="19" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.3.1'])" xlink:title="RFC 9000 §19.3.1 ACK Ranges"
+            file="src/frames.lisp" line="191" rfc="9000" section="19.3.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.3.1'])" xlink:title="RFC 9000 §19.3.1 ACK Ranges"
+            file="src/frames.lisp" line="193" rfc="9000" section="19.3.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.8'])" xlink:title="RFC 9000 §19.8 STREAM Frames"
+            file="src/frames.lisp" line="195" rfc="9000" section="19.8" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.6'])" xlink:title="RFC 9000 §19.6 CRYPTO Frames"
+            file="src/frames.lisp" line="195" rfc="9000" section="19.6" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.8'])" xlink:title="RFC 9000 §19.8 STREAM Frames"
+            file="src/frames.lisp" line="199" rfc="9000" section="19.8" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.11'])" xlink:title="RFC 9000 §19.11 MAX_STREAMS Frames"
+            file="src/frames.lisp" line="201" rfc="9000" section="19.11" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.11"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.14'])" xlink:title="RFC 9000 §19.14 STREAMS_BLOCKED Frames"
+            file="src/frames.lisp" line="201" rfc="9000" section="19.14" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.14"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.11'])" xlink:title="RFC 9000 §19.11 MAX_STREAMS Frames"
+            file="src/frames.lisp" line="203" rfc="9000" section="19.11" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.11"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.7'])" xlink:title="RFC 9000 §19.7 NEW_TOKEN Frames"
+            file="src/frames.lisp" line="205" rfc="9000" section="19.7" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.7'])" xlink:title="RFC 9000 §19.7 NEW_TOKEN Frames"
+            file="src/frames.lisp" line="207" rfc="9000" section="19.7" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.15'])" xlink:title="RFC 9000 §19.15 NEW_CONNECTION_ID Frames"
+            file="src/frames.lisp" line="209" rfc="9000" section="19.15" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.15"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.15'])" xlink:title="RFC 9000 §19.15 NEW_CONNECTION_ID Frames"
+            file="src/frames.lisp" line="211" rfc="9000" section="19.15" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.15"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/frames.lisp" line="215" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/frames.lisp" line="218" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/frames.lisp" line="248" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/frames.lisp" line="253" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.3.1'])" xlink:title="RFC 9000 §19.3.1 ACK Ranges"
+            file="src/frames.lisp" line="257" rfc="9000" section="19.3.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.3.1'])" xlink:title="RFC 9000 §19.3.1 ACK Ranges"
+            file="src/frames.lisp" line="262" rfc="9000" section="19.3.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19.8'])" xlink:title="RFC 9000 §19.8 STREAM Frames"
+            file="src/frames.lisp" line="294" rfc="9000" section="19.8" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-1.3'])" xlink:title="RFC 9000 §1.3 Notational Conventions"
+            file="src/layout.lisp" line="1" rfc="9000" section="1.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-1.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-16'])" xlink:title="RFC 9000 §16 Variable-Length Integer Encoding"
+            file="src/layout.lisp" line="8" rfc="9000" section="16" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-16"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-11.1'])" xlink:title="RFC 9000 §11.1 Connection Errors"
+            file="src/layout.lisp" line="42" rfc="9000" section="11.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-11.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-20.1'])" xlink:title="RFC 9000 §20.1 Transport Error Codes"
+            file="src/layout.lisp" line="43" rfc="9000" section="20.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-20.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-20.1'])" xlink:title="RFC 9000 §20.1 Transport Error Codes"
+            file="src/layout.lisp" line="52" rfc="9000" section="20.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-20.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/layout.lisp" line="107" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-16'])" xlink:title="RFC 9000 §16 Variable-Length Integer Encoding"
+            file="src/package.lisp" line="11" rfc="9000" section="16" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-16"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.1'])" xlink:title="RFC 9000 §17.1 Packet Number Encoding and Decoding"
+            file="src/package.lisp" line="13" rfc="9000" section="17.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9001 §5 Packet Protection"
+            file="src/package.lisp" line="18" rfc="9001" section="5" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-1.3'])" xlink:title="RFC 9000 §1.3 Notational Conventions"
+            file="src/package.lisp" line="22" rfc="9000" section="1.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-1.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-11'])" xlink:title="RFC 9000 §11 Error Handling"
+            file="src/package.lisp" line="22" rfc="9000" section="11" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-11"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-20'])" xlink:title="RFC 9000 §20 Error Codes"
+            file="src/package.lisp" line="22" rfc="9000" section="20" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-20"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/package.lisp" line="25" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-19'])" xlink:title="RFC 9000 §19 Frame Types and Formats"
+            file="src/package.lisp" line="25" rfc="9000" section="19" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-19"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9221.xml#xpointer(//section[@pn='section-4'])" xlink:title="RFC 9221 §4 Datagram Frame Types"
+            file="src/package.lisp" line="25" rfc="9221" section="4" web="https://www.rfc-editor.org/rfc/rfc9221.html#section-4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17'])" xlink:title="RFC 9000 §17 Packet Formats"
+            file="src/package.lisp" line="28" rfc="9000" section="17" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.2'])" xlink:title="RFC 9000 §12.2 Coalescing Packets"
+            file="src/package.lisp" line="28" rfc="9000" section="12.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18'])" xlink:title="RFC 9000 §18 Transport Parameter Encoding"
+            file="src/package.lisp" line="31" rfc="9000" section="18" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-2'])" xlink:title="RFC 9000 §2 Streams"
+            file="src/package.lisp" line="43" rfc="9000" section="2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-3'])" xlink:title="RFC 9000 §3 Stream States"
+            file="src/package.lisp" line="43" rfc="9000" section="3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.1'])" xlink:title="RFC 9000 §17.1 Packet Number Encoding and Decoding"
+            file="src/packet-number.lisp" line="1" rfc="9000" section="17.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.1'])" xlink:title="RFC 9000 §17.1 Packet Number Encoding and Decoding"
+            file="src/packet-number.lisp" line="7" rfc="9000" section="17.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-a.2'])" xlink:title="RFC 9000 §A.2 Sample Packet Number Encoding Algorithm"
+            file="src/packet-number.lisp" line="14" rfc="9000" section="A.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#appendix-A.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-a.3'])" xlink:title="RFC 9000 §A.3 Sample Packet Number Decoding Algorithm"
+            file="src/packet-number.lisp" line="23" rfc="9000" section="A.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#appendix-A.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17'])" xlink:title="RFC 9000 §17 Packet Formats"
+            file="src/packets.lisp" line="1" rfc="9000" section="17" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.2'])" xlink:title="RFC 9000 §12.2 Coalescing Packets"
+            file="src/packets.lisp" line="1" rfc="9000" section="12.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17'])" xlink:title="RFC 9000 §17 Packet Formats"
+            file="src/packets.lisp" line="4" rfc="9000" section="17" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.1'])" xlink:title="RFC 9000 §17.1 Packet Number Encoding and Decoding"
+            file="src/packets.lisp" line="14" rfc="9000" section="17.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2'])" xlink:title="RFC 9000 §17.2 Long Header Packets"
+            file="src/packets.lisp" line="20" rfc="9000" section="17.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.3.1'])" xlink:title="RFC 9000 §17.3.1 1-RTT Packet"
+            file="src/packets.lisp" line="26" rfc="9000" section="17.3.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2.5'])" xlink:title="RFC 9000 §17.2.5 Retry Packet"
+            file="src/packets.lisp" line="32" rfc="9000" section="17.2.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17'])" xlink:title="RFC 9000 §17 Packet Formats"
+            file="src/packets.lisp" line="111" rfc="9000" section="17" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2'])" xlink:title="RFC 9000 §17.2 Long Header Packets"
+            file="src/packets.lisp" line="111" rfc="9000" section="17.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2.1'])" xlink:title="RFC 9000 §17.2.1 Version Negotiation Packet"
+            file="src/packets.lisp" line="112" rfc="9000" section="17.2.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2.2'])" xlink:title="RFC 9000 §17.2.2 Initial Packet"
+            file="src/packets.lisp" line="112" rfc="9000" section="17.2.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2.3'])" xlink:title="RFC 9000 §17.2.3 0-RTT"
+            file="src/packets.lisp" line="112" rfc="9000" section="17.2.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2.4'])" xlink:title="RFC 9000 §17.2.4 Handshake Packet"
+            file="src/packets.lisp" line="113" rfc="9000" section="17.2.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2.5'])" xlink:title="RFC 9000 §17.2.5 Retry Packet"
+            file="src/packets.lisp" line="113" rfc="9000" section="17.2.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.3.1'])" xlink:title="RFC 9000 §17.3.1 1-RTT Packet"
+            file="src/packets.lisp" line="113" rfc="9000" section="17.3.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2'])" xlink:title="RFC 9000 §17.2 Long Header Packets"
+            file="src/packets.lisp" line="136" rfc="9000" section="17.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2'])" xlink:title="RFC 9000 §17.2 Long Header Packets"
+            file="src/packets.lisp" line="140" rfc="9000" section="17.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2.1'])" xlink:title="RFC 9000 §17.2.1 Version Negotiation Packet"
+            file="src/packets.lisp" line="141" rfc="9000" section="17.2.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.2'])" xlink:title="RFC 9000 §12.2 Coalescing Packets"
+            file="src/packets.lisp" line="170" rfc="9000" section="12.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2'])" xlink:title="RFC 9000 §17.2 Long Header Packets"
+            file="src/packets.lisp" line="196" rfc="9000" section="17.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.3.1'])" xlink:title="RFC 9000 §17.3.1 1-RTT Packet"
+            file="src/packets.lisp" line="216" rfc="9000" section="17.3.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2.1'])" xlink:title="RFC 9000 §17.2.1 Version Negotiation Packet"
+            file="src/packets.lisp" line="224" rfc="9000" section="17.2.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9000 §6.1 Sending Version Negotiation Packets"
+            file="src/packets.lisp" line="226" rfc="9000" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18'])" xlink:title="RFC 9000 §18 Transport Parameter Encoding"
+            file="src/params.lisp" line="1" rfc="9000" section="18" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18'])" xlink:title="RFC 9000 §18 Transport Parameter Encoding"
+            file="src/params.lisp" line="5" rfc="9000" section="18" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-22.3'])" xlink:title="RFC 9000 §22.3 QUIC Transport Parameters Registry"
+            file="src/params.lisp" line="6" rfc="9000" section="22.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-22.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18.2'])" xlink:title="RFC 9000 §18.2 Transport Parameter Definitions"
+            file="src/params.lisp" line="7" rfc="9000" section="18.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18'])" xlink:title="RFC 9000 §18 Transport Parameter Encoding"
+            file="src/params.lisp" line="16" rfc="9000" section="18" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18'])" xlink:title="RFC 9000 §18 Transport Parameter Encoding"
+            file="src/params.lisp" line="20" rfc="9000" section="18" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18.2'])" xlink:title="RFC 9000 §18.2 Transport Parameter Definitions"
+            file="src/params.lisp" line="26" rfc="9000" section="18.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-22.3'])" xlink:title="RFC 9000 §22.3 QUIC Transport Parameters Registry"
+            file="src/params.lisp" line="47" rfc="9000" section="22.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-22.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18.2'])" xlink:title="RFC 9000 §18.2 Transport Parameter Definitions"
+            file="src/params.lisp" line="48" rfc="9000" section="18.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18.1'])" xlink:title="RFC 9000 §18.1 Reserved Transport Parameters"
+            file="src/params.lisp" line="63" rfc="9000" section="18.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18.2'])" xlink:title="RFC 9000 §18.2 Transport Parameter Definitions"
+            file="src/params.lisp" line="64" rfc="9000" section="18.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-7.4'])" xlink:title="RFC 9000 §7.4 Transport Parameters"
+            file="src/params.lisp" line="65" rfc="9000" section="7.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-7.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-7.4'])" xlink:title="RFC 9000 §7.4 Transport Parameters"
+            file="src/params.lisp" line="73" rfc="9000" section="7.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-7.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18.2'])" xlink:title="RFC 9000 §18.2 Transport Parameter Definitions"
+            file="src/params.lisp" line="78" rfc="9000" section="18.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18.2'])" xlink:title="RFC 9000 §18.2 Transport Parameter Definitions"
+            file="src/params.lisp" line="93" rfc="9000" section="18.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-18.2'])" xlink:title="RFC 9000 §18.2 Transport Parameter Definitions"
+            file="src/params.lisp" line="94" rfc="9000" section="18.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-6.1'])" xlink:title="RFC 5280 §6.1 Basic Path Validation"
+            file="src/pki.lisp" line="6" rfc="5280" section="6.1" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9525.xml#xpointer(//section[@pn='section-6.3'])" xlink:title="RFC 9525 §6.3 Matching the DNS Domain Name Portion"
+            file="src/pki.lisp" line="6" rfc="9525" section="6.3" web="https://www.rfc-editor.org/rfc/rfc9525.html#section-6.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-6.2'])" xlink:title="RFC 8446 §6.2 Error Alerts"
+            file="src/pki.lisp" line="18" rfc="8446" section="6.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.1.2.5'])" xlink:title="RFC 5280 §4.1.2.5 Validity"
+            file="src/pki.lisp" line="57" rfc="5280" section="4.1.2.5" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.1.2.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.1.2.5'])" xlink:title="RFC 5280 §4.1.2.5 Validity"
+            file="src/pki.lisp" line="67" rfc="5280" section="4.1.2.5" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.1.2.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.1.2.5'])" xlink:title="RFC 5280 §4.1.2.5 Validity"
+            file="src/pki.lisp" line="69" rfc="5280" section="4.1.2.5" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.1.2.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.1'])" xlink:title="RFC 5280 §4.1 Basic Certificate Fields"
+            file="src/pki.lisp" line="74" rfc="5280" section="4.1" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-7.1'])" xlink:title="RFC 5280 §7.1 Internationalized Names in Distinguished Names"
+            file="src/pki.lisp" line="77" rfc="5280" section="7.1" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.2'])" xlink:title="RFC 5280 §4.2 Certificate Extensions"
+            file="src/pki.lisp" line="108" rfc="5280" section="4.2" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.2'])" xlink:title="RFC 5280 §4.2 Certificate Extensions"
+            file="src/pki.lisp" line="116" rfc="5280" section="4.2" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.2'])" xlink:title="RFC 5280 §4.2 Certificate Extensions"
+            file="src/pki.lisp" line="118" rfc="5280" section="4.2" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.2'])" xlink:title="RFC 5280 §4.2 Certificate Extensions"
+            file="src/pki.lisp" line="127" rfc="5280" section="4.2" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.1'])" xlink:title="RFC 5280 §4.1 Basic Certificate Fields"
+            file="src/pki.lisp" line="161" rfc="5280" section="4.1" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.1.1.2'])" xlink:title="RFC 5280 §4.1.1.2 signatureAlgorithm"
+            file="src/pki.lisp" line="163" rfc="5280" section="4.1.1.2" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.1.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.1.1.2'])" xlink:title="RFC 5280 §4.1.1.2 signatureAlgorithm"
+            file="src/pki.lisp" line="195" rfc="5280" section="4.1.1.2" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.1.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='appendix-A.2.3'])" xlink:title="RFC 8017 §A.2.3 RSASSA-PSS"
+            file="src/pki.lisp" line="244" rfc="8017" section="A.2.3" web="https://www.rfc-editor.org/rfc/rfc8017.html#appendix-A.2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc4055.html#xpointer(//*:a[@id='section-3.1'])" xlink:title="RFC 4055 §3.1 RSASSA-PSS Public Keys"
+            file="src/pki.lisp" line="245" rfc="4055" section="3.1" web="https://www.rfc-editor.org/rfc/rfc4055.html#section-3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-6.1.3'])" xlink:title="RFC 5280 §6.1.3 Basic Certificate Processing"
+            file="src/pki.lisp" line="265" rfc="5280" section="6.1.3" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-6.1.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='section-8.2'])" xlink:title="RFC 8017 §8.2 RSASSA-PKCS1-v1_5"
+            file="src/pki.lisp" line="266" rfc="8017" section="8.2" web="https://www.rfc-editor.org/rfc/rfc8017.html#section-8.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='section-8.1'])" xlink:title="RFC 8017 §8.1 RSASSA-PSS"
+            file="src/pki.lisp" line="266" rfc="8017" section="8.1" web="https://www.rfc-editor.org/rfc/rfc8017.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5758.html#xpointer(//*:a[@id='section-3.2'])" xlink:title="RFC 5758 §3.2 ECDSA Signature Algorithm"
+            file="src/pki.lisp" line="267" rfc="5758" section="3.2" web="https://www.rfc-editor.org/rfc/rfc5758.html#section-3.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9525.xml#xpointer(//section[@pn='section-6.3'])" xlink:title="RFC 9525 §6.3 Matching the DNS Domain Name Portion"
+            file="src/pki.lisp" line="288" rfc="9525" section="6.3" web="https://www.rfc-editor.org/rfc/rfc9525.html#section-6.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9525.xml#xpointer(//section[@pn='section-6.3'])" xlink:title="RFC 9525 §6.3 Matching the DNS Domain Name Portion"
+            file="src/pki.lisp" line="291" rfc="9525" section="6.3" web="https://www.rfc-editor.org/rfc/rfc9525.html#section-6.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9525.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9525 §6 Verifying Service Identity"
+            file="src/pki.lisp" line="310" rfc="9525" section="6" web="https://www.rfc-editor.org/rfc/rfc9525.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9525.xml#xpointer(//section[@pn='section-6.3'])" xlink:title="RFC 9525 §6.3 Matching the DNS Domain Name Portion"
+            file="src/pki.lisp" line="312" rfc="9525" section="6.3" web="https://www.rfc-editor.org/rfc/rfc9525.html#section-6.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-6.1.3'])" xlink:title="RFC 5280 §6.1.3 Basic Certificate Processing"
+            file="src/pki.lisp" line="340" rfc="5280" section="6.1.3" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-6.1.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.2'])" xlink:title="RFC 5280 §4.2 Certificate Extensions"
+            file="src/pki.lisp" line="340" rfc="5280" section="4.2" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-6.1.3'])" xlink:title="RFC 5280 §6.1.3 Basic Certificate Processing"
+            file="src/pki.lisp" line="345" rfc="5280" section="6.1.3" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-6.1.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.2'])" xlink:title="RFC 5280 §4.2 Certificate Extensions"
+            file="src/pki.lisp" line="348" rfc="5280" section="4.2" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-6.1.4'])" xlink:title="RFC 5280 §6.1.4 Preparation for Certificate i+1"
+            file="src/pki.lisp" line="354" rfc="5280" section="6.1.4" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-6.1.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-6.1.4'])" xlink:title="RFC 5280 §6.1.4 Preparation for Certificate i+1"
+            file="src/pki.lisp" line="359" rfc="5280" section="6.1.4" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-6.1.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-6.1.4'])" xlink:title="RFC 5280 §6.1.4 Preparation for Certificate i+1"
+            file="src/pki.lisp" line="361" rfc="5280" section="6.1.4" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-6.1.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-6.1.4'])" xlink:title="RFC 5280 §6.1.4 Preparation for Certificate i+1"
+            file="src/pki.lisp" line="364" rfc="5280" section="6.1.4" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-6.1.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9525.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9525 §6 Verifying Service Identity"
+            file="src/pki.lisp" line="370" rfc="9525" section="6" web="https://www.rfc-editor.org/rfc/rfc9525.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.2.1.12'])" xlink:title="RFC 5280 §4.2.1.12 Extended Key Usage"
+            file="src/pki.lisp" line="372" rfc="5280" section="4.2.1.12" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.2.1.12"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.2.1.3'])" xlink:title="RFC 5280 §4.2.1.3 Key Usage"
+            file="src/pki.lisp" line="373" rfc="5280" section="4.2.1.3" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.2.1.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-6.1'])" xlink:title="RFC 5280 §6.1 Basic Path Validation"
+            file="src/pki.lisp" line="376" rfc="5280" section="6.1" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9525.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9525 §6 Verifying Service Identity"
+            file="src/pki.lisp" line="388" rfc="9525" section="6" web="https://www.rfc-editor.org/rfc/rfc9525.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.2.1.12'])" xlink:title="RFC 5280 §4.2.1.12 Extended Key Usage"
+            file="src/pki.lisp" line="391" rfc="5280" section="4.2.1.12" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.2.1.12"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-4.2.1.3'])" xlink:title="RFC 5280 §4.2.1.3 Key Usage"
+            file="src/pki.lisp" line="393" rfc="5280" section="4.2.1.3" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-4.2.1.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc5280.html#xpointer(//*:a[@id='section-6.1'])" xlink:title="RFC 5280 §6.1 Basic Path Validation"
+            file="src/pki.lisp" line="428" rfc="5280" section="6.1" web="https://www.rfc-editor.org/rfc/rfc5280.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9001 §5 Packet Protection"
+            file="src/protection.lisp" line="1" rfc="9001" section="5" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.1'])" xlink:title="RFC 9001 §5.1 Packet Protection Keys"
+            file="src/protection.lisp" line="4" rfc="9001" section="5.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9001 §5.2 Initial Secrets"
+            file="src/protection.lisp" line="5" rfc="9001" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.3'])" xlink:title="RFC 9001 §5.3 AEAD Usage"
+            file="src/protection.lisp" line="7" rfc="9001" section="5.3" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.4'])" xlink:title="RFC 9001 §5.4 Header Protection"
+            file="src/protection.lisp" line="9" rfc="9001" section="5.4" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9001 §5.2 Initial Secrets"
+            file="src/protection.lisp" line="14" rfc="9001" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.8'])" xlink:title="RFC 9001 §5.8 Retry Packet Integrity"
+            file="src/protection.lisp" line="17" rfc="9001" section="5.8" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.8'])" xlink:title="RFC 9001 §5.8 Retry Packet Integrity"
+            file="src/protection.lisp" line="20" rfc="9001" section="5.8" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.1'])" xlink:title="RFC 9001 §5.1 Packet Protection Keys"
+            file="src/protection.lisp" line="23" rfc="9001" section="5.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9001 §6.1 Initiating a Key Update"
+            file="src/protection.lisp" line="25" rfc="9001" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.1'])" xlink:title="RFC 9001 §5.1 Packet Protection Keys"
+            file="src/protection.lisp" line="32" rfc="9001" section="5.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-7.1'])" xlink:title="RFC 8446 §7.1 Key Schedule"
+            file="src/protection.lisp" line="33" rfc="8446" section="7.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9001 §6.1 Initiating a Key Update"
+            file="src/protection.lisp" line="35" rfc="9001" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9001 §6.1 Initiating a Key Update"
+            file="src/protection.lisp" line="44" rfc="9001" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9001 §6 Key Update"
+            file="src/protection.lisp" line="46" rfc="9001" section="6" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.2'])" xlink:title="RFC 9001 §5.2 Initial Secrets"
+            file="src/protection.lisp" line="52" rfc="9001" section="5.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.3'])" xlink:title="RFC 9001 §5.3 AEAD Usage"
+            file="src/protection.lisp" line="60" rfc="9001" section="5.3" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.4.1'])" xlink:title="RFC 9001 §5.4.1 Header Protection Application"
+            file="src/protection.lisp" line="65" rfc="9001" section="5.4.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.4.3'])" xlink:title="RFC 9001 §5.4.3 AES-Based Header Protection"
+            file="src/protection.lisp" line="66" rfc="9001" section="5.4.3" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.4.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.4.4'])" xlink:title="RFC 9001 §5.4.4 ChaCha20-Based Header Protection"
+            file="src/protection.lisp" line="68" rfc="9001" section="5.4.4" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.4.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2'])" xlink:title="RFC 9000 §17.2 Long Header Packets"
+            file="src/protection.lisp" line="81" rfc="9000" section="17.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2'])" xlink:title="RFC 9000 §17.2 Long Header Packets"
+            file="src/protection.lisp" line="86" rfc="9000" section="17.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.2.2'])" xlink:title="RFC 9000 §17.2.2 Initial Packet"
+            file="src/protection.lisp" line="94" rfc="9000" section="17.2.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.3'])" xlink:title="RFC 9001 §5.3 AEAD Usage"
+            file="src/protection.lisp" line="103" rfc="9001" section="5.3" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.4.2'])" xlink:title="RFC 9001 §5.4.2 Header Protection Sample"
+            file="src/protection.lisp" line="105" rfc="9001" section="5.4.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.4.1'])" xlink:title="RFC 9001 §5.4.1 Header Protection Application"
+            file="src/protection.lisp" line="106" rfc="9001" section="5.4.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.4'])" xlink:title="RFC 9001 §5.4 Header Protection"
+            file="src/protection.lisp" line="120" rfc="9001" section="5.4" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.3'])" xlink:title="RFC 9001 §5.3 AEAD Usage"
+            file="src/protection.lisp" line="120" rfc="9001" section="5.3" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.1'])" xlink:title="RFC 9000 §17.1 Packet Number Encoding and Decoding"
+            file="src/protection.lisp" line="122" rfc="9000" section="17.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-17.3.1'])" xlink:title="RFC 9000 §17.3.1 1-RTT Packet"
+            file="src/protection.lisp" line="140" rfc="9000" section="17.3.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-17.3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-6'])" xlink:title="RFC 9001 §6 Key Update"
+            file="src/protection.lisp" line="142" rfc="9001" section="6" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-5.8'])" xlink:title="RFC 9001 §5.8 Retry Packet Integrity"
+            file="src/protection.lisp" line="147" rfc="9001" section="5.8" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-5.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.5'])" xlink:title="RFC 9002 §A.5 On Sending a Packet"
+            file="src/recovery.lisp" line="3" rfc="9002" section="A.5" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9002 §5 Estimating the Round-Trip Time"
+            file="src/recovery.lisp" line="4" rfc="9002" section="5" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.7'])" xlink:title="RFC 9002 §A.7 On Receiving an Acknowledgment"
+            file="src/recovery.lisp" line="4" rfc="9002" section="A.7" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9002 §6.1 Acknowledgment-Based Detection"
+            file="src/recovery.lisp" line="5" rfc="9002" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.10'])" xlink:title="RFC 9002 §A.10 Detecting Lost Packets"
+            file="src/recovery.lisp" line="5" rfc="9002" section="A.10" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.10"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-6.2'])" xlink:title="RFC 9002 §6.2 Probe Timeout"
+            file="src/recovery.lisp" line="7" rfc="9002" section="6.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.8'])" xlink:title="RFC 9002 §A.8 Setting the Loss Detection Timer"
+            file="src/recovery.lisp" line="7" rfc="9002" section="A.8" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.9'])" xlink:title="RFC 9002 §A.9 On Timeout"
+            file="src/recovery.lisp" line="7" rfc="9002" section="A.9" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.9"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7'])" xlink:title="RFC 9002 §7 Congestion Control"
+            file="src/recovery.lisp" line="7" rfc="9002" section="7" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.2'])" xlink:title="RFC 9002 §A.2 Constants of Interest"
+            file="src/recovery.lisp" line="13" rfc="9002" section="A.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-6.1.1'])" xlink:title="RFC 9002 §6.1.1 Packet Threshold"
+            file="src/recovery.lisp" line="15" rfc="9002" section="6.1.1" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-6.1.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-6.1.2'])" xlink:title="RFC 9002 §6.1.2 Time Threshold"
+            file="src/recovery.lisp" line="16" rfc="9002" section="6.1.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-6.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-6.1.2'])" xlink:title="RFC 9002 §6.1.2 Time Threshold"
+            file="src/recovery.lisp" line="17" rfc="9002" section="6.1.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-6.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-6.2.2'])" xlink:title="RFC 9002 §6.2.2 Handshakes and New Paths"
+            file="src/recovery.lisp" line="18" rfc="9002" section="6.2.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-6.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9002 §5 Estimating the Round-Trip Time"
+            file="src/recovery.lisp" line="23" rfc="9002" section="5" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.4'])" xlink:title="RFC 9002 §A.4 Initialization"
+            file="src/recovery.lisp" line="23" rfc="9002" section="A.4" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.1.1'])" xlink:title="RFC 9002 §A.1.1 Sent Packet Fields"
+            file="src/recovery.lisp" line="28" rfc="9002" section="A.1.1" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.1.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9002 §6.1 Acknowledgment-Based Detection"
+            file="src/recovery.lisp" line="32" rfc="9002" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9221.xml#xpointer(//section[@pn='section-5'])" xlink:title="RFC 9221 §5 Behavior and Usage"
+            file="src/recovery.lisp" line="34" rfc="9221" section="5" web="https://www.rfc-editor.org/rfc/rfc9221.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-2'])" xlink:title="RFC 9002 §2 Conventions and Definitions"
+            file="src/recovery.lisp" line="39" rfc="9002" section="2" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.5'])" xlink:title="RFC 9002 §A.5 On Sending a Packet"
+            file="src/recovery.lisp" line="43" rfc="9002" section="A.5" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-5.3'])" xlink:title="RFC 9002 §5.3 Estimating smoothed_rtt and rttvar"
+            file="src/recovery.lisp" line="66" rfc="9002" section="5.3" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-5.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.7'])" xlink:title="RFC 9002 §A.7 On Receiving an Acknowledgment"
+            file="src/recovery.lisp" line="66" rfc="9002" section="A.7" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-5.3'])" xlink:title="RFC 9002 §5.3 Estimating smoothed_rtt and rttvar"
+            file="src/recovery.lisp" line="69" rfc="9002" section="5.3" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-5.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.7'])" xlink:title="RFC 9002 §A.7 On Receiving an Acknowledgment"
+            file="src/recovery.lisp" line="87" rfc="9002" section="A.7" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-5.1'])" xlink:title="RFC 9002 §5.1 Generating RTT Samples"
+            file="src/recovery.lisp" line="104" rfc="9002" section="5.1" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-5.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.7'])" xlink:title="RFC 9002 §A.7 On Receiving an Acknowledgment"
+            file="src/recovery.lisp" line="113" rfc="9002" section="A.7" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.5'])" xlink:title="RFC 9002 §B.5 On Packet Acknowledgment"
+            file="src/recovery.lisp" line="113" rfc="9002" section="B.5" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-6.1'])" xlink:title="RFC 9002 §6.1 Acknowledgment-Based Detection"
+            file="src/recovery.lisp" line="118" rfc="9002" section="6.1" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-6.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.10'])" xlink:title="RFC 9002 §A.10 Detecting Lost Packets"
+            file="src/recovery.lisp" line="118" rfc="9002" section="A.10" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.10"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-6.1.2'])" xlink:title="RFC 9002 §6.1.2 Time Threshold"
+            file="src/recovery.lisp" line="121" rfc="9002" section="6.1.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-6.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.10'])" xlink:title="RFC 9002 §A.10 Detecting Lost Packets"
+            file="src/recovery.lisp" line="126" rfc="9002" section="A.10" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.10"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-6.2'])" xlink:title="RFC 9002 §6.2 Probe Timeout"
+            file="src/recovery.lisp" line="158" rfc="9002" section="6.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.8'])" xlink:title="RFC 9002 §A.8 Setting the Loss Detection Timer"
+            file="src/recovery.lisp" line="158" rfc="9002" section="A.8" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.9'])" xlink:title="RFC 9002 §A.9 On Timeout"
+            file="src/recovery.lisp" line="158" rfc="9002" section="A.9" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.9"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-6.2.1'])" xlink:title="RFC 9002 §6.2.1 Computing PTO"
+            file="src/recovery.lisp" line="161" rfc="9002" section="6.2.1" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-6.2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.8'])" xlink:title="RFC 9002 §A.8 Setting the Loss Detection Timer"
+            file="src/recovery.lisp" line="171" rfc="9002" section="A.8" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.9'])" xlink:title="RFC 9002 §A.9 On Timeout"
+            file="src/recovery.lisp" line="194" rfc="9002" section="A.9" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.9"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-a.11'])" xlink:title="RFC 9002 §A.11 Upon Dropping Initial or Handshake Keys"
+            file="src/recovery.lisp" line="216" rfc="9002" section="A.11" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-A.11"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.9'])" xlink:title="RFC 9001 §4.9 Discarding Unused Keys"
+            file="src/recovery.lisp" line="216" rfc="9001" section="4.9" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.9"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.9'])" xlink:title="RFC 9002 §B.9 Removing Discarded Packets from Bytes in Flight"
+            file="src/recovery.lisp" line="222" rfc="9002" section="B.9" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.9"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.1'])" xlink:title="RFC 9000 §10.1 Idle Timeout"
+            file="src/recovery.lisp" line="231" rfc="9000" section="10.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.1'])" xlink:title="RFC 9000 §10.1 Idle Timeout"
+            file="src/recovery.lisp" line="239" rfc="9000" section="10.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.1'])" xlink:title="RFC 9000 §10.1 Idle Timeout"
+            file="src/recovery.lisp" line="243" rfc="9000" section="10.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7'])" xlink:title="RFC 9002 §7 Congestion Control"
+            file="src/recovery.lisp" line="249" rfc="9002" section="7" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.3.1'])" xlink:title="RFC 9002 §7.3.1 Slow Start"
+            file="src/recovery.lisp" line="252" rfc="9002" section="7.3.1" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.3.3'])" xlink:title="RFC 9002 §7.3.3 Congestion Avoidance"
+            file="src/recovery.lisp" line="253" rfc="9002" section="7.3.3" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.3.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.3.2'])" xlink:title="RFC 9002 §7.3.2 Recovery"
+            file="src/recovery.lisp" line="254" rfc="9002" section="7.3.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.3.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.6'])" xlink:title="RFC 9002 §7.6 Persistent Congestion"
+            file="src/recovery.lisp" line="256" rfc="9002" section="7.6" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.2'])" xlink:title="RFC 9002 §B.2 Variables of Interest"
+            file="src/recovery.lisp" line="257" rfc="9002" section="B.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.5'])" xlink:title="RFC 9002 §7.5 Probe Timeout"
+            file="src/recovery.lisp" line="258" rfc="9002" section="7.5" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.1'])" xlink:title="RFC 9002 §7.1 Explicit Congestion Notification"
+            file="src/recovery.lisp" line="258" rfc="9002" section="7.1" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.1'])" xlink:title="RFC 9002 §B.1 Constants of Interest"
+            file="src/recovery.lisp" line="261" rfc="9002" section="B.1" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.1'])" xlink:title="RFC 9002 §B.1 Constants of Interest"
+            file="src/recovery.lisp" line="264" rfc="9002" section="B.1" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.6'])" xlink:title="RFC 9002 §7.6 Persistent Congestion"
+            file="src/recovery.lisp" line="265" rfc="9002" section="7.6" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9002 §7.2 Initial and Minimum Congestion Window"
+            file="src/recovery.lisp" line="268" rfc="9002" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.2'])" xlink:title="RFC 9002 §7.2 Initial and Minimum Congestion Window"
+            file="src/recovery.lisp" line="273" rfc="9002" section="7.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.2'])" xlink:title="RFC 9002 §B.2 Variables of Interest"
+            file="src/recovery.lisp" line="277" rfc="9002" section="B.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.3'])" xlink:title="RFC 9002 §B.3 Initialization"
+            file="src/recovery.lisp" line="277" rfc="9002" section="B.3" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.8'])" xlink:title="RFC 9002 §7.8 Underutilizing the Congestion Window"
+            file="src/recovery.lisp" line="280" rfc="9002" section="7.8" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.3'])" xlink:title="RFC 9002 §B.3 Initialization"
+            file="src/recovery.lisp" line="285" rfc="9002" section="B.3" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.4'])" xlink:title="RFC 9002 §B.4 On Packet Sent"
+            file="src/recovery.lisp" line="291" rfc="9002" section="B.4" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.4'])" xlink:title="RFC 9002 §B.4 On Packet Sent"
+            file="src/recovery.lisp" line="297" rfc="9002" section="B.4" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.5'])" xlink:title="RFC 9002 §B.5 On Packet Acknowledgment"
+            file="src/recovery.lisp" line="302" rfc="9002" section="B.5" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.8'])" xlink:title="RFC 9002 §7.8 Underutilizing the Congestion Window"
+            file="src/recovery.lisp" line="304" rfc="9002" section="7.8" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.6'])" xlink:title="RFC 9002 §B.6 On New Congestion Event"
+            file="src/recovery.lisp" line="319" rfc="9002" section="B.6" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7.6.2'])" xlink:title="RFC 9002 §7.6.2 Establishing Persistent Congestion"
+            file="src/recovery.lisp" line="331" rfc="9002" section="7.6.2" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7.6.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.8'])" xlink:title="RFC 9002 §B.8 On Packets Lost"
+            file="src/recovery.lisp" line="331" rfc="9002" section="B.8" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-b.8'])" xlink:title="RFC 9002 §B.8 On Packets Lost"
+            file="src/recovery.lisp" line="345" rfc="9002" section="B.8" web="https://www.rfc-editor.org/rfc/rfc9002.html#appendix-B.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9002.xml#xpointer(//section[@pn='section-7'])" xlink:title="RFC 9002 §7 Congestion Control"
+            file="src/recovery.lisp" line="361" rfc="9002" section="7" web="https://www.rfc-editor.org/rfc/rfc9002.html#section-7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='section-8.2.2'])" xlink:title="RFC 8017 §8.2.2 Signature Verification Operation"
+            file="src/rsa.lisp" line="2" rfc="8017" section="8.2.2" web="https://www.rfc-editor.org/rfc/rfc8017.html#section-8.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='section-8.1.2'])" xlink:title="RFC 8017 §8.1.2 Signature Verification Operation"
+            file="src/rsa.lisp" line="3" rfc="8017" section="8.1.2" web="https://www.rfc-editor.org/rfc/rfc8017.html#section-8.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='section-9.2'])" xlink:title="RFC 8017 §9.2 EMSA-PKCS1-v1_5"
+            file="src/rsa.lisp" line="13" rfc="8017" section="9.2" web="https://www.rfc-editor.org/rfc/rfc8017.html#section-9.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='section-8.2.2'])" xlink:title="RFC 8017 §8.2.2 Signature Verification Operation"
+            file="src/rsa.lisp" line="17" rfc="8017" section="8.2.2" web="https://www.rfc-editor.org/rfc/rfc8017.html#section-8.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='section-5.2.2'])" xlink:title="RFC 8017 §5.2.2 RSAVP1"
+            file="src/rsa.lisp" line="18" rfc="8017" section="5.2.2" web="https://www.rfc-editor.org/rfc/rfc8017.html#section-5.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='section-8.2.2'])" xlink:title="RFC 8017 §8.2.2 Signature Verification Operation"
+            file="src/rsa.lisp" line="28" rfc="8017" section="8.2.2" web="https://www.rfc-editor.org/rfc/rfc8017.html#section-8.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='section-9.2'])" xlink:title="RFC 8017 §9.2 EMSA-PKCS1-v1_5"
+            file="src/rsa.lisp" line="30" rfc="8017" section="9.2" web="https://www.rfc-editor.org/rfc/rfc8017.html#section-9.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='appendix-B.2.1'])" xlink:title="RFC 8017 §B.2.1 MGF1"
+            file="src/rsa.lisp" line="42" rfc="8017" section="B.2.1" web="https://www.rfc-editor.org/rfc/rfc8017.html#appendix-B.2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='section-8.1.2'])" xlink:title="RFC 8017 §8.1.2 Signature Verification Operation"
+            file="src/rsa.lisp" line="51" rfc="8017" section="8.1.2" web="https://www.rfc-editor.org/rfc/rfc8017.html#section-8.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8017.html#xpointer(//*:a[@id='section-9.1.2'])" xlink:title="RFC 8017 §9.1.2 Verification Operation"
+            file="src/rsa.lisp" line="53" rfc="8017" section="9.1.2" web="https://www.rfc-editor.org/rfc/rfc8017.html#section-9.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-2'])" xlink:title="RFC 9000 §2 Streams"
+            file="src/streams.lisp" line="1" rfc="9000" section="2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-3'])" xlink:title="RFC 9000 §3 Stream States"
+            file="src/streams.lisp" line="1" rfc="9000" section="3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-2.1'])" xlink:title="RFC 9000 §2.1 Stream Types and Identifiers"
+            file="src/streams.lisp" line="2" rfc="9000" section="2.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-2.2'])" xlink:title="RFC 9000 §2.2 Sending and Receiving Data"
+            file="src/streams.lisp" line="3" rfc="9000" section="2.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.5'])" xlink:title="RFC 9000 §4.5 Stream Final Size"
+            file="src/streams.lisp" line="3" rfc="9000" section="4.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-3.1'])" xlink:title="RFC 9000 §3.1 Sending Stream States"
+            file="src/streams.lisp" line="4" rfc="9000" section="3.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-3.2'])" xlink:title="RFC 9000 §3.2 Receiving Stream States"
+            file="src/streams.lisp" line="4" rfc="9000" section="3.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-3.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4'])" xlink:title="RFC 9000 §4 Flow Control"
+            file="src/streams.lisp" line="8" rfc="9000" section="4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-2.1'])" xlink:title="RFC 9000 §2.1 Stream Types and Identifiers"
+            file="src/streams.lisp" line="16" rfc="9000" section="2.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.6'])" xlink:title="RFC 9000 §4.6 Controlling Concurrency"
+            file="src/streams.lisp" line="27" rfc="9000" section="4.6" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.6"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-3.2'])" xlink:title="RFC 9000 §3.2 Receiving Stream States"
+            file="src/streams.lisp" line="34" rfc="9000" section="3.2" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-3.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.5'])" xlink:title="RFC 9000 §4.5 Stream Final Size"
+            file="src/streams.lisp" line="35" rfc="9000" section="4.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-3.1'])" xlink:title="RFC 9000 §3.1 Sending Stream States"
+            file="src/streams.lisp" line="40" rfc="9000" section="3.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4'])" xlink:title="RFC 9000 §4 Flow Control"
+            file="src/streams.lisp" line="43" rfc="9000" section="4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.5'])" xlink:title="RFC 9000 §4.5 Stream Final Size"
+            file="src/streams.lisp" line="54" rfc="9000" section="4.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.5'])" xlink:title="RFC 9000 §4.5 Stream Final Size"
+            file="src/streams.lisp" line="59" rfc="9000" section="4.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.5'])" xlink:title="RFC 9000 §4.5 Stream Final Size"
+            file="src/streams.lisp" line="62" rfc="9000" section="4.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.5'])" xlink:title="RFC 9000 §4.5 Stream Final Size"
+            file="src/streams.lisp" line="66" rfc="9000" section="4.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.5'])" xlink:title="RFC 9000 §4.5 Stream Final Size"
+            file="src/streams.lisp" line="94" rfc="9000" section="4.5" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-4.1'])" xlink:title="RFC 9000 §4.1 Data Flow Control"
+            file="src/streams.lisp" line="103" rfc="9000" section="4.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-9.1'])" xlink:title="RFC 8446 §9.1 Mandatory-to-Implement Cipher Suites"
+            file="src/tls.lisp" line="7" rfc="8446" section="9.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-9.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4'])" xlink:title="RFC 8446 §4 Handshake Protocol"
+            file="src/tls.lisp" line="9" rfc="8446" section="4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-3'])" xlink:title="RFC 8446 §3 Presentation Language"
+            file="src/tls.lisp" line="10" rfc="8446" section="3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-6.2'])" xlink:title="RFC 8446 §6.2 Error Alerts"
+            file="src/tls.lisp" line="22" rfc="8446" section="6.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-4.8'])" xlink:title="RFC 9001 §4.8 TLS Errors"
+            file="src/tls.lisp" line="26" rfc="9001" section="4.8" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-4.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-3'])" xlink:title="RFC 8446 §3 Presentation Language"
+            file="src/tls.lisp" line="31" rfc="8446" section="3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-6.2'])" xlink:title="RFC 8446 §6.2 Error Alerts"
+            file="src/tls.lisp" line="37" rfc="8446" section="6.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-6.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-3.4'])" xlink:title="RFC 8446 §3.4 Vectors"
+            file="src/tls.lisp" line="45" rfc="8446" section="3.4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-3.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-3.4'])" xlink:title="RFC 8446 §3.4 Vectors"
+            file="src/tls.lisp" line="69" rfc="8446" section="3.4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-3.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4'])" xlink:title="RFC 8446 §4 Handshake Protocol"
+            file="src/tls.lisp" line="80" rfc="8446" section="4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2'])" xlink:title="RFC 8446 §4.2 Extensions"
+            file="src/tls.lisp" line="87" rfc="8446" section="4.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.2'])" xlink:title="RFC 9001 §8.2 QUIC Transport Parameters Extension"
+            file="src/tls.lisp" line="87" rfc="9001" section="8.2" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.1'])" xlink:title="RFC 8446 §4.2.1 Supported Versions"
+            file="src/tls.lisp" line="90" rfc="8446" section="4.2.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='appendix-B.4'])" xlink:title="RFC 8446 §B.4 Cipher Suites"
+            file="src/tls.lisp" line="91" rfc="8446" section="B.4" web="https://www.rfc-editor.org/rfc/rfc8446.html#appendix-B.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.7'])" xlink:title="RFC 8446 §4.2.7 Supported Groups"
+            file="src/tls.lisp" line="92" rfc="8446" section="4.2.7" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.3'])" xlink:title="RFC 8446 §4.2.3 Signature Algorithms"
+            file="src/tls.lisp" line="93" rfc="8446" section="4.2.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4'])" xlink:title="RFC 8446 §4 Handshake Protocol"
+            file="src/tls.lisp" line="100" rfc="8446" section="4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4'])" xlink:title="RFC 8446 §4 Handshake Protocol"
+            file="src/tls.lisp" line="103" rfc="8446" section="4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2'])" xlink:title="RFC 8446 §4.2 Extensions"
+            file="src/tls.lisp" line="122" rfc="8446" section="4.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2'])" xlink:title="RFC 8446 §4.2 Extensions"
+            file="src/tls.lisp" line="126" rfc="8446" section="4.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2'])" xlink:title="RFC 8446 §4.2 Extensions"
+            file="src/tls.lisp" line="130" rfc="8446" section="4.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.1'])" xlink:title="RFC 8446 §4.2.1 Supported Versions"
+            file="src/tls.lisp" line="140" rfc="8446" section="4.2.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.8'])" xlink:title="RFC 8446 §4.2.8 Key Share"
+            file="src/tls.lisp" line="144" rfc="8446" section="4.2.8" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.3'])" xlink:title="RFC 8446 §4.2.3 Signature Algorithms"
+            file="src/tls.lisp" line="153" rfc="8446" section="4.2.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.7'])" xlink:title="RFC 8446 §4.2.7 Supported Groups"
+            file="src/tls.lisp" line="153" rfc="8446" section="4.2.7" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9001.xml#xpointer(//section[@pn='section-8.1'])" xlink:title="RFC 9001 §8.1 Protocol Negotiation"
+            file="src/tls.lisp" line="158" rfc="9001" section="8.1" web="https://www.rfc-editor.org/rfc/rfc9001.html#section-8.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.1.2'])" xlink:title="RFC 8446 §4.1.2 Client Hello"
+            file="src/tls.lisp" line="167" rfc="8446" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.1.3'])" xlink:title="RFC 8446 §4.1.3 Server Hello"
+            file="src/tls.lisp" line="167" rfc="8446" section="4.1.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.1.2'])" xlink:title="RFC 8446 §4.1.2 Client Hello"
+            file="src/tls.lisp" line="174" rfc="8446" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.1.3'])" xlink:title="RFC 8446 §4.1.3 Server Hello"
+            file="src/tls.lisp" line="188" rfc="8446" section="4.1.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.1.3'])" xlink:title="RFC 8446 §4.1.3 Server Hello"
+            file="src/tls.lisp" line="196" rfc="8446" section="4.1.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.1.4'])" xlink:title="RFC 8446 §4.1.4 Hello Retry Request"
+            file="src/tls.lisp" line="200" rfc="8446" section="4.1.4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.8'])" xlink:title="RFC 8446 §4.2.8 Key Share"
+            file="src/tls.lisp" line="203" rfc="8446" section="4.2.8" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.8"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.2'])" xlink:title="RFC 8446 §4.2.2 Cookie"
+            file="src/tls.lisp" line="203" rfc="8446" section="4.2.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8448.html#xpointer(//*:a[@id='section-5'])" xlink:title="RFC 8448 §5 HelloRetryRequest"
+            file="src/tls.lisp" line="207" rfc="8448" section="5" web="https://www.rfc-editor.org/rfc/rfc8448.html#section-5"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.4.1'])" xlink:title="RFC 8446 §4.4.1 The Transcript Hash"
+            file="src/tls.lisp" line="213" rfc="8446" section="4.4.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.7'])" xlink:title="RFC 8446 §4.2.7 Supported Groups"
+            file="src/tls.lisp" line="218" rfc="8446" section="4.2.7" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.7"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.3.1'])" xlink:title="RFC 8446 §4.3.1 Encrypted Extensions"
+            file="src/tls.lisp" line="231" rfc="8446" section="4.3.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.4'])" xlink:title="RFC 8446 §4.4 Authentication Messages"
+            file="src/tls.lisp" line="231" rfc="8446" section="4.4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.3.1'])" xlink:title="RFC 8446 §4.3.1 Encrypted Extensions"
+            file="src/tls.lisp" line="234" rfc="8446" section="4.3.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.3.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.4.2'])" xlink:title="RFC 8446 §4.4.2 Certificate"
+            file="src/tls.lisp" line="242" rfc="8446" section="4.4.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.4.2'])" xlink:title="RFC 8446 §4.4.2 Certificate"
+            file="src/tls.lisp" line="250" rfc="8446" section="4.4.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.4.3'])" xlink:title="RFC 8446 §4.4.3 Certificate Verify"
+            file="src/tls.lisp" line="259" rfc="8446" section="4.4.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-7.1'])" xlink:title="RFC 8446 §7.1 Key Schedule"
+            file="src/tls.lisp" line="275" rfc="8446" section="7.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-7.1'])" xlink:title="RFC 8446 §7.1 Key Schedule"
+            file="src/tls.lisp" line="281" rfc="8446" section="7.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-7.1'])" xlink:title="RFC 8446 §7.1 Key Schedule"
+            file="src/tls.lisp" line="286" rfc="8446" section="7.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-7.1'])" xlink:title="RFC 8446 §7.1 Key Schedule"
+            file="src/tls.lisp" line="291" rfc="8446" section="7.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-7.1'])" xlink:title="RFC 8446 §7.1 Key Schedule"
+            file="src/tls.lisp" line="295" rfc="8446" section="7.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-7.1'])" xlink:title="RFC 8446 §7.1 Key Schedule"
+            file="src/tls.lisp" line="305" rfc="8446" section="7.1" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.4.4'])" xlink:title="RFC 8446 §4.4.4 Finished"
+            file="src/tls.lisp" line="316" rfc="8446" section="4.4.4" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-7.4.2'])" xlink:title="RFC 8446 §7.4.2 Elliptic Curve Diffie-Hellman"
+            file="src/tls.lisp" line="320" rfc="8446" section="7.4.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-7.4.2'])" xlink:title="RFC 8446 §7.4.2 Elliptic Curve Diffie-Hellman"
+            file="src/tls.lisp" line="332" rfc="8446" section="7.4.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-7.4.2'])" xlink:title="RFC 8446 §7.4.2 Elliptic Curve Diffie-Hellman"
+            file="src/tls.lisp" line="335" rfc="8446" section="7.4.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-7.4.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.1.2'])" xlink:title="RFC 8446 §4.1.2 Client Hello"
+            file="src/tls.lisp" line="342" rfc="8446" section="4.1.2" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.2"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-5.1'])" xlink:title="RFC 9000 §5.1 Connection ID"
+            file="src/tls.lisp" line="343" rfc="9000" section="5.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-5.1"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-10.3'])" xlink:title="RFC 9000 §10.3 Stateless Reset"
+            file="src/tls.lisp" line="343" rfc="9000" section="10.3" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-10.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.3'])" xlink:title="RFC 8446 §4.2.3 Signature Algorithms"
+            file="src/tls.lisp" line="357" rfc="8446" section="4.2.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc8446.html#xpointer(//*:a[@id='section-4.2.3'])" xlink:title="RFC 8446 §4.2.3 Signature Algorithms"
+            file="src/tls.lisp" line="371" rfc="8446" section="4.2.3" web="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.3"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-16'])" xlink:title="RFC 9000 §16 Variable-Length Integer Encoding"
+            file="src/varint.lisp" line="1" rfc="9000" section="16" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-16"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-16'])" xlink:title="RFC 9000 §16 Variable-Length Integer Encoding"
+            file="src/varint.lisp" line="5" rfc="9000" section="16" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-16"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-12.4'])" xlink:title="RFC 9000 §12.4 Frames and Frame Types"
+            file="src/varint.lisp" line="6" rfc="9000" section="12.4" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-12.4"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-16'])" xlink:title="RFC 9000 §16 Variable-Length Integer Encoding"
+            file="src/varint.lisp" line="13" rfc="9000" section="16" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-16"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-16'])" xlink:title="RFC 9000 §16 Variable-Length Integer Encoding"
+            file="src/varint.lisp" line="21" rfc="9000" section="16" web="https://www.rfc-editor.org/rfc/rfc9000.html#section-16"/>
+  <citation xlink:type="simple" xlink:href="specs/rfc9000.xml#xpointer(//section[@pn='section-a.1'])" xlink:title="RFC 9000 §A.1 Sample Variable-Length Integer Decoding"
+            file="src/varint.lisp" line="33" rfc="9000" section="A.1" web="https://www.rfc-editor.org/rfc/rfc9000.html#appendix-A.1"/>
+</citations>

@@ -138,7 +138,7 @@
              ;; SaxonC's processor leaves SIGCHLD at SIG_DFL: SBCL's handler
              ;; back at once (decision of 2026-11-15, internal record of 2026-11-16; as SAXON-DIFFERENTIAL's)
              (unwind-protect (funcall (find-symbol "MAKE-PROCESSOR" "SAXON-XSLT"))
-               (sb-sys:enable-interrupt sb-unix:sigchld #'sb-unix::sigchld-handler))
+               #-win32 (sb-sys:enable-interrupt sb-unix:sigchld #'sb-unix::sigchld-handler))
              t)
     (error () nil)))
 

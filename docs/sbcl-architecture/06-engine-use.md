@@ -104,6 +104,7 @@ The other 42 fall outside the guide:
 | `sb-impl::comma` | outside: the reader, printer and text streams | The reader's representation of a comma. |
 | `sb-impl::encapsulation-info` | outside: the debugger and function introspection | A wrapped function's wrapper record. |
 | `sb-impl::encapsulation-info-definition` | outside: the debugger and function introspection | The function a wrapper wraps. |
+| `sb-impl::map-directory` | outside: the operating-system interface | A directory's entries, links not followed. |
 | `sb-impl::native-file-kind` | outside: the operating-system interface | A file's kind from the file system. |
 | `sb-int:broken-pipe` | outside: the operating-system interface | A closed pipe's condition. |
 | `sb-int:character-decoding-error` | outside: the reader, printer and text streams | A text stream's decoding condition. |
@@ -139,6 +140,7 @@ The other 42 fall outside the guide:
 | `sb-kernel:code-header-ref` | [part 1](01-object-representation.md) | A constant in a code object's boxed section. |
 | `sb-kernel:code-header-words` | [part 1](01-object-representation.md) | The length of a code object's boxed section. |
 | `sb-kernel:code-n-entries` | [part 1](01-object-representation.md) | A code object's number of entry points. |
+| `sb-kernel::control-stack-exhausted` | [part 2](02-allocation.md) | The condition a thread meeting its control stack's guard page signals, reported as XPDY0130. |
 | `sb-kernel:current-sp` | [part 2](02-allocation.md) | The control stack pointer: the room left for stack allocation. |
 | `sb-kernel:dd-constructors` | [part 1](01-object-representation.md) | A structure description, which a layout carries. |
 | `sb-kernel:dd-slots` | [part 1](01-object-representation.md) | A structure description's slots, raw or tagged. |
@@ -163,8 +165,10 @@ The other 42 fall outside the guide:
 | `sb-pcl::no-applicable-method-error` | outside: CLOS | CLOS's no-applicable-method condition. |
 | `sb-sys:deadline-timeout` | outside: the operating-system interface | A blocking call's timeout condition. |
 | `sb-sys:enable-interrupt` | outside: the operating-system interface | A signal handler. |
+| `sb-sys:fd-stream-fd` | outside: the operating-system interface | A Lisp stream's file descriptor: the event store fsyncs an append through it. |
 | `sb-sys:find-foreign-symbol-address` | outside: the operating-system interface | A symbol of a loaded C library. |
 | `sb-sys:int-sap` | [part 2](02-allocation.md) | A raw pointer, for foreign memory. |
+| `sb-sys:interactive-interrupt` | outside: the operating-system interface | A user's interrupt: the gate's suite runner lets it stop the run, and fails a suite for any other serious condition. |
 | `sb-sys:make-fd-stream` | outside: the operating-system interface | A stream on a file descriptor. |
 | `sb-sys:sap+` | [part 2](02-allocation.md) | Raw pointer arithmetic. |
 | `sb-sys:sap-int` | [part 2](02-allocation.md) | A raw pointer's address. |
@@ -177,10 +181,12 @@ The other 42 fall outside the guide:
 | `sb-sys:with-pinned-objects` | [part 3](03-garbage-collection.md) | Pinning: free on x86-64, a special binding on arm64. |
 | `sb-unix:clock-gettime` | outside: the operating-system interface | clock_gettime(2). |
 | `sb-unix:clock-monotonic` | outside: the operating-system interface | A clock id. |
+| `sb-unix:rusage_self` | outside: the operating-system interface | getrusage(2)'s who: this process. |
 | `sb-unix:sigchld` | outside: the operating-system interface | A signal number. |
 | `sb-unix::sigchld-handler` | outside: the operating-system interface | SBCL's own SIGCHLD handler. |
 | `sb-unix:unix-fstat` | outside: the operating-system interface | fstat(2). |
 | `sb-unix:unix-getpid` | outside: the operating-system interface | getpid(2). |
+| `sb-unix:unix-getrusage` | outside: the operating-system interface | getrusage(2): a process's peak resident memory. |
 | `sb-vm::%floating-point-modes-setter` | [part 5](05-backends.md) | x86-64's foreign call that sets the floating-point modes. |
 | `sb-vm::close-thread-alloc-region` | [part 2](02-allocation.md) | Closing a thread's allocation region. |
 | `sb-vm:code-constants-offset` | [part 1](01-object-representation.md) | Where a code object's constants start. |

@@ -5,7 +5,11 @@
 #   tools/remote-gate.sh sync                     # ship the dependency closure + ignored inputs
 #   tools/remote-gate.sh run    NAME [REF] [KEYS...]  # push REF, start the gate there, detached
 #   tools/remote-gate.sh status NAME              # summary so far
-#   tools/remote-gate.sh wait   NAME              # block until done; print summary; fetch the log
+#   tools/remote-gate.sh wait   NAME [--keep]     # block until done; print summary; fetch the log;
+#                                                 #   then RETIRE it (GATE_RETIRE=off or --keep: not)
+#   tools/remote-gate.sh retire NAME [--reason T] # finished, fetched, clean: worktree goes, state stays
+#   tools/remote-gate.sh prune  [--apply] [--older-than H] [--match GLOB]  # retire the leftovers;
+#                                                 #   a dry run unless --apply (THE RETIRE)
 #   tools/remote-gate.sh sbcl   NAME [REF] -- ARGS  # pinned cold sbcl there, in the foreground
 #   tools/remote-gate.sh rm     NAME [--keep-state] [--force --reason T]  # through the register THERE
 #   tools/remote-gate.sh mark   NAME STATUS [--dependents A,B] [--note T]  # the register there
@@ -137,7 +141,7 @@ PG_DATA=${GATE_PG_DATA:-'$HOME/Library/Application Support/Postgres/var-18'}
 GATE_CCL=${GATE_CCL:-}
 
 die() { echo "remote-gate: $*" >&2; exit 2; }
-usage() { sed -n '5,27p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '5,31p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 # Keepalives: a FOREGROUND `sbcl' run holds this connection for its whole
 # length, and when the local machine slept (2026-10-06) the connection died
 # silently and the ssh waited for 5 h 39 min with the remote process long
@@ -163,12 +167,16 @@ remote() {
   RROOT=$(printf '%s\n' "$paths" | sed -n 2p)
   RPRIMARY=$(printf '%s\n' "$paths" | sed -n 3p)
   [ -n "$RPRIMARY" ] || die "could not read the remote paths from $HOST"
-  REMOTE_ENV="export PATH=\$HOME/.local/bin:/opt/homebrew/bin:\$PATH PLAY_PRIMARY='$RPRIMARY' PLAY_ROOT='$RROOT/wt'"
+  REMOTE_ENV="export PATH=\$HOME/.local/bin:/opt/homebrew/bin:\$PATH PLAY_PRIMARY='$RPRIMARY' PLAY_ROOT='$RROOT/wt' WORKER_EVENTS=off"
 }
 # Where a directory of THIS machine lives under the remote's deps mirror:
 # home/<path under this home>, else abs/<path>.
 mirror_rel() { case "$1" in "$HOME_REAL"/*) echo "home/${1#"$HOME_REAL"/}";; *) echo "abs$1";; esac; }
 
+# A WORKER'S LIFECYCLE (internal record of 2026-12-17 S6): run and wait write the worker's
+# gate.run and gate.green|gate.red HERE (tools/worker-events.sh); the remote's
+# own play-worktree.sh is told WORKER_EVENTS=off, so one worker has one store.
+if [ -f "$(dirname "$0")/worker-events.sh" ]; then . "$(dirname "$0")/worker-events.sh"; else worker_event() { :; }; fi
 cmd=${1:-}; [ -n "$cmd" ] || usage; shift
 
 closure() {
@@ -231,6 +239,141 @@ reg_env() { printf 'PLAY_OWNER=%s PLAY_PLAN=%s' "$(shq "$(reg_owner)")" "$(shq "
 need_remote_register() {
   rsh "$REMOTE_ENV; sh '$RROOT/bin/play-worktree.sh' register >/dev/null 2>&1" ||
     die "the play-worktree.sh shipped to $HOST predates the register (plan-0909), so its rm would refuse nothing: ship it first — tools/remote-gate.sh sync"
+}
+
+# THE RETIRE (internal record of 2026-12-19, David #69). On 2026-12-18 the Apple M4 Max machine ran low on disk:
+# 114 finished gates still had their worktrees (1.0 GB each, plus a 50 MB
+# FASL cache), registered active, because retiring one was two commands
+# typed by hand after each fetch. A finished gate's STATE (run.out, gate.log,
+# gate-results.xml: median 0.5 MB) is the evidence and stays; its WORKTREE is
+# read by nothing after `wait' has fetched the log, the results and the
+# ledger row (`sbcl NAME', a probe, is the one command that reads it — the
+# opt-out is for that). So `wait' retires the gate it fetched, `retire NAME'
+# retires one, `prune' the leftovers, and tools/land.sh the gate it landed.
+#
+# RETIRED = marked harvested and `rm --keep-state --drop-branch' by the
+# play-worktree.sh shipped THERE (its register, its history), and the pushed
+# ref deleted. Asked first, in ONE remote shell (RETIRE_SH), and REFUSED with
+# the reason, nothing removed, unless every one holds:
+#   - NAME has a row in the register there, not infrastructure, with no
+#     dependents and listed as no one's dependent (rm's own refusals, asked
+#     before the mark so a refusal changes nothing);
+#   - its run FINISHED: run.out has its EXIT line (no run.out: a probe
+#     worktree `sbcl' made, never a gate);
+#   - nothing RUNS in it: no process whose command line names the worktree
+#     and none whose working directory is inside it;
+#   - it is CLEAN: git status, less the linked inputs (play-worktree.sh's
+#     own measure) — dirty means someone probed or edited there;
+#   - its results were FETCHED here: the `fetched' file `wait' writes in its
+#     state there, or (a gate fetched before this) a row of this machine's
+#     ledger for NAME from that host at the worktree's commit.
+# The check is the CLIENT's (internal record of 2026-12-19 H5): it uses only the shipped
+# script's mark and rm, so a host need not be synced to be retired.
+# `prune' is a DRY RUN unless --apply; it retires only what finished more
+# than --older-than H hours ago (default 24: a gate kept with --keep is
+# kept a day for its probe) and matches --match GLOB (default *), and it
+# lists the FASL caches whose worktree is gone (removed with --apply when
+# they match) — a worktree removed by hand left its cache (2026-12-19: 38 on
+# the Apple M4 Max machine, 1.5 GB). A name refused is listed with why, never retired.
+RETIRE_SH='
+set -u
+BIN=$1; mode=$2; shift 2
+R=$PLAY_ROOT; RR=$(cd "$R" 2>/dev/null && pwd -P) || RR=$R
+REG=$R/.state/REGISTER
+CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/common-lisp
+now=$(date +%s)
+T=$(printf "\t")
+mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"; }
+row_of() { [ -f "$REG" ] && N=$1 awk -F"\t" "NR > 1 && \$1 == ENVIRON[\"N\"]" "$REG" | tail -1; }
+say() { printf "%s\t%s\t%s\n" "$1" "$2" "$3"; }
+verdict() {
+  n=$1; wt=$R/$n; s=$R/.state/$n
+  row=$(row_of "$n")
+  [ -n "$row" ] || { say NO "$n" "not in the register $REG (rm treats it as active)"; return; }
+  st=$(printf "%s\n" "$row" | cut -f5)
+  [ "$st" != infrastructure ] || { say NO "$n" "registered infrastructure: shared, never retired"; return; }
+  dp=$(printf "%s\n" "$row" | cut -f6)
+  [ -z "$dp" ] || { say NO "$n" "other names depend on it: $dp"; return; }
+  by=$(N=$n awk -F"\t" "NR > 1 { k = split(\$6, d, \",\"); for (i = 1; i <= k; i++) if (d[i] == ENVIRON[\"N\"]) print \$1 }" "$REG" | paste -s -d, -)
+  [ -z "$by" ] || { say NO "$n" "listed as a dependent by: $by"; return; }
+  [ -d "$wt" ] || { say GONE "$n" "no worktree $wt (retired already, or never made)"; return; }
+  [ -f "$s/run.out" ] || { say NO "$n" "no gate run here ($s/run.out absent): a probe worktree made by sbcl"; return; }
+  grep -q "^EXIT" "$s/run.out" || { say NO "$n" "RUNNING: $s/run.out has no EXIT line yet"; return; }
+  wtr=$(cd "$wt" && pwd -P)
+  pids=$(ps axo pid=,command= 2>/dev/null | W=$wtr awk "index(\$0, ENVIRON[\"W\"]) { print \$1 }" | paste -s -d, -)
+  if command -v lsof >/dev/null 2>&1; then
+    cw=$(lsof -nP -d cwd -Fpn 2>/dev/null | W=$wtr awk "/^p/ { p = substr(\$0, 2) } /^n/ { f = substr(\$0, 2); if (f == ENVIRON[\"W\"] || index(f, ENVIRON[\"W\"] \"/\") == 1) print p }" | paste -s -d, -)
+    [ -z "$cw" ] || pids=${pids:+$pids,}$cw
+  fi
+  [ -z "$pids" ] || { say NO "$n" "RUNNING: process(es) $pids in or naming $wtr"; return; }
+  lk=/dev/null; [ -f "$s/linked" ] && lk=$s/linked
+  por=$(git -C "$wt" status --porcelain 2>/dev/null) || { say NO "$n" "git status failed in $wt"; return; }
+  dirty=$(printf "%s\n" "$por" | sed -n "s/^...//p" | LC_ALL=C grep -v -x -F -f "$lk" || true)
+  [ -z "$dirty" ] || { say NO "$n" "DIRTY: $(printf "%s\n" "$dirty" | wc -l | tr -d " ") change(s) in $wt ($(printf "%s\n" "$dirty" | head -3 | paste -s -d, -))"; return; }
+  marker=no; [ -f "$s/fetched" ] && marker=yes
+  say OK "$n" "$((now - $(mtime "$s/run.out")))$T$(git -C "$wt" rev-parse HEAD)$T$marker$T$st"
+}
+echo "HOST$T$(hostname -s)"
+case "$mode" in
+  check) verdict "$1";;
+  list)
+    [ -f "$REG" ] && awk -F"\t" "NR > 1 { print \$1 }" "$REG" | while IFS= read -r n; do [ -d "$R/$n" ] && verdict "$n"; done
+    for d in "$R"/*/; do
+      [ -d "$d" ] || continue; n=$(basename "$d")
+      [ -n "$(row_of "$n")" ] || say NO "$n" "not in the register $REG (rm treats it as active)"
+    done
+    for c in "$CACHE"/sbcl-*"$RR"/*/; do
+      [ -d "$c" ] || continue; c=${c%/}; n=$(basename "$c")
+      [ -e "$R/$n" ] || say CACHE "$n" "$(du -sk "$c" | cut -f1)$T$c"
+    done;;
+  fetched) [ -d "$R/.state/$1" ] && printf "%s\n" "$2" > "$R/.state/$1/fetched" && say FETCHED "$1" "$R/.state/$1/fetched";;
+  apply)
+    n=$1; why=$2; v=$(verdict "$n")
+    case "$v" in
+      OK*) o=$(sh "$BIN" mark "$n" harvested --reason "$why" 2>&1 && sh "$BIN" rm "$n" --keep-state --drop-branch --reason "$why" 2>&1) &&
+           say RETIRED "$n" "$R/$n" || say NO "$n" "mark or rm --keep-state failed there: $(printf "%s\n" "$o" | tail -3 | paste -s -d" " -)";;
+      *) printf "%s\n" "$v";;
+    esac;;
+  rmcache)
+    n=$1; c=$2
+    case "$c" in "$CACHE"/sbcl-*"$RR/$n") ;; *) say NO "$n" "not a FASL cache of $RR: $c"; exit 0;; esac
+    [ ! -e "$R/$n" ] || { say NO "$n" "its worktree $R/$n exists: not an orphan"; exit 0; }
+    rm -rf "$c" && say UNCACHED "$n" "$c";;
+esac
+'
+retire_sh() { # MODE ARGS... : RETIRE_SH there; its lines on stdout
+  rsh "$REMOTE_ENV PLAY_OWNER=$(shq "$(reg_owner)"); sh -s -- '$RROOT/bin/play-worktree.sh'$(quote_args "$@")" <<EOF
+$RETIRE_SH
+EOF
+}
+# FETCHED HERE: the marker there, or a ledger row for NAME from that host at
+# HEAD (a gate fetched before the marker). Prints how; 1 when neither.
+LEDGER=${PLAY_LEDGER:-$HOME/play/gate-ledger.tsv}
+fetched_how() { # NAME HEAD MARKER REMOTE-HOSTNAME
+  if [ "$3" = yes ]; then echo "the fetched marker there"; return 0; fi
+  awk -F'\t' -v n="$1" -v h="$4" -v s="$2" '$5 == n && $2 == h && $6 != "" && index(s, $6) == 1 { f = 1 } END { exit !f }' "$LEDGER" 2>/dev/null &&
+    { echo "a row of $LEDGER"; return 0; }
+  return 1
+}
+# RETIRE ONE: 0 retired or gone already, 2 refused (nothing removed)
+retire_one() { # NAME WHY
+  out=$(retire_sh check "$1") || { echo "retire refused: $1: could not ask $HOST — nothing removed"; return 2; }
+  rh=$(printf '%s\n' "$out" | awk -F'\t' '$1 == "HOST" { print $2 }')
+  v=$(printf '%s\n' "$out" | awk -F'\t' '$1 != "HOST"' | tail -1)
+  case "$(printf '%s' "$v" | cut -f1)" in
+    GONE) echo "retire: $1 has no worktree on $HOST — retired already (state kept)"; return 0;;
+    OK) ;;
+    *) echo "retire refused: $1 on $HOST: $(printf '%s' "$v" | cut -f3) — nothing removed"; return 2;;
+  esac
+  head=$(printf '%s' "$v" | cut -f4)
+  how=$(fetched_how "$1" "$head" "$(printf '%s' "$v" | cut -f5)" "$rh") ||
+    { echo "retire refused: $1 on $HOST: its results were not fetched here (no fetched marker there, no row for $1 from $rh at $(echo "$head" | cut -c1-9) in $LEDGER): tools/remote-gate.sh wait $1 — nothing removed"; return 2; }
+  res=$(retire_sh apply "$1" "$2" | awk -F'\t' '$1 != "HOST"' | tail -1)
+  case "$res" in
+    RETIRED*) git -C "$PRIMARY" push -q "ssh://$HOST$RPRIMARY" ":refs/remote-gate/$1" 2>/dev/null || true
+              echo "retired: $1 on $HOST — worktree and FASL cache removed, state kept ($(state "$1")), marked harvested; fetched: $how";;
+    *) echo "retire refused: $1 on $HOST: $(printf '%s' "$res" | cut -f3) — nothing removed"; return 2;;
+  esac
 }
 
 # THE MIRROR'S COMMITS (internal record of 2026-11-22, decision of 2026-11-22; internal record of 2026-11-22 R2). Sync's rsync
@@ -353,6 +496,11 @@ case "$cmd" in
     # The same walk `sync' ships — exposed for tools/container/check.sh,
     # which mounts these directories instead of rsyncing them.
     closure
+    ;;
+  retire-script)
+    # RETIRE_SH itself, the shell `retire' and `prune' run there — no host
+    # needed: tools/retire-cells.sh runs it here against a throwaway root
+    printf '%s\n' "$RETIRE_SH"
     ;;
   heads)
     # What `sync' writes beside the mirror, for the directories on stdin
@@ -478,6 +626,8 @@ case "$cmd" in
          nohup $keepawake sh -c \"sh '$RROOT/bin/play-worktree.sh' gate '$name' $*; echo EXIT \\\$?\" \
          > '$(state "$name")/run.out' 2>&1 < /dev/null &"
     echo "started: $name = $(git -C "$PRIMARY" rev-parse --short "$sha") on $HOST  (tools/remote-gate.sh wait $name)"
+    case " $* " in *" :include-qt3 t "*) wfull=yes;; *) wfull=no;; esac
+    worker_event "$name" gate.run "sha=$(git -C "$PRIMARY" rev-parse --short "$sha")" "full=$wfull" pinned=yes "host=$HOST"
     ;;
   sbcl)
     # For a measurement that must run THERE (a per-host calibration, a
@@ -511,7 +661,10 @@ case "$cmd" in
          printf 'log: %s lines\n' \$(wc -l < '$(state "$name")/gate.log' 2>/dev/null || echo 0)"
     ;;
   wait)
-    name=${1:-}; [ -n "$name" ] || usage
+    name=${1:-}; [ -n "$name" ] || usage; shift
+    keep=no
+    case "${1:-}" in --keep) keep=yes;; "") ;; *) die "wait NAME [--keep]: unknown argument $1";; esac
+    [ "${GATE_RETIRE:-on}" != off ] || keep=yes
     remote
     until rsh "grep -q '^EXIT' '$(state "$name")/run.out'" 2>/dev/null; do sleep 30; done
     rsync -a "$HOST:$(state "$name")/gate.log" "$LOCAL/$name.log"
@@ -526,8 +679,77 @@ case "$cmd" in
     ledger=${PLAY_LEDGER:-$HOME/play/gate-ledger.tsv}; mkdir -p "$(dirname "$ledger")"
     rows=$(rsh "cat ~/play/gate-ledger.tsv 2>/dev/null")
     [ -f "$ledger" ] || printf '%s\n' "$rows" | head -1 > "$ledger"
-    printf '%s\n' "$rows" | awk -F'\t' -v n="$name" '$5==n' | tail -1 >> "$ledger"
+    row=$(printf '%s\n' "$rows" | awk -F'\t' -v n="$name" '$5==n' | tail -1)
+    printf '%s\n' "$row" >> "$ledger"
     echo "ledger: $ledger"
+    # the verdict as the remote's row books it: sha column 6, status 14, qt3 16
+    wst=$(printf '%s\n' "$row" | cut -f14)
+    if [ "$wst" = GREEN ]; then wev=gate.green; else wev=gate.red; fi
+    [ -z "$row" ] || worker_event "$name" "$wev" "sha=$(printf '%s\n' "$row" | cut -f6)" "full=$(printf '%s\n' "$row" | cut -f16)" pinned=yes "status=$wst" "host=$HOST"
+    # THE RETIRE (internal record of 2026-12-19): fetched — say so there, kept or not, so a
+    # later prune knows; then the worktree goes unless kept for a probe.
+    # A refusal is printed, never wait's failure: the results are here.
+    retire_sh fetched "$name" "$(date '+%Y-%m-%dT%H:%M:%S') $(hostname -s) $LOCAL/$name.log" > /dev/null || true
+    if [ "$keep" = yes ]; then
+      echo "kept: the worktree of $name on $HOST (--keep or GATE_RETIRE=off) — when done: tools/remote-gate.sh retire $name"
+    else
+      retire_one "$name" "remote-gate.sh wait: results fetched to $LOCAL" || true
+    fi
+    ;;
+  retire)
+    name=${1:-}; [ -n "$name" ] || usage; shift
+    why="remote-gate.sh retire"
+    case "${1:-}" in --reason) [ $# -ge 2 ] || die "retire: --reason needs a text"; why="$why: $2";; "") ;; *) die "retire NAME [--reason T]: unknown argument $1";; esac
+    remote
+    need_remote_register
+    retire_one "$name" "$why"
+    ;;
+  prune)
+    apply=no; hours=24; match='*'
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --apply) apply=yes; shift;;
+        --older-than) [ $# -ge 2 ] || die "prune: --older-than needs hours"; hours=$2; shift 2;;
+        --match) [ $# -ge 2 ] || die "prune: --match needs a glob"; match=$2; shift 2;;
+        *) die "prune [--apply] [--older-than H] [--match GLOB]: unknown argument $1";;
+      esac
+    done
+    case "$hours" in ''|*[!0-9]*) die "prune: --older-than takes whole hours";; esac
+    remote
+    need_remote_register
+    listed=$(retire_sh list) || die "could not list the gates on $HOST"
+    rh=$(printf '%s\n' "$listed" | awk -F'\t' '$1 == "HOST" { print $2 }')
+    echo "prune on $HOST ($rh), $RROOT/wt: finished more than ${hours}h ago, fetched, clean, matching '$match'$([ "$apply" = yes ] && echo '' || echo ' — DRY RUN, nothing removed (--apply)')"
+    nr=0; nk=0; nc=0; kc=0
+    printf '%s\n' "$listed" | awk -F'\t' '$1 != "HOST"' > "$LOCAL/prune.$$"
+    while IFS="$(printf '\t')" read -r verb n a b c d; do
+      # shellcheck disable=SC2254
+      case "$n" in $match) ;; *) continue;; esac
+      case "$verb" in
+        OK)
+          if [ "$a" -lt $((hours * 3600)) ]; then
+            echo "keep    $n: finished $((a / 3600))h ago, under ${hours}h"; nk=$((nk + 1)); continue
+          fi
+          if ! how=$(fetched_how "$n" "$b" "$c" "$rh"); then
+            echo "keep    $n: results not fetched here (no fetched marker there, no ledger row at $(echo "$b" | cut -c1-9))"; nk=$((nk + 1)); continue
+          fi
+          if [ "$apply" = yes ]; then
+            retire_one "$n" "remote-gate.sh prune: finished $((a / 3600))h ago" < /dev/null && nr=$((nr + 1)) || nk=$((nk + 1))
+          else
+            echo "retire  $n: finished $((a / 3600))h ago, $d, fetched: $how"; nr=$((nr + 1))
+          fi;;
+        NO) echo "keep    $n: $a"; nk=$((nk + 1));;
+        CACHE)
+          if [ "$apply" = yes ]; then
+            retire_sh rmcache "$n" "$b" < /dev/null | awk -F'\t' '$1 != "HOST" { print ($1 == "UNCACHED" ? "uncached" : "kept   ") "  " $2 ": " $3 }'
+          else
+            echo "cache   $n: orphan FASL cache, ${a}K ($b)"
+          fi
+          nc=$((nc + 1)); kc=$((kc + a));;
+      esac
+    done < "$LOCAL/prune.$$"
+    rm -f "$LOCAL/prune.$$"
+    echo "prune: $nr $([ "$apply" = yes ] && echo retired || echo 'to retire'), $nk kept, $nc orphan FASL cache(s) ($((kc / 1024)) MB)"
     ;;
   rm)
     # the remote's own rm, through the register there (THE REGISTER THERE);

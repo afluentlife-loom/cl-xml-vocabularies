@@ -476,6 +476,9 @@
   (let ((b (and *xpath-runtime* (xpath-runtime-xslt-base-uri *xpath-runtime*))))
     (cond ((null b) nil)
           ((pathnamep b) b)
+          ;; a native path — on Windows `C:/…' too, which the colon test
+          ;; below took for a URI's scheme until internal record of 2026-12-16
+          ((cl-xml-vocabularies/dom:native-absolute-path-string-p b) (pathname b))
           ((and (>= (length b) 5) (string-equal "file:" b :end2 5)) (parse-file-uri b))
           ((position #\: b) nil)
           (t (pathname b)))))
@@ -506,11 +509,13 @@
       (find c "-._~!$&'()*+,;=:@/")))
 
 (defun path-to-file-uri (path)
-  "PATH, an absolute file-system path (a pathname or a string starting
-   `/'), as the file: URI naming it — RFC 8089 `file:///path', each
-   character outside the path's repertoire percent-encoded (`dir with
-   space' → `dir%20with%20space')."
-  (let ((s (if (pathnamep path) (namestring path) path)))
+  "PATH, an absolute file-system path (a pathname, or a string
+   NATIVE-ABSOLUTE-PATH-STRING-P answers), as the file: URI naming it — RFC
+   8089 `file:///path', the path written by DOM:FILE-URI-PATH-STRING (on Windows
+   `C:/d/a.txt' → file:///C:/d/a.txt; until internal record of 2026-12-16 file://C:/d/a.txt, the
+   drive in the authority), each character outside the path's repertoire
+   percent-encoded (`dir with space' → `dir%20with%20space')."
+  (let ((s (cl-xml-vocabularies/dom:file-uri-path-string (if (pathnamep path) (namestring path) path))))
     (with-output-to-string (o)
       (write-string "file://" o)
       (loop for c across s
@@ -551,7 +556,9 @@
    error could not be raised without refusing the engine's own bases."
   (cond ((null base) nil)
         ((pathnamep base) (path-to-file-uri base))
-        ((and (plusp (length base)) (char= (char base 0) #\/)) (path-to-file-uri base))
+        ;; a native path, `/…' — and on Windows `C:/…' (internal record of 2026-12-16: until
+        ;; then handed back as a URI whose scheme was `c')
+        ((cl-xml-vocabularies/dom:native-absolute-path-string-p base) (path-to-file-uri base))
         (t base)))
 
 ;;; --- Focus accessors -------------------------------------------------
